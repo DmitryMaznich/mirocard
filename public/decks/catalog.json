@@ -774,16 +774,16 @@
     },
     {
       "id": "drawing",
-      "version": "0.52.0",
+      "version": "0.53.0",
       "title": {
         "ru": "Рисование",
         "en": "Drawing"
       },
       "description": {
-        "ru": "Двадцать шесть рисунков на бумаге. Рыжая кошка из 25 шагов, которую можно нарисовать четырьмя обычными карандашами; в конце она мяукает, моргает и шевелит хвостом. Первым идёт простой домик с красной крышей, дымом и светом в окнах. Также есть снеговик с метлой и снегопадом, зебра с бабочкой и оживлением, зелёная машинка, разноцветная полосатая рыбка, малыш, домик с деревом, шесть пар героев из мира Пеппы, снеговик в очках, собачка и другие. Доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
-        "en": "Twenty-six paper drawing lessons, including a ginger cat in 25 steps using four basic pencils, with a meow, blinking eyes and a gently swaying tail. Start with a simple red-roofed house with animated chimney smoke and warm window lights. Also includes a snowman with a snowfall finale, a zebra and butterfly, a green car, a rainbow striped fish, a baby, a house and tree, six Peppa family and friends pairs, a snowman with glasses and a dog, plus First Lines and coloring practice."
+        "ru": "Двадцать семь рисунков на бумаге. Крокодил у воды из 30 шагов: в конце моргает и открывает пасть. Рыжая кошка из 25 шагов, которую можно нарисовать четырьмя обычными карандашами; в конце она мяукает, моргает и шевелит хвостом. Первым идёт простой домик с красной крышей, дымом и светом в окнах. Также есть снеговик с метлой и снегопадом, зебра с бабочкой и оживлением, зелёная машинка, разноцветная полосатая рыбка, малыш, домик с деревом, шесть пар героев из мира Пеппы, снеговик в очках, собачка и другие. Доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
+        "en": "Twenty-seven paper drawing lessons, including a 30-step crocodile by the water that blinks and opens its mouth, including a ginger cat in 25 steps using four basic pencils, with a meow, blinking eyes and a gently swaying tail. Start with a simple red-roofed house with animated chimney smoke and warm window lights. Also includes a snowman with a snowfall finale, a zebra and butterfly, a green car, a rainbow striped fish, a baby, a house and tree, six Peppa family and friends pairs, a snowman with glasses and a dog, plus First Lines and coloring practice."
       },
-      "url": "./decks/drawing_v0.52.0.zip",
+      "url": "./decks/drawing_v0.53.0.zip",
       "status": "beta",
       "access": "free",
       "materialLanguages": [
