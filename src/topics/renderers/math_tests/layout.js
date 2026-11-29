@@ -271,8 +271,8 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
   // a carry / borrowed digit over a column: small, as in a notebook — about half a cell high, just
   // over the number; the same slant and proportions as the big digits
   const MARK_H = 0.48;
-  const markAt = (ch, xr, r) =>
-    glyphAt(ch, xr, Y(r + 1) - cell * 0.1, (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H, cell * MARK_H, COLORS.child, digitStroke * 0.8);
+  const markAt = (ch, xr, r, drop = 0) =>
+    glyphAt(ch, xr, Y(r + 1) - cell * (0.1 - drop), (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H, cell * MARK_H, COLORS.child, digitStroke * 0.8);
   // + − = drawn as strokes so they look the same on screen and in the PDF
   const opAt = (op, cx, cy, size, stroke = COLORS.ink) => {
     const a = size * 0.3;
@@ -362,7 +362,9 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             const str = String(v).slice(0, 2);
             const crossed = Boolean(values[`${itemKey}:x${t.pos}`]);
             const mw = (ch) => (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H;
-            if (it.column?.op === "subtract" && str === "1" && !crossed) markAt("1", X(c) + cell * 0.04 + mw("1"), r);
+            // the lone «1» goes down into the corner left of the digit's top (the slanted digit leaves it
+            // free) — level with the marks it would read as one number with a «12» next to it (owner, 2026-11-29)
+            if (it.column?.op === "subtract" && str === "1" && !crossed) markAt("1", X(c) + cell * 0.04 + mw("1"), r, 0.32);
             else if (str.length === 2) {
               // the «1», then the digit right after it, the pair centred over the place
               const step = cell * 0.08;
