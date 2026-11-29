@@ -251,6 +251,8 @@ test("chaos: колода обновилась, в кэше старая вер�
   await freshUserInLesson(page); // deck ZIP now cached on this device
   await page.getByRole("button", { name: "✕" }).click();
   await page.getByRole("button", { name: "Завершить" }).click().catch(() => {});
+  // Finishing saves first; a reload before that resumes the unfinished lesson (by design).
+  await expect(page.locator(".home-header")).toBeVisible({ timeout: 20_000 });
   // Next load sees a newer catalog version for the same deck (what a deck release looks like to a client).
   await page.route("**/api/decks/catalog", async (route) => {
     const res = await route.fetch();

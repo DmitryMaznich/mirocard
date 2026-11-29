@@ -11151,6 +11151,8 @@ button {
   justify-content: center;
   min-height: 100dvh;
   padding: 24px;
+  /* room under the form for the install banner fixed over the screen's bottom */
+  padding-bottom: calc(24px + var(--install-banner-h, 0px));
   gap: 16px;
 }
 .auth-logo {
