@@ -824,6 +824,32 @@ async function handleHeartbeat(req, res) {
   writeNoContent(res);
 }
 
+// A device reports how long a deck install took, stage by stage; it lands in the
+// service log as one line ("[deck-install] …") — nothing is stored. Added after a deck
+// took over a minute to install on a tablet while the server sent it in 0.1 s (2026-11-29).
+const DECK_INSTALL_STAGES = ["response", "download", "openDb", "unzipIndex", "manifest", "extract", "prepare", "dbWrite", "total", "files"];
+async function handleDeckInstallTiming(req, res) {
+  const account = requireAuth(req);
+  const body = await readJsonBody(req);
+  const id = (v) => (typeof v === "string" ? v.replace(/[^\w.-]/g, "").slice(0, 60) : null);
+  const num = (v) => (Number.isFinite(v) ? Math.min(1e7, Math.max(0, Math.round(v))) : null);
+  const timings = {};
+  for (const key of DECK_INSTALL_STAGES) {
+    const value = num(body?.timings?.[key]);
+    if (value !== null) timings[key] = value;
+  }
+  console.log(`[deck-install] ${JSON.stringify({
+    account: account.id,
+    topic: id(body?.topicId),
+    version: id(body?.version),
+    bytes: num(body?.bytes),
+    background: body?.background === true,
+    device: parseDevice(req.headers["user-agent"]),
+    ms: timings,
+  })}`);
+  writeNoContent(res);
+}
+
 async function handleBootstrap(req, res) {
   const account = requireAuth(req);
   const url = new URL(req.url, "http://localhost");
@@ -2190,6 +2216,7 @@ async function router(req, res) {
 
     // Account
     if (method === "POST"   && p === "/heartbeat")                 return await handleHeartbeat(req, res);
+    if (method === "POST"   && p === "/client/deck-install-timing") return await handleDeckInstallTiming(req, res);
     if (method === "GET"    && p === "/account/bootstrap")        return await handleBootstrap(req, res);
     if (method === "GET"    && p === "/account/kv")              return await handleGetAccountKv(req, res);
     if (method === "PATCH"  && p === "/account")                  return await handlePatchAccount(req, res);

@@ -61,7 +61,8 @@ export function isPermanentSyncRejection(error) {
   return typeof status === "number" && status >= 400 && status < 500 && !RETRYABLE_CLIENT_STATUSES.has(status);
 }
 
-export async function flushQueue() {
+// Returns false when it stopped on a retryable failure (the rest waits for the next flush).
+async function flushOnce() {
   const db = await getDb();
   const entries = await cursorAll(db).catch(() => []);
   for (const { key, type, data } of entries) {
@@ -71,11 +72,38 @@ export async function flushQueue() {
       if (type !== "usage.append" && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("mrc-api-error", {detail:{code:`Синхронизация ${error.status ? "HTTP " + error.status : "без связи"}`}}));
       // Network errors, timeouts and 5xx: stop and retry the whole queue
       // next time, in order.
-      if (!isPermanentSyncRejection(error)) break;
+      if (!isPermanentSyncRejection(error)) return false;
       console.error(`[sync] dropping ${type} rejected with ${error.status}: ${error.message}`);
     }
     await req2p(db.transaction(SQ, "readwrite").objectStore(SQ).delete(key)).catch(() => {});
   }
+  return true;
+}
+
+// One flush at a time. Every pushOp and every background sync calls flushQueue; parallel
+// flushes each read the same queue and sent every entry once per flush — on a tablet in
+// 2026-11-29's logs that was 2–7 POST /api/sync a second. A call made during a flush asks
+// for one more pass, which picks up whatever was queued meanwhile.
+let flushing = null;
+let flushAgain = false;
+export function flushQueue() {
+  if (flushing) {
+    flushAgain = true;
+    return flushing;
+  }
+  flushing = (async () => {
+    try {
+      let ok = true;
+      do {
+        flushAgain = false;
+        ok = await flushOnce();
+      } while (ok && flushAgain);
+    } finally {
+      flushing = null;
+      flushAgain = false;
+    }
+  })();
+  return flushing;
 }
 
 let _onlineListenerSet = false;

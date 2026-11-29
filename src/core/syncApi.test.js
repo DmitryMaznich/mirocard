@@ -79,6 +79,20 @@ describe("flushQueue", () => {
     expect(post).toHaveBeenCalledTimes(1);
     expect([...rows.values()].map((row) => row.type)).toEqual(["student.my_people.upsert", "session.append"]);
   });
+
+  it("sends each queued op once when flushes overlap, and picks up ops queued meanwhile", async () => {
+    queue("a.append", "b.append", "c.append");
+    post.mockResolvedValue({ accepted: true });
+
+    const first = flushQueue();
+    const second = flushQueue();
+    rows.set(99, { type: "d.append", data: { id: "d" } });
+    const third = flushQueue();
+    await Promise.all([first, second, third]);
+
+    expect(post.mock.calls.map(([, body]) => body.operations[0].type)).toEqual(["a.append", "b.append", "c.append", "d.append"]);
+    expect([...rows.values()]).toEqual([]);
+  });
 });
 
 describe("isPermanentSyncRejection", () => {

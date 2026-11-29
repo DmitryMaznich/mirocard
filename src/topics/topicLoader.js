@@ -2480,8 +2480,17 @@ export function getDefaultModeSettings(renderer, modeId) {
   };
 }
 
-export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin, installedContent = {}, keepFiles = [], installation, coreBuffer } = {}) {
+// `timings`, when given, gets the milliseconds of each install stage (catalogService sends
+// them to the server log: a deck took over a minute to install on a tablet, 2026-11-29).
+export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin, installedContent = {}, keepFiles = [], installation, coreBuffer, timings } = {}) {
+  let stageAt = performance.now();
+  const stage = (name) => {
+    const now = performance.now();
+    if (timings) timings[name] = Math.round(now - stageAt);
+    stageAt = now;
+  };
   const zip = await JSZip.loadAsync(zipBuffer);
+  stage("unzipIndex");
 
   let manifest = await parseManifest(zip);
   manifest = await loadTopicLanguages(manifest, (path) => zip.file(path)?.async("string"), { allowMissingContent: Boolean(manifest.languageContract?.delivery), installedContent });
@@ -2514,12 +2523,15 @@ export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin,
     cardImageUrls[card.id] = `data:${inferMimeType(card.image)};base64,${btoa(binary)}`;
   }
 
+  stage("manifest");
   // Prepare outside the transaction. Quota/write failures leave the old topic intact.
   const files = {};
   for (const filename of Object.keys(zip.files)) {
     if (zip.files[filename].dir || filename === "topic.json" || filename === "deck.json") continue;
     files[filename] = { buf: await zip.files[filename].async("arraybuffer"), type: inferMimeType(filename) };
   }
+  stage("extract");
+  if (timings) timings.files = Object.keys(files).length;
 
   // Pre-resolve scene image and audio paths to base64 data URLs (same approach as card images)
   const sceneAssetUrls = {};
@@ -2609,7 +2621,9 @@ export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin,
     }
     coreCache = { sha256: installed.coreSha256, manifest: JSON.parse(await coreZip.file("topic.json").async("string")), files: inventory };
   }
+  stage("prepare");
   await topics.replaceTopic(db, topicId, files, record, { keepFiles, extraValues: { [`topicCore:${topicId}`]: coreCache } });
+  stage("dbWrite");
   // Re-importing an updated copy must replace its cached IIFE on the next launch.
   clearRendererCache(topicId);
 
