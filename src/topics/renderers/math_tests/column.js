@@ -72,10 +72,14 @@ export function regroups(a, b, op) {
 }
 
 
-// tokens of one column example
-export function columnItem(a, b, op) {
+// tokens of one column example. The answer box doesn't tell the answer's length (owner, 2026-11-29):
+// it is as wide as the longer number, plus one place for «+» when the block allows a new place —
+// in every example of that sign, so 95 + 7 and 23 + 14 get the same three cells.
+export function columnItem(a, b, op, { newPlace = true } = {}) {
   const r = op === "add" ? a + b : a - b;
-  const w = 1 + Math.max(String(a).length, String(b).length, String(r).length); // sign + places
+  const places = Math.max(String(a).length, String(b).length);
+  const len = Math.max(String(r).length, places + (op === "add" && newPlace ? 1 : 0));
+  const w = 1 + len; // sign + places
   const tokens = [];
   // marks row: one small box above every place
   for (let pos = 0; pos < w - 1; pos += 1) tokens.push({ t: "blank", i: `m${pos}`, kind: "mark", c: w - 1 - pos, w: 1, dr: 0, pos });
@@ -83,7 +87,6 @@ export function columnItem(a, b, op) {
   digitsOf(b).forEach((d, pos) => tokens.push({ t: "digit", v: d, c: w - 1 - pos, w: 1, dr: 2, pos }));
   tokens.push({ t: "op", op, c: 0, w: 1, dr: 1.5 });
   tokens.push({ t: "rule", c: 0, w, dr: 3 });
-  const len = String(r).length;
   tokens.push({ t: "blank", i: 0, kind: "num", rtl: true, fixBelow: true, c: w - len, w: len, dr: 3 });
   return { grid: { w, h: 4 }, tokens, answers: [r], column: { a, b, op, w } };
 }
@@ -109,8 +112,11 @@ export function buildColumn(block) {
     const want = mode === "mixed" ? (items.length % 3 !== 2 ? "carry" : "none") : mode;
     const ex = operandsExample(b.operands, op, want, seen, { rng, newPlace: b.newPlace });
     if (!ex) continue;
-    items.push(b.form === "line" ? lineItem(ex.top, ex.bottom, op) : columnItem(ex.top, ex.bottom, op));
+    items.push(b.form === "line" ? lineItem(ex.top, ex.bottom, op) : columnItem(ex.top, ex.bottom, op, { newPlace: b.newPlace }));
   }
-  // the answer box of a line is as wide as the longest answer (1120 after 650 + 470)
-  return { maxNumber: b.form === "line" ? Math.max(9, ...items.map((it) => it.answers[0])) : 999, items };
+  // the answer box of a line is as wide as the longest answer the settings allow (not the longest one
+  // drawn: that would tell whether this sheet has a 1120)
+  const places = Math.max(b.operands.top, b.operands.bottom) + (b.newPlace && b.ops !== "subtract" ? 1 : 0);
+  const maxNumber = Math.max(9, 10 ** places - 1, ...items.map((it) => it.answers[0]));
+  return { maxNumber: b.form === "line" ? maxNumber : 999, items };
 }

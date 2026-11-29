@@ -202,13 +202,12 @@ export const COLORS = {
   muted: "#5b6663",
   frame: "#45524f",
   child: "#1d4ed8",
-  box: "#7f8e8b",
-  focus: "#fff3c4",
-  focusStroke: "#d9a21b",
+  // an empty answer cell on the screen: only tinted, no frame (owner, 2026-11-29)
+  cellFill: "#d3e6f5",
+  markFill: "#e8f1f8",
+  focusFill: "#ffe48a",
   right: "#e3f5e9",
-  rightStroke: "#2e9b5a",
   wrong: "#fde8e8",
-  wrongStroke: "#c04040",
   fix: "#1f7a4f",
 };
 
@@ -225,6 +224,13 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
   const Y = (r) => oy + r * cell;
   const out = [];
   const lw = Math.max(0.3, cell * 0.06);
+  // An input cell is only tinted, cell by cell, inset so the notebook grid stays visible between them;
+  // on paper nothing at all (the notebook cells are the boxes, owner 2026-11-29). The tap target is a
+  // separate invisible rect over the whole box.
+  const tint = (c, r, w, fill) => {
+    const g = 0.12;
+    for (let k = 0; k < w; k += 1) out.push({ k: "rect", x: X(c + k) + g, y: Y(r) + g, w: cell - 2 * g, h: cell - 2 * g, rx: 0, stroke: "none", w2: 0, fill });
+  };
   // digits are the school hand of the column trainer (Primo): slanted, so a digit is put by the middle
   // of its ink (≈0.47 em from its origin), not of its advance; ink from the baseline up to 0.72 em.
   // Primo's line is thin for a 5 mm cell, so the digit is also stroked in its own colour (`outline`).
@@ -315,8 +321,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           const v = values[key] ?? "";
           const isFocus = focus === key;
           if (screen) {
-            out.push({ k: "rect", x: X(c) + cell * 0.2, y: Y(r) + cell * 0.22, w: cell * 0.6, h: cell * 0.6, rx: cell * 0.1, stroke: isFocus ? COLORS.focusStroke : "#c9d6e2", w2: lw * (isFocus ? 1.2 : 0.7), fill: isFocus ? COLORS.focus : "none", dash: isFocus ? null : `${cell * 0.08} ${cell * 0.07}` });
-            // the tap target is the whole cell (the box itself is small)
+            tint(c, r, 1, isFocus ? COLORS.focusFill : COLORS.markFill);
             out.push({ k: "rect", x: X(c), y: Y(r), w: cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank" });
           }
           if (v !== "") {
@@ -354,9 +359,11 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           const answer = it.answers[t.i];
           const mark = marks?.[key] ?? null;
           const isFocus = focus === key;
-          const fill = isFocus ? COLORS.focus : mark === "right" ? COLORS.right : mark === "wrong" ? COLORS.wrong : "none";
-          const stroke = isFocus ? COLORS.focusStroke : mark === "right" ? COLORS.rightStroke : mark === "wrong" ? COLORS.wrongStroke : COLORS.box;
-          out.push({ k: "rect", x: X(c) + 0.25, y: Y(r) + 0.25, w: t.w * cell - 0.5, h: cell - 0.5, rx: cell * 0.12, stroke, w2: isFocus || mark ? lw * 1.5 : lw, fill, blankKey: key, role: "blank" });
+          // on the screen every input cell is tinted; on paper (the PDF of a solved test too) only a
+          // checked one is — green or red, still without a frame
+          const fill = isFocus ? COLORS.focusFill : mark === "right" ? COLORS.right : mark === "wrong" ? COLORS.wrong : screen ? COLORS.cellFill : null;
+          if (fill) tint(c, r, t.w, fill);
+          out.push({ k: "rect", x: X(c), y: Y(r), w: t.w * cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank" });
           const shown = showAnswers ? (typeof answer === "number" ? String(answer) : answer) : values[key] ?? "";
           const ink = showAnswers ? COLORS.fix : COLORS.child;
           if (t.kind === "sign") {

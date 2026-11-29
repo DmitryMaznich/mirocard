@@ -99,9 +99,34 @@ describe("math_tests «Реши в столбик»", () => {
       expect(units.every((t) => t.c === w - 1)).toBe(true);
       const box = it.tokens.find((t) => t.t === "blank" && t.kind === "num");
       expect(box.c + box.w).toBe(w);
-      expect(box.w).toBe(String(it.answers[0]).length);
+      expect(box.w).toBe(4); // 3 + 2 with a new place: always four cells, whatever the answer
+      expect(String(it.answers[0]).length).toBeLessThanOrEqual(box.w);
       for (const t of it.tokens) { expect(Number.isInteger(t.c)).toBe(true); expect(t.c + (t.w ?? 1)).toBeLessThanOrEqual(w); }
     }
+  });
+
+  it("the answer cells don't tell the answer's length (owner, 2026-11-29)", () => {
+    for (const ops of ["add", "subtract"]) {
+      for (const newPlace of [true, false]) {
+        const { items } = buildBlock(colBlock({ operands: { top: 2, bottom: 2 }, ops, newPlace, seed: 5 }));
+        const widths = new Set(items.map((it) => it.tokens.find((t) => t.kind === "num").w));
+        expect([...widths]).toEqual([ops === "add" && newPlace ? 3 : 2]);
+      }
+    }
+    // in a line: the box is as wide as the settings allow, not as the longest answer drawn
+    expect(buildBlock(colBlock({ form: "line", operands: { top: 2, bottom: 2 }, ops: "add", newPlace: true })).maxNumber).toBe(999);
+    expect(buildBlock(colBlock({ form: "line", operands: { top: 2, bottom: 1 }, ops: "subtract" })).maxNumber).toBe(99);
+  });
+
+  it("input cells: tinted on the screen without a frame, nothing on paper", () => {
+    const t = normalizeTest({ title: "С", blocks: [colBlock({ count: 2 })] });
+    const layout = layoutTest(t);
+    const visible = (prims) => prims.filter((p) => p.k === "rect" && !p.role && p.fill !== "#ffffff");
+    const paper = pagePrimitives(layout, 0, { test: t });
+    expect(visible(paper)).toEqual([]);
+    const screen = pagePrimitives(layout, 0, { test: t, screen: true });
+    expect(visible(screen).length).toBeGreaterThan(0);
+    expect(visible(screen).every((p) => p.stroke === "none")).toBe(true);
   });
 
   it("marks are aux (not graded), the answer is one box per example", () => {
