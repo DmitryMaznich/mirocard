@@ -10,7 +10,7 @@
 .topic-ui-library button:focus-visible, .topic-ui-home-body button:focus-visible, .topic-ui-modes button:focus-visible, .topic-ui-sheet button:focus-visible { outline: 3px solid #4a9b8f; outline-offset: 3px; }
 
 /* ── Home: «Продолжить» + «Мои темы» ── */
-.topic-ui-home-body { width: 100%; max-width: 1120px; margin: 0 auto; padding: 18px 16px calc(24px + var(--app-safe-bottom, 0px)); box-sizing: border-box; }
+.topic-ui-home-body { width: 100%; max-width: 1120px; margin: 0 auto; padding: 18px 16px calc(24px + var(--app-safe-bottom, 0px) + var(--install-banner-h, 0px)); box-sizing: border-box; }
 .topic-ui-tab-back { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 12px 0; padding: 0 12px; border: 0; border-radius: 12px; background: #e8eee2; color: #2f5b57; font: 800 14px Nunito, sans-serif; align-self: flex-start; cursor: pointer; }
 .topic-ui-continue { background: #fffdf9; border: 1px solid #cfe0cb; border-radius: 22px; padding: 16px; box-shadow: 0 6px 18px rgba(47, 91, 87, .08); }
 .topic-ui-continue-label { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #5b8a6c; margin-bottom: 12px; }
@@ -49,7 +49,7 @@
 
 /* ── Catalog «Добавить тему» ── */
 .topic-ui-library--catalog { max-width: none; min-height: 100dvh; padding-bottom: calc(24px + var(--app-safe-bottom, 0px)); gap: 0; background: #f5f2eb; box-sizing: border-box; }
-.topic-ui-catalog-body { width: 100%; max-width: 1120px; margin: 0 auto; padding: 14px 16px 0; box-sizing: border-box; }
+.topic-ui-catalog-body { width: 100%; max-width: 1120px; margin: 0 auto; padding: 14px 16px var(--install-banner-h, 0px); box-sizing: border-box; }
 .topic-ui-search { position: relative; display: flex; align-items: center; width: 100%; margin-bottom: 10px; }
 .topic-ui-search svg { position: absolute; left: 14px; width: 20px; height: 20px; color: #5e7b64; pointer-events: none; }
 .topic-ui-search input { width: 100%; min-width: 0; min-height: 48px; border: 1px solid #c9d6c4; border-radius: 14px; padding: 12px 14px 12px 44px; background: #fff; font: 16px Nunito, sans-serif; color: #263b31; box-sizing: border-box; }
@@ -106,7 +106,7 @@
 /* ── Exercise picker ── */
 /* The exercise list keeps the app's screen header (.screen-header); only the
    body under it is restyled. */
-.topic-ui-modes { max-width: none; padding-bottom: calc(24px + var(--app-safe-bottom, 0px)); box-sizing: border-box; gap: 0; background: #f5f2eb; }
+.topic-ui-modes { max-width: none; padding-bottom: calc(24px + var(--app-safe-bottom, 0px) + var(--install-banner-h, 0px)); box-sizing: border-box; gap: 0; background: #f5f2eb; }
 .topic-ui-modes .topic-language-bar { width: 100%; max-width: 1120px; margin: 12px auto 0; padding: 0 16px; box-sizing: border-box; }
 .topic-ui-header-text-btn { width: auto; padding: 0 10px; font-size: 13px; font-family: inherit; }
 .topic-ui-modes .mode-list { display: grid; grid-template-columns: minmax(0, 1fr); list-style: none; width: 100%; max-width: 1120px; margin: 0 auto; padding: 14px 16px 0; box-sizing: border-box; gap: 8px; }

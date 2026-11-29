@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getApiToken } from "@/core/api";
 
 // GET /api/photos/:hash now requires an authenticated request (closing what
@@ -13,27 +13,30 @@ import { getApiToken } from "@/core/api";
 export default function AuthenticatedImage({ src, alt = "", ...rest }) {
   const isPhotoUrl = Boolean(src) && src.includes("/photos/");
   const [blobSrc, setBlobSrc] = useState(null);
+  // The blob: URL on screen, revoked only once replaced or on unmount — never
+  // while the <img> still shows it (a dead URL = a broken photo and
+  // net::ERR_FILE_NOT_FOUND each time a sync swapped the photo reference).
+  const shownUrl = useRef(null);
+  useEffect(() => () => { if (shownUrl.current) URL.revokeObjectURL(shownUrl.current); }, []);
 
   useEffect(() => {
     if (!isPhotoUrl) return undefined;
 
     let cancelled = false;
-    let objectUrl = null;
     const token = getApiToken();
 
     fetch(src, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)
       .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((blob) => {
         if (cancelled) return;
-        objectUrl = URL.createObjectURL(blob);
-        setBlobSrc(objectUrl);
+        const previous = shownUrl.current;
+        shownUrl.current = URL.createObjectURL(blob);
+        setBlobSrc(shownUrl.current);
+        if (previous) URL.revokeObjectURL(previous);
       })
       .catch(() => { if (!cancelled) setBlobSrc(null); });
 
-    return () => {
-      cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
+    return () => { cancelled = true; };
   }, [src, isPhotoUrl]);
 
   const resolvedSrc = isPhotoUrl ? blobSrc : (src ?? null);

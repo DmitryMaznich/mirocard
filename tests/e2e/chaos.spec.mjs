@@ -220,7 +220,8 @@ test("chaos: пробный период закончился — что вид�
   const card = catalogRow(page, DECK);
   const label = (await card.innerText()).replace(/\s+/g, " ");
   test.info().annotations.push({ type: "trial-expired", description: `deck card after expiry: ${label}` });
-  const open = card.getByRole("button", { name: /Открыть|По подписке/ }).first();
+  // The row's own action (✓ open / ↓ add / «По подписке»), whatever the deck's access is now.
+  const open = card.locator(".topic-ui-get");
   await open.click().catch(() => {});
   await page.waitForTimeout(3000);
   await page.screenshot({ path: `output/e2e-shots/trial-expired-open-${test.info().project.name}.png`, fullPage: true });
