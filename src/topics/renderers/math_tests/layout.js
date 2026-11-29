@@ -369,8 +369,11 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           // an empty notebook cell inside an example reads as a space (owner, 2026-11-29); an example
           // whose only box is its answer at the end (and a column) has none
           if (!screen && hasGap(it)) {
-            const g = cell * (t.w === 1 ? 0.14 : 0.08);
-            out.push({ k: "rect", x: X(c) + g, y: Y(r) + g, w: t.w * cell - 2 * g, h: cell - 2 * g, rx: cell * 0.12, stroke: COLORS.gap, w2: lw * 0.8, fill: "none" });
+            // around the cells, just outside their grid lines — inside them the box looked smaller than a
+            // cell (owner, 2026-11-29)
+            const sw = lw * 0.8;
+            const g = sw / 2 + 0.12;
+            out.push({ k: "rect", x: X(c) - g, y: Y(r) - g, w: t.w * cell + 2 * g, h: cell + 2 * g, rx: cell * 0.08, stroke: COLORS.gap, w2: sw, fill: "none" });
           }
           out.push({ k: "rect", x: X(c), y: Y(r), w: t.w * cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank" });
           const shown = showAnswers ? (typeof answer === "number" ? String(answer) : answer) : values[key] ?? "";
