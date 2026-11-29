@@ -1,4 +1,5 @@
 import { createCarHorn } from './hornSound.js';
+import { createCatMeow } from './meowSound.js';
 
 // Optional, finite celebrations using the finished drawing's own parts.
 // The car's brief horn plays only after explicit completion; nothing loops.
@@ -8,9 +9,57 @@ let snowfallId = 0;
 export function createDrawingFinale(svg, lesson, options = {}) {
   let frame = null, cleanup = null;
   const horn = lesson.finale?.type === 'car-drive' ? options.horn ?? createCarHorn() : null;
+  const meow = lesson.finale?.type === 'cat' ? options.meow ?? createCatMeow() : null;
   function stop() {
     if (frame !== null) cancelAnimationFrame(frame);
-    frame = null; horn?.stop(); cleanup?.(); cleanup = null;
+    frame = null; horn?.stop(); meow?.stop(); cleanup?.(); cleanup = null;
+  }
+  function playCat(config, reducedMotion) {
+    const parts = part => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === part);
+    const tail = parts(config.tail?.part), mouth = parts(config.mouth?.part);
+    const eyes = (config.eyes ?? []).map(eye => ({ ...eye, nodes: parts(eye.part) }));
+    if (!tail.length || !mouth.length || eyes.length !== 2 || eyes.some(eye => !eye.nodes.length)) return false;
+    meow?.play();
+    if (reducedMotion) return false;
+    const originals = [...tail, ...mouth, ...eyes.flatMap(eye => eye.nodes)].map(node => [node, node.getAttribute('transform'), node.getAttribute('opacity')]);
+    const layer = document.createElementNS(ns, 'g'); layer.dataset.finale = 'cat'; layer.setAttribute('aria-hidden', 'true'); layer.setAttribute('pointer-events', 'none');
+    const colors = svg.querySelector('[data-layer="colors"]');
+    const patches = document.createElementNS(ns, 'g'); patches.dataset.catEyePatches = '';
+    if (colors) colors.insertBefore(patches, colors.firstChild); else svg.insertBefore(patches, svg.firstChild);
+    for (const eye of eyes) {
+      const shape = eye.nodes.find(node => node.tagName.toLowerCase() === 'path');
+      if (!shape) continue;
+      const patch = shape.cloneNode(false); patch.removeAttribute('data-finish-part'); patch.removeAttribute('id');
+      patch.setAttribute('style', `fill:${config.eyePatch ?? '#efaa6c'};stroke:none`); patch.setAttribute('opacity', '0'); patches.append(patch); eye.patch = patch;
+    }
+    const opening = document.createElementNS(ns, 'ellipse');
+    const [mx, my] = config.mouth.centre;
+    for (const [key, value] of Object.entries({ cx: mx, cy: my+3, rx: 7, ry: 0, fill: '#593b34', opacity: 0, 'data-cat-mouth': '' })) opening.setAttribute(key, value);
+    layer.append(opening); svg.append(layer);
+    cleanup = () => { for (const [node, transform, opacity] of originals) {
+      if (transform === null) node.removeAttribute('transform'); else node.setAttribute('transform', transform);
+      if (opacity === null) node.removeAttribute('opacity'); else node.setAttribute('opacity', opacity);
+    } patches.remove(); layer.remove(); };
+    let elapsed = 0, last = performance.now();
+    function tick(now) {
+      elapsed += Math.min(64, now-last); last = now; const t = elapsed/1000;
+      const envelope = smooth(t/.6)*(1-smooth((t-4.2)/.8));
+      const ty = config.tail.root[1];
+      // The base stays attached; a small slow sway is strongest at the tip.
+      const shear = .055*Math.sin(t*2.3)*envelope;
+      for (const node of tail) node.setAttribute('transform', `matrix(1 0 ${shear} 1 ${-ty*shear} 0)`);
+      const blink = Math.max(...[1.5, 3.65].map(start => smooth((t-start)/.16)*(1-smooth((t-start-.21)/.23))));
+      for (const eye of eyes) {
+        const [ex, ey] = eye.centre;
+        for (const node of eye.nodes) node.setAttribute('transform', `translate(${ex} ${ey}) scale(1 ${1-.93*blink}) translate(${-ex} ${-ey})`);
+        eye.patch?.setAttribute('opacity', String(smooth(blink/.12)));
+      }
+      const speaking = smooth((t-.20)/.14)*(1-smooth((t-.91)/.30));
+      opening.setAttribute('ry', String(9*speaking)); opening.setAttribute('opacity', String(speaking));
+      for (const node of mouth) node.setAttribute('opacity', String(1-speaking));
+      if (t >= 5) { stop(); return; } frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick); return true;
   }
   function playHouse(config) {
     const smoke = [...svg.querySelectorAll('path[data-finish-part]')].filter(node => node.dataset.finishPart === config.smoke?.part);
@@ -416,6 +465,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (document.hidden) return false;
     const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
+    if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
     if (config?.type === 'snowfall') return playSnowfall(config);
     if (config?.type === 'house-evening') return playHouse(config);
@@ -475,5 +525,5 @@ export function createDrawingFinale(svg, lesson, options = {}) {
   }
   const onVisibility = () => { if (document.hidden) stop(); };
   document.addEventListener('visibilitychange', onVisibility);
-  return { play, stop, setSoundEnabled(value) { horn?.setEnabled(value); }, dispose() { stop(); horn?.dispose(); document.removeEventListener('visibilitychange', onVisibility); } };
+  return { play, stop, setSoundEnabled(value) { horn?.setEnabled(value); meow?.setEnabled(value); }, dispose() { stop(); horn?.dispose(); meow?.dispose(); document.removeEventListener('visibilitychange', onVisibility); } };
 }

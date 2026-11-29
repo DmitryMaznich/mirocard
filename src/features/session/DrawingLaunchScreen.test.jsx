@@ -28,7 +28,7 @@ it('chooses a drawing before settings and saves exactly the chosen card and sett
   expect(host.querySelector('h1').textContent).toBe('Выберите рисунок');
   expect(host.querySelectorAll('.drawing-card')).toHaveLength(2);
   expect(host.textContent).not.toContain('Начать занятие');
-  await click('Снеговик'); expect(host.querySelector('h1').textContent).toBe('Снеговик');
+  await click('Снеговик'); expect(host.querySelector('h1').textContent).toBe('Настройки');
   expect(host.textContent).not.toContain('Понятия');
   expect(host.querySelectorAll('.drawing-card')).toHaveLength(0);
   await click('Медленно');
@@ -40,12 +40,12 @@ it('returns from settings to the drawing gallery and can choose a different draw
   await act(async () => root.render(<DrawingLaunchScreen />)); await click('Домик');
   await act(async () => host.querySelector('.back-btn').click());
   expect(host.querySelector('h1').textContent).toBe('Выберите рисунок'); await click('Снеговик');
-  expect(host.querySelector('h1').textContent).toBe('Снеговик');
+  expect(host.querySelector('h1').textContent).toBe('Настройки');
   expect(mocks.persist).not.toHaveBeenCalled();
 });
 it('opens the current drawing settings directly only when returning from a running session', async () => {
   useAppStore.setState({ sessionReturnScreen: 'session', studentTopicLinks: { kid_drawing: { params: { byMode: { drawing_steps: { drawingCardId: 'yellow_house' } } } } } });
-  await act(async () => root.render(<DrawingLaunchScreen />)); expect(host.querySelector('h1').textContent).toBe('Домик');
+  await act(async () => root.render(<DrawingLaunchScreen />)); expect(host.querySelector('h1').textContent).toBe('Настройки');
 });
 it('starts at the gallery for a new visit even when an older drawing is saved', async () => {
   useAppStore.setState({ studentTopicLinks: { kid_drawing: { params: { byMode: { drawing_steps: { drawingCardId: 'yellow_house' } } } } } });

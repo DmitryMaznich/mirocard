@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.51.0",
+    "version": "0.52.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -752,6 +752,14 @@
       "label": "Зебра и бабочка",
       "image": "media/zebra_butterfly.svg",
       "lessonFile": "lessons/zebra_butterfly.json"
+    },
+    {
+      "id": "ginger_cat",
+      "conceptId": "ginger_cat",
+      "primary": true,
+      "label": "Рыжая кошка",
+      "image": "media/ginger_cat.svg",
+      "lessonFile": "lessons/ginger_cat.json"
     },
     {
       "id": "first_lines:short_line",

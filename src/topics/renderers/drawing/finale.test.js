@@ -378,3 +378,37 @@ describe('striped fish finale', () => {
     expect(nodes.slice(1).every(node => !node.hasAttribute('transform'))).toBe(true);
   });
 });
+
+describe('cat completion', () => {
+  let meow, lesson, before;
+  beforeEach(() => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="colors"><g data-finish-part="tail"><path d="M10 100L20 20"/></g><g data-finish-part="eye-left"><path d="M30 30L35 35"/></g><g data-finish-part="eye-right"><path d="M50 30L55 35"/></g></g><g data-layer="drawing"><path data-finish-part="tail" d="M10 100L20 20"/><path data-finish-part="eye-left" d="M30 30L35 35"/><path data-finish-part="eye-right" d="M50 30L55 35"/><path data-finish-part="mouth" d="M30 60L40 60" transform="translate(0 1)"/></g>';
+    before = svg.innerHTML;
+    meow = { play: vi.fn(), stop: vi.fn(), setEnabled: vi.fn(), dispose: vi.fn() };
+    lesson = { finale: { type: 'cat', tail: { part: 'tail', root: [10, 100] }, eyes: [{ part: 'eye-left', centre: [32, 32] }, { part: 'eye-right', centre: [52, 32] }], mouth: { part: 'mouth', centre: [35, 60] } } };
+    controller = createDrawingFinale(svg, lesson, { meow });
+  });
+  it('meows once, blinks both real eyes, sways the complete tail and restores the exact drawing', () => {
+    expect(controller.play()).toBe(true); expect(meow.play).toHaveBeenCalledOnce();
+    advance(500);
+    expect(Number(svg.querySelector('[data-cat-mouth]').getAttribute('ry'))).toBeGreaterThan(8);
+    const tails = [...svg.querySelectorAll('[data-finish-part="tail"]')];
+    expect(tails[0].getAttribute('transform')).toEqual(tails[1].getAttribute('transform'));
+    expect(tails[0].getAttribute('transform')).not.toContain('matrix(1 0 0 ');
+    advance(1200);
+    const left = svg.querySelector('[data-layer="drawing"] [data-finish-part="eye-left"]');
+    expect(left.getAttribute('transform')).toContain('scale(1 0.0');
+    expect(svg.querySelector('[data-cat-eye-patches] path').getAttribute('opacity')).toBe('1');
+    advance(3500); expect(svg.innerHTML).toBe(before); expect(queue.size).toBe(0);
+  });
+  it('restores on interruption and replay; mute, visibility and reduced motion are respected', () => {
+    controller.play(); advance(900); controller.play(); expect(svg.querySelectorAll('[data-finale="cat"]')).toHaveLength(1);
+    controller.setSoundEnabled(false); expect(meow.setEnabled).toHaveBeenCalledWith(false);
+    controller.stop(); expect(svg.innerHTML).toBe(before);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true); expect(controller.play()).toBe(false);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.stubGlobal('matchMedia', () => ({ matches: true })); expect(controller.play()).toBe(false);
+    expect(svg.innerHTML).toBe(before);
+  });
+});

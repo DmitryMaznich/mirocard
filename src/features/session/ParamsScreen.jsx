@@ -2594,13 +2594,13 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
 
   return (
     <div className={preview ? "screen topic-ui-params" : "screen"}>
-      <div className="screen-header">
+      <div className={drawingCard ? "screen-header drawing-settings-header" : "screen-header"}>
         <button className="back-btn" onClick={() => onDrawingBack ? onDrawingBack() : setScreen(modeBackScreen)}><BackArrowIcon /></button>
-        <h1 className="screen-title">{drawingCard?.label ?? modeTitle}</h1>
+        <h1 className="screen-title">{drawingCard ? "Настройки" : modeTitle}</h1>
         <button className="header-info-btn" onClick={() => setShowModeInfo(true)} title={tr("mode.about")}>?</button>
       </div>
 
-      {drawingCard && <div className="drawing-launch-summary"><DrawingCover card={drawingCard} topicId={activeTopicId} loadTopicFileUrl={loadTopicFileUrl} /><p>Настройки перед рисованием</p></div>}
+      {drawingCard && <div className="drawing-launch-summary"><DrawingCover card={drawingCard} topicId={activeTopicId} loadTopicFileUrl={loadTopicFileUrl} /></div>}
       {needsContentLanguage && <div className="param-hint" role="alert"><p>{tr("topicLanguage.required")}</p><button className="link-btn" onClick={() => requestTopicLanguage({ record: topicRecord })}>{tr("topicLanguage.change")}</button></div>}
       <div className="params-layout">
         {/* Left info column — visible only on tablet via CSS */}

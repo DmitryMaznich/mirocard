@@ -52,6 +52,7 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
       const ink = lesson.palette?.find(tool => tool.id === step.tool)?.color;
       if (ink) node.style.stroke = ink;
     }
+    if (Number.isFinite(item.strokeWidth) && item.strokeWidth > 0) node.setAttribute("stroke-width", item.strokeWidth);
     if (item.fill) node.dataset.fill = item.fill;
     const part = item.part ?? step?.part;
     if (part) node.dataset.finishPart = part;
