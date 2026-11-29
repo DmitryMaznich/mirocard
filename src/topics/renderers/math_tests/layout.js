@@ -251,17 +251,28 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
 
   const text = (s, x, y, size, opts = {}) => out.push({ k: "text", text: String(s), x, y, size, weight: opts.weight ?? 700, fill: opts.fill ?? COLORS.ink, anchor: opts.anchor ?? "start" });
   const digitStroke = cell * 0.04;
-  const digitAt = (s, c, r, fill = COLORS.ink) => {
-    const g = PRIMO_DIGITS[String(s)];
+  // one Primo digit, its ink box `w` × `h` with the bottom-right corner at (xr, yb) — outer edge of the
+  // stroked ink
+  const glyphAt = (ch, xr, yb, w, h, fill, stroke = digitStroke) => {
+    const g = PRIMO_DIGITS[String(ch)];
     if (!g) return;
     const [x0, y0, x1, y1] = g.box;
-    const pad = digitStroke / 2; // the outer edge of the stroked ink lands on the line
-    const sy = (cell - 2 * pad) / (y1 - y0);
-    const sx = ((DIGIT_SPAN[s] ?? DIGIT_SPAN.default) * cell - 2 * pad) / (x1 - x0);
-    const tx = X(c + 1) - pad - sx * x1;
-    const ty = Y(r + 1) - pad + sy * y0;
-    out.push({ k: "glyph", ch: String(s), d: g.d, m: [sx, 0, 0, -sy, tx, ty], fill, sw: digitStroke / sy });
+    const pad = stroke / 2;
+    const sy = (h - 2 * pad) / (y1 - y0);
+    const sx = (w - 2 * pad) / (x1 - x0);
+    // `ink`: the box the stroked digit fills — [left, top, width, height]
+    out.push({ k: "glyph", ch: String(ch), d: g.d, m: [sx, 0, 0, -sy, xr - pad - sx * x1, yb - pad + sy * y0], fill, sw: stroke / sy, ink: [xr - w, yb - h, w, h] });
   };
+  // on the cell's bottom line; a line's width short of the top and the right one (owner, 2026-11-29) —
+  // so a digit never touches the frame of a box, the rule of a column or the cell on its right
+  const gap = lw * 1.2;
+  const digitAt = (s, c, r, fill = COLORS.ink) =>
+    glyphAt(s, X(c + 1) - gap, Y(r + 1), (DIGIT_SPAN[s] ?? DIGIT_SPAN.default) * (cell - gap), cell - gap, fill);
+  // a carry / borrowed digit over a column: small, as in a notebook — about half a cell high, just
+  // over the number; the same slant and proportions as the big digits
+  const MARK_H = 0.48;
+  const markAt = (ch, xr, r) =>
+    glyphAt(ch, xr, Y(r + 1) - cell * 0.1, (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H, cell * MARK_H, COLORS.child, digitStroke * 0.8);
   // + − = drawn as strokes so they look the same on screen and in the PDF
   const opAt = (op, cx, cy, size, stroke = COLORS.ink) => {
     const a = size * 0.3;
@@ -349,17 +360,17 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             // stands in front of the place's number, the same size — in front of the lent-down digit over a crossed
             // one («12»), or, over a digit not crossed, low on the left, just in front of the digit
             const str = String(v).slice(0, 2);
-            const fs = cell * 0.62;
-            const small = fs; // the same size as the other marks, as in a notebook (owner, 2026-11-15)
             const crossed = Boolean(values[`${itemKey}:x${t.pos}`]);
-            const glyph = (ch, x, size) => out.push({ k: "text", text: ch, x, y: Y(r + 0.52) + fs * 0.35, size, weight: 400, fill: COLORS.child, anchor: "start", font: "primo", outline: cell * 0.035 });
-            if (it.column?.op === "subtract" && str === "1" && !crossed) glyph("1", X(c) + cell * 0.04, small);
+            const mw = (ch) => (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H;
+            if (it.column?.op === "subtract" && str === "1" && !crossed) markAt("1", X(c) + cell * 0.04 + mw("1"), r);
             else if (str.length === 2) {
-              const step = small * 0.47 * 1.15; // the «1», then the digit right after it
-              const start = X(c + 0.5) - (step + fs * 0.5) / 2; // the pair centred over the place
-              glyph(str[0], start, small);
-              glyph(str[1], start + step, fs);
-            } else glyph(str, X(c + 0.5) - fs * 0.47, fs);
+              // the «1», then the digit right after it, the pair centred over the place
+              const step = cell * 0.08;
+              const total = mw(str[0]) + step + mw(str[1]);
+              const x0 = X(c + 0.5) - total / 2;
+              markAt(str[0], x0 + mw(str[0]), r);
+              markAt(str[1], x0 + total, r);
+            } else markAt(str, X(c + 0.5) + mw(str) / 2, r);
           }
           continue;
         }

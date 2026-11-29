@@ -118,6 +118,22 @@ describe("math_tests «Реши в столбик»", () => {
     expect(buildBlock(colBlock({ form: "line", operands: { top: 2, bottom: 1 }, ops: "subtract" })).maxNumber).toBe(99);
   });
 
+  it("a digit stands on the cell's bottom line, a line's width short of its top and right side", () => {
+    const t = normalizeTest({ title: "С", blocks: [colBlock({ count: 2 })] });
+    const layout = layoutTest(t);
+    const { cell, ox, oy } = layout.grid;
+    for (const p of pagePrimitives(layout, 0, { test: t }).filter((q) => q.k === "glyph" && q.fill !== "#1d4ed8")) {
+      const [x, y, w, h] = p.ink;
+      const bottom = (y + h - oy) / cell;
+      const right = (x + w - ox) / cell;
+      expect(Math.abs(bottom - Math.round(bottom))).toBeLessThan(1e-9); // on the line
+      const topGap = y - (oy + (Math.round(bottom) - 1) * cell);
+      const rightGap = ox + Math.ceil(right) * cell - (x + w);
+      expect(topGap).toBeGreaterThan(0);
+      expect(rightGap).toBeCloseTo(topGap, 6);
+    }
+  });
+
   it("input cells: tinted on the screen without a frame, nothing on paper", () => {
     const t = normalizeTest({ title: "С", blocks: [colBlock({ count: 2 })] });
     const layout = layoutTest(t);
@@ -154,7 +170,7 @@ describe("math_tests «Реши в столбик»", () => {
     const layout = layoutTest(t);
     const prims = pagePrimitives(layout, 0, { test: t, values: { "c:0:x1": "x", "c:0:m1": "4" } });
     expect(prims.some((p) => p.k === "line" && p.stroke === "#1d4ed8")).toBe(true);
-    expect(prims.some((p) => p.k === "text" && p.text === "4" && p.fill === "#1d4ed8")).toBe(true);
+    expect(prims.some((p) => p.k === "glyph" && p.ch === "4" && p.fill === "#1d4ed8")).toBe(true);
     // no tap targets or dashed boxes on paper
     expect(prims.some((p) => p.role === "cross" || p.dash)).toBe(false);
   });

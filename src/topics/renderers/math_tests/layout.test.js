@@ -86,13 +86,14 @@ describe("math_tests blocks", () => {
     const k = `${t.blocks[0].id}:${it0.index}`;
     const values = { [`${k}:m1`]: "12", [`${k}:x1`]: "x", [`${k}:m0`]: "1" };
     const prims = pagePrimitives(layout, 0, { test: t, values });
-    const marks = prims.filter((p) => p.k === "text" && p.font === "primo" && p.fill === COLORS.child);
-    const two = marks.find((p) => p.text === "2");
-    const ones = marks.filter((p) => p.text === "1");
+    const marks = prims.filter((p) => p.k === "glyph" && p.fill === COLORS.child);
+    const two = marks.find((p) => p.ch === "2");
+    const ones = marks.filter((p) => p.ch === "1");
     expect(ones).toHaveLength(2);
-    expect(ones.every((p) => p.size === two.size)).toBe(true); // one size, as in a notebook
+    expect(ones.every((p) => p.ink[3] === two.ink[3])).toBe(true); // one size, as in a notebook
+    expect(two.ink[3]).toBeLessThan(layout.grid.cell * 0.6); // small: about half a cell
     // the tens: «1» just in front of «2»; the units: a lone «1» at the left of its cell
-    const tensOne = ones.find((p) => p.x < two.x && two.x - p.x < two.size);
+    const tensOne = ones.find((p) => p.ink[0] < two.ink[0] && two.ink[0] - (p.ink[0] + p.ink[2]) < two.ink[2]);
     expect(tensOne).toBeTruthy();
   });
 });
