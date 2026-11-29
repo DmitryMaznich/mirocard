@@ -6,7 +6,7 @@ import { openDb } from "@/core/db";
 import { importTopic } from "@/topics/topicLoader";
 import { handleAdvance, handleAnswer, handleStreakReset } from "../sessionEngine";
 import { buildGeneratedSessionState, resolveModeSelection } from "../useSessionEngine";
-import { evaluateLineOperationStroke, generateLineOperationTasks, lineExamplePoints, LINE_OPERATIONS_MODE } from "./model";
+import { evaluateLineOperationStroke, generateLineOperationTasks, isLineOperationDotTap, lineExamplePoints, lineOperationDot, LINE_OPERATIONS_MODE } from "./model";
 
 const topicId = "symmetry_draw";
 const card = { id: "line_operations_board", conceptId: "line_operations_board" };
@@ -14,10 +14,11 @@ const card = { id: "line_operations_board", conceptId: "line_operations_board" }
 describe("line operations", () => {
   it.each(["plus", "minus", "mixed"])("generates playable cards for %s", (selection) => {
     const tasks = generateLineOperationTasks(selection, card);
-    expect(tasks).toHaveLength(16);
+    expect(tasks).toHaveLength(selection === "mixed" ? 24 : 16);
     if (selection === "mixed") {
-      expect(tasks.filter(({ operation }) => operation === "plus")).toHaveLength(8);
-      expect(tasks.filter(({ operation }) => operation === "minus")).toHaveLength(8);
+      const [allPlus, allMinus] = ["plus", "minus"].map((operation) => generateLineOperationTasks(operation, card));
+      expect(tasks.filter(({ operation }) => operation === "plus")).toEqual(allPlus.slice(0, 12));
+      expect(tasks.filter(({ operation }) => operation === "minus")).toEqual(allMinus.slice(0, 12));
       expect(tasks.some((task, index) => task.operation === tasks[index + 1]?.operation)).toBe(true);
     } else {
       expect(tasks.every(({ operation }) => operation === selection)).toBe(true);
@@ -25,19 +26,48 @@ describe("line operations", () => {
     for (const task of tasks) {
       expect(task.target.length).toBeGreaterThan(0);
       for (const path of [...task.first, ...task.second]) {
+        expect(lineExamplePoints(path).every((point) => point?.length === 2)).toBe(true);
+        if (!path.every((node) => /^\d{2}$/.test(node))) continue;
         for (let i = 1; i < path.length; i += 1) {
           const [x1, y1] = [...path[i - 1]].map(Number);
           const [x2, y2] = [...path[i]].map(Number);
-          expect(Math.abs(x1 - x2) + Math.abs(y1 - y2)).toBe(1);
-          expect([1, 2]).toContain(x1 === x2 ? x1 : y1);
+          expect(Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2))).toBe(1);
+          if (x1 === x2 || y1 === y2) expect([1, 2]).toContain(x1 === x2 ? x1 : y1);
         }
       }
       const target = new Set(task.target);
       for (const edge of task.target) {
+        if (edge === lineOperationDot) {
+          expect(isLineOperationDotTap(lineExamplePoints([edge]), target)).toBe(true);
+          continue;
+        }
         const nodes = edge.split("-");
         expect(evaluateLineOperationStroke(lineExamplePoints(nodes.reverse()), target)).toEqual({ kind: "correct", edges: [edge] });
       }
     }
+  });
+
+  it("combines full diagonals at the center and removes the X from the star", () => {
+    const plus = generateLineOperationTasks("plus", card);
+    const cross = plus.find((task) => task.first[0][0] === "upperLeft" && task.second[0][0] === "lowerLeft");
+    const star = plus.find((task) => task.first[0][0] === "upperLeft" && task.second[0][0] === "left");
+    expect(star.target).toHaveLength(8);
+    const [start, , end] = lineExamplePoints(cross.first[0]);
+    expect(evaluateLineOperationStroke([end, start], new Set(cross.target))).toMatchObject({ kind: "correct", edges: ["center-lowerRight", "center-upperLeft"] });
+    const minusStar = generateLineOperationTasks("minus", card).find((task) => task.first.length === 4 && task.first[0][0] === "upperLeft");
+    expect(new Set(minusStar.target)).toEqual(new Set(["center-left", "center-right", "center-up", "center-down"]));
+    expect(evaluateLineOperationStroke([end, start], new Set(minusStar.target)).kind).toBe("incorrect");
+  });
+
+  it("leaves a dot after subtracting the triangle and accepts a tap near the center", () => {
+    const task = generateLineOperationTasks("minus", card).find(({ target }) => target.includes(lineOperationDot));
+    expect(task.second).toEqual([task.first[0]]);
+    expect(task.target).toEqual([lineOperationDot]);
+    const target = new Set(task.target);
+    expect(isLineOperationDotTap([[52, 49]], target)).toBe(true);
+    expect(isLineOperationDotTap([[39, 39]], target)).toBe(false);
+    expect(evaluateLineOperationStroke([[39, 39], [61, 61]], target).kind).toBe("incorrect");
+    expect(isLineOperationDotTap([[50, 50]], new Set())).toBe(false);
   });
 
   it("combines all the segments from the two drawings", () => {

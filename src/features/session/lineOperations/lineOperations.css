@@ -69,6 +69,7 @@
 .line-operations__grid { fill: none; stroke: #2239412b; stroke-width: .65; }
 .line-operations__frame { fill: none; stroke: currentColor; stroke-width: 2.1; }
 .line-operations__ink { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.line-operations__dot { fill: currentColor; }
 .line-operations__response { color: var(--line-ink); }
 .line-operations__invalid { color: var(--line-amber); opacity: .72; }
 .line-operations__result--retry { color: var(--line-amber); }
