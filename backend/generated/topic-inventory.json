@@ -1038,10 +1038,22 @@
       "version": "2.12.0",
       "renderer": "phonetic_analysis",
       "sources": [
+        "public/decks/phonetic_analysis_v2.12.0.zip",
         "src/topics/renderers/phonetic_analysis",
         "tools/phonetic_analysis/topic.json"
       ],
-      "bundle": null,
+      "bundle": {
+        "version": "2.12.0",
+        "url": "./decks/phonetic_analysis_v2.12.0.zip",
+        "title": {
+          "ru": "Буквы и звуки",
+          "en": "Letters and Sounds"
+        },
+        "description": "Повторение пройденных букв и звуков. Узнать букву, найти её среди других; услышать звук в слове и показать, где он: в начале, в конце, в середине. Под картинкой — звуковая схема: одна клетка = один звук.",
+        "renderer": "phonetic_analysis",
+        "modes": 6,
+        "cards": 31
+      },
       "builtin": false,
       "catalogEntry": {
         "id": "phonetic_analysis",
@@ -1059,7 +1071,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-11-29T19:50:29+00:00"
     },
     {
       "id": "place_value",
