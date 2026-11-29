@@ -288,3 +288,43 @@ button.pa-plate { font-family: inherit; font-weight: 800; color: #1f2937; cursor
 .pa-need-more { max-width: 420px; text-align: center; font-size: 18px; line-height: 1.5; color: #374151; }
 .pa-btn { background: #4a9b8f; color: #fff; font: inherit; font-weight: 800; font-size: 17px; border: 0; border-radius: 14px; padding: 12px 28px; box-shadow: 0 4px 0 #2a6b60; cursor: pointer; }
 .pa-btn:active { transform: translateY(3px); box-shadow: none; }
+
+/* --- «Набери слово ★» (TypeWordTask): a full ЙЦУКЕН keyboard under the scheme.
+   Mockup docs/mockups/letters-and-sounds/keyboard-v01.html --- */
+.pa-kbd {
+  flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--kgap);
+  container-type: inline-size;
+  --kgap: clamp(3px, 0.9vw, 8px);
+  --key: min(calc((100cqi - 11 * var(--kgap)) / 12), 78px, 8.4vh);
+}
+.pa-kbd__row { display: flex; gap: var(--kgap); }
+.pa-key {
+  width: var(--key);
+  /* phones: 12 keys can't be wide enough for a child's finger — taller instead */
+  height: max(calc(var(--key) * 1.12), min(54px, 7vh));
+  border-radius: calc(var(--key) * 0.2); border: 2.5px solid #cbd5e1; background: #fff;
+  box-shadow: 0 4px 0 #cbd5e1; display: grid; place-items: center; padding: 0;
+  font-family: inherit; font-size: max(calc(var(--key) * 0.56), 19px); font-weight: 800; color: #1f2937; line-height: 1;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.pa-key:active { transform: translateY(4px); box-shadow: none; }
+.pa-key:disabled { cursor: default; }
+.pa-key--bad { border-color: #ef4444; background: #fef2f2; color: #b91c1c; box-shadow: 0 4px 0 #fca5a5; animation: pa-shake 0.4s ease; }
+/* after 2 mistakes on one cell the right key glows: teal = help, not «correct» */
+.pa-key--hint {
+  position: relative; z-index: 1;
+  border: 3.5px solid #4a9b8f; background: #d5efe9; color: #134e48;
+  box-shadow: 0 4px 0 #2a6b60, 0 0 0 5px rgba(74, 155, 143, 0.45);
+  animation: pa-hint 1.2s ease-in-out infinite;
+}
+@keyframes pa-hint { 50% { box-shadow: 0 4px 0 #2a6b60, 0 0 0 10px rgba(74, 155, 143, 0.22); } }
+/* «Картинка: Нет» — a big speaker in the picture's place */
+.pa-listen {
+  width: min(70cqmin, 260px); height: min(70cqmin, 260px); border-radius: 50%;
+  border: none; background: #4a9b8f; box-shadow: 0 7px 0 #2a6b60; display: grid; place-items: center; padding: 0;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 0.2s;
+}
+.pa-listen:active { transform: translateY(7px); box-shadow: none; }
+.pa-listen svg { width: 52%; height: 52%; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pa-listen--playing { box-shadow: 0 7px 0 #2a6b60, 0 0 0 12px rgba(74, 155, 143, 0.22), 0 0 0 26px rgba(74, 155, 143, 0.1); }

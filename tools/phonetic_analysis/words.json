@@ -6,6 +6,7 @@
    "pic": "аист, белая птица на длинных красных ногах",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "А",
    "targets": [
@@ -34,6 +35,7 @@
    "pic": "городской автобус сбоку",
    "note": "в перед т звучит [ф]",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "А",
    "targets": [
@@ -66,6 +68,7 @@
    "pic": "целый арбуз",
    "note": "з на конце звучит [с]",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "А",
    "targets": [
@@ -94,6 +97,7 @@
    "pic": "серый ослик",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "О",
    "targets": [
@@ -118,6 +122,7 @@
    "pic": "очки",
    "note": "к перед и мягкий",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "О",
    "targets": [
@@ -138,6 +143,7 @@
    "pic": "утка",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "У",
    "targets": [
@@ -162,6 +168,7 @@
    "pic": "ухо человека",
    "note": "о на конце безударное",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "У",
    "targets": [
@@ -182,6 +189,7 @@
    "pic": "удочка",
    "note": "о безударная",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "У",
    "targets": [
@@ -210,6 +218,7 @@
    "pic": "иголка с ниткой",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "И",
    "targets": [
@@ -242,6 +251,7 @@
    "pic": "индюк",
    "note": "д перед ю мягкий",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "И",
    "targets": [
@@ -266,6 +276,7 @@
    "pic": "жёлтый экскаватор с ковшом, сбоку",
    "note": "Э безударная — проверить на слух; к и а по два раза, о безударная",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Э",
    "targets": [
@@ -298,6 +309,7 @@
    "pic": "банан",
    "note": "н и а по два раза",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Б",
    "targets": [
@@ -314,6 +326,7 @@
    "pic": "бусы надеты на шею женщины, крупный план шеи и ключиц, лицо за кадром (кадр обрезан по подбородку), бусы из крупных бусин в центре кадра",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Б",
    "targets": [
@@ -342,6 +355,7 @@
    "pic": "бант",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Б",
    "targets": [
@@ -370,6 +384,7 @@
    "pic": "деревянная бочка",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Б",
    "targets": [
@@ -398,6 +413,7 @@
    "pic": "собака",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -418,6 +434,7 @@
    "pic": "один отдельный пассажирский железнодорожный вагон сбоку, без локомотива и без других вагонов",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "В",
    "targets": [
@@ -446,6 +463,7 @@
    "pic": "ворота",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "В",
    "targets": [
@@ -470,6 +488,7 @@
    "pic": "волк",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "В",
    "targets": [
@@ -498,6 +517,7 @@
    "pic": "сова",
    "note": "ударение сова́",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -522,6 +542,7 @@
    "pic": "стакан воды",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "В",
    "targets": [
@@ -546,6 +567,7 @@
    "pic": "ваза",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "В",
    "targets": [
@@ -566,6 +588,7 @@
    "pic": "врач в белом халате",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "В",
    "targets": [
@@ -594,6 +617,7 @@
    "pic": "кусок ваты",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "В",
    "targets": [
@@ -614,6 +638,7 @@
    "pic": "одна большая гора со снежной вершиной, крупно, занимает почти весь кадр",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Г",
    "targets": [
@@ -638,6 +663,7 @@
    "pic": "стручок гороха",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Г",
    "targets": [
@@ -662,6 +688,7 @@
    "pic": "нога",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Н",
    "targets": [
@@ -686,6 +713,7 @@
    "pic": "гусь",
    "note": "ь",
    "aligned": false,
+   "typeable": false,
    "only": "lotto",
    "firstLetter": "Г",
    "targets": [],
@@ -697,6 +725,7 @@
    "pic": "дом",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Д",
    "targets": [
@@ -721,6 +750,7 @@
    "pic": "дым из трубы",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Д",
    "targets": [
@@ -745,6 +775,7 @@
    "pic": "жук",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Ж",
    "targets": [
@@ -769,6 +800,7 @@
    "pic": "жираф",
    "note": "жи = [жы], И не цель",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Ж",
    "targets": [
@@ -797,6 +829,7 @@
    "pic": "лыжи",
    "note": "и на конце звучит [ы]",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Л",
    "targets": [
@@ -821,6 +854,7 @@
    "pic": "ножницы",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Н",
    "targets": [
@@ -845,6 +879,7 @@
    "pic": "крупный план открытого в улыбке рта: видны только губы и ровные белые зубы, без лица и глаз",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "З",
    "targets": [
@@ -873,6 +908,7 @@
    "pic": "зонт",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "З",
    "targets": [
@@ -901,6 +937,7 @@
    "pic": "навесной замок",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "З",
    "targets": [
@@ -925,6 +962,7 @@
    "pic": "коза",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -949,6 +987,7 @@
    "pic": "кот",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -973,6 +1012,7 @@
    "pic": "кошка",
    "note": "к два раза — К не цель",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -993,6 +1033,7 @@
    "pic": "кофта",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -1021,6 +1062,7 @@
    "pic": "коса (причёска)",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -1045,6 +1087,7 @@
    "pic": "комар",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -1073,6 +1116,7 @@
    "pic": "ключ",
    "note": "л перед ю мягкий",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -1093,6 +1137,7 @@
    "pic": "карандаш",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -1125,6 +1170,7 @@
    "pic": "луковица",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Л",
    "targets": [
@@ -1149,6 +1195,7 @@
    "pic": "деревянная вёсельная лодка сбоку, крупно, занимает почти весь кадр",
    "note": "д перед к звучит [т]",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Л",
    "targets": [
@@ -1173,6 +1220,7 @@
    "pic": "настольная лампа",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Л",
    "targets": [
@@ -1197,6 +1245,7 @@
    "pic": "лопата",
    "note": "а два раза",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Л",
    "targets": [
@@ -1217,6 +1266,7 @@
    "pic": "луна",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Л",
    "targets": [
@@ -1245,6 +1295,7 @@
    "pic": "лапа собаки",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Л",
    "targets": [
@@ -1265,6 +1316,7 @@
    "pic": "настоящая легковая машина сбоку, целиком, обычная городская машина, не игрушка",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "М",
    "targets": [
@@ -1289,6 +1341,7 @@
    "pic": "небольшой каменный мост через речку, снято на природе, мост крупно во весь кадр",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "М",
    "targets": [
@@ -1317,6 +1370,7 @@
    "pic": "молоко в стакане",
    "note": "о три раза",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "М",
    "targets": [
@@ -1341,6 +1395,7 @@
    "pic": "муха",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "М",
    "targets": [
@@ -1365,6 +1420,7 @@
    "pic": "майка",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "М",
    "targets": [
@@ -1389,6 +1445,7 @@
    "pic": "малыш",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "М",
    "targets": [
@@ -1417,6 +1474,7 @@
    "pic": "мышь",
    "note": "ь",
    "aligned": false,
+   "typeable": false,
    "only": "lotto",
    "firstLetter": "М",
    "targets": [],
@@ -1428,6 +1486,7 @@
    "pic": "мяч",
    "note": "м перед я мягкий",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "М",
    "targets": [
@@ -1444,6 +1503,7 @@
    "pic": "крупный план носа ребёнка: только нос и немного щёк, без глаз и рта",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Н",
    "targets": [
@@ -1468,6 +1528,7 @@
    "pic": "слон",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -1496,6 +1557,7 @@
    "pic": "пушка",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "П",
    "targets": [
@@ -1524,6 +1586,7 @@
    "pic": "паук",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "П",
    "targets": [
@@ -1548,6 +1611,7 @@
    "pic": "птица",
    "note": "т перед и мягкий",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "П",
    "targets": [
@@ -1568,6 +1632,7 @@
    "pic": "плащ",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "П",
    "targets": [
@@ -1596,6 +1661,7 @@
    "pic": "шапка",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Ш",
    "targets": [
@@ -1620,6 +1686,7 @@
    "pic": "тарелка супа",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -1644,6 +1711,7 @@
    "pic": "пальто",
    "note": "ь",
    "aligned": false,
+   "typeable": false,
    "only": "lotto",
    "firstLetter": "П",
    "targets": [],
@@ -1655,6 +1723,7 @@
    "pic": "рыба",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Р",
    "targets": [
@@ -1679,6 +1748,7 @@
    "pic": "рак",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Р",
    "targets": [
@@ -1703,6 +1773,7 @@
    "pic": "рука, ладонь",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Р",
    "targets": [
@@ -1731,6 +1802,7 @@
    "pic": "ручка (пишет)",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Р",
    "targets": [
@@ -1759,6 +1831,7 @@
    "pic": "сыр",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -1783,6 +1856,7 @@
    "pic": "воздушный шар",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Ш",
    "targets": [
@@ -1807,6 +1881,7 @@
    "pic": "стакан сока",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -1831,6 +1906,7 @@
    "pic": "сом (рыба)",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -1855,6 +1931,7 @@
    "pic": "сумка",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -1883,6 +1960,7 @@
    "pic": "стол",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -1911,6 +1989,7 @@
    "pic": "стул",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -1939,6 +2018,7 @@
    "pic": "санки",
    "note": "к перед и мягкий",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -1963,6 +2043,7 @@
    "pic": "оса",
    "note": "о безударная",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "О",
    "targets": [
@@ -1983,6 +2064,7 @@
    "pic": "ананас",
    "note": "а и н по нескольку раз",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "А",
    "targets": [
@@ -1999,6 +2081,7 @@
    "pic": "тапки",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Т",
    "targets": [
@@ -2019,6 +2102,7 @@
    "pic": "танк",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Т",
    "targets": [
@@ -2047,6 +2131,7 @@
    "pic": "тыква",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Т",
    "targets": [
@@ -2075,6 +2160,7 @@
    "pic": "настоящее жёлтое такси сбоку, целиком",
    "note": "с перед и мягкий",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Т",
    "targets": [
@@ -2103,6 +2189,7 @@
    "pic": "трамвай",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Т",
    "targets": [
@@ -2135,6 +2222,7 @@
    "pic": "поезд метро у платформы на станции",
    "note": "м перед е мягкий",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "М",
    "targets": [
@@ -2159,6 +2247,7 @@
    "pic": "однотонный жёлтый флаг на деревянном древке, флаг без рисунка, полос, гербов и надписей — не флаг страны",
    "note": "г на конце звучит [к]",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Ф",
    "targets": [
@@ -2183,6 +2272,7 @@
    "pic": "фартук",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Ф",
    "targets": [
@@ -2219,6 +2309,7 @@
    "pic": "фонарь",
    "note": "ь",
    "aligned": false,
+   "typeable": false,
    "only": "lotto",
    "firstLetter": "Ф",
    "targets": [],
@@ -2230,6 +2321,7 @@
    "pic": "шкаф",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Ш",
    "targets": [
@@ -2258,6 +2350,7 @@
    "pic": "хвост",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Х",
    "targets": [
@@ -2290,6 +2383,7 @@
    "pic": "халат",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Х",
    "targets": [
@@ -2314,6 +2408,7 @@
    "pic": "хлеб",
    "note": "л перед е мягкий, б→[п]",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Х",
    "targets": [
@@ -2330,6 +2425,7 @@
    "pic": "петух",
    "note": "п перед е мягкий",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "П",
    "targets": [
@@ -2350,6 +2446,7 @@
    "pic": "цветок",
    "note": "в перед е мягкий",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Ц",
    "targets": [
@@ -2374,6 +2471,7 @@
    "pic": "цирк, шатёр",
    "note": "ци = [цы], И не цель",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Ц",
    "targets": [
@@ -2398,6 +2496,7 @@
    "pic": "цыплёнок",
    "note": "длинное слово",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Ц",
    "targets": [
@@ -2414,6 +2513,7 @@
    "pic": "огурец",
    "note": "о безударная",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "О",
    "targets": [
@@ -2442,6 +2542,7 @@
    "pic": "чашка",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Ч",
    "targets": [
@@ -2466,6 +2567,7 @@
    "pic": "часы",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Ч",
    "targets": [
@@ -2490,6 +2592,7 @@
    "pic": "чашка чая",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Ч",
    "targets": [
@@ -2514,6 +2617,7 @@
    "pic": "чайник",
    "note": "н перед и мягкий",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Ч",
    "targets": [
@@ -2542,6 +2646,7 @@
    "pic": "шуба",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Ш",
    "targets": [
@@ -2566,6 +2671,7 @@
    "pic": "щука",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Щ",
    "targets": [
@@ -2590,6 +2696,7 @@
    "pic": "щётка",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Щ",
    "targets": [
@@ -2614,6 +2721,7 @@
    "pic": "щенок",
    "note": "",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Щ",
    "targets": [
@@ -2642,6 +2750,7 @@
    "pic": "йогурт в стаканчике",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Й",
    "targets": [
@@ -2674,6 +2783,7 @@
    "pic": "деревянный сарай во дворе",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "С",
    "targets": [
@@ -2698,6 +2808,7 @@
    "pic": "палец",
    "note": "л перед е мягкий",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "П",
    "targets": [
@@ -2722,6 +2833,7 @@
    "pic": "кенгуру стоит на задних лапах, целиком, сбоку",
    "note": "к перед е мягкий; е безударная; у два раза — не цель (владелец 2026-11-18 вместо какаду)",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -2742,6 +2854,7 @@
    "pic": "кит",
    "note": "к перед и мягкий",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "К",
    "targets": [
@@ -2762,6 +2875,7 @@
    "pic": "жилет",
    "note": "жи = [жы]",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Ж",
    "targets": [
@@ -2782,6 +2896,7 @@
    "pic": "носки",
    "note": "к перед и мягкий",
    "aligned": true,
+   "typeable": false,
    "only": null,
    "firstLetter": "Н",
    "targets": [
@@ -2806,6 +2921,7 @@
    "pic": "укроп",
    "note": "",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "У",
    "targets": [
@@ -2838,6 +2954,7 @@
    "pic": "туфли",
    "note": "л перед и мягкий",
    "aligned": true,
+   "typeable": true,
    "only": null,
    "firstLetter": "Т",
    "targets": [
@@ -2862,6 +2979,7 @@
    "pic": "енот",
    "note": "Е в начале = [йэ]",
    "aligned": false,
+   "typeable": false,
    "only": "letter",
    "firstLetter": "Е",
    "targets": [],
@@ -2873,6 +2991,7 @@
    "pic": "ёлка",
    "note": "Ё в начале = [йо]",
    "aligned": false,
+   "typeable": false,
    "only": "letter",
    "firstLetter": "Ё",
    "targets": [],
@@ -2884,6 +3003,7 @@
    "pic": "ёж",
    "note": "Ё в начале = [йо]",
    "aligned": false,
+   "typeable": false,
    "only": "letter",
    "firstLetter": "Ё",
    "targets": [],
@@ -2895,6 +3015,7 @@
    "pic": "юла",
    "note": "Ю в начале = [йу]",
    "aligned": false,
+   "typeable": false,
    "only": "letter",
    "firstLetter": "Ю",
    "targets": [],
@@ -2906,6 +3027,7 @@
    "pic": "юбка",
    "note": "Ю в начале = [йу]",
    "aligned": false,
+   "typeable": false,
    "only": "letter",
    "firstLetter": "Ю",
    "targets": [],
@@ -2917,6 +3039,7 @@
    "pic": "яблоко",
    "note": "Я в начале = [йа]",
    "aligned": false,
+   "typeable": false,
    "only": "letter",
    "firstLetter": "Я",
    "targets": [],
@@ -2928,6 +3051,7 @@
    "pic": "ящик",
    "note": "Я в начале = [йа]",
    "aligned": false,
+   "typeable": false,
    "only": "letter",
    "firstLetter": "Я",
    "targets": [],
@@ -2939,6 +3063,7 @@
    "pic": "якорь",
    "note": "Я в начале = [йа]",
    "aligned": false,
+   "typeable": false,
    "only": "letter",
    "firstLetter": "Я",
    "targets": [],
