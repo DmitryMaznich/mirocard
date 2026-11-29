@@ -9,6 +9,7 @@ Object.assign(nodes, {
   upperLeft: [28, 28], up: [50, 28], upperRight: [72, 28],
   left: [28, 50], center: [50, 50], right: [72, 50],
   lowerLeft: [28, 72], down: [50, 72], lowerRight: [72, 72],
+  triangleTop: [50, 24], triangleRight: [72.5, 63], triangleLeft: [27.5, 63],
 });
 
 // A node is its column followed by its row. Each step is one cell wide or high.
@@ -59,7 +60,7 @@ const horizontal = ["left", "center", "right"];
 const vertical = ["up", "center", "down"];
 const descending = ["upperLeft", "center", "lowerRight"];
 const ascending = ["lowerLeft", "center", "upperRight"];
-const triangle = ["up", "lowerRight", "lowerLeft", "up"];
+const triangle = ["triangleTop", "triangleRight", "triangleLeft", "triangleTop"];
 const cornerTriangles = [["00", "11", "10"], ["30", "21", "20"], ["03", "12", "13"], ["33", "22", "23"]];
 const diagonalsAndBars = [["00", "11", "21", "30"], ["03", "12", "22", "33"]];
 const insetStems = [["10", "11"], ["20", "21"], ["12", "13"], ["22", "23"]];
@@ -111,7 +112,9 @@ const marks = (paths) => paths.flatMap((path) => path.length === 1
   : path.slice(1).map((node, i) => edgeKey(path[i], node)));
 
 export function lineExamplePoints(path) {
-  return path.map((node) => nodes[node]);
+  // Saved sessions can still contain the triangle drawn with the X's endpoints.
+  const currentPath = path.join(",") === "up,lowerRight,lowerLeft,up" ? triangle : path;
+  return currentPath.map((node) => nodes[node]);
 }
 
 function rotateNode(node, turns) {

@@ -64,6 +64,13 @@ describe("line operations", () => {
     expect(task.second).toEqual([task.first[0]]);
     expect(task.target).toEqual([lineOperationDot]);
     const target = new Set(task.target);
+    const triangle = lineExamplePoints(task.second[0]);
+    const [top, right, left] = triangle;
+    const [dot] = lineExamplePoints(task.first[1]);
+    expect(dot).toEqual([(top[0] + right[0] + left[0]) / 3, (top[1] + right[1] + left[1]) / 3]);
+    expect(dot).toEqual([50, 50]);
+    expect(isLineOperationDotTap([dot], target)).toBe(true);
+    expect(lineExamplePoints(["up", "lowerRight", "lowerLeft", "up"])).toEqual(triangle);
     expect(isLineOperationDotTap([[52, 49]], target)).toBe(true);
     expect(isLineOperationDotTap([[39, 39]], target)).toBe(false);
     expect(evaluateLineOperationStroke([[39, 39], [61, 61]], target).kind).toBe("incorrect");
