@@ -2596,7 +2596,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
     <div className={preview ? "screen topic-ui-params" : "screen"}>
       <div className={drawingCard ? "screen-header drawing-settings-header" : "screen-header"}>
         <button className="back-btn" onClick={() => onDrawingBack ? onDrawingBack() : setScreen(modeBackScreen)}><BackArrowIcon /></button>
-        <h1 className="screen-title">{drawingCard ? "Настройки" : modeTitle}</h1>
+        <h1 className="screen-title">{drawingCard ? tr("setup.drawingSettings") : modeTitle}</h1>
         <button className="header-info-btn" onClick={() => setShowModeInfo(true)} title={tr("mode.about")}>?</button>
       </div>
 

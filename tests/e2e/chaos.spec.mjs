@@ -9,7 +9,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
   APP, uniqueEmail, createVerifiedAccountViaApi, loginViaUi, registerViaUi, waitForMail,
-  collectPageErrors, asDistinctClient, addFirstStudent, openDeck, startMode, PASSWORD,
+  collectPageErrors, asDistinctClient, addFirstStudent, openDeck, openCatalog, catalogRow, startMode, PASSWORD,
 } from "./helpers.mjs";
 
 // Each scenario builds a newcomer from scratch (register → student → deck → lesson)
@@ -157,7 +157,7 @@ test("chaos: испорченный токен → понятный путь к�
     // Home, or the resumed unfinished lesson (offline-first: the app keeps working locally).
     await expect(page.locator(USABLE).first()).toBeVisible({ timeout: 20_000 });
     if (await page.locator(".home-header").isVisible().catch(() => false)) {
-      await page.getByRole("button", { name: /Тема/ }).first().click().catch(() => {});
+      await page.locator(".topic-ui-add-tile").click().catch(() => {});
     }
     await page.waitForTimeout(3000);
     await page.screenshot({ path: `output/e2e-shots/chaos-bad-token-${test.info().project.name}.png`, fullPage: true });
@@ -214,11 +214,10 @@ test("chaos: пробный период закончился — что вид�
     await page.getByRole("button", { name: "Завершить" }).click().catch(() => {});
   }
   await expect(page.locator(".home-header")).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /Тема/ }).first().click();
-  await page.getByRole("button", { name: "Всё", exact: true }).click();
+  await openCatalog(page);
   await page.waitForTimeout(2000);
   await page.screenshot({ path: `output/e2e-shots/trial-expired-catalog-${test.info().project.name}.png`, fullPage: true });
-  const card = page.getByRole("article").filter({ hasText: DECK }).first();
+  const card = catalogRow(page, DECK);
   const label = (await card.innerText()).replace(/\s+/g, " ");
   test.info().annotations.push({ type: "trial-expired", description: `deck card after expiry: ${label}` });
   const open = card.getByRole("button", { name: /Открыть|По подписке/ }).first();

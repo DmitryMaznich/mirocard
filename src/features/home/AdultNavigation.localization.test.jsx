@@ -7,6 +7,11 @@ import HomeScreen from "./HomeScreen";
 import StudentsScreen from "@/features/students/StudentsScreen";
 import StudentEditScreen from "@/features/students/StudentEditScreen";
 import TopicLibraryScreen from "@/features/topics/TopicLibraryScreen";
+// These tests cover the previous interface, still offered as «Прежний
+// интерфейс» during the transition (docs/topic-ui-preview.md); the new one,
+// the default since 2026-11-29, has its own *.preview tests.
+vi.mock("@/core/topicUiPreview", async (original) => ({ ...(await original()), useTopicUiPreview: () => ({ enabled: false, setEnabled: () => true }) }));
+
 
 const mocks = vi.hoisted(() => ({ pushOp: vi.fn(), fetchCatalog: vi.fn() }));
 vi.mock("@/core/syncApi", () => ({ pushOp: mocks.pushOp, flushQueue: vi.fn().mockResolvedValue(undefined) }));

@@ -82,36 +82,48 @@ export async function expectNoPageErrors(sink) {
   expect(sink.errors, sink.errors.join("\n")).toEqual([]);
 }
 
-// ── Путь новичка до занятия (разведан вручную 2026-09-26) ──────────────────
-// Главная → «Добавить ученика» → имя → «Сохранить» → «1 Тема» → вкладка «Всё» →
-// у колоды каталога кнопка «По подписке» (в пробный период бесплатно добавляет её) →
-// «Открыть» → «2 Режим» → список режимов (listitem > button) → экран параметров
-// «Начать занятие» → при первом старте «Придумайте PIN-код» + «Повторите PIN-код»
-// → занятие стартует само.
+// ── Путь новичка до занятия (новый интерфейс, по умолчанию с 2026-11-29) ───
+// Главная «С чего начать» → «+ Добавить ученика» → имя → «Сохранить» → плитка
+// «Добавить тему» → каталог (уже добавленные — под «Показать добавленные») →
+// строка темы → карточка темы → «Добавить в мои темы» → «Открыть» → список
+// упражнений → упражнение → настройки «Начать занятие» → при первом старте с
+// видеопризом «Придумайте PIN-код» + «Повторите PIN-код» → занятие стартует.
+// С главной после занятия: «Продолжить» → «Сменить» → упражнение → «Начать занятие».
 export const PIN = "1234";
+
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export async function addFirstStudent(page, name = "Миша") {
   await page.getByRole("button", { name: "Добавить ученика" }).click();
   await page.getByPlaceholder("Имя ученика").fill(name);
   await page.getByRole("button", { name: "Сохранить" }).click();
-  await expect(page.getByRole("button", { name: /Тема/ }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".topic-ui-add-tile")).toBeVisible({ timeout: 15_000 });
 }
 
+// «Добавить тему» with the topics already added shown too.
+export async function openCatalog(page) {
+  await page.locator(".topic-ui-add-tile").click();
+  await page.locator(".topic-ui-catalog-list").waitFor({ timeout: 15_000 });
+  const added = page.locator(".topic-ui-show-installed", { hasText: "Показать добавленные" });
+  if (await added.isVisible({ timeout: 3000 }).catch(() => false)) await added.click();
+}
+
+export function catalogRow(page, title) {
+  return page.locator(".topic-ui-tile--catalog")
+    .filter({ has: page.locator("strong", { hasText: new RegExp(`^${escapeRe(title)}$`) }) }).first();
+}
+
+// From Home to the topic's first screen (its exercises, or texts for reading).
 export async function openDeck(page, deckTitle) {
-  await page.getByRole("button", { name: /^(1 Тема|.* Тема )/ }).first().click();
-  await page.getByRole("button", { name: "Всё", exact: true }).click();
-  const card = page.getByRole("article").filter({ hasText: deckTitle }).first();
-  // Badge states (TopicTile.jsx): lock "По подписке" = not yet claimed; ↓ "Установить" =
-  // owned but not on this device; "Открыть"/"Активна" = installed.
-  await card.getByRole("button", { name: /По подписке|Установить|Открыть|Активна/ }).first().waitFor({ timeout: 15_000 });
-  for (const name of ["По подписке", "Установить"]) {
-    const b = card.getByRole("button", { name });
-    if (await b.count()) { await b.click(); break; }
-  }
-  // "Установить" asks "Установить тему?" first.
-  const confirm = page.getByRole("dialog").getByRole("button", { name: "Установить" });
-  if (await confirm.isVisible({ timeout: 2000 }).catch(() => false)) await confirm.click();
-  await card.getByRole("button", { name: "Открыть" }).click({ timeout: 30_000 });
+  await openCatalog(page);
+  const row = catalogRow(page, deckTitle);
+  await row.waitFor({ timeout: 15_000 });
+  await row.locator(".topic-ui-catalog-open").click();
+  const primary = page.locator(".topic-ui-sheet-primary");
+  await primary.waitFor({ timeout: 10_000 });
+  if (!/Открыть/.test(await primary.innerText())) await primary.click();
+  // The sheet stays open through the download and then offers «Открыть».
+  await page.locator(".topic-ui-sheet-primary", { hasText: "Открыть" }).click({ timeout: 60_000 });
 }
 
 export async function enterPinIfAsked(page) {
@@ -123,9 +135,15 @@ export async function enterPinIfAsked(page) {
   }
 }
 
+// From the topic's exercise list, or from Home via «Продолжить» → «Сменить».
 export async function startMode(page, modeIndex = 0) {
-  await page.getByRole("button", { name: /Режим/ }).first().click();
-  await page.getByRole("listitem").nth(modeIndex).getByRole("button").first().click();
+  if (await page.locator(".home-header").isVisible().catch(() => false)) {
+    await page.locator(".topic-ui-mode-switch").click();
+    await page.locator(".topic-ui-exercise-open").nth(modeIndex).click();
+    await page.locator(".topic-ui-start").click();
+  } else {
+    await page.locator(".topic-ui-exercise-open").nth(modeIndex).click();
+  }
   await page.getByRole("button", { name: "Начать занятие" }).last().click();
   await enterPinIfAsked(page);
   const start = page.getByRole("button", { name: "Начать занятие" });

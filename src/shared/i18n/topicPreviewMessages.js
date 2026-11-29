@@ -1,8 +1,8 @@
 export const TOPIC_PREVIEW_MESSAGES = {
   ru: {
-    "preview.settingsTitle": "Экспериментальный интерфейс",
-    "preview.settingsToggle": "Новый выбор тем",
-    "preview.settingsHelp": "Только на этом устройстве и для текущего аккаунта. Выключите, чтобы вернуться к прежнему интерфейсу. Темы, настройки и результаты занятий сохраняются.",
+    "interface.title": "Интерфейс",
+    "interface.legacy": "Прежний интерфейс",
+    "interface.legacyHelp": "Старая главная с карточками «Тема» и «Режим». Только на этом устройстве и для этого аккаунта; темы, ученики и результаты не меняются. Временно — на переходный период.",
     "preview.notSaved": "Браузер не разрешил сохранить выбор. Он действует до перезагрузки страницы.",
     "preview.continue": "Продолжить",
     "preview.lastTime": "В прошлый раз: {{when}}",
@@ -53,9 +53,9 @@ export const TOPIC_PREVIEW_MESSAGES = {
     "preview.version": "версия {{version}}",
   },
   sl: {
-    "preview.settingsTitle": "Poskusni vmesnik",
-    "preview.settingsToggle": "Nov izbor tem",
-    "preview.settingsHelp": "Samo v tej napravi in za trenutni račun. Izklopite za vrnitev na prejšnji vmesnik. Teme, nastavitve in rezultati ostanejo shranjeni.",
+    "interface.title": "Vmesnik",
+    "interface.legacy": "Prejšnji vmesnik",
+    "interface.legacyHelp": "Stari začetni zaslon s karticama »Tema« in »Način«. Samo v tej napravi in za ta račun; teme, učenci in rezultati se ne spremenijo. Začasno — za prehodno obdobje.",
     "preview.notSaved": "Brskalnik ni dovolil shranjevanja. Izbira velja do ponovnega nalaganja strani.",
     "preview.continue": "Nadaljuj",
     "preview.lastTime": "Prejšnjič: {{when}}",
@@ -107,9 +107,9 @@ export const TOPIC_PREVIEW_MESSAGES = {
   },
   // First English draft (2026-11-19), to be read before English is published.
   en: {
-    "preview.settingsTitle": "Experimental interface",
-    "preview.settingsToggle": "New topic choice",
-    "preview.settingsHelp": "Only on this device and for the current account. Switch it off to return to the previous interface. Topics, settings and lesson results are kept.",
+    "interface.title": "Interface",
+    "interface.legacy": "Previous interface",
+    "interface.legacyHelp": "The old home screen with the “Topic” and “Mode” cards. Only on this device and for this account; topics, students and results do not change. Temporary — for the transition.",
     "preview.notSaved": "The browser did not allow saving the choice. It lasts until the page is reloaded.",
     "preview.continue": "Continue",
     "preview.lastTime": "Last time: {{when}}",

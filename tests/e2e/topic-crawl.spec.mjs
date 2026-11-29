@@ -41,15 +41,18 @@ async function blindStep(page, s) {
   return before !== (await uiFingerprint(page));
 }
 
-// Most decks: "2 Режим" → mode list. Reading decks: "2 Текст и режим" → pick a text
-// first (plain list of buttons), then the same mode list. The crawl uses the first text.
-async function openModeList(page) {
-  await page.getByRole("button", { name: /режим/i }).first().click({ timeout: 15_000 });
+// From Home: the deck's tile → its exercise list. Reading decks open a text list
+// first; the crawl takes the first text. (New interface, default since 2026-11-29.)
+async function openModeList(page, title) {
+  if (await page.locator(".home-header").isVisible().catch(() => false)) {
+    await page.locator(".topic-ui-tile--installed").filter({ has: page.locator("strong", { hasText: title }) }).first()
+      .locator(".topic-ui-topic-open").click({ timeout: 15_000 });
+  }
   await page.waitForTimeout(800);
-  if (!(await page.getByRole("listitem").count())) {
+  if (!(await page.locator(".topic-ui-exercise").count())) {
     await page.getByRole("list").getByRole("button").first().click();
   }
-  await page.getByRole("listitem").first().waitFor({ timeout: 10_000 });
+  await page.locator(".topic-ui-exercise").first().waitFor({ timeout: 10_000 });
 }
 
 async function backToHome(page) {
@@ -95,11 +98,11 @@ for (const deck of decks) {
     await addFirstStudent(page);
     await openDeck(page, deck.title.ru);
 
-    await openModeList(page);
-    const modeCount = await page.getByRole("listitem").count();
+    await openModeList(page, deck.title.ru);
+    const modeCount = await page.locator(".topic-ui-exercise").count();
     const modeNames = [];
     for (let m = 0; m < modeCount; m++) {
-      modeNames.push(((await page.getByRole("listitem").nth(m).innerText()).split("\n")[0] || `mode ${m}`).trim());
+      modeNames.push(((await page.locator(".topic-ui-exercise-open strong").nth(m).innerText()) || `mode ${m}`).trim());
     }
     await backToHome(page);
     expect(modeCount, `${deck.id}: no modes listed`).toBeGreaterThan(0);
@@ -108,8 +111,8 @@ for (const deck of decks) {
       const errorsBefore = sink.errors.length;
       const r = { deck: deck.id, mode: m, name: modeNames[m], status: "ok", notes: [] };
       try {
-        await openModeList(page);
-        await page.getByRole("listitem").nth(m).getByRole("button").first().click({ timeout: 15_000 });
+        await openModeList(page, deck.title.ru);
+        await page.locator(".topic-ui-exercise-open").nth(m).click({ timeout: 15_000 });
         const start = page.getByRole("button", { name: "Начать занятие" });
         if (await start.last().isVisible({ timeout: 5000 }).catch(() => false)) await start.last().click();
         await enterPinIfAsked(page);

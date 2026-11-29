@@ -7,6 +7,11 @@ import { useAppStore } from "@/core/store";
 import { setUiLanguage } from "@/shared/i18n/uiLanguage.js";
 import { NUMBER_PATH_MODE } from "@/topics/renderers/math_houses/numberPathConfig.js";
 import { generateTasks } from "@/topics/renderers/math_houses/engine.js";
+// These tests cover the previous interface, still offered as «Прежний
+// интерфейс» during the transition (docs/topic-ui-preview.md); the new one,
+// the default since 2026-11-29, has its own *.preview tests.
+vi.mock("@/core/topicUiPreview", async (original) => ({ ...(await original()), useTopicUiPreview: () => ({ enabled: false, setEnabled: () => true }) }));
+
 
 const mocks = vi.hoisted(() => ({ persist: vi.fn(), start: vi.fn() }));
 vi.mock("@/core/linkUtils", () => ({ persistStudentTopicLink: mocks.persist }));
