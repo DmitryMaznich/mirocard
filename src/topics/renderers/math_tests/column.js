@@ -9,7 +9,7 @@
 //   (`rtl`), graded as one number.
 // Column `c = 0` is the sign, places run right to left: units in column `w - 1`.
 import { makeRng } from "../addition_subtraction/worksheet/sections.js";
-import { normalizeOperands, operandsExample } from "../column_addition/engine.js";
+import { REGROUP_VALUES, carryModeFor, normalizeOperands, operandsExample } from "../column_addition/engine.js";
 
 // before 2026-11-16 a block chose a «Разрядность» (2 + 1 … 3 + 3); now the numbers are drawn as cells,
 // the same setting as the «Столбик» trainer (`operands`, column_addition/engine.js normalizeOperands):
@@ -19,7 +19,13 @@ const operandsOfSize = (size) => {
   const [top, bottom] = String(size).split("+").map(Number);
   return { top, topZeros: [], bottom, bottomZeros: [] };
 };
+// «Перенос / заём»: before 2026-11-29 one value for both actions (`regroup`: mixed / with / without);
+// now per action as in the «Столбик» trainer — `carry` and `borrow`, each none / with / any
+// (column_addition/engine.js resolveRegroup, toggleRegroup). `regroup` is still written, from the two,
+// so an older app reads a saved block about the same.
 export const COLUMN_REGROUP = ["mixed", "with", "without"];
+const REGROUP_TO_ACTION = { mixed: "any", with: "with", without: "none" };
+const ACTION_TO_REGROUP = { any: "mixed", with: "with", none: "without" };
 
 // `form`: "column" — the example stands in a column already; "line" — given in a line («347 + 28 =»),
 // the child sets it up in a column in the notebook and writes the answer (what «Контрольная работа»
@@ -39,7 +45,12 @@ export function normalizeColumn(block) {
   const operands = block?.operands ?? (COLUMN_SIZES.includes(block?.size) ? operandsOfSize(block.size) : def.operands);
   b.operands = normalizeOperands(operands, b.ops === "subtract" ? "subtract" : "add");
   delete b.size;
-  if (!COLUMN_REGROUP.includes(b.regroup)) b.regroup = def.regroup;
+  const legacy = REGROUP_TO_ACTION[block?.regroup] ?? "any";
+  b.carry = REGROUP_VALUES.includes(block?.carry) ? block.carry : legacy;
+  b.borrow = REGROUP_VALUES.includes(block?.borrow) ? block.borrow : legacy;
+  // the actions the sign has decide the old single value
+  const used = b.ops === "add" ? [b.carry] : b.ops === "subtract" ? [b.borrow] : [b.carry, b.borrow];
+  b.regroup = used.every((v) => v === used[0]) ? ACTION_TO_REGROUP[used[0]] : "mixed";
   if (!COLUMN_FORMS.includes(b.form)) b.form = def.form;
   // «Новый разряд»: the answer may grow or lose a place (95 + 7 = 102, 102 − 7 = 95)
   b.newPlace = b.newPlace !== false;
@@ -93,7 +104,9 @@ export function buildColumn(block) {
   const seen = new Set();
   for (let k = 0; items.length < b.count && k < b.count * 4; k += 1) {
     const op = b.ops === "both" ? (items.length % 2 === 0 ? "add" : "subtract") : b.ops;
-    const want = b.regroup === "with" ? "carry" : b.regroup === "without" ? "none" : items.length % 3 !== 2 ? "carry" : "none";
+    // «вперемешку»: two of three with a carry / borrow, one without — the same sheet from the same seed
+    const mode = carryModeFor(b, op);
+    const want = mode === "mixed" ? (items.length % 3 !== 2 ? "carry" : "none") : mode;
     const ex = operandsExample(b.operands, op, want, seen, { rng, newPlace: b.newPlace });
     if (!ex) continue;
     items.push(b.form === "line" ? lineItem(ex.top, ex.bottom, op) : columnItem(ex.top, ex.bottom, op));

@@ -128,7 +128,9 @@ export function ColumnOperandCells({ value, operation, onChange, onOperationChan
 }
 
 // `regroup`: { carry, borrow } — «нет» / «есть» / «любой» per action (engine.js resolveRegroup).
-export default function ColumnOperandsParam({ label, value, operation = "add", regroup = { carry: "none", borrow: "none" }, onChange, onOperationChange, labelNode }) {
+// `showExample: false` — «Реши в столбик» of math_tests: the sheet itself is the example, so no
+// «Например» row; the notes stay, checked for every action of the sign (`exampleOptions` → operandsExample).
+export default function ColumnOperandsParam({ label, value, operation = "add", regroup = { carry: "none", borrow: "none" }, onChange, onOperationChange, labelNode, showExample = true, exampleOptions }) {
   const { t } = useUiTranslation();
   const limitOp = operation === "subtract" ? "subtract" : "add";
   const o = normalizeOperands(value, limitOp);
@@ -148,6 +150,22 @@ export default function ColumnOperandsParam({ label, value, operation = "add", r
     [key, op, carryMode, seed],
   );
 
+  if (!showExample) {
+    const ops = operation === "mixed" ? ["add", "subtract"] : [limitOp];
+    const relaxed = ops
+      .map((x) => ({ x, mode: carryModeFor(regroup, x) }))
+      .filter(({ x, mode }) => operandsExample(o, x, mode, undefined, exampleOptions)?.relaxed);
+    return (
+      <div className="param-row param-row--block cop" aria-label={label}>
+        {labelNode}
+        <OperandCells o={o} operation={operation} limitOp={limitOp} onChange={onChange} onOperationChange={onOperationChange} />
+        {operandsSingle(o) && <div className="cop-note">{t("cells.single")}</div>}
+        {relaxed.map(({ x, mode }) => (
+          <div key={x} className="cop-note">{t(`column.relaxed.${x === "subtract" ? "borrow" : "carry"}.${mode === "carry" ? "never" : "always"}`)}</div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="param-row param-row--block cop" aria-label={label}>
       {labelNode}

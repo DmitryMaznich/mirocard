@@ -55,7 +55,7 @@ no longer needed for the column.
   everywhere (digit, sign, carry) — no «Микс» any more. Engine: `resolveRegroup` (an old `carryMode` gives
   both actions its value), `carryModeFor(regroup, op)`. So «+» with a carry and «−» without a borrow in one
   mixed lesson is possible now. In «Реши в столбик» (`math_tests`) the sign cell edits `block.ops` and the
-  «Действие» row is gone; its «Перенос / заём» (все / без / вперемешку) is not split yet.
+  «Действие» row is gone; its «Перенос / заём» is the same row of buttons since 2026-11-29 (`block.carry` / `block.borrow`).
 - **«Контрольная работа» moved to «Контрольные по математике» (2026-11-16, owner).** The mode list shows
   `column_tests_link` (type `topic_link`: `link: {topicId, title, text}`) — ParamsScreen opens
   `TopicLinkScreen` for it: the topic opens if installed, else the catalog opens on it (store

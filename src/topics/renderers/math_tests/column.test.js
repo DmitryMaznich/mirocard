@@ -30,6 +30,22 @@ describe("math_tests «Реши в столбик»", () => {
     }
   });
 
+  it("«Перенос» and «Заём» per action, as in the trainer: «+» with a carry, «−» without a borrow", () => {
+    for (let seed = 1; seed <= 6; seed += 1) {
+      const block = colBlock({ operands: { top: 2, bottom: 2 }, ops: "both", carry: "with", borrow: "none", seed });
+      expect(block.regroup).toBe("mixed"); // the two differ — an older app reads «вперемешку»
+      for (const it of buildBlock(block).items) {
+        const { a, b, op } = it.column;
+        expect(regroups(a, b, op)).toBe(op === "add");
+      }
+    }
+    // an old block: one value for both
+    const old = colBlock({ ops: "both", regroup: "without" });
+    expect([old.carry, old.borrow]).toEqual(["none", "none"]);
+    expect(colBlock({ ops: "add", regroup: "with" }).carry).toBe("with");
+    expect(colBlock({}).carry).toBe("any");
+  });
+
   it("the numbers as cells, as in the trainer: digits, zeros where marked, a longer bottom with «+»", () => {
     const zerosOf = (n) => String(n).split("").reverse().flatMap((d, p) => (d === "0" ? [p] : []));
     const operands = { top: 3, topZeros: [1], bottom: 2, bottomZeros: [0] };

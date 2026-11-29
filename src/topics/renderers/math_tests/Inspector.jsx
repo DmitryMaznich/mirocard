@@ -1,6 +1,10 @@
 import { BLOCK_KINDS, blockTitle, blockInstruction, buildBlock } from "./blocks.js";
 import { IconShuffle, IconCopy, IconUp, IconDown, IconTrash } from "./icons";
-import { ColumnOperandCells } from "@/features/session/ColumnOperandsParam.jsx";
+import ColumnOperandsParam from "@/features/session/ColumnOperandsParam.jsx";
+import { regroupActions, regroupAnyOn, toggleRegroup } from "../column_addition/engine.js";
+import { normalizeColumn } from "./column.js";
+
+const REGROUP_LABELS = { carry: "Перенос", borrow: "Заём", any: "вперемешку" };
 
 function Field({ field, block, onPatch }) {
   const value = block[field.key];
@@ -17,15 +21,49 @@ function Field({ field, block, onPatch }) {
     );
   }
   if (field.kind === "operands") {
+    const b = normalizeColumn(block);
     return (
       <div className="mt-field mt-field--operands">
-        <span className="mt-field-label">{field.label}</span>
-        <ColumnOperandCells
+        <ColumnOperandsParam
+          label={field.label}
+          labelNode={<span className="mt-field-label">{field.label}</span>}
           value={value}
           operation={block.ops === "both" ? "mixed" : block.ops}
+          regroup={{ carry: b.carry, borrow: b.borrow }}
+          showExample={false}
+          exampleOptions={{ newPlace: b.newPlace }}
           onChange={(v) => onPatch({ [field.key]: v })}
           onOperationChange={(op) => onPatch({ ops: op === "mixed" ? "both" : op })}
         />
+      </div>
+    );
+  }
+  // «Перенос / заём» of the «Столбик» trainer (ParamsScreen RegroupParam): «Перенос» and «Заём» switch
+  // on and off, «вперемешку» mixes; the button the sign has no use for is off
+  if (field.kind === "regroup") {
+    const b = normalizeColumn(block);
+    const operation = b.ops === "both" ? "mixed" : b.ops;
+    const regroup = { carry: b.carry, borrow: b.borrow };
+    const actions = regroupActions(operation);
+    const anyOn = regroupAnyOn(regroup, operation);
+    const pressed = { carry: !anyOn && regroup.carry === "with", borrow: !anyOn && regroup.borrow === "with", any: anyOn };
+    return (
+      <div className="mt-field mt-field--seg">
+        <span className="mt-field-label">{field.label}</span>
+        <div className="mt-seg mt-seg--toggles" role="group" aria-label={field.label}>
+          {["carry", "borrow", "any"].map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={pressed[k]}
+              className={pressed[k] ? "is-on" : ""}
+              disabled={k !== "any" && !actions.includes(k)}
+              onClick={() => onPatch(toggleRegroup(regroup, operation, k))}
+            >
+              {REGROUP_LABELS[k]}
+            </button>
+          ))}
+        </div>
       </div>
     );
   }

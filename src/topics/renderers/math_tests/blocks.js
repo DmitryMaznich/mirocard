@@ -83,9 +83,11 @@ BLOCK_KINDS.column = {
     // the example as cells — sign and numbers, the same setting as the «Столбик» trainer (2026-11-16;
     // the sign is a cell since 2026-11-26, no «Действие» row of its own)
     { key: "operands", label: "Пример", kind: "operands" },
-    { key: "form", label: "Пример", kind: "seg", options: () => [{ value: "column", label: "столбиком" }, { value: "line", label: "строкой" }] },
+    // as in the trainer (2026-11-29), right under the example: «Перенос» / «Заём» on or off, «вперемешку»;
+    // values in `carry` / `borrow`
+    { key: "regroup", label: "Перенос / заём", kind: "regroup" },
+    { key: "form", label: "Запись", kind: "seg", options: () => [{ value: "column", label: "столбиком" }, { value: "line", label: "строкой" }] },
     { key: "newPlace", label: "Новый разряд в ответе (95 + 7 = 102)", kind: "toggle" },
-    { key: "regroup", label: "Перенос / заём", kind: "seg", options: () => [{ value: "mixed", label: "вперемешку" }, { value: "with", label: "все" }, { value: "without", label: "без" }] },
     COLS,
   ],
   normalize: (b) => normalizeColumn(b),
