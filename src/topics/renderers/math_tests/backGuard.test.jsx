@@ -53,7 +53,7 @@ describe("math_tests: the system Back while solving", () => {
     expect(el.textContent).toContain("Не дорешано");
     await act(async () => button(el, "Продолжить").click());
     expect(el.querySelector('[data-testid="math-tests-solve"]')).not.toBeNull();
-    const texts = [...el.querySelectorAll("svg text")].map((t) => t.textContent);
+    const texts = [...el.querySelectorAll("svg [data-digit]")].map((t) => t.dataset.digit); // digits are Primo outlines
     expect(texts).toContain("4");
 
     // from the list Back leaves the topic (the app handles it)

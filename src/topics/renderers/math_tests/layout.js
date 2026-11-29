@@ -6,6 +6,7 @@
 // `layoutTest(test)` gives the pages; `pagePrimitives(page, …)` turns one page into plain shapes
 // (lines, rects, texts) that both the screen (SheetSvg.jsx) and the PDF (pdf.js) draw — one
 // source for what the child sees and what is printed.
+import { PRIMO_DIGITS } from "./primoDigits.js";
 import { buildBlock, blockTitle, blockInstruction } from "./blocks.js";
 import { NUNITO_900 } from "./nunitoWidths.js";
 
@@ -196,6 +197,9 @@ export function blanksOf(layout) {
   return list;
 }
 
+const DIGIT_SPAN = { default: 0.78, 1: 0.55, 4: 0.7, 7: 0.6 };
+const SIGN_SHIFT = (1 - DIGIT_SPAN.default) / 2;
+
 export const COLORS = {
   grid: "#b9d3ea",
   ink: "#263131",
@@ -233,17 +237,31 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     const g = 0.12;
     for (let k = 0; k < w; k += 1) out.push({ k: "rect", x: X(c + k) + g, y: Y(r) + g, w: cell - 2 * g, h: cell - 2 * g, rx: 0, stroke: "none", w2: 0, fill });
   };
-  // digits are the school hand of the column trainer (Primo): slanted, so a digit is put by the middle
-  // of its ink (≈0.47 em from its origin), not of its advance; ink from the baseline up to 0.72 em.
-  // Primo's line is thin for a 5 mm cell, so the digit is also stroked in its own colour (`outline`).
-  const primo = cell * 1.0;
+  // Digits are the school hand of the column trainer (Primo), set in their cell the way the copybooks teach
+  // (owner, 2026-11-29; the same rule as `propis2` on squared paper, docs/propis2.md «Клетка»): the whole
+  // cell high — the ink touches the cell's bottom and top lines — and pressed to the cell's right side, the
+  // room left on the left. Width on paper per digit (propis2's CELL_DIGIT_SPAN): 0.78 cell, «1» 0.55,
+  // «4» 0.7, «7» 0.6 — Primo is squeezed or widened across only, which also brings its slant near the
+  // copybook's 65°. Drawn from Primo's outlines (primoDigits.js) as a `glyph` shape, the same on screen
+  // and in the PDF; Primo's line is thin for a 5 mm cell, so it is also stroked in its own colour.
 
   // the grid
   for (let c = 0; c <= grid.cols; c += 1) out.push({ k: "line", x1: X(c), y1: Y(0), x2: X(c), y2: Y(grid.rows), stroke: COLORS.grid, w: 0.18 });
   for (let r = 0; r <= grid.rows; r += 1) out.push({ k: "line", x1: X(0), y1: Y(r), x2: X(grid.cols), y2: Y(r), stroke: COLORS.grid, w: 0.18 });
 
   const text = (s, x, y, size, opts = {}) => out.push({ k: "text", text: String(s), x, y, size, weight: opts.weight ?? 700, fill: opts.fill ?? COLORS.ink, anchor: opts.anchor ?? "start" });
-  const digitAt = (s, c, r, fill = COLORS.ink) => out.push({ k: "text", text: String(s), x: X(c + 0.5) - primo * 0.47, y: Y(r + 0.5) + primo * 0.35, size: primo, weight: 400, fill, anchor: "start", font: "primo", outline: cell * 0.045 });
+  const digitStroke = cell * 0.04;
+  const digitAt = (s, c, r, fill = COLORS.ink) => {
+    const g = PRIMO_DIGITS[String(s)];
+    if (!g) return;
+    const [x0, y0, x1, y1] = g.box;
+    const pad = digitStroke / 2; // the outer edge of the stroked ink lands on the line
+    const sy = (cell - 2 * pad) / (y1 - y0);
+    const sx = ((DIGIT_SPAN[s] ?? DIGIT_SPAN.default) * cell - 2 * pad) / (x1 - x0);
+    const tx = X(c + 1) - pad - sx * x1;
+    const ty = Y(r + 1) - pad + sy * y0;
+    out.push({ k: "glyph", ch: String(s), d: g.d, m: [sx, 0, 0, -sy, tx, ty], fill, sw: digitStroke / sy });
+  };
   // + − = drawn as strokes so they look the same on screen and in the PDF
   const opAt = (op, cx, cy, size, stroke = COLORS.ink) => {
     const a = size * 0.3;
@@ -347,8 +365,10 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
         }
         if (t.t === "op" && t.dr != null) { opAt(t.op, X(c + 0.5), Y(it.r + t.dr + 0.5), cell); continue; }
         if (t.t === "num") String(t.v).split("").forEach((d, k) => digitAt(d, c + k, r));
-        else if (t.t === "op") opAt(t.op, X(c + 0.5), Y(r + 0.5), cell);
-        else if (t.t === "eq") eqAt(X(c + 0.5), Y(r + 0.5), cell);
+        // a sign in a line stands in the middle between the inks of its neighbours (as in propis2): the
+        // digit on its left ends at the cell line, the one on its right starts ~0.22 cell into its cell
+        else if (t.t === "op") opAt(t.op, X(c + 0.5) + SIGN_SHIFT * cell, Y(r + 0.5), cell);
+        else if (t.t === "eq") eqAt(X(c + 0.5) + SIGN_SHIFT * cell, Y(r + 0.5), cell);
         else if (t.t === "arrow") {
           const y = Y(r + 0.5);
           out.push({ k: "line", x1: X(c) + cell * 0.2, y1: y, x2: X(c + 3) - cell * 0.25, y2: y, stroke: COLORS.ink, w: lw, cap: "round" });
