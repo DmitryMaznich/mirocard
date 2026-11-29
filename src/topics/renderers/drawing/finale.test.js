@@ -412,3 +412,30 @@ describe('cat completion', () => {
     expect(svg.innerHTML).toBe(before);
   });
 });
+
+describe('crocodile completion', () => {
+  let before;
+  beforeEach(() => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="colors"><g data-finish-part="jaw"><path d="M10 50L80 50L80 75L10 75Z"/></g><g data-finish-part="eye-left"><path d="M30 30L35 35"/></g><g data-finish-part="eye-right"><path d="M50 30L55 35"/></g></g><g data-layer="drawing"><path data-finish-part="jaw" d="M10 50L80 50"/><path data-finish-part="teeth" d="M10 50L15 55L20 50"/><path data-finish-part="eye-left" d="M30 30L35 35"/><path data-finish-part="eye-right" d="M50 30L55 35"/></g>';
+    before = svg.innerHTML;
+    controller = createDrawingFinale(svg, { finale: { type: 'crocodile', jaw: { part: 'jaw', hinge: [80, 50], edge: [10, 50] }, eyes: [{ part: 'eye-left', centre: [32, 32] }, { part: 'eye-right', centre: [52, 32] }] } });
+  });
+  it('blinks the whole eyes, opens the lower jaw at a fixed hinge and keeps teeth still', () => {
+    expect(controller.play()).toBe(true); advance(370);
+    expect(svg.querySelector('[data-layer="drawing"] [data-finish-part="eye-left"]').getAttribute('transform')).toContain('scale(1 0.0');
+    advance(1130);
+    const jaws = [...svg.querySelectorAll('[data-finish-part="jaw"]')];
+    expect(jaws[0].getAttribute('transform')).toBe('rotate(-12 80 50)');
+    expect(jaws[1].getAttribute('transform')).toBe(jaws[0].getAttribute('transform'));
+    expect(svg.querySelector('[data-crocodile-mouth]').getAttribute('d')).not.toBe('M80 50 L10 50 L10 50 Z');
+    expect(svg.querySelector('[data-finish-part="teeth"]').hasAttribute('transform')).toBe(false);
+    advance(4200); expect(svg.innerHTML).toBe(before); expect(queue.size).toBe(0);
+  });
+  it('restores everything on replay, interruption, visibility loss and reduced motion', () => {
+    controller.play(); advance(1500); controller.play(); expect(svg.querySelectorAll('[data-finale="crocodile"]')).toHaveLength(1);
+    advance(500); controller.stop(); expect(svg.innerHTML).toBe(before);
+    controller.play(); advance(1500); vi.spyOn(document, 'hidden', 'get').mockReturnValue(true); document.dispatchEvent(new Event('visibilitychange')); expect(svg.innerHTML).toBe(before);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.stubGlobal('matchMedia', () => ({ matches: true })); expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(before);
+  });
+});

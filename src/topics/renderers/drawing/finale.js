@@ -14,6 +14,42 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null; horn?.stop(); meow?.stop(); cleanup?.(); cleanup = null;
   }
+  function playCrocodile(config) {
+    const parts = part => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === part);
+    const jaw = parts(config.jaw?.part), eyes = (config.eyes ?? []).map(eye => ({ ...eye, nodes: parts(eye.part) }));
+    if (!jaw.length || eyes.length !== 2 || eyes.some(eye => !eye.nodes.length) || !config.jaw.hinge || !config.jaw.edge) return false;
+    const originals = [...jaw, ...eyes.flatMap(eye => eye.nodes)].map(node => [node, node.getAttribute('transform')]);
+    const layer = document.createElementNS(ns, 'g'); layer.dataset.finale = 'crocodile'; layer.setAttribute('aria-hidden', 'true'); layer.setAttribute('pointer-events', 'none');
+    const opening = document.createElementNS(ns, 'path'); opening.dataset.crocodileMouth = ''; opening.setAttribute('fill', '#573d36'); opening.setAttribute('stroke', 'none'); layer.append(opening);
+    const colors = svg.querySelector('[data-layer="colors"]');
+    if (colors) colors.insertBefore(layer, colors.firstChild); else svg.insertBefore(layer, svg.firstChild);
+    for (const eye of eyes) {
+      const source = eye.nodes.find(node => node.tagName.toLowerCase() === 'path');
+      if (!source) continue;
+      const patch = source.cloneNode(false); patch.removeAttribute('data-finish-part'); patch.removeAttribute('id'); patch.setAttribute('style', `fill:${config.eyePatch ?? '#30bb05'};stroke:none`); patch.setAttribute('opacity', '0'); patch.dataset.crocodileEyePatch = ''; layer.append(patch); eye.patch = patch;
+    }
+    cleanup = () => { for (const [node, transform] of originals) { if (transform === null) node.removeAttribute('transform'); else node.setAttribute('transform', transform); } layer.remove(); };
+    let elapsed = 0, last = performance.now();
+    function tick(now) {
+      elapsed += Math.min(64, now-last); last = now; const t = elapsed/1000;
+      const pulse = (start, attack, hold, release) => smooth((t-start)/attack)*(1-smooth((t-start-attack-hold)/release));
+      const gape = Math.max(pulse(.7, .7, .25, .8), pulse(3.2, .65, .15, .8));
+      const angle = -12*gape, radians = angle*Math.PI/180;
+      const [hx, hy] = config.jaw.hinge, [ex, ey] = config.jaw.edge;
+      const px = hx+(ex-hx)*Math.cos(radians)-(ey-hy)*Math.sin(radians);
+      const py = hy+(ex-hx)*Math.sin(radians)+(ey-hy)*Math.cos(radians);
+      opening.setAttribute('d', `M${hx} ${hy} L${ex} ${ey} L${px} ${py} Z`);
+      for (const node of jaw) node.setAttribute('transform', `rotate(${angle} ${hx} ${hy})`);
+      const blink = Math.max(pulse(.18, .16, .06, .23), pulse(2.5, .16, .06, .23), pulse(4.8, .16, .06, .23));
+      for (const eye of eyes) {
+        const [x, y] = eye.centre;
+        for (const node of eye.nodes) node.setAttribute('transform', `translate(${x} ${y}) scale(1 ${1-.94*blink}) translate(${-x} ${-y})`);
+        eye.patch?.setAttribute('opacity', String(smooth(blink/.12)));
+      }
+      if (t >= 5.5) { stop(); return; } frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick); return true;
+  }
   function playCat(config, reducedMotion) {
     const parts = part => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === part);
     const tail = parts(config.tail?.part), mouth = parts(config.mouth?.part);
@@ -467,6 +503,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
+    if (config?.type === 'crocodile') return playCrocodile(config);
     if (config?.type === 'snowfall') return playSnowfall(config);
     if (config?.type === 'house-evening') return playHouse(config);
     if (config?.type === 'zebra-run') return playZebra(config);

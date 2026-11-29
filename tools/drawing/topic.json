@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.52.0",
+    "version": "0.53.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -760,6 +760,14 @@
       "label": "Рыжая кошка",
       "image": "media/ginger_cat.svg",
       "lessonFile": "lessons/ginger_cat.json"
+    },
+    {
+      "id": "friendly_crocodile",
+      "conceptId": "friendly_crocodile",
+      "primary": true,
+      "label": "Крокодил у воды",
+      "image": "media/friendly_crocodile.svg",
+      "lessonFile": "lessons/friendly_crocodile.json"
     },
     {
       "id": "first_lines:short_line",
