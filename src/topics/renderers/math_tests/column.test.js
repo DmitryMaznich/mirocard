@@ -129,6 +129,19 @@ describe("math_tests «Реши в столбик»", () => {
     expect(visible(screen).every((p) => p.stroke === "none")).toBe(true);
   });
 
+  it("a gap inside an example keeps a frame on paper, the answer at the end doesn't", () => {
+    const t = normalizeTest({ title: "С", blocks: [{ type: "cmp_expr", id: "k", seed: 2, count: 4 }, colBlock({ id: "l", count: 2, form: "line" })] });
+    const frames = pagePrimitives(layoutTest(t), 0, { test: t }).filter((p) => p.k === "rect" && !p.role && p.stroke === "#7f8e8b");
+    expect(frames.length).toBe(4); // the four sign boxes; the two «= ☐» answers have none
+    const screen = pagePrimitives(layoutTest(t, { screenCols: 30 }), 0, { test: t, screen: true });
+    expect(screen.some((p) => p.k === "rect" && p.stroke === "#7f8e8b")).toBe(false);
+    // a chain: every box framed, the last one too
+    const c = normalizeTest({ title: "Ц", blocks: [{ type: "chain", id: "h", seed: 4, count: 2 }] });
+    const lay = layoutTest(c);
+    const boxes = lay.pages[0].blocks[0].items.reduce((n, it) => n + it.tokens.filter((x) => x.t === "blank").length, 0);
+    expect(pagePrimitives(lay, 0, { test: c }).filter((p) => p.k === "rect" && p.stroke === "#7f8e8b").length).toBe(boxes);
+  });
+
   it("marks are aux (not graded), the answer is one box per example", () => {
     const t = normalizeTest({ title: "С", blocks: [colBlock({ count: 4 })] });
     const blanks = blanksOf(layoutTest(t));

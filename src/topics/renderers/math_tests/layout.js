@@ -206,6 +206,7 @@ export const COLORS = {
   cellFill: "#d3e6f5",
   markFill: "#e8f1f8",
   focusFill: "#ffe48a",
+  gap: "#7f8e8b", // the frame of a gap inside an example, on paper
   right: "#e3f5e9",
   wrong: "#fde8e8",
   fix: "#1f7a4f",
@@ -227,6 +228,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
   // An input cell is only tinted, cell by cell, inset so the notebook grid stays visible between them;
   // on paper nothing at all (the notebook cells are the boxes, owner 2026-11-29). The tap target is a
   // separate invisible rect over the whole box.
+  const hasGap = (it) => it.tokens.slice(0, -1).some((t) => t.t === "blank" && t.kind !== "mark");
   const tint = (c, r, w, fill) => {
     const g = 0.12;
     for (let k = 0; k < w; k += 1) out.push({ k: "rect", x: X(c + k) + g, y: Y(r) + g, w: cell - 2 * g, h: cell - 2 * g, rx: 0, stroke: "none", w2: 0, fill });
@@ -363,6 +365,13 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           // checked one is — green or red, still without a frame
           const fill = isFocus ? COLORS.focusFill : mark === "right" ? COLORS.right : mark === "wrong" ? COLORS.wrong : screen ? COLORS.cellFill : null;
           if (fill) tint(c, r, t.w, fill);
+          // on paper an example with a gap (3 + ☐ = 5, 7 ○ 5, a chain) keeps thin frames on all its boxes —
+          // an empty notebook cell inside an example reads as a space (owner, 2026-11-29); an example
+          // whose only box is its answer at the end (and a column) has none
+          if (!screen && hasGap(it)) {
+            const g = cell * (t.w === 1 ? 0.14 : 0.08);
+            out.push({ k: "rect", x: X(c) + g, y: Y(r) + g, w: t.w * cell - 2 * g, h: cell - 2 * g, rx: cell * 0.12, stroke: COLORS.gap, w2: lw * 0.8, fill: "none" });
+          }
           out.push({ k: "rect", x: X(c), y: Y(r), w: t.w * cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank" });
           const shown = showAnswers ? (typeof answer === "number" ? String(answer) : answer) : values[key] ?? "";
           const ink = showAnswers ? COLORS.fix : COLORS.child;
