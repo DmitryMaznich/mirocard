@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор примера — живой прототип (2026-11-30)</title>
+<style>
+  @font-face { font-family: "Primo"; src: url("../../../public/fonts/primo.ttf"); }
+  :root { --teal: #1c7a6e; --teal-l: #d7efe9; --amber: #d97706; --amber-l: #fff4dc; --win: #2563eb; --win-l: #e3edff; --red: #c04040; --red-l: #fde8e8; --ink: #1f2d2b; --muted: #5b6663; --cell: 42px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Nunito, system-ui, sans-serif; background: #ece8df; color: var(--ink); }
+  h1 { font-size: 20px; margin: 16px 20px 4px; }
+  .lead { margin: 0 20px 12px; color: var(--muted); font-size: 14px; max-width: 980px; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 20px 12px; }
+  .presets button { border: 2px solid #d8d4ca; background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .presets button.on { border-color: var(--teal); background: var(--teal-l); color: var(--teal); }
+  .wrap { display: flex; gap: 18px; padding: 0 20px 24px; flex-wrap: wrap; align-items: flex-start; }
+  .panel { width: 440px; background: #fffdf8; border-radius: 16px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .panel.sheetp { width: 560px; }
+  .label { font-size: 13px; font-weight: 800; color: #45524f; margin: 12px 0 6px; }
+  .stk { display: grid; grid-template-columns: 78px 50px 1fr; row-gap: 6px; align-items: center; padding: 10px 8px; border-radius: 14px; background: #f6f4ee; position: relative; user-select: none; touch-action: none; }
+  .rail { position: absolute; left: 22px; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: #cfdcf7; }
+  .gut { height: 46px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; position: relative; cursor: pointer; }
+  .gut.can::before { content: ""; position: absolute; left: 16px; width: 15px; height: 15px; border-radius: 50%; border: 2px solid #9db4f5; background: #fff; }
+  .dragging .gut.can::before { border-color: var(--win); background: var(--win-l); }
+  .seek { background: var(--win); color: #fff; font-weight: 900; font-size: 12px; padding: 6px 8px 6px 9px; border-radius: 9px 0 0 9px; position: relative; box-shadow: 0 2px 6px rgba(37,99,235,.35); white-space: nowrap; cursor: grab; z-index: 2; touch-action: none; }
+  .seek::after { content: ""; position: absolute; right: -10px; top: 0; border-left: 10px solid var(--win); border-top: 13px solid transparent; border-bottom: 13px solid transparent; }
+  .seek::before { content: "⋮⋮"; margin-right: 4px; opacity: .7; letter-spacing: -2px; }
+  .nums { display: flex; justify-content: flex-end; gap: 4px; }
+  .c { width: var(--cell); height: var(--cell); border-radius: 11px; border: 2px dashed #c3d0ce; background: #fafcfc; display: flex; align-items: center; justify-content: center; font-family: Primo, cursive; font-size: 26px; color: var(--amber); cursor: pointer; position: relative; white-space: nowrap; }
+  .c.any { border: 2px solid var(--teal); background: var(--teal-l); }
+  .c.any::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--teal); opacity: .55; }
+  .c.fix { border: 2px solid var(--amber); background: var(--amber-l); }
+  .c.lim { border: 2px solid var(--teal); background: var(--teal-l); color: var(--teal); font-size: 22px; }
+  .c small { font-family: Nunito, system-ui, sans-serif; font-size: 13px; font-weight: 900; margin-right: 1px; }
+  .c.opt { border: 2px dashed var(--teal); background: #eef8f5; font-family: Nunito, system-ui, sans-serif; font-size: 10px; font-weight: 900; color: var(--teal); line-height: 1.05; text-align: center; }
+  .c.ghost { border: 2px dashed #c9d3d1; background: transparent; }
+  .c.bad { outline: 3px solid var(--red); outline-offset: 1px; }
+  .c.sel, .circ.sel { outline: 3px solid #f2b705; outline-offset: 2px; }
+  .win { min-width: 70px; height: var(--cell); border-radius: 11px; border: 2px solid var(--win); background: var(--win-l); color: var(--win); display: grid; place-items: center; font-weight: 900; font-size: 13px; padding: 0 10px; }
+  .auto { min-width: 70px; height: var(--cell); border-radius: 11px; border: 2px dashed #9db4f5; color: #6d86c9; display: grid; place-items: center; font-weight: 800; font-size: 12px; padding: 0 10px; }
+  .circ { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #9db4f5; background: #fff; color: var(--win); display: grid; place-items: center; font-size: 21px; font-weight: 900; cursor: pointer; }
+  .circ.rel { border-color: #6b7f7c; color: var(--ink); }
+  .circ.seekme { border-color: var(--win); background: var(--win-l); }
+  .circ.ghost { border: 2px dashed #c9d3d1; background: transparent; }
+  .picker { margin-top: 8px; padding: 10px; border-radius: 12px; background: #fff; border: 2px solid #f2b705; }
+  .picker .t { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tile { min-width: 36px; height: 36px; padding: 0 8px; border-radius: 9px; border: 2px solid #d8d4ca; background: #fff; font: inherit; font-weight: 900; font-size: 14px; display: grid; place-items: center; cursor: pointer; }
+  .tile.digit { font-family: Primo, cursive; font-size: 21px; font-weight: 400; }
+  .tile.on { border-color: var(--teal); background: var(--teal-l); color: var(--teal); }
+  .tile:disabled { opacity: .25; cursor: default; }
+  .tile.del { color: var(--red); }
+  .tile.sg { border-radius: 50%; width: 40px; color: var(--win); font-size: 18px; }
+  .flags { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+  .warn { margin-top: 8px; font-size: 13px; color: var(--red); background: var(--red-l); border-radius: 8px; padding: 6px 9px; }
+  .note { margin-top: 8px; font-size: 13px; color: #8a5a00; background: #fff4dc; border-radius: 8px; padding: 6px 9px; }
+  .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: #f1efe8; }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 7px 4px; border-radius: 9px; font: inherit; font-weight: 800; font-size: 13px; color: #45524f; cursor: pointer; }
+  .seg button.on { background: #fff; color: var(--teal); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg button:disabled { opacity: .35; cursor: default; }
+  .ex { font-family: Primo, cursive; font-size: 22px; line-height: 1.5; }
+  .sheet { display: block; width: 100%; border-radius: 10px; background: #fff; }
+  .again { border: 2px solid #d8d4ca; background: #fff; border-radius: 10px; padding: 6px 12px; font: inherit; font-weight: 800; cursor: pointer; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -3px; margin-right: 4px; }
+</style>
+</head>
+<body>
+<h1>Конструктор примера — живой прототип</h1>
+<p class="lead">Всё нажимается. <b>Клетка</b> — выбор цифры (любая / 0–9 / «или нет» у старшего разряда) и флажки ≥ ≤; пустая пунктирная клетка слева — новый разряд (до 4, если число может быть таким длинным). <b>Кружок</b> — знак; пустой кружок внизу — следующий знак и число. Знак отношения (= или ≶) в примере один. <b>Флажок «ищем»</b> тянут пальцем или мышью на строку, которую заполняет ребёнок (кружок слева от строки — куда можно). «Например» и лист генерируются по-настоящему. Ноль в примере — только если выбран явно.</p>
+<div class="presets" id="presets"></div>
+<div class="wrap">
+  <div class="panel">
+    <div class="label">Пример</div>
+    <div class="stk" id="stk"></div>
+    <div id="picker"></div>
+    <div id="warns"></div>
+    <div class="legend">
+      <span><i style="background:var(--teal-l);border:2px solid var(--teal)"></i>любая</span>
+      <span><i style="background:var(--amber-l);border:2px solid var(--amber)"></i>только эта</span>
+      <span><b style="color:var(--teal)">≥5 ≤3</b> граница</span>
+      <span><i style="background:#eef8f5;border:2px dashed var(--teal)"></i>или нет</span>
+      <span><i style="border:2px dashed #c9d3d1"></i>добавить</span>
+      <span><i style="outline:3px solid var(--red)"></i>лишний разряд</span>
+    </div>
+    <div class="label">Через десяток</div>
+    <div class="seg" id="regroup"></div>
+    <div class="label">Запись на листе</div>
+    <div class="seg" id="form"></div>
+  </div>
+  <div class="panel sheetp">
+    <div class="label" style="display:flex;justify-content:space-between;align-items:center;margin-top:0">Например <button class="again" id="again">↻ другие</button></div>
+    <div class="ex" id="ex"></div>
+    <div class="label">На листе</div>
+    <svg class="sheet" id="sheet"></svg>
+    <div id="gennote"></div>
+  </div>
+</div>
+
+<script>
+// ───────────── model ─────────────
+// rows: number rows and sign rows alternate, a number first: {t:"num", cells:[{k:"any"|"d"|"opt", d, f:null|"ge"|"le"}]}
+// (cells from the highest place to the units), {t:"sign", s:"+"|"−"|"±"|"="|"≶"}. `seek` — index of the row the
+// child fills. One relation sign (= or ≶) per example.
+const REL = new Set(["=", "≶"]);
+const ACT = new Set(["+", "−", "±"]);
+const any = () => ({ k: "any" });
+const dig = (d, f = null) => ({ k: "d", d, f });
+const opt = () => ({ k: "opt" });
+const N = (...cells) => ({ t: "num", cells });
+const S = (s) => ({ t: "sign", s });
+const PRESETS = [
+  ["Досчитывание до 10", () => ({ rows: [N(dig(7, "le")), S("+"), N(dig(3, "le")), S("="), N(any())], seek: 4 })],
+  ["Состав 10: 10 = ☐ + ☐", () => ({ rows: [N(dig(1), dig(0)), S("="), N(any()), S("+"), N(any())], seek: 4 })],
+  ["Найди число: 3 + ☐ = 10", () => ({ rows: [N(any()), S("+"), N(any()), S("="), N(dig(1), dig(0))], seek: 2 })],
+  ["Двузначные", () => ({ rows: [N(dig(5, "ge"), any()), S("+"), N(dig(3, "le"), dig(0)), S("="), N(any(), any(), any())], seek: 4 })],
+  ["Поставь знак", () => ({ rows: [N(dig(5, "ge")), S("±"), N(dig(4, "le")), S("="), N(any())], seek: 1 })],
+  ["Сравни: пример ○ число", () => ({ rows: [N(dig(2, "ge"), any()), S("−"), N(dig(6, "ge")), S("≶"), N(any(), any())], seek: 3 })],
+  ["Сравни два примера", () => ({ rows: [N(any()), S("±"), N(any()), S("≶"), N(any()), S("±"), N(any())], seek: 3 })],
+  ["Цепочка", () => ({ rows: [N(any()), S("+"), N(dig(3, "le")), S("−"), N(dig(2, "le")), S("="), N(any())], seek: 6 })],
+  ["Пусто", () => ({ rows: [N(any())], seek: null })],
+];
+let st = { ...PRESETS[0][1](), regroup: "any", form: "line", sel: null, seed: 1, preset: 0 };
+
+// ───────────── numbers ─────────────
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+// digits a cell can hold; `lead` — the number's highest place, `single` — a one-place number
+function cellDigits(c, lead, single) {
+  if (c.k === "opt") return [null, ...range(1, 9)];
+  let ds = c.k === "any" ? range(0, 9) : c.f === "le" ? range(0, c.d) : c.f === "ge" ? range(c.d, 9) : [c.d];
+  if (c.k === "any" || c.f) ds = ds.filter((d) => d !== 0 || !(lead || single)); // no leading 0; a lone 0 only when chosen
+  return ds;
+}
+const valCache = new Map();
+function values(row) {
+  const key = JSON.stringify(row.cells);
+  if (valCache.has(key)) return valCache.get(key);
+  const n = row.cells.length;
+  let acc = [0];
+  row.cells.forEach((c, i) => {
+    const ds = cellDigits(c, i === 0 && n > 1, n === 1);
+    const next = [];
+    for (const v of acc) for (const d of ds) next.push(d === null ? v : v * 10 + d);
+    acc = next;
+  });
+  const units = row.cells[n - 1];
+  const zeroOk = units.k === "d" && units.d === 0 && !units.f;
+  const out = [...new Set(acc)].filter((v) => v > 0 || zeroOk).sort((a, b) => a - b);
+  valCache.set(key, out);
+  return out;
+}
+const digitsOf = (v) => String(Math.max(0, v)).length;
+
+// ───────────── structure ─────────────
+const relIndex = () => st.rows.findIndex((r) => r.t === "sign" && REL.has(r.s));
+const relSign = () => (relIndex() >= 0 ? st.rows[relIndex()].s : null);
+// rows the flag may stand on
+function seekable() {
+  const rel = relSign();
+  if (rel === "≶") return [relIndex()]; // comparison: the child puts the sign
+  if (rel !== "=") return [];
+  return st.rows.map((r, i) => i).filter((i) => st.rows[i].t === "num" || ACT.has(st.rows[i].s));
+}
+function fixSeek() {
+  const ok = seekable();
+  if (!ok.includes(st.seek)) st.seek = ok.length ? (relSign() === "≶" ? ok[0] : ok[ok.length - 1]) : null;
+}
+// the number the generator computes: the seek number; with the seek on a sign — the last number
+function solvedIndex() {
+  if (relSign() !== "=") return null;
+  if (st.seek != null && st.rows[st.seek].t === "num") return st.seek;
+  return st.rows.length - 1;
+}
+// signed terms: [{i, cs:[+1|-1...]}]: left side as written, right side negated
+function terms() {
+  const r = relIndex();
+  const out = [];
+  st.rows.forEach((row, i) => {
+    if (row.t !== "num") return;
+    const prev = st.rows[i - 1];
+    let cs = !prev || REL.has(prev.s) ? [1] : prev.s === "+" ? [1] : prev.s === "−" ? [-1] : [1, -1];
+    if (r >= 0 && i > r) cs = cs.map((c) => -c);
+    out.push({ i, cs });
+  });
+  return out;
+}
+
+// ───────────── limits (with «=»): how long each number can be, given the others ─────────────
+function limits() {
+  if (relSign() !== "=") return {};
+  const sol = solvedIndex();
+  const T = terms();
+  const rangeOf = (i) => {
+    if (i === sol && st.seek === sol) return [1, 9999]; // the window: any length it needs
+    const v = values(st.rows[i]);
+    return v.length ? [v[0], v[v.length - 1]] : [0, 0];
+  };
+  const out = {};
+  for (const t of T) {
+    let lo = 0, hi = 0;
+    for (const o of T) {
+      if (o === t) continue;
+      const [a, b] = rangeOf(o.i);
+      lo += Math.min(...o.cs.map((c) => Math.min(c * a, c * b)));
+      hi += Math.max(...o.cs.map((c) => Math.max(c * a, c * b)));
+    }
+    let mn = Infinity, mx = -Infinity;
+    for (const c of t.cs) { const a = -hi / c, b = -lo / c; mn = Math.min(mn, a, b); mx = Math.max(mx, a, b); }
+    out[t.i] = [Math.max(0, mn), Math.min(9999, mx)];
+  }
+  return out;
+}
+
+// ───────────── generator ─────────────
+let seedState = 1;
+const rnd = () => { seedState = (seedState * 1103515245 + 12345) & 0x7fffffff; return seedState / 0x7fffffff; };
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+function regroups(a, b, op) {
+  for (let p = 1; p <= Math.max(a, b) * 10; p *= 10) {
+    const x = Math.floor(a / p) % 10, y = Math.floor(b / p) % 10;
+    if (op === "+" ? x + y >= 10 : x < y) return true;
+  }
+  return false;
+}
+function stepsOk(nums, ops) {
+  let acc = nums[0];
+  for (let k = 0; k < ops.length; k++) {
+    const b = nums[k + 1], op = ops[k];
+    const rg = regroups(acc, b, op);
+    const want = st.regroup === "any" ? null : st.regroup === "with" ? true : false;
+    if (want !== null && rg !== want) return false;
+    acc = op === "+" ? acc + b : acc - b;
+    if (acc < 0) return false;
+  }
+  return true;
+}
+// one side's value and steps; `nums` by row index
+function side(from, to, nums, ops) {
+  const idx = [], o = [];
+  for (let i = from; i <= to; i++) { if (st.rows[i].t === "num") idx.push(i); else o.push(ops[i]); }
+  let v = nums[idx[0]];
+  o.forEach((op, k) => { v = op === "+" ? v + nums[idx[k + 1]] : v - nums[idx[k + 1]]; });
+  return { v, list: idx.map((i) => nums[i]), o };
+}
+function generate(count) {
+  const rel = relSign();
+  if (!rel) return { items: [], why: "Добавьте знак «=» или «≶» — без него пример не закончен." };
+  const r = relIndex(), last = st.rows.length - 1;
+  if (st.rows[last].t !== "num") return { items: [], why: "После знака нужно число." };
+  if (r === 0 || r === last) return { items: [], why: "Знаку отношения нужны обе части." };
+  const sol = solvedIndex();
+  const seen = new Set(), items = [];
+  for (let tries = 0; items.length < count && tries < 4000; tries++) {
+    const nums = {}, ops = {};
+    let bad = false;
+    st.rows.forEach((row, i) => {
+      if (row.t === "sign") ops[i] = row.s === "±" ? pick(["+", "−"]) : row.s;
+      else if (i !== sol) { const v = values(row); if (!v.length) bad = true; else nums[i] = pick(v); }
+    });
+    if (bad) return { items: [], why: "У какого-то числа нет ни одного значения — проверьте клетки." };
+    if (rel === "=") {
+      // solve the one number: c·x = −(sum of the others)
+      const T = terms();
+      let rest = 0, cx = 0;
+      for (const t of T) {
+        const prev = st.rows[t.i - 1];
+        let c = !prev || REL.has(prev.s) ? 1 : ops[t.i - 1] === "−" ? -1 : 1;
+        if (t.i > r) c = -c;
+        if (t.i === sol) cx = c; else rest += c * nums[t.i];
+      }
+      const x = -rest / cx;
+      if (!Number.isInteger(x) || x <= 0 || x > 9999) continue;
+      if (sol !== st.seek && !values(st.rows[sol]).includes(x)) continue;
+      nums[sol] = x;
+    }
+    const L = side(0, r - 1, nums, ops), R = side(r + 1, last, nums, ops);
+    if (L.v < 0 || R.v < 0) continue;
+    if (!stepsOk(L.list, L.o) || (R.o.length && !stepsOk(R.list, R.o))) continue;
+    let answer = null;
+    if (rel === "≶") {
+      if (JSON.stringify([L.list, L.o]) === JSON.stringify([R.list, R.o])) continue; // the same on both sides
+      const want = items.length % 3 === 0 ? "=" : null; // about a third equal
+      const d = L.v - R.v;
+      if (want === "=" ? d !== 0 : d === 0) continue;
+      const near = Math.max(3, Math.round(Math.max(L.v, R.v) * 0.15));
+      if (Math.abs(d) > near) continue;
+      answer = d > 0 ? ">" : d < 0 ? "<" : "=";
+    }
+    const key = JSON.stringify([nums, ops]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ nums, ops, answer });
+  }
+  return { items, why: items.length ? "" : "С такими клетками примеров нет — ослабьте какую-нибудь клетку." };
+}
+
+// ───────────── text and sheet ─────────────
+function winWidth(lim) {
+  if (st.seek == null) return 1;
+  const row = st.rows[st.seek];
+  if (row.t === "sign") return 1;
+  return Math.max(1, digitsOf((lim[st.seek] ?? [0, 99])[1]));
+}
+function lineOf(it, lim, forSheet) {
+  const w = winWidth(lim);
+  const last = st.rows.length - 1;
+  let out = "";
+  st.rows.forEach((row, i) => {
+    const isSeek = i === st.seek;
+    if (row.t === "num") out += isSeek ? (forSheet ? (i === last ? "_" : "#").repeat(w) : "☐") : String(it.nums[i]);
+    else if (isSeek) out += forSheet ? (row.s === "≶" ? "○" : "#") : "☐";
+    else out += row.s === "±" ? it.ops[i] : row.s === "≶" ? "○" : row.s;
+    if (!forSheet && i < last) out += " ";
+  });
+  return out;
+}
+function chainOk() {
+  const r = relIndex();
+  return relSign() === "=" && r === st.rows.length - 2 && st.seek === st.rows.length - 1 && r >= 3;
+}
+// a chain: two rows per example — the steps' signs and numbers above the arrows, then start → ☐ → ☐
+function chainLines(it, lim) {
+  const w = winWidth(lim);
+  const nIdx = st.rows.map((r, i) => i).filter((i) => st.rows[i].t === "num" && i < relIndex());
+  let top = " ", bot = " " + it.nums[nIdx[0]];
+  top += " ".repeat(String(it.nums[nIdx[0]]).length);
+  let acc = it.nums[nIdx[0]];
+  for (let k = 1; k < nIdx.length; k++) {
+    const op = it.ops[nIdx[k] - 1], b = it.nums[nIdx[k]];
+    const lab = op + b;
+    const len = Math.max(3, lab.length + 1);
+    top += lab.padEnd(len) + " ".repeat(w);
+    bot += "~".repeat(len - 1) + ">" + "#".repeat(w);
+    acc = op === "+" ? acc + b : acc - b;
+  }
+  return [top, bot];
+}
+const BOX = {"0":[200,-21,750,721],"1":[354,-21,771,721],"2":[103,-21,740,721],"3":[154,-21,765,721],"4":[179,-21,658,722],"5":[128,-21,821,721],"6":[194,-21,762,721],"7":[291,-22,846,721],"8":[157,-21,776,721],"9":[187,-21,835,721]};
+const SPAN = { 1: 0.55, 4: 0.7, 7: 0.6 };
+function drawSheet(svg, lines, cols) {
+  const C = 24, LW = C * 0.06, GAP = LW * 1.2, SHIFT = (1 - 0.78) / 2, rows = lines.length;
+  svg.setAttribute("viewBox", `0 0 ${cols * C} ${rows * C}`);
+  let h = "";
+  for (let c = 0; c <= cols; c++) h += `<line x1="${c * C}" y1="0" x2="${c * C}" y2="${rows * C}" stroke="#b9d3ea" stroke-width="1"/>`;
+  for (let r = 0; r <= rows; r++) h += `<line x1="0" y1="${r * C}" x2="${cols * C}" y2="${r * C}" stroke="#b9d3ea" stroke-width="1"/>`;
+  lines.forEach((ln, r) => [...ln].forEach((ch, c) => {
+    const X = c * C, Y = r * C, cx = X + C / 2 + SHIFT * C, cy = Y + C / 2, a = C * 0.3, stl = `stroke="#263131" stroke-width="${LW * 1.2}" stroke-linecap="round"`;
+    if (BOX[ch]) {
+      const [x0, y0, x1, y1] = BOX[ch], w = (SPAN[ch] ?? 0.78) * (C - GAP), hh = C - GAP;
+      const sx = w / (x1 - x0), sy = hh / (y1 - y0), xr = X + C - GAP, yb = Y + C;
+      h += `<text font-family="Primo" font-size="1000" transform="matrix(${sx} 0 0 ${sy} ${xr - sx * x1} ${yb + sy * y0})" fill="#263131" stroke="#263131" stroke-width="${C * 0.04 / sy}">${ch}</text>`;
+    } else if (ch === "+" || ch === "−") {
+      h += `<line x1="${cx - a}" y1="${cy}" x2="${cx + a}" y2="${cy}" ${stl}/>`;
+      if (ch === "+") h += `<line x1="${cx}" y1="${cy - a}" x2="${cx}" y2="${cy + a}" ${stl}/>`;
+    } else if (ch === "=") {
+      h += `<line x1="${cx - a}" y1="${cy - C * 0.12}" x2="${cx + a}" y2="${cy - C * 0.12}" ${stl}/><line x1="${cx - a}" y1="${cy + C * 0.12}" x2="${cx + a}" y2="${cy + C * 0.12}" ${stl}/>`;
+    } else if (ch === "~" || ch === ">") {
+      h += `<line x1="${X}" y1="${cy}" x2="${X + C - (ch === ">" ? 4 : 0)}" y2="${cy}" stroke="#263131" stroke-width="${LW}" stroke-linecap="round"/>`;
+      if (ch === ">") h += `<path d="M ${X + C - 10} ${cy - 5} L ${X + C - 3} ${cy} L ${X + C - 10} ${cy + 5}" fill="none" stroke="#263131" stroke-width="${LW}"/>`;
+    } else if (ch === "#" || ch === "○") {
+      const g = LW * 0.4 + 0.5;
+      h += `<rect x="${X - g}" y="${Y - g}" width="${C + 2 * g}" height="${C + 2 * g}" rx="${C * 0.08}" fill="none" stroke="#7f8e8b" stroke-width="${LW * 0.8}"/>`;
+    }
+  }));
+  svg.innerHTML = h;
+}
+
+// ───────────── UI ─────────────
+const $ = (id) => document.getElementById(id);
+function cellView(c, i, row, extra) {
+  const cls = c.k === "any" ? "any" : c.k === "opt" ? "opt" : c.f ? "lim" : "fix";
+  const txt = c.k === "d" ? (c.f ? `<small>${c.f === "ge" ? "≥" : "≤"}</small>${c.d}` : c.d) : c.k === "opt" ? "или<br>нет" : "";
+  return `<span class="c ${cls}${extra}" data-cell="${i}">${txt}</span>`;
+}
+function render() {
+  fixSeek();
+  valCache.clear();
+  const lim = limits();
+  const can = new Set(seekable());
+  let h = '<span class="rail"></span>';
+  const warns = [];
+  st.rows.forEach((row, i) => {
+    const flag = st.seek === i ? '<span class="seek" id="flag">ищем</span>' : "";
+    h += `<div class="gut${can.has(i) ? " can" : ""}" data-gut="${i}">${flag}</div>`;
+    if (row.t === "sign") {
+      const cls = (REL.has(row.s) ? " rel" : "") + (st.seek === i ? " seekme" : "") + (st.sel?.row === i ? " sel" : "");
+      h += `<div><span class="circ${cls}" data-sign="${i}">${row.s}</span></div><div></div>`;
+      return;
+    }
+    h += "<div></div>";
+    if (st.seek === i) { h += `<div class="nums"><span class="win">☐ ищем</span></div>`; return; }
+    if (i === solvedIndex() && st.seek !== i) { h += `<div class="nums"><span class="auto">считается само</span></div>`; return; }
+    const maxLen = lim[i] ? digitsOf(lim[i][1]) : 4;
+    const n = row.cells.length;
+    let cells = "";
+    if (n < 4 && n < maxLen) cells += `<span class="c ghost" data-addcell="${i}"></span>`;
+    row.cells.forEach((c, k) => {
+      const tooLong = lim[i] && n - k > maxLen;
+      if (tooLong) warns.push(`Число ${numNo(i)}: здесь больше ${maxLen === 1 ? "одной цифры" : maxLen + " цифр"} быть не может — лишний разряд красный.`);
+      cells += cellView(c, k, row, (tooLong ? " bad" : "") + (st.sel?.row === i && st.sel.cell === k ? " sel" : "")).replace("data-cell", `data-row="${i}" data-cell`);
+    });
+    h += `<div class="nums">${cells}</div>`;
+  });
+  // the next sign
+  h += `<div class="gut"></div><div><span class="circ ghost" data-addsign="1"></span></div><div></div>`;
+  $("stk").innerHTML = h;
+  $("warns").innerHTML = [...new Set(warns)].map((w) => `<div class="warn">${w}</div>`).join("");
+  renderPicker(lim);
+  // regroup and form
+  $("regroup").innerHTML = [["none", "нет"], ["with", "только с переходом"], ["any", "вперемешку"]]
+    .map(([v, t]) => `<button class="${st.regroup === v ? "on" : ""}" data-rg="${v}">${t}</button>`).join("");
+  const chain = chainOk();
+  if (!chain && st.form === "chain") st.form = "line";
+  $("form").innerHTML = `<button class="${st.form === "line" ? "on" : ""}" data-form="line">строкой</button><button class="${st.form === "chain" ? "on" : ""}" data-form="chain" ${chain ? "" : "disabled"}>цепочкой</button>`;
+  // examples and sheet
+  seedState = st.seed * 7919 + 13;
+  const g = generate(8);
+  $("ex").innerHTML = g.items.slice(0, 4).map((it) => lineOf(it, lim, false) + (it.answer ? `&nbsp;<span style="font-family:Nunito;font-size:13px;color:#8a9896">(${it.answer})</span>` : "")).join("<br>") || "—";
+  $("gennote").innerHTML = g.why ? `<div class="warn">${g.why}</div>` : g.items.length < 8 ? `<div class="note">Разных примеров нашлось только ${g.items.length} — на листе они будут повторяться.</div>` : "";
+  let lines = [""];
+  const cols = 22;
+  if (st.form === "chain") {
+    g.items.slice(0, 4).forEach((it) => { const [a, b] = chainLines(it, lim); lines.push(a, b); });
+    lines.push("");
+  } else {
+    const strs = g.items.map((it) => " " + lineOf(it, lim, true));
+    const widest = Math.max(0, ...strs.map((x) => [...x].length));
+    const two = widest * 2 + 1 <= cols;
+    for (let k = 0; k < strs.length; k += two ? 2 : 1) {
+      lines.push(two ? strs[k].padEnd(widest + 2) + (strs[k + 1] ?? "") : strs[k]);
+      lines.push("");
+    }
+  }
+  drawSheet($("sheet"), lines.slice(0, 13), cols);
+  $("presets").innerHTML = PRESETS.map(([t], k) => `<button class="${st.preset === k ? "on" : ""}" data-preset="${k}">${t}</button>`).join("");
+}
+const numNo = (i) => st.rows.slice(0, i + 1).filter((r) => r.t === "num").length;
+
+function renderPicker(lim) {
+  const s = st.sel;
+  if (!s) { $("picker").innerHTML = ""; return; }
+  const row = st.rows[s.row];
+  if (s.kind === "sign" || s.kind === "add") {
+    const relUsed = relIndex() >= 0 && (s.kind === "add" || !REL.has(row.s));
+    const first = s.kind === "sign" ? s.row === 1 : st.rows.length === 1;
+    const opts = ["+", "−", "±", "=", "≶"].map((g) => {
+      const dis = REL.has(g) && relUsed;
+      const on = s.kind === "sign" && row.s === g;
+      return `<button class="tile sg${on ? " on" : ""}" data-pick-sign="${g}" ${dis ? "disabled" : ""}>${g}</button>`;
+    }).join("");
+    const del = s.kind === "sign" ? `<button class="tile del" data-del-sign="1">убрать знак и всё ниже</button>` : "";
+    $("picker").innerHTML = `<div class="picker"><div class="t">${s.kind === "add" ? "Следующий знак" : "Знак"}: + − ± (вперемешку) · = · ≶ (больше, меньше или равно — ставит ребёнок)${relUsed ? ". Знак отношения в примере уже есть" : ""}${first ? "" : ""}</div><div class="tiles">${opts}${del}</div></div>`;
+    return;
+  }
+  const c = row.cells[s.cell], n = row.cells.length, lead = s.cell === 0;
+  const maxLen = lim[s.row] ? digitsOf(lim[s.row][1]) : 4;
+  const hiLead = lim[s.row] && lead && n === maxLen ? Math.floor(lim[s.row][1] / 10 ** (n - 1)) : 9;
+  let t = `<button class="tile${c.k === "any" ? " on" : ""}" data-pick="any">любая</button>`;
+  for (let d = 0; d <= 9; d++) {
+    const dis = (lead && n > 1 && d === 0 && !c.f) || (lead && d > hiLead);
+    t += `<button class="tile digit${c.k === "d" && c.d === d ? " on" : ""}" data-pick="${d}" ${dis ? "disabled" : ""}>${d}</button>`;
+  }
+  if (lead && n > 1) t += `<button class="tile${c.k === "opt" ? " on" : ""}" data-pick="opt">или нет</button>`;
+  if (n > 1 && lead) t += `<button class="tile del" data-pick="del">убрать разряд</button>`;
+  const fl = c.k === "d" ? `<div class="flags"><button class="tile${c.f === "ge" ? " on" : ""}" data-flag="ge">≥</button><button class="tile${c.f === "le" ? " on" : ""}" data-flag="le">≤</button><span style="font-size:12px;color:var(--muted)">${c.f ? (c.f === "ge" ? `${c.d} и больше` : `${c.d} и меньше`) : "одна цифра; ≥ или ≤ — граница"}</span></div>` : "";
+  $("picker").innerHTML = `<div class="picker"><div class="t">Число ${numNo(s.row)}, ${["единицы", "десятки", "сотни", "тысячи"][n - 1 - s.cell]}${lead && hiLead < 9 ? ` — больше ${hiLead} здесь не бывает` : ""}:</div><div class="tiles">${t}</div>${fl}</div>`;
+}
+
+// ───────────── events ─────────────
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-preset],[data-cell],[data-addcell],[data-sign],[data-addsign],[data-pick],[data-flag],[data-pick-sign],[data-del-sign],[data-rg],[data-form],#again,[data-gut]");
+  if (!el) return;
+  const d = el.dataset;
+  if (d.preset != null) { const p = PRESETS[+d.preset][1](); st = { ...st, ...p, sel: null, preset: +d.preset, form: "line" }; }
+  else if (d.cell != null) st.sel = { kind: "cell", row: +d.row, cell: +d.cell };
+  else if (d.addcell != null) { st.rows[+d.addcell].cells.unshift(any()); st.sel = { kind: "cell", row: +d.addcell, cell: 0 }; }
+  else if (d.sign != null) st.sel = { kind: "sign", row: +d.sign };
+  else if (d.addsign != null) st.sel = { kind: "add" };
+  else if (d.pickSign != null) {
+    if (st.sel.kind === "add") {
+      if (st.rows[st.rows.length - 1].t === "sign") st.rows.push(N(any()));
+      st.rows.push(S(d.pickSign), N(any()));
+      if (d.pickSign === "≶" || d.pickSign === "=") st.seek = null;
+      st.sel = null;
+    } else { st.rows[st.sel.row].s = d.pickSign; if (REL.has(d.pickSign)) st.seek = null; }
+  } else if (d.delSign != null) { st.rows = st.rows.slice(0, st.sel.row); if (st.seek >= st.rows.length) st.seek = null; st.sel = null; }
+  else if (d.pick != null) {
+    const row = st.rows[st.sel.row];
+    if (d.pick === "del") { row.cells.splice(st.sel.cell, 1); st.sel = null; }
+    else row.cells[st.sel.cell] = d.pick === "any" ? any() : d.pick === "opt" ? opt() : dig(+d.pick, row.cells[st.sel.cell].f ?? null);
+  } else if (d.flag != null) { const c = st.rows[st.sel.row].cells[st.sel.cell]; c.f = c.f === d.flag ? null : d.flag; }
+  else if (d.rg != null) st.regroup = d.rg;
+  else if (d.form != null && !el.disabled) st.form = d.form;
+  else if (el.id === "again") st.seed++;
+  else if (d.gut != null && seekable().includes(+d.gut)) st.seek = +d.gut;
+  render();
+});
+// dragging the flag along the rail
+let drag = null;
+document.addEventListener("pointerdown", (e) => {
+  if (e.target.id !== "flag") return;
+  drag = true; $("stk").classList.add("dragging"); e.target.setPointerCapture(e.pointerId); e.preventDefault();
+});
+document.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const guts = [...document.querySelectorAll(".gut.can")];
+  let best = null, bd = Infinity;
+  for (const g of guts) { const r = g.getBoundingClientRect(); const dd = Math.abs(r.top + r.height / 2 - e.clientY); if (dd < bd) { bd = dd; best = +g.dataset.gut; } }
+  if (best != null && best !== st.seek) { st.seek = best; render(); $("stk").classList.add("dragging"); const f = $("flag"); if (f) f.setPointerCapture?.(e.pointerId); }
+});
+document.addEventListener("pointerup", () => { if (drag) { drag = null; $("stk").classList.remove("dragging"); } });
+render();
+</script>
+</body>
+</html>
