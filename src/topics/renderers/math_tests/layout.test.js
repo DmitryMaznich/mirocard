@@ -79,7 +79,7 @@ describe("math_tests blocks", () => {
     expect(a.id).not.toBe(b.id);
     expect(a.steps).toBe(2);
   });
-  it("column marks: the borrowed «1» in front, the same size — «12» over a crossed digit, a lone «1» on the left (one record with the trainer)", () => {
+  it("column marks: small, one size, centred in their cell — «12» over a crossed digit, a lone «1»", () => {
     const t = testOf([{ type: "column", count: 2, ops: "subtract", size: "3+3", regroup: "with" }]);
     const layout = layoutTest(t);
     const it0 = layout.pages[0].blocks[0].items[0];
@@ -92,8 +92,15 @@ describe("math_tests blocks", () => {
     expect(ones).toHaveLength(2);
     expect(ones.every((p) => p.ink[3] === two.ink[3])).toBe(true); // one size, as in a notebook
     expect(two.ink[3]).toBeLessThan(layout.grid.cell * 0.6); // small: about half a cell
-    // the tens: «1» just in front of «2»; the units: a lone «1» at the left of its cell
-    const tensOne = ones.find((p) => p.ink[0] < two.ink[0] && two.ink[0] - (p.ink[0] + p.ink[2]) < two.ink[2]);
+    // every mark centred in its cell: the pair «12» over the tens, the lone «1» over the units
+    const { cell, ox } = layout.grid;
+    const mid = (ps) => (Math.min(...ps.map((p) => p.ink[0])) + Math.max(...ps.map((p) => p.ink[0] + p.ink[2]))) / 2;
+    const cellOf = (x) => Math.floor((x - ox) / cell);
+    const tensOne = ones.find((p) => cellOf(p.ink[0]) === cellOf(two.ink[0]));
+    const pairMid = mid([tensOne, two]);
+    expect((pairMid - ox) / cell % 1).toBeCloseTo(0.5, 6);
+    const lone = ones.find((p) => p !== tensOne);
+    expect((mid([lone]) - ox) / cell % 1).toBeCloseTo(0.5, 6);
     expect(tensOne).toBeTruthy();
   });
 });

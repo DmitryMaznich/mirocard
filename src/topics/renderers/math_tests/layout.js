@@ -268,11 +268,11 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
   const gap = lw * 1.2;
   const digitAt = (s, c, r, fill = COLORS.ink) =>
     glyphAt(s, X(c + 1) - gap, Y(r + 1), (DIGIT_SPAN[s] ?? DIGIT_SPAN.default) * (cell - gap), cell - gap, fill);
-  // a carry / borrowed digit over a column: small, as in a notebook — about half a cell high, just
-  // over the number; the same slant and proportions as the big digits
+  // a carry / borrowed digit over a column: small, as in a notebook — about half a cell high, in the
+  // middle of its cell; the same slant and proportions as the big digits
   const MARK_H = 0.48;
-  const markAt = (ch, xr, r, drop = 0) =>
-    glyphAt(ch, xr, Y(r + 1) - cell * (0.1 - drop), (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H, cell * MARK_H, COLORS.child, digitStroke * 0.8);
+  const markAt = (ch, xr, r) =>
+    glyphAt(ch, xr, Y(r + 0.5) + cell * MARK_H / 2, (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H, cell * MARK_H, COLORS.child, digitStroke * 0.8);
   // + − = drawn as strokes so they look the same on screen and in the PDF
   const opAt = (op, cx, cy, size, stroke = COLORS.ink) => {
     const a = size * 0.3;
@@ -356,23 +356,14 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             out.push({ k: "rect", x: X(c), y: Y(r), w: cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank" });
           }
           if (v !== "") {
-            // one record with the «Столбик» trainer (2026-11-15): in a subtraction the borrowed «1»
-            // stands in front of the place's number, the same size — in front of the lent-down digit over a crossed
-            // one («12»), or, over a digit not crossed, low on the left, just in front of the digit
             const str = String(v).slice(0, 2);
-            const crossed = Boolean(values[`${itemKey}:x${t.pos}`]);
             const mw = (ch) => (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H;
-            // the lone «1» goes down into the corner left of the digit's top (the slanted digit leaves it
-            // free) — level with the marks it would read as one number with a «12» next to it (owner, 2026-11-29)
-            if (it.column?.op === "subtract" && str === "1" && !crossed) markAt("1", X(c) + cell * 0.04 + mw("1"), r, 0.32);
-            else if (str.length === 2) {
-              // the «1», then the digit right after it, the pair centred over the place
-              const step = cell * 0.08;
-              const total = mw(str[0]) + step + mw(str[1]);
-              const x0 = X(c + 0.5) - total / 2;
-              markAt(str[0], x0 + mw(str[0]), r);
-              markAt(str[1], x0 + total, r);
-            } else markAt(str, X(c + 0.5) + mw(str) / 2, r);
+            // centred in its cell, one digit or a pair («12»: the borrowed 1 in front) (owner, 2026-11-30)
+            const step = cell * 0.08;
+            const ws = [...str].map(mw);
+            const total = ws.reduce((x, y) => x + y, 0) + step * (ws.length - 1);
+            let xr = X(c + 0.5) - total / 2;
+            [...str].forEach((ch, k) => { xr += ws[k]; markAt(ch, xr, r); xr += step; });
           }
           continue;
         }
