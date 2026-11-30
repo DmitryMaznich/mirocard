@@ -83,6 +83,11 @@
     background-color: #fff;
     background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
     background-size: var(--R) var(--R); box-shadow: inset 0 0 0 1px #e3dccb; }
+  .rgb { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 0; border-radius: 8px; display: grid; place-items: center; cursor: pointer; z-index: 3; transition: background .12s, color .12s; }
+  .rgb-none { background: #fff; color: #b3bfbd; box-shadow: inset 0 0 0 2px #d5dfe8; }
+  .rgb-with { background: var(--t); color: #fff; box-shadow: 0 2px 5px rgba(42,107,96,.3); }
+  .rgb-any { background: var(--ts); color: var(--td); box-shadow: inset 0 0 0 2px var(--t); }
+  .rgk { position: static; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; margin-right: 5px; vertical-align: middle; }
   .tog { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 2px dashed #9db4f5; background: #fff; color: #9db4f5; display: grid; place-items: center; font: 900 20px/1 Nunito, system-ui, sans-serif; cursor: pointer; z-index: 2; transition: background .12s, color .12s; }
   .tog:hover { border-color: #1d4ed8; color: #1d4ed8; }
   .tog.on { border: 2px solid #1d4ed8; background: #1d4ed8; color: #fff; box-shadow: 0 2px 6px rgba(29,78,216,.35); }
@@ -130,7 +135,7 @@
 </head>
 <body>
 <h1>Конструктор примера — живой прототип</h1>
-<p class="lead" style="max-width:820px">Пример записан на тетрадном листе, как столбик: числа — по единицам, знак — на линии между числами. <b>Клетка</b> — касание: любая / 0–9 / «или нет» (у старшего разряда) и флажки ≥ ≤. <b>Пунктирная клетка</b> слева от числа — ещё разряд (если число может быть таким длинным), <b>пунктирный кружок</b> внизу — ещё знак и число. Знак отношения (= или ≶) — один на пример. <b>«?» справа</b> от числа — это число пишет ребёнок (можно несколько: 385 = ☐ + ☐ + ☐); знак — «? ставит ребёнок» в выборе знака. Окошко сохраняет маску — это форма ответа, ребёнок её не видит. «0–9» в клетке — любая цифра и ноль тоже. Лист справа — настоящий генератор: три разных примера; ноль — только если выбран явно.</p>
+<p class="lead" style="max-width:820px">Пример записан на тетрадном листе, как столбик: числа — по единицам, знак — на линии между числами. <b>Клетка</b> — касание: любая / 0–9 / «или нет» (у старшего разряда) и флажки ≥ ≤. <b>Пунктирная клетка</b> слева от числа — ещё разряд (если число может быть таким длинным), <b>пунктирный кружок</b> внизу — ещё знак и число. Знак отношения (= или ≶) — один на пример. <b>«?» справа</b> от числа — это число пишет ребёнок (можно несколько: 385 = ☐ + ☐ + ☐); знак — «? ставит ребёнок» в выборе знака. Окошко сохраняет маску — это форма ответа, ребёнок её не видит. «0–9» в клетке — любая цифра и ноль тоже. Кнопка слева от знака действия — через десяток: нет / да / как выпадет. Лист справа — настоящий генератор: три разных примера; ноль — только если выбран явно.</p>
 <div class="wrap">
   <div class="panel">
     <details class="typical" id="typical">
@@ -148,8 +153,7 @@
       <span><i style="background:repeating-linear-gradient(135deg,var(--ts) 0 4px,#fff 4px 8px)"></i>или нет</span>
       <span><i style="background:#dbe8ff;color:#1d4ed8">?</i>пишет ребёнок</span>
     </div>
-    <div class="label">Через десяток</div>
-    <div class="seg" id="regroup"></div>
+    <div class="key" id="rgkey"></div>
     <div class="label">Запись на листе</div>
     <div class="seg" id="form"></div>
   </div>
@@ -166,6 +170,9 @@
 // (cells from the highest place to the units), {t:"sign", s:"+"|"−"|"±"|"="|"≶"}. `seek` — index of the row the
 // child fills. One relation sign (= or ≶) per example.
 const REL = new Set(["=", "≶"]);
+// «через десяток» badges: an arc jumping over the ten-bar; «as it comes» — the square loop arrows (like a repost)
+const ICON_TEN = '<svg viewBox="0 0 28 28" width="24" height="24"><path d="M5 12 Q14 0 23 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.4 11 23.1 12.3 23.8 8.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="14" y="25.5" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-size="11" font-weight="900" fill="currentColor">10</text></svg>';
+const ICON_ANY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V8a2 2 0 0 1 2-2h13"/><path d="m16 3 3 3-3 3"/><path d="M20 13v3a2 2 0 0 1-2 2H5"/><path d="m8 21-3-3 3-3"/></svg>';
 const ACT = new Set(["+", "−", "±"]);
 const any = () => ({ k: "any" });
 const dig = (d, f = null) => ({ k: "d", d, f });
@@ -187,7 +194,7 @@ const PRESETS = [
   ["Состав 10, оба окошка", () => ({ rows: [N(dig(1), dig(0)), S("="), N(any()), S("+"), N(any())], seeks: [2, 4] })],
   ["Пусто", () => ({ rows: [N(any())], seeks: [] })],
 ];
-let st = { ...PRESETS[0][1](), regroup: "any", form: "line", sel: null, seed: 1, preset: 0 };
+let st = { ...PRESETS[0][1](), form: "line", sel: null, seed: 1, preset: 0 };
 
 // ───────────── numbers ─────────────
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -302,12 +309,14 @@ function regroups(a, b, op) {
   }
   return false;
 }
-function stepsOk(nums, ops) {
+// «через десяток» lives on each action sign (2026-11-30): rgs[k] — "none" | "with" | "any" for step k
+function stepsOk(nums, ops, rgs) {
   let acc = nums[0];
   for (let k = 0; k < ops.length; k++) {
     const b = nums[k + 1], op = ops[k];
     const rg = regroups(acc, b, op);
-    const want = st.regroup === "any" ? null : st.regroup === "with" ? true : false;
+    const mode = rgs[k] ?? "any";
+    const want = mode === "any" ? null : mode === "with";
     if (want !== null && rg !== want) return false;
     acc = op === "+" ? acc + b : acc - b;
     if (acc < 0) return false;
@@ -316,11 +325,11 @@ function stepsOk(nums, ops) {
 }
 // one side's value and steps; `nums` by row index
 function side(from, to, nums, ops) {
-  const idx = [], o = [];
-  for (let i = from; i <= to; i++) { if (st.rows[i].t === "num") idx.push(i); else o.push(ops[i]); }
+  const idx = [], o = [], rg = [];
+  for (let i = from; i <= to; i++) { if (st.rows[i].t === "num") idx.push(i); else { o.push(ops[i]); rg.push(st.rows[i].rg ?? "any"); } }
   let v = nums[idx[0]];
   o.forEach((op, k) => { v = op === "+" ? v + nums[idx[k + 1]] : v - nums[idx[k + 1]]; });
-  return { v, list: idx.map((i) => nums[i]), o };
+  return { v, list: idx.map((i) => nums[i]), o, rg };
 }
 function generate(count) {
   const rel = relSign();
@@ -355,7 +364,7 @@ function generate(count) {
     }
     const L = side(0, r - 1, nums, ops), R = side(r + 1, last, nums, ops);
     if (L.v < 0 || R.v < 0) continue;
-    if (!stepsOk(L.list, L.o) || (R.o.length && !stepsOk(R.list, R.o))) continue;
+    if (!stepsOk(L.list, L.o, L.rg) || (R.o.length && !stepsOk(R.list, R.o, R.rg))) continue;
     let answer = null;
     if (rel === "≶") {
       if (JSON.stringify([L.list, L.o]) === JSON.stringify([R.list, R.o])) continue; // the same on both sides
@@ -472,6 +481,11 @@ function render() {
       const y = (k + 2) * R; // the line between number k and k+1
       const cls = (REL.has(row.s) ? " rel" : "") + (isSeek(i) ? " seekme" : "") + (st.sel?.kind === "sign" && st.sel.row === i ? " on" : "");
       h += `<span class="chip${cls}" data-sign="${i}" style="left:${xOf(1) + R / 2}px;top:${y}px">${isSeek(i) ? "?" : row.s}</span>`;
+      if (ACT.has(row.s)) {
+        const m = row.rg ?? "any";
+        const tip = { none: "Без перехода через десяток", with: "Только с переходом через десяток", any: "Переход через десяток — как выпадет" }[m];
+        h += `<span class="rgb rgb-${m}" data-rgcycle="${i}" title="${tip} (нажмите, чтобы сменить)" style="left:${xOf(0) + R / 2 - 18}px;top:${y}px">${m === "any" ? ICON_ANY : ICON_TEN}</span>`;
+      }
       stops.push([i, y]);
       return;
     }
@@ -504,11 +518,11 @@ function render() {
   paper.style.height = `${(k + 3) * R}px`;
   paper.style.width = `${Math.max(6, paperCols) * R}px`;
   $("stk").innerHTML = h;
+  $("rgkey").innerHTML = `<span>Через десяток (кнопка слева от знака):</span><span><span class="rgk rgb-none">${ICON_TEN}</span>нет</span><span><span class="rgk rgb-with">${ICON_TEN}</span>да</span><span><span class="rgk rgb-any">${ICON_ANY}</span>как выпадет</span>`;
   $("warns").innerHTML = [...new Set(warns)].map((w) => `<div class="warn">${w}</div>`).join("");
   renderPicker(lim);
   // regroup and form
-  $("regroup").innerHTML = [["none", "нет"], ["with", "только с переходом"], ["any", "вперемешку"]]
-    .map(([v, t]) => `<button class="${st.regroup === v ? "on" : ""}" data-rg="${v}">${t}</button>`).join("");
+
   const chain = chainOk();
   if (!chain && st.form === "chain") st.form = "line";
   $("form").innerHTML = `<button class="${st.form === "line" ? "on" : ""}" data-form="line">строкой</button><button class="${st.form === "chain" ? "on" : ""}" data-form="chain" ${chain ? "" : "disabled"}>цепочкой</button>`;
@@ -593,7 +607,7 @@ function renderPicker(lim) {
 
 // ───────────── events ─────────────
 document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-tog],[data-sign-seek],[data-preset],[data-row],[data-addcell],[data-sign],[data-addsign],[data-pick],[data-flag],[data-pick-sign],[data-del-sign],[data-rg],[data-form],#again,[data-gut]");
+  const el = e.target.closest("[data-rgcycle],[data-tog],[data-sign-seek],[data-preset],[data-row],[data-addcell],[data-sign],[data-addsign],[data-pick],[data-flag],[data-pick-sign],[data-del-sign],[data-rg],[data-form],#again,[data-gut]");
   if (!el) return;
   const d = el.dataset;
   if (d.tog != null) {
@@ -625,7 +639,11 @@ document.addEventListener("click", (e) => {
     if (d.pick === "del") { row.cells.splice(st.sel.cell, 1); st.sel = null; }
     else row.cells[st.sel.cell] = d.pick === "any" ? any() : d.pick === "all" ? all() : d.pick === "opt" ? opt() : dig(+d.pick, row.cells[st.sel.cell].f ?? null);
   } else if (d.flag != null) { const c = st.rows[st.sel.row].cells[st.sel.cell]; c.f = c.f === d.flag ? null : d.flag; }
-  else if (d.rg != null) st.regroup = d.rg;
+  else if (d.rgcycle != null) {
+    // tap: without → with → as it comes → without
+    const row = st.rows[+d.rgcycle];
+    row.rg = { none: "with", with: "any", any: "none" }[row.rg ?? "any"];
+  }
   else if (d.form != null && !el.disabled) st.form = d.form;
   else if (el.id === "again") st.seed++;
   else if (d.gut != null && seekable().includes(+d.gut)) {
