@@ -87,7 +87,9 @@
   .cell.opt::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--t); opacity: .45; }
   .cell.ad { background: transparent; border: 2px dashed #cdd8e2; }
   .cell.ad:hover { border-color: var(--t); }
-  .cell.wn { background: #dbe8ff; color: #1d4ed8; font-size: 26px; cursor: default; }
+  .cell.wn { background: #dbe8ff; color: #1d4ed8; }
+  .cell.wn.any::after, .cell.wn.opt::after { background: #1d4ed8; }
+  .cell.wn.opt { background: repeating-linear-gradient(135deg, #dbe8ff 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 2px #b9cdf5; }
   .cell.au { background: transparent; box-shadow: inset 0 0 0 2px #d5dfe8; color: #9aa9b8; font-family: Nunito, system-ui, sans-serif; font-size: 11px; font-weight: 800; cursor: default; }
   .cell.bad { background: #fde8e8; box-shadow: inset 0 0 0 2px var(--red); }
   .cell.on { box-shadow: 0 0 0 3px #f2b705; z-index: 1; }
@@ -114,7 +116,7 @@
 </head>
 <body>
 <h1>Конструктор примера — живой прототип</h1>
-<p class="lead">Пример записан на тетрадном листе, как столбик: числа — по единицам, знак — на линии между числами. <b>Клетка</b> — касание: любая / 0–9 / «или нет» (у старшего разряда) и флажки ≥ ≤. <b>Пунктирная клетка</b> слева от числа — ещё разряд (если число может быть таким длинным), <b>пунктирный кружок</b> внизу — ещё знак и число. Знак отношения (= или ≶) — один на пример. <b>«ищем»</b> на поле слева тянут на число или знак, которые пишет ребёнок. «Например» и лист — настоящий генератор; ноль — только если выбран явно.</p>
+<p class="lead">Пример записан на тетрадном листе, как столбик: числа — по единицам, знак — на линии между числами. <b>Клетка</b> — касание: любая / 0–9 / «или нет» (у старшего разряда) и флажки ≥ ≤. <b>Пунктирная клетка</b> слева от числа — ещё разряд (если число может быть таким длинным), <b>пунктирный кружок</b> внизу — ещё знак и число. Знак отношения (= или ≶) — один на пример. <b>«ищем»</b> на поле слева тянут на число или знак, которые пишет ребёнок; касание кружка на поле добавляет ещё одно окошко (385 = ☐ + ☐ + ☐). Окошко сохраняет маску — это форма ответа, ребёнок её не видит. «Например» и лист — настоящий генератор; ноль — только если выбран явно.</p>
 <div class="presets" id="presets"></div>
 <div class="wrap">
   <div class="panel">
@@ -156,15 +158,17 @@ const opt = () => ({ k: "opt" });
 const N = (...cells) => ({ t: "num", cells });
 const S = (s) => ({ t: "sign", s });
 const PRESETS = [
-  ["Досчитывание до 10", () => ({ rows: [N(dig(7, "le")), S("+"), N(dig(3, "le")), S("="), N(any())], seek: 4 })],
-  ["Состав 10: 10 = ☐ + ☐", () => ({ rows: [N(dig(1), dig(0)), S("="), N(any()), S("+"), N(any())], seek: 4 })],
-  ["Найди число: 3 + ☐ = 10", () => ({ rows: [N(any()), S("+"), N(any()), S("="), N(dig(1), dig(0))], seek: 2 })],
-  ["Двузначные", () => ({ rows: [N(dig(5, "ge"), any()), S("+"), N(dig(3, "le"), dig(0)), S("="), N(any(), any(), any())], seek: 4 })],
-  ["Поставь знак", () => ({ rows: [N(dig(5, "ge")), S("±"), N(dig(4, "le")), S("="), N(any())], seek: 1 })],
-  ["Сравни: пример ○ число", () => ({ rows: [N(dig(2, "ge"), any()), S("−"), N(dig(6, "ge")), S("≶"), N(any(), any())], seek: 3 })],
-  ["Сравни два примера", () => ({ rows: [N(any()), S("±"), N(any()), S("≶"), N(any()), S("±"), N(any())], seek: 3 })],
-  ["Цепочка", () => ({ rows: [N(any()), S("+"), N(dig(3, "le")), S("−"), N(dig(2, "le")), S("="), N(any())], seek: 6 })],
-  ["Пусто", () => ({ rows: [N(any())], seek: null })],
+  ["Досчитывание до 10", () => ({ rows: [N(dig(7, "le")), S("+"), N(dig(3, "le")), S("="), N(opt(), any())], seeks: [4] })],
+  ["Состав 10: 10 = ☐ + ☐", () => ({ rows: [N(dig(1), dig(0)), S("="), N(any()), S("+"), N(any())], seeks: [4] })],
+  ["Найди число: 3 + ☐ = 10", () => ({ rows: [N(any()), S("+"), N(any()), S("="), N(dig(1), dig(0))], seeks: [2] })],
+  ["Двузначные", () => ({ rows: [N(dig(5, "ge"), any()), S("+"), N(dig(3, "le"), dig(0)), S("="), N(opt(), any(), any())], seeks: [4] })],
+  ["Поставь знак", () => ({ rows: [N(dig(5, "ge")), S("±"), N(dig(4, "le")), S("="), N(any())], seeks: [1] })],
+  ["Сравни: пример ○ число", () => ({ rows: [N(dig(2, "ge"), any()), S("−"), N(dig(6, "ge")), S("≶"), N(any(), any())], seeks: [3] })],
+  ["Сравни два примера", () => ({ rows: [N(any()), S("±"), N(any()), S("≶"), N(any()), S("±"), N(any())], seeks: [3] })],
+  ["Цепочка", () => ({ rows: [N(any()), S("+"), N(dig(3, "le")), S("−"), N(dig(2, "le")), S("="), N(opt(), any())], seeks: [6] })],
+  ["Разложи: 385 = 300 + 80 + 5", () => ({ rows: [N(any(), any(), any()), S("="), N(any(), dig(0), dig(0)), S("+"), N(any(), dig(0)), S("+"), N(any())], seeks: [2, 4, 6] })],
+  ["Состав 10, оба окошка", () => ({ rows: [N(dig(1), dig(0)), S("="), N(any()), S("+"), N(any())], seeks: [2, 4] })],
+  ["Пусто", () => ({ rows: [N(any())], seeks: [] })],
 ];
 let st = { ...PRESETS[0][1](), regroup: "any", form: "line", sel: null, seed: 1, preset: 0 };
 
@@ -207,15 +211,28 @@ function seekable() {
   if (rel !== "=") return [];
   return st.rows.map((r, i) => i).filter((i) => st.rows[i].t === "num" || ACT.has(st.rows[i].s));
 }
+// Several windows are allowed (385 = ☐ + ☐ + ☐); a window keeps its mask — the form of the answer, a filter the
+// child doesn't see. A sign window stands alone.
+const isSeek = (i) => st.seeks.includes(i);
 function fixSeek() {
   const ok = seekable();
-  if (!ok.includes(st.seek)) st.seek = ok.length ? (relSign() === "≶" ? ok[0] : ok[ok.length - 1]) : null;
+  st.seeks = (st.seeks ?? []).filter((i) => ok.includes(i));
+  const sign = st.seeks.find((i) => st.rows[i].t === "sign");
+  if (sign != null) st.seeks = [sign];
+  if (!st.seeks.length && ok.length) st.seeks = [relSign() === "≶" ? ok[0] : ok[ok.length - 1]];
 }
 // the number the generator computes: the seek number; with the seek on a sign — the last number
+// the number the generator computes (the others are drawn from their masks): the window, if there is one;
+// with several windows — the one given number (385 is the sum of the drawn 300, 80, 5); with a sign window —
+// the last number
 function solvedIndex() {
   if (relSign() !== "=") return null;
-  if (st.seek != null && st.rows[st.seek].t === "num") return st.seek;
-  return st.rows.length - 1;
+  const nums = st.rows.map((r, i) => i).filter((i) => st.rows[i].t === "num");
+  const wins = nums.filter(isSeek);
+  if (!wins.length) return nums[nums.length - 1];
+  if (wins.length === 1) return wins[0];
+  const given = nums.filter((i) => !isSeek(i));
+  return given.length === 1 ? given[0] : wins[wins.length - 1];
 }
 // signed terms: [{i, cs:[+1|-1...]}]: left side as written, right side negated
 function terms() {
@@ -237,7 +254,6 @@ function limits() {
   const sol = solvedIndex();
   const T = terms();
   const rangeOf = (i) => {
-    if (i === sol && st.seek === sol) return [1, 9999]; // the window: any length it needs
     const v = values(st.rows[i]);
     return v.length ? [v[0], v[v.length - 1]] : [0, 0];
   };
@@ -316,7 +332,7 @@ function generate(count) {
       }
       const x = -rest / cx;
       if (!Number.isInteger(x) || x <= 0 || x > 9999) continue;
-      if (sol !== st.seek && !values(st.rows[sol]).includes(x)) continue;
+      if (!values(st.rows[sol]).includes(x)) continue; // every number, a window too, fits its mask
       nums[sol] = x;
     }
     const L = side(0, r - 1, nums, ops), R = side(r + 1, last, nums, ops);
@@ -341,20 +357,21 @@ function generate(count) {
 }
 
 // ───────────── text and sheet ─────────────
-function winWidth(lim) {
-  if (st.seek == null) return 1;
-  const row = st.rows[st.seek];
-  if (row.t === "sign") return 1;
-  return Math.max(1, digitsOf((lim[st.seek] ?? [0, 99])[1]));
+// all windows of an example are one width on the sheet — the widest mask, so the boxes don't tell which is which
+function winWidth() {
+  const ws = st.seeks.filter((i) => st.rows[i].t === "num").map((i) => st.rows[i].cells.length);
+  return Math.max(1, ...ws);
 }
 function lineOf(it, lim, forSheet) {
   const w = winWidth(lim);
   const last = st.rows.length - 1;
   let out = "";
   st.rows.forEach((row, i) => {
-    const isSeek = i === st.seek;
-    if (row.t === "num") out += isSeek ? (forSheet ? (i === last ? "_" : "#").repeat(w) : "☐") : String(it.nums[i]);
-    else if (isSeek) out += forSheet ? (row.s === "≶" ? "○" : "#") : "☐";
+    const sk = isSeek(i);
+    // an example with a gap inside: every box framed, the last one too (as on the app's sheet)
+    const gap = st.seeks.some((j) => j !== last);
+    if (row.t === "num") out += sk ? (forSheet ? (i === last && !gap ? "_" : "#").repeat(w) : "☐") : String(it.nums[i]);
+    else if (sk) out += forSheet ? (row.s === "≶" ? "○" : "#") : "☐";
     else out += row.s === "±" ? it.ops[i] : row.s === "≶" ? "○" : row.s;
     if (!forSheet && i < last) out += " ";
   });
@@ -362,7 +379,7 @@ function lineOf(it, lim, forSheet) {
 }
 function chainOk() {
   const r = relIndex();
-  return relSign() === "=" && r === st.rows.length - 2 && st.seek === st.rows.length - 1 && r >= 3;
+  return relSign() === "=" && r === st.rows.length - 2 && st.seeks.length === 1 && st.seeks[0] === st.rows.length - 1 && r >= 3;
 }
 // a chain: two rows per example — the steps' signs and numbers above the arrows, then start → ☐ → ☐
 function chainLines(it, lim) {
@@ -428,15 +445,15 @@ function render() {
   const R = 52, warns = [];
   let h = "", k = -1;
   // width from the content: the sign column right before the widest number (+ its «add» cell), as in a column
-  const widest = Math.max(1, ...st.rows.map((r, i) => r.t !== "num" ? 0 : i === st.seek ? Math.min(4, Math.max(1, lim[i] ? digitsOf(lim[i][1]) : 2)) : i === solvedIndex() ? 1 : r.cells.length + (r.cells.length < 4 && r.cells.length < (lim[i] ? digitsOf(lim[i][1]) : 4) ? 1 : 0)));
+  const widest = Math.max(1, ...st.rows.map((r, i) => r.t !== "num" ? 0 : r.cells.length + (r.cells.length < 4 && r.cells.length < (lim[i] ? digitsOf(lim[i][1]) : 4) ? 1 : 0)));
   const units = 2 + widest, paperCols = units + 2;
   const xOf = (col) => col * R;
   const stops = [];
   st.rows.forEach((row, i) => {
     if (row.t === "sign") {
       const y = (k + 2) * R; // the line between number k and k+1
-      const cls = (REL.has(row.s) ? " rel" : "") + (st.seek === i ? " seekme" : "") + (st.sel?.kind === "sign" && st.sel.row === i ? " on" : "");
-      h += `<span class="chip${cls}" data-sign="${i}" style="left:${xOf(2) + R / 2}px;top:${y}px">${st.seek === i ? "?" : row.s}</span>`;
+      const cls = (REL.has(row.s) ? " rel" : "") + (isSeek(i) ? " seekme" : "") + (st.sel?.kind === "sign" && st.sel.row === i ? " on" : "");
+      h += `<span class="chip${cls}" data-sign="${i}" style="left:${xOf(2) + R / 2}px;top:${y}px">${isSeek(i) ? "?" : row.s}</span>`;
       stops.push([i, y]);
       return;
     }
@@ -444,19 +461,14 @@ function render() {
     const top = (k + 1) * R, y = top + R / 2;
     stops.push([i, y]);
     const cellAt = (col, cls, inner, attrs = "") => `<span class="cell ${cls}" ${attrs} style="left:${xOf(col)}px;top:${top}px">${inner}</span>`;
-    if (st.seek === i) {
-      const w = Math.min(4, Math.max(1, lim[i] ? digitsOf(lim[i][1]) : 2));
-      for (let c = 0; c < w; c++) h += cellAt(units - c, "wn", "?");
-      return;
-    }
-    if (i === solvedIndex()) { h += cellAt(units, "au", "авто"); return; }
+    const win = isSeek(i);
     const maxLen = lim[i] ? digitsOf(lim[i][1]) : 4;
     const n = row.cells.length;
     if (n < 4 && n < maxLen) h += cellAt(units - n, "ad", "", `data-addcell="${i}" title="Добавить разряд"`);
     row.cells.forEach((c, j) => {
       const tooLong = lim[i] && n - j > maxLen;
       if (tooLong) warns.push(`Число ${numNo(i)}: больше ${maxLen === 1 ? "одной цифры" : maxLen + " цифр"} здесь быть не может — лишний разряд красный.`);
-      const cls = (c.k === "any" ? "any" : c.k === "opt" ? "opt" : c.f ? "lim" : "fix") + (tooLong ? " bad" : "") + (st.sel?.kind === "cell" && st.sel.row === i && st.sel.cell === j ? " on" : "");
+      const cls = (c.k === "any" ? "any" : c.k === "opt" ? "opt" : c.f ? "lim" : "fix") + (win ? " wn" : "") + (tooLong ? " bad" : "") + (st.sel?.kind === "cell" && st.sel.row === i && st.sel.cell === j ? " on" : "");
       const inner = c.k === "d" ? (c.f ? `<small>${c.f === "ge" ? "≥" : "≤"}</small>${c.d}` : c.d) : "";
       h += cellAt(units - (n - 1 - j), cls, inner, `data-row="${i}" data-cell="${j}"`);
     });
@@ -465,11 +477,13 @@ function render() {
   h += `<span class="chip addchip" data-addsign="1" title="Добавить знак" style="left:${xOf(2) + R / 2}px;top:${endY}px"></span>`;
   // the «ищем» tab and its stops on the margin
   for (const [i, y] of stops) if (can.has(i)) h += `<span class="stop" data-gut="${i}" style="top:${y}px"></span>`;
-  const sy = stops.find(([i]) => i === st.seek);
-  if (sy) {
-    const isSign = st.rows[st.seek].t === "sign";
-    h += `<span class="tabline" style="left:${R * 1.3}px;width:${isSign ? R * 0.9 : R * (units - (lim[st.seek] ? Math.min(4, digitsOf(lim[st.seek][1])) : 2) - 0.7)}px;top:${sy[1]}px"></span>`;
-    h += `<span class="tab" id="flag" style="top:${sy[1]}px">ищем</span>`;
+  for (const i of st.seeks) {
+    const sy = stops.find(([j]) => j === i);
+    if (!sy) continue;
+    const isSign = st.rows[i].t === "sign";
+    const left = isSign ? 2 : units - st.rows[i].cells.length + 1;
+    h += `<span class="tabline" style="left:${R * 1.3}px;width:${R * (left - 1.3) - (isSign ? R * 0.1 : 0)}px;top:${sy[1]}px"></span>`;
+    h += `<span class="tab" data-tab="${i}" style="top:${sy[1]}px">ищем</span>`;
   }
   const paper = $("stk");
   paper.style.height = `${(k + 3) * R}px`;
@@ -486,16 +500,47 @@ function render() {
   // examples and sheet
   seedState = st.seed * 7919 + 13;
   const g = generate(8);
-  $("ex").innerHTML = g.items.slice(0, 4).map((it) => lineOf(it, lim, false) + (it.answer ? `&nbsp;<span style="font-family:Nunito;font-size:13px;color:#8a9896">(${it.answer})</span>` : "")).join("<br>") || "—";
-  $("gennote").innerHTML = g.why ? `<div class="warn">${g.why}</div>` : g.items.length < 8 ? `<div class="note">Разных примеров нашлось только ${g.items.length} — на листе они будут повторяться.</div>` : "";
+  const ansOf = (it) => it.answer ?? st.seeks.map((i) => (st.rows[i].t === "sign" ? it.ops[i] : it.nums[i])).join(", ");
+  $("ex").innerHTML = g.items.slice(0, 4).map((it) => lineOf(it, lim, false) + `&nbsp;<span style="font-family:Nunito;font-size:13px;color:#8a9896">(${ansOf(it)})</span>`).join("<br>") || "—";
+  // several windows: how many right answers the first example has — the check accepts any of them
+  // (the equality holds and every answer fits its window's form)
+  let multi = "";
+  const wins = st.seeks.filter((i) => st.rows[i].t === "num");
+  if (wins.length > 1 && g.items.length) {
+    const it = g.items[0], sol = solvedIndex(), free = wins.filter((i) => i !== sol);
+    const sets = free.map((i) => values(st.rows[i]));
+    if (sets.reduce((n, v) => n * v.length, 1) <= 200000) {
+      let count = 0;
+      const T = terms(), r = relIndex();
+      const walk = (k, nums) => {
+        if (k === free.length) {
+          let rest = 0, cx = 0;
+          for (const t of T) {
+            const prev = st.rows[t.i - 1];
+            let c = !prev || REL.has(prev.s) ? 1 : it.ops[t.i - 1] === "−" ? -1 : 1;
+            if (t.i > r) c = -c;
+            if (t.i === sol) cx = c; else rest += c * nums[t.i];
+          }
+          const x = -rest / cx;
+          if (wins.includes(sol) ? values(st.rows[sol]).includes(x) : x === it.nums[sol]) count++;
+          return;
+        }
+        for (const v of sets[k]) walk(k + 1, { ...nums, [free[k]]: v });
+      };
+      walk(0, Object.fromEntries(Object.entries(it.nums).filter(([i]) => !free.includes(+i))));
+      multi = `<div class="note">${count === 1 ? "У каждого задания один правильный ответ — его задают формы окошек." : `У задания «${lineOf(it, lim, false)}» правильных ответов ${count}: засчитывается любой, при котором равенство верно и каждое число подходит под форму своего окошка.`}</div>`;
+    }
+  }
+  $("gennote").innerHTML = multi + (g.why ? `<div class="warn">${g.why}</div>` : g.items.length < 8 ? `<div class="note">Разных примеров нашлось только ${g.items.length} — на листе они будут повторяться.</div>` : "");
   let lines = [""];
-  const cols = 22;
+  let cols = 22;
   if (st.form === "chain") {
     g.items.slice(0, 4).forEach((it) => { const [a, b] = chainLines(it, lim); lines.push(a, b); });
     lines.push("");
   } else {
     const strs = g.items.map((it) => " " + lineOf(it, lim, true));
     const widest = Math.max(0, ...strs.map((x) => [...x].length));
+    cols = Math.max(cols, widest + 2);
     const two = widest * 2 + 1 <= cols;
     for (let k = 0; k < strs.length; k += two ? 2 : 1) {
       lines.push(two ? strs[k].padEnd(widest + 2) + (strs[k + 1] ?? "") : strs[k]);
@@ -551,10 +596,10 @@ document.addEventListener("click", (e) => {
     if (st.sel.kind === "add") {
       if (st.rows[st.rows.length - 1].t === "sign") st.rows.push(N(any()));
       st.rows.push(S(d.pickSign), N(any()));
-      if (d.pickSign === "≶" || d.pickSign === "=") st.seek = null;
+      if (d.pickSign === "≶" || d.pickSign === "=") st.seeks = [];
       st.sel = null;
-    } else { st.rows[st.sel.row].s = d.pickSign; if (REL.has(d.pickSign)) st.seek = null; }
-  } else if (d.delSign != null) { st.rows = st.rows.slice(0, st.sel.row); if (st.seek >= st.rows.length) st.seek = null; st.sel = null; }
+    } else { st.rows[st.sel.row].s = d.pickSign; if (REL.has(d.pickSign)) st.seeks = []; }
+  } else if (d.delSign != null) { st.rows = st.rows.slice(0, st.sel.row); st.seeks = st.seeks.filter((i) => i < st.rows.length); st.sel = null; }
   else if (d.pick != null) {
     const row = st.rows[st.sel.row];
     if (d.pick === "del") { row.cells.splice(st.sel.cell, 1); st.sel = null; }
@@ -563,23 +608,32 @@ document.addEventListener("click", (e) => {
   else if (d.rg != null) st.regroup = d.rg;
   else if (d.form != null && !el.disabled) st.form = d.form;
   else if (el.id === "again") st.seed++;
-  else if (d.gut != null && seekable().includes(+d.gut)) st.seek = +d.gut;
+  else if (d.gut != null && seekable().includes(+d.gut)) {
+    // a tap on a stop adds or removes a window; a sign window stands alone
+    const i = +d.gut;
+    if (st.rows[i].t === "sign" || st.seeks.some((j) => st.rows[j].t === "sign")) st.seeks = [i];
+    else if (isSeek(i)) { if (st.seeks.length > 1) st.seeks = st.seeks.filter((j) => j !== i); }
+    else st.seeks = [...st.seeks, i].sort((a, b) => a - b);
+  }
   render();
 });
 // dragging the flag along the rail
 let drag = null;
 document.addEventListener("pointerdown", (e) => {
-  if (e.target.id !== "flag") return;
-  drag = true; $("stk").classList.add("dragging"); e.target.setPointerCapture(e.pointerId); e.preventDefault();
+  if (!e.target.dataset?.tab) return;
+  drag = +e.target.dataset.tab; $("stk").classList.add("dragging"); e.target.setPointerCapture(e.pointerId); e.preventDefault();
 });
 document.addEventListener("pointermove", (e) => {
-  if (!drag) return;
+  if (drag == null) return;
   const guts = [...document.querySelectorAll(".stop")];
   let best = null, bd = Infinity;
   for (const g of guts) { const r = g.getBoundingClientRect(); const dd = Math.abs(r.top + r.height / 2 - e.clientY); if (dd < bd) { bd = dd; best = +g.dataset.gut; } }
-  if (best != null && best !== st.seek) { st.seek = best; render(); $("stk").classList.add("dragging"); const f = $("flag"); if (f) f.setPointerCapture?.(e.pointerId); }
+  if (best != null && best !== drag && !isSeek(best)) {
+    st.seeks = st.rows[best].t === "sign" ? [best] : st.seeks.filter((j) => j !== drag && st.rows[j].t !== "sign").concat(best).sort((a, b) => a - b);
+    drag = best; render(); $("stk").classList.add("dragging");
+  }
 });
-document.addEventListener("pointerup", () => { if (drag) { drag = null; $("stk").classList.remove("dragging"); } });
+document.addEventListener("pointerup", () => { if (drag != null) { drag = null; $("stk").classList.remove("dragging"); } });
 render();
 </script>
 </body>
