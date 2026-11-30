@@ -2,6 +2,7 @@ import { learningSummary } from '@/features/myPeople/peopleLearning';
 import { numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPathConfig.js";
 import { applyRewardMistake, rewardAttemptComplete } from "../../../shared/reward-policy.mjs";
 import { createSessionMetrics, recordResponse, recordAdvance, recordQuality, recordWrongAnswer, summarizeMetrics } from "../analytics/sessionMetrics";
+import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
 
 function generateId() {
   return "session_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
@@ -62,7 +63,7 @@ export function createSessionState(tasks, mode, studentId, topicId, topicVersion
   const evaluableCount = tasks.filter(t => !ADVANCE_ONLY_TYPES.has(t.type)).length;
   // Cap so 5 stars can always be earned within the available evaluable tasks.
   // Math.floor(evaluableCount / 5) = 0 when there are fewer than 5 tasks → cap to 1.
-  const effectiveAps = Math.max(1, Math.min(rawAps, Math.floor(evaluableCount / 5) || 1));
+  const effectiveAps = mode.type === GRAPHIC_MATRIX_MODE ? 1 : Math.max(1, Math.min(rawAps, Math.floor(evaluableCount / 5) || 1));
   return {
     id: generateId(),
     status: "task_active",
@@ -105,10 +106,12 @@ export function handleAnswer(state, isCorrect, conceptId, cardId, options = {}) 
   state = recordResponse(state, isCorrect ? "correct" : "incorrect");
   if (isCorrect) {
     const scoreCount = Math.max(1, Math.round(Number(options.scoreCount) || 1));
+    const rewardPerMatrix = state.mode.type === GRAPHIC_MATRIX_MODE;
     const rewardPerPath = state.mode.type === "number_path" && numberPathRewardPerCard(state.tasks?.[state.taskIndex]?.size);
     const streakTarget = rewardPerPath ? 1 : 5 * (state.answersPerStar ?? 1);
-    const blocked = state.rewardPolicy?.version === 2 && (state.rewardAttemptBlocked || state.rewardAttemptCredited);
-    const rewardScore = blocked ? 0 : rewardPerPath ? 1 : scoreCount;
+    const blocked = state.rewardPolicy?.version === 2 &&
+      (state.rewardAttemptCredited || (state.rewardAttemptBlocked && !rewardPerMatrix));
+    const rewardScore = blocked ? 0 : rewardPerPath || rewardPerMatrix ? 1 : scoreCount;
     const streakCount = (rewardPerPath ? 0 : (state.streakCount ?? 0)) + rewardScore;
     const earnedNow = Math.floor(streakCount / streakTarget);
     const rewardEarnedCount = (state.rewardEarnedCount ?? 0) + earnedNow;
