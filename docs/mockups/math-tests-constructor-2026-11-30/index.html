@@ -132,6 +132,40 @@
   .tile.on { background: var(--t); color: #fff; }
   .tile.digit { font-size: 24px; }
   .tile.sg { width: 46px; height: 46px; }
+
+  /* «Обозначения»: folded by default — read once, then out of the way; the folded line shows the cell kinds */
+  .lgd { margin-top: 10px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #ece6d8; }
+  .lgd summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; }
+  .lgd summary::-webkit-details-marker { display: none; }
+  .lgd-title { font-weight: 900; font-size: 13.5px; color: var(--td); display: flex; align-items: center; gap: 8px; }
+  .lgd-title::before { content: "▸"; transition: transform .15s; }
+  .lgd[open] .lgd-title::before { transform: rotate(90deg); }
+  .lgd-peek { display: flex; gap: 2px; }
+  .lgd-peek .m { width: 24px; height: 24px; font-size: 15px; }
+  .lgd[open] .lgd-peek { visibility: hidden; }
+  .lgd-body { padding: 2px 12px 12px; display: grid; gap: 12px; }
+  .lgd-group h4 { margin: 0 0 6px; font-size: 11.5px; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+  .lgd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+  .lgd-row { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--ink2); line-height: 1.25; min-height: 30px; }
+  .lgd-row small { display: block; color: var(--muted); font-size: 11.5px; }
+  .lgd-wide { grid-column: 1 / -1; }
+  .m { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 2px; border-radius: 7px; font-style: normal; font-family: Primo, cursive; font-size: 17px; color: var(--ink2); }
+  .m b { font-family: Nunito, system-ui, sans-serif; font-size: 10px; font-weight: 900; margin-right: 1px; }
+  .m-any { background: var(--ts); }
+  .m-any::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--t); opacity: .7; }
+  .m-fix { background: #f6f1e4; }
+  .m-lim { background: var(--ts); color: var(--td); font-size: 15px; }
+  .m-all { background: var(--ts); color: var(--td); font-family: Nunito, system-ui, sans-serif; font-size: 9.5px; font-weight: 900; }
+  .m-opt { background: repeating-linear-gradient(135deg, var(--ts) 0 4px, #fff 4px 8px); box-shadow: inset 0 0 0 1.5px #bfe0d9; }
+  .m-add { border: 2px dashed #cdd8e2; }
+  .m-win { background: #dbe8ff; color: #1d4ed8; }
+  .m-chip { border-radius: 50%; box-shadow: inset 0 0 0 2px var(--t); color: var(--td); font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 15px; }
+  .m-rel { border-radius: 50%; background: var(--td); color: #fff; font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 14px; }
+  .m-addchip { border-radius: 50%; border: 2px dashed #cdd8e2; }
+  .m-tog { border-radius: 50%; background: #1d4ed8; color: #fff; font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 14px; }
+  .m-rg { width: 32px; height: 32px; margin: 0; border-radius: 8px; }
+  .m-rg svg { width: 22px; height: 22px; }
+  .m-rg.rgb-any svg { width: 30px; height: 30px; }
 </style>
 </head>
 <body>
@@ -147,14 +181,15 @@
     <div class="paper" id="stk"></div>
     <div id="picker"></div>
     <div id="warns"></div>
-    <div class="key">
-      <span><i style="background:var(--ts)"><b style="width:6px;height:6px;border-radius:50%;background:var(--t)"></b></i>любая</span>
-      <span><i style="background:#f6f1e4">7</i>только эта</span>
-      <span><i style="background:var(--ts);color:var(--td);font-size:14px;width:30px;display:inline-flex;align-items:center;justify-content:center"><b style="font-family:Nunito;font-size:11px">≥</b>5</i>граница</span>
-      <span><i style="background:repeating-linear-gradient(135deg,var(--ts) 0 4px,#fff 4px 8px)"></i>или нет</span>
-      <span><i style="background:#dbe8ff;color:#1d4ed8">?</i>пишет ребёнок</span>
-    </div>
-    <div class="key" id="rgkey"></div>
+    <details class="lgd" id="legend">
+      <summary>
+        <span class="lgd-title">Обозначения</span>
+        <span class="lgd-peek" aria-hidden="true">
+          <i class="m m-any"></i><i class="m m-fix">7</i><i class="m m-lim"><b>≥</b>5</i><i class="m m-opt"></i><i class="m m-win">?</i>
+        </span>
+      </summary>
+      <div class="lgd-body" id="lgdbody"></div>
+    </details>
     <div class="label">Запись на листе</div>
     <div class="seg" id="form"></div>
     <div class="formwhy" id="formwhy"></div>
@@ -550,7 +585,6 @@ function render() {
   paper.style.height = `${(k + 3) * R}px`;
   paper.style.width = `${Math.max(6, paperCols) * R}px`;
   $("stk").innerHTML = h;
-  $("rgkey").innerHTML = `<span>Через десяток (кнопка слева от знака):</span><span><span class="rgk rgb-none">${tenIcon("r")}</span>нет</span><span><span class="rgk rgb-with">${tenIcon("r")}</span>да</span><span><span class="rgk rgb-any">${tenAnyIcon("r")}</span>как выпадет</span><span style="color:var(--muted)">стрелка: «+» вправо, «−» влево, «±» в обе стороны</span>`;
   $("warns").innerHTML = [...new Set(warns)].map((w) => `<div class="warn">${w}</div>`).join("");
   renderPicker(lim);
   // regroup and form
@@ -719,6 +753,31 @@ document.addEventListener("pointermove", (e) => {
   }
 });
 document.addEventListener("pointerup", () => { if (drag != null) { drag = null; $("stk").classList.remove("dragging"); } });
+
+// «Обозначения» — the three groups, drawn with the constructor's own marks
+$("lgdbody").innerHTML = `
+  <div class="lgd-group"><h4>Клетка — цифра в разряде</h4><div class="lgd-grid">
+    <div class="lgd-row"><i class="m m-any"></i><span>любая<small>0 — не в начале числа</small></span></div>
+    <div class="lgd-row"><i class="m m-all">0–9</i><span>любая с нулём<small>и в начале, и само число 0</small></span></div>
+    <div class="lgd-row"><i class="m m-fix">7</i><span>только эта</span></div>
+    <div class="lgd-row"><i class="m m-lim"><b>≥</b>5</i><span>граница<small>≥ эта и больше, ≤ и меньше</small></span></div>
+    <div class="lgd-row"><i class="m m-opt"></i><span>или нет<small>старший разряд — то есть, то нет</small></span></div>
+    <div class="lgd-row"><i class="m m-add"></i><span>добавить разряд</span></div>
+  </div></div>
+  <div class="lgd-group"><h4>Знак</h4><div class="lgd-grid">
+    <div class="lgd-row"><i class="m m-chip">±</i><span>действие<small>+ − или ± вперемешку</small></span></div>
+    <div class="lgd-row"><i class="m m-rel">=</i><span>отношение<small>= или ≶, одно на пример</small></span></div>
+    <div class="lgd-row"><i class="m m-addchip"></i><span>добавить знак и число</span></div>
+    <div class="lgd-row"></div>
+    <div class="lgd-row"><i class="m m-rg rgb-none">${tenIcon("r")}</i><span>без перехода<small>через десяток</small></span></div>
+    <div class="lgd-row"><i class="m m-rg rgb-with">${tenIcon("r")}</i><span>с переходом<small>через десяток</small></span></div>
+    <div class="lgd-row"><i class="m m-rg rgb-any">${tenAnyIcon("r")}</i><span>как выпадет</span></div>
+    <div class="lgd-row"><i class="m m-rg rgb-with">${tenIcon("l")}</i><span>дуга по знаку<small>«+» вправо, «−» влево, «±» в обе</small></span></div>
+  </div></div>
+  <div class="lgd-group"><h4>Пишет ребёнок</h4><div class="lgd-grid">
+    <div class="lgd-row"><i class="m m-tog">?</i><span>включить окошко<small>у числа; можно несколько</small></span></div>
+    <div class="lgd-row"><i class="m m-win">?</i><span>окошко<small>клетки — форма ответа, ребёнок её не видит</small></span></div>
+  </div></div>`;
 render();
 </script>
 </body>
