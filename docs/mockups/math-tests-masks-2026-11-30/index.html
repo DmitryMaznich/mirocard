@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контрольные: маска примера — макет 2026-11-30</title>
+<style>
+  @font-face { font-family: "Primo"; src: url("../../../public/fonts/primo.ttf"); }
+  :root { --teal: #1c7a6e; --teal-l: #d7efe9; --amber: #d97706; --amber-l: #fff4dc; --win: #2563eb; --win-l: #e3edff; --ink: #1f2d2b; --muted: #5b6663; --cell: 40px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Nunito, system-ui, sans-serif; background: #ece8df; color: var(--ink); }
+  h1 { font-size: 20px; margin: 18px 20px 4px; }
+  .lead { margin: 0 20px 14px; color: var(--muted); font-size: 14px; max-width: 900px; }
+  .row { display: flex; gap: 18px; padding: 0 20px 24px; flex-wrap: wrap; align-items: flex-start; }
+  .panel { width: 400px; background: #fffdf8; border-radius: 16px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .no { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 900; }
+  .head b { font-size: 17px; }
+  .label { font-size: 13px; font-weight: 800; color: #45524f; margin: 12px 0 6px; display: flex; justify-content: space-between; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 2px solid #d8d4ca; background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .chip.on { border-color: var(--teal); background: var(--teal-l); color: var(--teal); }
+  .mask { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; padding: 8px; border-radius: 12px; background: #f6f4ee; }
+  .grp { display: flex; gap: 3px; }
+  .c { width: var(--cell); height: var(--cell); border-radius: 11px; border: 2px dashed #c3d0ce; background: #fafcfc; display: grid; place-items: center; font-family: Primo, cursive; font-size: 28px; color: var(--amber); cursor: pointer; position: relative; }
+  .c.any { border: 2px solid var(--teal); background: var(--teal-l); }
+  .c.any::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--teal); opacity: .55; }
+  .c.fix { border: 2px solid var(--amber); background: var(--amber-l); }
+  .c.lim { border: 2px solid var(--teal); background: var(--teal-l); font-family: Nunito, system-ui, sans-serif; font-size: 12px; font-weight: 900; color: var(--teal); }
+  .c.win { border: 2px solid var(--win); background: var(--win-l); color: var(--win); font-family: Nunito, system-ui, sans-serif; font-size: 22px; font-weight: 900; }
+  .c.win::before { content: "☐"; }
+  .c.sel { outline: 3px solid #f2b705; outline-offset: 2px; }
+  .sym { min-width: 24px; text-align: center; font-family: Primo, cursive; font-size: 30px; color: var(--ink); }
+  .sign { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #9db4f5; background: #fff; color: var(--win); display: grid; place-items: center; font-size: 24px; font-weight: 900; cursor: pointer; }
+  .sign.win { border: 2px solid var(--win); background: var(--win-l); border-radius: 11px; }
+  .arrow { font-size: 22px; color: var(--muted); padding: 0 2px; }
+  .picker { margin-top: 8px; padding: 8px; border-radius: 12px; background: #fff; border: 2px solid #f2b705; }
+  .picker .t { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tile { min-width: 34px; height: 34px; padding: 0 7px; border-radius: 9px; border: 2px solid #d8d4ca; background: #fff; font-weight: 900; font-size: 14px; display: grid; place-items: center; }
+  .tile.digit { font-family: Primo, cursive; font-size: 20px; font-weight: 400; }
+  .tile.on { border-color: var(--teal); background: var(--teal-l); color: var(--teal); }
+  .tile.w { border-color: var(--win); color: var(--win); background: var(--win-l); }
+  .tile.dim { opacity: .3; }
+  .tools { display: flex; gap: 6px; margin-top: 8px; }
+  .btn { border: 2px solid #d8d4ca; background: #fff; border-radius: 10px; padding: 6px 10px; font-weight: 800; font-size: 13px; }
+  .ex { margin-top: 8px; font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .ex b { font-family: Primo, cursive; font-size: 24px; font-weight: 400; color: var(--ink); }
+  .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: #f1efe8; }
+  .seg span { flex: 1; text-align: center; padding: 7px 4px; border-radius: 9px; font-weight: 800; font-size: 13px; color: #45524f; }
+  .seg span.on { background: #fff; color: var(--teal); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg span.dim { opacity: .38; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -3px; margin-right: 4px; }
+  .note { margin-top: 8px; font-size: 12.5px; color: #8a5a00; background: #fff4dc; border-radius: 8px; padding: 6px 8px; }
+  .sheet { width: 100%; margin-top: 12px; border-radius: 10px; padding: 10px 12px; background-color: #fff;
+    background-image: linear-gradient(#b9d3ea 1px, transparent 1px), linear-gradient(90deg, #b9d3ea 1px, transparent 1px); background-size: 22px 22px; }
+  .sheet .ln { font-family: Primo, cursive; font-size: 24px; line-height: 44px; letter-spacing: 4px; white-space: nowrap; }
+  .sheet .ln i { display: inline-block; width: 40px; }
+  .sheet .ln u { text-decoration: none; display: inline-block; width: 22px; height: 22px; border: 1.5px solid #7f8e8b; border-radius: 3px; vertical-align: -2px; }
+  .cap { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .k { font-size: 11px; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<h1>Маска примера — один принцип для всех заданий</h1>
+<p class="lead">Пример нарисован клетками, как «Числа» в столбике. Касание клетки открывает выбор под маской. <b>Синяя клетка ☐</b> — окошко, его заполняет ребёнок. Заготовка сверху только ставит окошко в нужное место; всё остальное — та же маска. Ниже маски — предел и «через десяток», ещё ниже — как получится на листе. Макет статичный (клетки не нажимаются), числа «Например» — придуманные.</p>
+
+<div class="row">
+  <!-- 1. Пример, заготовка «Пример»: окошко = ответ -->
+  <div class="panel">
+    <p class="k">Блок «Пример» · заготовка «Пример»</p>
+    <div class="head"><span class="no">1</span><b>Реши примеры</b></div>
+    <div class="label">Заготовка</div>
+    <div class="chips"><span class="chip on">Пример</span><span class="chip">Найди число</span><span class="chip">Поставь знак</span></div>
+    <div class="label">Пример <span>касание клетки — выбор</span></div>
+    <div class="mask">
+      <div class="grp"><span class="c any"></span></div>
+      <span class="sign">±</span>
+      <div class="grp"><span class="c lim sel">до 3</span></div>
+      <span class="sym">=</span>
+      <div class="grp"><span class="c win"></span></div>
+    </div>
+    <div class="picker">
+      <div class="t">Второе число, единицы:</div>
+      <div class="tiles">
+        <span class="tile">любая</span><span class="tile on">до 3</span><span class="tile">до 5</span>
+        <span class="tile digit">0</span><span class="tile digit">1</span><span class="tile digit">2</span><span class="tile digit">3</span><span class="tile digit">4</span><span class="tile digit">5</span><span class="tile digit">6</span><span class="tile digit">7</span><span class="tile digit">8</span><span class="tile digit">9</span>
+        <span class="tile dim">нет</span><span class="tile w">☐ окошко</span>
+      </div>
+    </div>
+    <div class="tools"><span class="btn">+ действие</span><span class="btn">− действие</span></div>
+    <div class="legend"><span><i style="background:var(--teal-l);border:2px solid var(--teal)"></i>любая</span><span><i style="background:var(--amber-l);border:2px solid var(--amber)"></i>только эта</span><span><i style="border:2px dashed #c3d0ce"></i>разряда нет</span><span><i style="background:var(--win-l);border:2px solid var(--win)"></i>окошко</span></div>
+    <div class="ex">Например: <b>7 + 2 = ☐</b> ↻</div>
+    <div class="label">Все числа до</div>
+    <div class="seg"><span class="on">10</span><span>20</span><span>100</span><span>1000</span></div>
+    <div class="label">Через десяток</div>
+    <div class="seg"><span>при +</span><span>при −</span><span class="on">вперемешку</span></div>
+    <div class="sheet">
+      <div class="ln">7+2=<i></i>&nbsp;&nbsp;9−3=<i></i></div>
+      <div class="ln">5+1=<i></i>&nbsp;&nbsp;8−2=<i></i></div>
+    </div>
+    <div class="cap">На бумаге у ответа рамки нет — клетки тетради; на экране они подсвечены</div>
+  </div>
+
+  <!-- 2. Пример, заготовка «Найди число» и «состав числа» -->
+  <div class="panel">
+    <p class="k">Блок «Пример» · заготовка «Найди число»</p>
+    <div class="head"><span class="no">2</span><b>Впиши пропущенное число</b></div>
+    <div class="label">Заготовка</div>
+    <div class="chips"><span class="chip">Пример</span><span class="chip on">Найди число</span><span class="chip">Поставь знак</span></div>
+    <div class="label">Пример</div>
+    <div class="mask">
+      <div class="grp"><span class="c any"></span></div>
+      <span class="sign">+</span>
+      <div class="grp"><span class="c win"></span></div>
+      <span class="sym">=</span>
+      <div class="grp"><span class="c fix">1</span><span class="c fix">0</span></div>
+    </div>
+    <div class="label">Окошко</div>
+    <div class="seg"><span class="on">где отмечено</span><span>в разных местах</span></div>
+    <div class="ex">Например: <b>3 + ☐ = 10</b> ↻</div>
+    <div class="note">Ответ закреплён «10» — получился лист на состав числа 10.</div>
+    <div class="label">Все числа до</div>
+    <div class="seg"><span class="on">10</span><span>20</span><span>100</span><span>1000</span></div>
+    <div class="sheet">
+      <div class="ln">3+<u></u>=10&nbsp;&nbsp;6+<u></u>=10</div>
+      <div class="ln">8+<u></u>=10&nbsp;&nbsp;1+<u></u>=10</div>
+    </div>
+    <div class="cap">Пропуск внутри примера — в рамке на бумаге</div>
+
+    <p class="k" style="margin-top:18px">Заготовка «Поставь знак»</p>
+    <div class="mask">
+      <div class="grp"><span class="c any"></span></div>
+      <span class="sign win">☐</span>
+      <div class="grp"><span class="c lim">до 5</span></div>
+      <span class="sym">=</span>
+      <div class="grp"><span class="c any"></span></div>
+    </div>
+    <div class="ex">Например: <b>6 ☐ 2 = 8</b> ↻</div>
+  </div>
+
+  <!-- 3. Сравни -->
+  <div class="panel">
+    <p class="k">Блок «Сравни»</p>
+    <div class="head"><span class="no">3</span><b>Поставь знак &gt;, &lt; или =</b></div>
+    <div class="label">Левая часть</div>
+    <div class="seg"><span>число</span><span class="on">пример</span></div>
+    <div class="label">Правая часть</div>
+    <div class="seg"><span class="on">число</span><span>пример</span></div>
+    <div class="label">Сравнение</div>
+    <div class="mask">
+      <div class="grp"><span class="c any"></span><span class="c any"></span></div>
+      <span class="sign">−</span>
+      <div class="grp"><span class="c any"></span></div>
+      <span class="sign win">○</span>
+      <div class="grp"><span class="c any"></span><span class="c any"></span></div>
+    </div>
+    <div class="ex">Например: <b>34 − 6 ○ 28</b> ↻</div>
+    <div class="label">Все числа до</div>
+    <div class="seg"><span>10</span><span>20</span><span class="on">100</span><span>1000</span></div>
+    <div class="label">Через десяток</div>
+    <div class="seg"><span class="dim">при +</span><span class="on">при −</span><span>вперемешку</span></div>
+    <div class="label">Равенство «=»</div>
+    <div class="seg"><span>реже</span><span class="on">в трети</span><span>нет</span></div>
+    <div class="note">«Близко по величине» (разница до 3 / 5 / 10) — как сейчас, само, без настройки.</div>
+    <div class="sheet">
+      <div class="ln">34−6<u style="width:22px"></u>28</div>
+      <div class="ln">51−9<u style="width:22px"></u>40</div>
+    </div>
+
+    <p class="k" style="margin-top:18px">Блок «Цепочка»</p>
+    <div class="mask">
+      <div class="grp"><span class="c any"></span></div>
+      <span class="arrow">→</span><span class="sign">±</span><div class="grp"><span class="c lim">до 3</span></div><span class="c win" style="width:32px;height:32px;font-size:18px"></span>
+      <span class="arrow">→</span><span class="sign">±</span><div class="grp"><span class="c lim">до 3</span></div><span class="c win" style="width:32px;height:32px;font-size:18px"></span>
+    </div>
+    <div class="tools"><span class="btn">+ шаг</span><span class="btn">− шаг</span></div>
+  </div>
+</div>
+</body>
+</html>
