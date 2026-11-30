@@ -15,8 +15,8 @@
   .presets button { border: 2px solid #d8d4ca; background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
   .presets button.on { border-color: var(--teal); background: var(--teal-l); color: var(--teal); }
   .wrap { display: flex; gap: 18px; padding: 0 20px 24px; flex-wrap: wrap; align-items: flex-start; }
-  .panel { width: 440px; background: #fffdf8; border-radius: 16px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-  .panel.sheetp { width: 560px; }
+  .panel { width: fit-content; min-width: 420px; background: #fffdf8; border-radius: 16px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .panel.sheetp { width: 520px; }
   .label { font-size: 13px; font-weight: 800; color: #45524f; margin: 12px 0 6px; }
   .stk { display: grid; grid-template-columns: 78px 50px 1fr; row-gap: 6px; align-items: center; padding: 10px 8px; border-radius: 14px; background: #f6f4ee; position: relative; user-select: none; touch-action: none; }
   .rail { position: absolute; left: 22px; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: #cfdcf7; }
@@ -64,25 +64,70 @@
   .again { border: 2px solid #d8d4ca; background: #fff; border-radius: 10px; padding: 6px 12px; font: inherit; font-weight: 800; cursor: pointer; }
   .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
   .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -3px; margin-right: 4px; }
+
+  /* ── v2: the mask drawn on a notebook page (2026-11-30) ──
+     VOICE calm, adult tool; IDEA the example written in a squared notebook, like a column sum;
+     PICTURE tinted cells on the grid, the sign on the line between numbers, the «ищем» tab on the margin;
+     COLOUR math_tests teal for what the adult sets, the child's blue for the window, ink for fixed digits;
+     LAYOUT one column, cells 52px, sign column + 4 places, margin with the tab. */
+  :root { --R: 52px; --t: #4a9b8f; --td: #2a6b60; --ts: #e5f2ef; --ink2: #28323c; --grid: #c9dcee; --margin: #f2b8b8; }
+  .panel { background: #fdfcf9; }
+  .paper { position: relative; border-radius: 14px; overflow: hidden; touch-action: none; user-select: none;
+    background-color: #fff;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: var(--R) var(--R); box-shadow: inset 0 0 0 1px #e3dccb; }
+  .paper::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--R) * 1.5); width: 2px; background: var(--margin); }
+  .cell { position: absolute; width: calc(var(--R) - 6px); height: calc(var(--R) - 6px); margin: 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: Primo, cursive; font-size: 34px; color: var(--ink2); transition: background .12s, box-shadow .12s; -webkit-tap-highlight-color: transparent; }
+  .cell.any { background: var(--ts); }
+  .cell.any::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--t); opacity: .6; }
+  .cell.fix { background: #f6f1e4; }
+  .cell.lim { background: var(--ts); color: var(--td); font-size: 30px; }
+  .cell.lim small { font-family: Nunito, system-ui, sans-serif; font-size: 16px; font-weight: 900; margin-right: 2px; align-self: center; }
+  .cell.opt { background: repeating-linear-gradient(135deg, var(--ts) 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 2px #bfe0d9; }
+  .cell.opt::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--t); opacity: .45; }
+  .cell.ad { background: transparent; border: 2px dashed #cdd8e2; }
+  .cell.ad:hover { border-color: var(--t); }
+  .cell.wn { background: #dbe8ff; color: #1d4ed8; font-size: 26px; cursor: default; }
+  .cell.au { background: transparent; box-shadow: inset 0 0 0 2px #d5dfe8; color: #9aa9b8; font-family: Nunito, system-ui, sans-serif; font-size: 11px; font-weight: 800; cursor: default; }
+  .cell.bad { background: #fde8e8; box-shadow: inset 0 0 0 2px var(--red); }
+  .cell.on { box-shadow: 0 0 0 3px #f2b705; z-index: 1; }
+  .chip { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--t), 0 2px 6px rgba(0,0,0,.08); color: var(--td); display: grid; place-items: center; font-size: 22px; font-weight: 900; cursor: pointer; z-index: 2; }
+  .chip.rel { background: var(--td); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  .chip.seekme { background: #dbe8ff; color: #1d4ed8; box-shadow: 0 0 0 2px #1d4ed8; }
+  .chip.addchip { background: #fff; box-shadow: none; border: 2px dashed #cdd8e2; color: transparent; }
+  .chip.addchip:hover { box-shadow: 0 0 0 2px var(--t); }
+  .chip.on { box-shadow: 0 0 0 3px #f2b705; }
+  .stop { position: absolute; left: 10px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #b8c8ec; z-index: 1; cursor: pointer; }
+  .dragging .stop { box-shadow: 0 0 0 2px #1d4ed8; }
+  .tab { position: absolute; left: 4px; height: 30px; margin-top: -15px; padding: 0 8px 0 7px; background: #1d4ed8; color: #fff; font: 900 12px/30px Nunito, system-ui, sans-serif; border-radius: 8px 0 0 8px; cursor: grab; z-index: 3; touch-action: none; box-shadow: 0 2px 6px rgba(29,78,216,.35); white-space: nowrap; }
+  .tab::after { content: ""; position: absolute; right: -9px; top: 0; border-left: 9px solid #1d4ed8; border-top: 15px solid transparent; border-bottom: 15px solid transparent; }
+  .tab::before { content: "⋮⋮"; margin-right: 3px; opacity: .65; letter-spacing: -2px; }
+  .tabline { position: absolute; height: 2px; margin-top: -1px; background: #1d4ed8; opacity: .25; z-index: 0; }
+  .key { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; color: var(--muted); align-items: center; }
+  .key i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; margin-right: 5px; vertical-align: middle; font-family: Primo, cursive; font-style: normal; font-size: 16px; }
+  .picker { border: 0; background: #fff; box-shadow: 0 6px 20px rgba(40,50,60,.14), 0 0 0 1px #ece6d8; border-radius: 14px; }
+  .tile { height: 44px; min-width: 44px; border-radius: 10px; border: 0; background: #f4f1ea; }
+  .tile.on { background: var(--t); color: #fff; }
+  .tile.digit { font-size: 24px; }
+  .tile.sg { width: 46px; height: 46px; }
 </style>
 </head>
 <body>
 <h1>Конструктор примера — живой прототип</h1>
-<p class="lead">Всё нажимается. <b>Клетка</b> — выбор цифры (любая / 0–9 / «или нет» у старшего разряда) и флажки ≥ ≤; пустая пунктирная клетка слева — новый разряд (до 4, если число может быть таким длинным). <b>Кружок</b> — знак; пустой кружок внизу — следующий знак и число. Знак отношения (= или ≶) в примере один. <b>Флажок «ищем»</b> тянут пальцем или мышью на строку, которую заполняет ребёнок (кружок слева от строки — куда можно). «Например» и лист генерируются по-настоящему. Ноль в примере — только если выбран явно.</p>
+<p class="lead">Пример записан на тетрадном листе, как столбик: числа — по единицам, знак — на линии между числами. <b>Клетка</b> — касание: любая / 0–9 / «или нет» (у старшего разряда) и флажки ≥ ≤. <b>Пунктирная клетка</b> слева от числа — ещё разряд (если число может быть таким длинным), <b>пунктирный кружок</b> внизу — ещё знак и число. Знак отношения (= или ≶) — один на пример. <b>«ищем»</b> на поле слева тянут на число или знак, которые пишет ребёнок. «Например» и лист — настоящий генератор; ноль — только если выбран явно.</p>
 <div class="presets" id="presets"></div>
 <div class="wrap">
   <div class="panel">
     <div class="label">Пример</div>
-    <div class="stk" id="stk"></div>
+    <div class="paper" id="stk"></div>
     <div id="picker"></div>
     <div id="warns"></div>
-    <div class="legend">
-      <span><i style="background:var(--teal-l);border:2px solid var(--teal)"></i>любая</span>
-      <span><i style="background:var(--amber-l);border:2px solid var(--amber)"></i>только эта</span>
-      <span><b style="color:var(--teal)">≥5 ≤3</b> граница</span>
-      <span><i style="background:#eef8f5;border:2px dashed var(--teal)"></i>или нет</span>
-      <span><i style="border:2px dashed #c9d3d1"></i>добавить</span>
-      <span><i style="outline:3px solid var(--red)"></i>лишний разряд</span>
+    <div class="key">
+      <span><i style="background:var(--ts)"><b style="width:6px;height:6px;border-radius:50%;background:var(--t)"></b></i>любая</span>
+      <span><i style="background:#f6f1e4">7</i>только эта</span>
+      <span><i style="background:var(--ts);color:var(--td);font-size:14px;width:30px;display:inline-flex;align-items:center;justify-content:center"><b style="font-family:Nunito;font-size:11px">≥</b>5</i>граница</span>
+      <span><i style="background:repeating-linear-gradient(135deg,var(--ts) 0 4px,#fff 4px 8px)"></i>или нет</span>
+      <span><i style="background:#dbe8ff;color:#1d4ed8">?</i>пишет ребёнок</span>
     </div>
     <div class="label">Через десяток</div>
     <div class="seg" id="regroup"></div>
@@ -378,32 +423,57 @@ function render() {
   valCache.clear();
   const lim = limits();
   const can = new Set(seekable());
-  let h = '<span class="rail"></span>';
-  const warns = [];
+  // Layout on the page grid (R per cell): columns 0–1 margin with the tab, 2 — signs, 3–7 — places
+  // (4 places + the «add» cell, right-aligned by units); number k on grid row k+1, its sign on the line above it.
+  const R = 52, warns = [];
+  let h = "", k = -1;
+  // width from the content: the sign column right before the widest number (+ its «add» cell), as in a column
+  const widest = Math.max(1, ...st.rows.map((r, i) => r.t !== "num" ? 0 : i === st.seek ? Math.min(4, Math.max(1, lim[i] ? digitsOf(lim[i][1]) : 2)) : i === solvedIndex() ? 1 : r.cells.length + (r.cells.length < 4 && r.cells.length < (lim[i] ? digitsOf(lim[i][1]) : 4) ? 1 : 0)));
+  const units = 2 + widest, paperCols = units + 2;
+  const xOf = (col) => col * R;
+  const stops = [];
   st.rows.forEach((row, i) => {
-    const flag = st.seek === i ? '<span class="seek" id="flag">ищем</span>' : "";
-    h += `<div class="gut${can.has(i) ? " can" : ""}" data-gut="${i}">${flag}</div>`;
     if (row.t === "sign") {
-      const cls = (REL.has(row.s) ? " rel" : "") + (st.seek === i ? " seekme" : "") + (st.sel?.row === i ? " sel" : "");
-      h += `<div><span class="circ${cls}" data-sign="${i}">${row.s}</span></div><div></div>`;
+      const y = (k + 2) * R; // the line between number k and k+1
+      const cls = (REL.has(row.s) ? " rel" : "") + (st.seek === i ? " seekme" : "") + (st.sel?.kind === "sign" && st.sel.row === i ? " on" : "");
+      h += `<span class="chip${cls}" data-sign="${i}" style="left:${xOf(2) + R / 2}px;top:${y}px">${st.seek === i ? "?" : row.s}</span>`;
+      stops.push([i, y]);
       return;
     }
-    h += "<div></div>";
-    if (st.seek === i) { h += `<div class="nums"><span class="win">☐ ищем</span></div>`; return; }
-    if (i === solvedIndex() && st.seek !== i) { h += `<div class="nums"><span class="auto">считается само</span></div>`; return; }
+    k += 1;
+    const top = (k + 1) * R, y = top + R / 2;
+    stops.push([i, y]);
+    const cellAt = (col, cls, inner, attrs = "") => `<span class="cell ${cls}" ${attrs} style="left:${xOf(col)}px;top:${top}px">${inner}</span>`;
+    if (st.seek === i) {
+      const w = Math.min(4, Math.max(1, lim[i] ? digitsOf(lim[i][1]) : 2));
+      for (let c = 0; c < w; c++) h += cellAt(units - c, "wn", "?");
+      return;
+    }
+    if (i === solvedIndex()) { h += cellAt(units, "au", "авто"); return; }
     const maxLen = lim[i] ? digitsOf(lim[i][1]) : 4;
     const n = row.cells.length;
-    let cells = "";
-    if (n < 4 && n < maxLen) cells += `<span class="c ghost" data-addcell="${i}"></span>`;
-    row.cells.forEach((c, k) => {
-      const tooLong = lim[i] && n - k > maxLen;
-      if (tooLong) warns.push(`Число ${numNo(i)}: здесь больше ${maxLen === 1 ? "одной цифры" : maxLen + " цифр"} быть не может — лишний разряд красный.`);
-      cells += cellView(c, k, row, (tooLong ? " bad" : "") + (st.sel?.row === i && st.sel.cell === k ? " sel" : "")).replace("data-cell", `data-row="${i}" data-cell`);
+    if (n < 4 && n < maxLen) h += cellAt(units - n, "ad", "", `data-addcell="${i}" title="Добавить разряд"`);
+    row.cells.forEach((c, j) => {
+      const tooLong = lim[i] && n - j > maxLen;
+      if (tooLong) warns.push(`Число ${numNo(i)}: больше ${maxLen === 1 ? "одной цифры" : maxLen + " цифр"} здесь быть не может — лишний разряд красный.`);
+      const cls = (c.k === "any" ? "any" : c.k === "opt" ? "opt" : c.f ? "lim" : "fix") + (tooLong ? " bad" : "") + (st.sel?.kind === "cell" && st.sel.row === i && st.sel.cell === j ? " on" : "");
+      const inner = c.k === "d" ? (c.f ? `<small>${c.f === "ge" ? "≥" : "≤"}</small>${c.d}` : c.d) : "";
+      h += cellAt(units - (n - 1 - j), cls, inner, `data-row="${i}" data-cell="${j}"`);
     });
-    h += `<div class="nums">${cells}</div>`;
   });
-  // the next sign
-  h += `<div class="gut"></div><div><span class="circ ghost" data-addsign="1"></span></div><div></div>`;
+  const endY = (k + 2) * R;
+  h += `<span class="chip addchip" data-addsign="1" title="Добавить знак" style="left:${xOf(2) + R / 2}px;top:${endY}px"></span>`;
+  // the «ищем» tab and its stops on the margin
+  for (const [i, y] of stops) if (can.has(i)) h += `<span class="stop" data-gut="${i}" style="top:${y}px"></span>`;
+  const sy = stops.find(([i]) => i === st.seek);
+  if (sy) {
+    const isSign = st.rows[st.seek].t === "sign";
+    h += `<span class="tabline" style="left:${R * 1.3}px;width:${isSign ? R * 0.9 : R * (units - (lim[st.seek] ? Math.min(4, digitsOf(lim[st.seek][1])) : 2) - 0.7)}px;top:${sy[1]}px"></span>`;
+    h += `<span class="tab" id="flag" style="top:${sy[1]}px">ищем</span>`;
+  }
+  const paper = $("stk");
+  paper.style.height = `${(k + 3) * R}px`;
+  paper.style.width = `${Math.max(6, paperCols) * R}px`;
   $("stk").innerHTML = h;
   $("warns").innerHTML = [...new Set(warns)].map((w) => `<div class="warn">${w}</div>`).join("");
   renderPicker(lim);
@@ -469,11 +539,11 @@ function renderPicker(lim) {
 
 // ───────────── events ─────────────
 document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-preset],[data-cell],[data-addcell],[data-sign],[data-addsign],[data-pick],[data-flag],[data-pick-sign],[data-del-sign],[data-rg],[data-form],#again,[data-gut]");
+  const el = e.target.closest("[data-preset],[data-row],[data-addcell],[data-sign],[data-addsign],[data-pick],[data-flag],[data-pick-sign],[data-del-sign],[data-rg],[data-form],#again,[data-gut]");
   if (!el) return;
   const d = el.dataset;
   if (d.preset != null) { const p = PRESETS[+d.preset][1](); st = { ...st, ...p, sel: null, preset: +d.preset, form: "line" }; }
-  else if (d.cell != null) st.sel = { kind: "cell", row: +d.row, cell: +d.cell };
+  else if (d.row != null && d.cell != null) st.sel = { kind: "cell", row: +d.row, cell: +d.cell };
   else if (d.addcell != null) { st.rows[+d.addcell].cells.unshift(any()); st.sel = { kind: "cell", row: +d.addcell, cell: 0 }; }
   else if (d.sign != null) st.sel = { kind: "sign", row: +d.sign };
   else if (d.addsign != null) st.sel = { kind: "add" };
@@ -504,7 +574,7 @@ document.addEventListener("pointerdown", (e) => {
 });
 document.addEventListener("pointermove", (e) => {
   if (!drag) return;
-  const guts = [...document.querySelectorAll(".gut.can")];
+  const guts = [...document.querySelectorAll(".stop")];
   let best = null, bd = Infinity;
   for (const g of guts) { const r = g.getBoundingClientRect(); const dd = Math.abs(r.top + r.height / 2 - e.clientY); if (dd < bd) { bd = dd; best = +g.dataset.gut; } }
   if (best != null && best !== st.seek) { st.seek = best; render(); $("stk").classList.add("dragging"); const f = $("flag"); if (f) f.setPointerCapture?.(e.pointerId); }
