@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, MAX_PLACES, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
   formWhyNot, formOf, cAny, cAll, cOpt, cDig, num, sign,
@@ -9,7 +9,10 @@ import { buildBlock } from "./blocks.js";
 // docs/mockups/math-tests-constructor-2026-11-30/index.html). The example is written on a notebook page
 // like a column: numbers by units, the sign on the line between them, a «?» on the right — the child writes
 // this number; the button left of an action sign — «через десяток» (no / yes / as it comes).
-const R = 44; // one notebook cell of the editor, px
+// one notebook cell of the editor: as large as the panel lets (2026-11-30: a fixed 44 px ran a wide mask off
+// the right edge of the 340-px side panel)
+const R_MAX = 44;
+const R_MIN = 30;
 
 const REGROUP_NEXT = { none: "with", with: "any", any: "none" };
 const REGROUP_TIP = { none: "Без перехода через десяток", with: "Только с переходом через десяток", any: "Переход через десяток — как выпадет" };
@@ -53,6 +56,17 @@ function CellInner({ c }) {
 }
 
 export default function MaskEditor({ block, onPatch }) {
+  const boxRef = useRef(null);
+  const [avail, setAvail] = useState(0);
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return undefined;
+    const measure = () => setAvail(el.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const m = useMemo(() => fixSeeks(normalizeMask(block.mask)), [block.mask]);
   const [sel, setSel] = useState(null); // {kind: "cell", row, cell} | {kind: "sign", row} | {kind: "add"}
   const lim = useMemo(() => limits(m), [m]);
@@ -70,7 +84,8 @@ export default function MaskEditor({ block, onPatch }) {
   const widest = Math.max(1, ...m.rows.map((r, i) => (r.t !== "num" ? 0 : r.cells.length + (r.cells.length < MAX_PLACES && r.cells.length < maxPlaces(lim, i) ? 1 : 0))));
   const units = 1 + widest;
   const togCol = units + 1;
-  const cols = Math.max(6, togCol + 2);
+  const cols = Math.max(5, togCol + 1);
+  const R = avail ? Math.max(R_MIN, Math.min(R_MAX, Math.floor(avail / cols))) : R_MAX;
   const rel = relSign(m);
   const can = new Set(seekable(m));
 
@@ -91,7 +106,7 @@ export default function MaskEditor({ block, onPatch }) {
       if (ACT.has(row.s)) {
         const mode = row.rg ?? "any";
         items.push(
-          <button key={`r${i}`} type="button" className={`mx-rg mx-rg--${mode}`} style={{ left: R * 0.5 - 18, top: y }}
+          <button key={`r${i}`} type="button" className={`mx-rg mx-rg--${mode}`} style={{ left: R * 0.5 - R * 0.39, top: y }}
             title={`${REGROUP_TIP[mode]} — нажмите, чтобы сменить`} aria-label={REGROUP_TIP[mode]}
             onClick={() => { const rows = rowsCopy(); rows[i].rg = REGROUP_NEXT[mode]; set(rows); }}>
             <TenIcon dir={dirOf(row.s)} mode={mode} />
@@ -139,7 +154,7 @@ export default function MaskEditor({ block, onPatch }) {
   });
   const endY = (k + 2) * R;
   items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title="Добавить знак и число" aria-label="Добавить знак и число" onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
-  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R - R / 2, width: R * 2, top: R * 0.3 }}>пишет<br />ребёнок</span>);
+  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R + R / 2 - R * 0.9, width: R * 1.8, top: R * 0.25 }}>пишет<br />ребёнок</span>);
 
   // ── the picker under the page ──
   let picker = null;
@@ -207,7 +222,7 @@ export default function MaskEditor({ block, onPatch }) {
 
   const fresh = built.fresh ?? built.items.length;
   return (
-    <div className="mx">
+    <div className="mx" ref={boxRef}>
       <details className="mx-typical">
         <summary>Типовые задачи <span>начать с готового примера</span></summary>
         {PRESET_GROUPS.map((g) => (
