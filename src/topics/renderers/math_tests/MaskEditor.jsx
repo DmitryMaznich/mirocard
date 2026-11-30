@@ -213,7 +213,7 @@ export default function MaskEditor({ block, onPatch }) {
         <div className="mx-presets">
           {MASK_PRESETS.map((p) => (
             <button key={p.id} type="button" className={`mx-preset${block.preset === p.id ? " is-on" : ""}`}
-              onClick={(e) => { const next = fixSeeks(normalizeMask(p.mask)); onPatch({ mask: next, form: "line", preset: p.id, label: p.title }); setSel(null); e.currentTarget.closest("details").open = false; }}>
+              onClick={(e) => { const next = fixSeeks(normalizeMask(p.mask)); onPatch({ mask: next, form: p.form ?? "line", preset: p.id, label: p.title }); setSel(null); e.currentTarget.closest("details").open = false; }}>
               <b>{p.title}</b><span>{p.sample}</span>
             </button>
           ))}

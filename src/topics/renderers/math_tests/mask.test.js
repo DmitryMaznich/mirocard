@@ -111,3 +111,23 @@ describe("math_tests «Пример» mask", () => {
     }
   });
 });
+
+describe("math_tests «Пример» as a column («Реши в столбик»)", () => {
+  it("the column presets: right answers, перенос / заём as set, новый разряд by the answer's cells", () => {
+    for (const id of ["col100", "col100carry", "col1000", "col0"]) {
+      const { items, why } = buildBlock(block({ preset: id, count: 8 }));
+      expect(why, id).toBe("");
+      for (const it of items) {
+        expect(it.grid, id).toBeTruthy();
+        const { a, b, op } = it.column;
+        expect(it.answers[0]).toBe(op === "add" ? a + b : a - b);
+      }
+    }
+    // «с переносом и заёмом», answer two places: every example regroups, no new place
+    for (const it of buildBlock(block({ preset: "col100carry", count: 8 })).items) {
+      const { a, b, op } = it.column;
+      expect(op === "add" ? (a % 10) + (b % 10) >= 10 || Math.floor(a / 10) % 10 + Math.floor(b / 10) % 10 >= 10 : a % 10 < b % 10 || Math.floor(a / 10) % 10 < Math.floor(b / 10) % 10).toBe(true);
+      expect(String(it.answers[0]).length).toBeLessThanOrEqual(2);
+    }
+  });
+});

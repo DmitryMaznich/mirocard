@@ -115,12 +115,13 @@ BLOCK_KINDS.expr = {
     // `label` — the ready mask it started from («Досчитывание до 10»), the block's name on the sheet until the
     // adult writes their own; it stays when the mask is edited
     const label = typeof b.label === "string" ? b.label.slice(0, 60) : b.preset ? presetById(b.preset).title : "";
-    return { type: "expr", count, mask, form: formOf(mask, FORMS.includes(b.form) ? b.form : "line"), preset: typeof b.preset === "string" ? b.preset : null, label };
+    const form0 = FORMS.includes(b.form) ? b.form : b.preset ? presetById(b.preset).form ?? "line" : "line";
+    return { type: "expr", count, mask, form: formOf(mask, form0), preset: typeof b.preset === "string" ? b.preset : null, label };
   },
   build: (b) => buildMaskBlock(b),
 };
 // kinds the «Блок» menu no longer offers — the «Пример» masks cover them; saved blocks still open
-export const LEGACY_KINDS = new Set(["one", "multi", "missing", "sign", "chain", "cmp_nums", "cmp_expr", "cmp_two"]);
+export const LEGACY_KINDS = new Set(["one", "multi", "missing", "sign", "chain", "cmp_nums", "cmp_expr", "cmp_two", "column"]);
 
 export const KIND_IDS = Object.keys(BLOCK_KINDS);
 

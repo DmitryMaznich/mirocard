@@ -352,6 +352,12 @@ export const MASK_PRESETS = [
   { id: "chain", title: "Несколько действий", sample: "5 + 3 − 2 = ☐", mask: { rows: [num(cAny()), sign("+"), num(cDig(3, "le")), sign("−"), num(cDig(2, "le")), sign("="), num(cOpt(), cAny())], seeks: [6] } },
   { id: "cmp", title: "Сравни пример и число", sample: "34 − 6 ○ 28", mask: { rows: [num(cDig(2, "ge"), cAny()), sign("−"), num(cDig(6, "ge")), sign("≶"), num(cAny(), cAny())], seeks: [3] } },
   { id: "cmp2", title: "Сравни два примера", sample: "4 + 6 ○ 8 + 2", mask: { rows: [num(cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny()), sign("±"), num(cAny())], seeks: [3] } },
+  // «Реши в столбик» as masks (2026-11-30): перенос / заём — the sign's «через десяток»; «новый разряд» — the answer's
+  // cells (one more, «или нет» in front — it may come; as wide as the numbers — it never does)
+  { id: "col100", title: "Столбик до 100", sample: "47 + 38 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "col100carry", title: "Столбик с переносом и заёмом", sample: "56 − 29 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "col1000", title: "Столбик до 1000", sample: "347 + 285 столбиком", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] } },
+  { id: "col0", title: "Столбик с нулём", sample: "305 − 47 столбиком", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
   { id: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
   { id: "place0", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },
 ];
