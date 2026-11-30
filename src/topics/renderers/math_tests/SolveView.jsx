@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppStore } from "@/core/store";
 import RewardVideoModal from "@/shared/components/RewardVideoModal";
 import SheetSvg from "./SheetSvg";
-import { layoutTest, blanksOf } from "./layout.js";
+import { layoutTest, blanksOf, itemText, answerText } from "./layout.js";
 import { blockTitle, isAnswerRight } from "./blocks.js";
 import { usePdfSaver } from "./PdfDialog";
 import { makeTestPdf, pdfFileName } from "./pdf.js";
@@ -238,7 +238,10 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     for (const b of graded) m[b.key] = isAnswerRight(b.answer, values[b.key]) ? "right" : "wrong";
     setMarks(m);
     const right = Object.values(m).filter((x) => x === "right").length;
-    onResult?.({ right, total: graded.length, at: Date.now() });
+    // the mistakes as text: an open test is other numbers every time, the record keeps what was solved
+    const mistakes = graded.filter((b) => m[b.key] === "wrong").slice(0, 40)
+      .map((b) => ({ example: itemText(layout, b.item), answer: answerText(values[b.key]), right: answerText(b.answer) }));
+    onResult?.({ right, total: graded.length, at: Date.now(), mistakes });
     if (test.videoPrize && hasVideos && filled === graded.length && prize === "none") setPrize("ready");
     canvasRef.current?.scrollTo?.({ top: 0, left: 0, behavior: "smooth" });
   }

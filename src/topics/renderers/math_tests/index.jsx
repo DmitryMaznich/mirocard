@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Home from "./Home";
 import Editor from "./Editor";
 import SolveView from "./SolveView";
-import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibrary, normalizeTest } from "./store.js";
+import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibrary, libraryTest, normalizeTest, variantOf, sheetSignature } from "./store.js";
 import { newId, newSeed } from "./blocks.js";
-import { loadDraft, saveDraft, clearDraft, draftHasWork } from "./draft.js";
+import { loadDrafts, saveDraft, clearDraft, syncDrafts, draftHasWork, draftSolved } from "./draft.js";
 import { setBackInterceptor } from "@/shared/navigation/backInterceptor";
 
 const HISTORY_MAX = 80;
@@ -24,7 +24,8 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   const solving = task?.type === "math_tests_solve";
   const solveStartedAt = useRef(null);
   const solveBack = useRef(null); // SolveView's own answer to the system Back
-  const [draft, setDraft] = useState(() => loadDraft());
+  const [drafts, setDrafts] = useState(() => loadDrafts());
+  const [attempt, setAttempt] = useState(null); // the draft being solved (draft.js)
   const [tests, setTests] = useState(() => loadLocalTests().filter((t) => !t.deleted).map(normalizeTest).sort((a, b) => b.updatedAt - a.updatedAt));
   const [loading, setLoading] = useState(true);
   const [screen, setScreen] = useState("home"); // home | edit | solve
@@ -36,6 +37,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   useEffect(() => {
     let alive = true;
     loadTests(accountKv).then((list) => { if (alive) { setTests(list); setLoading(false); } });
+    syncDrafts(accountKv).then((map) => { if (alive) setDrafts(map); });
     return () => { alive = false; };
   }, [accountKv]);
 
@@ -50,9 +52,24 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
 
   function openTest(t, startScreen = "edit") {
     history.current = { past: [], future: [], lastTyping: 0 };
-    solveStartedAt.current = Date.now();
     setTest(t);
-    setScreen(startScreen);
+    if (startScreen === "solve") startSolve(t);
+    else setScreen(startScreen);
+  }
+  // The attempt: its numbers are drawn once, when it starts, and kept in the test's draft at once —
+  // Back, a reload, another test opened in between, another device all come back to the same sheet.
+  // New numbers (an open test) only after the sheet was solved without a mistake, or the adult changed
+  // the test («Новые числа», an edit: the draft's `base` no longer matches).
+  function startSolve(t) {
+    const base = sheetSignature(t);
+    let d = loadDrafts()[t.id] ?? drafts[t.id];
+    if (!d || d.base !== base) {
+      d = saveDraft({ test: variantOf(t, t.locked ? 0 : newSeed()), base, values: {}, locked: [], marks: null }, accountKv);
+      setDrafts((m) => ({ ...m, [t.id]: d }));
+    }
+    solveStartedAt.current = Date.now();
+    setAttempt(d);
+    setScreen("solve");
   }
   function create(t) {
     const saved = saveTest(t, accountKv);
@@ -113,31 +130,32 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (screen === "solve" && test) {
+  if (screen === "solve" && test && attempt) {
     const isMine = tests.some((x) => x.id === test.id);
+    // the attempt's numbers, the test's own name and switches
+    const sheet = { ...attempt.test, title: test.title, videoPrize: test.videoPrize };
     return (
       <SolveView
-        key={test.id}
-        test={test}
+        key={`${test.id}:${attempt.test.attempt ?? 0}`}
+        test={sheet}
         backRef={solveBack}
-        initial={draft?.test?.id === test.id ? draft : null}
+        initial={attempt}
         onProgress={(state) => {
-          const d = { test, ...state };
-          if (draftHasWork(d)) { saveDraft(d); setDraft(d); }
+          // solved without a mistake: the attempt is over, the next solving gets new numbers
+          if (draftSolved(state)) { clearDraft(test.id, accountKv); setDrafts((m) => { const n = { ...m }; delete n[test.id]; return n; }); return; }
+          const d = saveDraft({ ...attempt, ...state }, accountKv);
+          setDrafts((m) => ({ ...m, [test.id]: d }));
         }}
         onBack={() => {
-          const d = loadDraft();
-          // solved without a mistake: nothing left to come back to
-          if (d?.test?.id === test.id && d.marks && Object.values(d.marks).every((m) => m === "right")) { clearDraft(); setDraft(null); }
-          else setDraft(d);
+          setAttempt(null);
           if (solving || !isMine) { setScreen("home"); setTest(null); } else setScreen("edit");
         }}
         onResult={(r) => {
-          onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: test.title });
+          onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: test.title, attempt: attempt.test.attempt ?? null, locked: test.locked });
           solveStartedAt.current = Date.now();
           // a ready sheet solved in «Решить контрольную» is not one of «Мои контрольные»: nothing to save
           if (!tests.some((x) => x.id === test.id)) return;
-          const next = { ...test, lastResult: r };
+          const next = { ...test, lastResult: { right: r.right, total: r.total, at: r.at } };
           setTest(next);
           const saved = saveTest(next, accountKv);
           setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
@@ -155,7 +173,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         canUndo={history.current.past.length > 0}
         canRedo={history.current.future.length > 0}
         onBack={() => { setScreen("home"); setTest(null); }}
-        onSolve={() => { solveStartedAt.current = Date.now(); setScreen("solve"); }}
+        onSolve={() => startSolve(test)}
       />
     );
   }
@@ -164,12 +182,20 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
       tests={tests}
       loading={loading}
       solving={solving}
-      draft={draftHasWork(draft) ? draft : null}
-      onContinueDraft={() => openTest(normalizeTest(draft.test), "solve")}
+      drafts={Object.values(drafts).filter(draftHasWork).sort((x, y) => y.at - x.at)}
+      onContinueDraft={(d) => {
+        // the test itself (its name, switches), or — a ready sheet / a test gone — the draft's own sheet
+        const own = tests.find((x) => x.id === d.test.id);
+        if (own) { openTest(own, "solve"); return; }
+        solveStartedAt.current = Date.now();
+        setTest(normalizeTest(d.test));
+        setAttempt(d);
+        setScreen("solve");
+      }}
       onBack={onBack}
       onNew={() => create(newTest())}
       onOpen={(t) => openTest(t, solving ? "solve" : "edit")}
-      onFromLibrary={(entry) => (solving ? openTest(testFromLibrary(entry), "solve") : create(testFromLibrary(entry)))}
+      onFromLibrary={(entry) => (solving ? openTest(libraryTest(entry), "solve") : create(testFromLibrary(entry)))}
       onDuplicate={(t) => {
         const copy = normalizeTest({ ...t, id: newId("t"), title: `${t.title} (копия)`, blocks: t.blocks.map((b) => ({ ...b, id: newId(), seed: newSeed() })), lastResult: null, updatedAt: Date.now() });
         const saved = saveTest(copy, accountKv);

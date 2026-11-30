@@ -8,7 +8,7 @@ import { layoutTest, blanksOf, FORMATS } from "./layout.js";
 import { newBlock, newId, newSeed, normalizeBlock, blockTitle } from "./blocks.js";
 import { NARROW_QUERY, useFitScale, useMediaQuery } from "./hooks.js";
 import {
-  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconVideo, IconShuffle, IconTrash, IconPdf, IconSolve, IconChevUp, IconChevDown,
+  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconVideo, IconDice, IconLock, IconUnlock, IconTrash, IconPdf, IconSolve, IconChevUp, IconChevDown,
 } from "./icons";
 
 const THUMB_W = 116;
@@ -82,7 +82,6 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     setBlocks((bs) => bs.filter((b) => b.id !== selectedId));
     setSelectedId(neighbour?.id ?? null);
   }
-  const reseed = () => patchBlock({ seed: newSeed() });
   const reseedAll = () => setBlocks((bs) => bs.map((b) => ({ ...b, seed: newSeed() })));
   const toggleDock = () => setDockOpen((o) => { try { window.localStorage.setItem(DOCK_KEY, o ? "0" : "1"); } catch { /* */ } return !o; });
   const scrollToPage = (i) => pageRefs.current[i]?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -93,7 +92,6 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
       index={index}
       count={test.blocks.length}
       onPatch={patchBlock}
-      onReseed={reseed}
       onDuplicate={duplicate}
       onMove={move}
       onRemove={remove}
@@ -124,7 +122,14 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   </>;
   const blockTools = <>
     <BlockPicker onPick={addBlock} />
-    <Tool label="Другие примеры во всех блоках" caption="Перемешать" onClick={reseedAll} disabled={!test.blocks.length}><IconShuffle /></Tool>
+    {/* one button for other numbers, the whole sheet (2026-11-30; was «Другие» per block and «Перемешать») */}
+    <Tool label="Новые числа во всех заданиях — те же настройки" caption="Новые числа" onClick={reseedAll} disabled={!test.blocks.length}><IconDice /></Tool>
+    <Tool
+      label={test.locked ? "Числа закреплены: контрольная решается ровно такой. Нажмите — при каждом решении будут новые числа" : "При каждом решении новые числа. Нажмите — закрепить эти"}
+      caption={test.locked ? "Закреплено" : "Закрепить"}
+      on={test.locked}
+      onClick={() => set((t) => ({ locked: !t.locked }))}
+    >{test.locked ? <IconLock /> : <IconUnlock />}</Tool>
     <Tool label="Удалить выбранный блок" caption="Удалить" danger onClick={remove} disabled={!block}><IconTrash /></Tool>
   </>;
   const pdfTool = <Tool label="Сохранить в PDF" caption="PDF" onClick={() => setPdfOpen(true)} disabled={!test.blocks.length}><IconPdf /></Tool>;
@@ -148,7 +153,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     </div>
   );
 
-  const pdf = pdfOpen && <PdfDialog test={test} layout={layout} onClose={() => setPdfOpen(false)} />;
+  const pdf = pdfOpen && <PdfDialog test={test} onClose={() => setPdfOpen(false)} />;
 
   if (!narrow) {
     return (

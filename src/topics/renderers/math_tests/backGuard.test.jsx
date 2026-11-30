@@ -42,7 +42,7 @@ describe("math_tests: the system Back while solving", () => {
     expect(el.querySelector('[data-testid="math-tests-solve"]')).not.toBeNull();
 
     // the work is already kept
-    const d = loadDraft();
+    const d = loadDraft("lib:warmup5");
     expect(d.test.title).toBe("Разминка до 5");
     expect(Object.values(d.values)).toContain("4");
 

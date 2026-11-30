@@ -20,11 +20,33 @@ export function normalizeTest(t) {
     blocks: Array.isArray(t?.blocks) ? t.blocks.map(normalizeBlock) : [],
     updatedAt: Number(t?.updatedAt) || Date.now(),
     lastResult: t?.lastResult && Number.isFinite(t.lastResult.right) ? t.lastResult : null,
+    // «Закрепить числа» (2026-11-30): locked — solved exactly as made; open — new numbers at every new
+    // attempt (`variantOf`). A test saved before has none and stays as it was made: locked.
+    locked: t?.locked !== false,
   };
 }
 
 export function newTest(patch = {}) {
-  return normalizeTest({ title: "Новая контрольная", blocks: [newBlock("one")], ...patch, id: newId("t"), updatedAt: Date.now() });
+  return normalizeTest({ title: "Новая контрольная", blocks: [newBlock("one")], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
+}
+
+// The sheet one attempt is solved on: a locked test as it is; an open one with every block's seed mixed
+// with the attempt's — the same settings, other numbers, one block's change still leaving the others.
+const mix = (a, b) => {
+  let h = (Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+  return 1 + (((h ^ (h >>> 13)) >>> 0) % 2 ** 30);
+};
+export function variantOf(test, attempt) {
+  if (test.locked || !attempt) return test;
+  return { ...test, blocks: test.blocks.map((b, i) => normalizeBlock({ ...b, seed: mix(b.seed + i, attempt) })), attempt };
+}
+
+// What a draft was made from: the blocks' settings and seeds, the lock. An adult's edit, «Новые числа»
+// or the lock changes it — then the draft is of another sheet and the next solving starts anew (with an
+// open test: a new variant). The name, the switches and the last result don't.
+export function sheetSignature(test) {
+  return JSON.stringify([test.locked, test.blocks.map(({ id, ...rest }) => rest)]);
 }
 
 // ready sheets — a copy is made when one is opened, the original stays as it is
@@ -131,6 +153,12 @@ export const LIBRARY = [
 
 export function testFromLibrary(entry) {
   return newTest({ title: entry.title, blocks: entry.blocks.map((b) => newBlock(b.type, b)) });
+}
+
+// a ready sheet solved as it is («Решить контрольную»): one stable id, so its draft is found again and
+// tapping the sheet once more doesn't give the child other numbers; open — a new variant per attempt
+export function libraryTest(entry) {
+  return { ...libraryPreview(entry), locked: false };
 }
 
 export function libraryPreview(entry) {

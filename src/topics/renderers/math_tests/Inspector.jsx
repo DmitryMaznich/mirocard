@@ -1,5 +1,5 @@
 import { BLOCK_KINDS, blockTitle, blockInstruction, buildBlock } from "./blocks.js";
-import { IconShuffle, IconCopy, IconUp, IconDown, IconTrash } from "./icons";
+import { IconCopy, IconUp, IconDown, IconTrash } from "./icons";
 import ColumnOperandsParam from "@/features/session/ColumnOperandsParam.jsx";
 import { regroupActions, regroupAnyOn, toggleRegroup } from "../column_addition/engine.js";
 import { normalizeColumn } from "./column.js";
@@ -90,7 +90,7 @@ function Field({ field, block, onPatch }) {
 
 // The panel of the selected block (right side; at the bottom on a phone): its name and instruction,
 // then the settings its kind declares (blocks.js `fields`), then the block's own tools.
-export default function Inspector({ block, index, count, onPatch, onReseed, onDuplicate, onMove, onRemove, compact = false }) {
+export default function Inspector({ block, index, count, onPatch, onDuplicate, onMove, onRemove, compact = false }) {
   if (!block) {
     return (
       <div className="mt-insp mt-insp--empty">
@@ -112,7 +112,6 @@ export default function Inspector({ block, index, count, onPatch, onReseed, onDu
         </div>
       </div>
       <div className="mt-insp-acts" role="group" aria-label="Блок">
-        <button type="button" onClick={onReseed} title="Другие примеры с теми же настройками"><IconShuffle /><span>Другие</span></button>
         <button type="button" onClick={onDuplicate} title="Копия блока"><IconCopy /><span>Копия</span></button>
         <button type="button" onClick={() => onMove(-1)} disabled={index <= 0} title="Выше"><IconUp /><span>Выше</span></button>
         <button type="button" onClick={() => onMove(1)} disabled={index >= count - 1} title="Ниже"><IconDown /><span>Ниже</span></button>

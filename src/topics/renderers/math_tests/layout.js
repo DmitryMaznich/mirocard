@@ -179,6 +179,20 @@ function layoutScreen(test, screenCols, maxScreenCols) {
 }
 
 // every answer box of the test, in solving order (block by block, column by column)
+// An example as a line of text, its boxes as «☐» — for the lesson record (what was solved, where the
+// mistakes were), since an open test gets other numbers every time.
+const SIGN_TEXT = { add: "+", subtract: "−" };
+export const answerText = (v) => (v == null ? "" : SIGN_TEXT[v] ?? String(v));
+export function itemText(layout, itemKey) {
+  for (const page of layout.pages) for (const b of page.blocks) for (const it of b.items) {
+    if (`${b.block.id}:${it.index}` !== itemKey) continue;
+    if (it.column) return `${it.column.a} ${SIGN_TEXT[it.column.op]} ${it.column.b} = ☐`;
+    return it.tokens.map((t) => (t.t === "num" ? String(t.v) : t.t === "op" ? SIGN_TEXT[t.op] : t.t === "eq" ? "="
+      : t.t === "arrow" ? `→${SIGN_TEXT[t.op]}${t.d}→` : t.t === "blank" ? "☐" : "")).filter(Boolean).join(" ");
+  }
+  return "";
+}
+
 export function blanksOf(layout) {
   const list = [];
   for (const page of layout.pages) {
