@@ -178,7 +178,7 @@ const SPAN = { 1: 0.55, 4: 0.7, 7: 0.6 };
 const C = 26, LW = C * 0.06, GAP = LW * 1.2, SHIFT = (1 - 0.78) / 2;
 for (const svg of document.querySelectorAll("svg.sheet")) {
   const lines = JSON.parse(svg.dataset.lines);
-  const cols = Math.max(...lines.map((l) => [...l].length)) + 1, rows = lines.length;
+  const cols = 18, rows = lines.length; // one width for every preview, so one cell size
   svg.setAttribute("viewBox", `0 0 ${cols * C} ${rows * C}`);
   let h = "";
   for (let c = 0; c <= cols; c++) h += `<line x1="${c * C}" y1="0" x2="${c * C}" y2="${rows * C}" stroke="#b9d3ea" stroke-width="1"/>`;
