@@ -10,7 +10,7 @@ import { NARROW_QUERY, useMediaQuery } from "./hooks.js";
 import { IconBack, IconVideo } from "./icons";
 
 // how big one notebook cell is on screen while solving; 24 on a phone so two column examples stand side by side
-const CELL_PX = { wide: 27, narrow: 24 };
+const CELL_PX = { wide: 32, narrow: 28 }; // +18 % (owner, 2026-11-30: was 27 / 24)
 const MIN_CELL_PX = 22; // a slightly wider example gets cells this small before it is broken into lines
 
 const SIGN_KEYS = [{ v: "add", label: "+", aria: "Плюс" }, { v: "subtract", label: "−", aria: "Минус" }];
