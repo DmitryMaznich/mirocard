@@ -111,68 +111,73 @@
   .signs span.dim { opacity: .3; }
   .grpname { font-size: 11px; color: var(--muted); font-weight: 800; }
   .hint { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .stk { display: grid; grid-template-columns: 74px 46px 210px; row-gap: 6px; align-items: center; margin-top: 6px; padding: 10px 8px; border-radius: 14px; background: #f6f4ee; position: relative; }
+  .nums { display: flex; justify-content: flex-end; gap: 4px; }
+  .ghost { width: var(--cell); height: var(--cell); border-radius: 11px; border: 2px dashed #c9d3d1; background: transparent; }
+  .gcirc { display: inline-block; width: 42px; height: 42px; border-radius: 50%; border: 2px dashed #c9d3d1; }
+  .c.opt2 { border: 2px dashed var(--teal); background: #eef8f5; font-family: Nunito, system-ui, sans-serif; font-size: 11px; font-weight: 900; color: var(--teal); }
+  .ttl { font-size: 11px; color: var(--muted); font-weight: 800; padding-left: 4px; }
+  .two { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .two .sheet { margin-top: 4px; }
 </style>
 </head>
 <body>
-<h1>Конструктор примера — сверху вниз</h1>
-<p class="lead">Пример собирается строками. <b>Число</b> — клетки-разряды (1–4): «+» справа или касание пустой клетки добавляет разряд; в каждой клетке — любая / 0–9 / нет и флажки ≥ ≤. Под числом — <b>кружок знака</b>: + − ± (любой) или &gt; &lt; ≶ (любое сравнение), со второго знака ещё и «=». После знака — следующее число, и так дальше. «=» заканчивает пример: под ним маска ответа. <b>Синий флажок «ищем»</b> слева — его тянут пальцем на строку, которую заполняет ребёнок: ответ, одно из чисел или знак. Макет статичный.</p>
+<h1>Конструктор примера — сверху вниз (v6)</h1>
+<p class="lead">Числа выровнены по единицам, как в столбике. <b>Пустая пунктирная клетка</b> слева от числа — касание добавляет старший разряд (до 4); <b>пустой пунктирный кружок</b> под последней строкой — касание добавляет знак и следующее число. Значка «+» на них нет — «+» бывает только знаком действия. Синий флажок «ищем» тянут пальцем на строку, которую заполняет ребёнок. Макет статичный.</p>
 
 <div class="row">
   <div class="panel">
-    <p class="k">Ищем ответ · досчитывание</p>
+    <p class="k">Ищем ответ</p>
     <div class="head"><span class="no">1</span><b>Реши примеры</b></div>
-    <div class="stack"><span class="rail"></span><div class="gut"></div><div class="line"><span class="c any"></span><span class="add">+</span></div><div class="gut"></div><div class="line"><span class="circ ">+</span></div><div class="gut"></div><div class="line"><span class="c le"><small>≤</small>3</span><span class="add">+</span></div><div class="gut"></div><div class="line"><span class="circ ">=</span></div><div class="gut"><span class="seek">ищем</span></div><div class="line rowwin"><span class="c win"></span><span class="c win"></span><span class=hint>ответ</span></div></div>
-    <div class="picker">
-      <div class="t">Второе число, единицы:</div>
-      <div class="tiles"><span class="tile">любая</span><span class="tile digit">0</span><span class="tile digit">1</span><span class="tile digit">2</span><span class="tile digit on">3</span><span class="tile digit">4</span><span class="tile digit">5</span><span class="tile digit">6</span><span class="tile digit">7</span><span class="tile digit">8</span><span class="tile digit">9</span><span class="tile">нет</span></div>
-      <div class="flags"><span class="flag">≥</span><span class="flag on">≤</span></div>
-    </div>
+    <div class="stk"><span class="rail"></span><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c any"></span><span class="c any"></span></div><div class="gut"></div><div><span class="circ ">+</span></div><div></div><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c le"><small>≤</small>3</span></div><div class="gut"></div><div><span class="circ ">=</span></div><div></div><div class="gut"><span class="seek">ищем</span></div><div></div><div class="nums rowwin"><span class="c win"></span><span class="c win"></span><span class="c win"></span></div></div>
     <div class="legend">
       <span><i style="background:var(--teal-l);border:2px solid var(--teal)"></i>любая</span>
       <span><i style="background:var(--amber-l);border:2px solid var(--amber)"></i>только эта</span>
       <span><b style="color:var(--teal)">≥5 ≤3</b> граница</span>
-      <span><i style="border:2px dashed #c3d0ce"></i>нет</span>
-      <span><b style="color:#8a9896">+</b> ещё разряд (до 4)</span>
-      <span><b style="color:var(--win)">○</b> знак</span>
+      <span><i style="background:#eef8f5;border:2px dashed var(--teal)"></i>или нет</span>
+      <span><i style="border:2px dashed #c9d3d1"></i>пусто — касание добавляет разряд / знак</span>
     </div>
-    <div class="ex">Например: <b>6 + 2 = ☐</b> ↻</div>
+    <div class="ex">Например: <b>47 + 2 = ☐</b> ↻</div>
     <div class="label">Через десяток</div>
     <div class="seg"><span>при +</span><span class="dim">при −</span><span>вперемешку</span></div>
-    <svg class="sheet" data-lines='["", " 6+2=__   4+3=__", "", " 7+1=__   5+2=__", ""]'></svg>
+    <svg class="sheet" data-lines='["", " 47+2=___  35+3=___", "", " 61+1=___  22+3=___", ""]'></svg>
   </div>
 
   <div class="panel">
-    <p class="k">Ищем второе число · состав 10</p>
-    <div class="head"><span class="no">2</span><b>Впиши пропущенное число</b></div>
-    <div class="stack"><span class="rail"></span><div class="gut"></div><div class="line"><span class="c any"></span><span class="add">+</span></div><div class="gut"></div><div class="line"><span class="circ ">+</span></div><div class="gut"><span class="seek">ищем</span></div><div class="line rowwin"><span class="c win"></span><span class=hint>флажок здесь</span></div><div class="gut"></div><div class="line"><span class="circ ">=</span></div><div class="gut"></div><div class="line"><span class="c fix">1</span><span class="c fix">0</span><span class="add">+</span></div></div>
-    <div class="ex">Например: <b>3 + ☐ = 10</b> ↻</div>
-    <div class="note">Флажок перетащили на второе число — оно стало окошком, а ответ теперь настраивается: 1 · 0.</div>
-    <svg class="sheet" data-lines='["", " 3+#=10   6+#=10", "", " 8+#=10   1+#=10", ""]'></svg>
-    <p class="k" style="margin-top:16px">Ищем знак</p>
-    <div class="stack"><span class="rail"></span><div class="gut"></div><div class="line"><span class="c le"><small>≥</small>5</span><span class="add">+</span></div><div class="gut"><span class="seek">ищем</span></div><div class="line"><span class="circ win">±</span></div><div class="gut"></div><div class="line"><span class="c le"><small>≤</small>4</span><span class="add">+</span></div><div class="gut"></div><div class="line"><span class="circ ">=</span></div><div class="gut"></div><div class="line"><span class="c any"></span><span class="add">+</span><span class=hint>считается само</span></div></div>
-    <div class="ex">Например: <b>7 ☐ 3 = 4</b> ↻</div>
+    <p class="k">Пункт 2 · «или нет» в старшем разряде</p>
+    <div class="head"><span class="no">2</span><b>Реши примеры</b></div>
+    <div class="stk"><span class="rail"></span><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c opt2">или<br>нет</span><span class="c any"></span></div><div class="gut"></div><div><span class="circ ">+</span></div><div></div><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c any"></span></div><div class="gut"></div><div><span class="circ ">=</span></div><div></div><div class="gut"><span class="seek">ищем</span></div><div></div><div class="nums rowwin"><span class="c win"></span><span class="c win"></span><span class="c win"></span></div><div class="gut"></div><div><span class="gcirc"></span></div><div></div></div>
+    <div class="picker">
+      <div class="t">Первое число, десятки:</div>
+      <div class="tiles"><span class="tile">любая</span><span class="tile digit">1</span><span class="tile digit">2</span><span class="tile digit">3</span><span class="tile digit">4</span><span class="tile digit">5</span><span class="tile digit">6</span><span class="tile digit">7</span><span class="tile digit">8</span><span class="tile digit">9</span><span class="tile on">или нет</span></div>
+      <div class="flags"><span class="flag">≥</span><span class="flag">≤</span></div>
+    </div>
+    <div class="ex">Например: <b style="font-size:20px">7 + 5 · 23 + 4 · 9 + 8 · 56 + 3</b></div>
+    <div class="note">«или нет» — разряд то есть, то нет: в одном листе и однозначные, и двузначные числа. Если десятков не должно быть никогда — клетку не добавляют вовсе. Только у старшего разряда.</div>
+    <svg class="sheet" data-lines='["", " 7+5=__    23+4=__", "", " 9+8=__    56+3=__", ""]'></svg>
   </div>
 
   <div class="panel">
-    <p class="k">Сравнение · пример и число</p>
+    <p class="k">Пункт 3 · «=» в сравнении</p>
     <div class="head"><span class="no">3</span><b>Поставь знак &gt;, &lt; или =</b></div>
-    <div class="stack"><span class="rail"></span><div class="gut"></div><div class="line"><span class="c le"><small>≥</small>2</span><span class="c any"></span><span class="add">+</span></div><div class="gut"></div><div class="line"><span class="circ ">−</span></div><div class="gut"></div><div class="line"><span class="c le"><small>≥</small>6</span><span class="add">+</span></div><div class="gut"><span class="seek">ищем</span></div><div class="line"><span class="circ win sel">≶</span></div><div class="gut"></div><div class="line"><span class="c any"></span><span class="c any"></span><span class="add">+</span></div><div class="gut"></div><div class="line"><span class="circ addsign">+</span></div></div>
-    <div class="picker"><div class="t">Знак:</div><div class="signs"><span class="">+</span><span class="">−</span><span class="">±</span><span class="">></span><span class=""><</span><span class="on">≶</span><span class="">=</span></div><div class="cap" style="margin-top:6px">± — плюс или минус вперемешку; ≶ — больше или меньше вперемешку</div></div>
+    <div class="stk"><span class="rail"></span><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c any"></span><span class="c any"></span></div><div class="gut"></div><div><span class="circ ">−</span></div><div></div><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c any"></span></div><div class="gut"><span class="seek">ищем</span></div><div><span class="circ win">≶</span></div><div></div><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c any"></span><span class="c any"></span></div><div class="gut"></div><div><span class="gcirc"></span></div><div></div></div>
     <div class="ex">Например: <b>34 − 6 ○ 28</b> ↻</div>
-    <div class="note">Знак сравнения — тоже строка; флажок на нём — ребёнок ставит &gt;, &lt; или =. «=» в ответе бывает само, когда части равны.</div>
-    <svg class="sheet" data-lines='["", " 34−6○28", "", " 51−9○40", ""]'></svg>
+    <div class="note">Взрослый ставит в кружок «≶» — больше или меньше вперемешку; «=» специально не выбирает. Генератор сам делает примерно каждое третье задание равным (34 − 6 ○ 28 → «=»), остальные — с близкой разницей, чтобы считали, а не угадывали на глаз. Так работает и сейчас.</div>
+    <svg class="sheet" data-lines='["", " 34−6○28   51−9○40", "", " 25−7○18   43−5○37", "", " 62−4○58   30−8○24", ""]'></svg>
+    <div class="cap">Ответы: = &gt; = &gt; = &lt; — «=» в трети, без отдельной настройки</div>
   </div>
 
   <div class="panel">
-    <p class="k">Несколько действий · цепочка</p>
+    <p class="k">Пункт 4 · цепочка — вид записи</p>
     <div class="head"><span class="no">4</span><b>Реши, считай по порядку</b></div>
-    <div class="stack"><span class="rail"></span><div class="gut"></div><div class="line"><span class="c any"></span><span class="add">+</span></div><div class="gut"></div><div class="line"><span class="circ ">+</span></div><div class="gut"></div><div class="line"><span class="c le"><small>≤</small>3</span><span class="add">+</span></div><div class="gut"></div><div class="line"><span class="circ ">−</span></div><div class="gut"></div><div class="line"><span class="c le"><small>≤</small>2</span><span class="add">+</span></div><div class="gut"></div><div class="line"><span class="circ ">=</span></div><div class="gut"><span class="seek">ищем</span></div><div class="line rowwin"><span class="c win"></span><span class="c win"></span><span class=hint>ответ</span></div></div>
-    <div class="ex">Например: <b>5 + 3 − 2 = ☐</b> ↻</div>
-    <div class="note">Пример длиннее — просто ещё строки. Цепочку на листе можно рисовать стрелками (5 →+3 ☐ →−2 ☐) — это вид записи, а не другая маска.</div>
-    <svg class="sheet" data-lines='["", " 5+3−2=__", "", " 4+1−3=__", ""]'></svg>
-    <p class="k" style="margin-top:16px">Начало: пустой конструктор</p>
-    <div class="stack"><span class="rail"></span><div class="gut"></div><div class="line"><span class="add">+</span><span class=hint>первое число</span></div></div>
-    <div class="cap">Касание — первый разряд; дальше появляются кружок знака и следующее число</div>
+    <div class="stk"><span class="rail"></span><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c any"></span></div><div class="gut"></div><div><span class="circ ">+</span></div><div></div><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c le"><small>≤</small>3</span></div><div class="gut"></div><div><span class="circ ">−</span></div><div></div><div class="gut"></div><div></div><div class="nums"><span class="ghost"></span><span class="c le"><small>≤</small>2</span></div><div class="gut"></div><div><span class="circ ">=</span></div><div></div><div class="gut"><span class="seek">ищем</span></div><div></div><div class="nums rowwin"><span class="c win"></span><span class="c win"></span></div></div>
+    <div class="label">Запись на листе</div>
+    <div class="seg"><span class="on">строкой</span><span>цепочкой</span></div>
+    <div class="two">
+      <div><div class="ttl">строкой</div><svg class="sheet" data-lines='["", " 5+3−2=__", "", " 4+1−3=__", ""]'></svg></div>
+      <div><div class="ttl">цепочкой</div><svg class="sheet" data-lines='["  +3  −2", " 5~>#~>#", "  +1  −3", " 4~>#~>#", ""]'></svg></div>
+    </div>
+    <div class="note">Маска одна и та же (5 + 3 − 2). «Цепочкой» — каждый шаг со стрелкой, после каждого шага окошко: промежуточные ответы тоже пишет ребёнок. Переключатель у блока, отдельного вида задания «Цепочка» нет.</div>
   </div>
 </div>
 <script>
@@ -201,6 +206,10 @@ for (const svg of document.querySelectorAll("svg.sheet")) {
       if (ch === "+") h += `<line x1="${cx}" y1="${cy - a}" x2="${cx}" y2="${cy + a}" ${st}/>`;
     } else if (ch === "=") {
       h += `<line x1="${cx - a}" y1="${cy - C * 0.12}" x2="${cx + a}" y2="${cy - C * 0.12}" ${st}/><line x1="${cx - a}" y1="${cy + C * 0.12}" x2="${cx + a}" y2="${cy + C * 0.12}" ${st}/>`;
+    } else if (ch === "~" || ch === ">") {
+      // a chain's arrow: «~» its shaft through the cell, «>» the shaft with the head
+      h += `<line x1="${X}" y1="${cy}" x2="${X + C - (ch === ">" ? 4 : 0)}" y2="${cy}" stroke="#263131" stroke-width="${LW}" stroke-linecap="round"/>`;
+      if (ch === ">") h += `<path d="M ${X + C - 10} ${cy - 5} L ${X + C - 3} ${cy} L ${X + C - 10} ${cy + 5}" fill="none" stroke="#263131" stroke-width="${LW}"/>`;
     } else if (ch === "#" || ch === "○") {
       const g = LW * 0.4 + 0.5;
       h += `<rect x="${X - g}" y="${Y - g}" width="${C + 2 * g}" height="${C + 2 * g}" rx="${C * 0.08}" fill="none" stroke="#7f8e8b" stroke-width="${LW * 0.8}"/>`;
