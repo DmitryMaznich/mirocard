@@ -86,7 +86,7 @@
   .rgb { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 0; border-radius: 8px; display: grid; place-items: center; cursor: pointer; z-index: 3; transition: background .12s, color .12s; }
   .rgb-none { background: #fff; color: #b3bfbd; box-shadow: inset 0 0 0 2px #d5dfe8; }
   .rgb-with { background: var(--t); color: #fff; box-shadow: 0 2px 5px rgba(42,107,96,.3); }
-  .rgb-any { background: var(--ts); color: var(--td); box-shadow: inset 0 0 0 2px var(--t); }
+  .rgb-any { background: transparent; color: var(--td); box-shadow: none; }
   .rgk { position: static; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; margin-right: 5px; vertical-align: middle; }
   .tog { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 2px dashed #9db4f5; background: #fff; color: #9db4f5; display: grid; place-items: center; font: 900 20px/1 Nunito, system-ui, sans-serif; cursor: pointer; z-index: 2; transition: background .12s, color .12s; }
   .tog:hover { border-color: #1d4ed8; color: #1d4ed8; }
@@ -171,8 +171,19 @@
 // child fills. One relation sign (= or ≶) per example.
 const REL = new Set(["=", "≶"]);
 // «через десяток» badges: an arc jumping over the ten-bar; «as it comes» — the square loop arrows (like a repost)
-const ICON_TEN = '<svg viewBox="0 0 28 28" width="24" height="24"><path d="M5 12 Q14 0 23 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.4 11 23.1 12.3 23.8 8.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="14" y="25.5" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-size="11" font-weight="900" fill="currentColor">10</text></svg>';
-const ICON_ANY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V8a2 2 0 0 1 2-2h13"/><path d="m16 3 3 3-3 3"/><path d="M20 13v3a2 2 0 0 1-2 2H5"/><path d="m8 21-3-3 3-3"/></svg>';
+// «через десяток» on a sign: an arc jumping over «10» — to the right for «+», to the left for «−», both ways
+// for «±»; «as it comes» — the same inside, its frame drawn as the square loop arrows (owner, 2026-11-30)
+function tenArc(dir) {
+  const headR = '<path d="M19.4 11 23.1 12.3 23.8 8.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  const headL = '<path d="M8.6 11 4.9 12.3 4.2 8.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  return '<path d="M5 12 Q14 0 23 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+    + (dir !== "l" ? headR : "") + (dir !== "r" ? headL : "")
+    + '<text x="14" y="25.5" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-size="11" font-weight="900" fill="currentColor">10</text>';
+}
+const dirOf = (s) => (s === "+" ? "r" : s === "−" ? "l" : "b");
+const tenIcon = (dir) => `<svg viewBox="0 0 28 28" width="24" height="24">${tenArc(dir)}</svg>`;
+const tenAnyIcon = (dir) => `<svg viewBox="0 0 36 36" width="36" height="36"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 22V7.5a3 3 0 0 1 3-3H29"/><path d="m25.5 1.2 3.5 3.3-3.5 3.3"/><path d="M32.5 14v14.5a3 3 0 0 1-3 3H7"/><path d="m10.5 34.8-3.5-3.3 3.5-3.3"/></g><g transform="translate(6.5 6.5) scale(.82)">${tenArc(dir)}</g></svg>`;
+const badgeIcon = (m, dir) => (m === "any" ? tenAnyIcon(dir) : tenIcon(dir));
 const ACT = new Set(["+", "−", "±"]);
 const any = () => ({ k: "any" });
 const dig = (d, f = null) => ({ k: "d", d, f });
@@ -484,7 +495,7 @@ function render() {
       if (ACT.has(row.s)) {
         const m = row.rg ?? "any";
         const tip = { none: "Без перехода через десяток", with: "Только с переходом через десяток", any: "Переход через десяток — как выпадет" }[m];
-        h += `<span class="rgb rgb-${m}" data-rgcycle="${i}" title="${tip} (нажмите, чтобы сменить)" style="left:${xOf(0) + R / 2 - 18}px;top:${y}px">${m === "any" ? ICON_ANY : ICON_TEN}</span>`;
+        h += `<span class="rgb rgb-${m}" data-rgcycle="${i}" title="${tip} (нажмите, чтобы сменить)" style="left:${xOf(0) + R / 2 - 18}px;top:${y}px">${badgeIcon(m, dirOf(row.s))}</span>`;
       }
       stops.push([i, y]);
       return;
@@ -518,7 +529,7 @@ function render() {
   paper.style.height = `${(k + 3) * R}px`;
   paper.style.width = `${Math.max(6, paperCols) * R}px`;
   $("stk").innerHTML = h;
-  $("rgkey").innerHTML = `<span>Через десяток (кнопка слева от знака):</span><span><span class="rgk rgb-none">${ICON_TEN}</span>нет</span><span><span class="rgk rgb-with">${ICON_TEN}</span>да</span><span><span class="rgk rgb-any">${ICON_ANY}</span>как выпадет</span>`;
+  $("rgkey").innerHTML = `<span>Через десяток (кнопка слева от знака):</span><span><span class="rgk rgb-none">${tenIcon("r")}</span>нет</span><span><span class="rgk rgb-with">${tenIcon("r")}</span>да</span><span><span class="rgk rgb-any">${tenAnyIcon("r")}</span>как выпадет</span><span style="color:var(--muted)">стрелка: «+» вправо, «−» влево, «±» в обе стороны</span>`;
   $("warns").innerHTML = [...new Set(warns)].map((w) => `<div class="warn">${w}</div>`).join("");
   renderPicker(lim);
   // regroup and form
