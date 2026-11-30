@@ -327,3 +327,5 @@
 .mx-m--addchip { border-radius: 50%; border: 2px dashed #cdd8e2; }
 .mx-m--tog { border-radius: 50%; background: #1d4ed8; color: #fff; font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 14px; }
 .mx-m.mx-rg { position: static; margin: 0; width: 32px; height: 32px; }
+.mx-presets-g { grid-column: 1 / -1; margin-top: 2px; font-size: 11.5px; font-weight: 800; color: var(--mt-muted); }
+.mx-typical .mx-presets + .mx-presets { padding-top: 0; }

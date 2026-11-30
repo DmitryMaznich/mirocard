@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  MASK_PRESETS, REL, ACT, MAX_PLACES, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
+  MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, MAX_PLACES, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
   formWhyNot, formOf, cAny, cAll, cOpt, cDig, num, sign,
 } from "./mask.js";
 import { buildBlock } from "./blocks.js";
@@ -123,7 +123,7 @@ export default function MaskEditor({ block, onPatch }) {
         </button>,
       );
     });
-    if (rel === "=" && can.has(i)) {
+    if ((rel === "=" || INEQ.has(rel)) && can.has(i)) {
       items.push(
         <button key={`t${i}`} type="button" className={`mx-tog${win ? " is-on" : ""}`} style={{ left: togCol * R + R / 2, top: top + R / 2 }}
           title="Это число пишет ребёнок" aria-pressed={win} aria-label="Это число пишет ребёнок"
@@ -139,7 +139,7 @@ export default function MaskEditor({ block, onPatch }) {
   });
   const endY = (k + 2) * R;
   items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title="Добавить знак и число" aria-label="Добавить знак и число" onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
-  if (rel === "=") items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R - R / 2, width: R * 2, top: R * 0.3 }}>пишет<br />ребёнок</span>);
+  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R - R / 2, width: R * 2, top: R * 0.3 }}>пишет<br />ребёнок</span>);
 
   // ── the picker under the page ──
   let picker = null;
@@ -157,9 +157,9 @@ export default function MaskEditor({ block, onPatch }) {
     const canSeek = sel.kind === "sign" && rel === "=" && ACT.has(row.s);
     picker = (
       <div className="mx-picker">
-        <div className="mx-picker-t">{sel.kind === "add" ? "Следующий знак" : "Знак"}: + − ± (вперемешку) · = · ≶ (больше, меньше или равно — ставит ребёнок){relUsed ? ". Знак = или ≶ в примере уже есть" : ""}</div>
+        <div className="mx-picker-t">{sel.kind === "add" ? "Следующий знак" : "Знак"}: + − ± (вперемешку) · = · ≶ (знак ставит ребёнок) · &gt; &lt; (знак дан, ребёнок пишет число){relUsed ? ". Знак = или ≶ в примере уже есть" : ""}</div>
         <div className="mx-tiles">
-          {["+", "−", "±", "=", "≶"].map((g) => (
+          {["+", "−", "±", "=", "≶", ">", "<"].map((g) => (
             <button key={g} type="button" className={`mx-tile mx-tile--sign${row?.s === g ? " is-on" : ""}`} disabled={REL.has(g) && relUsed} onClick={() => pickSign(g)}>{g}</button>
           ))}
           {sel.kind === "sign" && <button type="button" className="mx-tile mx-tile--del" onClick={() => { set(rowsCopy().slice(0, sel.row), m.seeks.filter((s) => s < sel.row)); setSel(null); }}>убрать знак и всё ниже</button>}
@@ -210,14 +210,17 @@ export default function MaskEditor({ block, onPatch }) {
     <div className="mx">
       <details className="mx-typical">
         <summary>Типовые задачи <span>начать с готового примера</span></summary>
-        <div className="mx-presets">
-          {MASK_PRESETS.map((p) => (
+        {PRESET_GROUPS.map((g) => (
+        <div key={g.id} className="mx-presets">
+          <span className="mx-presets-g">{g.title}</span>
+          {MASK_PRESETS.filter((p) => p.group === g.id).map((p) => (
             <button key={p.id} type="button" className={`mx-preset${block.preset === p.id ? " is-on" : ""}`}
               onClick={(e) => { const next = fixSeeks(normalizeMask(p.mask)); onPatch({ mask: next, form: p.form ?? "line", preset: p.id, label: p.title }); setSel(null); e.currentTarget.closest("details").open = false; }}>
               <b>{p.title}</b><span>{p.sample}</span>
             </button>
           ))}
         </div>
+        ))}
       </details>
 
       <div className="mx-page" style={{ width: cols * R, height: (k + 3) * R, "--mx-r": `${R}px` }}>{items}</div>

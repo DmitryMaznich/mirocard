@@ -19,7 +19,10 @@
 import { makeRng } from "../addition_subtraction/worksheet/sections.js";
 import { columnItem } from "./column.js";
 
-export const REL = new Set(["=", "≶"]);
+// relations: «=»; «≶» — the child puts > < or =; «>» «<» — the sign is given, the child writes a number that
+// makes it true (7 > ☐: any smaller number counts)
+export const REL = new Set(["=", "≶", ">", "<"]);
+export const INEQ = new Set([">", "<"]);
 export const ACT = new Set(["+", "−", "±"]);
 export const MAX_PLACES = 4;
 export const FORMS = ["line", "chain", "column"];
@@ -73,6 +76,7 @@ export const isSeek = (m, i) => m.seeks.includes(i);
 export function seekable(m) {
   const rel = relSign(m);
   if (rel === "≶") return [relIndex(m)];
+  if (INEQ.has(rel)) return m.rows.map((r, i) => i).filter((i) => m.rows[i].t === "num");
   if (rel !== "=") return [];
   return m.rows.map((r, i) => i).filter((i) => m.rows[i].t === "num" || ACT.has(m.rows[i].s));
 }
@@ -241,11 +245,14 @@ export function generate(maskIn, count, seed) {
     if (L.v < 0 || R.v < 0) continue;
     if (!stepsOk(L.list, L.o, L.rg) || (R.o.length && !stepsOk(R.list, R.o, R.rg))) continue;
     let cmp = null;
+    if (INEQ.has(rel) && !(rel === ">" ? L.v > R.v : L.v < R.v)) continue;
     if (rel === "≶") {
-      if (JSON.stringify([L.list, L.o]) === JSON.stringify([R.list, R.o])) continue;
-      const wantEq = items.length % 3 === 0; // about a third equal, the rest close — counted, not guessed by eye
+      // the same example on both sides is silly (7 − 6 ○ 7 − 6); the same number is a fair «=» (47 ○ 47)
+      if (L.o.length + R.o.length > 0 && JSON.stringify([L.list, L.o]) === JSON.stringify([R.list, R.o])) continue;
+      // about a third equal, the rest close — counted, not guessed by eye; «=» never forced when it can't come
+      const wantEq = items.length % 3 === 0 && tries < 3000;
       const d = L.v - R.v;
-      if (wantEq ? d !== 0 : d === 0) continue;
+      if (wantEq ? d !== 0 : d === 0 && tries < 3000) continue;
       if (Math.abs(d) > Math.max(3, Math.round(Math.max(L.v, R.v) * 0.15))) continue;
       cmp = d > 0 ? ">" : d < 0 ? "<" : "=";
     }
@@ -293,13 +300,14 @@ function itemOf(m, form, ex) {
       if (isSeek(m, i)) { tokens.push({ t: "blank", i: answers.length, kind: "num" }); answers.push(ex.nums[i]); }
       else tokens.push({ t: "num", v: ex.nums[i] });
     } else if (row.s === "=") tokens.push({ t: "eq" });
+    else if (INEQ.has(row.s)) tokens.push({ t: "rel", s: row.s });
     else if (row.s === "≶") { tokens.push({ t: "blank", i: answers.length, kind: "cmp" }); answers.push(ex.cmp); }
     else if (isSeek(m, i)) { tokens.push({ t: "blank", i: answers.length, kind: "sign" }); answers.push(OP[ex.ops[i]]); }
     else tokens.push({ t: "op", op: OP[ex.ops[i]] });
   });
   const item = { tokens, answers };
-  if (wins.length > 1) {
-    // the equality of the item, for checking any right set of answers
+  if (wins.length > 1 || (wins.length && INEQ.has(relSign(m)))) {
+    // the equality (or the inequality) of the item, for checking any right set of answers
     const rel = relIndex(m);
     const parts = [];
     let b = 0;
@@ -310,7 +318,7 @@ function itemOf(m, form, ex) {
       if (i > rel) c = -c;
       parts.push(isSeek(m, i) ? { c, blank: b++, cells: m.rows[i].cells } : { c, v: ex.nums[i] });
     });
-    item.eq = parts;
+    item.eq = { rel: relSign(m), parts };
   }
   return item;
 }
@@ -318,7 +326,9 @@ function itemOf(m, form, ex) {
 // Is a set of the child's answers right for an item with `eq`? values: blank index → typed string
 export function eqHolds(eq, values) {
   let sum = 0;
-  for (const p of eq) {
+  const parts = Array.isArray(eq) ? eq : eq.parts;
+  const rel = Array.isArray(eq) ? "=" : eq.rel;
+  for (const p of parts) {
     if (p.v != null) { sum += p.c * p.v; continue; }
     const raw = values[p.blank];
     if (raw == null || raw === "") return false;
@@ -326,7 +336,7 @@ export function eqHolds(eq, values) {
     if (!Number.isInteger(v) || !rowValues({ cells: p.cells }).includes(v)) return false;
     sum += p.c * v;
   }
-  return sum === 0;
+  return rel === ">" ? sum > 0 : rel === "<" ? sum < 0 : sum === 0;
 }
 
 export function buildMaskBlock(block) {
@@ -342,24 +352,33 @@ export function buildMaskBlock(block) {
 }
 
 // ───────────── ready masks («Типовые задачи») ─────────────
+export const PRESET_GROUPS = [
+  { id: "addsub", title: "Сложение и вычитание" },
+  { id: "column", title: "Столбик" },
+  { id: "compare", title: "Сравнение" },
+  { id: "place", title: "Разряды" },
+];
 export const MASK_PRESETS = [
-  { id: "count10", title: "Досчитывание до 10", sample: "6 + 2 = ☐", mask: { rows: [num(cDig(7, "le")), sign("+"), num(cDig(3, "le")), sign("="), num(cOpt(), cAny())], seeks: [4] } },
-  { id: "one10", title: "Пример до 10", sample: "7 − 3 = ☐", mask: { rows: [num(cAny()), sign("±"), num(cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
-  { id: "two", title: "Двузначные", sample: "57 + 20 = ☐", mask: { rows: [num(cDig(5, "ge"), cAny()), sign("+"), num(cDig(3, "le"), cDig(0)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
-  { id: "find", title: "Найди число", sample: "3 + ☐ = 10", mask: { rows: [num(cAny()), sign("+"), num(cAny()), sign("="), num(cDig(1), cDig(0))], seeks: [2] } },
-  { id: "make10", title: "Состав числа 10", sample: "10 = 3 + ☐", mask: { rows: [num(cDig(1), cDig(0)), sign("="), num(cAny()), sign("+"), num(cAny())], seeks: [4] } },
-  { id: "sign", title: "Поставь знак", sample: "7 ☐ 3 = 4", mask: { rows: [num(cDig(5, "ge")), sign("±"), num(cDig(4, "le")), sign("="), num(cAny())], seeks: [1] } },
-  { id: "chain", title: "Несколько действий", sample: "5 + 3 − 2 = ☐", mask: { rows: [num(cAny()), sign("+"), num(cDig(3, "le")), sign("−"), num(cDig(2, "le")), sign("="), num(cOpt(), cAny())], seeks: [6] } },
-  { id: "cmp", title: "Сравни пример и число", sample: "34 − 6 ○ 28", mask: { rows: [num(cDig(2, "ge"), cAny()), sign("−"), num(cDig(6, "ge")), sign("≶"), num(cAny(), cAny())], seeks: [3] } },
-  { id: "cmp2", title: "Сравни два примера", sample: "4 + 6 ○ 8 + 2", mask: { rows: [num(cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny()), sign("±"), num(cAny())], seeks: [3] } },
+  { id: "count10", group: "addsub", title: "Досчитывание до 10", sample: "6 + 2 = ☐", mask: { rows: [num(cDig(7, "le")), sign("+"), num(cDig(3, "le")), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "one10", group: "addsub", title: "Пример до 10", sample: "7 − 3 = ☐", mask: { rows: [num(cAny()), sign("±"), num(cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "two", group: "addsub", title: "Двузначные", sample: "57 + 20 = ☐", mask: { rows: [num(cDig(5, "ge"), cAny()), sign("+"), num(cDig(3, "le"), cDig(0)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "find", group: "addsub", title: "Найди число", sample: "3 + ☐ = 10", mask: { rows: [num(cAny()), sign("+"), num(cAny()), sign("="), num(cDig(1), cDig(0))], seeks: [2] } },
+  { id: "make10", group: "addsub", title: "Состав числа 10", sample: "10 = 3 + ☐", mask: { rows: [num(cDig(1), cDig(0)), sign("="), num(cAny()), sign("+"), num(cAny())], seeks: [4] } },
+  { id: "sign", group: "addsub", title: "Поставь знак", sample: "7 ☐ 3 = 4", mask: { rows: [num(cDig(5, "ge")), sign("±"), num(cDig(4, "le")), sign("="), num(cAny())], seeks: [1] } },
+  { id: "chain", group: "addsub", title: "Несколько действий", sample: "5 + 3 − 2 = ☐", mask: { rows: [num(cAny()), sign("+"), num(cDig(3, "le")), sign("−"), num(cDig(2, "le")), sign("="), num(cOpt(), cAny())], seeks: [6] } },
+  { id: "gt", group: "compare", title: "Выбери больше", sample: "7 > ☐", mask: { rows: [num(cAny()), sign(">"), num(cAny())], seeks: [2] } },
+  { id: "lt", group: "compare", title: "Выбери меньше", sample: "☐ < 6", mask: { rows: [num(cAny()), sign("<"), num(cAny())], seeks: [0] } },
+  { id: "cmpn", group: "compare", title: "Выбери знак: числа", sample: "47 ○ 45", mask: { rows: [num(cOpt(), cAny()), sign("≶"), num(cOpt(), cAny())], seeks: [1] } },
+  { id: "cmp", group: "compare", title: "Сравни пример и число", sample: "34 − 6 ○ 28", mask: { rows: [num(cDig(2, "ge"), cAny()), sign("−"), num(cDig(6, "ge")), sign("≶"), num(cAny(), cAny())], seeks: [3] } },
+  { id: "cmp2", group: "compare", title: "Сравни два примера", sample: "4 + 6 ○ 8 + 2", mask: { rows: [num(cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny()), sign("±"), num(cAny())], seeks: [3] } },
   // «Реши в столбик» as masks (2026-11-30): перенос / заём — the sign's «через десяток»; «новый разряд» — the answer's
   // cells (one more, «или нет» in front — it may come; as wide as the numbers — it never does)
-  { id: "col100", title: "Столбик до 100", sample: "47 + 38 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
-  { id: "col100carry", title: "Столбик с переносом и заёмом", sample: "56 − 29 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
-  { id: "col1000", title: "Столбик до 1000", sample: "347 + 285 столбиком", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] } },
-  { id: "col0", title: "Столбик с нулём", sample: "305 − 47 столбиком", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
-  { id: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
-  { id: "place0", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },
+  { id: "col100", group: "column", title: "Столбик до 100", sample: "47 + 38 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "col100carry", group: "column", title: "Столбик с переносом и заёмом", sample: "56 − 29 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285 столбиком", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] } },
+  { id: "col0", group: "column", title: "Столбик с нулём", sample: "305 − 47 столбиком", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "place", group: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
+  { id: "place0", group: "place", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },
 ];
 export const presetById = (id) => MASK_PRESETS.find((p) => p.id === id) ?? MASK_PRESETS[0];
 
@@ -367,6 +386,7 @@ export const presetById = (id) => MASK_PRESETS.find((p) => p.id === id) ?? MASK_
 export function maskInstruction(maskIn, form) {
   const m = fixSeeks(normalizeMask(maskIn));
   if (relSign(m) === "≶") return "Поставь знак >, < или =";
+  if (INEQ.has(relSign(m))) return "Впиши число, чтобы было верно";
   if (m.seeks.some((i) => m.rows[i].t === "sign")) return "Поставь знак + или −";
   const f = formOf(m, form);
   if (f === "column") return "Реши столбиком, переносы и займы пиши сверху";

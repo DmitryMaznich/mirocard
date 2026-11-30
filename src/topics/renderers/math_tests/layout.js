@@ -387,6 +387,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
         // digit on its left ends at the cell line, the one on its right starts ~0.22 cell into its cell
         else if (t.t === "op") opAt(t.op, X(c + 0.5) + SIGN_SHIFT * cell, Y(r + 0.5), cell);
         else if (t.t === "eq") eqAt(X(c + 0.5) + SIGN_SHIFT * cell, Y(r + 0.5), cell);
+        else if (t.t === "rel") cmpAt(t.s, X(c + 0.5) + SIGN_SHIFT * cell, Y(r + 0.5), cell); // a given > or < («Пример»)
         else if (t.t === "arrow") {
           const y = Y(r + 0.5);
           out.push({ k: "line", x1: X(c) + cell * 0.2, y1: y, x2: X(c + 3) - cell * 0.25, y2: y, stroke: COLORS.ink, w: lw, cap: "round" });

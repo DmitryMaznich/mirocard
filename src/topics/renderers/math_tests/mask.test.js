@@ -131,3 +131,28 @@ describe("math_tests «Пример» as a column («Реши в столбик�
     }
   });
 });
+
+describe("math_tests «Пример»: a given > or <, the child writes a number", () => {
+  it("«выбери больше / меньше»: the relation holds, any right number counts", () => {
+    for (const id of ["gt", "lt"]) {
+      const { items, why } = buildBlock(block({ preset: id, count: 8 }));
+      expect(why, id).toBe("");
+      for (const it of items) {
+        expect(it.tokens.some((t) => t.t === "rel")).toBe(true);
+        expect(it.eq.rel).toBe(id === "gt" ? ">" : "<");
+        expect(eqHolds(it.eq, [String(it.answers[0])])).toBe(true);
+      }
+    }
+    const it = buildBlock(block({ preset: "gt", count: 8 })).items.find((x) => x.tokens[0].v >= 4);
+    const a = it.tokens[0].v;
+    expect(eqHolds(it.eq, ["1"])).toBe(true); // 1 < a: also right
+    expect(eqHolds(it.eq, [String(a)])).toBe(false);
+    expect(eqHolds(it.eq, [String(a + 1)])).toBe(false);
+  });
+
+  it("every preset has a group, four groups", async () => {
+    const { PRESET_GROUPS } = await import("./mask.js");
+    expect(PRESET_GROUPS).toHaveLength(4);
+    for (const p of MASK_PRESETS) expect(PRESET_GROUPS.some((g) => g.id === p.group), p.id).toBe(true);
+  });
+});
