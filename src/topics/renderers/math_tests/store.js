@@ -4,6 +4,7 @@
 // the `accountKv` prop); the newer copy wins. A deleted test stays as { id, deleted: true } so the
 // deletion reaches the other devices.
 import { normalizeBlock, newBlock, newId } from "./blocks.js";
+import { num, sign, cAny, cDig, cOpt } from "./mask.js";
 import { FORMATS, PAPERS } from "./layout.js";
 
 export const KV_PREFIX = "math_tests:t:";
@@ -50,7 +51,32 @@ export function sheetSignature(test) {
 }
 
 // ready sheets — a copy is made when one is opened, the original stays as it is
+// «Итоговая до 1000» (owner, 2026-11-30): for a child who adds, subtracts (also in a column) and compares up to
+// 1000 with supports on the tablet — a check of the same on paper, two A4 pages. Built from «Пример» masks:
+// warm-up → crossing ten → the hard spots of ±1 at round numbers (30 − 1, 300 − 1, 99 + 1) → place-value split →
+// column → comparing; one kind of task and one instruction per block, an easy block at the end of each page.
+const X = (label, instruction, count, mask, form = "line") => ({ type: "expr", label, instruction, count, mask, form });
+export const FINAL_1000 = [
+  X("Разминка", "Реши примеры", 8, { rows: [num(cAny()), sign("±", "none"), num(cAny()), sign("="), num(cAny())], seeks: [4] }),
+  X("Через десяток: плюс", "Реши примеры", 4, { rows: [num(cAny()), sign("+", "with"), num(cAny()), sign("="), num(cDig(1), cAny())], seeks: [4] }),
+  X("Через десяток: минус", "Реши примеры", 4, { rows: [num(cDig(1), cAny()), sign("−", "with"), num(cAny()), sign("="), num(cAny())], seeks: [4] }),
+  X("Разложи двузначное", "Разложи на десятки и единицы", 4, { rows: [num(cAny(), cAny()), sign("="), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4] }),
+  X("Разложи трёхзначное", "Разложи на сотни, десятки и единицы", 4, { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] }),
+  X("Сравни числа", "Поставь знак >, < или =", 6, { rows: [num(cOpt(), cAny(), cAny()), sign("≶"), num(cOpt(), cAny(), cAny())], seeks: [1] }),
+  X("Десятки минус один", "Реши примеры", 4, { rows: [num(cAny(), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cAny(), cAny())], seeks: [4] }),
+  X("Сотни минус один", "Реши примеры", 4, { rows: [num(cAny(), cDig(0), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }),
+  X("Плюс один через круглое", "Реши примеры", 4, { rows: [num(cOpt(), cDig(8, "ge"), cDig(9)), sign("+"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }),
+  X("Столбик до 100", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "column"),
+  X("Столбик до 1000", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "column"),
+  X("Сравни пример и число", "Поставь знак >, < или =", 4, { rows: [num(cAny(), cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny(), cAny())], seeks: [3] }),
+];
+
 export const LIBRARY = [
+  {
+    id: "final1000", group: "Итоговые", title: "Итоговая до 1000", note: "плюс и минус, ±1 у круглых, разряды, столбик, сравнение — 2 листа",
+    pages: 2,
+    blocks: FINAL_1000,
+  },
   {
     id: "warmup5", group: "Плюс и минус", title: "Разминка до 5", note: "одно действие, знак",
     blocks: [{ type: "one", maxNumber: 5, changeMax: 3, count: 8 }, { type: "sign", maxNumber: 5, changeMax: 3, count: 6 }],

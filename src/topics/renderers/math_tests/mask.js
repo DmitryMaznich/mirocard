@@ -222,10 +222,14 @@ export function generate(maskIn, count, seed) {
   const sol = solvedIndex(m);
   const seen = new Set(), items = [];
   const T = rel === "=" ? terms(m) : [];
-  for (let tries = 0; items.length < count && tries < 6000; tries++) {
+  // «±» alternates + and − from example to example (a check shouldn't come out all minus by chance);
+  // when the turn's sign gives nothing for a while, either sign
+  const flip = Math.floor(rng() * 2);
+  let since = 0;
+  for (let tries = 0; items.length < count && tries < 6000; tries++, since++) {
     const nums = {}, ops = {};
     m.rows.forEach((row, i) => {
-      if (row.t === "sign") ops[i] = row.s === "±" ? pick(["+", "−"]) : row.s;
+      if (row.t === "sign") ops[i] = row.s !== "±" ? row.s : since < 300 ? ((items.length + i + flip) % 2 ? "+" : "−") : pick(["+", "−"]);
       else if (i !== sol) nums[i] = pick(rowValues(row));
     });
     if (rel === "=") {
@@ -260,6 +264,7 @@ export function generate(maskIn, count, seed) {
     if (seen.has(key)) continue;
     seen.add(key);
     items.push({ nums, ops, cmp });
+    since = 0;
   }
   if (!items.length) return { items: [], why: "С такими клетками примеров нет — ослабьте какую-нибудь клетку." };
   return { items, why: "" };
