@@ -3,6 +3,8 @@ export const LESSON_SETUP_MESSAGES = {
   "ru": {
     "setup.contentLanguageRequired": "Выберите доступный язык занятия. Автоматическая подмена материала отключена.",
     "setup.rewardPerPathNote": "Видеоприз за одну дорожку, пройденную без ошибок.",
+    "setup.matrixRewardNote": "За каждую заполненную матрицу — одна звезда. За пять звёзд — видеоприз.",
+    "setup.matrixStrictInfo": "В строгом режиме ошибка в матрице снимает одну или все накопленные звёзды по правилам видеоприза ученика. В нестрогом режиме звёзды сохраняются. Заполненная матрица всегда даёт звезду.",
     "session.pathDone": "Дорожка пройдена!",
     "account.subscription": "Подписка",
     "account.noSubscription": "Подписка не оформлена",
@@ -475,6 +477,8 @@ export const LESSON_SETUP_MESSAGES = {
   "sl": {
     "setup.contentLanguageRequired": "Izberite razpoložljivi jezik učnega gradiva. Samodejna zamenjava gradiva je izklopljena.",
     "setup.rewardPerPathNote": "Videonagrada za eno pot brez napak.",
+    "setup.matrixRewardNote": "Za vsako izpolnjeno matriko dobiš eno zvezdico, za pet zvezdic pa videonagrado.",
+    "setup.matrixStrictInfo": "Pri strogem štetju napaka v matriki odvzame eno ali vse zbrane zvezdice po pravilih videonagrade učenca. Brez strogega štetja zvezdice ostanejo. Za izpolnjeno matriko vedno dobiš zvezdico.",
     "session.pathDone": "Pot je prehojena!",
     "account.subscription": "Naročnina",
     "account.noSubscription": "Naročnina ni sklenjena",
@@ -948,6 +952,8 @@ export const LESSON_SETUP_MESSAGES = {
   en: {
     "setup.contentLanguageRequired": "Choose an available lesson language. Automatic substitution of material is turned off.",
     "setup.rewardPerPathNote": "A video prize for one path done without mistakes.",
+    "setup.matrixRewardNote": "Each completed matrix earns one star. Five stars earn a video prize.",
+    "setup.matrixStrictInfo": "With strict counting on, a mistake in a matrix removes one or all saved stars according to the student’s prize settings. With strict counting off, the stars are kept. A completed matrix always earns a star.",
     "session.pathDone": "Path done!",
     "account.subscription": "Subscription",
     "account.noSubscription": "No subscription",

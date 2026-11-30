@@ -24,6 +24,7 @@ import ModeMethodology from "@/shared/components/ModeMethodology";
 import { getModeGoal } from "@/shared/utils/methodology";
 import ConceptDot from "@/shared/components/ConceptDot";
 import { isGridDrawingMode } from "./gridDrawingModes";
+import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
 import { deriveConcepts, getConceptCards, getFigureFilter, readModeParams, readModeSelectedConceptIds, sessionEndsOnItsOwn, withFigureFilter, writeModeParams } from "@/shared/utils/topicUtils";
 import { getTopicTitle, getInitials } from "@/shared/utils/format";
 import { computeConceptLevel } from "@/features/session/useConceptProgress";
@@ -1811,6 +1812,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
 
   const [params,         setParams]        = useState(getInitialParams);
   const rewardPerPath = mode?.type === "number_path" && numberPathRewardPerCard(params.boardSize);
+  const rewardPerMatrix = mode?.type === GRAPHIC_MATRIX_MODE;
   // Mutually dependent settings (limitBy): a value that no longer fits the
   // other setting — «изменение до 10» with numbers up to 5 — becomes the
   // largest one that fits, and is saved that way.
@@ -2670,7 +2672,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
               <VideoPrizeCard
                 enabled={videoReward}
                 onEnabled={setVideoReward}
-                showSeries={mode.evaluation !== "none" && !rewardPerPath}
+                showSeries={mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
                 answersPerStar={answersPerStar}
                 onAnswersPerStar={setAnswersPerStar}
                 showAtEnd={!isGridDrawingMode(mode.type) && mode.evaluation !== "none" && endsOnItsOwn}
@@ -2679,8 +2681,9 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 showStrict={mode.evaluation !== "none" && !rewardPerPath}
                 strict={strictStars}
                 onStrict={setStrictStars}
+                strictInfo={rewardPerMatrix ? tr("setup.matrixStrictInfo") : undefined}
                 rules={mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
-                note={rewardPerPath ? tr("setup.rewardPerPathNote") : null}
+                note={rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : null}
                 onShowInfo={setActiveInfo}
               />
             </div>

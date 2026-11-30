@@ -1,5 +1,6 @@
 import { kv } from "@/core/db";
 import { effectiveRewardSettings } from "../../../shared/reward-policy.mjs";
+import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
 
 export const ACTIVE_SESSION_KEY = "activeSession";
 export const ACTIVE_SESSION_SCHEMA_VERSION = 1;
@@ -71,7 +72,12 @@ export function restoreActiveSessionState(snapshot, context) {
   const savedParams = normalized.sessionState.statistics?.conditions?.params;
   if (context.params && savedParams && !sameParams(savedParams, context.params)) return null;
 
-  return versionChanged ? { ...normalized.sessionState, topicVersion: context.topicVersion } : normalized.sessionState;
+  const state = normalized.sessionState;
+  if (state.mode?.type === GRAPHIC_MATRIX_MODE && state.answersPerStar > 1) {
+    // Keep the stars already displayed when resuming under the new rule.
+    return { ...state, topicVersion: context.topicVersion, answersPerStar: 1, streakCount: Math.floor((state.streakCount ?? 0) / state.answersPerStar) };
+  }
+  return versionChanged ? { ...state, topicVersion: context.topicVersion } : state;
 }
 
 function sameParams(saved, expected) {

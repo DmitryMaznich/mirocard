@@ -48,7 +48,7 @@ export default function VideoPrizeCard({
   enabled, onEnabled,
   showSeries = true, answersPerStar = 1, onAnswersPerStar,
   showAtEnd = false, atEnd = false, onAtEnd,
-  showStrict = false, strict = true, onStrict,
+  showStrict = false, strict = true, onStrict, strictInfo,
   rules = null, note = null, onShowInfo,
 }) {
   useUiTranslation();
@@ -85,7 +85,7 @@ export default function VideoPrizeCard({
 
         {showStrict && (
           <div className={`param-row${off ? " param-row--disabled" : ""}`}>
-            <Label label={text("strict")} info={text("topicStrictInfo")} onShowInfo={onShowInfo} />
+            <Label label={text("strict")} info={strictInfo ?? text("topicStrictInfo")} onShowInfo={onShowInfo} />
             <Switch on={strict} onChange={onStrict} label={text("strict")} disabled={off} />
           </div>
         )}
