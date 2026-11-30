@@ -21,7 +21,7 @@ import PartsPad from "./Propis2PartsPad";
 import * as I from "./Propis2Icons";
 import Propis2Picker from "./Propis2Picker";
 import { useHint } from "./Propis2Hint";
-import { usePopupPos } from "./usePopupPos";
+import { PopupLayer, inside, usePopupPos } from "./usePopupPos";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 
 // The page constructor: the page canvas with the settings of the page and of the row above it. The text is typed STRAIGHT ONTO THE
@@ -151,11 +151,12 @@ function PartsPicker({ glyph, text, map, keep, onToggle, partial }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const btnRef = useRef(null);
+  const panelRef = useRef(null);
   const panelStyle = usePopupPos(open, btnRef, 300, () => setOpen(false));
   const { bind, tip } = useHint(t("propis2.strokesLabel"));
   useEffect(() => {
     if (!open) return undefined;
-    const away = (e) => { if (!wrapRef.current?.contains(e.target)) setOpen(false); };
+    const away = (e) => { if (!inside([wrapRef, panelRef], e.target)) setOpen(false); };
     const esc = (e) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
@@ -169,9 +170,11 @@ function PartsPicker({ glyph, text, map, keep, onToggle, partial }) {
         {tip}
       </button>
       {open && (
-        <div className="p2-parts-panel" role="dialog" aria-label={t("propis2.whatWeWrite")} onMouseDown={(e) => e.preventDefault()} style={panelStyle ? { ...panelStyle, bottom: "auto", right: "auto" } : undefined}>
+        <PopupLayer>
+        <div className="p2-parts-panel" ref={panelRef} role="dialog" aria-label={t("propis2.whatWeWrite")} onMouseDown={(e) => e.preventDefault()} style={panelStyle ? { ...panelStyle, bottom: "auto", right: "auto" } : undefined}>
           <PartsPad glyph={glyph} text={text} map={map} keep={keep} onToggle={onToggle} />
         </div>
+        </PopupLayer>
       )}
     </div>
   );

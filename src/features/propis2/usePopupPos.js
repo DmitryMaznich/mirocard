@@ -1,4 +1,17 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { createElement, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+// The popups of the tool strips live at the end of <body>, not inside the strip (owner, 2026-11-30: on the iPad the strip's «Штрихи»,
+// «Образец», «Точки» did nothing). `position: fixed` alone was meant to let a popup out of the horizontally scrolling strip — Chrome does,
+// but iOS Safari scrolls such a strip as a layer of its own and clips its fixed children to it: the list opened, invisible inside a strip
+// one button high. The wrapper keeps the editor's colours and rules (`.propis2-editor2`), adds no box (`display: contents`) and lifts the
+// popups over the editor itself, which is a fixed layer (z-index 800) while a tablet's keyboard is open. A popup in it is no longer inside
+// its button's wrapper in the DOM: a «tap elsewhere closes» check must look at the popup too (`inside`).
+export function PopupLayer({ children }) {
+  if (typeof document === "undefined") return children;
+  return createPortal(createElement("div", { className: "propis2-editor2 p2-popup-layer", style: { display: "contents" } }, children), document.body);
+}
+export const inside = (refs, target) => refs.some((r) => r.current?.contains(target));
 
 // A popup opened from a button inside a horizontally scrolling tool strip must not live inside the strip (it would be
 // clipped by it), so it is fixed to the screen under the button: `top`/`left` come from the button's rect, `left` is kept
