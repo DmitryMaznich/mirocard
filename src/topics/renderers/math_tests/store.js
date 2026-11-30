@@ -55,17 +55,17 @@ export function sheetSignature(test) {
 // 1000 with supports on the tablet — a check of the same on paper, two A4 pages. Built from «Пример» masks:
 // warm-up → crossing ten → the hard spots of ±1 at round numbers (30 − 1, 300 − 1, 99 + 1) → place-value split →
 // column → comparing; one kind of task and one instruction per block, an easy block at the end of each page.
-const X = (label, instruction, count, mask, form = "line") => ({ type: "expr", label, instruction, count, mask, form });
+const X = (label, instruction, count, mask, form = "line", cols = "auto") => ({ type: "expr", label, instruction, count, mask, form, cols });
 export const FINAL_1000 = [
   X("Разминка", "Реши примеры", 8, { rows: [num(cAny()), sign("±", "none"), num(cAny()), sign("="), num(cAny())], seeks: [4] }),
   X("Через десяток: плюс", "Реши примеры", 4, { rows: [num(cAny()), sign("+", "with"), num(cAny()), sign("="), num(cDig(1), cAny())], seeks: [4] }),
   X("Через десяток: минус", "Реши примеры", 4, { rows: [num(cDig(1), cAny()), sign("−", "with"), num(cAny()), sign("="), num(cAny())], seeks: [4] }),
-  X("Разложи двузначное", "Разложи на десятки и единицы", 4, { rows: [num(cAny(), cAny()), sign("="), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4] }),
+  X("Разложи двузначное", "Разложи на десятки и единицы", 6, { rows: [num(cAny(), cAny()), sign("="), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4] }, "line", 3),
   X("Разложи трёхзначное", "Разложи на сотни, десятки и единицы", 4, { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] }),
   X("Сравни числа", "Поставь знак >, < или =", 6, { rows: [num(cOpt(), cAny(), cAny()), sign("≶"), num(cOpt(), cAny(), cAny())], seeks: [1] }),
-  X("Десятки минус один", "Реши примеры", 4, { rows: [num(cAny(), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cAny(), cAny())], seeks: [4] }),
-  X("Сотни минус один", "Реши примеры", 4, { rows: [num(cAny(), cDig(0), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }),
-  X("Плюс один через круглое", "Реши примеры", 4, { rows: [num(cOpt(), cDig(8, "ge"), cDig(9)), sign("+"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }),
+  X("Десятки минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cAny(), cAny())], seeks: [4] }, "line", 3),
+  X("Сотни минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "line", 3),
+  X("Плюс один через круглое", "Реши примеры", 6, { rows: [num(cOpt(), cDig(8, "ge"), cDig(9)), sign("+"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "line", 3),
   X("Столбик до 100", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "column"),
   X("Столбик до 1000", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "column"),
   X("Сравни пример и число", "Поставь знак >, < или =", 4, { rows: [num(cAny(), cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny(), cAny())], seeks: [3] }),
