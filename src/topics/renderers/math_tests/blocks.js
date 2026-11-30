@@ -12,8 +12,10 @@ import {
 } from "../addition_subtraction/worksheet/sections.js";
 import { CMP_MAX_NUMBERS, CMP_NUMS_MAX_NUMBERS, normalizeCompare, buildCompare } from "./compare.js";
 import { normalizeColumn, buildColumn } from "./column.js";
+import { normalizeMask, buildMaskBlock, formOf, maskInstruction, presetById, FORMS } from "./mask.js";
 
 export const GROUPS = [
+  { id: "expr", title: "Пример — конструктор" },
   { id: "plusminus", title: "Плюс и минус" },
   { id: "compare", title: "Сравнение" },
   { id: "column", title: "В столбик" },
@@ -94,6 +96,32 @@ BLOCK_KINDS.column = {
   build: (b) => buildColumn(b),
 };
 
+// «Пример» (2026-11-30): one block for every arithmetic example — the mask (mask.js) says what the example
+// looks like, which places are fixed, where the child writes, and how it is written (line, chain, column).
+// The older kinds stay so saved tests open as they were; the «Блок» menu offers this one with its ready masks.
+BLOCK_KINDS.expr = {
+  group: "expr",
+  title: "Пример",
+  instruction: (b) => maskInstruction(b.mask, b.form),
+  sample: "▢ ± ▢ = ☐",
+  fields: [
+    { ...COMMON[0], label: "Примеров" },
+    { key: "mask", label: "Пример", kind: "mask" },
+    COLS,
+  ],
+  normalize: (b) => {
+    const count = Math.max(COUNT_MIN, Math.min(COUNT_MAX, Math.round(Number(b.count) || 8)));
+    const mask = normalizeMask(b.mask ?? presetById(b.preset).mask);
+    // `label` — the ready mask it started from («Досчитывание до 10»), the block's name on the sheet until the
+    // adult writes their own; it stays when the mask is edited
+    const label = typeof b.label === "string" ? b.label.slice(0, 60) : b.preset ? presetById(b.preset).title : "";
+    return { type: "expr", count, mask, form: formOf(mask, FORMS.includes(b.form) ? b.form : "line"), preset: typeof b.preset === "string" ? b.preset : null, label };
+  },
+  build: (b) => buildMaskBlock(b),
+};
+// kinds the «Блок» menu no longer offers — the «Пример» masks cover them; saved blocks still open
+export const LEGACY_KINDS = new Set(["one", "multi", "missing", "sign", "chain", "cmp_nums", "cmp_expr", "cmp_two"]);
+
 export const KIND_IDS = Object.keys(BLOCK_KINDS);
 
 let idCounter = 0;
@@ -117,7 +145,7 @@ export function newBlock(type, patch = {}) {
   return normalizeBlock({ type, ...patch, id: newId(), seed: newSeed() });
 }
 
-export const blockTitle = (b) => b.title || BLOCK_KINDS[b.type]?.title || "";
+export const blockTitle = (b) => b.title || b.label || BLOCK_KINDS[b.type]?.title || "";
 export const blockInstruction = (b) => {
   const own = BLOCK_KINDS[b.type]?.instruction;
   return b.instruction || (typeof own === "function" ? own(b) : own) || "";

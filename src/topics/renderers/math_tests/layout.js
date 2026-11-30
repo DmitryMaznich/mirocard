@@ -203,7 +203,7 @@ export function blanksOf(layout) {
           const key = `${b.block.id}:${it.index}:${t.i}`;
           // a mark (carry / borrowed digit over a column) is the child's help, not an answer: `aux`
           if (t.kind === "mark") list.push({ key, blockId: b.block.id, kind: "mark", w: 1, aux: true, item: `${b.block.id}:${it.index}`, pos: t.pos, op: it.column?.op, page: page.index });
-          else list.push({ key, blockId: b.block.id, kind: t.kind, w: t.w, rtl: Boolean(t.rtl), answer: it.answers[t.i], item: `${b.block.id}:${it.index}`, page: page.index });
+          else list.push({ key, blockId: b.block.id, kind: t.kind, w: t.w, rtl: Boolean(t.rtl), answer: it.answers[t.i], item: `${b.block.id}:${it.index}`, page: page.index, ...(it.eq ? { eq: it.eq, bi: t.i } : {}) });
         }
       }
     }

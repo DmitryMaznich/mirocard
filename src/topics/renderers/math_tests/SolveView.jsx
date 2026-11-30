@@ -4,6 +4,7 @@ import RewardVideoModal from "@/shared/components/RewardVideoModal";
 import SheetSvg from "./SheetSvg";
 import { layoutTest, blanksOf, itemText, answerText } from "./layout.js";
 import { blockTitle, isAnswerRight } from "./blocks.js";
+import { eqHolds } from "./mask.js";
 import { usePdfSaver } from "./PdfDialog";
 import { makeTestPdf, pdfFileName } from "./pdf.js";
 import { NARROW_QUERY, useMediaQuery } from "./hooks.js";
@@ -236,6 +237,14 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   function check() {
     const m = {};
     for (const b of graded) m[b.key] = isAnswerRight(b.answer, values[b.key]) ? "right" : "wrong";
+    // an example with several windows («Пример», 10 = ☐ + ☐): any right set counts — the equality holds and
+    // every answer fits its window's form (mask.js eqHolds)
+    const groups = new Map();
+    for (const b of graded) if (b.eq) groups.set(b.item, [...(groups.get(b.item) ?? []), b]);
+    for (const bs of groups.values()) {
+      const vals = Object.fromEntries(bs.map((b) => [b.bi, values[b.key]]));
+      if (eqHolds(bs[0].eq, vals)) for (const b of bs) m[b.key] = "right";
+    }
     setMarks(m);
     const right = Object.values(m).filter((x) => x === "right").length;
     // the mistakes as text: an open test is other numbers every time, the record keeps what was solved

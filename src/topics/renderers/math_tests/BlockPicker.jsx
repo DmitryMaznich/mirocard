@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BLOCK_KINDS, GROUPS, KIND_IDS, SOON } from "./blocks.js";
+import { BLOCK_KINDS, GROUPS, KIND_IDS, LEGACY_KINDS, SOON } from "./blocks.js";
+import { MASK_PRESETS } from "./mask.js";
 import { IconPlus } from "./icons";
 
 // «Блок»: the catalogue of block kinds, by area; areas still to come are listed as «Скоро».
@@ -54,10 +55,20 @@ export default function BlockPicker({ onPick, caption = "Блок" }) {
       {open && pos && host && createPortal((
         <div className="mt-picker-pop" role="menu" ref={popRef} style={pos}>
           <div className="mt-picker-head"><b>Добавить блок</b><span>в конец контрольной</span></div>
-          {GROUPS.map((g) => (
+          {/* «Пример» (2026-11-30): one block, its ready masks are the menu; the kinds it replaced are not offered */}
+          <div className="mt-picker-group">
+            <span className="mt-picker-gtitle">Пример — всё настраивается в блоке</span>
+            {MASK_PRESETS.map((p) => (
+              <button key={p.id} type="button" role="menuitem" className="mt-picker-item" onClick={() => { setOpen(false); onPick("expr", { preset: p.id }); }}>
+                <span className="mt-picker-sample">{p.sample}</span>
+                <span className="mt-picker-text"><b>{p.title}</b></span>
+              </button>
+            ))}
+          </div>
+          {GROUPS.filter((g) => g.id !== "expr").map((g) => KIND_IDS.some((id) => BLOCK_KINDS[id].group === g.id && !LEGACY_KINDS.has(id)) && (
             <div key={g.id} className="mt-picker-group">
               <span className="mt-picker-gtitle">{g.title}</span>
-              {KIND_IDS.filter((id) => BLOCK_KINDS[id].group === g.id).map((id) => (
+              {KIND_IDS.filter((id) => BLOCK_KINDS[id].group === g.id && !LEGACY_KINDS.has(id)).map((id) => (
                 <button key={id} type="button" role="menuitem" className="mt-picker-item" onClick={() => { setOpen(false); onPick(id); }}>
                   <span className="mt-picker-sample">{BLOCK_KINDS[id].sample}</span>
                   <span className="mt-picker-text"><b>{BLOCK_KINDS[id].title}</b><span>{BLOCK_KINDS[id].instruction}</span></span>

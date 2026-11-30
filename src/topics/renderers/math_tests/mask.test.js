@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import {
+  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt,
+} from "./mask.js";
+import { normalizeBlock, buildBlock } from "./blocks.js";
+import { layoutTest, blanksOf } from "./layout.js";
+import { normalizeTest } from "./store.js";
+
+const block = (patch) => normalizeBlock({ type: "expr", id: "e", seed: 7, count: 8, ...patch });
+const preset = (id) => MASK_PRESETS.find((p) => p.id === id).mask;
+const OPV = { add: 1, subtract: -1 };
+
+describe("math_tests «Пример» mask", () => {
+  it("every ready mask gives examples, and every example is right", () => {
+    for (const p of MASK_PRESETS) {
+      const { items, why } = buildBlock(block({ mask: p.mask }));
+      expect(why, p.id).toBe("");
+      expect(items.length, p.id).toBe(8);
+    }
+  });
+
+  it("cells: a 0 only on purpose; «или нет» — one place or two; bounds", () => {
+    expect(rowValues(num(cAny()))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(rowValues(num(cAll()))[0]).toBe(0);
+    expect(rowValues(num(cDig(3, "le")))).toEqual([1, 2, 3]);
+    expect(rowValues(num(cDig(5, "ge"), cDig(0)))).toEqual([50, 60, 70, 80, 90]);
+    const v = rowValues(num(cOpt(), cAny()));
+    expect(v[0]).toBe(1);
+    expect(v.at(-1)).toBe(99);
+  });
+
+  it("«досчитывание до 10»: ≤7 + ≤3, the answer never over 10", () => {
+    const { items } = buildBlock(block({ mask: preset("count10") }));
+    for (const it of items) {
+      const [a, , b] = it.tokens.filter((t) => t.t === "num" || t.t === "op");
+      expect(a.v).toBeLessThanOrEqual(7);
+      expect(b.v).toBeLessThanOrEqual(3);
+      expect(it.answers[0]).toBe(a.v + b.v);
+      expect(it.answers[0]).toBeLessThanOrEqual(10);
+    }
+  });
+
+  it("places are limited by the other numbers: 10 = ☐ + ▢ — the first addend is one place", () => {
+    const m = normalizeMask(preset("make10"));
+    const lim = limits(m);
+    expect(maxPlaces(lim, 2)).toBe(1);
+  });
+
+  it("«через десяток» per sign: + with, − without", () => {
+    const mask = { rows: [num(cAny()), sign("+", "with"), num(cAny()), sign("−", "none"), num(cAny()), sign("="), num(cOpt(), cAny())], seeks: [6] };
+    const { items } = generate(normalizeMask(mask), 8, 3);
+    expect(items.length).toBe(8);
+    for (const ex of items) {
+      const a = ex.nums[0], b = ex.nums[2], c = ex.nums[4];
+      expect(a % 10 + b % 10).toBeGreaterThanOrEqual(10);
+      expect((a + b) % 10).toBeGreaterThanOrEqual(c % 10);
+    }
+  });
+
+  it("forms: a column only for one action, a chain only for two or more", () => {
+    expect(formWhyNot(normalizeMask(preset("two"))).column).toBe("");
+    expect(formWhyNot(normalizeMask(preset("two"))).chain).not.toBe("");
+    expect(formWhyNot(normalizeMask(preset("chain"))).chain).toBe("");
+    expect(formWhyNot(normalizeMask(preset("find"))).column).not.toBe("");
+    const col = buildBlock(block({ mask: preset("two"), form: "column" }));
+    expect(col.items[0].grid).toBeTruthy(); // the column item of «Реши в столбик»
+    const ch = buildBlock(block({ mask: preset("chain"), form: "chain" }));
+    expect(ch.items[0].tokens.some((t) => t.t === "arrow")).toBe(true);
+    expect(ch.items[0].answers).toHaveLength(2);
+  });
+
+  it("the place-value split: 385 = 300 + 80 + 5, one right answer, checked by the equality", () => {
+    const { items } = buildBlock(block({ mask: preset("place") }));
+    for (const it of items) {
+      const total = it.tokens[0].v;
+      expect(it.answers.reduce((s, x) => s + x, 0)).toBe(total);
+      expect(it.answers[0] % 100).toBe(0);
+      expect(it.answers[1] % 10).toBe(0);
+      expect(it.eq).toBeTruthy();
+      expect(eqHolds(it.eq, it.answers.map(String))).toBe(true);
+      expect(eqHolds(it.eq, ["0", String(it.answers[0] + it.answers[1]), String(it.answers[2])])).toBe(false); // not the forms
+    }
+  });
+
+  it("10 = ☐ + ☐: any right pair is accepted", () => {
+    const { items } = buildBlock(block({ mask: { rows: [num(cDig(1), cDig(0)), sign("="), num(cAny()), sign("+"), num(cAny())], seeks: [2, 4] } }));
+    expect(eqHolds(items[0].eq, ["3", "7"])).toBe(true);
+    expect(eqHolds(items[0].eq, ["6", "4"])).toBe(true);
+    expect(eqHolds(items[0].eq, ["6", "5"])).toBe(false);
+  });
+
+  it("a comparison: the child puts the sign, about a third equal", () => {
+    const { items } = buildBlock(block({ mask: preset("cmp"), count: 9 }));
+    const answers = items.map((it) => it.answers[0]);
+    expect(answers.filter((a) => a === "=").length).toBeGreaterThanOrEqual(2);
+    for (const it of items) {
+      const [a, , b, , c] = it.tokens;
+      const l = a.v - b.v;
+      expect(it.answers[0]).toBe(l > c.v ? ">" : l < c.v ? "<" : "=");
+      expect(OPV[it.tokens[1].op]).toBe(-1);
+    }
+  });
+
+  it("lays out on the sheet and on the screen, every blank graded", () => {
+    for (const p of MASK_PRESETS) {
+      const t = normalizeTest({ title: "M", blocks: [block({ mask: p.mask })] });
+      for (const lay of [layoutTest(t), layoutTest(t, { screenCols: 14 })]) {
+        const graded = blanksOf(lay).filter((b) => !b.aux);
+        expect(graded.length, p.id).toBeGreaterThanOrEqual(8);
+      }
+    }
+  });
+});

@@ -51,8 +51,8 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   const setBlocks = (fn, opts) => onChange((t) => ({ ...t, blocks: fn(t.blocks) }), opts);
   const patchBlock = (patch, opts) => setBlocks((bs) => bs.map((b) => (b.id === selectedId ? normalizeBlock({ ...b, ...patch }) : b)), opts);
 
-  function addBlock(type) {
-    const b = newBlock(type);
+  function addBlock(type, patch = {}) {
+    const b = newBlock(type, patch);
     setBlocks((bs) => [...bs, b]);
     setSelectedId(b.id);
     requestAnimationFrame(() => {

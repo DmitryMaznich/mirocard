@@ -3,6 +3,7 @@ import { IconCopy, IconUp, IconDown, IconTrash } from "./icons";
 import ColumnOperandsParam from "@/features/session/ColumnOperandsParam.jsx";
 import { regroupActions, regroupAnyOn, toggleRegroup } from "../column_addition/engine.js";
 import { normalizeColumn } from "./column.js";
+import MaskEditor from "./MaskEditor.jsx";
 
 const REGROUP_LABELS = { carry: "Перенос", borrow: "Заём", any: "вперемешку" };
 
@@ -38,6 +39,8 @@ function Field({ field, block, onPatch }) {
       </div>
     );
   }
+  // «Пример»: the mask editor (mask.js, MaskEditor.jsx)
+  if (field.kind === "mask") return <MaskEditor block={block} onPatch={onPatch} />;
   // «Перенос / заём» of the «Столбик» trainer (ParamsScreen RegroupParam): «Перенос» and «Заём» switch
   // on and off, «вперемешку» mixes; the button the sign has no use for is off
   if (field.kind === "regroup") {
@@ -119,7 +122,7 @@ export default function Inspector({ block, index, count, onPatch, onDuplicate, o
       </div>
       <label className="mt-text">
         <span className="mt-field-label">Название</span>
-        <input value={block.title} placeholder={kind.title} onChange={(e) => onPatch({ title: e.target.value }, { typing: true })} />
+        <input value={block.title} placeholder={block.label || kind.title} onChange={(e) => onPatch({ title: e.target.value }, { typing: true })} />
       </label>
       <label className="mt-text">
         <span className="mt-field-label">Инструкция</span>
