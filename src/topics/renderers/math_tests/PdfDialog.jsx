@@ -2,8 +2,6 @@ import { useMemo, useState } from "react";
 import SheetSvg from "./SheetSvg";
 import { makeTestPdf, pdfFileName } from "./pdf.js";
 import { layoutTest } from "./layout.js";
-import { variantOf } from "./store.js";
-import { newSeed } from "./blocks.js";
 
 function download(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -60,10 +58,9 @@ export function usePdfSaver() {
   return { job, make, save, reset: () => setJob(null) };
 }
 
-// An open test («Закрепить» off) prints a new variant each time the dialog opens — several variants for a
-// class; its answers are in the same file, so they always match the sheet. A locked one prints as it is.
-export default function PdfDialog({ test: base, onClose }) {
-  const test = useMemo(() => variantOf(base, base.locked ? 0 : newSeed()), [base]);
+// The PDF is the sheet the editor shows, locked or not (owner, 2026-11-30: a new variant per PDF confused —
+// the paper differed from the screen); another variant to print — «Новые числа» first.
+export default function PdfDialog({ test, onClose }) {
   const layout = useMemo(() => layoutTest(test), [test]);
   const [answers, setAnswers] = useState(true);
   const pdf = usePdfSaver();
@@ -83,7 +80,6 @@ export default function PdfDialog({ test: base, onClose }) {
           {answers && <span className="mt-thumb"><SheetSvg layout={layout} pageIndex={0} test={test} scale={thumbW / layout.grid.w} showAnswers /></span>}
           <span className="mt-pdf-count"><b>{totalPages} {totalPages === 1 ? "страница" : totalPages < 5 ? "страницы" : "страниц"} {layout.grid.w > 200 ? "А4" : "А5"}</b>{answers ? "лист и ответы" : "только лист"}</span>
         </div>
-        {!base.locked && <p className="mt-muted">Числа не закреплены — в PDF новый вариант, не тот, что в редакторе.</p>}
         <label className="mt-check">
           <span><b>Ответы для взрослого</b><span>копия листа с вписанными ответами, после листа</span></span>
           <input type="checkbox" checked={answers} onChange={(e) => { setAnswers(e.target.checked); pdf.reset(); }} />
