@@ -61,6 +61,7 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
   };
 function buildRegion(part,regionIndex){
  const container=element('g',{'data-region':regionIndex},part.background?backgroundColors:part.overlay?accents:colors);
+ if(Number.isFinite(part.opacity))container.setAttribute('opacity',Math.max(0,Math.min(1,part.opacity)));
  if(part.part)container.dataset.finishPart=part.part;
  if(part.actor)container.dataset.finishActor=part.actor;
  const defs=element('defs',{},container);

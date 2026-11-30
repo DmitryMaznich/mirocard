@@ -14,6 +14,44 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null; horn?.stop(); meow?.stop(); cleanup?.(); cleanup = null;
   }
+  function playRestingDog(config) {
+    const parts = part => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === part);
+    const tail = parts(config.tail?.part), eyes = (config.eyes ?? []).map(eye => ({ ...eye, nodes: parts(eye.part) }));
+    if (!tail.length || eyes.length !== 2 || eyes.some(eye => !eye.nodes.length) || !config.tail.root || !config.tail.anchor) return false;
+    // One affine deformation preserves shared Bézier boundaries between the
+    // tail and its spots, while fixing both attachment points at the rump.
+    const [ax, ay] = config.tail.anchor, [bx, by] = config.tail.root;
+    const dx = bx-ax, dy = by-ay, baseLength = Math.hypot(dx, dy);
+    if (baseLength < 1e-6) return false;
+    const tailPaths = [...new Set(tail.flatMap(node => node.tagName.toLowerCase() === 'path' ? [node] : [...node.querySelectorAll('path')]))].map(node => [node, node.getAttribute('d')]);
+    const transforms = eyes.flatMap(eye => eye.nodes.map(node => [node, node.getAttribute('transform')]));
+    const marker = document.createElementNS(ns, 'g'); marker.dataset.finale = 'resting-dog'; marker.setAttribute('aria-hidden', 'true'); svg.append(marker);
+    cleanup = () => { for (const [node, d] of tailPaths) node.setAttribute('d', d); for (const [node, transform] of transforms) { if (transform === null) node.removeAttribute('transform'); else node.setAttribute('transform', transform); } marker.remove(); };
+    function bend(d, amount) {
+      return d.replace(/([MLCQ])([^MLCQZ]*)/g, (_, command, coordinates) => {
+        const values = coordinates.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi)?.map(Number) ?? [];
+        for (let i = 0; i+1 < values.length; i += 2) {
+          const weight = ((values[i]-ax)*dy-(values[i+1]-ay)*dx)/(baseLength*90);
+          values[i] += amount*weight;
+        }
+        return command+values.map(value => Number(value.toFixed(5))).join(' ')+' ';
+      });
+    }
+    let elapsed = 0, last = performance.now();
+    function tick(now) {
+      elapsed += Math.min(64, now-last); last = now; const t = elapsed/1000;
+      const envelope = smooth(t/.45)*(1-smooth((t-4.4)/.7));
+      const amount = (config.tail.amplitude ?? 20)*Math.sin(t*6)*envelope;
+      for (const [node, d] of tailPaths) node.setAttribute('d', bend(d, amount));
+      const blink = Math.max(...[.7, 2.7, 4.5].map(start => smooth((t-start)/.16)*(1-smooth((t-start-.22)/.23))));
+      for (const eye of eyes) {
+        const [x, y] = eye.centre;
+        for (const node of eye.nodes) node.setAttribute('transform', `translate(${x} ${y}) scale(1 ${1-.94*blink}) translate(${-x} ${-y})`);
+      }
+      if (t >= 5.3) { stop(); return; } frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick); return true;
+  }
   function playCrocodile(config) {
     const parts = part => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === part);
     const jaw = parts(config.jaw?.part), eyes = (config.eyes ?? []).map(eye => ({ ...eye, nodes: parts(eye.part) }));
@@ -503,6 +541,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
+    if (config?.type === 'resting-dog') return playRestingDog(config);
     if (config?.type === 'crocodile') return playCrocodile(config);
     if (config?.type === 'snowfall') return playSnowfall(config);
     if (config?.type === 'house-evening') return playHouse(config);

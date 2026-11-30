@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.53.0",
+    "version": "0.54.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -768,6 +768,14 @@
       "label": "Крокодил у воды",
       "image": "media/friendly_crocodile.svg",
       "lessonFile": "lessons/friendly_crocodile.json"
+    },
+    {
+      "id": "resting_puppy",
+      "conceptId": "resting_puppy",
+      "primary": true,
+      "label": "Собака с косточкой",
+      "image": "media/resting_puppy.svg",
+      "lessonFile": "lessons/resting_puppy.json"
     },
     {
       "id": "first_lines:short_line",
