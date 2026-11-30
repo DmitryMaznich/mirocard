@@ -439,3 +439,31 @@ describe('crocodile completion', () => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.stubGlobal('matchMedia', () => ({ matches: true })); expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(before);
   });
 });
+
+describe('resting puppy completion', () => {
+  let before;
+  beforeEach(() => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="background"><path d="M0 120L200 120"/></g><g data-layer="colors"><g data-finish-part="tail"><defs><clipPath id="dog-tail"><path d="M100 100 C120 60 125 15 120 10 L110 100Z"/></clipPath></defs><g clip-path="url(#dog-tail)"><path d="M112 45L120 45"/></g></g><g data-finish-part="eye-left"><path d="M30 30L35 35"/></g><g data-finish-part="eye-right"><path d="M50 30L55 35"/></g></g><g data-layer="drawing"><path data-finish-part="tail" d="M100 100 C120 60 125 15 120 10 L110 100Z"/><path data-finish-part="body" d="M50 100L100 100"/><path data-finish-part="eye-left" d="M30 30L35 35"/><path data-finish-part="eye-right" d="M50 30L55 35"/></g>';
+    before = svg.innerHTML;
+    controller = createDrawingFinale(svg, { finale: { type: 'resting-dog', tail: { part: 'tail', root: [105, 100], anchor: [100, 100], amplitude: 20 }, eyes: [{ part: 'eye-left', centre: [32, 32] }, { part: 'eye-right', centre: [52, 32] }] } });
+  });
+  it('bends the tip and its pencil/clip geometry while keeping the base, body and floor still', () => {
+    expect(controller.play()).toBe(true); advance(900);
+    const outline = svg.querySelector('[data-layer="drawing"] [data-finish-part="tail"]');
+    expect(outline.getAttribute('d')).toMatch(/^M100 100 /);
+    expect(outline.getAttribute('d')).not.toContain('120 10');
+    expect(svg.querySelector('#dog-tail path').getAttribute('d')).toBe(outline.getAttribute('d'));
+    expect(svg.querySelector('[data-layer="colors"] g[clip-path] path').getAttribute('d')).not.toBe('M112 45L120 45');
+    expect(svg.querySelector('[data-finish-part="body"]').getAttribute('d')).toBe('M50 100L100 100');
+    expect(svg.querySelector('[data-layer="background"] path').getAttribute('d')).toBe('M0 120L200 120');
+    expect(svg.querySelector('[data-layer="drawing"] [data-finish-part="eye-left"]').getAttribute('transform')).toContain('scale(1 0.0');
+    advance(4500); expect(svg.innerHTML).toBe(before); expect(queue.size).toBe(0);
+  });
+  it('restores all path strings on interruption/replay and honours reduced motion', () => {
+    controller.play(); advance(700); controller.play(); expect(svg.querySelectorAll('[data-finale="resting-dog"]')).toHaveLength(1);
+    advance(800); controller.stop(); expect(svg.innerHTML).toBe(before);
+    controller.play(); advance(700); vi.spyOn(document, 'hidden', 'get').mockReturnValue(true); document.dispatchEvent(new Event('visibilitychange')); expect(svg.innerHTML).toBe(before);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.stubGlobal('matchMedia', () => ({ matches: true })); expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(before);
+  });
+});

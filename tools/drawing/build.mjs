@@ -37,9 +37,12 @@ for (const card of manifest.cards) {
       const ink = step.tool !== 'black' ? card.lesson.palette.find(tool => tool.id === step.tool)?.color : null;
       (step.background ? backgroundStrokes : strokes).push(`<path d="${escape(path.d)}" fill="${escape(path.fill ?? "none")}"${ink ? ` stroke="${escape(ink)}"` : ''}${path.strokeWidth ? ` stroke-width="${escape(path.strokeWidth)}"` : ''}/>`);
     } else {
-      if (step.clip) defs.push(`<clipPath id="clip-${i}"><path d="${escape(step.clip)}"/></clipPath>`);
-      const shape = `<path d="${escape(step.d)}" fill="${escape(step.fill)}" fill-rule="evenodd" stroke="none"${step.clip ? ` clip-path="url(#clip-${i})"` : ""}/>`;
-      (step.background ? backgroundParts : step.overlay ? overlays : parts).push(shape);
+      for (const [j, region] of (step.regions ?? [{}]).entries()) {
+        const part = { ...step, ...region }, clipId = `clip-${i}-${j}`;
+        if (part.clip) defs.push(`<clipPath id="${clipId}"><path d="${escape(part.clip)}"/></clipPath>`);
+        const shape = `<path d="${escape(part.d)}" fill="${escape(part.fill)}" fill-rule="evenodd" stroke="none"${Number.isFinite(part.opacity) ? ` opacity="${escape(part.opacity)}"` : ''}${part.clip ? ` clip-path="url(#${clipId})"` : ""}/>`;
+        (part.background ? backgroundParts : part.overlay ? overlays : parts).push(shape);
+      }
     }
   });
   const labels = (card.lesson.labels ?? []).map(label => {
