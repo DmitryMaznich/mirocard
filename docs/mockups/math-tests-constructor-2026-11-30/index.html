@@ -88,6 +88,7 @@
   .rgb-with { background: var(--t); color: #fff; box-shadow: 0 2px 5px rgba(42,107,96,.3); }
   .rgb-any { background: transparent; color: var(--td); box-shadow: none; }
   .rgk { position: static; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; margin-right: 5px; vertical-align: middle; }
+  .formwhy { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
   .tog { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 2px dashed #9db4f5; background: #fff; color: #9db4f5; display: grid; place-items: center; font: 900 20px/1 Nunito, system-ui, sans-serif; cursor: pointer; z-index: 2; transition: background .12s, color .12s; }
   .tog:hover { border-color: #1d4ed8; color: #1d4ed8; }
   .tog.on { border: 2px solid #1d4ed8; background: #1d4ed8; color: #fff; box-shadow: 0 2px 6px rgba(29,78,216,.35); }
@@ -156,6 +157,7 @@
     <div class="key" id="rgkey"></div>
     <div class="label">Запись на листе</div>
     <div class="seg" id="form"></div>
+    <div class="formwhy" id="formwhy"></div>
   </div>
   <div class="panel sheetp">
     <div class="label" style="display:flex;justify-content:space-between;align-items:center;margin-top:0">Так будет на листе <button class="again" id="again">↻ другие</button></div>
@@ -415,9 +417,20 @@ function lineOf(it, lim, forSheet) {
   });
   return out;
 }
+// «Запись на листе»: which forms the example allows, and why not (owner, 2026-11-30)
+function columnOk() {
+  return relSign() === "=" && st.rows.length === 5 && ACT.has(st.rows[1].s) && st.rows[3].s === "=" && st.seeks.length === 1 && st.seeks[0] === 4;
+}
+function formWhyNot() {
+  return {
+    line: relSign() ? "" : "Нужен знак «=» или «≶»",
+    chain: chainOk() ? "" : "Цепочкой — несколько действий подряд и ищем ответ: «5 + 3 − 2 = ☐»",
+    column: columnOk() ? "" : "Столбиком — одно действие и ищем ответ: «47 + 38 = ☐»",
+  };
+}
 function chainOk() {
   const r = relIndex();
-  return relSign() === "=" && r === st.rows.length - 2 && st.seeks.length === 1 && st.seeks[0] === st.rows.length - 1 && r >= 3;
+  return relSign() === "=" && r === st.rows.length - 2 && st.seeks.length === 1 && st.seeks[0] === st.rows.length - 1 && r >= 5; // two actions at least — one step is just a line
 }
 // a chain: two rows per example — the steps' signs and numbers above the arrows, then start → ☐ → ☐
 function chainLines(it, lim) {
@@ -455,6 +468,14 @@ function drawSheet(svg, lines, cols) {
       if (ch === "+") h += `<line x1="${cx}" y1="${cy - a}" x2="${cx}" y2="${cy + a}" ${stl}/>`;
     } else if (ch === "=") {
       h += `<line x1="${cx - a}" y1="${cy - C * 0.12}" x2="${cx + a}" y2="${cy - C * 0.12}" ${stl}/><line x1="${cx - a}" y1="${cy + C * 0.12}" x2="${cx + a}" y2="${cy + C * 0.12}" ${stl}/>`;
+    } else if (ch === "P" || ch === "M") {
+      // a column's sign: in front of the numbers, on the line between them (half a row up)
+      const y2 = cy - C / 2, x2 = X + C / 2;
+      h += `<line x1="${x2 - a}" y1="${y2}" x2="${x2 + a}" y2="${y2}" ${stl}/>`;
+      if (ch === "P") h += `<line x1="${x2}" y1="${y2 - a}" x2="${x2}" y2="${y2 + a}" ${stl}/>`;
+    } else if (ch === "^") {
+      // the column's rule, on the top line of the answer row
+      h += `<line x1="${X}" y1="${Y}" x2="${X + C}" y2="${Y}" stroke="#263131" stroke-width="${LW * 1.2}"/>`;
     } else if (ch === "~" || ch === ">") {
       h += `<line x1="${X}" y1="${cy}" x2="${X + C - (ch === ">" ? 4 : 0)}" y2="${cy}" stroke="#263131" stroke-width="${LW}" stroke-linecap="round"/>`;
       if (ch === ">") h += `<path d="M ${X + C - 10} ${cy - 5} L ${X + C - 3} ${cy} L ${X + C - 10} ${cy + 5}" fill="none" stroke="#263131" stroke-width="${LW}"/>`;
@@ -534,9 +555,11 @@ function render() {
   renderPicker(lim);
   // regroup and form
 
-  const chain = chainOk();
-  if (!chain && st.form === "chain") st.form = "line";
-  $("form").innerHTML = `<button class="${st.form === "line" ? "on" : ""}" data-form="line">строкой</button><button class="${st.form === "chain" ? "on" : ""}" data-form="chain" ${chain ? "" : "disabled"}>цепочкой</button>`;
+  const why = formWhyNot();
+  if (why[st.form]) st.form = "line";
+  $("form").innerHTML = [["line", "строкой"], ["chain", "цепочкой"], ["column", "столбиком"]]
+    .map(([v, t]) => `<button class="${st.form === v ? "on" : ""}" data-form="${v}" ${why[v] ? `disabled title="${why[v]}"` : ""}>${t}</button>`).join("");
+  $("formwhy").innerHTML = ["chain", "column"].filter((v) => why[v] && relSign()).map((v) => `<div>${why[v]}</div>`).join("");
   // examples and sheet
   seedState = st.seed * 7919 + 13;
   const g = generate(8);
@@ -575,6 +598,19 @@ function render() {
   let lines = [""];
   if (st.form === "chain") {
     three.forEach((it) => { const [a, b] = chainLines(it, lim); lines.push(a, b, ""); });
+  } else if (st.form === "column") {
+    // three columns side by side: an empty row for the carries, the numbers by units, the sign in front between
+    // them, the rule, the answer row (as wide as the widest answer of the three — the boxes don't tell)
+    const w = 1 + Math.max(...three.map((it) => Math.max(String(it.nums[0]).length, String(it.nums[2]).length, String(it.nums[4]).length)));
+    const rows = ["", "", "", ""];
+    three.forEach((it) => {
+      const sg = it.ops[1] === "+" ? "P" : "M";
+      rows[0] += " ".repeat(w) + "  ";
+      rows[1] += String(it.nums[0]).padStart(w) + "  ";
+      rows[2] += (sg + String(it.nums[2]).padStart(w - 1)) + "  ";
+      rows[3] += "^".repeat(w) + "  ";
+    });
+    lines.push(...rows.map((x) => " " + x), "");
   } else {
     three.forEach((it) => lines.push(" " + lineOf(it, lim, true), ""));
   }
