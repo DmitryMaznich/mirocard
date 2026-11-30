@@ -83,140 +83,111 @@
   .kp span { height: 32px; border-radius: 8px; border: 2px solid #d8d4ca; background: #fff; display: grid; place-items: center; font-weight: 900; }
   .field { display: inline-flex; gap: 6px; align-items: center; font-weight: 900; font-size: 18px; }
   .field b { min-width: 44px; padding: 3px 8px; border: 2px solid #f2b705; border-radius: 8px; text-align: center; }
+  .c.le { font-size: 22px; }
+  .flags { display: flex; gap: 6px; margin-top: 6px; }
+  .flag { border: 2px solid #d8d4ca; border-radius: 9px; padding: 4px 14px; font-weight: 900; font-size: 18px; background: #fff; }
+  .flag.on { border-color: var(--teal); background: var(--teal-l); color: var(--teal); }
+  .what { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .what span { text-align: center; padding: 7px 4px; border-radius: 10px; background: #f1efe8; font-weight: 800; font-size: 13px; color: #45524f; }
+  .what span.on { background: #fff; color: var(--teal); box-shadow: 0 0 0 2px var(--teal) inset; }
+  .what em { display: block; font-style: normal; font-family: Primo, cursive; font-size: 17px; font-weight: 400; color: var(--muted); }
 </style>
 </head>
 <body>
-<h1>Маска примера — один принцип для всех заданий</h1>
-<p class="lead"><b>1. Диапазон</b> («Все числа до») строит маску: сколько клеток у числа. <b>2. Клетки</b> задают форму числа: любая цифра, определённая, «нет», ноль. <b>3. Пределы ≥ ≤</b> под каждым числом задают его величину — касание открывает цифровую клавиатуру, «–» значит без предела (сверху — диапазон блока). <b>Синяя ☐</b> — окошко, его заполняет ребёнок. Макет статичный, числа «Например» придуманы.</p>
+<h1>Маска примера — по разрядам</h1>
+<p class="lead"><b>1. Диапазон</b> — сколько разрядов у чисел. <b>2. Что ищем</b> — где окошко: результат, одно из чисел или знак. Окошко не настраивается, оно считается само. <b>3. Остальные два числа</b> — каждый разряд отдельно: любая цифра, определённая, «нет», а флажок ≥ или ≤ делает цифру границей. Пример берётся, если окошко попало в диапазон и подошло «через десяток». Ноль — только если выбран явно. Макет статичный.</p>
 
 <div class="row">
   <div class="panel">
-    <p class="k">Блок «Пример» · до 20</p>
+    <p class="k">Досчитывание · до 10</p>
     <div class="head"><span class="no">1</span><b>Реши примеры</b></div>
-    <div class="label">Заготовка</div>
-    <div class="chips"><span class="chip on">Пример</span><span class="chip">Найди число</span><span class="chip">Поставь знак</span></div>
     <div class="label">1. Все числа до</div>
-    <div class="seg"><span>10</span><span class="on">20</span><span>100</span><span>1000</span></div>
-    <div class="label">2. Пример</div>
-    <div class="mask">
-      <div class="num"><div class="grp"><span class="c one">1</span><span class="c any"></span></div><div class="bounds"><span class="bd set">≥ 11</span><span class="bd">≤ –</span></div></div>
-      <span class="sign">±</span>
-      <div class="num"><div class="grp"><span class="c"></span><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd set sel">≤ 5</span></div></div>
-      <span class="sym">=</span>
-      <div class="num"><div class="grp"><span class="c win"></span><span class="c win"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div>
-    </div>
+    <div class="seg"><span class="on">10</span><span>20</span><span>100</span><span>1000</span></div>
+    <div class="label">2. Что ищем</div>
+    <div class="what"><span class="on">результат<em>▢ ± ▢ = ☐</em></span><span class="">первое число<em>☐ ± ▢ = ▢</em></span><span class="">второе число<em>▢ ± ☐ = ▢</em></span><span class="">знак<em>▢ ☐ ▢ = ▢</em></span></div>
+    <div class="label">3. Числа по разрядам</div>
+    <div class="mask"><div class="grp"><span class="c any"></span></div><span class="sign">+</span><div class="grp"><span class="c le sel"><small>≤</small>3</span></div><span class="sym">=</span><div class="grp"><span class="c win"></span><span class="c win"></span></div></div>
     <div class="picker">
-      <div class="t">Второе число, верхний предел:</div>
-      <div class="field">≤ <b>5</b></div>
-      <div class="kp"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>⌫</span><span style="border-color:var(--teal);color:var(--teal)">✓</span></div>
+      <div class="t">Второе число, единицы:</div>
+      <div class="tiles"><span class="tile">любая</span><span class="tile digit">0</span><span class="tile digit">1</span><span class="tile digit">2</span><span class="tile digit on">3</span><span class="tile digit">4</span><span class="tile digit">5</span><span class="tile digit">6</span><span class="tile digit">7</span><span class="tile digit">8</span><span class="tile digit">9</span><span class="tile">нет</span></div>
+      <div class="flags"><span class="flag">≥</span><span class="flag on">≤</span></div>
     </div>
-    <div class="tools"><span class="btn">+ действие</span><span class="btn">− действие</span></div>
     <div class="legend">
       <span><i style="background:var(--teal-l);border:2px solid var(--teal)"></i>любая</span>
-      <span><i style="background:#eef8f5;border:2px dashed var(--teal)"></i>любая или нет</span>
       <span><i style="background:var(--amber-l);border:2px solid var(--amber)"></i>только эта</span>
+      <span><b style="color:var(--teal)">≥5 ≤3</b> эта и больше / меньше</span>
       <span><i style="border:2px dashed #c3d0ce"></i>нет</span>
-      <span><i style="background:var(--win-l);border:2px solid var(--win)"></i>окошко</span>
-      <span><b style="color:var(--teal)">≥ ≤</b> пределы числа, «–» — без предела</span>
+      <span><i style="background:var(--win-l);border:2px solid var(--win)"></i>окошко — считается само</span>
     </div>
-    <div class="ex">Например: <b>14 − 3 = ☐</b> ↻</div>
-    <div class="note">Первое число ≥ 11 (а сверху — диапазон блока, 20); второе — однозначное ≤ 5 (бывшее «изменение до 5»).</div>
+    <div class="ex">Например: <b>6 + 2 = ☐</b> ↻</div>
     <div class="label">Через десяток</div>
-    <div class="seg"><span>при +</span><span>при −</span><span class="on">вперемешку</span></div>
-    <svg class="sheet" data-lines='["", " 14−3=__  16+2=__", "", " 13+4=__  18−5=__", ""]'></svg>
+    <div class="seg"><span>при +</span><span>при −</span><span>вперемешку</span></div>
+    <svg class="sheet" data-lines='["", " 6+2=__   4+3=__", "", " 7+1=__   5+2=__", ""]'></svg>
   </div>
 
   <div class="panel">
-    <p class="k">Тот же блок · до 100</p>
-    <div class="head"><span class="no">1</span><b>Реши примеры</b></div>
+    <p class="k">Двузначные · до 100</p>
+    <div class="head"><span class="no">2</span><b>Реши примеры</b></div>
     <div class="label">1. Все числа до</div>
     <div class="seg"><span>10</span><span>20</span><span class="on">100</span><span>1000</span></div>
-    <div class="label">2. Пример</div>
-    <div class="mask">
-      <div class="num"><div class="grp"><span class="c any"></span><span class="c any"></span></div><div class="bounds"><span class="bd set">≥ 50</span><span class="bd">≤ –</span></div></div>
-      <span class="sign">+</span>
-      <div class="num"><div class="grp"><span class="c any"></span><span class="c fix">0</span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd set">≤ 30</span></div></div>
-      <span class="sym">=</span>
-      <div class="num"><div class="grp"><span class="c win"></span><span class="c win"></span><span class="c win"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div>
+    <div class="label">2. Что ищем</div>
+    <div class="what"><span class="on">результат<em>▢ ± ▢ = ☐</em></span><span class="">первое число<em>☐ ± ▢ = ▢</em></span><span class="">второе число<em>▢ ± ☐ = ▢</em></span><span class="">знак<em>▢ ☐ ▢ = ▢</em></span></div>
+    <div class="label">3. Числа по разрядам</div>
+    <div class="mask"><div class="grp"><span class="c le sel"><small>≥</small>5</span><span class="c any"></span></div><span class="sign">+</span><div class="grp"><span class="c le"><small>≤</small>3</span><span class="c fix">0</span></div><span class="sym">=</span><div class="grp"><span class="c win"></span><span class="c win"></span><span class="c win"></span></div></div>
+    <div class="picker">
+      <div class="t">Первое число, десятки:</div>
+      <div class="tiles"><span class="tile">любая</span><span class="tile digit">0</span><span class="tile digit">1</span><span class="tile digit">2</span><span class="tile digit">3</span><span class="tile digit">4</span><span class="tile digit on">5</span><span class="tile digit">6</span><span class="tile digit">7</span><span class="tile digit">8</span><span class="tile digit">9</span><span class="tile">нет</span></div>
+      <div class="flags"><span class="flag on">≥</span><span class="flag">≤</span></div>
     </div>
     <div class="ex">Например: <b>57 + 20 = ☐</b> ↻</div>
-    <div class="note">Первое — двузначное от 50; второе — круглое (0 в единицах), не больше 30: 10, 20, 30.</div>
+    <div class="note">Первое — от 50 (десятки ≥5); второе — 10, 20 или 30 (десятки ≤3, единицы 0).</div>
     <div class="label">Через десяток</div>
     <div class="seg"><span>при +</span><span class="dim">при −</span><span>вперемешку</span></div>
     <svg class="sheet" data-lines='["", " 57+20=___ 65+30=___", "", " 82+10=___ 74+20=___", ""]'></svg>
-
     <div class="label" style="margin-top:14px">Как составить</div>
     <table class="tbl">
-      <tr><td>меньше 10</td><td><div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div></td><td>одна клетка — и так 1…9</td></tr>
-      <tr><td>от 5 до 9</td><td><div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd set">≥ 5</span><span class="bd">≤ –</span></div></div></td><td>одна клетка, ≥ 5</td></tr>
-      <tr><td>прибавить до 3</td><td><div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd set">≤ 3</span></div></div></td><td>одна клетка, ≤ 3</td></tr>
-      <tr><td>от 11 до 15</td><td><div class="num"><div class="grp"><span class="c one">1</span><span class="c any"></span></div><div class="bounds"><span class="bd set">≥ 11</span><span class="bd set">≤ 15</span></div></div></td><td>две клетки, ≥ 11 ≤ 15</td></tr>
-      <tr><td>круглое до 30</td><td><div class="num"><div class="grp"><span class="c any"></span><span class="c fix">0</span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd set">≤ 30</span></div></div></td><td>0 в единицах, ≤ 30</td></tr>
-      <tr><td>любое до 100</td><td><div class="num"><div class="grp"><span class="c opt"></span><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div></td><td>так сразу после выбора «до 100»</td></tr>
+      <tr><td>меньше 10</td><td><div class="grp"><span class="c"></span><span class="c any"></span></div></td><td>десятки «нет»</td></tr>
+      <tr><td>прибавить до 3</td><td><div class="grp"><span class="c le"><small>≤</small>3</span></div></td><td>единицы ≤3</td></tr>
+      <tr><td>от 5 до 9</td><td><div class="grp"><span class="c le"><small>≥</small>5</span></div></td><td>единицы ≥5</td></tr>
+      <tr><td>от 50</td><td><div class="grp"><span class="c le"><small>≥</small>5</span><span class="c any"></span></div></td><td>десятки ≥5</td></tr>
+      <tr><td>круглые</td><td><div class="grp"><span class="c any"></span><span class="c fix">0</span></div></td><td>единицы 0</td></tr>
     </table>
   </div>
 
   <div class="panel">
-    <p class="k">«Пример» · «Найди число» и «Поставь знак»</p>
-    <div class="head"><span class="no">2</span><b>Впиши пропущенное число</b></div>
-    <div class="label">Заготовка</div>
-    <div class="chips"><span class="chip">Пример</span><span class="chip on">Найди число</span><span class="chip">Поставь знак</span></div>
+    <p class="k">Найди число · до 10</p>
+    <div class="head"><span class="no">3</span><b>Впиши пропущенное число</b></div>
     <div class="label">1. Все числа до</div>
     <div class="seg"><span class="on">10</span><span>20</span><span>100</span><span>1000</span></div>
-    <div class="label">2. Пример</div>
-    <div class="mask">
-      <div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div>
-      <span class="sign">+</span>
-      <div class="num"><div class="grp"><span class="c win"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div>
-      <span class="sym">=</span>
-      <div class="num"><div class="grp"><span class="c fix">1</span><span class="c fix">0</span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div>
-    </div>
-    <div class="label">Окошко</div>
-    <div class="seg"><span class="on">где отмечено</span><span>в разных местах</span></div>
+    <div class="label">2. Что ищем</div>
+    <div class="what"><span class="">результат<em>▢ ± ▢ = ☐</em></span><span class="">первое число<em>☐ ± ▢ = ▢</em></span><span class="on">второе число<em>▢ ± ☐ = ▢</em></span><span class="">знак<em>▢ ☐ ▢ = ▢</em></span></div>
+    <div class="label">3. Числа по разрядам</div>
+    <div class="mask"><div class="grp"><span class="c any"></span></div><span class="sign">+</span><div class="grp"><span class="c win"></span></div><span class="sym">=</span><div class="grp"><span class="c fix">1</span><span class="c fix">0</span></div></div>
     <div class="ex">Например: <b>3 + ☐ = 10</b> ↻</div>
-    <div class="note">Ответ закреплён «10» — лист на состав числа 10.</div>
+    <div class="note">Ищем второе число — настраиваются первое и результат. Результат 1 · 0 — лист на состав числа 10.</div>
     <svg class="sheet" data-lines='["", " 3+#=10   6+#=10", "", " 8+#=10   1+#=10", ""]'></svg>
-    <div class="cap">Пропуск внутри примера — в рамке на бумаге</div>
-    <p class="k" style="margin-top:18px">Заготовка «Поставь знак»</p>
-    <div class="mask">
-      <div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd set">≥ 5</span><span class="bd">≤ –</span></div></div>
-      <span class="sign win">☐</span>
-      <div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd set">≤ 4</span></div></div>
-      <span class="sym">=</span>
-      <div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div>
-    </div>
+    <p class="k" style="margin-top:18px">Ищем знак · до 10</p>
+    <div class="what"><span class="">результат<em>▢ ± ▢ = ☐</em></span><span class="">первое число<em>☐ ± ▢ = ▢</em></span><span class="">второе число<em>▢ ± ☐ = ▢</em></span><span class="on">знак<em>▢ ☐ ▢ = ▢</em></span></div>
+    <div class="mask" style="margin-top:6px"><div class="grp"><span class="c le"><small>≥</small>5</span></div><span class="sign win">☐</span><div class="grp"><span class="c le"><small>≤</small>4</span></div><span class="sym">=</span><div class="grp"><span class="c win" style="opacity:.5"></span></div></div>
     <div class="ex">Например: <b>7 ☐ 3 = 4</b> ↻</div>
+    <div class="cap">Ищем знак — настраиваются два числа слева; результат виден ребёнку, но считается сам</div>
   </div>
 
   <div class="panel">
-    <p class="k">Блок «Сравни» · до 100</p>
-    <div class="head"><span class="no">3</span><b>Поставь знак &gt;, &lt; или =</b></div>
+    <p class="k">Сравни · до 100</p>
+    <div class="head"><span class="no">4</span><b>Поставь знак &gt;, &lt; или =</b></div>
     <div class="label">1. Все числа до</div>
     <div class="seg"><span>10</span><span>20</span><span class="on">100</span><span>1000</span></div>
-    <div class="label">Левая часть</div>
-    <div class="seg"><span>число</span><span class="on">пример</span></div>
-    <div class="label">Правая часть</div>
-    <div class="seg"><span class="on">число</span><span>пример</span></div>
-    <div class="label">2. Сравнение</div>
-    <div class="mask">
-      <div class="num"><div class="grp"><span class="c any"></span><span class="c any"></span></div><div class="bounds"><span class="bd set">≥ 20</span><span class="bd">≤ –</span></div></div>
-      <span class="sign">−</span>
-      <div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd set">≥ 6</span><span class="bd">≤ –</span></div></div>
-      <span class="sign win">○</span>
-      <div class="num"><div class="grp"><span class="c any"></span><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div>
-    </div>
+    <div class="label">2. Части</div>
+    <div class="what"><span>число ○ число<em>▢ ○ ▢</em></span><span class="on">пример ○ число<em>▢ ± ▢ ○ ▢</em></span><span>пример ○ пример<em>▢ ± ▢ ○ ▢ ± ▢</em></span></div>
+    <div class="label">3. Числа по разрядам</div>
+    <div class="mask"><div class="grp"><span class="c le"><small>≥</small>2</span><span class="c any"></span></div><span class="sign">−</span><div class="grp"><span class="c"></span><span class="c le"><small>≥</small>6</span></div><span class="sign win">○</span><div class="grp"><span class="c any"></span><span class="c any"></span></div></div>
     <div class="ex">Например: <b>34 − 6 ○ 28</b> ↻</div>
     <div class="label">Через десяток</div>
     <div class="seg"><span class="dim">при +</span><span class="on">при −</span><span>вперемешку</span></div>
-    <div class="label">Равенство «=»</div>
-    <div class="seg"><span>реже</span><span class="on">в трети</span><span>нет</span></div>
     <svg class="sheet" data-lines='["", " 34−6○28", "", " 51−9○40", ""]'></svg>
-    <p class="k" style="margin-top:18px">Блок «Цепочка» · до 10</p>
-    <div class="mask">
-      <div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd">≤ –</span></div></div>
-      <span class="arrow">→</span><span class="sign">±</span><div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd set">≤ 3</span></div></div><span class="c win" style="flex:none;width:34px;height:34px;font-size:18px;margin-top:3px"></span>
-      <span class="arrow">→</span><span class="sign">±</span><div class="num"><div class="grp"><span class="c any"></span></div><div class="bounds"><span class="bd">≥ –</span><span class="bd set">≤ 3</span></div></div><span class="c win" style="flex:none;width:34px;height:34px;font-size:18px;margin-top:3px"></span>
-    </div>
+    <p class="k" style="margin-top:18px">Цепочка · до 10</p>
+    <div class="mask"><div class="grp"><span class="c any"></span></div><span class="arrow">→</span><span class="sign">±</span><div class="grp"><span class="c le"><small>≤</small>3</span></div><span class="c win" style="flex:none;width:34px;height:34px;font-size:18px"></span><span class="arrow">→</span><span class="sign">±</span><div class="grp"><span class="c le"><small>≤</small>3</span></div><span class="c win" style="flex:none;width:34px;height:34px;font-size:18px"></span></div>
     <div class="tools"><span class="btn">+ шаг</span><span class="btn">− шаг</span></div>
   </div>
 </div>
