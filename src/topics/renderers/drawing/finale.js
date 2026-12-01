@@ -6,6 +6,7 @@ import { createCatMeow } from './meowSound.js';
 const ns = 'http://www.w3.org/2000/svg';
 const smooth = value => { const t = Math.max(0, Math.min(1, value)); return t*t*(3-2*t); };
 let snowfallId = 0;
+let sharkId = 0;
 export function createDrawingFinale(svg, lesson, options = {}) {
   let frame = null, cleanup = null;
   const horn = lesson.finale?.type === 'car-drive' ? options.horn ?? createCarHorn() : null;
@@ -575,6 +576,109 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     frame = requestAnimationFrame(tick);
     return true;
   }
+  function playShark(config) {
+    const artwork = [...svg.children].filter(node => node.hasAttribute('data-layer') && node.dataset.layer !== 'background');
+    const [x, y, width, height] = String(lesson.viewBox ?? '').split(/\s+/).map(Number);
+    const eye = config.eye, root = config.tailRoot;
+    if (!artwork.length || ![x, y, width, height, root, ...(eye?.centre ?? []), ...(eye?.radius ?? [])].every(Number.isFinite) ||
+      eye?.centre?.length !== 2 || eye?.radius?.length !== 2 || width <= 0 || height <= 0 ||
+      !artwork.some(node => node.querySelector(`[data-finish-part="${eye.part}"]`))) return false;
+    const layer = document.createElementNS(ns, 'g');
+    layer.dataset.finale = 'shark-swim'; layer.setAttribute('aria-hidden', 'true'); layer.setAttribute('pointer-events', 'none');
+    const make = (tag, attrs, parent) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      parent.append(node); return node;
+    };
+    const prefix = `shark-${++sharkId}`, defs = make('defs', {}, layer);
+    const source = make('g', { id: `${prefix}-art` }, defs);
+    // Reuse the complete finished pencil drawing. Local IDs keep its colour
+    // clips and the later fin's occlusion independent of the still original.
+    for (const node of svg.children) if (artwork.includes(node) || node.matches('defs[data-occlusions]')) source.append(node.cloneNode(true));
+    const localizeIds = (group, suffix) => {
+      const ids = new Map([...group.querySelectorAll('[id]')].map(node => [node.id, `${prefix}-${suffix}-${node.id}`]));
+      for (const node of group.querySelectorAll('*')) for (const attr of [...node.attributes]) {
+        if (attr.name === 'id') node.setAttribute('id', ids.get(attr.value));
+        else node.setAttribute(attr.name, attr.value.replace(/url\(#([^)]+)\)/g, (all, id) => ids.has(id) ? `url(#${ids.get(id)})` : all));
+      }
+    };
+    localizeIds(source, 'drawing');
+    const eyeNodes = [...source.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === eye.part);
+    const [ex, ey] = eye.centre, [rx, ry] = eye.radius;
+    const foreground = make('g', {}, source);
+    const patchDefs = make('defs', {}, foreground);
+    const fade = make('radialGradient', { id: `${prefix}-eye-fade` }, patchDefs);
+    make('stop', { offset: '.76', 'stop-color': 'white' }, fade);
+    make('stop', { offset: '1', 'stop-color': 'black' }, fade);
+    const patchMask = make('mask', { id: `${prefix}-eye-patch`, maskUnits: 'userSpaceOnUse', x: ex-48, y: ey-48, width: 96, height: 96 }, patchDefs);
+    make('ellipse', { cx: ex, cy: ey, rx: rx+13, ry: ry+13, fill: `url(#${prefix}-eye-fade)` }, patchMask);
+    const patch = make('g', { mask: `url(#${prefix}-eye-patch)`, opacity: 0, 'data-shark-eye-patch': '' }, foreground);
+    make('ellipse', { cx: ex, cy: ey, rx: rx+13, ry: ry+13, fill: '#fffefa' }, patch);
+    const bodyColor = source.querySelector('[data-layer="colors"] [data-finish-part="body"]');
+    if (bodyColor) {
+      // Borrow a nearby, uninterrupted piece of the actual pencil texture,
+      // so a blink never leaves a flat blue disk around the closed eye.
+      const sample = bodyColor.cloneNode(true); localizeIds(sample, 'patch');
+      sample.removeAttribute('data-finish-part'); sample.setAttribute('transform', 'translate(-111 -23)'); patch.append(sample);
+    } else make('ellipse', { cx: ex, cy: ey, rx: rx+2, ry: ry+2, fill: config.color ?? '#34c6e8' }, patch);
+    const eyeGroup = make('g', { 'data-shark-eye': '' }, foreground);
+    make('ellipse', { cx: ex, cy: ey, rx, ry, fill: '#fffefa' }, eyeGroup);
+    for (const node of eyeNodes) eyeGroup.append(node);
+    const frontClip = make('clipPath', { id: `${prefix}-front`, clipPathUnits: 'userSpaceOnUse' }, defs);
+    make('rect', { x: x-64, y: y-64, width: root-x+64, height: height+128 }, frontClip);
+    const tailClip = make('clipPath', { id: `${prefix}-tail`, clipPathUnits: 'userSpaceOnUse' }, defs);
+    make('rect', { x: root, y: y-64, width: x+width-root+64, height: height+128 }, tailClip);
+    const scene = make('g', {}, layer);
+    const swimmer = make('g', { 'data-shark-swimmer': '' }, scene);
+    make('use', { href: `#${prefix}-art`, 'clip-path': `url(#${prefix}-front)` }, swimmer);
+    const tail = make('g', { 'data-shark-tail': '' }, swimmer);
+    make('use', { href: `#${prefix}-art`, 'clip-path': `url(#${prefix}-tail)` }, tail);
+    // Wide preview boards can have space beside the fitted viewBox. Clear
+    // that space too, so no tail remains visible at the physical SVG edge.
+    const viewport = svg.getBoundingClientRect();
+    const fitScale = Math.min(viewport.width/width, viewport.height/height);
+    const sideMargin = fitScale > 0 ? Math.max(0, (viewport.width/fitScale-width)/2) : 0;
+    const distance = width+Math.max(110, sideMargin+64);
+    const travel = t => -distance*smooth((t-1.35)/3.2);
+    const bubbles = Array.from({ length: 7 }, (_, i) => {
+      const delay = .7+i*.26;
+      const node = make('circle', { 'data-finale-bubble': i, fill: '#d5f5f7', 'fill-opacity': .35, stroke: '#34b8cc', 'stroke-width': 1.5, opacity: 0 }, scene);
+      return { node, delay, i, startX: (config.mouth ?? [190, 325])[0]+travel(delay) };
+    });
+    const original = artwork.map(node => [node, node.getAttribute('visibility')]);
+    for (const [node] of original) node.setAttribute('visibility', 'hidden');
+    svg.append(layer);
+    cleanup = () => {
+      for (const [node, visibility] of original) {
+        if (visibility === null) node.removeAttribute('visibility'); else node.setAttribute('visibility', visibility);
+      }
+      layer.remove();
+    };
+    let elapsed = 0, last = performance.now();
+    function tick(now) {
+      elapsed += Math.min(64, now-last); last = now; const t = elapsed/1000;
+      const returning = t >= 5.2, energy = returning ? 0 : smooth(t/.4);
+      const dx = returning ? 0 : travel(t), dy = returning ? 0 : 3*energy*Math.sin(t*3.4);
+      swimmer.setAttribute('transform', `translate(${dx} ${dy})`);
+      swimmer.setAttribute('opacity', String(returning ? smooth((t-5.2)/.7) : 1));
+      // An affine tail bend fixes every point of the shared vertical root.
+      // Its pencil texture, outline and colour masks move together, with no gap.
+      const sway = .075*energy*Math.sin(t*7), scale = 1-.08*energy*(.5+.5*Math.cos(t*7));
+      tail.setAttribute('transform', `matrix(${scale} ${sway} 0 1 ${root*(1-scale)} ${-root*sway})`);
+      const blink = returning ? 0 : Math.max(...[.45, 2.45].map(start => smooth((t-start)/.16)*(1-smooth((t-start-.23)/.22))));
+      eyeGroup.setAttribute('transform', `translate(${ex} ${ey}) scale(1 ${1-.96*blink}) translate(${-ex} ${-ey})`);
+      patch.setAttribute('opacity', String(smooth(blink/.12)));
+      for (const { node, delay, i, startX } of bubbles) {
+        const u = (t-delay)/2.3, v = Math.max(0, Math.min(1, u));
+        node.setAttribute('cx', String(startX+12*Math.sin(v*4+i)*v));
+        node.setAttribute('cy', String((config.mouth ?? [190, 325])[1]-(120+i*6)*v));
+        node.setAttribute('r', String((4+i%3)*(.8+.3*v)));
+        node.setAttribute('opacity', String(u < 0 || u > 1 ? 0 : smooth(u/.1)*(1-smooth((u-.72)/.28))));
+      }
+      if (t >= 6) { stop(); return; } frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick); return true;
+  }
   function play() {
     stop();
     const config = lesson.finale;
@@ -583,6 +687,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
+    if (config?.type === 'shark-swim') return playShark(config);
     if (config?.type === 'boy-smile') return playBoySmile(config);
     if (config?.type === 'resting-dog') return playRestingDog(config);
     if (config?.type === 'crocodile') return playCrocodile(config);

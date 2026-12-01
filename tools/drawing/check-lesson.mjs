@@ -26,6 +26,7 @@ try{
  if(lesson.paperOrientation==='landscape')await page.getByRole('button',{name:'Начать рисовать',exact:true}).tap();
  assert.equal(await page.locator('.drawing-show').count(),0,'Start without legacy progress');
  await page.clock.install();
+  await page.clock.pauseAt(new Date());
  await page.evaluate(()=>{document.querySelector('.preview-header').style.display='none';document.getElementById('root').style.height='100dvh';document.documentElement.style.setProperty('--app-safe-top','59px');document.documentElement.style.setProperty('--app-safe-bottom','34px');});
  const index=()=>page.evaluate(id=>JSON.parse(localStorage.getItem('drawing-progress:local:'+id))?.index??0,id);
  let changes=0;
@@ -76,6 +77,21 @@ try{
  await page.locator('.drawing-show').tap();await page.clock.runFor(16000);assert.equal(await index(),lesson.steps.length);
  assert.equal(await page.locator('.drawing-top h2').textContent(),card.label,'Explicit finish required');await page.locator('.drawing-primary[aria-label="Дальше"]').tap();
  assert.equal(await page.locator('.drawing-top h2').textContent(),'Рисунок готов');await page.locator('.drawing-board > svg').screenshot({path:`/workspace/${id}-finished.png`});
+ if(lesson.finale?.type==='shark-swim'){
+  const scenery=page.locator('.drawing-board > svg > [data-layer=background]');
+  const still=await scenery.innerHTML();
+  assert.equal(await page.locator('[data-finale=shark-swim]').count(),1,'Explicit finish starts the shark swim');
+  await page.clock.runFor(630);
+  const eye=await page.locator('[data-shark-eye]').getAttribute('transform');
+  assert(Number(eye.match(/scale\(1 ([^)]+)/)[1])<.12,'Shark blinks');
+  await page.clock.runFor(1600);
+  const moving=await page.locator('[data-shark-swimmer]').evaluate(n=>{const m=n.transform.baseVal.consolidate().matrix;return {x:m.e,a:m.a,d:m.d}});
+  assert(moving.x<0&&moving.a>0&&moving.d>0,'Shark swims left nose first');
+  assert.equal(await scenery.innerHTML(),still,'Drawn seabed stays still');
+  assert.equal(await scenery.getAttribute('visibility'),null,'Drawn seabed remains visible');
+  await page.clock.runFor(4100);
+  assert.equal(await page.locator('[data-finale=shark-swim]').count(),0,'Finite finale restores the drawing');
+ }
  if(lesson.labels?.length){
   assert.deepEqual(await page.locator('[data-layer=labels] text[visibility=visible]').allTextContents(),lesson.labels.map(label=>label.text),'Labels survive repeat, saved resume and finish');
   const layout=await page.evaluate(async()=>{

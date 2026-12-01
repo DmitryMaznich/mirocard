@@ -23,6 +23,67 @@ beforeEach(() => {
 });
 afterEach(() => { controller.dispose(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+describe('shark swim finale', () => {
+  let lesson;
+  beforeEach(() => {
+    controller.dispose();
+    svg.innerHTML = '<defs data-occlusions=""><clipPath id="belly-clip"><path d="M0 0H800V500H0Z"/></clipPath></defs><g data-layer="colors"><g data-finish-part="body"><defs><clipPath id="blue-clip"><path d="M100 150H700V400H100Z"/></clipPath></defs><path clip-path="url(#blue-clip)" d="M100 200L700 300"/></g><g data-finish-part="eye"><path d="M270 220L280 220"/></g></g><g data-layer="drawing"><path data-finish-part="belly" clip-path="url(#belly-clip)"/><path data-finish-part="eye" d="M250 220C250 190 300 190 300 220Z"/></g>';
+    lesson = { viewBox: '65 95 690 360', finale: { type: 'shark-swim', eye: { part: 'eye', centre: [279, 222], radius: [27, 28] }, tailRoot: 625, mouth: [190, 325] } };
+    controller = createDrawingFinale(svg, lesson);
+  });
+  it('blinks, keeps both tail roots attached and swims left without a reflection', () => {
+    const original = svg.innerHTML;
+    expect(controller.play()).toBe(true); advance(630);
+    const eye = svg.querySelector('[data-shark-eye]');
+    expect(Number(eye.getAttribute('transform').match(/scale\(1 ([^)]+)/)[1])).toBeLessThan(.12);
+    advance(1600);
+    expect(Number(svg.querySelector('[data-shark-swimmer]').getAttribute('transform').match(/translate\(([^ ]+)/)[1])).toBeLessThan(0);
+    const [a, b, c, d, e, f] = svg.querySelector('[data-shark-tail]').getAttribute('transform').slice(7, -1).split(' ').map(Number);
+    for (const y of [265, 308]) {
+      expect(a*625+c*y+e).toBeCloseTo(625); expect(b*625+d*y+f).toBeCloseTo(y);
+    }
+    expect(a*d-b*c).toBeGreaterThan(0);
+    expect([...svg.querySelectorAll('[data-finale-bubble]')].some(node => Number(node.getAttribute('opacity')) > .1)).toBe(true);
+    // Every copied clip reference targets a copied definition, never the original.
+    const source = svg.querySelector('[data-finale] defs > g');
+    for (const node of source.querySelectorAll('[clip-path]')) {
+      const id = node.getAttribute('clip-path').slice(5, -1);
+      expect(source.querySelector(`[id="${id}"]`)).not.toBeNull();
+      expect(id).toMatch(/^shark-/);
+    }
+    advance(2400);
+    expect(Number(svg.querySelector('[data-shark-swimmer]').getAttribute('transform').match(/translate\(([^ ]+)/)[1])).toBeLessThan(-760);
+    advance(1800); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
+  it('restores on stop, replay and hiding, and honours reduced motion', () => {
+    const original = svg.innerHTML;
+    controller.play(); advance(900); controller.play();
+    expect(svg.querySelectorAll('[data-finale]')).toHaveLength(1);
+    controller.stop(); expect(svg.innerHTML).toBe(original);
+    controller.play(); advance(500); vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange')); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(original);
+  });
+  it('leaves an incomplete drawing untouched', () => {
+    for (const eye of svg.querySelectorAll('[data-finish-part="eye"]')) eye.remove();
+    const original = svg.innerHTML;
+    expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
+  it('leaves the child-drawn seabed visible and stationary throughout the swim', () => {
+    const seabed = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    seabed.dataset.layer = 'background';
+    seabed.innerHTML = '<g data-layer="background-colors"><path data-finish-part="seabed-sand" fill="yellow"/></g><g data-layer="background-drawing"><path data-finish-part="seabed-leaves" d="M10 40Q0 20 10 0Q20 20 10 40Z"/></g>';
+    svg.prepend(seabed);
+    const original = svg.innerHTML, scenery = seabed.outerHTML;
+    controller.play(); advance(2300);
+    expect(seabed.outerHTML).toBe(scenery);
+    expect(svg.querySelector('[data-finale] [data-layer="background"]')).toBeNull();
+    advance(2400); expect(seabed.outerHTML).toBe(scenery);
+    advance(1800); expect(svg.innerHTML).toBe(original);
+  });
+});
+
 describe('house evening finale', () => {
   let lesson;
   beforeEach(() => {

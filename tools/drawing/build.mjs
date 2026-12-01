@@ -39,7 +39,15 @@ for (const card of manifest.cards) {
     if (step.kind === "stroke") for (const item of step.paths) {
       const path = typeof item === "string" ? { d: item } : item;
       const ink = step.tool !== 'black' ? card.lesson.palette.find(tool => tool.id === step.tool)?.color : null;
-      (step.background ? backgroundStrokes : strokes).push(`<path d="${escape(path.d)}" fill="${escape(path.fill ?? "none")}"${ink ? ` stroke="${escape(ink)}"` : ''}${path.strokeWidth ? ` stroke-width="${escape(path.strokeWidth)}"` : ''}/>`);
+      let occlusion = '';
+      if (path.occlusion && path.occlusion.afterStep <= card.lesson.steps.length) {
+        const clipId = `occlusion-${defs.length}`;
+        const [x, y, w, h] = card.lesson.viewBox.split(/\s+/).map(Number);
+        const outside = `M${x-8} ${y-8} h${w+16} v${h+16} h${-w-16} Z ${path.occlusion.d}`;
+        defs.push(`<clipPath id="${clipId}" clipPathUnits="userSpaceOnUse"><path d="${escape(outside)}" clip-rule="evenodd" fill-rule="evenodd"/></clipPath>`);
+        occlusion = ` clip-path="url(#${clipId})"`;
+      }
+      (step.background ? backgroundStrokes : strokes).push(`<path d="${escape(path.d)}" fill="${escape(path.fill ?? "none")}"${ink ? ` stroke="${escape(ink)}"` : ''}${path.strokeWidth ? ` stroke-width="${escape(path.strokeWidth)}"` : ''}${occlusion}/>`);
     } else {
       for (const [j, region] of (step.regions ?? [{}]).entries()) {
         const part = { ...step, ...region }, clipId = `clip-${i}-${j}`;

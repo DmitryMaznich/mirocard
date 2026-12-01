@@ -26,6 +26,10 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
   const drawing = element("g", { "data-layer": "drawing" }, svg);
   const accents = element("g", { "data-layer": "accents" }, svg);
   const captions = element("g", { "data-layer": "labels", "pointer-events": "none" }, svg);
+  // An authored stroke stays whole until a later object covers it.
+  const occlusionDefs = lesson.steps.some(step => step.paths?.some(item => item.occlusion))
+    ? element('defs', { 'data-occlusions': '' }, svg) : null;
+  const occludedNodes = [];
   const labels = (lesson.labels ?? []).map(label => {
     const attrs = Object.fromEntries(Object.entries(drawingLabelAttributes(label)).map(([key, value]) => [svgAttributeName(key), value]));
     const node = element('text', { ...attrs, 'data-label': label.id, visibility: 'hidden' }, captions);
@@ -47,6 +51,10 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
   let frameId = null, animationResolve = null;
   const emit = () => {
     if (disposed) return;
+    for (const { node, clipId, afterStep } of occludedNodes) {
+      if (index >= afterStep) node.setAttribute('clip-path', `url(#${clipId})`);
+      else node.removeAttribute('clip-path');
+    }
     for (const { node, afterStep } of labels) node.setAttribute('visibility', index >= afterStep ? 'visible' : 'hidden');
     onChange({ index, busy, paused });
   };
@@ -61,6 +69,18 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
     const part = item.part ?? step?.part;
     if (part) node.dataset.finishPart = part;
     if (step?.actor) node.dataset.finishActor = step.actor;
+    if (item.occlusion && occlusionDefs) {
+      const { d, afterStep } = item.occlusion;
+      const clipId = `${prefix}-occlusion-${occludedNodes.length}`;
+      const clip = element('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, occlusionDefs);
+      const [x, y, w, h] = lesson.viewBox.split(/\s+/).map(Number);
+      element('path', {
+        d: `M${x-8} ${y-8} h${w+16} v${h+16} h${-w-16} Z ${d}`,
+        'clip-rule': 'evenodd', 'fill-rule': 'evenodd',
+      }, clip);
+      occludedNodes.push({ node, clipId, afterStep });
+      if (index >= afterStep) node.setAttribute('clip-path', `url(#${clipId})`);
+    }
     return node;
   };
 function buildRegion(part,regionIndex){
@@ -134,6 +154,7 @@ function revealRegion(region,distance){
 
   function redraw() {
     finale.stop();
+    occlusionDefs?.replaceChildren(); occludedNodes.length = 0;
     drawing.replaceChildren(); colors.replaceChildren(); accents.replaceChildren();
     backgroundColors?.replaceChildren(); backgroundDrawing?.replaceChildren();
     for (let i = 0; i < index; i++) {

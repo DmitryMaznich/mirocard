@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.56.0",
+    "version": "0.57.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -856,6 +856,14 @@
       "label": "Мальчик в кедах",
       "image": "media/boy_in_sneakers.svg",
       "lessonFile": "lessons/boy_in_sneakers.json"
+    },
+    {
+      "id": "smiling_shark",
+      "conceptId": "smiling_shark",
+      "primary": true,
+      "label": "Улыбчивая акула",
+      "image": "media/smiling_shark.svg",
+      "lessonFile": "lessons/smiling_shark.json"
     },
     {
       "id": "first_lines:short_line",
