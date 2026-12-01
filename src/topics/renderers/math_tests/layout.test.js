@@ -43,19 +43,20 @@ describe("math_tests layout", () => {
     expect(signs.every((b) => b.kind === "sign" && b.w === 1)).toBe(true);
   });
 
-  it("shows the right answer over a wrong box", () => {
+  it("a wrong box gets a red dot left of its example, never the right answer", () => {
     const t = testOf([{ type: "one", count: 2 }]);
     const layout = layoutTest(t);
     const [first] = blanksOf(layout);
     const prims = pagePrimitives(layout, 0, { test: t, values: { [first.key]: "0" }, marks: { [first.key]: "wrong" } });
-    expect(prims.some((p) => p.k === "text" && p.text === String(first.answer) && p.fill === "#1f7a4f")).toBe(true);
+    expect(prims.some((p) => p.k === "text" && p.fill === "#1f7a4f")).toBe(false);
+    expect(prims.filter((p) => p.k === "circle" && p.fill === "#e5121b")).toHaveLength(1);
   });
 
   it("every ready sheet fits its pages", () => {
     for (const entry of LIBRARY) {
       const { overflow, pages } = layoutTest(testFromLibrary(entry));
       expect(overflow, entry.id).toBe(false);
-      // «Итоговая до 1000» — two A4 pages, the notebook — 24 A5 pages (6 A4 sheets folded)
+      // «Итоговая до 1000» and «Каждый день» — two A4 pages
       expect(pages.length, entry.id).toBe(entry.pages ?? 1);
     }
   });

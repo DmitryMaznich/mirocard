@@ -232,6 +232,7 @@ export const COLORS = {
   right: "#e3f5e9",
   wrong: "#fde8e8",
   fix: "#1f7a4f",
+  teacher: "#e5121b", // the teacher's red pen: the dot by a wrong example
 };
 
 // The shapes of one page. Text is { k: "text", x, y (baseline), size, weight, fill, anchor };
@@ -347,6 +348,9 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     text(blockInstruction(block), X(2), Y(r0 + 2) - cell * 0.3, cell * 0.62, { weight: 600, fill: COLORS.muted });
 
     for (const it of b.items) {
+      // a wrong answer: a bright red dot left of the example, as a teacher's pen does (owner, 2026-12-01) —
+      // never the right answer: the child finds the mistake himself («Исправить ошибки»)
+      let wrongRow = null;
       for (const t of it.tokens) {
         const c = it.c0 + t.c;
         const r = it.r + (t.dr ?? 0);
@@ -431,19 +435,12 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             const shift = t.rtl ? t.w - ds.length : 0;
             ds.forEach((d, k) => digitAt(d, c + shift + k, r, ink));
           }
-          if (mark === "wrong") {
-            // the right answer, small, over the box's top-right corner
-            const fixText = typeof answer === "number" ? String(answer) : "+";
-            // over the box's top-right corner; under the box in a column (the numbers stand above it)
-            const bx = t.fixBelow ? X(c + t.w / 2) : X(c + t.w) - cell * 0.05;
-            const by = t.fixBelow ? Y(r + 1) + cell * 0.42 : Y(r) - cell * 0.05;
-            const bwid = cell * (0.38 + 0.36 * fixText.length);
-            out.push({ k: "rect", x: bx - bwid * 0.5, y: by - cell * 0.32, w: bwid, h: cell * 0.62, rx: cell * 0.3, stroke: COLORS.fix, w2: lw * 0.8, fill: "#ffffff" });
-            if (typeof answer === "number") text(fixText, bx, by + cell * 0.14, cell * 0.5, { anchor: "middle", weight: 900, fill: COLORS.fix });
-            else if (isCmp(answer)) cmpAt(answer, bx, by - cell * 0.01, cell * 0.55, COLORS.fix);
-            else opAt(answer, bx, by - cell * 0.01, cell * 0.55, COLORS.fix);
-          }
+          if (mark === "wrong" && wrongRow == null) wrongRow = r;
         }
+      }
+      if (wrongRow != null) {
+        const left = it.c0 + Math.min(...it.tokens.map((t) => t.c));
+        out.push({ k: "circle", cx: X(left) - cell * 0.45, cy: Y(wrongRow + 0.5), r: cell * 0.25, stroke: "none", w2: 0, fill: COLORS.teacher });
       }
     }
   }

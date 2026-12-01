@@ -38,7 +38,7 @@ describe("math_tests «Сравнение»", () => {
     for (const it of items) for (const t of it.tokens) if (t.t === "op") expect(t.op).toBe("subtract");
   });
 
-  it("the box is one cell, a wrong answer shows the right sign", () => {
+  it("the box is one cell, a wrong answer is marked, the right sign not shown", () => {
     const t = normalizeTest({ title: "С", blocks: [normalizeBlock({ type: "cmp_expr", id: "c", seed: 2 })] });
     const layout = layoutTest(t);
     const blanks = blanksOf(layout);
@@ -46,7 +46,8 @@ describe("math_tests «Сравнение»", () => {
     const b = blanks[0];
     const wrong = b.answer === "<" ? ">" : "<";
     const prims = pagePrimitives(layout, 0, { test: t, values: { [b.key]: wrong }, marks: { [b.key]: "wrong" } });
-    expect(prims.some((p) => p.k === "path" && p.stroke === "#1f7a4f")).toBe(true);
+    expect(prims.some((p) => p.k === "path" && p.stroke === "#1f7a4f")).toBe(false);
+    expect(prims.some((p) => p.k === "circle" && p.fill === "#e5121b")).toBe(true);
     expect(isAnswerRight(b.answer, b.answer)).toBe(true);
     expect(isAnswerRight(b.answer, wrong)).toBe(false);
   });

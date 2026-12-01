@@ -73,7 +73,7 @@ function Numpad({ kind, kinds, onDigit, onSign, onErase, onNext }) {
 
 // «Решать на экране»: the same sheet, the child fills the boxes with the keypad at the bottom (one
 // digit per cell; + and − for a sign box, < = > for a comparison). «Проверить» marks everything at once: right boxes green,
-// a wrong one red with the right answer over it, the score and each block's result. From there:
+// a wrong one red and a red dot left of its example (never the right answer, 2026-12-01), the score and each block's result. From there:
 // «Исправить ошибки» (only the wrong boxes open again), «Решать заново», and — when the test has
 // «Видеоприз» on, every box was filled and the student has videos — «Смотреть видео».
 // `initial` — a saved draft to go on from (draft.js); `onProgress` — every change, to be kept;
@@ -367,7 +367,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
                 </div>
               ))}
             </div>
-            <p className="mt-muted">Зелёная клетка — верно. Красная — ошибка, над ней правильный ответ. «Исправить ошибки» откроет только неверные клетки.</p>
+            <p className="mt-muted">Зелёная клетка — верно. Красная клетка и красная точка слева — ошибка. «Исправить ошибки» откроет только неверные клетки.</p>
           </aside>
         )}
       </div>
