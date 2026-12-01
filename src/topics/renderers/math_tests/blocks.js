@@ -139,6 +139,7 @@ export function normalizeBlock(block) {
   b.cols = [1, 2, 3].includes(block?.cols) ? block.cols : "auto";
   b.title = typeof block?.title === "string" ? block.title.slice(0, 60) : "";
   b.instruction = typeof block?.instruction === "string" ? block.instruction.slice(0, 80) : "";
+  if (block?.pageBreak === true) b.pageBreak = true; // starts a new page (a notebook's topic)
   return b;
 }
 

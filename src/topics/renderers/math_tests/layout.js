@@ -128,7 +128,8 @@ export function layoutTest(test, { screenCols = null, maxScreenCols = null } = {
     const built = buildBlock(block);
     no += 1;
     let laid = layoutBlock(block, built, grid, r);
-    if (r + laid.h > grid.rows - 1 && page.blocks.length > 0) {
+    // «С новой страницы» (2026-12-01): a notebook's topic starts on a clean page
+    if ((block.pageBreak || r + laid.h > grid.rows - 1) && page.blocks.length > 0) {
       startPage();
       laid = layoutBlock(block, built, grid, r);
     }

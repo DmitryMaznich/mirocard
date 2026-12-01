@@ -55,7 +55,8 @@ describe("math_tests layout", () => {
     for (const entry of LIBRARY) {
       const { overflow, pages } = layoutTest(testFromLibrary(entry));
       expect(overflow, entry.id).toBe(false);
-      expect(pages.length, entry.id).toBe(entry.pages ?? 1); // «Итоговая до 1000» — two A4 pages on purpose
+      // «Итоговая до 1000» — two A4 pages on purpose; a notebook part — as many as it takes (pages: null)
+      if (entry.pages !== null) expect(pages.length, entry.id).toBe(entry.pages ?? 1);
     }
   });
 });

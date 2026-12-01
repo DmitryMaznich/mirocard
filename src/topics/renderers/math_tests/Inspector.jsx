@@ -129,6 +129,10 @@ export default function Inspector({ block, index, count, onPatch, onDuplicate, o
         <input value={block.instruction} placeholder={typeof kind.instruction === "function" ? kind.instruction(block) : kind.instruction} onChange={(e) => onPatch({ instruction: e.target.value }, { typing: true })} />
       </label>
       {kind.fields.map((f) => <Field key={f.key} field={f} block={block} onPatch={onPatch} />)}
+      <label className="mt-field mt-field--toggle">
+        <span className="mt-field-label">С новой страницы</span>
+        <input type="checkbox" checked={Boolean(block.pageBreak)} onChange={(e) => onPatch({ pageBreak: e.target.checked })} disabled={index === 0} />
+      </label>
       <p className="mt-insp-note">На листе: «{blockTitle(block)}» — {blockInstruction(block).toLowerCase()}.</p>
     </div>
   );

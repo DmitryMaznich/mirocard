@@ -5,6 +5,7 @@
 // deletion reaches the other devices.
 import { normalizeBlock, newBlock, newId } from "./blocks.js";
 import { num, sign, cAny, cDig, cOpt } from "./mask.js";
+import { NOTEBOOK } from "./notebook.js";
 import { FORMATS, PAPERS } from "./layout.js";
 
 export const KV_PREFIX = "math_tests:t:";
@@ -72,6 +73,7 @@ export const FINAL_1000 = [
 ];
 
 export const LIBRARY = [
+  ...NOTEBOOK,
   {
     id: "final1000", group: "Итоговые", title: "Итоговая до 1000", note: "плюс и минус, ±1 у круглых, разряды, столбик, сравнение — 2 листа",
     pages: 2,
@@ -178,7 +180,7 @@ export const LIBRARY = [
 ];
 
 export function testFromLibrary(entry) {
-  return newTest({ title: entry.title, blocks: entry.blocks.map((b) => newBlock(b.type, b)) });
+  return newTest({ title: entry.title, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b) => newBlock(b.type, b)) });
 }
 
 // a ready sheet solved as it is («Решить контрольную»): one stable id, so its draft is found again and
@@ -189,7 +191,7 @@ export function libraryTest(entry) {
 
 export function libraryPreview(entry) {
   // a stable preview (fixed seeds) for the «Готовые листы» thumbnails
-  return normalizeTest({ id: `lib:${entry.id}`, title: entry.title, blocks: entry.blocks.map((b, i) => normalizeBlock({ ...b, id: `lib${i}`, seed: 1000 + i })) });
+  return normalizeTest({ id: `lib:${entry.id}`, title: entry.title, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b, i) => normalizeBlock({ ...b, id: `lib${i}`, seed: 1000 + i })) });
 }
 
 function readLocal() {
