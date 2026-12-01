@@ -88,8 +88,11 @@ function layoutBlock(block, built, grid, r0) {
     });
   }
   const itemW = Math.max(1, ...items.map((it) => it.width));
-  const gap = items.some((it) => it.grid) ? 2 : 3; // column examples: two cells apart, so two fit a phone
-  const fitCols = Math.max(1, Math.floor((inner + gap) / (itemW + gap)));
+  let gap = items.some((it) => it.grid) ? 2 : 3; // column examples: two cells apart, so two fit a phone
+  let fitCols = Math.max(1, Math.floor((inner + gap) / (itemW + gap)));
+  // a wide line example on narrow paper (three-digit on A5): two in a row one cell apart rather than a lone
+  // column with half the sheet empty — the answer's own cells already keep them apart
+  if (fitCols === 1 && !grid.screen && !items.some((it) => it.grid) && 2 * itemW + 1 <= inner) { gap = 1; fitCols = 2; }
   const cols = Math.max(1, Math.min(block.cols === "auto" ? Math.min(fitCols, 4) : block.cols, fitCols, items.length));
   const perCol = Math.ceil(items.length / cols);
   const hasArrows = items.some((it) => it.tokens.some((t) => t.t === "arrow"));
