@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { resolveModeSelection } from './useSessionEngine';
 import { buildRewardProgress } from './rewardProgress';
 const topic = JSON.parse(await readFile('tools/drawing/topic.json', 'utf8'));
-const mode = topic.modes[0];
+const mode = topic.modes.find(item => item.id === 'drawing_steps');
 it('keeps the adult end bonus separate from the disabled cumulative video prize', () => {
   expect(mode).toMatchObject({ evaluation: 'none', adultVideoReward: true, hideVideoReward: true });
   expect(mode.params.videoRewardEnabled.default).toBe(false);

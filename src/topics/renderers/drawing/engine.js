@@ -1,4 +1,5 @@
 import { SHAPE_KINDS, SHAPE_TITLES, PRACTICE_SETS } from './firstLines/shapes.js';
+import { createFigureGridLesson, FIGURE_GRID_ID, FIGURE_GRID_MODE } from './figureGrid.js';
 const wideKinds=new Set(['short_line','wave','zigzag','fence','arc']);
 function addWideMovements(tasks,mode,params){
   if(!mode.wideMovements)return tasks;
@@ -44,6 +45,17 @@ function generateScreenTasks(mode,card,params) {
 }
 // Lesson data is delivered by the topic ZIP, never imported by the app engine.
 export function generateTasks(mode, cards, _sessionSize, params = {}) {
+  if (mode?.type === FIGURE_GRID_MODE) {
+    const card = (Array.isArray(cards) ? cards : []).find(item => item.id === FIGURE_GRID_ID);
+    if (!card?.lesson?.availablePencils) return [];
+    return [{
+      type: FIGURE_GRID_MODE,
+      id: `drawing:${card.id}`,
+      cardId: card.id,
+      conceptId: card.conceptId ?? card.id,
+      lesson: createFigureGridLesson(params.figureGrid, card.lesson.availablePencils),
+    }];
+  }
   if (mode?.type === 'drawing_coloring') {
     const card = (Array.isArray(cards) ? cards : []).find(card => card.firstLines);
     if (!card) return [];
@@ -104,7 +116,7 @@ export function generateTasks(mode, cards, _sessionSize, params = {}) {
     });
     return tasks.map((task, index) => ({ ...task, sheetKinds: tasks.slice(Math.floor(index / 4) * 4, Math.floor(index / 4) * 4 + 4).map(t => t.exerciseKind) }));
   }
-  const paperCards = (Array.isArray(cards) ? cards : []).filter(card => card.lesson?.steps?.length);
+  const paperCards = (Array.isArray(cards) ? cards : []).filter(card => card.id !== FIGURE_GRID_ID && card.lesson?.steps?.length);
   const chosen = paperCards.find(card => card.id === params.drawingCardId);
   return (chosen ? [chosen] : paperCards).map(card => ({
     type: "drawing_lesson",

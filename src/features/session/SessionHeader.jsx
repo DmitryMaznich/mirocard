@@ -95,7 +95,7 @@ export default function SessionHeader({
           {rightCluster}
         </div>
       )}
-      <button
+      {onOpenModeSettings && <button
         type="button"
         className={`session-plan-tongue${pillState.mode === "correct" ? " session-plan-tongue--correct" : ""}${pillState.mode === "incorrect" ? " session-plan-tongue--incorrect" : ""}`}
         onClick={onOpenModeSettings}
@@ -112,7 +112,7 @@ export default function SessionHeader({
             <span className="session-plan-tongue__bar" aria-hidden="true" />
           </>
         )}
-      </button>
+      </button>}
     </div>
   );
 }

@@ -6,6 +6,7 @@
 // - no words on the child's buttons — labels are for screen readers and the adult's menu.
 const ICONS = {
   next: <path d="M11 24h24M25 13l11 11-11 11" />,
+  finish: <path d="m11 24 9 9 17-18" />,
   paint: <><path d="M24 6C12 6 6 14 6 23c0 9 7 16 15 16 4 0 4-4 1-7-2-3 0-7 4-7h7c7 0 10-4 10-9 0-6-8-10-19-10Z" /><circle cx="15" cy="20" r="2.4" /><circle cx="23" cy="13" r="2.4" /><circle cx="32" cy="16" r="2.4" /></>,
   again: <path d="M12 16a14 14 0 1 1-2 15M11 7v10h10" />,
   drawings: <><rect x="7" y="7" width="14" height="14" rx="3" /><rect x="27" y="7" width="14" height="14" rx="3" /><rect x="7" y="27" width="14" height="14" rx="3" /><rect x="27" y="27" width="14" height="14" rx="3" /></>,
