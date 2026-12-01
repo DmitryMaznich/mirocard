@@ -59,8 +59,9 @@ describe("number composition routes", () => {
     expect(second.every((task, index) => task.layoutIndex !== first[index].layoutIndex)).toBe(true);
   });
 
-  it("defaults to 19 and loops a legacy single-number setting above the new limit", () => {
-    const tasks = generateTasks(NUMBER_PATH_MODE, cards, { minNumber: 11 });
+  it("defaults to 10 and loops a legacy single-number setting above the new limit", () => {
+    expect(generateTasks(NUMBER_PATH_MODE, cards).map((task) => task.number)).toEqual([3, 4, 5, 6, 7, 8, 9, 10]);
+    const tasks = generateTasks(NUMBER_PATH_MODE, cards, { minNumber: 11, maxNumber: 19 });
     expect(tasks.map((task) => task.number)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19]);
     const params = { minNumber: 20, maxNumber: 20, boardSize: 14 };
     const [first] = generateNumberPath(cards, params);
@@ -92,11 +93,37 @@ describe("number composition routes", () => {
     expect(handleAnswer(next, true, second.conceptId, second.cardId).rewardEarnedCount).toBe(2 * expected);
   });
 
-  it("repeats correct pairs even on the smallest board for 5", () => {
-    const { cells, route } = generateTasks(NUMBER_PATH_MODE, cards, 500, { boardSize: 5 }).find((task) => task.number === 5);
-    const pairs = route.slice(1, -1).map((i) => cells[i].join(" + "));
-    expect(new Set(pairs).size).toBe(4);
-    expect(pairs.length).toBeGreaterThan(4);
+  it.each([5, 10, 14])("mixes the pairs so the next cell is not predictable by order (%i)", (boardSize) => {
+    for (let lap = 0; lap < 6; lap += 1) {
+      for (const { cells, route, number } of generateNumberPath(cards, { boardSize, minNumber: 3, maxNumber: 10 })) {
+        const firsts = route.slice(0, -1).map((index) => cells[index][0]);
+        for (let step = 1; step < firsts.length; step += 1) {
+          const jump = Math.abs(firsts[step] - firsts[step - 1]);
+          // 3 and 4 have too few pairs to always jump by more than one.
+          if (number > 4) expect(jump).toBeGreaterThan(1);
+          else expect(jump).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it.each([5, 10, 14])("in order, walks n + 0 … 0 + n once on a short path (%i)", (boardSize) => {
+    for (const { cells, route, number } of generateNumberPath(cards, { boardSize, minNumber: 3, maxNumber: 8, pairOrder: "ordered" })) {
+      expect(route).toHaveLength(number + 1);
+      expect(route.map((index) => cells[index])).toEqual(Array.from({ length: number + 1 }, (_, step) => [number - step, step]));
+      const passable = cells.flatMap(([a, b], index) => a + b === number ? [index] : []);
+      expect([...route].sort((a, b) => a - b)).toEqual(passable);
+    }
+  });
+
+  it.each([5, 10, 14])("far distractors differ from the number by two or three (%i)", (boardSize) => {
+    for (const { cells, route, number } of generateNumberPath(cards, { boardSize, minNumber: 3, maxNumber: 19, distractors: "far" })) {
+      cells.forEach(([a, b], index) => {
+        if (route.includes(index)) return;
+        expect([2, 3]).toContain(Math.abs(a + b - number));
+        expect(Math.min(a, b)).toBeGreaterThanOrEqual(0);
+      });
+    }
   });
 
   it("starts with 3 on a small board when mode settings are missing", () => {
@@ -120,7 +147,7 @@ describe("number composition routes", () => {
     const pathParams = { minNumber: 5, maxNumber: 12, boardSize: 14, mistakeBehavior: "restart" };
     const saved = writeModeParams({ subtype: "read" }, NUMBER_PATH_MODE, pathParams);
     const updated = writeModeParams(saved, house, { subtype: "recall" });
-    expect(readModeParams(updated, NUMBER_PATH_MODE)).toEqual(pathParams);
+    expect(readModeParams(updated, NUMBER_PATH_MODE)).toMatchObject(pathParams);
     expect(readModeParams(updated, house).subtype).toBe("recall");
   });
 });

@@ -251,7 +251,8 @@ ignored in some sandboxes, use Playwright instead when a screenshot's exact widt
 Методический разбор режима «Числовая дорожка» темы «Состав числа»: пары на дорожке идут по порядку
 (75–90 % ходов решаются без сложения), только близкие отвлекающие ±1, вопрос после финиша предложено убрать;
 редизайн — палитра математической семьи, контрастная подсветка хода, фишка, значки старта/финиша.
-Код ещё не менялся, ждёт решения владельца. **Read `docs/number-path-review.md` first**; макет
+Владелец принял всё, внедрено в колоде `math_houses` 1.3.6 (2026-12-01; рендерер в основном бандле, zip — только
+`topic.json` из `scripts/generate-math-houses.mjs`). **Read `docs/number-path-review.md` first**; макет
 `docs/mockups/number-path-2026-12-01/index.html`.
 
 ## Контрольные по математике (math_tests) — new topic (started 2026-11-11)
