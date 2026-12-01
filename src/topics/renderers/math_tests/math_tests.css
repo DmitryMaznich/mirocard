@@ -206,7 +206,7 @@
 
 /* ---------- keypad (interim; brief: docs/math-tests-keypad-brief.md) ----------
    Stands clear of the bottom edge (28px + the safe area): on some Android tablets the system Back and
-   menu buttons sit right under it. «Дальше» — the top key of the right column, wide, a word. */
+   menu buttons sit right under it. «Стереть» on top of the right column, «Дальше» under it (owner, 2026-12-01). */
 /* the keypad (2026-12-01): white keys with a soft 3D edge that sinks when pressed, upright Nunito digits,
    pictograms for the service keys; teal only for «Дальше» and the active sign group */
 .mt-pad { flex: 0 0 auto; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 14px calc(14px + var(--app-safe-right, 0px)) calc(30px + var(--app-safe-bottom, 0px)) calc(14px + var(--app-safe-left, 0px)); background: #f4f2ec; border-top: 1px solid var(--mt-line); }
@@ -222,7 +222,7 @@
 .mt-key--next:active:not(:disabled) { box-shadow: 0 0 0 var(--mt-teal-dark); }
 .mt-key--erase { color: #45524f; background: #fbfbf9; }
 .mt-key svg { width: 34px; height: 34px; }
-/* phone and a tablet held upright: one grid — 1 2 3 4 5 «Дальше» / 6 7 8 9 0 «Стереть» / the signs, if the sheet
+/* phone and a tablet held upright: one grid — 1 2 3 4 5 «Стереть» / 6 7 8 9 0 «Дальше» (swapped by the owner, 2026-12-01) / the signs, if the sheet
    has them, as a row of their own (five signs beside ten digits came out 30 px wide — no finger hits that) */
 .mt-solve--phone .mt-pad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr); grid-auto-rows: 56px; gap: 7px; box-sizing: border-box;
   /* the strip is full width; the keys stay within 540 px in the middle (an upright tablet) */
@@ -230,8 +230,8 @@
 .mt-solve--phone .mt-pad-digits, .mt-solve--phone .mt-pad-side { display: contents; }
 .mt-solve--phone .mt-key--digit:nth-child(-n+5) { grid-row: 1; }
 .mt-solve--phone .mt-key--digit:nth-child(n+6) { grid-row: 2; }
-.mt-solve--phone .mt-key--next { grid-row: 1; grid-column: 6; }
-.mt-solve--phone .mt-key--erase { grid-row: 2; grid-column: 6; }
+.mt-solve--phone .mt-key--erase { grid-row: 1; grid-column: 6; }
+.mt-solve--phone .mt-key--next { grid-row: 2; grid-column: 6; }
 .mt-solve--phone .mt-pad-signs { grid-row: 3; grid-column: 1 / -1; display: flex; justify-content: center; gap: 7px; }
 .mt-solve--phone .mt-pad-signs .mt-key { flex: 0 1 64px; height: 56px; }
 .mt-solve--phone .mt-key { font-size: 27px; border-radius: 14px; }

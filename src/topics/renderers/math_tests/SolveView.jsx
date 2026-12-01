@@ -64,8 +64,8 @@ function Numpad({ kind, kinds, onDigit, onSign, onErase, onNext }) {
         </div>
       )}
       <div className="mt-pad-side">
-        <button type="button" className="mt-key mt-key--next" onClick={(e) => press(e, "next", onNext)} aria-label="Дальше" title="Дальше"><IconNext /></button>
         <button type="button" className="mt-key mt-key--erase" onClick={(e) => press(e, "erase", onErase)} aria-label="Стереть" title="Стереть"><IconErase /></button>
+        <button type="button" className="mt-key mt-key--next" onClick={(e) => press(e, "next", onNext)} aria-label="Дальше" title="Дальше"><IconNext /></button>
       </div>
     </div>
   );
