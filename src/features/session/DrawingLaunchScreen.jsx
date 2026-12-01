@@ -4,6 +4,7 @@ import { readModeParams } from '@/shared/utils/topicUtils';
 import { loadTopicFileUrl } from '@/shared/hooks/useTopicFile';
 import { BackArrowIcon } from '@/shared/components/ArrowIcons';
 import DrawingCover from '@/topics/renderers/drawing/DrawingCover';
+import { FIGURE_GRID_ID } from '@/topics/renderers/drawing/figureGrid.js';
 import '@/topics/renderers/drawing/drawing.css';
 import './drawingLaunch.css';
 import ParamsScreen from './ParamsScreen';
@@ -17,7 +18,7 @@ export default function DrawingLaunchScreen() {
   const setScreen = useAppStore(s => s.setScreen);
   const setReturnScreen = useAppStore(s => s.setSessionReturnScreen);
   const topic = records.find(record => record.meta.id === topicId), mode = topic?.modes.find(mode => mode.id === modeId);
-  const cards = topic?.cards?.filter(card => card.lesson?.steps?.length) ?? [];
+  const cards = topic?.cards?.filter(card => card.id !== FIGURE_GRID_ID && card.lesson?.steps?.length) ?? [];
   const [selected, setSelected] = useState(() => returnScreen === 'session'
     ? readModeParams(links[`${studentId}_${topicId}`]?.params, mode).drawingCardId : null);
   const card = cards.find(card => card.id === selected);

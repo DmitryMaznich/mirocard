@@ -22,6 +22,7 @@ import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model";
 import LineOperationsTask from "./lineOperations/LineOperationsTask";
 import { isGridDrawingMode } from "./gridDrawingModes";
 import { ADVANCE_GATE_IDLE, ADVANCE_GATE_WAITING, ADVANCE_GATE_READY, resolveTapAdvanceGate } from "./advanceGate";
+import { FIGURE_GRID_MODE } from "@/topics/renderers/drawing/figureGrid.js";
 
 const noop = () => {};
 
@@ -33,7 +34,7 @@ function isEditableTarget(target) {
 }
 
 export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer, rewardAvailable }) {
-  if (mode?.type === "daily_sentences" || isNavigatorFlashCards) return false;
+  if (mode?.type === "daily_sentences" || mode?.type === FIGURE_GRID_MODE || isNavigatorFlashCards) return false;
   // Spatial-prepositions sessions normally keep the header minimal.  An
   // evaluated spatial mode with video rewards is the exception: without the
   // bar, the child cannot see the progress that unlocks the reward.
@@ -47,7 +48,8 @@ export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer,
 // its ZIP used to ship a renderer.js; if one remains in IndexedDB it must not
 // override the current bundled component after the topic has been updated.
 export function shouldPreferBundledRenderer(renderer, modeType) {
-  return renderer === "spatial_prepositions" || renderer === "my_people" || (renderer === "drawing" && modeType === "drawing_steps");
+  return renderer === "spatial_prepositions" || renderer === "my_people" ||
+    (renderer === "drawing" && (modeType === "drawing_steps" || modeType === FIGURE_GRID_MODE));
 }
 
 export default function SessionScreen() {
@@ -350,7 +352,7 @@ export default function SessionScreen() {
     rewardAvailable: rewardProgress?.available ?? false,
   });
   const showProgress = !(
-    gridDrawing || mode.type === "drawing_coloring"
+    gridDrawing || mode.type === "drawing_coloring" || mode.type === FIGURE_GRID_MODE
     || (topicRecord.meta.renderer === "reading" && (currentTask?.text?.kind === "story" || currentTask?.text?.kind === "poem"))
     || topicRecord.meta.renderer === "print_materials"
     || topicRecord.meta.renderer === "spatial_prepositions"
@@ -390,7 +392,7 @@ export default function SessionScreen() {
           evaluation={mode.evaluation}
           finite={Boolean(mode.finite)}
           onClose={openSessionExitPrompt}
-          onOpenModeSettings={handleOpenModeSettings}
+          onOpenModeSettings={mode.type === FIGURE_GRID_MODE ? undefined : handleOpenModeSettings}
         />
       </div>}
 
@@ -427,7 +429,7 @@ export default function SessionScreen() {
             onMistake={isAdvanceGateActive ? noop : handleMistake}
             onStreakReset={isAdvanceGateActive ? noop : handleStreakReset}
             onFlashIncorrect={isAdvanceGateActive ? noop : handleFlashIncorrect}
-            onAdvance={isNumberPath ? onAdvance : requestAdvance}
+            onAdvance={isNumberPath || mode?.type === FIGURE_GRID_MODE ? onAdvance : requestAdvance}
             onRequestDrawingSelection={mode?.type === "drawing_steps" ? () => { setSessionReturnScreen(null); setScreen("params"); } : undefined}
             onRequestVideoBonus={mode?.adultVideoReward === true ? adultVideoBonus.request : undefined}
             onQualityAnswer={isAdvanceGateActive ? noop : handleQualityAnswer}

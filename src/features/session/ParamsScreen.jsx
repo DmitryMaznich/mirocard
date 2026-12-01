@@ -1,5 +1,6 @@
 import { loadTopicFileUrl } from '@/shared/hooks/useTopicFile';
 import DrawingCover from '@/topics/renderers/drawing/DrawingCover';
+import { FIGURE_GRID_ID, FIGURE_GRID_MODE, normalizeFigureGrid } from '@/topics/renderers/drawing/figureGrid.js';
 import { effectiveRewardSettings } from "../../../shared/reward-policy.mjs";
 import VideoPrizeCard from "@/features/rewards/VideoPrizeCard.jsx";
 import { topicLanguageForStudent, requestTopicLanguage } from "@/features/topics/topicLanguageChoice.js";
@@ -48,6 +49,7 @@ import { shouldRequestSessionStartPin } from "@/features/session/sessionStartGat
 import { getFigureDifficultyRecommendation } from "@/features/session/figureDifficultyProgress";
 import { getSelectedReadingStories, mergeStoryQuizText, validateStoryQuizText } from "@/topics/renderers/reading/storyQuiz";
 import DrawingColoringSlider from "./DrawingColoringSlider.jsx";
+import FigureGridSettings from "./FigureGridSettings.jsx";
 import DailyOrientationSettings from "@/features/session/DailyOrientationSettings";
 import { allowedEnumValues, applyParamLimits } from "@/topics/paramLimits";
 import { normalizeNumberPathParams, numberPathBoardSizes, numberPathMinForBoard, numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPathConfig.js";
@@ -1606,6 +1608,8 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
 
   const topicRecord = topicRecords.find((r) => r.meta.id === activeTopicId);
   const mode        = topicRecord?.modes.find((m) => m.id === activeModeId);
+  const isFigureGrid = mode?.type === FIGURE_GRID_MODE;
+  const gridCard = isFigureGrid ? topicRecord.cards.find(card => card.id === FIGURE_GRID_ID) : null;
   const isReading   = topicRecord?.meta.renderer === "reading";
   const isShortStories = activeTopicId === "reading_short_stories";
   const activeText  = isReading
@@ -1807,6 +1811,11 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
     }
     // «Видео в конце занятия» is not a declared mode option: kept with the params like figureFilters
     if (saved.videoAtEnd === true) out.videoAtEnd = true;
+    if (isFigureGrid) {
+      out.figureGrid = normalizeFigureGrid(saved.figureGrid ?? link.params?.byMode?.drawing_steps?.figureGrid);
+    } else if (mode?.type === "drawing_steps" && saved.figureGrid) {
+      out.figureGrid = saved.figureGrid;
+    }
     return mode?.type === "number_path" ? normalizeNumberPathParams(out) : out;
   }
 
@@ -1940,14 +1949,14 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
       strictStars: link.strictStars ?? true,
     };
     const current = { params: launchParams, videoRewardEnabled: hideVideoReward ? false : videoReward, answersPerStar, strictStars, rewardLossMode };
-    if ((drawingCard && sessionReturnScreen !== 'session') || sessionSettingsChanged(current, baseline)) {
+    if (((drawingCard || isFigureGrid) && sessionReturnScreen !== 'session') || sessionSettingsChanged(current, baseline)) {
       clearActiveSessionSnapshot();
       getDb().then((db) => clearPersistedActiveSessionSnapshot(db)).catch(() => {});
     }
 
     persistStudentTopicLink(activeStudentId, activeTopicId, {
       params: writeModeParams(topicRecord.languageContract ? { ...link.params, topicContentLanguage: topicLanguageForStudent(topicRecord) } : link.params, mode, launchParams),
-      videoRewardEnabled: hideVideoReward ? false : videoReward,
+      ...(!isFigureGrid && { videoRewardEnabled: hideVideoReward ? false : videoReward }),
       answersPerStar,
       strictStars,
     });
@@ -2589,7 +2598,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const isOn = (key) => Boolean(params[key] ?? mode?.params?.[key]?.default);
   const unmetStartRequirement = (mode?.startRequires ?? []).find((req) => (!req.when || req.when.some(isOn)) && !req.anyOf.some(isOn));
   const needsContentLanguage = Boolean(topicRecord?.languageContract) && !availableContentLanguages(topicRecord, mode?.id).includes(topicLanguageForStudent(topicRecord));
-  const isStartDisabled = needsContentLanguage || sentenceListEmpty || textListEmpty || poolEmpty || !myPeopleReady || (storyQuizValidation && !storyQuizValidation.valid) || isManualFigureSetTooSmall || Boolean(unmetStartRequirement);
+  const isStartDisabled = (isFigureGrid && !gridCard?.lesson?.availablePencils) || needsContentLanguage || sentenceListEmpty || textListEmpty || poolEmpty || !myPeopleReady || (storyQuizValidation && !storyQuizValidation.valid) || isManualFigureSetTooSmall || Boolean(unmetStartRequirement);
 
   // a mode that moved to another topic (the checks → «Контрольные по математике»); here, after every hook
   if (mode?.type === "topic_link") return <TopicLinkScreen mode={mode} onBack={() => setScreen("modes")} />;
@@ -2639,6 +2648,10 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
         {/* Right settings column */}
         <div className="params-settings-col">
           <div className="params-body">
+            {gridCard?.lesson?.availablePencils && (
+              <FigureGridSettings options={params.figureGrid} palette={gridCard.lesson.availablePencils}
+                onChange={figureGrid => setParams(previous => ({ ...previous, figureGrid }))} />
+            )}
             {paramsContent}
             {isManualFigureSetTooSmall && (
               <div className="param-hint" role="alert">{tr("setup.minimumFigures", { count: MIN_FIGURES_FOR_REWARD })}</div>

@@ -14,6 +14,7 @@ import { getDb, kv } from "@/core/db";
 import { flushQueue } from "@/core/syncApi";
 import { deriveConcepts, getConceptCards, modeWithParamEvaluation, readModeParams, readModeSelectedConceptIds } from "@/shared/utils/topicUtils";
 import { ENGINE_REGISTRY } from "@/topics/renderers/engineRegistry";
+import { FIGURE_GRID_ID } from "@/topics/renderers/drawing/figureGrid.js";
 import { aboutMeHistory, insertRetryTrial } from "@/topics/renderers/my_people/engine";
 import { generateNumberPath } from "@/topics/renderers/math_houses/numberPath.js";
 import { normalizeNumberPathParams } from "@/topics/renderers/math_houses/numberPathConfig.js";
@@ -75,7 +76,7 @@ export function resolveModeSelection(topicRecord, mode, link, isReading, activeT
     sessionParams.contentLanguage = selectedTopicLanguage(topicRecord, link.params);
   }
   if (topicRecord?.meta.renderer === 'drawing' && mode?.type === 'drawing_steps') {
-    const chosen = topicRecord.cards.find(card => card.id === sessionParams.drawingCardId && card.lesson?.steps?.length);
+    const chosen = topicRecord.cards.find(card => card.id !== FIGURE_GRID_ID && card.id === sessionParams.drawingCardId && card.lesson?.steps?.length);
     if (chosen) return { sessionParams, selectedConceptIds: [chosen.conceptId ?? chosen.id] };
   }
   const isFigurePickerMode = topicRecord?.meta?.id === "symmetry_draw"

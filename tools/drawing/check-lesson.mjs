@@ -10,6 +10,7 @@ const zip=await JSZip.loadAsync(await readFile(new URL(`../../public/decks/drawi
 const manifest=JSON.parse(await zip.file('topic.json').async('string'));
 manifest.cards=manifest.cards.filter(card=>card.lesson?.steps?.length);
 const card=manifest.cards.find(c=>c.id===id);assert(card,'Unknown lesson');
+const grid=id==='figure_grid';
 const lesson=card.lesson,blackEnd=lesson.steps.findIndex(s=>s.tool!=='black');
 const firstColour=lesson.steps.findIndex(s=>s.kind==='color'&&s.tool!=='black');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
@@ -21,7 +22,7 @@ try{
   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({index:37,phase:'done',revision:revision-1}));
  },{id,revision:lesson.progressRevision});
  await page.goto(process.env.DRAWING_PREVIEW_URL??`http://localhost:8081/tools/drawing/preview.html?lesson=${id}`);
- await page.locator('.drawing-card').filter({hasText:card.label}).tap();
+ if(!grid)await page.locator('.drawing-card').filter({hasText:card.label}).tap();
  if(lesson.paperOrientation==='landscape')await page.getByRole('button',{name:'Начать рисовать',exact:true}).tap();
  assert.equal(await page.locator('.drawing-show').count(),0,'Start without legacy progress');
  await page.clock.install();
@@ -40,7 +41,7 @@ try{
    assert.equal(await paths.count(),previousPaths+1,'Later strokes in a combined step must wait for the pencil');
    assert(Number(await paths.last().evaluate(p=>p.style.strokeDashoffset))>0,'Combined step must animate its first stroke');
   }
-  if(i===1){
+  if(i===1&&!grid){
    await page.clock.runFor(120);
    const path=page.locator('[data-layer=drawing] path').last();assert(Number(await path.evaluate(p=>p.style.strokeDashoffset))>0,'Contour must be progressive');
    await page.locator('.drawing-adult').focus();await page.keyboard.press('Enter');
@@ -93,7 +94,14 @@ try{
   });
   console.log('PASS labels:',layout);
  }
- await page.getByRole('button',{name:'Другой рисунок',exact:true}).tap();assert.equal(await page.locator('.drawing-card').count(),manifest.cards.length);
- const bounds=await page.locator('.drawing-card').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right};}));assert(bounds.every(b=>b.left>=0&&b.right<=390));
+ if(grid){
+  assert.equal(await page.locator('.drawing-adult').count(),0);
+  await page.getByRole('button',{name:'Завершить занятие',exact:true}).tap();
+  assert.equal(await page.evaluate(()=>window.finishCount),1);
+ }else{
+  await page.getByRole('button',{name:'Другой рисунок',exact:true}).tap();
+  assert.equal(await page.locator('.drawing-card').count(),manifest.cards.filter(card=>card.id!=='figure_grid').length);
+  const bounds=await page.locator('.drawing-card').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right};}));assert(bounds.every(b=>b.left>=0&&b.right<=390));
+ }
  assert.deepEqual(errors,[]);console.log('PASS lesson:',{id,steps:lesson.steps.length,pencilChanges:changes,cards:manifest.cards.length,checks:'progressive contour/colour, pause, repeat, coloured outlines, saved resume, explicit finish, picker, mobile safe areas'});
 }finally{await browser.close();}

@@ -15,6 +15,10 @@ function element(tag, attrs, parent) {
 
 export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "drawing", options = {}) {
   svg.replaceChildren();
+  if (lesson.paperFrame) {
+    const { x, y, width, height } = lesson.paperFrame;
+    element("rect", { x, y, width, height, fill: "#fffefa", stroke: "#bbbfb4", "stroke-width": 2 }, svg);
+  }
   const background = lesson.steps.some(step => step.background) ? element('g', { 'data-layer': 'background' }, svg) : null;
   const backgroundColors = background ? element('g', { 'data-layer': 'background-colors' }, background) : null;
   const backgroundDrawing = background ? element('g', { 'data-layer': 'background-drawing' }, background) : null;

@@ -9,6 +9,7 @@ import Cover from './DrawingCover.jsx';
 import Portrait from './portrait/Portrait.jsx';
 import { MenuButton, Primary, ShowAgain } from './ui.jsx';
 import { writeSignature } from './signature.js';
+import { FIGURE_GRID_ID, FIGURE_GRID_MODE } from './figureGrid.js';
 
 const initialState = { index: 0, busy: false, paused: false };
 const TOOL_PAUSE_MS = 1100;
@@ -49,8 +50,9 @@ export default function DrawingRenderer(props) {
   return props.task?.type === 'drawing_coloring' ? <Coloring {...props} /> : props.task?.type === 'drawing_first_line' ? <FirstLines {...props} /> : <PaperDrawing {...props} />;
 }
 
-function PaperDrawing({ task, topicRecord, topicId = 'drawing', student, sessionParams, soundEnabled = true, loadTopicFileUrl, onRequestVideoBonus, onRequestDrawingSelection }) {
-  const cards = topicRecord?.cards?.filter(card => card.lesson?.steps?.length) ?? [];
+function PaperDrawing({ task, topicRecord, topicId = 'drawing', student, sessionParams, soundEnabled = true, loadTopicFileUrl, onRequestVideoBonus, onRequestDrawingSelection, onAdvance }) {
+  const isFigureGrid = task?.type === FIGURE_GRID_MODE;
+  const cards = isFigureGrid ? [] : topicRecord?.cards?.filter(card => card.id !== FIGURE_GRID_ID && card.lesson?.steps?.length) ?? [];
   const fallback = { id: task?.cardId ?? task?.lesson?.id, label: task?.lesson?.title, lesson: task?.lesson };
   const [selected, setSelected] = useState(() => cards.find(card => card.id === sessionParams?.drawingCardId) ?? (cards.length > 1 ? null : cards[0] ?? fallback));
   const [menu, setMenu] = useState(null);
@@ -69,8 +71,10 @@ function PaperDrawing({ task, topicRecord, topicId = 'drawing', student, session
   const changeChoice = (key, value) => setChoices(previous => { const next = { ...previous, [key]: value }; store('drawing-ui-options', next); return next; });
   // A drawing is drawn in one sitting (owner, 2026-11-16): opening it always starts from the first step.
   // The position is still written (the browser checks read it), but never restored.
-  if (selected?.lesson?.steps?.length) return <PreparedLesson key={selected.id} card={selected} saved={null} choices={choices} onChoice={changeChoice}
-    soundEnabled={soundEnabled} bonus={bonus} onSave={snapshot => saveProgress(selected.id, snapshot)} onDrawings={() => onRequestDrawingSelection ? onRequestDrawingSelection() : setSelected(null)} />;
+  if (selected?.lesson?.steps?.length) return <PreparedLesson key={selected.id} card={selected} saved={null}
+    choices={isFigureGrid ? { ...choices, tap: false } : choices} onChoice={changeChoice} isFigureGrid={isFigureGrid}
+    soundEnabled={soundEnabled} bonus={bonus} onSave={snapshot => saveProgress(selected.id, snapshot)}
+    onDrawings={isFigureGrid ? onAdvance : () => onRequestDrawingSelection ? onRequestDrawingSelection() : setSelected(null)} />;
   return <section className="drawing-lesson drawing-picker" aria-label="Рисование">
     <div className="drawing-picker__adult"><MenuButton onOpen={() => setMenu('settings')} /></div>
     <h2>Рисование</h2><p>Выбери рисунок</p>
@@ -97,7 +101,7 @@ function Settings({ choices, onChoice, bonus }) {
     <label className="drawing-setting"><span>Подпись на рисунке</span><select value={choices.signatureCase} onChange={event => onChoice('signatureCase', event.target.value)}><option value="normal">Обычными буквами</option><option value="upper">Заглавными</option></select></label>
   </>;
 }
-function Lesson({ card, saved, choices, onChoice, soundEnabled, onSave, onDrawings, bonus }) {
+function Lesson({ card, saved, choices, onChoice, soundEnabled, onSave, onDrawings, bonus, isFigureGrid }) {
   const lesson = card.lesson;
   const svg = useRef(null), player = useRef(null), last = useRef(initialState), save = useRef(onSave);
   useEffect(() => { save.current = onSave; }, [onSave]);
@@ -125,9 +129,9 @@ function Lesson({ card, saved, choices, onChoice, soundEnabled, onSave, onDrawin
   }, [lesson, prefix]);
   // Last step: once the drawing is done, the pencil signs the sheet (title + date) in its emptiest corner.
   useEffect(() => {
-    if (phase !== 'done') return undefined;
+    if (phase !== 'done' || isFigureGrid) return undefined;
     return writeSignature(svg.current, lesson.title, { upper: choices.signatureCase === 'upper', reduced: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
-  }, [phase, lesson.title, choices.signatureCase]);
+  }, [phase, isFigureGrid, lesson.title, choices.signatureCase]);
   useEffect(() => { player.current?.setSpeed(choices.speed); }, [choices.speed]);
   useEffect(() => { player.current?.setSoundEnabled(soundEnabled && choices.pencilSound); }, [soundEnabled, choices.pencilSound]);
   useEffect(() => { player.current?.setEffectsSoundEnabled(soundEnabled); }, [soundEnabled]);
@@ -180,7 +184,7 @@ function Lesson({ card, saved, choices, onChoice, soundEnabled, onSave, onDrawin
     <header className="drawing-top"><h2>{done ? 'Рисунок готов' : lesson.title}</h2>
       {/* The pencil to take: small, in the header, so the picture gets the whole lesson area. It wiggles when it changes. */}
       <div className={`drawing-pencil-chip${phase === 'tool' ? ' is-new' : ''}`} role="img" aria-label={done ? 'Рисунок готов' : context.tool.name}>{!done && <Pencil tool={context.tool} />}</div>
-      <MenuButton onOpen={openSettings} /></header>
+      {!isFigureGrid && <MenuButton onOpen={openSettings} />}</header>
     <div className="drawing-board" role={choices.tap && !done ? 'button' : undefined} tabIndex={choices.tap && !done ? 0 : undefined}
       aria-label={choices.tap && !done ? 'Показать следующий шаг' : undefined} onClick={() => { if (choices.tap) next(); }}
       onKeyDown={event => { if (choices.tap && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); next(); } }}>
@@ -193,10 +197,10 @@ function Lesson({ card, saved, choices, onChoice, soundEnabled, onSave, onDrawin
     {state.index > 0 && !state.busy && <button type="button" className="drawing-back" data-icon={done ? 'again' : 'back'}
       aria-label={done ? 'Начать сначала' : 'Назад на шаг'} disabled={done && bonusPending} onClick={done ? reset : previous}>
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d={done ? 'M12 16a14 14 0 1 1-2 15M11 7v10h10' : 'M37 24H13M23 13 12 24l11 11'} /></svg></button>}
-    {done ? <Primary icon={offerBonus ? 'next' : 'drawings'} label={offerBonus ? 'Дальше — бонус' : 'Другой рисунок'} disabled={bonusPending} onClick={finishDrawing} />
+    {done ? <Primary icon={isFigureGrid ? 'finish' : offerBonus ? 'next' : 'drawings'} label={isFigureGrid ? 'Завершить занятие' : offerBonus ? 'Дальше — бонус' : 'Другой рисунок'} disabled={bonusPending} onClick={finishDrawing} />
       : <Primary icon="next" label="Дальше" disabled={state.busy && !state.paused} onClick={next} />}
     <span className="drawing-sr-only" role="status" aria-live="polite">{state.paused ? 'Анимация на паузе' : done ? 'Рисунок готов' : phase === 'copy' ? 'Можно рисовать на бумаге' : phase === 'tool' ? 'Подготовьте следующий карандаш' : 'Показать следующий шаг'}</span>
-    <AdultDialog page={menu} onDismiss={() => setMenu(null)}>
+    {!isFigureGrid && <AdultDialog page={menu} onDismiss={() => setMenu(null)}>
       {menu === 'reset' ? <><h3>Начать сначала?</h3><p>Сделанные шаги этого рисунка сбросятся.</p><div className="drawing-dialog__actions"><button type="button" onClick={() => setMenu('settings')}>Оставить рисунок</button><button type="button" className="drawing-danger" onClick={reset}>Начать сначала</button></div></> : <>
         <div className="drawing-dialog__heading"><h3>Для взрослого</h3><button type="button" onClick={() => setMenu(null)} aria-label="Закрыть настройки">×</button></div>
         <p className="drawing-parent-progress">{lesson.title} · показано {state.index} из {lesson.steps.length} шагов</p>
@@ -204,6 +208,6 @@ function Lesson({ card, saved, choices, onChoice, soundEnabled, onSave, onDrawin
         <div className="drawing-dialog__actions"><button type="button" disabled={state.busy || !state.index} onClick={previous}>Вернуться на один шаг</button><button type="button" onClick={onDrawings}>Другой рисунок</button><button type="button" className="drawing-danger" onClick={() => setMenu('reset')}>Начать рисунок сначала…</button></div>
         <p className="drawing-adult-note">Во время настройки анимация стоит на паузе. Продолжение — по зелёной кнопке. Выйти из занятия — ✕ вверху.</p>
       </>}
-    </AdultDialog>
+    </AdultDialog>}
   </section>;
 }

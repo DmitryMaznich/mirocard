@@ -322,38 +322,38 @@
         "ru": "Рисование",
         "en": "Drawing"
       },
-      "version": "0.55.0",
+      "version": "0.56.0",
       "renderer": "drawing",
       "sources": [
-        "public/decks/drawing_v0.55.0.zip",
+        "public/decks/drawing_v0.56.0.zip",
         "src/topics/renderers/drawing",
         "tools/drawing/topic.json"
       ],
       "bundle": {
-        "version": "0.55.0",
-        "url": "./decks/drawing_v0.55.0.zip",
+        "version": "0.56.0",
+        "url": "./decks/drawing_v0.56.0.zip",
         "title": {
           "ru": "Рисование",
           "en": "Drawing"
         },
         "description": "Рисование на бумаге по образцу, первые линии и тренировка закрашивания фигур и дорожек на экране.",
         "renderer": "drawing",
-        "modes": 4,
-        "cards": 30
+        "modes": 5,
+        "cards": 31
       },
       "builtin": false,
       "catalogEntry": {
         "id": "drawing",
-        "version": "0.55.0",
+        "version": "0.56.0",
         "title": {
           "ru": "Рисование",
           "en": "Drawing"
         },
         "description": {
-          "ru": "Двадцать девять рисунков на бумаге. Мальчик в кедах из 29 шагов: светло-розовая кожа, белые шнурки, моргание и широкая улыбка в финале. Собака с косточкой из 24 шагов: шесть соприкасающихся кружков, плавная мордочка, деревянный пол, моргание и виляние хвостом. Крокодил у воды из 30 шагов: в конце моргает и открывает пасть. Рыжая кошка из 25 шагов, которую можно нарисовать четырьмя обычными карандашами; в конце она мяукает, моргает и шевелит хвостом. Первым идёт простой домик с красной крышей, дымом и светом в окнах. Также есть снеговик с метлой и снегопадом, зебра с бабочкой и оживлением, зелёная машинка, разноцветная полосатая рыбка, малыш, домик с деревом, шесть пар героев из мира Пеппы, снеговик в очках, собачка и другие. Доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
-          "en": "Twenty-nine paper drawing lessons, with a 29-step boy in sneakers, light pink skin, white laces, blinking eyes and a wider smile finale, including a 24-step resting puppy with six touching rounded shapes, a bone, a wooden floor, blinking eyes and a wagging tail, including a 30-step crocodile by the water that blinks and opens its mouth, including a ginger cat in 25 steps using four basic pencils, with a meow, blinking eyes and a gently swaying tail. Start with a simple red-roofed house with animated chimney smoke and warm window lights. Also includes a snowman with a snowfall finale, a zebra and butterfly, a green car, a rainbow striped fish, a baby, a house and tree, six Peppa family and friends pairs, a snowman with glasses and a dog, plus First Lines and coloring practice."
+          "ru": "«Учимся делить лист» — первые упражнения на пропорции: делим лист на равные части, размещаем фигуры и сравниваем размеры. В режиме «Рисуем по шагам» двадцать девять рисунков на бумаге. Мальчик в кедах из 29 шагов: светло-розовая кожа, белые шнурки, моргание и широкая улыбка в финале. Собака с косточкой из 24 шагов: шесть соприкасающихся кружков, плавная мордочка, деревянный пол, моргание и виляние хвостом. Крокодил у воды из 30 шагов: в конце моргает и открывает пасть. Рыжая кошка из 25 шагов, которую можно нарисовать четырьмя обычными карандашами; в конце она мяукает, моргает и шевелит хвостом. Первым идёт простой домик с красной крышей, дымом и светом в окнах. Также есть снеговик с метлой и снегопадом, зебра с бабочкой и оживлением, зелёная машинка, разноцветная полосатая рыбка, малыш, домик с деревом, шесть пар героев из мира Пеппы, снеговик в очках, собачка и другие. Доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
+          "en": "Learn to Divide the Page introduces proportions with equal sections, shapes, and size comparisons. The step-by-step mode has twenty-nine paper drawing lessons, with a 29-step boy in sneakers, light pink skin, white laces, blinking eyes and a wider smile finale, including a 24-step resting puppy with six touching rounded shapes, a bone, a wooden floor, blinking eyes and a wagging tail, including a 30-step crocodile by the water that blinks and opens its mouth, including a ginger cat in 25 steps using four basic pencils, with a meow, blinking eyes and a gently swaying tail. Start with a simple red-roofed house with animated chimney smoke and warm window lights. Also includes a snowman with a snowfall finale, a zebra and butterfly, a green car, a rainbow striped fish, a baby, a house and tree, six Peppa family and friends pairs, a snowman with glasses and a dog, plus First Lines and coloring practice."
         },
-        "url": "./decks/drawing_v0.55.0.zip",
+        "url": "./decks/drawing_v0.56.0.zip",
         "status": "release",
         "access": "free",
         "materialLanguages": [
