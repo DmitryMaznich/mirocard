@@ -3,7 +3,8 @@ import { arePathNeighbors } from "./numberPath.js";
 import "./numberPath.css";
 
 // Redesign 2026-12-01 (docs/number-path-review.md): the child moves a token,
-// reachable cells are the only bright ones, start/finish are icons (no words),
+// walked cells are filled (that is the trail — no links between cells),
+// reachable cells stay white with an amber frame, start/finish are icons (no words),
 // a wrong cell flashes for about a second, and the path ends on the finish —
 // no extra question after it.
 const WRONG_FLASH_MS = 1100;
@@ -71,7 +72,6 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
   const moveFocus = useRef(false);
   const current = route.at(-1);
   const finished = current === finish;
-  const nextByCell = new Map(route.slice(0, -1).map((cell, step) => [cell, route[step + 1]]));
   const advance = useEffectEvent(() => onAdvance());
 
   useEffect(() => {
@@ -161,7 +161,6 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
                   data-state={state}
                   data-two-digits={pair.some((part) => part >= 10) ? "" : undefined}
                   data-endpoint={endpoint}
-                  data-link={directionTo(index, nextByCell.get(index), columns)}
                   aria-label={[expression(pair), endpoint && { start: "старт", finish: "финиш" }[endpoint], description]
                     .filter(Boolean).join(", ")}
                   disabled={!move || interactionDisabled}
