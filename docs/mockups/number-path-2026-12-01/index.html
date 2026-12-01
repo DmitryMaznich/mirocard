@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Числовая дорожка — редизайн</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Макет редизайна «Числовой дорожки» (math_houses / number_path), 2026-12-01.
+   Палитра — математическая семья Mirocard (холодный голубой фон, синий акцент),
+   правильно/ошибка — общие для приложения #16a34a / #ef4444. */
+:root {
+  --bg: #eef3fa;
+  --frame: #d9e2ef;
+  --cell: #ffffff;
+  --ink: #172033;
+  --ink-soft: #5b677c;
+  --line: #c7d1e0;
+  --dim-ink: #9aa5b6;
+  --dim-cell: #f4f7fb;
+  --accent: #2563eb;      /* куда можно ходить */
+  --accent-deep: #1d40af; /* фишка / текущая клетка */
+  --accent-tint: #dbe7ff;
+  --trail: #2563eb;
+  --passed: #e6eeff;
+  --wrong: #ef4444;
+  --wrong-tint: #fee2e2;
+  --goal: #f59e0b;
+  --goal-tint: #fff4d6;
+  font-family: "Nunito", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #e3e8f0; color: var(--ink); }
+body { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; padding: 16px; }
+
+/* ---------- телефон / планшет ---------- */
+.device {
+  width: min(820px, 100%);
+  aspect-ratio: 820 / 1100;
+  max-height: 96vh;
+  background: var(--bg);
+  border-radius: 28px;
+  box-shadow: 0 10px 40px rgba(20, 30, 60, .18);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.topbar {
+  flex: none; height: 56px; display: flex; align-items: center; gap: 12px;
+  padding: 0 18px; color: var(--ink-soft); font-weight: 800; font-size: 15px;
+  border-bottom: 1px solid #d6deea; background: #f7f9fd;
+}
+.topbar .stars { letter-spacing: 2px; color: #b6c0cf; }
+
+.np {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px; padding: 16px 18px 20px;
+}
+
+/* ---------- цель ---------- */
+.goal { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.goal__badge {
+  display: grid; justify-items: center; gap: 6px;
+  min-width: 112px; padding: 10px 22px 12px;
+  background: var(--ink); color: #fff; border-radius: 22px;
+  box-shadow: 0 4px 0 #0b1120;
+}
+.goal__num { font-size: 76px; font-weight: 900; line-height: .95; font-variant-numeric: tabular-nums; }
+.goal__dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 120px; }
+.goal__dots i { width: 12px; height: 12px; border-radius: 50%; background: #fbbf24; }
+.goal__dots i:nth-child(5n) { margin-right: 6px; }
+.goal__dots[hidden] { display: none; }
+
+/* ---------- поле ---------- */
+.field { container-type: size; display: grid; place-items: center; min-height: 0; }
+.board-frame {
+  position: relative; padding: 10px; border-radius: 24px; background: var(--frame);
+}
+.board {
+  --gap: 8px;
+  --cell-size: min(calc((100cqw - 20px + var(--gap)) / var(--cols) - var(--gap)),
+                   calc((100cqh - 20px + var(--gap)) / var(--rows) - var(--gap)));
+  position: relative;
+  display: grid; gap: var(--gap);
+  grid-template-columns: repeat(var(--cols), var(--cell-size));
+  grid-template-rows: repeat(var(--rows), var(--cell-size));
+}
+.board[data-size="10"] { --gap: 4px; }
+.trail { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: visible; }
+.trail line { stroke: var(--trail); stroke-linecap: round; }
+
+.tile {
+  position: relative; z-index: 1;
+  display: grid; place-items: center;
+  font: inherit; font-weight: 900; color: var(--ink);
+  font-size: calc(var(--cell-size) * .30);
+  background: var(--cell);
+  border: 2px solid var(--line);
+  border-radius: calc(var(--cell-size) * .2);
+  box-shadow: 0 3px 0 #c2ccdb;
+  padding: 0; white-space: nowrap; font-variant-numeric: tabular-nums;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s, opacity .15s;
+}
+.board[data-size="10"] .tile { font-size: calc(var(--cell-size) * .30); border-width: 1.5px; box-shadow: 0 2px 0 #c2ccdb; }
+.tile .plus { font-size: .72em; color: var(--ink-soft); margin: 0 .08em; font-weight: 800; }
+
+/* Фокус: всё, что сейчас недоступно, отходит на второй план */
+.board[data-focus] .tile[data-state="idle"]:not([data-end]) {
+  background: var(--dim-cell); color: var(--dim-ink); border-color: #e1e7f0; box-shadow: none;
+}
+.board[data-focus] .tile[data-state="idle"]:not([data-end]) .plus { color: var(--dim-ink); }
+
+/* Куда можно сделать ход — толстая синяя рамка + стрелка от фишки */
+.tile[data-state="move"] {
+  cursor: pointer;
+  background: var(--accent-tint);
+  border: 4px solid var(--accent);
+  box-shadow: 0 4px 0 var(--accent-deep), 0 0 0 4px rgba(37, 99, 235, .18);
+  animation: invite 1.6s ease-in-out 2;
+}
+.board[data-size="10"] .tile[data-state="move"] { border-width: 3px; box-shadow: 0 3px 0 var(--accent-deep), 0 0 0 3px rgba(37,99,235,.2); }
+@keyframes invite { 50% { transform: translateY(-2px); box-shadow: 0 6px 0 var(--accent-deep), 0 0 0 7px rgba(37,99,235,.14); } }
+.tile[data-state="move"]:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-deep); }
+.arrow {
+  position: absolute; width: 0; height: 0; z-index: 3; pointer-events: none;
+  border: calc(var(--cell-size) * .09) solid transparent;
+}
+.arrow[data-dir="right"] { left: calc(-1 * var(--gap) / 2 - var(--cell-size) * .09); top: 50%; translate: -40% -50%; border-left-color: var(--accent); border-right-width: 0; }
+.arrow[data-dir="left"]  { right: calc(-1 * var(--gap) / 2 - var(--cell-size) * .09); top: 50%; translate: 40% -50%; border-right-color: var(--accent); border-left-width: 0; }
+.arrow[data-dir="down"]  { top: calc(-1 * var(--gap) / 2 - var(--cell-size) * .09); left: 50%; translate: -50% -40%; border-top-color: var(--accent); border-bottom-width: 0; }
+.arrow[data-dir="up"]    { bottom: calc(-1 * var(--gap) / 2 - var(--cell-size) * .09); left: 50%; translate: -50% 40%; border-bottom-color: var(--accent); border-top-width: 0; }
+
+/* Пройдено */
+.tile[data-state="passed"] { background: var(--passed); color: var(--accent-deep); border-color: #b9cdf5; box-shadow: none; }
+.tile[data-state="passed"] .plus { color: #6b85c9; }
+
+/* Здесь фишка */
+.tile[data-state="current"] {
+  background: var(--accent-deep); color: #fff; border-color: var(--accent-deep);
+  box-shadow: 0 4px 0 #142c78;
+}
+.tile[data-state="current"] .plus { color: #c7d6ff; }
+.token {
+  position: absolute; z-index: 4; pointer-events: none;
+  top: calc(var(--cell-size) * -.13); left: 50%; translate: -50% 0;
+  width: calc(var(--cell-size) * .3); height: calc(var(--cell-size) * .3);
+  border-radius: 50%; background: #fbbf24; border: calc(var(--cell-size) * .045) solid #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,.25);
+}
+
+/* Ошибка — красная рамка, встряска, подпись суммы; через секунду исчезает */
+.tile[data-state="wrong"] {
+  background: var(--wrong-tint); border: 4px solid var(--wrong); color: #991b1b;
+  animation: np-shake .4s ease;
+}
+@keyframes np-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.sumtag {
+  position: absolute; z-index: 5; top: calc(var(--cell-size) * -.14); left: 50%; translate: -50% 0;
+  padding: 1px 8px; border-radius: 999px; background: var(--wrong); color: #fff;
+  font-size: max(12px, calc(var(--cell-size) * .17)); font-weight: 900;
+}
+
+/* Старт и финиш — значки, а не слова */
+.tile[data-end="start"] { border-style: solid; }
+.tile[data-end="finish"]:not([data-state="current"]) {
+  background: var(--goal-tint); color: #7a4b00;
+  border: calc(var(--cell-size) * .07) solid transparent;
+  background-image:
+    linear-gradient(var(--goal-tint), var(--goal-tint)),
+    repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: auto, calc(var(--cell-size) * .14) calc(var(--cell-size) * .14);
+  box-shadow: 0 3px 0 #c2ccdb;
+}
+.board[data-focus] .tile[data-end="finish"][data-state="idle"] { opacity: 1; color: #7a4b00; }
+.badge {
+  position: absolute; z-index: 4; pointer-events: none;
+  top: calc(var(--cell-size) * -.16); left: calc(var(--cell-size) * -.12);
+  width: calc(var(--cell-size) * .38); height: calc(var(--cell-size) * .38);
+  min-width: 18px; min-height: 18px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 2px 0 #0b1120;
+}
+.badge svg { width: 58%; height: 58%; }
+.badge--finish { background: #fff; box-shadow: 0 0 0 2px var(--ink), 0 2px 0 2px #0b1120; }
+
+/* Финиш достигнут */
+.board[data-done] .tile[data-end="finish"] {
+  background: var(--goal); color: #3b2500; border: 4px solid #b45309; box-shadow: 0 4px 0 #92400e;
+  animation: arrive .6s ease;
+}
+@keyframes arrive { 40% { transform: scale(1.12); } }
+.board[data-done] .trail line { stroke: var(--goal); transition: stroke .4s; }
+.board[data-done] .tile[data-state="passed"] { background: #fff4d6; color: #7a4b00; border-color: #f2c96b; }
+.board[data-done] .tile[data-state="passed"] .plus { color: #b07a1c; }
+.celebrate {
+  position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none;
+}
+.celebrate svg { width: 34%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.2)); animation: pop .5s cubic-bezier(.3,1.6,.6,1); }
+@keyframes pop { from { transform: scale(.2); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .tile[data-state="move"], .tile[data-state="wrong"], .celebrate svg, .board[data-done] .tile[data-end="finish"] { animation: none; }
+}
+
+/* ---------- панель макета (не часть экрана ребёнка) ---------- */
+.panel {
+  width: 300px; max-width: 100%; align-self: flex-start;
+  background: #fff; border-radius: 18px; padding: 16px 18px; font-size: 14px; line-height: 1.4;
+  box-shadow: 0 4px 16px rgba(20,30,60,.08);
+}
+.panel h1 { font-size: 18px; margin: 0 0 4px; }
+.panel h2 { font-size: 13px; margin: 16px 0 6px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
+.panel label { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; }
+.panel select, .panel button { font: inherit; font-size: 14px; }
+.panel button { padding: 8px 14px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font-weight: 800; box-shadow: 0 3px 0 var(--accent-deep); cursor: pointer; }
+.panel button:active { transform: translateY(3px); box-shadow: none; }
+.panel p { margin: 6px 0; color: var(--ink-soft); }
+.legend { display: grid; grid-template-columns: 26px 1fr; gap: 6px 8px; align-items: center; }
+.legend span { width: 26px; height: 20px; border-radius: 6px; border: 2px solid var(--line); background: #fff; }
+</style>
+</head>
+<body>
+
+<div class="device" role="application" aria-label="Экран ребёнка">
+  <div class="topbar"><span class="stars">★★★★★</span> Состав числа · Числовая дорожка</div>
+  <section class="np">
+    <header class="goal">
+      <div class="goal__badge" aria-label="Ищем число">
+        <span class="goal__num" id="goalNum">5</span>
+        <span class="goal__dots" id="goalDots" hidden></span>
+      </div>
+    </header>
+    <div class="field">
+      <div class="board-frame">
+        <div class="board" id="board" data-focus></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<aside class="panel">
+  <h1>Числовая дорожка — макет</h1>
+  <p>Живой макет: нажимайте на синие клетки. Панель справа — для взрослого и для обсуждения, ребёнок её не видит.</p>
+
+  <h2>Поле</h2>
+  <label><select id="size"><option value="5">5 × 5, число 5</option><option value="10">10 × 10, число 7</option></select></label>
+
+  <h2>Предлагаемые параметры</h2>
+  <label><input type="checkbox" id="shuffle" checked> Пары вразброс (не 1+4, 2+3, 3+2…)</label>
+  <label>Отвлекающие:
+    <select id="distract">
+      <option value="far">далёкие (±2…3)</option>
+      <option value="near" selected>близкие (±1)</option>
+    </select></label>
+  <label><input type="checkbox" id="focus" checked> Приглушать недоступные клетки</label>
+  <label><input type="checkbox" id="arrows" checked> Стрелки от фишки</label>
+  <label><input type="checkbox" id="dots"> Точки под числом-целью</label>
+  <p><button id="restart">Начать заново</button></p>
+
+  <h2>Обозначения</h2>
+  <div class="legend">
+    <span style="background:var(--accent-deep);border-color:var(--accent-deep)"></span> здесь фишка
+    <span style="background:var(--accent-tint);border:3px solid var(--accent)"></span> можно ходить
+    <span style="background:var(--passed);border-color:#b9cdf5"></span> пройдено, синяя линия — путь
+    <span style="background:var(--dim-cell);border-color:#e1e7f0"></span> сейчас недоступно
+    <span style="background:var(--wrong-tint);border:3px solid var(--wrong)"></span> не та сумма (на 1 секунду)
+    <span style="background:repeating-conic-gradient(#172033 0 25%,#fff 0 50%) 0 0/8px 8px"></span> финиш — клетчатый флаг
+  </div>
+</aside>
+
+<script>
+const ROUTES = {
+  5: { number: 5, cols: 5, rows: 5, route: [5,6,7,8,13,18,17,16,21] },
+  10: { number: 7, cols: 10, rows: 10, route: [8,18,28,38,37,47,57,56,55,45,44,34,33,23,13,3,2,1,0,10,20,30,31,41,42,52,62,72,73,83,93,92] },
+};
+const ICON_START = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg>';
+const ICON_FINISH = '<svg viewBox="0 0 24 24"><path d="M6 3v18" stroke="#172033" stroke-width="2.4" stroke-linecap="round"/><path d="M7 4h12v9H7z" fill="#fff" stroke="#172033" stroke-width="1.6"/><path d="M7 4h3v3H7zM13 4h3v3h-3zM10 7h3v3h-3zM16 7h3v3h-3zM7 10h3v3H7zM13 10h3v3h-3z" fill="#172033"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#fbbf24" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+
+const $ = (id) => document.getElementById(id);
+const board = $("board");
+let task, path, wrongAt = null, wrongTimer = null;
+
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+const isNeighbor = (a, b, c) => Math.abs(Math.floor(a / c) - Math.floor(b / c)) + Math.abs(a % c - b % c) === 1;
+
+function build() {
+  const base = ROUTES[$("size").value];
+  const { number: n, cols, rows, route } = base;
+  const rand = rng(7 + n);
+  const inner = route.slice(1, -1);
+  // Пары на дорожке: по порядку (как сейчас) или вразброс без повторов подряд.
+  const all = Array.from({ length: n - 1 }, (_, i) => [i + 1, n - 1 - i]);
+  const seq = [];
+  for (let i = 0; i < inner.length; i++) {
+    if (!$("shuffle").checked) { seq.push(all[i % all.length]); continue; }
+    let p; do { p = all[Math.floor(rand() * all.length)]; } while (seq.length && (p === seq.at(-1) || p[0] === seq.at(-1)[0] + 1));
+    seq.push(p);
+  }
+  const far = $("distract").value === "far";
+  const cells = Array.from({ length: cols * rows }, (_, i) => {
+    if (i === route[0]) return [n, 0];
+    if (i === route.at(-1)) return [0, n];
+    const k = inner.indexOf(i);
+    if (k !== -1) return seq[k];
+    const delta = far ? (rand() < .5 ? -1 : 1) * (2 + Math.floor(rand() * 2)) : (rand() < .5 ? -1 : 1);
+    const total = Math.max(1, n + delta);
+    const a = Math.floor(rand() * (total + 1));
+    return [a, total - a];
+  });
+  task = { n, cols, rows, route, cells };
+  path = [route[0]];
+  $("goalNum").textContent = n;
+  $("goalDots").innerHTML = "<i></i>".repeat(n);
+  render();
+}
+
+function dirTo(from, to, c) {
+  if (to === from + 1) return "right"; if (to === from - 1) return "left";
+  if (to === from + c) return "down"; return "up";
+}
+
+function render() {
+  const { n, cols, rows, route, cells } = task;
+  const cur = path.at(-1), done = cur === route.at(-1);
+  board.style.setProperty("--cols", cols);
+  board.style.setProperty("--rows", rows);
+  board.dataset.size = rows;
+  board.toggleAttribute("data-focus", $("focus").checked);
+  board.toggleAttribute("data-done", done);
+  $("goalDots").hidden = !$("dots").checked;
+  board.innerHTML = "";
+  cells.forEach((p, i) => {
+    const visited = path.includes(i);
+    const move = !done && !visited && isNeighbor(cur, i, cols);
+    const state = i === cur ? "current" : visited ? "passed" : i === wrongAt ? "wrong" : move ? "move" : "idle";
+    const b = document.createElement("button");
+    b.className = "tile"; b.type = "button"; b.dataset.state = state;
+    if (i === route[0]) b.dataset.end = "start";
+    if (i === route.at(-1)) b.dataset.end = "finish";
+    b.disabled = !(move || state === "wrong");
+    b.innerHTML = `<span>${p[0]}<span class="plus">+</span>${p[1]}</span>`;
+    if (i === route[0]) b.insertAdjacentHTML("beforeend", `<span class="badge">${ICON_START}</span>`);
+    if (i === route.at(-1)) b.insertAdjacentHTML("beforeend", `<span class="badge badge--finish">${ICON_FINISH}</span>`);
+    if (state === "current" && !done) b.insertAdjacentHTML("beforeend", '<span class="token"></span>');
+    if ((state === "move") && $("arrows").checked) b.insertAdjacentHTML("beforeend", `<span class="arrow" data-dir="${dirTo(cur, i, cols)}"></span>`);
+    if (state === "wrong") b.insertAdjacentHTML("beforeend", `<span class="sumtag">= ${p[0] + p[1]}</span>`);
+    b.addEventListener("click", () => choose(i));
+    board.appendChild(b);
+  });
+  drawTrail();
+  if (done) board.insertAdjacentHTML("beforeend", `<div class="celebrate">${STAR}</div>`);
+}
+
+function drawTrail() {
+  // Перемычки только в промежутках между клетками: цифры остаются чистыми.
+  const tiles = board.children;
+  const box = board.getBoundingClientRect();
+  const size = tiles[0].getBoundingClientRect().width;
+  const reach = size * .06;
+  const segs = path.slice(1).map((to, k) => {
+    const a = tiles[path[k]].getBoundingClientRect(), b = tiles[to].getBoundingClientRect();
+    const ax = a.left - box.left + a.width / 2, ay = a.top - box.top + a.height / 2;
+    const bx = b.left - box.left + b.width / 2, by = b.top - box.top + b.height / 2;
+    const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    const half = (Math.abs(bx - ax) + Math.abs(by - ay) - size) / 2 + reach;
+    const dx = Math.sign(bx - ax) * half, dy = Math.sign(by - ay) * half;
+    return `<line x1="${mx - dx}" y1="${my - dy}" x2="${mx + dx}" y2="${my + dy}" stroke-width="${size * .16}"/>`;
+  });
+  board.insertAdjacentHTML("beforeend", `<svg class="trail" width="${box.width}" height="${box.height}">${segs.join("")}</svg>`);
+}
+
+function choose(i) {
+  const { n, cells, route } = task;
+  const p = cells[i];
+  if (p[0] + p[1] !== n) {
+    wrongAt = i; render();
+    clearTimeout(wrongTimer);
+    wrongTimer = setTimeout(() => { wrongAt = null; render(); }, 1100);
+    return;
+  }
+  wrongAt = null;
+  path.push(i);
+  render();
+}
+
+["size", "shuffle", "distract"].forEach((id) => $(id).addEventListener("change", build));
+["focus", "arrows", "dots"].forEach((id) => $(id).addEventListener("change", render));
+$("restart").addEventListener("click", build);
+addEventListener("resize", render);
+// ?steps=N — пройти N шагов (для скриншотов)
+build();
+const steps = Number(new URLSearchParams(location.search).get("steps") || 0);
+const wrong = new URLSearchParams(location.search).has("wrong");
+document.fonts.ready.then(() => {
+  for (let s = 0; s < steps; s++) choose(task.route[path.length]);
+  if (wrong) {
+    const cur = path.at(-1);
+    const w = task.cells.findIndex((p, i) => !path.includes(i) && isNeighbor(cur, i, task.cols) && p[0] + p[1] !== task.n);
+    if (w >= 0) { wrongAt = w; render(); }
+  }
+  render();
+});
+</script>
+</body>
+</html>
