@@ -174,6 +174,17 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         canRedo={history.current.future.length > 0}
         onBack={() => { setScreen("home"); setTest(null); }}
         onSolve={() => startSolve(test)}
+        onPaperDone={({ total, mistakes }) => {
+          // «Сделано на бумаге»: the printed sheet (the numbers the editor shows); mistakes not counted — no score
+          const at = Date.now();
+          const counted = mistakes != null;
+          onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: test.id, testTitle: test.title, attempt: null, locked: test.locked, mistakes: [] });
+          if (!counted) return;
+          const next = { ...test, lastResult: { right: total - mistakes, total, at, paper: true } };
+          setTest(next);
+          const saved = saveTest(next, accountKv);
+          setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
+        }}
       />
     );
   }

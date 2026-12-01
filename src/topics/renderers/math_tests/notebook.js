@@ -1,5 +1,6 @@
 // «Тетрадь: сложение и вычитание» (owner, 2026-12-01): the printed notebook of «Контрольные по математике» —
 // every case of adding and subtracting up to 1000 that primary school goes through, step by step, A5.
+// Not in «Готовые листы» since 2026-12-01 (owner: daily tests instead, daily.js) — kept as masks of the 23 topics.
 // One booklet (24 pages), five parts, each part from a new page: the new case first, then
 // «Повторение» — a block of an earlier case, so the skill isn't held only by today's page. Built from «Пример»
 // masks (mask.js); a part is unlocked, so every print and every solving has other numbers.

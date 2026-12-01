@@ -5,7 +5,7 @@
 // deletion reaches the other devices.
 import { normalizeBlock, newBlock, newId } from "./blocks.js";
 import { num, sign, cAny, cDig, cOpt } from "./mask.js";
-import { NOTEBOOK } from "./notebook.js";
+import { DAILY } from "./daily.js";
 import { FORMATS, PAPERS } from "./layout.js";
 
 export const KV_PREFIX = "math_tests:t:";
@@ -73,7 +73,7 @@ export const FINAL_1000 = [
 ];
 
 export const LIBRARY = [
-  ...NOTEBOOK,
+  ...DAILY,
   {
     id: "final1000", group: "Итоговые", title: "Итоговая до 1000", note: "плюс и минус, ±1 у круглых, разряды, столбик, сравнение — 2 листа",
     pages: 2,

@@ -4,11 +4,12 @@ import SheetSvg from "./SheetSvg";
 import Inspector from "./Inspector";
 import BlockPicker from "./BlockPicker";
 import PdfDialog from "./PdfDialog";
+import PaperDialog from "./PaperDialog";
 import { layoutTest, blanksOf, FORMATS } from "./layout.js";
 import { newBlock, newId, newSeed, normalizeBlock, blockTitle } from "./blocks.js";
 import { NARROW_QUERY, useFitScale, useMediaQuery } from "./hooks.js";
 import {
-  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconVideo, IconDice, IconLock, IconUnlock, IconTrash, IconPdf, IconSolve, IconChevUp, IconChevDown,
+  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconVideo, IconDice, IconLock, IconUnlock, IconTrash, IconPdf, IconPaperDone, IconSolve, IconChevUp, IconChevDown,
 } from "./icons";
 
 const THUMB_W = 116;
@@ -28,13 +29,14 @@ function Tool({ label, caption, onClick, disabled, on, danger, children }) {
 // undo/redo), one tool bar (page settings · the block tier in blue · PDF · «Решать» · zoom), the pages
 // as thumbnails on the left, the sheets in the middle, the selected block's panel on the right;
 // on a phone the panel is docked at the bottom.
-export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRedo, onBack, onSolve }) {
+export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRedo, onBack, onSolve, onPaperDone }) {
   const narrow = useMediaQuery(NARROW_QUERY);
   const canvasRef = useRef(null);
   const pageRefs = useRef([]);
   const [selectedId, setSelectedId] = useState(test.blocks[0]?.id ?? null);
   const [zoom, setZoom] = useState(1);
   const [pdfOpen, setPdfOpen] = useState(false);
+  const [paperOpen, setPaperOpen] = useState(false);
   const [dockOpen, setDockOpen] = useState(() => { try { return window.localStorage.getItem(DOCK_KEY) !== "0"; } catch { return true; } });
 
   const layout = useMemo(() => layoutTest(test), [test]);
@@ -133,6 +135,8 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     <Tool label="Удалить выбранный блок" caption="Удалить" danger onClick={remove} disabled={!block}><IconTrash /></Tool>
   </>;
   const pdfTool = <Tool label="Сохранить в PDF" caption="PDF" onClick={() => setPdfOpen(true)} disabled={!test.blocks.length}><IconPdf /></Tool>;
+  // the printed sheet was solved: the adult gives the video prize and records the lesson (PaperDialog)
+  const paperTool = <Tool label="Ученик решил лист на бумаге — записать и дать видео" caption="На бумаге" onClick={() => setPaperOpen(true)} disabled={total === 0}><IconPaperDone /></Tool>;
   const zoomEl = (
     <div className="mt-zoom" role="group" aria-label="Масштаб">
       <button type="button" onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)])} disabled={zoom === ZOOMS[0]} aria-label="Уменьшить">−</button>
@@ -153,7 +157,10 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     </div>
   );
 
-  const pdf = pdfOpen && <PdfDialog test={test} onClose={() => setPdfOpen(false)} />;
+  const pdf = <>
+    {pdfOpen && <PdfDialog test={test} onClose={() => setPdfOpen(false)} />}
+    {paperOpen && <PaperDialog test={test} total={total} onClose={() => setPaperOpen(false)} onRecord={(mistakes) => onPaperDone?.({ total, mistakes })} />}
+  </>;
 
   if (!narrow) {
     return (
@@ -165,6 +172,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
           <div className="mt-bar-group mt-bar-group--block" role="group" aria-label="Блок">{blockTools}</div>
           <span className="mt-sep" aria-hidden="true" />
           {pdfTool}
+          {paperTool}
           <span className="mt-fill" />
           {zoomEl}
           <button type="button" className="mt-solve-btn" onClick={onSolve} disabled={total === 0}><IconSolve />Решать на экране</button>
@@ -201,6 +209,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
         <span className="mt-sep" aria-hidden="true" />
         {nameTool}
         {pdfTool}
+        {paperTool}
         <span className="mt-sep" aria-hidden="true" />
         {pageTools}
       </div>
