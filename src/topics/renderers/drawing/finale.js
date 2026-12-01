@@ -14,6 +14,48 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null; horn?.stop(); meow?.stop(); cleanup?.(); cleanup = null;
   }
+  function playBoySmile(config) {
+    const parts = part => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === part);
+    const eyes = (config.eyes ?? []).map(eye => ({ ...eye, nodes: parts(eye.part) })), mouth = parts(config.mouth?.part);
+    if (eyes.length !== 2 || eyes.some(eye => !eye.nodes.length) || !mouth.length || !config.mouth.mask) return false;
+    const originals = [...eyes.flatMap(eye => eye.nodes), ...mouth].map(node => [node, node.getAttribute('transform')]);
+    const layer = document.createElementNS(ns, 'g'); layer.dataset.finale = 'boy-smile'; layer.setAttribute('aria-hidden', 'true'); layer.setAttribute('pointer-events', 'none');
+    const makePatch = (d, part) => { const node = document.createElementNS(ns, 'path'); node.setAttribute('d', d); node.setAttribute('fill', config.skin?.patchColor ?? '#f9e1ea'); node.setAttribute('stroke', config.skin?.patchColor ?? '#f9e1ea'); node.setAttribute('stroke-width', '3'); node.setAttribute('opacity', '0'); node.dataset.boySkinPatch = part; layer.append(node); return node; };
+    for (const eye of eyes) {
+      const outline = eye.nodes.find(node => node.tagName.toLowerCase() === 'path');
+      if (!outline) return false;
+      eye.patch = makePatch(outline.getAttribute('d'), eye.part);
+    }
+    const mouthPatch = makePatch(config.mouth.mask, 'mouth');
+    const colors = svg.querySelector('[data-layer="colors"]');
+    const eyeColors = eyes.flatMap(eye => eye.nodes.filter(node => node.parentNode === colors));
+    const positions = eyeColors.map(node => [node, node.parentNode, node.nextSibling]);
+    const foreground = document.createElementNS(ns, 'g'); foreground.dataset.boyEyesForeground = '';
+    if (colors) { colors.append(layer, foreground); for (const node of eyeColors) foreground.append(node); }
+    else svg.insertBefore(layer, svg.firstChild);
+    const whiteLayer = document.createElementNS(ns, 'g'); whiteLayer.dataset.boySmileFill = ''; whiteLayer.setAttribute('aria-hidden', 'true'); whiteLayer.setAttribute('pointer-events', 'none');
+    const white = document.createElementNS(ns, 'path'); white.setAttribute('d', config.mouth.mask); white.setAttribute('fill', '#fffefa'); white.setAttribute('stroke', 'none'); white.setAttribute('opacity', '0'); whiteLayer.append(white);
+    if (colors) colors.append(whiteLayer); else svg.insertBefore(whiteLayer, svg.querySelector('[data-layer="drawing"]'));
+    cleanup = () => { for (const [node, transform] of originals) { if (transform === null) node.removeAttribute('transform'); else node.setAttribute('transform', transform); } for (const [node, parent, next] of positions.slice().reverse()) parent.insertBefore(node, next?.parentNode === parent ? next : null); layer.remove(); foreground.remove(); whiteLayer.remove(); };
+    let elapsed = 0, last = performance.now();
+    function tick(now) {
+      elapsed += Math.min(64, now-last); last = now; const t = elapsed/1000;
+      const blink = Math.max(...[.5, 2.9, 5.0].map(start => smooth((t-start)/.18)*(1-smooth((t-start-.24)/.26))));
+      for (const eye of eyes) {
+        const [x, y] = eye.centre;
+        for (const node of eye.nodes) node.setAttribute('transform', `translate(${x} ${y}) scale(1 ${1-.94*blink}) translate(${-x} ${-y})`);
+        eye.patch.setAttribute('opacity', String(smooth(blink/.14)));
+      }
+      const smile = smooth((t-1.15)/.8)*(1-smooth((t-4.5)/.8));
+      const [mx, my] = config.mouth.centre;
+      const transform = `translate(${mx} ${my}) scale(${1+((config.mouth.maxScale ?? 1.28)-1)*smile} 1) translate(${-mx} ${-my})`;
+      for (const node of mouth) node.setAttribute('transform', transform);
+      white.setAttribute('transform', transform); white.setAttribute('opacity', smile > .001 ? '1' : '0');
+      mouthPatch.setAttribute('opacity', String(smooth(smile/.12)));
+      if (t >= 5.8) { stop(); return; } frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick); return true;
+  }
   function playRestingDog(config) {
     const parts = part => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === part);
     const tail = parts(config.tail?.part), eyes = (config.eyes ?? []).map(eye => ({ ...eye, nodes: parts(eye.part) }));
@@ -541,6 +583,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
+    if (config?.type === 'boy-smile') return playBoySmile(config);
     if (config?.type === 'resting-dog') return playRestingDog(config);
     if (config?.type === 'crocodile') return playCrocodile(config);
     if (config?.type === 'snowfall') return playSnowfall(config);

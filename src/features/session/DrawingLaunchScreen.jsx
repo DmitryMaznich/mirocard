@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useAppStore } from '@/core/store';
 import { readModeParams } from '@/shared/utils/topicUtils';
 import { loadTopicFileUrl } from '@/shared/hooks/useTopicFile';
@@ -21,6 +21,9 @@ export default function DrawingLaunchScreen() {
   const [selected, setSelected] = useState(() => returnScreen === 'session'
     ? readModeParams(links[`${studentId}_${topicId}`]?.params, mode).drawingCardId : null);
   const card = cards.find(card => card.id === selected);
+  useLayoutEffect(() => {
+    if (selected) (document.scrollingElement ?? document.documentElement).scrollTop = 0;
+  }, [selected]);
   if (card) return <ParamsScreen drawingCard={card} onDrawingBack={() => { setSelected(null); setReturnScreen(null); }} />;
   return <section className="screen drawing-launch-picker" aria-label={t("drawing.chooseLabel")}>
     <div className="screen-header"><button className="back-btn" aria-label={t("drawing.backToModes")} onClick={() => setScreen('modes')}><BackArrowIcon /></button><h1 className="screen-title">{t("drawing.chooseTitle")}</h1></div>

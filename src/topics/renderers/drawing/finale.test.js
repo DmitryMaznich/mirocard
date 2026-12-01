@@ -467,3 +467,33 @@ describe('resting puppy completion', () => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.stubGlobal('matchMedia', () => ({ matches: true })); expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(before);
   });
 });
+
+describe('boy blinking and smile', () => {
+  let before;
+  beforeEach(() => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="colors"><g data-finish-part="eye-left"><path d="M20 30L30 30L30 40Z"/></g><g data-finish-part="eye-right"><path d="M50 30L60 30L60 40Z"/></g><g data-finish-part="skin-face" opacity=".25"><path d="M0 0L90 90Z"/></g></g><g data-layer="drawing"><path data-finish-part="eye-left" d="M20 30L30 30L30 40Z"/><path data-finish-part="eye-right" d="M50 30L60 30L60 40Z"/><path data-finish-part="mouth" d="M30 60Q45 65 60 60" transform="translate(0 1)"/><path data-finish-part="mouth" d="M35 62Q45 75 60 60"/></g>';
+    before = svg.innerHTML;
+    controller = createDrawingFinale(svg, { finale: { type: 'boy-smile', eyes: [{ part: 'eye-left', centre: [25, 35] }, { part: 'eye-right', centre: [55, 35] }], mouth: { part: 'mouth', centre: [45, 65], mask: 'M35 62Q45 65 60 60Q45 75 35 62Z' }, skin: { patchColor: '#f9e1ea' } } });
+  });
+  it('blinks outline and pencil fill together, widens both smile curves and keeps their white interior aligned', () => {
+    expect(controller.play()).toBe(true); advance(740);
+    const eyes = [...svg.querySelectorAll('[data-layer="drawing"] [data-finish-part^="eye-"]')];
+    expect(eyes.every(node => node.getAttribute('transform').includes('scale(1 0.0'))).toBe(true);
+    expect(svg.querySelector('[data-boy-skin-patch="eye-left"]').getAttribute('opacity')).toBe('1');
+    expect(svg.querySelectorAll('[data-boy-eyes-foreground] > g')).toHaveLength(2);
+    advance(1500);
+    const mouths = [...svg.querySelectorAll('[data-layer="drawing"] [data-finish-part="mouth"]')];
+    expect(mouths[0].getAttribute('transform')).toContain('scale(1.28 1)');
+    expect(mouths[1].getAttribute('transform')).toBe(mouths[0].getAttribute('transform'));
+    expect(svg.querySelector('[data-boy-smile-fill] path').getAttribute('transform')).toBe(mouths[0].getAttribute('transform'));
+    advance(4000); expect(svg.innerHTML).toBe(before); expect(queue.size).toBe(0);
+  });
+  it('restores layer order and original transforms on replay, interruption or hiding; respects reduced motion', () => {
+    controller.play(); advance(2200); controller.play(); expect(svg.querySelectorAll('[data-finale="boy-smile"]')).toHaveLength(1);
+    expect(svg.querySelectorAll('[data-boy-eyes-foreground] > g')).toHaveLength(2);
+    controller.stop(); expect(svg.innerHTML).toBe(before);
+    controller.play(); advance(2200); vi.spyOn(document, 'hidden', 'get').mockReturnValue(true); document.dispatchEvent(new Event('visibilitychange')); expect(svg.innerHTML).toBe(before);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.stubGlobal('matchMedia', () => ({ matches: true })); expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(before);
+  });
+});

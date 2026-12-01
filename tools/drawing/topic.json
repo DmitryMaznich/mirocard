@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.54.0",
+    "version": "0.55.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -776,6 +776,14 @@
       "label": "Собака с косточкой",
       "image": "media/resting_puppy.svg",
       "lessonFile": "lessons/resting_puppy.json"
+    },
+    {
+      "id": "boy_in_sneakers",
+      "conceptId": "boy_in_sneakers",
+      "primary": true,
+      "label": "Мальчик в кедах",
+      "image": "media/boy_in_sneakers.svg",
+      "lessonFile": "lessons/boy_in_sneakers.json"
     },
     {
       "id": "first_lines:short_line",
