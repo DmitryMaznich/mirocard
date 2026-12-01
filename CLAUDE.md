@@ -246,6 +246,15 @@ recorded voice audio to replace browser TTS), and pitfalls already hit once this
 (don't repeat them — e.g. the raw `chrome --headless --window-size` CLI flag is silently
 ignored in some sandboxes, use Playwright instead when a screenshot's exact width matters).
 
+## Числовая дорожка (math_houses / number_path) — разбор и редизайн (2026-12-01)
+
+Методический разбор режима «Числовая дорожка» темы «Состав числа»: пары на дорожке идут по порядку
+(75–90 % ходов решаются без сложения), только близкие отвлекающие ±1, вопрос после финиша предложено убрать;
+редизайн — палитра математической семьи, контрастная подсветка хода, фишка, значки старта/финиша.
+Владелец принял всё, внедрено в колоде `math_houses` 1.3.6 (2026-12-01; рендерер в основном бандле, zip — только
+`topic.json` из `scripts/generate-math-houses.mjs`). **Read `docs/number-path-review.md` first**; макет
+`docs/mockups/number-path-2026-12-01/index.html`.
+
 ## Контрольные по математике (math_tests) — new topic (started 2026-11-11)
 
 Test-sheet constructor like `print_letters` (canvas, blocks, block panel, PDF) plus «Решать на экране»
