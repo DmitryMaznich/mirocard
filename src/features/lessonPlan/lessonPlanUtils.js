@@ -1,9 +1,9 @@
 export function createPlanItem(input) {
-  const { kind, topicId, mode, label, text } = input;
+  const { kind, topicId, mode, label, text, sortVariant } = input;
   return {
     id: crypto.randomUUID(),
     kind,
-    ...(kind === 'topic' ? { topicId, mode, label } : { text }),
+    ...(kind === 'topic' ? { topicId, mode, label, ...(sortVariant && { sortVariant }) } : { text }),
     createdAt: Date.now(),
   };
 }

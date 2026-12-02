@@ -106,6 +106,9 @@ export function handleAnswer(state, isCorrect, conceptId, cardId, options = {}) 
   state = recordResponse(state, isCorrect ? "correct" : "incorrect");
   if (isCorrect) {
     const scoreCount = Math.max(1, Math.round(Number(options.scoreCount) || 1));
+    if (state.mode.rewardOnCompletion) {
+      return { ...state, status: "answer_correct", correctCount: state.correctCount + scoreCount };
+    }
     const rewardPerMatrix = state.mode.type === GRAPHIC_MATRIX_MODE;
     const rewardPerPath = state.mode.type === "number_path" && numberPathRewardPerCard(state.tasks?.[state.taskIndex]?.size);
     const streakTarget = rewardPerPath ? 1 : 5 * (state.answersPerStar ?? 1);
@@ -266,6 +269,7 @@ export function handleQualityAnswer(state, quality, conceptId, cardId) {
 }
 
 export function handleAdvance(state) {
+  if (state.mode?.rewardOnCompletion && state.status !== "answer_correct") return state;
   state = markSessionAction(state);
   state = recordAdvance(state);
   if (state.mode?.rewardPerBlock) state = blockReward(state);
@@ -286,7 +290,11 @@ export function handleAdvance(state) {
         tasks: state.mode.reshuffleOnLoop ? reshuffleLoopTasks(state.tasks) : state.tasks,
       };
     }
-    return { ...rewardAttemptComplete(state), status: state.isDeckMode ? "deck_exhausted" : "completed" };
+    return {
+      ...rewardAttemptComplete(state),
+      status: state.isDeckMode ? "deck_exhausted" : "completed",
+      ...(state.mode?.rewardOnCompletion && { rewardEarnedCount: (state.rewardEarnedCount ?? 0) + 1 }),
+    };
   }
   // taskRetry counts the retries of THIS task (SessionScreen's remount key,
   // and renderers show their after-a-mistake help by it: comparison's dots in

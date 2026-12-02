@@ -1,3 +1,5 @@
+import ClothesSortTask from "../clothes_sort/ClothesSortTask";
+import { CLOTHES_SORT, CLOTHES_TOPIC_ID } from "../clothes_sort/mode";
 import { useState, useEffect } from "react";
 import { useAppStore } from "@/core/store";
 import { useTopicFile } from "@/shared/hooks/useTopicFile";
@@ -75,7 +77,13 @@ function AudioButton({ topicId, audioPath, playTopicFile, soundEnabled }) {
       onClick={(e) => { e.stopPropagation(); playTopicFile(topicId, audioPath); }}
       aria-label="Повторить"
     >
-      🔊
+      {topicId === CLOTHES_TOPIC_ID
+        ? <span className="session-audio-speaker-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+            </svg>
+          </span>
+        : "🔊"}
     </button>
   );
 }
@@ -131,17 +139,35 @@ function IntroTask({ task, mode, topicId, soundEnabled, playTopicFile, onAdvance
     else if (speechText && soundEnabled) speak(speechText);
   }, [task]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const picture = <CardArea topicId={topicId} card={task.card} />;
+  const label = (
+    <div className="session-label">
+      {mode?.answerPrefix && <span className="session-label__prefix">{mode.answerPrefix} </span>}
+      {task.label}
+    </div>
+  );
+  const audio = audioPath
+    ? <AudioButton topicId={topicId} audioPath={audioPath} playTopicFile={playTopicFile} soundEnabled={soundEnabled} />
+    : <SpeechButton text={speechText} soundEnabled={soundEnabled} />;
+
+  if (topicId === CLOTHES_TOPIC_ID) {
+    return (
+      <div className="session-body clothes-intro">
+        <button type="button" className="session-full-tap" onClick={onAdvance} aria-label={`${task.label}. Дальше`}>
+          {picture}
+          {label}
+        </button>
+        {audio}
+      </div>
+    );
+  }
+
   return (
     <button className="session-full-tap" onClick={onAdvance}>
-      <CardArea topicId={topicId} card={task.card} />
-      <div className="session-label">
-        {mode?.answerPrefix && <span className="session-label__prefix">{mode.answerPrefix} </span>}
-        {task.label}
-      </div>
+      {picture}
+      {label}
       <div className="session-hint">Нажми, чтобы продолжить</div>
-      {audioPath
-        ? <AudioButton topicId={topicId} audioPath={audioPath} playTopicFile={playTopicFile} soundEnabled={soundEnabled} />
-        : <SpeechButton text={speechText} soundEnabled={soundEnabled} />}
+      {audio}
     </button>
   );
 }
@@ -796,7 +822,12 @@ const TASK_RENDERERS = {
   sort_by_attribute:      SortByAttributeTask,
 };
 
-export default function FlashcardsRenderer({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, isTopicAudioPlaying, onCorrect, onIncorrect, onStreakReset, onAdvance, onQualityAnswer, onCardShown, onTap, onQuality }) {
+export default function FlashcardsRenderer({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, isTopicAudioPlaying, onCorrect, onIncorrect, onStreakReset, onAdvance, onQualityAnswer, onCardShown, onTap, onQuality, sessionStatus, interactionDisabled, rewardAttemptBlocked, onFinishWardrobe }) {
+  if (task?.type === CLOTHES_SORT) {
+    return <ClothesSortTask task={task} topicId={topicId} sessionStatus={sessionStatus}
+      interactionDisabled={interactionDisabled} rewardAttemptBlocked={rewardAttemptBlocked}
+      onCorrect={onCorrect} onStreakReset={onStreakReset} onFinishWardrobe={onFinishWardrobe} />;
+  }
   const TaskRenderer = TASK_RENDERERS[task?.type];
   if (!TaskRenderer) return <div className="session-body">Неизвестный тип задания: {task?.type}</div>;
   return (

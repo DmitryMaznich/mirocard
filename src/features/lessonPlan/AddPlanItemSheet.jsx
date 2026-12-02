@@ -1,3 +1,5 @@
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation";
+import { CLOTHES_SORT, sortVariantLabels } from "@/topics/renderers/clothes_sort/mode";
 import { useState } from "react";
 import { useAppStore } from "@/core/store";
 import Modal from "@/shared/components/Modal";
@@ -10,20 +12,28 @@ const TAB_TOPIC = "topic";
 const TAB_FREEFORM = "freeform";
 
 export default function AddPlanItemSheet({ onPick, onClose }) {
+  const { t } = useUiTranslation();
   const topicRecords = useAppStore((s) => s.topicRecords);
   const [tab, setTab] = useState(TAB_TOPIC);
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [freeText, setFreeText] = useState("");
+  const [selectingSortVariant, setSelectingSortVariant] = useState(false);
 
   const availableTopics = topicRecords.filter((r) => (r.modes?.length ?? 0) > 0);
   const selectedTopic = availableTopics.find((r) => r.meta.id === selectedTopicId) ?? null;
+  const sortMode = selectedTopic?.modes.find(mode => mode.id === CLOTHES_SORT);
 
-  function handlePickMode(mode) {
+  function handlePickMode(mode, sortVariant) {
+    if (mode.id === CLOTHES_SORT && !sortVariant) {
+      setSelectingSortVariant(true);
+      return;
+    }
     onPick({
       kind: "topic",
       topicId: selectedTopic.meta.id,
       mode: mode.id,
-      label: `${getTopicTitle(selectedTopic.meta.title)} · ${getTopicTitle(mode.ui?.title) || mode.id}`,
+      label: [getTopicTitle(selectedTopic.meta.title), getTopicTitle(mode.ui?.title) || mode.id, sortVariantLabels[sortVariant]].filter(Boolean).join(" · "),
+      ...(sortVariant && { sortVariant }),
     });
   }
 
@@ -60,7 +70,18 @@ export default function AddPlanItemSheet({ onPick, onClose }) {
         </ul>
       )}
 
-      {tab === TAB_TOPIC && selectedTopic && (
+      {tab === TAB_TOPIC && sortMode && selectingSortVariant && (
+        <ul className="lesson-plan-add-sheet__list" aria-label={sortMode.params.sortVariant.label.ru}>
+          {Object.entries(sortVariantLabels).map(([variant, label]) => (
+            <li key={variant}>
+              <button onClick={() => handlePickMode(sortMode, variant)}>{label}</button>
+            </li>
+          ))}
+          <li><button onClick={() => setSelectingSortVariant(false)}>← {t("common.back")}</button></li>
+        </ul>
+      )}
+
+      {tab === TAB_TOPIC && selectedTopic && !selectingSortVariant && (
         <ul className="lesson-plan-add-sheet__list">
           {selectedTopic.modes.filter(isPickableMode).map((mode) => (
             <li key={mode.id}>

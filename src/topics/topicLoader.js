@@ -9,6 +9,8 @@ import { semver } from "@/shared/utils/semver";
 import { applyReleaseTopicCopy } from "./releaseTopicCopy";
 import { MATH_HOUSE_MODES, NUMBER_PATH_MODE } from "./renderers/math_houses/numberPathConfig.js";
 
+import { CLOTHES_SORT, CLOTHES_TOPIC_ID, clothesSortMode } from "./renderers/clothes_sort/mode.js";
+
 export class TopicImportError extends Error {
   constructor(message) {
     super(message);
@@ -892,6 +894,12 @@ function buildFlashcardModes(meta, existingModes) {
     : DEFAULT_FLASHCARD_MODES;
   const withoutQA = base.filter((m) => m.id !== "question_answer");
   const sorted   = sortModes(withoutQA);
+  if (meta.id === CLOTHES_TOPIC_ID) {
+    const clothesModes = sorted.filter(mode => mode.id !== CLOTHES_SORT).map(mode => mode.type === "choose_all"
+      ? { ...mode, ui: { ...mode.ui, promptTemplate: "{label}" } }
+      : mode);
+    return [...clothesModes, clothesSortMode];
+  }
   if (!meta.questionKey) return sorted;
   const existingQA = base.find((m) => m.id === "question_answer");
   const qaMode = existingQA
@@ -2716,7 +2724,8 @@ function migrateRecord(record) {
     const allModes  = [...patchedModes, ...missing];
     const reordered = buildFlashcardModes(record.meta, allModes);
     const sameOrder = JSON.stringify(reordered.map((m) => m.id)) === JSON.stringify((record.modes ?? []).map((m) => m.id));
-    const hadPatches = patchedModes.some((m, i) => m !== (record.modes ?? [])[i]);
+    const hadPatches = patchedModes.some((m, i) => m !== (record.modes ?? [])[i])
+      || record.meta.id === CLOTHES_TOPIC_ID;
     const oldQA = (record.modes ?? []).find((m) => m.id === "question_answer");
     const newQA = reordered.find((m) => m.id === "question_answer");
     const hadQAParamChange = newQA && oldQA && !oldQA.params?.useKeyboard && !!newQA.params?.useKeyboard;
