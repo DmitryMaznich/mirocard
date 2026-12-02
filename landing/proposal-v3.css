@@ -591,6 +591,11 @@ summary::-webkit-details-marker{display:none}
 .faq__item{border-bottom:1px solid var(--line)}
 .faq__item:last-child{border-bottom:none}
 .faq__item>p{padding:0 24px 20px;font-size:15px;line-height:1.6;color:var(--copy)}
+.faq__answer{padding:0 24px 20px;display:flex;flex-direction:column;gap:10px}
+.faq__answer p{font-size:15px;line-height:1.6;color:var(--copy)}
+.faq__answer strong{color:var(--ink)}
+.faq__item a{color:var(--deep);font-weight:800;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+.faq__item a:hover{text-decoration-color:currentColor}
 .faq__question{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;font:700 16px/1.4 var(--font-display);color:var(--ink)}
 .faq__question:focus-visible{outline:3px solid var(--deep);outline-offset:-3px}
 .faq__icon{position:relative;flex:0 0 auto;width:22px;height:22px}

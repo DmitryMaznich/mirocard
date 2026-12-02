@@ -376,3 +376,22 @@
     })
     .catch(function(){ /* teaser stays empty — catalog overlay will retry on open */ });
 })();
+
+(function(){
+  /* Deep-linking into one FAQ answer (e.g. from an Instagram bio link):
+     a URL hash matching a .faq__item's id opens that <details> and scrolls to it. */
+  function openFromHash(){
+    var id = location.hash.slice(1);
+    if(!id) return;
+    var el = document.getElementById(id);
+    if(!el || !el.classList.contains('faq__item')) return;
+    el.open = true;
+    var revealParent = el.closest('.reveal');
+    if(revealParent) revealParent.classList.add('is-visible');
+    requestAnimationFrame(function(){
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+})();
