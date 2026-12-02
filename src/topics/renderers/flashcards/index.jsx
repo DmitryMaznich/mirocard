@@ -484,13 +484,14 @@ function FindNOption({ option, topicId, state, disabled, onClick }) {
 // tappable, so the child ends every trial on the correct answer instead of
 // guessing again (same as my_people «Покажи»). Finishing after a miss - or on
 // a single picture, where there is nothing to choose - counts as assisted.
-function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, onCorrect, onIncorrect, onStreakReset, onCardShown, onTap }) {
+function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, onCorrect, onIncorrect, onStreakReset, onCardShown, onTap, sessionStatus, interactionDisabled }) {
   const { speak } = useSpeech();
   const audioPath = task.promptAudio?.ru ?? null;
   // mode.errorless: always on, no setting (verbs_v2 «Покажи»).
   const errorless = mode?.errorless === true || sessionParams?.errorless === true;
   const [missed, setMissed] = useState(false);
   const [done, setDone] = useState(false);
+  const locked = done || interactionDisabled || (sessionStatus && sessionStatus !== "task_active");
 
   function playPrompt() {
     if (!soundEnabled) return;
@@ -508,9 +509,10 @@ function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopic
   }, [task, soundEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleOption(option) {
-    if (done) return;
+    if (locked) return;
     onTap?.(option.card.id, option.isTarget);
     if (!errorless) {
+      setDone(true);
       if (option.isTarget) onCorrect(task.targetConceptId, option.card.id);
       else                 onIncorrect(task.targetConceptId, option.card.id);
       return;
@@ -556,7 +558,7 @@ function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopic
           {inlinePrompt && promptControl}
         </div>
       )}
-      <div className={task.sceneImage ? "situation-emotion__choices" : undefined}>
+      <div className={task.sceneImage ? "situation-emotion__choices" : "find-n-choices"}>
         <div className="find-n-grid" style={{ "--cols": cols }}>
           <div className="find-n-inner">
             {task.options.map((option) => (
@@ -565,7 +567,7 @@ function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopic
                 option={option}
                 topicId={topicId}
                 state={optionState(option)}
-                disabled={errorless && missed && !option.isTarget}
+                disabled={locked || (errorless && missed && !option.isTarget)}
                 onClick={handleOption}
               />
             ))}
@@ -624,8 +626,10 @@ function EmotionSituationTask({ task, topicId, onCorrect, onIncorrect, onCardSho
   );
 }
 
-function ChooseWordTask({ task, topicId, onCorrect, onIncorrect, onCardShown, onTap }) {
+function ChooseWordTask({ task, topicId, onCorrect, onIncorrect, onCardShown, onTap, sessionStatus, interactionDisabled, tapToAdvance }) {
   const [result, setResult] = useState(null); // null | { optionId, outcome: "correct" | "incorrect" }
+
+  const locked = Boolean(result) || interactionDisabled || (sessionStatus && sessionStatus !== "task_active");
 
   useEffect(() => {
     setResult(null);
@@ -633,10 +637,14 @@ function ChooseWordTask({ task, topicId, onCorrect, onIncorrect, onCardShown, on
   }, [task]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleOption(option) {
-    if (result) return;
+    if (locked) return;
     onTap?.(option.conceptId, option.isTarget);
     const outcome = option.isTarget ? "correct" : "incorrect";
     setResult({ optionId: option.conceptId, outcome });
+    if (option.isTarget && tapToAdvance) {
+      onCorrect(task.conceptId, task.card.id);
+      return;
+    }
     setTimeout(() => {
       if (option.isTarget) onCorrect(task.conceptId, task.card.id);
       else                 onIncorrect(task.conceptId, task.card.id);
@@ -655,7 +663,7 @@ function ChooseWordTask({ task, topicId, onCorrect, onIncorrect, onCardShown, on
             <button
               key={option.conceptId}
               className={`choose-word-btn${stateClass}`}
-              disabled={!!result}
+              disabled={locked}
               onClick={() => handleOption(option)}
             >
               {option.label}
@@ -822,7 +830,7 @@ const TASK_RENDERERS = {
   sort_by_attribute:      SortByAttributeTask,
 };
 
-export default function FlashcardsRenderer({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, isTopicAudioPlaying, onCorrect, onIncorrect, onStreakReset, onAdvance, onQualityAnswer, onCardShown, onTap, onQuality, sessionStatus, interactionDisabled, rewardAttemptBlocked, onFinishWardrobe }) {
+export default function FlashcardsRenderer({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, isTopicAudioPlaying, onCorrect, onIncorrect, onStreakReset, onAdvance, onQualityAnswer, onCardShown, onTap, onQuality, sessionStatus, interactionDisabled, rewardAttemptBlocked, onFinishWardrobe, tapToAdvance }) {
   if (task?.type === CLOTHES_SORT) {
     return <ClothesSortTask task={task} topicId={topicId} sessionStatus={sessionStatus}
       interactionDisabled={interactionDisabled} rewardAttemptBlocked={rewardAttemptBlocked}
@@ -833,6 +841,9 @@ export default function FlashcardsRenderer({ task, mode, sessionParams, topicId,
   return (
     <TaskRenderer
       task={task}
+      sessionStatus={sessionStatus}
+      tapToAdvance={tapToAdvance}
+      interactionDisabled={interactionDisabled}
       mode={mode}
       sessionParams={sessionParams}
       topicId={topicId}

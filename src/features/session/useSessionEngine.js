@@ -901,6 +901,7 @@ export function useSessionEngine() {
   return {
     sessionState,
     currentTask,
+    tapToAdvance,
     mode,
     topicRecord,
     sessionParams: { ...sessionParams, strictStars: sessionState?.rewardPolicy?.version === 2 ? true : sessionState?.strictStars },

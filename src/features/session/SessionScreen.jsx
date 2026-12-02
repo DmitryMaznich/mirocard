@@ -8,6 +8,7 @@ import { RENDERER_REGISTRY } from "@/topics/registry";
 import { loadRenderer } from "@/topics/rendererLoader";
 import { accountKv } from "@/topics/accountKv";
 import { numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPathConfig.js";
+import { useChoiceFeedbackTap } from "./useChoiceFeedbackTap";
 import { useSessionEngine } from "./useSessionEngine";
 import { useLessonPlan } from "@/features/lessonPlan/LessonPlanContext";
 import { useAudio } from "@/shared/hooks/useAudio";
@@ -70,7 +71,7 @@ export default function SessionScreen() {
   const activeStudent   = students.find((s) => s.id === activeStudentId) ?? null;
 
   const {
-    sessionState, currentTask, mode, topicRecord, sessionParams,
+    sessionState, currentTask, tapToAdvance, mode, topicRecord, sessionParams,
     completedRecord, rewardProgress, streakCount, bestStreak, answersPerStar,
     rewardPending, clearRewardPending, rewardChangeReason,
     deckExhausted, sessionSaveError, handleRestartDeck, handleFinishDeck, finishCurrentSession,
@@ -259,6 +260,15 @@ export default function SessionScreen() {
     onAdvance();
   }, [adultConfirmAdvance, advanceGate, advanceGateKey, mode?.type, onAdvance, ownsFeedback, isAudioPlaying]);
 
+  const isChoiceTask = currentTask?.type === "find_n" || currentTask?.type === "choose_word_by_picture";
+  const advanceChoiceOnTap = isChoiceTask && isCorrectFeedback;
+  const choiceFeedbackHandlers = useChoiceFeedbackTap({
+    cardKey: `${sessionState?.id}:${taskIndex}:${sessionState?.taskRetry ?? 0}`,
+    feedback: advanceChoiceOnTap,
+    blocked: rewardPending || sessionExitPromptOpen,
+    advance: requestAdvance,
+  });
+
   useEffect(() => () => {
     if (pendingAudioAdvanceRef.current) clearInterval(pendingAudioAdvanceRef.current);
   }, []);
@@ -402,8 +412,9 @@ export default function SessionScreen() {
 
       {Renderer && currentTask ? (
         <div
-          className={`session-renderer-wrap${tapToAdvanceOnBoard && (!adultConfirmAdvance || isAdvanceReady) ? " session-renderer-wrap--tappable" : ""}`}
-          onClick={tapToAdvanceOnBoard ? requestAdvance : undefined}
+          className={`session-renderer-wrap${tapToAdvanceOnBoard && (!adultConfirmAdvance || isAdvanceReady) ? " session-renderer-wrap--tappable" : ""}${advanceChoiceOnTap ? " session-renderer-wrap--choice-advance" : ""}`}
+          {...(isChoiceTask ? choiceFeedbackHandlers : {})}
+          onClick={tapToAdvanceOnBoard && !advanceChoiceOnTap ? requestAdvance : undefined}
         >
           <Renderer
             key={rendererTaskKey}
@@ -411,6 +422,7 @@ export default function SessionScreen() {
             taskRetry={sessionState.taskRetry ?? 0}
             mode={mode}
             sessionStatus={status}
+            tapToAdvance={tapToAdvance}
             sessionId={sessionState.id}
             rewardAttemptBlocked={Boolean(sessionState.rewardAttemptBlocked)}
             interactionDisabled={rewardPending || sessionExitPromptOpen || (deckExhausted && !isWardrobe)}
