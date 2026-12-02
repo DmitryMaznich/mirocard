@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, MAX_PLACES, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
   formWhyNot, formOf, cAny, cAll, cOpt, cDig, num, sign,
@@ -69,6 +69,9 @@ export default function MaskEditor({ block, onPatch }) {
   }, []);
   const m = useMemo(() => fixSeeks(normalizeMask(block.mask)), [block.mask]);
   const [sel, setSel] = useState(null); // {kind: "cell", row, cell} | {kind: "sign", row} | {kind: "add"}
+  // a cell or a sign picked: the open legend folds, so the picker stands right under the paper (owner, 2026-12-02)
+  const legendRef = useRef(null);
+  useEffect(() => { if (sel && legendRef.current?.open) legendRef.current.open = false; }, [sel]);
   const lim = useMemo(() => limits(m), [m]);
   const built = buildBlock(block);
   const why = formWhyNot(m);
@@ -241,7 +244,7 @@ export default function MaskEditor({ block, onPatch }) {
       {/* the legend is the constructor's own key: right under the paper, joined to it (owner, 2026-12-02) */}
       <div className="mx-sheet">
         <div className="mx-page" style={{ width: cols * R, height: (k + 3) * R, "--mx-r": `${R}px` }}>{items}</div>
-        <details className="mx-legend">
+        <details className="mx-legend" ref={legendRef}>
           <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win">?</i></span></summary>
           <div className="mx-lgd">
             <h4>Клетка — цифра в разряде</h4>
