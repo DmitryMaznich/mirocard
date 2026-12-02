@@ -238,7 +238,40 @@ export default function MaskEditor({ block, onPatch }) {
         ))}
       </details>
 
-      <div className="mx-page" style={{ width: cols * R, height: (k + 3) * R, "--mx-r": `${R}px` }}>{items}</div>
+      {/* the legend is the constructor's own key: right under the paper, joined to it (owner, 2026-12-02) */}
+      <div className="mx-sheet">
+        <div className="mx-page" style={{ width: cols * R, height: (k + 3) * R, "--mx-r": `${R}px` }}>{items}</div>
+        <details className="mx-legend">
+          <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win">?</i></span></summary>
+          <div className="mx-lgd">
+            <h4>Клетка — цифра в разряде</h4>
+            <div className="mx-lgd-grid">
+              <div><i className="mx-m mx-m--any" /><span>любая<small>0 — не в начале числа</small></span></div>
+              <div><i className="mx-m mx-m--all">0–9</i><span>любая с нулём<small>и в начале, и само число 0</small></span></div>
+              <div><i className="mx-m mx-m--fix">7</i><span>только эта</span></div>
+              <div><i className="mx-m mx-m--lim"><b>≥</b>5</i><span>граница<small>≥ эта и больше, ≤ и меньше</small></span></div>
+              <div><i className="mx-m mx-m--opt" /><span>или нет<small>старший разряд — то есть, то нет</small></span></div>
+              <div><i className="mx-m mx-m--add" /><span>добавить разряд</span></div>
+            </div>
+            <h4>Знак</h4>
+            <div className="mx-lgd-grid">
+              <div><i className="mx-m mx-m--chip">±</i><span>действие<small>+ − или ± вперемешку</small></span></div>
+              <div><i className="mx-m mx-m--rel">=</i><span>отношение<small>= или ≶, одно на пример</small></span></div>
+              <div><i className="mx-m mx-m--addchip" /><span>добавить знак и число</span></div>
+              <div />
+              <div><i className="mx-m mx-rg mx-rg--none"><TenIcon /></i><span>без перехода<small>через десяток</small></span></div>
+              <div><i className="mx-m mx-rg mx-rg--with"><TenIcon /></i><span>с переходом<small>через десяток</small></span></div>
+              <div><i className="mx-m mx-rg mx-rg--any"><TenIcon mode="any" /></i><span>как выпадет</span></div>
+              <div><i className="mx-m mx-rg mx-rg--with"><TenIcon dir="l" /></i><span>дуга по знаку<small>«+» вправо, «−» влево, «±» в обе</small></span></div>
+            </div>
+            <h4>Пишет ребёнок</h4>
+            <div className="mx-lgd-grid">
+              <div><i className="mx-m mx-m--tog">?</i><span>включить окошко<small>у числа; можно несколько</small></span></div>
+              <div><i className="mx-m mx-m--win">?</i><span>окошко<small>клетки — форма ответа, ребёнок её не видит</small></span></div>
+            </div>
+          </div>
+        </details>
+      </div>
       {picker}
       {[...new Set(warns)].map((w) => <p key={w} className="mx-warn">{w}</p>)}
       {built.why ? <p className="mx-warn">{built.why}</p> : fresh < block.count ? <p className="mx-note">Разных примеров нашлось только {fresh} — на листе они повторяются.</p> : null}
@@ -251,36 +284,6 @@ export default function MaskEditor({ block, onPatch }) {
       </div>
       {rel && (why.chain || why.column) && <p className="mx-why">{[why.chain, why.column].filter(Boolean).join(". ")}.</p>}
 
-      <details className="mx-legend">
-        <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win">?</i></span></summary>
-        <div className="mx-lgd">
-          <h4>Клетка — цифра в разряде</h4>
-          <div className="mx-lgd-grid">
-            <div><i className="mx-m mx-m--any" /><span>любая<small>0 — не в начале числа</small></span></div>
-            <div><i className="mx-m mx-m--all">0–9</i><span>любая с нулём<small>и в начале, и само число 0</small></span></div>
-            <div><i className="mx-m mx-m--fix">7</i><span>только эта</span></div>
-            <div><i className="mx-m mx-m--lim"><b>≥</b>5</i><span>граница<small>≥ эта и больше, ≤ и меньше</small></span></div>
-            <div><i className="mx-m mx-m--opt" /><span>или нет<small>старший разряд — то есть, то нет</small></span></div>
-            <div><i className="mx-m mx-m--add" /><span>добавить разряд</span></div>
-          </div>
-          <h4>Знак</h4>
-          <div className="mx-lgd-grid">
-            <div><i className="mx-m mx-m--chip">±</i><span>действие<small>+ − или ± вперемешку</small></span></div>
-            <div><i className="mx-m mx-m--rel">=</i><span>отношение<small>= или ≶, одно на пример</small></span></div>
-            <div><i className="mx-m mx-m--addchip" /><span>добавить знак и число</span></div>
-            <div />
-            <div><i className="mx-m mx-rg mx-rg--none"><TenIcon /></i><span>без перехода<small>через десяток</small></span></div>
-            <div><i className="mx-m mx-rg mx-rg--with"><TenIcon /></i><span>с переходом<small>через десяток</small></span></div>
-            <div><i className="mx-m mx-rg mx-rg--any"><TenIcon mode="any" /></i><span>как выпадет</span></div>
-            <div><i className="mx-m mx-rg mx-rg--with"><TenIcon dir="l" /></i><span>дуга по знаку<small>«+» вправо, «−» влево, «±» в обе</small></span></div>
-          </div>
-          <h4>Пишет ребёнок</h4>
-          <div className="mx-lgd-grid">
-            <div><i className="mx-m mx-m--tog">?</i><span>включить окошко<small>у числа; можно несколько</small></span></div>
-            <div><i className="mx-m mx-m--win">?</i><span>окошко<small>клетки — форма ответа, ребёнок её не видит</small></span></div>
-          </div>
-        </div>
-      </details>
     </div>
   );
 }

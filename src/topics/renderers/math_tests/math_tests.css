@@ -253,6 +253,10 @@
 /* ── «Пример»: the mask editor (MaskEditor.jsx, 2026-11-30). The example on a notebook page like a column:
    teal — what the adult sets, beige with ink — a fixed digit, blue — what the child writes. ── */
 .mx { display: flex; flex-direction: column; gap: 8px; }
+/* the paper and its legend are one piece: the legend hangs right under the paper, as wide as it (owner, 2026-12-02) */
+.mx-sheet { display: flex; flex-direction: column; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--mt-line); overflow: hidden; }
+.mx-sheet > .mx-page { border-radius: 0; }
+.mx-sheet > .mx-legend { border-radius: 0; box-shadow: none; border-top: 1px solid var(--mt-line); }
 .mx-typical, .mx-legend { border-radius: 12px; background: var(--mt-strip); }
 .mx-legend { background: #fff; box-shadow: 0 0 0 1px var(--mt-line); }
 .mx-typical summary, .mx-legend summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 900; font-size: 13.5px; color: var(--mt-teal-dark); }
