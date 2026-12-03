@@ -1,3 +1,5 @@
+import ClothesSortTask from "../clothes_sort/ClothesSortTask";
+import { CLOTHES_SORT, CLOTHES_TOPIC_ID } from "../clothes_sort/mode";
 import { useState, useEffect } from "react";
 import { useAppStore } from "@/core/store";
 import { useTopicFile } from "@/shared/hooks/useTopicFile";
@@ -75,7 +77,13 @@ function AudioButton({ topicId, audioPath, playTopicFile, soundEnabled }) {
       onClick={(e) => { e.stopPropagation(); playTopicFile(topicId, audioPath); }}
       aria-label="Повторить"
     >
-      🔊
+      {topicId === CLOTHES_TOPIC_ID
+        ? <span className="session-audio-speaker-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+            </svg>
+          </span>
+        : "🔊"}
     </button>
   );
 }
@@ -131,17 +139,35 @@ function IntroTask({ task, mode, topicId, soundEnabled, playTopicFile, onAdvance
     else if (speechText && soundEnabled) speak(speechText);
   }, [task]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const picture = <CardArea topicId={topicId} card={task.card} />;
+  const label = (
+    <div className="session-label">
+      {mode?.answerPrefix && <span className="session-label__prefix">{mode.answerPrefix} </span>}
+      {task.label}
+    </div>
+  );
+  const audio = audioPath
+    ? <AudioButton topicId={topicId} audioPath={audioPath} playTopicFile={playTopicFile} soundEnabled={soundEnabled} />
+    : <SpeechButton text={speechText} soundEnabled={soundEnabled} />;
+
+  if (topicId === CLOTHES_TOPIC_ID) {
+    return (
+      <div className="session-body clothes-intro">
+        <button type="button" className="session-full-tap" onClick={onAdvance} aria-label={`${task.label}. Дальше`}>
+          {picture}
+          {label}
+        </button>
+        {audio}
+      </div>
+    );
+  }
+
   return (
     <button className="session-full-tap" onClick={onAdvance}>
-      <CardArea topicId={topicId} card={task.card} />
-      <div className="session-label">
-        {mode?.answerPrefix && <span className="session-label__prefix">{mode.answerPrefix} </span>}
-        {task.label}
-      </div>
+      {picture}
+      {label}
       <div className="session-hint">Нажми, чтобы продолжить</div>
-      {audioPath
-        ? <AudioButton topicId={topicId} audioPath={audioPath} playTopicFile={playTopicFile} soundEnabled={soundEnabled} />
-        : <SpeechButton text={speechText} soundEnabled={soundEnabled} />}
+      {audio}
     </button>
   );
 }
@@ -458,13 +484,14 @@ function FindNOption({ option, topicId, state, disabled, onClick }) {
 // tappable, so the child ends every trial on the correct answer instead of
 // guessing again (same as my_people «Покажи»). Finishing after a miss - or on
 // a single picture, where there is nothing to choose - counts as assisted.
-function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, onCorrect, onIncorrect, onStreakReset, onCardShown, onTap }) {
+function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, onCorrect, onIncorrect, onStreakReset, onCardShown, onTap, sessionStatus, interactionDisabled }) {
   const { speak } = useSpeech();
   const audioPath = task.promptAudio?.ru ?? null;
   // mode.errorless: always on, no setting (verbs_v2 «Покажи»).
   const errorless = mode?.errorless === true || sessionParams?.errorless === true;
   const [missed, setMissed] = useState(false);
   const [done, setDone] = useState(false);
+  const locked = done || interactionDisabled || (sessionStatus && sessionStatus !== "task_active");
 
   function playPrompt() {
     if (!soundEnabled) return;
@@ -482,9 +509,10 @@ function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopic
   }, [task, soundEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleOption(option) {
-    if (done) return;
+    if (locked) return;
     onTap?.(option.card.id, option.isTarget);
     if (!errorless) {
+      setDone(true);
       if (option.isTarget) onCorrect(task.targetConceptId, option.card.id);
       else                 onIncorrect(task.targetConceptId, option.card.id);
       return;
@@ -530,7 +558,7 @@ function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopic
           {inlinePrompt && promptControl}
         </div>
       )}
-      <div className={task.sceneImage ? "situation-emotion__choices" : undefined}>
+      <div className={task.sceneImage ? "situation-emotion__choices" : "find-n-choices"}>
         <div className="find-n-grid" style={{ "--cols": cols }}>
           <div className="find-n-inner">
             {task.options.map((option) => (
@@ -539,7 +567,7 @@ function FindNTask({ task, mode, sessionParams, topicId, soundEnabled, playTopic
                 option={option}
                 topicId={topicId}
                 state={optionState(option)}
-                disabled={errorless && missed && !option.isTarget}
+                disabled={locked || (errorless && missed && !option.isTarget)}
                 onClick={handleOption}
               />
             ))}
@@ -598,8 +626,10 @@ function EmotionSituationTask({ task, topicId, onCorrect, onIncorrect, onCardSho
   );
 }
 
-function ChooseWordTask({ task, topicId, onCorrect, onIncorrect, onCardShown, onTap }) {
+function ChooseWordTask({ task, topicId, onCorrect, onIncorrect, onCardShown, onTap, sessionStatus, interactionDisabled, tapToAdvance }) {
   const [result, setResult] = useState(null); // null | { optionId, outcome: "correct" | "incorrect" }
+
+  const locked = Boolean(result) || interactionDisabled || (sessionStatus && sessionStatus !== "task_active");
 
   useEffect(() => {
     setResult(null);
@@ -607,10 +637,14 @@ function ChooseWordTask({ task, topicId, onCorrect, onIncorrect, onCardShown, on
   }, [task]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleOption(option) {
-    if (result) return;
+    if (locked) return;
     onTap?.(option.conceptId, option.isTarget);
     const outcome = option.isTarget ? "correct" : "incorrect";
     setResult({ optionId: option.conceptId, outcome });
+    if (option.isTarget && tapToAdvance) {
+      onCorrect(task.conceptId, task.card.id);
+      return;
+    }
     setTimeout(() => {
       if (option.isTarget) onCorrect(task.conceptId, task.card.id);
       else                 onIncorrect(task.conceptId, task.card.id);
@@ -629,7 +663,7 @@ function ChooseWordTask({ task, topicId, onCorrect, onIncorrect, onCardShown, on
             <button
               key={option.conceptId}
               className={`choose-word-btn${stateClass}`}
-              disabled={!!result}
+              disabled={locked}
               onClick={() => handleOption(option)}
             >
               {option.label}
@@ -796,12 +830,20 @@ const TASK_RENDERERS = {
   sort_by_attribute:      SortByAttributeTask,
 };
 
-export default function FlashcardsRenderer({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, isTopicAudioPlaying, onCorrect, onIncorrect, onStreakReset, onAdvance, onQualityAnswer, onCardShown, onTap, onQuality }) {
+export default function FlashcardsRenderer({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, isTopicAudioPlaying, onCorrect, onIncorrect, onStreakReset, onAdvance, onQualityAnswer, onCardShown, onTap, onQuality, sessionStatus, interactionDisabled, rewardAttemptBlocked, onFinishWardrobe, tapToAdvance }) {
+  if (task?.type === CLOTHES_SORT) {
+    return <ClothesSortTask task={task} topicId={topicId} sessionStatus={sessionStatus}
+      interactionDisabled={interactionDisabled} rewardAttemptBlocked={rewardAttemptBlocked}
+      onCorrect={onCorrect} onStreakReset={onStreakReset} onFinishWardrobe={onFinishWardrobe} />;
+  }
   const TaskRenderer = TASK_RENDERERS[task?.type];
   if (!TaskRenderer) return <div className="session-body">Неизвестный тип задания: {task?.type}</div>;
   return (
     <TaskRenderer
       task={task}
+      sessionStatus={sessionStatus}
+      tapToAdvance={tapToAdvance}
+      interactionDisabled={interactionDisabled}
       mode={mode}
       sessionParams={sessionParams}
       topicId={topicId}

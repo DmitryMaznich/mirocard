@@ -1,3 +1,6 @@
+import { generateWardrobeTasks } from "@/topics/renderers/clothes_sort/engine";
+import { getWardrobeLocation } from "@/topics/renderers/clothes_sort/photos";
+import { CLOTHES_SORT, getSortVariant, wardrobePlacementDelay, withWardrobeCompletion } from "@/topics/renderers/clothes_sort/mode";
 import { exposureKey } from '@/features/myPeople/peopleLearning';
 import { saveLearningDocument } from '@/features/myPeople/peopleLearningStore';
 import { PEOPLE_MODE_ID, generateLearningTasks } from '@/features/myPeople/peopleLearning';
@@ -61,6 +64,9 @@ export function resolveModeSelection(topicRecord, mode, link, isReading, activeT
   // ZIP renderers forward intermediate mistakes; the engine applies strictness.
   let sessionParams = { ...applyParamLimits(mode?.params, readModeParams(link.params, mode)), strictStars: true,
     rewardPolicyVersion: 2, rewardLossMode: settings.lossMode };
+  if (mode?.type === CLOTHES_SORT) {
+    return { sessionParams: { ...sessionParams, sortVariant: getSortVariant(sessionParams) }, selectedConceptIds: [] };
+  }
   if (mode?.type === "number_path") {
     sessionParams = normalizeNumberPathParams(sessionParams);
   }
@@ -319,7 +325,8 @@ export function useSessionEngine() {
   };
   const isReading = topicRecord?.meta.renderer === "reading";
   const { sessionParams, selectedConceptIds } = resolveModeSelection(topicRecord, baseMode, link, isReading, activeTextId);
-  const mode = modeWithParamEvaluation(baseMode, sessionParams);
+  const mode = withWardrobeCompletion(modeWithParamEvaluation(baseMode, sessionParams), sessionParams);
+  const isWardrobe = Boolean(mode?.rewardOnCompletion) && mode.type === CLOTHES_SORT;
 
   const [sessionState, setSessionState] = useState(() => {
     const generatedState = buildGeneratedSessionState({
@@ -336,7 +343,7 @@ export function useSessionEngine() {
     });
     if (!generatedState) return null;
 
-    return restoreActiveSessionState(activeSessionSnapshot, {
+    const restored = restoreActiveSessionState(activeSessionSnapshot, {
       studentId: activeStudentId,
       topicId: activeTopicId,
       textId: isReading ? activeTextId : null,
@@ -349,7 +356,17 @@ export function useSessionEngine() {
       rewardPolicy: generatedState.rewardPolicy,
       rewardSettings: generatedState.rewardSettings,
       strictStars: generatedState.strictStars,
-    }) ?? generatedState;
+    });
+    if (isWardrobe && restored && !restored.mode?.rewardOnCompletion) {
+      // Carry over the garments still visible in the old closet and the current card.
+      const current = restored.tasks[restored.taskIndex];
+      const kept = [...current.placed, current.photo];
+      return {
+        ...restored, mode, tasks: generateWardrobeTasks(topicRecord.cards, kept),
+        taskIndex: kept.length - 1, streakCount: 0, rewardEarnedCount: 0,
+      };
+    }
+    return restored ?? generatedState;
   });
   const { getActiveDurationMs } = useActiveSessionTimer(
     Boolean(sessionState && sessionState.status !== "completed"),
@@ -705,7 +722,7 @@ export function useSessionEngine() {
   }, []);
 
   const onCorrect = useCallback((conceptId, cardId, options = {}) => {
-    if (options.assisted) {
+    if (options.assisted && !isWardrobe) {
       setSessionState((s) => {
         const next = advanceTask(recordResponse(markSessionAction(withWork(s, options.work)), "assisted"));
         if (next.status === "deck_exhausted") { setDeckExhausted(true); return next; }
@@ -716,6 +733,9 @@ export function useSessionEngine() {
     }
     setSessionState((prev) => {
       const s = withWork(prev, options.work);
+      if (options.assisted) {
+        return { ...recordResponse(markSessionAction(s), "assisted"), status: "answer_correct" };
+      }
       if ((s.mode?.type === "number_path" || isGridDrawingMode(s.mode?.type)) && s.status !== "task_active") return s;
       if (s.mode?.evaluation === "instant") {
         const next = handleInstantCorrect(s, conceptId, cardId);
@@ -730,8 +750,8 @@ export function useSessionEngine() {
       return next;
     });
 
-    // Number Path and the grid drawing modes manage their post-completion timing.
-    const shouldAutoAdvance = mode?.type !== "number_path" && !isGridDrawingMode(mode?.type)
+    // Number Path, grid drawing, and the wardrobe manage their own timing.
+    const shouldAutoAdvance = !isWardrobe && mode?.type !== "number_path" && !isGridDrawingMode(mode?.type)
       && (options.autoAdvance === true || !tapToAdvance);
     if (shouldAutoAdvance && !adultConfirmAdvance) {
       const delayMs = options.autoAdvance === true
@@ -756,7 +776,7 @@ export function useSessionEngine() {
         else advance();
       }, delayMs);
     }
-  }, [adultConfirmAdvance, tapToAdvance, autoAdvanceDelay, advanceTask, mode?.type]);
+  }, [adultConfirmAdvance, tapToAdvance, autoAdvanceDelay, advanceTask, mode?.type, isWardrobe]);
 
   // `answer`: what the child gave on a check task (place_value «Контрольная работа»).
   const onIncorrect = useCallback((conceptId, cardId, answer) => {
@@ -821,16 +841,19 @@ export function useSessionEngine() {
     return () => clearTimeout(timer);
   }, [mode?.id, sessionState, tapToAdvance, autoAdvanceDelay, rewardPending]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const advanceGridDrawingCard = useEffectEvent(() => onAdvance());
+  const advanceCompletedCard = useEffectEvent(() => onAdvance());
+  const wardrobeZone = isWardrobe && sessionState?.status === "answer_correct"
+    ? getWardrobeLocation(sessionState.tasks[sessionState.taskIndex].photo)
+    : null;
 
-  // A grid drawing card advances after showing the finished drawing. Scheduling from
-  // session state also resumes an already credited card after a reload.
+  // Schedule from session state so a completed card also advances after reload.
   useEffect(() => {
-    if (!isGridDrawingMode(mode?.type) || sessionState?.status !== "answer_correct"
+    if ((!isGridDrawingMode(mode?.type) && !wardrobeZone) || sessionState?.status !== "answer_correct"
         || rewardPending || rewardPendingRef.current) return;
-    const timer = setTimeout(() => advanceGridDrawingCard(), 650);
+    const delay = wardrobeZone ? wardrobePlacementDelay(wardrobeZone) : 650;
+    const timer = setTimeout(() => advanceCompletedCard(), delay);
     return () => clearTimeout(timer);
-  }, [mode?.type, sessionState?.status, sessionState?.taskIndex, rewardPending]);
+  }, [mode?.type, sessionState?.status, sessionState?.taskIndex, rewardPending, wardrobeZone]);
 
   const onQualityAnswer = useCallback((quality, conceptId, cardId) => {
     setSessionState((s) => {
@@ -878,6 +901,7 @@ export function useSessionEngine() {
   return {
     sessionState,
     currentTask,
+    tapToAdvance,
     mode,
     topicRecord,
     sessionParams: { ...sessionParams, strictStars: sessionState?.rewardPolicy?.version === 2 ? true : sessionState?.strictStars },

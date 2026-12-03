@@ -2,6 +2,15 @@ import { NUMBER_COMPOSITION_ICON, NUMBER_PATH_ICON } from "./renderers/math_hous
 import { uiFallbackChain } from "../../shared/ui-languages.mjs";
 
 const BUILTIN_ASSETS = {
+  "media/icons/clothes_sort.svg": `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#e4f1ed"/>
+  <g stroke="#2a6b60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M66 31a7 7 0 1 1 9 7c-5 2-7 4-7 8v2l27 16a4 4 0 0 1-2 7H43a4 4 0 0 1-2-7l27-16" fill="none"/>
+    <path d="M24 79h80l-6 20a8 8 0 0 1-8 6H38a8 8 0 0 1-8-6z" fill="#fffaf4"/>
+    <path d="M64 80v23" />
+  </g>
+</svg>`,
   // «Сегодня» (daily_orientation, 2026-11-25): a calendar page with today
   // picked out and a clock in the screen's hand colours -- what day, what time.
   "media/avatar_daily_orientation.svg": `

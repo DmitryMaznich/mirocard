@@ -1,3 +1,4 @@
+import { CLOTHES_SORT, clothesSortMode, getSortVariant, sortVariantLabels } from "@/topics/renderers/clothes_sort/mode";
 import PeopleLearningSummary from '@/features/myPeople/PeopleLearningSummary';
 import { useState, useEffect } from "react";
 import { aboutMeQuestionLabel, mainWord } from "@/topics/renderers/my_people/engine";
@@ -162,6 +163,7 @@ function LegacySessionSummary() {
         <div className="summary-topic-label">
           {getTopicTitle(topicRecord?.meta.title) || session.topicId}
           {sessionText ? ` · ${getTopicTitle(sessionText.title)}` : ""}
+          {session.modeId === CLOTHES_SORT && ` · ${clothesSortMode.ui.title} · ${sortVariantLabels[getSortVariant(session.paramsSnapshot)]}`}
           {session.topicId === "word_formation_soup" && session.paramsSnapshot?.materialSet === "transfer" ? " · Новые сочетания: перенос" : ""}
           {session.topicId === "word_formation_soup" && session.modeId === "season_form_pick"
             ? session.paramsSnapshot?.activityStage === "check" || session.paramsSnapshot?.materialSet === "transfer"

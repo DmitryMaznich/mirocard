@@ -12398,6 +12398,12 @@ button {
 }
 .session-renderer-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .session-renderer-wrap--tappable { cursor: pointer; }
+/* After feedback, a tap over an already answered option belongs to the board.
+   Hit the board even where the browser suppresses clicks on disabled buttons. */
+.session-renderer-wrap--choice-advance .find-n-option,
+.session-renderer-wrap--choice-advance .choose-word-btn { pointer-events: none; }
+.session-renderer-wrap:has(.session-body--find-n, .session-body--choose-word) { touch-action: manipulation; }
+
 
 /* ─── Session feedback overlays ──────────────────────────────────────────── */
 .session-fb-overlay {
@@ -12919,6 +12925,16 @@ button {
   height: auto;
   max-width: 100%;
   max-height: 100%;
+}
+/* A clothes photo grid must fit the area between the prompt and replay button. */
+.session-screen--clothes .session-body--find-n .find-n-choices {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.session-screen--clothes .find-n-choices .find-n-inner {
+  height: min(100%, calc((100cqw - 16px) * var(--rows, 2) / var(--cols, 2)));
 }
 .find-n-option {
   border: none;

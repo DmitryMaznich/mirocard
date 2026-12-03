@@ -19,6 +19,7 @@ export default function RewardVideoModal({
   settingsOverride,
   onDismiss,
   title = "Молодец! 🎉",
+  showSeriesStars = true,
   continueLabel = "Продолжать занятие",
 }) {
   const currentSettings = useRewardSettings(studentId);
@@ -219,7 +220,7 @@ export default function RewardVideoModal({
       {!videoId && (
         <div className="reward-modal-overlay" onClick={onDismiss}>
           <div className="reward-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="reward-modal__stars">⭐⭐⭐⭐⭐</div>
+            <div className="reward-modal__stars" aria-hidden="true">{showSeriesStars ? "⭐⭐⭐⭐⭐" : "🏆"}</div>
             <div className="reward-modal__title">{title}</div>
             {playbackError && <div role="alert">{playbackError}</div>}
             <div className="reward-modal__actions">

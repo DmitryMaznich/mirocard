@@ -1,3 +1,4 @@
+import { CLOTHES_SORT, CLOTHES_TOPIC_ID } from "@/topics/renderers/clothes_sort/mode";
 import { effectiveRewardSettings } from "../../../shared/reward-policy.mjs";
 import { rewardText } from "@/features/rewards/rewardText.js";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
@@ -7,6 +8,7 @@ import { RENDERER_REGISTRY } from "@/topics/registry";
 import { loadRenderer } from "@/topics/rendererLoader";
 import { accountKv } from "@/topics/accountKv";
 import { numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPathConfig.js";
+import { useChoiceFeedbackTap } from "./useChoiceFeedbackTap";
 import { useSessionEngine } from "./useSessionEngine";
 import { useLessonPlan } from "@/features/lessonPlan/LessonPlanContext";
 import { useAudio } from "@/shared/hooks/useAudio";
@@ -48,7 +50,7 @@ export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer,
 // its ZIP used to ship a renderer.js; if one remains in IndexedDB it must not
 // override the current bundled component after the topic has been updated.
 export function shouldPreferBundledRenderer(renderer, modeType) {
-  return renderer === "spatial_prepositions" || renderer === "my_people" ||
+  return modeType === CLOTHES_SORT || renderer === "spatial_prepositions" || renderer === "my_people" ||
     (renderer === "drawing" && (modeType === "drawing_steps" || modeType === FIGURE_GRID_MODE));
 }
 
@@ -69,7 +71,7 @@ export default function SessionScreen() {
   const activeStudent   = students.find((s) => s.id === activeStudentId) ?? null;
 
   const {
-    sessionState, currentTask, mode, topicRecord, sessionParams,
+    sessionState, currentTask, tapToAdvance, mode, topicRecord, sessionParams,
     completedRecord, rewardProgress, streakCount, bestStreak, answersPerStar,
     rewardPending, clearRewardPending, rewardChangeReason,
     deckExhausted, sessionSaveError, handleRestartDeck, handleFinishDeck, finishCurrentSession,
@@ -107,7 +109,8 @@ export default function SessionScreen() {
     closeSessionExitPrompt();
     // A looping mode that collects the child's work (mode.summaryOnFinish — «Пишу на экране») ends on
     // the summary with that work («Мои буквы»), not straight on the home screen.
-    if (mode?.summaryOnFinish && record?.works?.length) {
+    if ((mode?.summaryOnFinish && record?.works?.length)
+        || (mode?.type === CLOTHES_SORT && record?.statistics?.firstTotal > 0)) {
       setSessionReturnScreen(null);
       setScreen("summary");
       return;
@@ -257,6 +260,15 @@ export default function SessionScreen() {
     onAdvance();
   }, [adultConfirmAdvance, advanceGate, advanceGateKey, mode?.type, onAdvance, ownsFeedback, isAudioPlaying]);
 
+  const isChoiceTask = currentTask?.type === "find_n" || currentTask?.type === "choose_word_by_picture";
+  const advanceChoiceOnTap = isChoiceTask && isCorrectFeedback;
+  const choiceFeedbackHandlers = useChoiceFeedbackTap({
+    cardKey: `${sessionState?.id}:${taskIndex}:${sessionState?.taskRetry ?? 0}`,
+    feedback: advanceChoiceOnTap,
+    blocked: rewardPending || sessionExitPromptOpen,
+    advance: requestAdvance,
+  });
+
   useEffect(() => () => {
     if (pendingAudioAdvanceRef.current) clearInterval(pendingAudioAdvanceRef.current);
   }, []);
@@ -312,6 +324,7 @@ export default function SessionScreen() {
 
   const topicTitle = getTopicTitle(topicRecord.meta.title, topicRecord.languageContract ? uiLanguage : "ru") || topicRecord.meta.id;
   const gridDrawing = isGridDrawingMode(mode.type);
+  const isClothesSort = mode.type === CLOTHES_SORT;
   const Renderer = gridDrawing
     ? (mode.type === GRAPHIC_MATRIX_MODE ? GraphicMatrixTask : LineOperationsTask)
     : TopicRenderer;
@@ -340,19 +353,20 @@ export default function SessionScreen() {
   const keepsStorySupportOnMistake = currentTask?.type === "story_quiz";
   const isNumberPath = currentTask?.type === "number_path";
   const rewardPerPath = isNumberPath && numberPathRewardPerCard(currentTask.size);
-  const tapToAdvanceOnBoard = !isNumberPath && !gridDrawing && (isCorrectFeedback || isAdvanceGateActive);
+  const isWardrobe = isClothesSort && currentTask?.rule === "wardrobe";
+  const tapToAdvanceOnBoard = !isNumberPath && !gridDrawing && !isWardrobe && (isCorrectFeedback || isAdvanceGateActive);
   const rendererTaskKey = isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
     : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsStorySupportOnMistake
       ? String(taskIndex)
       : `${taskIndex}_${sessionState.taskRetry ?? 0}`;
-  const showStreak = !rewardPerPath && shouldShowSessionStreak({
+  const showStreak = !isWardrobe && !rewardPerPath && shouldShowSessionStreak({
     mode,
     isNavigatorFlashCards,
     renderer: topicRecord.meta.renderer,
     rewardAvailable: rewardProgress?.available ?? false,
   });
   const showProgress = !(
-    gridDrawing || mode.type === "drawing_coloring" || mode.type === FIGURE_GRID_MODE
+    gridDrawing || (isClothesSort && !isWardrobe) || mode.type === "drawing_coloring" || mode.type === FIGURE_GRID_MODE
     || (topicRecord.meta.renderer === "reading" && (currentTask?.text?.kind === "story" || currentTask?.text?.kind === "poem"))
     || topicRecord.meta.renderer === "print_materials"
     || topicRecord.meta.renderer === "spatial_prepositions"
@@ -368,12 +382,12 @@ export default function SessionScreen() {
   const isDailyOrientation = topicRecord.meta.renderer === "daily_orientation";
 
   return (
-    <div className={`session-screen${isDailyOrientation ? " session-screen--daily-orientation" : ""}${currentTask?.text?.storyStage === "micro" ? " session-screen--micro-reading" : ""}${isNumberPath ? " session-screen--number-path" : ""}${gridDrawing ? " session-screen--graphic-matrix" : ""}`}>
+    <div className={`session-screen${topicRecord.meta.id === CLOTHES_TOPIC_ID ? " session-screen--clothes" : ""}${isDailyOrientation ? " session-screen--daily-orientation" : ""}${currentTask?.text?.storyStage === "micro" ? " session-screen--micro-reading" : ""}${isNumberPath ? " session-screen--number-path" : ""}${gridDrawing ? " session-screen--graphic-matrix" : ""}`}>
       {sessionExitPromptOpen && (
         <SessionExitPrompt onContinue={closeSessionExitPrompt} onFinish={handleFinishSession} />
       )}
       {sessionSaveError && !deckExhausted && <div role="alert" style={{ padding: "12px 16px" }}>{sessionSaveError}</div>}
-      {!isDailyOrientation && <div className={`session-header-wrap${mode.evaluation === "none" ? " session-header-wrap--compact" : ""}`}>
+      {!isDailyOrientation && <div className={`session-header-wrap${(mode.evaluation === "none" || isClothesSort) ? " session-header-wrap--compact" : ""}`}>
         <SessionHeader
           topicTitle={topicTitle}
           modeTitle={modeTitle}
@@ -388,7 +402,7 @@ export default function SessionScreen() {
           total={total}
           correctCount={correctCount}
           incorrectCount={incorrectCount}
-          answerStatus={tongueAnswerStatus}
+          answerStatus={isClothesSort ? undefined : tongueAnswerStatus}
           evaluation={mode.evaluation}
           finite={Boolean(mode.finite)}
           onClose={openSessionExitPrompt}
@@ -398,8 +412,9 @@ export default function SessionScreen() {
 
       {Renderer && currentTask ? (
         <div
-          className={`session-renderer-wrap${tapToAdvanceOnBoard && (!adultConfirmAdvance || isAdvanceReady) ? " session-renderer-wrap--tappable" : ""}`}
-          onClick={tapToAdvanceOnBoard ? requestAdvance : undefined}
+          className={`session-renderer-wrap${tapToAdvanceOnBoard && (!adultConfirmAdvance || isAdvanceReady) ? " session-renderer-wrap--tappable" : ""}${advanceChoiceOnTap ? " session-renderer-wrap--choice-advance" : ""}`}
+          {...(isChoiceTask ? choiceFeedbackHandlers : {})}
+          onClick={tapToAdvanceOnBoard && !advanceChoiceOnTap ? requestAdvance : undefined}
         >
           <Renderer
             key={rendererTaskKey}
@@ -407,9 +422,10 @@ export default function SessionScreen() {
             taskRetry={sessionState.taskRetry ?? 0}
             mode={mode}
             sessionStatus={status}
+            tapToAdvance={tapToAdvance}
             sessionId={sessionState.id}
             rewardAttemptBlocked={Boolean(sessionState.rewardAttemptBlocked)}
-            interactionDisabled={rewardPending || sessionExitPromptOpen || deckExhausted}
+            interactionDisabled={rewardPending || sessionExitPromptOpen || (deckExhausted && !isWardrobe)}
             topicId={topicRecord.meta.id}
             topicRecord={topicRecord}
             accountKv={accountKv}
@@ -434,6 +450,7 @@ export default function SessionScreen() {
             onRequestVideoBonus={mode?.adultVideoReward === true ? adultVideoBonus.request : undefined}
             onQualityAnswer={isAdvanceGateActive ? noop : handleQualityAnswer}
             onClose={openSessionExitPrompt}
+            onFinishWardrobe={isWardrobe ? () => handleFinishDeck().catch(openSessionExitPrompt) : undefined}
             onCardShown={onCardShown}
             onTap={onTap}
             onQuality={onQuality}
@@ -487,11 +504,13 @@ export default function SessionScreen() {
           settingsOverride={sessionRewardSettings}
           studentId={activeStudent.id}
           onDismiss={clearRewardPending}
-          title={rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
+          showSeriesStars={!isWardrobe}
+          continueLabel={isWardrobe ? t("common.close") : undefined}
+          title={isWardrobe ? t("session.wardrobeDone") : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
         />
       )}
 
-      {deckExhausted && (!topicRecord?.meta?.loopModes || mode?.excludeFromLoop || sessionSaveError) && (
+      {deckExhausted && !isWardrobe && (!topicRecord?.meta?.loopModes || mode?.excludeFromLoop || sessionSaveError) && (
         <div className="deck-exhausted-overlay">
           <div className="deck-exhausted-dialog">
             <div className="deck-exhausted-dialog__icon">🎉</div>

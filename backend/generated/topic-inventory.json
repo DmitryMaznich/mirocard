@@ -94,15 +94,15 @@
         "ru": "Одежда",
         "en": "clothes_basic"
       },
-      "version": "1.1.0",
+      "version": "1.2.0",
       "renderer": "flashcards",
       "sources": [
-        "public/decks/clothes_basic_v1.1.0.zip",
+        "public/decks/clothes_basic_v1.2.0.zip",
         "src/topics/renderers/flashcards"
       ],
       "bundle": {
-        "version": "1.1.0",
-        "url": "./decks/clothes_basic_v1.1.0.zip",
+        "version": "1.2.0",
+        "url": "./decks/clothes_basic_v1.2.0.zip",
         "title": {
           "ru": "Одежда",
           "en": "clothes_basic"
@@ -110,28 +110,28 @@
         "description": null,
         "renderer": "flashcards",
         "modes": 4,
-        "cards": 75
+        "cards": 80
       },
       "builtin": false,
       "catalogEntry": {
         "id": "clothes_basic",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "title": {
           "ru": "Одежда",
           "en": "Clothing"
         },
         "description": {
-          "ru": "15 предметов одежды × 5 вариаций. Аудио произношение. Для детей от 3 лет.",
-          "en": "15 clothing items × 5 variations each. Audio pronunciation included."
+          "ru": "16 предметов одежды × 5 вариаций. Аудио произношение. Для детей от 3 лет.",
+          "en": "16 clothing items × 5 variations each. Audio pronunciation included."
         },
-        "url": "./decks/clothes_basic_v1.1.0.zip",
+        "url": "./decks/clothes_basic_v1.2.0.zip",
         "status": "beta",
         "access": "paid",
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-02T14:33:53Z"
     },
     {
       "id": "column_addition",
