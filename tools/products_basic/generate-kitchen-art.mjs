@@ -156,6 +156,27 @@ empty part of the table top to the right of the bag. Everything else must stay e
 for pixel: framing, room, window, curtains, cupboard, worktop, bread box, platter, fridge, freezer,
 table. Do not move, crop, zoom or redraw anything else. No text, no logos.`,
   },
+  "kitchen-room-open-bag": {
+    aspect: "3:2",
+    size: "4K",
+    scene: true,
+    editOf: "kitchen-room",
+    refs: ["shopping-bag.webp"],
+    text: `Edit the FIRST image. Change ONLY the big canvas shopping bag on the small table at the left.
+
+The bag stays UPRIGHT, standing on its flat bottom on the same place of the table top, same width, same
+beige canvas with the same sage-green vertical stripes on its front, about the same height (a little
+taller is fine). The ONLY difference: its top is now OPEN instead of rolled closed — like the open tote
+in the SECOND image: straight walls up to a hemmed rim. We look at it from slightly above, so:
+- the FRONT rim is a nearly straight horizontal line a bit lower than the BACK rim;
+- between them the opening is clearly visible: the inside of the BACK wall (inner canvas) and a dark,
+  softly shadowed, EMPTY interior below it;
+- the two handles rise from the front and back rims and arch UP above the opening (not hanging down).
+Nothing inside the bag, nothing sticking out. The bag is not tilted, not lying, not turned.
+
+Everything else must stay exactly the same, pixel for pixel: framing, room, window, curtains, table,
+cupboard, fridge, floor. Do not move, crop, zoom or redraw anything else. No text, no logos.`,
+  },
   "kitchen-room-freezer-closed": {
     aspect: "3:2",
     size: "4K",
@@ -246,7 +267,7 @@ await Promise.all(ids.map(async id => {
       let refs = [ref, ...(piece.refs ?? []).map(f => referencePart(f))];
       if (piece.editOf) {
         if (!FROM?.startsWith(piece.editOf)) throw new Error(`needs --from=${piece.editOf}_<k>.<ext>`);
-        refs = [referencePart(path.join("drafts", "raw", FROM))];
+        refs = [referencePart(path.join("drafts", "raw", FROM)), ...(piece.refs ?? []).map(f => referencePart(f))];
       }
       const text = piece.scene ? piece.text : `${style(piece.bg)}\n\n${piece.text}`;
       const { buf, ext } = await callGemini([...refs, { text }], piece.aspect, piece.size);
