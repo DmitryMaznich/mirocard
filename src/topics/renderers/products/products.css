@@ -1,201 +1,188 @@
+/* Vocabulary follows the app's warm paper / teal palette. Scene colours
+   identify furniture, never the answer; task photos have no colour keys. */
 .session-body.products-stage {
-  width: min(100%, 1020px);
-  margin-inline: auto;
-  padding: clamp(12px, 3vh, 30px) 16px;
-  color: #242135;
-  display: grid;
-  align-content: center;
-  align-items: center;
-  gap: clamp(12px, 3vw, 27px);
-  min-height: 0;
-  overflow: auto;
+  --products-ink: #243f39;
+  --products-teal: #4a9b8f;
+  width: 100%; max-width: 1280px; margin-inline: auto;
+  padding: clamp(12px, 2.5vh, 26px) clamp(14px, 3vw, 40px);
+  color: var(--products-ink); background: #fdfcf9;
+  display: grid; align-content: center; align-items: center;
+  gap: clamp(12px, 2.5vh, 24px); min-height: 0; overflow: auto;
 }
+.products-instruction { text-align: center; }
+.products-instruction h2 { margin: 0; font-size: clamp(20px, 2.7vw, 30px); line-height: 1.22; font-weight: 800; }
+.products-instruction p { margin: 7px 0 0; font-size: clamp(13px, 1.6vw, 16px); color: #64766c; }
 .products-photo {
-  aspect-ratio: 1;
-  width: 100%;
-  position: relative;
-  container-type: inline-size;
-  background: white;
-  border-radius: 17px;
-  overflow: hidden;
-  flex: none;
+  aspect-ratio: 1; width: 100%; position: relative; container-type: inline-size;
+  background: white; border-radius: 18px; overflow: hidden; flex: none;
 }
 .products-photo img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
 .products-label {
-  position: absolute;
-  left: var(--left);
-  top: var(--top);
-  width: var(--width);
-  transform: translate(-50%, -50%);
-  border-radius: .35em;
-  padding: .1em .2em;
-  font-size: var(--size);
-  line-height: 1.03;
-  color: var(--label-ink, #21334b);
-  background: var(--label-paper, transparent);
-  font-weight: 850;
-  text-transform: uppercase;
-  text-align: center;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-  pointer-events: none;
-  user-select: none;
+  position: absolute; left: var(--left); top: var(--top); width: var(--width);
+  transform: translate(-50%, -50%); border-radius: .35em; padding: .1em .2em;
+  font-size: var(--size); line-height: 1.03; color: var(--label-ink, #21334b);
+  background: var(--label-paper, transparent); font-weight: 850; text-transform: uppercase;
+  text-align: center; text-wrap: balance; overflow-wrap: anywhere; pointer-events: none; user-select: none;
 }
-.products-challenge { grid-template-columns: minmax(0, 1fr) minmax(0, .88fr); justify-items: center; }
-.products-challenge > .products-photo { max-width: min(440px, 57dvh); border: 1px solid #e3deea; }
-.products-options { display: grid; width: min(100%, 420px); gap: 12px; justify-items: center; }
-.products-answers { display: grid; width: 100%; gap: 9px; }
-.products-answer, .products-zone {
-  min-height: 50px;
-  color: inherit;
-  font: inherit;
-  font-weight: 750;
-  border: 2px solid #ddd6e9;
-  border-radius: 15px;
-  background: #fff;
-  padding: 8px;
-  cursor: pointer;
-  touch-action: manipulation;
+.products-display {
+  width: min(100%, 360px, 52dvh); padding: 14px; background: white;
+  border: 1px solid #e1e6dc; border-radius: 26px; display: grid; gap: 8px; justify-items: center;
 }
-.products-answer { font-size: clamp(1.05rem, 3vw, 1.35rem); }
-.products-answer:disabled, .products-zone:disabled, .products-control:disabled { cursor: default; }
-.products-control:hover:enabled, .products-answer:hover:enabled, .products-zone:hover:enabled { border-color: #8355c1; }
-.products-answer[data-mark=wrong], .products-zone[data-mark=wrong] { border-color: #b94a48; }
-.products-answer[data-mark=correct], .products-zone[data-mark=correct] { border-color: #2b9563; background: #edf8ef; }
-.products-answer[data-mark=hint], .products-zone[data-mark=hint] { border-color: #7a49cc; outline: 2px solid #d5bdff; }
-.products-controls { display: flex; justify-content: center; gap: 9px; }
-.products-control {
-  display: grid; place-items: center; width: 47px; height: 47px; padding: 0; border: 1px solid #d9cfe5;
-  border-radius: 14px; color: #513489; background: #fff; cursor: pointer;
-}
-.products-control svg { width: 23px; height: 23px; }
-.products-control[data-active=true] { border-color: #a986d8; background: #f0e7fd; }
-.products-control:disabled { opacity: .46; }
+.products-display > strong { font-size: clamp(21px, 3vw, 30px); text-align: center; line-height: 1.2; padding-bottom: 9px; }
 .products-intro { justify-items: center; }
-.products-intro > .products-photo { width: min(100%, 400px, 56dvh); }
-.products-intro > strong, .products-prompt { font-size: clamp(1.25rem, 4vw, 2rem); text-align: center; }
-.products-challenge--picture { grid-template-columns: 1fr; }
-.products-challenge--picture .products-options { width: min(100%, 850px); }
-.products-challenge--picture .products-answers { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.products-challenge--picture .products-answer { padding: 0; }
+.products-controls { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+.products-control {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 48px; min-height: 48px;
+  padding: 10px; border: 1px solid #cbd9ce; border-radius: 14px; color: #28675d; background: #fff;
+  font: inherit; font-weight: 750; cursor: pointer; box-shadow: 0 3px 0 #d9e3da;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.products-control--caption { padding-inline: 16px; font-size: 14px; }
+.products-control svg, .products-listen svg { width: 23px; height: 23px; flex: none; }
+.products-control[data-active=true] { border-color: #4a9b8f; background: #e7f3ef; }
+.products-control:active:enabled, .products-answer:active:enabled { transform: translateY(3px); box-shadow: none; }
+.products-control:disabled { opacity: .48; cursor: default; }
+.products-controls--navigation { gap: 18px; }
+.products-listen {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; margin-top: 12px; padding: 10px 24px; color: #fff; background: #4a9b8f;
+  border: 0; border-radius: 16px; font: inherit; font-size: clamp(17px, 2vw, 21px); font-weight: 800;
+  box-shadow: 0 3px 0 #2a6b60; cursor: pointer; touch-action: manipulation;
+}
+.products-listen:active:enabled { transform: translateY(3px); box-shadow: none; }
+.products-prompt { display: block; margin-top: 10px; font-size: clamp(24px, 4vw, 36px); color: #28675d; line-height: 1.15; }
+.products-audio-notice { max-width: 500px; margin-inline: auto !important; }
+.products-challenge-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(24px, 5vw, 64px); align-items: center; justify-items: center; }
+.products-options { display: grid; width: 100%; gap: 12px; justify-items: center; }
+.products-answers { display: grid; width: 100%; gap: 12px; }
+.products-answer {
+  position: relative; min-width: 0; min-height: 64px; padding: 16px; color: #243f39;
+  font: inherit; font-size: clamp(19px, 2.3vw, 27px); font-weight: 800; line-height: 1.2;
+  border: 2px solid #d6e0d3; border-radius: 20px; background: #fff;
+  box-shadow: 0 4px 0 #e1e7db; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.products-answer:disabled, .products-zone:disabled { cursor: default; }
+.products-answer-check { position: absolute; right: 7px; top: 7px; width: 28px; height: 28px; display: grid; place-items: center; background: #16a34a; color: #fff; border-radius: 50%; }
+.products-answer-check svg { width: 21px; height: 21px; }
+.products-answer[data-mark=wrong], .products-zone[data-mark=wrong] { border-color: #ef4444; }
+.products-answer[data-mark=correct], .products-zone[data-mark=correct] { border-color: #16a34a; border-style: solid; background: #f0fdf4; }
+.products-answer[data-mark=hint], .products-zone[data-mark=hint] { border-color: #4a9b8f; border-style: solid; outline: 3px solid #cce5dd; }
+.products-control:focus-visible, .products-answer:focus-visible, .products-zone:focus-visible, .products-listen:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
+.products-feedback { min-height: 26px; font-size: 15px; font-weight: 750; color: #637368; display: flex; justify-content: center; align-items: center; gap: 7px; text-align: center; }
+.products-feedback svg { width: 20px; height: 20px; }
+.products-feedback[data-state=correct] { color: #16a34a; }
+.products-feedback[data-state=retry] { color: #a63b32; }
+.products-challenge--picture .products-challenge-layout { grid-template-columns: 1fr; }
+.products-challenge--picture .products-options { max-width: 980px; }
+.products-challenge--picture .products-answers { grid-template-columns: repeat(var(--choices), minmax(0, 1fr)); }
+.products-challenge--picture .products-answer { padding: clamp(5px, 1.4vw, 12px); }
 .products-challenge--picture .products-photo { max-width: min(100%, 38dvh); margin-inline: auto; }
-.products-stage--kitchen { justify-items: center; }
-.products-current { width: min(100%, 240px); display: grid; justify-items: center; gap: 4px; text-align: center; }
-.products-current small { color: #61596c; }
-.products-current .products-controls { margin-top: 6px; }
-.products-drag { width: min(100%, 23dvh); cursor: grab; touch-action: none; }
-.products-current[data-chosen=true] .products-drag { opacity: .15; }
-.products-kitchen {
-  width: 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(5px, 1.4vw, 12px);
-  padding: clamp(7px, 1.7vw, 17px); border: 1px solid #e1d6ca; border-radius: 19px;
-  background: linear-gradient(#f9f0e9 74%, #ebd2bc 74%);
-}
-.products-kitchen--preview { max-width: 485px; margin-inline: auto; }
+.products-challenge--sort .products-answers { grid-template-columns: repeat(var(--choices), minmax(0, 1fr)); gap: 10px; }
+.products-challenge--sort .products-answer { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 10px 6px 16px; font-size: clamp(15px, 1.8vw, 21px); }
+.products-challenge--sort .products-answer .products-photo { width: min(100%, 145px); }
+
+/* A real two-part activity: a purchase comes out of the bag on the left,
+   the right side is one illustrated kitchen. Storage targets are semantic
+   buttons placed IN the openings, not independent furniture cards. */
+.products-kitchen-layout { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); align-items: center; gap: clamp(10px, 2vw, 28px); }
+.products-current { display: grid; width: 100%; justify-items: center; gap: 8px; text-align: center; }
+.products-current > strong { font-size: clamp(22px, 2.7vw, 32px); line-height: 1.16; }
+.products-condition { color: #637368; font-size: 13px; max-width: 30ch; }
+.products-shopping-bag { position: relative; width: min(100%, 440px); aspect-ratio: 4/3; isolation: isolate; background: #fdfcf9; }
+.products-bag-art, .products-bag-front { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.products-bag-front { z-index: 3; clip-path: inset(49% 0 0 0); }
+.products-drag { position: absolute; z-index: 2; top: 0; left: 23%; width: 54%; cursor: grab; touch-action: none; mix-blend-mode: multiply; animation: products-unpack .5s ease-out both; }
+.products-drag .products-photo { background: transparent; border-radius: 0; }
+.products-drag:active { cursor: grabbing; }
+.products-current[data-chosen=true] .products-drag { opacity: 0; animation: none; transition: opacity .16s; }
+.products-choice-label { display: block; font-size: clamp(14px, 1.8vw, 21px); padding: 8px 3px 4px; }
+.products-kitchen { position: relative; width: 100%; aspect-ratio: 4/3; isolation: isolate; }
+.products-kitchen-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+/* Only the refrigerator cavity is overlaid. The original freezer and cabinet
+   artwork remain pixel-identical. */
+.products-fridge-detail { clip-path: inset(8% 52.3% 41% 17%); }
 .products-zone {
-  display: grid; grid-template-rows: 1fr auto; gap: 6px; text-align: center; min-width: 0;
-  font-size: clamp(.66rem, 2vw, 1rem); padding: 5px;
+  position: absolute; display: grid; grid-template-rows: auto 1fr; justify-items: center;
+  min-width: 0; padding: 6px; border: 2px dashed #778b7f66; border-radius: 12px;
+  color: #243f39; background: #ffffff10; font: inherit; font-size: clamp(12px, 1.45vw, 18px); font-weight: 800;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: border-color .15s, background .15s, box-shadow .15s;
 }
-.products-storage {
-  --frame: #859caa; --inside: #e9f2f7; --door: #c3d6e0;
-  position: relative; display: flex; align-items: end; justify-content: center;
-  padding: 2px 3px 6%; height: clamp(68px, 14dvh, 155px); border: 2px solid var(--frame);
-  border-radius: 9px; overflow: hidden; background: var(--inside); perspective: 390px;
+.products-zone[data-zone=fridge], .products-zone:has(.products-storage--fridge) { left: 17.5%; top: 9%; width: 29%; height: 48%; }
+.products-zone[data-zone=freezer], .products-zone:has(.products-storage--freezer) { left: 17.5%; top: 64%; width: 29%; height: 25.5%; }
+.products-zone[data-zone=cupboard], .products-zone:has(.products-storage--cupboard) { left: 53.5%; top: 48%; width: 37.5%; height: 41%; }
+.products-zone-title { grid-row: 1; display: grid; gap: 2px; padding: 5px 9px; border-radius: 9px; background: #fffdf6ed; box-shadow: 0 1px 5px #354a3420; line-height: 1.12; align-self: start; }
+.products-zone-title small { font-size: .73em; color: #637368; font-weight: 700; }
+.products-kitchen--storage .products-zone:has(.products-storage--fridge) > .products-zone-title,
+.products-kitchen--storage .products-zone:has(.products-storage--freezer) > .products-zone-title {
+  position: absolute; grid-area: auto; top: 0; left: 50%; transform: translate(-50%, -50%);
+  font-size: clamp(10px, 1.15vw, 14px); padding: 3px 7px; white-space: nowrap;
 }
-.products-storage--freezer { --frame: #7583aa; --inside: #e9edf8; --door: #bcc9e8; }
-.products-storage--cupboard { --frame: #a77a57; --inside: #f3e5d7; --door: #dbb78f; }
-.products-storage--ready { --frame: #719483; --inside: #e3f1e8; --door: #b8d7c6; }
-.products-storage--raw { --frame: #9b839f; --inside: #f3ebf5; --door: #ddc4e0; }
-.products-storage--drawer { --frame: #809d65; --inside: #e9f2dd; --door: #c2d7a7; }
-.products-door {
-  position: absolute; inset: 0; display: grid; place-items: center; color: #303348;
-  background: linear-gradient(140deg, #fff4, transparent 75%), var(--door);
-  box-shadow: inset 0 0 0 2px #fff3, inset 0 -7px 12px #2923410f;
-  transform-origin: left center; transition: transform 230ms ease;
+.products-storage { position: relative; grid-row: 2; display: flex; align-items: end; justify-content: center; gap: 2px; width: 100%; min-height: 0; padding-bottom: 4px; }
+.products-kitchen--storage .products-storage--fridge { position: absolute; inset: 24% 3% 31%; width: auto; padding-bottom: 0; }
+.products-kept { width: 48%; max-width: 90px; mix-blend-mode: multiply; }
+.products-kept .products-photo { background: transparent; border-radius: 0; }
+.products-zone[data-over=true] { border-style: solid; border-color: #3b82f6; background: #eff6ff55; box-shadow: 0 0 0 4px #3b82f633; }
+.products-zone[data-mark=correct] { background: #dcfce744; }
+.products-kitchen--preview { max-width: 450px; margin-inline: auto; }
+.products-kitchen--preview .products-zone { cursor: default; font-size: 11px; border-color: transparent; }
+.products-kitchen--preview .products-zone-title { padding: 3px 5px; }
+.products-kitchen--shelves { max-width: 600px; margin-inline: auto; }
+/* Dedicated fridge interior artwork uses three vertically meaningful targets. */
+.products-kitchen--shelves .products-zone { left: 35.5%; width: 48%; height: 22%; grid-template-columns: .9fr 1fr; grid-template-rows: 1fr; align-items: center; padding: 5px; }
+.products-kitchen--shelves .products-zone-title { grid-column: 1; grid-row: 1; align-self: center; font-size: .9em; }
+.products-kitchen--shelves .products-storage { grid-column: 2; grid-row: 1; height: 100%; }
+.products-zone[data-zone=ready], .products-zone:has(.products-storage--ready) { top: 15%; }
+.products-zone[data-zone=raw], .products-zone:has(.products-storage--raw) { top: 40%; }
+.products-zone[data-zone=drawer], .products-zone:has(.products-storage--drawer) { top: 65%; }
+.products-fly { position: fixed !important; z-index: 1000; width: 110px; pointer-events: none; margin: 0; transform: translate(-50%,-50%); border: 1px solid #d4dfd1; box-shadow: 0 6px 24px #283e2c26; }
+.products-reward { display: grid; justify-items: center; gap: 22px; text-align: center; }
+.products-reward strong { font-size: clamp(23px, 3vw, 32px); }
+.products-reward-icon { display: grid; place-items: center; width: 80px; height: 80px; background: #dcfce7; color: #16a34a; border-radius: 50%; }
+.products-reward-icon svg { width: 46px; height: 46px; }
+@keyframes products-unpack { from { transform: translateY(38%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@media (hover: hover) {
+  .products-answer:hover:enabled, .products-control:hover:enabled { border-color: #4a9b8f; }
+  .products-zone:hover:enabled { border-color: #4a9b8f; border-style: solid; background: #ffffff35; }
 }
-.products-door::after { content: ""; position: absolute; right: 9%; top: 35%; width: 3px; height: 28%; border-radius: 5px; background: #28304378; }
-.products-door svg { width: clamp(20px, 5vw, 44px); }
-.products-storage[data-open=true] .products-door { transform: rotateY(-82deg); }
-.products-kept { width: 40%; max-width: 78px; mix-blend-mode: multiply; }
-.products-kept .products-photo { background: transparent; }
-.products-kitchen--shelves { max-width: 440px; grid-template-columns: 1fr; background: #e7eef2; border: 4px solid #899eab; padding: 5px; gap: 5px; }
-.products-kitchen--shelves .products-zone { grid-template-columns: 1fr minmax(60px, .75fr); grid-template-rows: 1fr; align-items: center; min-height: 0; }
-.products-kitchen--shelves .products-storage { height: clamp(43px, 8dvh, 78px); padding: 0; }
-.products-kitchen--preview .products-storage { height: clamp(42px, 8vw, 69px); }
-.products-kitchen--preview .products-door svg, .products-kitchen--shelves .products-door svg { width: 24px; }
-.products-fly {
-  position: fixed !important; z-index: 20; width: 92px; pointer-events: none;
-  margin: 0; transform: translate(-50%,-50%); border: 1px solid #dcd0ed; box-shadow: 0 5px 16px #381d6136;
+@media (max-width: 680px) and (orientation: portrait) {
+  .session-body.products-stage { padding: 14px 12px; gap: 14px; }
+  .products-challenge-layout { grid-template-columns: 1fr; gap: 16px; }
+  .products-display { max-width: min(65vw, 30dvh); padding: 7px; border-radius: 20px; }
+  .products-display > strong { font-size: 21px; }
+  .products-intro .products-display { max-width: min(88vw, 50dvh); }
+  .products-challenge--picture .products-answers:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .products-challenge--picture .products-answers:has(> :nth-child(4)) .products-photo { max-width: 23dvh; }
+  .products-challenge--sort .products-answer .products-photo { max-width: 94px; }
+  .products-challenge--sort .products-answer { gap: 7px; padding: 8px 4px; }
+  .products-answer { min-height: 52px; padding: 12px; }
+  .products-kitchen-layout { grid-template-columns: 1fr; gap: 8px; }
+  .products-current { gap: 5px; }
+  .products-shopping-bag { width: min(70%, 210px); }
+  .products-current > strong { font-size: 22px; }
+  .products-current .products-controls { gap: 8px; }
+  .products-current .products-feedback:empty { display: none; }
+  .products-kitchen { max-width: 470px; margin-inline: auto; }
+  .products-zone { font-size: clamp(11px, 3vw, 14px); padding: 3px; border-radius: 9px; }
+  .products-zone-title { padding: 4px; }
+  .products-reward { gap: 12px; }
+  .products-reward-icon { width: 50px; height: 50px; }
 }
-.products-reward { display: flex; align-items: center; gap: 10px; text-align: center; flex-wrap: wrap; justify-content: center; }
-.products-reward svg { width: 27px; color: #a66a05; }
-.products-sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-@media (min-width: 695px) {
-  .products-stage--shelves { grid-template-columns: .62fr 1fr; }
+@media (orientation: landscape) and (max-height: 650px) {
+  .session-body.products-stage { padding-block: 9px; gap: 9px; }
+  .products-instruction h2 { font-size: 21px; }
+  .products-instruction p { margin-top: 3px; font-size: 12px; }
+  .products-kitchen-layout { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); }
+  .products-shopping-bag { width: min(100%, 34dvh); }
+  .products-kitchen { max-width: 62dvh; margin-inline: auto; }
+  .products-current { gap: 4px; }
+  .products-current > strong { font-size: 21px; }
+  .products-control { min-height: 44px; min-width: 44px; }
+  .products-zone { font-size: 12px; }
+  .products-zone-title { padding: 3px 5px; }
 }
-@media (max-width: 620px) {
-  .products-challenge { grid-template-columns: 1fr; }
-  .products-challenge > .products-photo { max-width: min(100%, 37dvh); }
-  .products-answer { min-height: 46px; }
+@media (prefers-reduced-motion: reduce) {
+  .products-drag { animation: none; }
+  .products-zone, .products-answer, .products-control, .products-current[data-chosen=true] .products-drag { transition: none; }
 }
-@media (prefers-reduced-motion: reduce) { .products-door { transition: none; } }
-.products-kitchen--storage {
-  --worktop: #d3a782;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
-  align-items: end;
-  width: min(100%, 660px);
-  gap: clamp(8px, 2vw, 22px);
-  padding: clamp(11px, 2vw, 23px) clamp(10px, 4vw, 39px) 13px;
-  background:
-    linear-gradient(180deg, transparent 82%, #e8c9a9 82%),
-    repeating-linear-gradient(90deg, transparent 0 47px, #ebe0d7 48px 49px),
-    repeating-linear-gradient(180deg, #f8efe9 0 29px, #eee1d8 30px 31px);
-}
-.products-appliance, .products-cabinet {
-  min-width: 0;
-  display: grid;
-  padding: 5px;
-  gap: 1px;
-  border-radius: 12px 12px 8px 8px;
-  box-shadow: inset 0 0 0 2px #ffffff42, 0 5px 0 #45332926;
-}
-.products-appliance {
-  background: #d7e3ea;
-  border: 2px solid #879eac;
-}
-.products-cabinet {
-  background: #d6ab86;
-  border: 2px solid #a47755;
-  border-top: 8px solid var(--worktop);
-}
-.products-kitchen--storage .products-zone {
-  min-height: 0;
-  gap: 5px;
-  padding: 3px;
-  border-color: transparent;
-  background: none;
-  border-radius: 9px;
-}
-.products-kitchen--storage .products-zone:enabled:hover,
-.products-kitchen--storage .products-zone[data-mark=hint] { border-color: #8355c1; }
-.products-kitchen--storage .products-zone[data-mark=wrong] { border-color: #b94a48; }
-.products-kitchen--storage .products-zone[data-mark=correct] { border-color: #238052; }
-.products-kitchen--storage .products-storage--fridge { height: clamp(73px, 13dvh, 132px); }
-.products-kitchen--storage .products-storage--freezer {
-  --frame: #859caa;
-  --inside: #e5eef5;
-  --door: #b8cfdb;
-  height: clamp(53px, 8dvh, 88px);
-}
-.products-kitchen--storage .products-storage--cupboard { height: clamp(104px, 17dvh, 178px); }
-.products-storage--fridge::before, .products-storage--cupboard::before {
-  content: ""; position: absolute; inset: 45% 0 auto; height: 3px;
-  background: var(--frame); opacity: .58;
-}
-.products-storage--cupboard .products-door::before {
-  content: ""; position: absolute; left: 50%; inset-block: 0; width: 1px; background: #8a6349a3;
-}
-.products-storage--cupboard .products-door::after { right: calc(50% - 13px); box-shadow: -20px 0 #28304378; }
-.products-zone-title { line-height: 1.15; }
-.products-kitchen--storage.products-kitchen--preview { max-width: 435px; padding: 8px 14px; }
-.products-kitchen--storage.products-kitchen--preview .products-storage { height: clamp(34px, 7vw, 58px); }
-.products-kitchen--storage.products-kitchen--preview .products-storage--cupboard { height: clamp(54px, 10vw, 87px); }

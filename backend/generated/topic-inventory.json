@@ -1216,24 +1216,25 @@
         "sl": "Živila",
         "en": "Groceries"
       },
-      "version": "1.0.0",
+      "version": "1.1.1",
       "renderer": "flashcards",
       "sources": [
-        "public/decks/products_basic_v1.0.0.zip",
-        "src/topics/renderers/flashcards"
+        "public/decks/products_basic_v1.1.1.zip",
+        "src/topics/renderers/flashcards",
+        "tools/products_basic/topic.json"
       ],
       "bundle": {
-        "version": "1.0.0",
-        "url": "./decks/products_basic_v1.0.0.zip",
+        "version": "1.1.1",
+        "url": "./decks/products_basic_v1.1.1.zip",
         "title": {
           "ru": "Продукты",
           "sl": "Živila",
           "en": "Groceries"
         },
         "description": {
-          "ru": "Узнаём продукты, читаем этикетки, сортируем и раскладываем покупки на кухне.",
-          "sl": "Spoznaj živila, preberi etikete, razvrsti in pospravi nakupljena živila.",
-          "en": "Recognize foods, read labels, sort groceries and put them away in the kitchen."
+          "ru": "Знакомимся с продуктами, понимаем названия, читаем слова, сортируем и раскладываем покупки на кухне.",
+          "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
+          "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
         },
         "renderer": "flashcards",
         "modes": 5,
@@ -1242,16 +1243,16 @@
       "builtin": false,
       "catalogEntry": {
         "id": "products_basic",
-        "version": "1.0.0",
+        "version": "1.1.1",
         "title": {
           "ru": "Продукты",
           "sl": "Živila",
           "en": "Groceries"
         },
         "description": {
-          "ru": "Узнаём продукты, читаем этикетки, сортируем и раскладываем покупки на кухне.",
-          "sl": "Spoznaj živila, preberi etikete, razvrsti in pospravi nakupljena živila.",
-          "en": "Recognize foods, read labels, sort groceries and put them away in the kitchen."
+          "ru": "Знакомимся с продуктами, понимаем названия, читаем слова, сортируем и раскладываем покупки на кухне.",
+          "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
+          "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
         },
         "renderer": "flashcards",
         "materialLanguages": [
@@ -1259,11 +1260,11 @@
           "sl",
           "en"
         ],
-        "url": "./decks/products_basic_v1.0.0.zip",
+        "url": "./decks/products_basic_v1.1.1.zip",
         "status": "release",
         "access": "paid"
       },
-      "sourceUpdatedAt": "2026-12-03T10:45:54Z"
+      "sourceUpdatedAt": "2026-12-03T13:24:38+01:00"
     },
     {
       "id": "propis",

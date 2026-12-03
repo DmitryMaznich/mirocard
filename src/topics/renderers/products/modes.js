@@ -9,6 +9,7 @@ const productModes = new Set([PRODUCT_INTRO, PRODUCT_FIND, PRODUCT_WORD, PRODUCT
 export const isProductsMode = (mode) => productModes.has(mode);
 
 export const groups = {
+  starter: ["Знакомые продукты", "Znana živila", "Familiar foods"],
   fruit: ["Фрукты", "Sadje", "Fruit"],
   vegetable: ["Овощи", "Zelenjava", "Vegetables"],
   berry: ["Ягоды", "Jagodičevje", "Berries"],
@@ -60,25 +61,71 @@ const languageParam = select(["Язык карточек", "Jezik kartic", "Card
   ru: ["Русский", "Русский", "Русский"], sl: ["Slovenščina", "Slovenščina", "Slovenščina"], en: ["English", "English", "English"],
 }, "ru");
 
-const setParam = select(["Набор карточек", "Komplet kartic", "Card set"], groups, "fruit");
+const setParam = select(["Набор карточек", "Komplet kartic", "Card set"], groups, "starter");
+// Opaque, unlabelled packaging cannot establish what is inside it. Reading
+// comprehension uses recognizable objects; label reading is a separate skill.
+export const readingGroups = Object.fromEntries(Object.entries(groups).filter(([id]) =>
+  !["labels", "dairy"].includes(id)));
+const choicesParam = select(["Вариантов ответа", "Število odgovorov", "Answer choices"], {
+  2: ["2", "2", "2"], 3: ["3", "3", "3"], 4: ["4", "4", "4"],
+}, "2");
+
+const instructions = {
+  [PRODUCT_FIND]: ["Послушай название или прочитай слово и покажи продукт.", "Poslušaj ime ali preberi besedo in pokaži živilo.", "Listen to the name or read the word and find the food."],
+  [PRODUCT_WORD]: ["Рассмотри продукт и выбери его название.", "Oglej si živilo in izberi njegovo ime.", "Look at the food and choose its name."],
+  [PRODUCT_SORT]: ["Рассмотри продукт. Выбери подходящую группу.", "Oglej si živilo. Izberi ustrezno skupino.", "Look at the food. Choose its group."],
+  [PRODUCT_KITCHEN]: ["Доставай покупки из сумки и раскладывай их по местам.", "Vzemi živila iz torbe in jih pospravi na ustrezna mesta.", "Take groceries out of the bag and put them away."],
+};
 
 function mode(id, title, icon, params, extra = {}) {
   return {
     id, type: id, evaluation: "auto", loop: true, hideConceptPicker: true, paramsScope: "mode",
-    ui: { title: localize(title), icon: `media/icons/${icon}.svg` },
+    ui: { title: localize(title), icon: `media/icons/${icon}.svg`, ...(instructions[id] ? { instruction: localize(instructions[id]) } : {}) },
     params: { ...params, productLanguage: languageParam },
     ...extra,
   };
 }
 
 export const productsModes = [
-  mode(PRODUCT_INTRO, ["Знакомство", "Spoznavanje", "Get to know"], "flashcards_intro", { productSet: setParam }, { evaluation: "none" }),
-  mode(PRODUCT_FIND, ["Найди картинку", "Poišči sliko", "Find the picture"], "flashcards_find_n", { productSet: setParam }),
-  mode(PRODUCT_WORD, ["Найди слово", "Poišči besedo", "Find the word"], "flashcards_choose_word", { productSet: setParam }),
+  mode(PRODUCT_INTRO, ["Знакомство", "Spoznavanje", "Get to know"], "flashcards_intro", { productSet: setParam }, {
+    evaluation: "none", learning: true,
+    ui: { title: localize(["Знакомство", "Spoznavanje", "Get to know"]), icon: "media/icons/flashcards_intro.svg",
+      instruction: localize(["Рассмотрите продукт и послушайте название. Можно ответить словом, жестом или на своём устройстве общения.", "Oglejta si živilo in poslušajta ime. Otrok lahko odgovori z besedo, kretnjo ali komunikacijskim pripomočkom.", "Look at the food and listen to its name. Respond with a word, a gesture or your communication device."]) },
+    methodology: {
+      goal: localize(["Связать название со знакомым продуктом.", "Povezati ime z znanim živilom.", "Connect a name with a familiar food."]),
+      text: localize(["Начните со знакомых ребёнку продуктов. Назовите продукт один раз и дайте время ответить. Не требуйте повторения. После занятия найдите настоящий продукт или другую упаковку.", "Začnite z znanimi živili. Živilo poimenujte enkrat in počakajte na odziv. Ponavljanje ni obvezno. Nato poiščite pravo živilo ali drugo embalažo.", "Start with familiar foods. Name each once and allow time to respond without requiring repetition. Afterwards, find the real food or a different package."]),
+    },
+  }),
+  mode(PRODUCT_FIND, ["Найди картинку", "Poišči sliko", "Find the picture"], "flashcards_find_n", {
+    productSet: setParam, productChoices: choicesParam,
+    productCue: select(["Условие", "Navodilo", "Prompt"], {
+      listen: ["Слушаем название", "Poslušaj ime", "Listen to the name"],
+      read: ["Читаем слово", "Preberi besedo", "Read the word"],
+    }, "listen"),
+  }, { reshuffleOnLoop: true, methodology: {
+    goal: localize(["Выбрать продукт по услышанному названию или прочитанному слову.", "Izbrati živilo po slišanem ali prebranem imenu.", "Choose a food from its spoken or written name."]),
+    text: localize(["«Слушаем» проверяет понимание названия без написанного слова. «Читаем» — понимание слова; звук открывается как помощь. Начните с двух картинок. На непрозрачных упаковках этикетки служат опорой, и ответ учитывается как выполненный с помощью. Так же учитываются подсказка и замена недоступного звука текстом.", "Pri poslušanju ime ni napisano. Pri branju je zvok pomoč. Začnite z dvema slikama. Pri neprosojni embalaži so etikete opora in odgovor šteje kot opravljen s pomočjo. Enako velja za namig in nadomestilo zvoka z besedilom.", "Listening hides the written name. Reading offers audio as help. Start with two pictures. Opaque packages use labels as support and count as assisted responses, as do hints and text replacing unavailable audio."]),
+  } }),
+  mode(PRODUCT_WORD, ["Найди слово", "Poišči besedo", "Find the word"], "flashcards_choose_word", {
+    productSet: select(["Набор карточек", "Komplet kartic", "Card set"], readingGroups, "starter"), productChoices: choicesParam,
+  }, { reshuffleOnLoop: true, methodology: {
+    goal: localize(["Соотнести прочитанное слово с изображением продукта.", "Povezati prebrano besedo s sliko živila.", "Match a written word with a food picture."]),
+    text: localize(["Для ребёнка, который уже читает. Здесь только узнаваемые продукты: содержимое непрозрачной упаковки нельзя угадать по фотографии. Самостоятельное называние и произношение этим выбором не оцениваются.", "Za otroka, ki že bere. Uporabljene so le prepoznavne slike: vsebine neprosojne embalaže ni mogoče uganiti. Izbira ne ocenjuje samostojnega poimenovanja ali izgovarjave.", "For a child who already reads. Only recognizable foods are used: an opaque package cannot reveal its contents. This choice does not assess independent naming or pronunciation."]),
+  } }),
   mode(PRODUCT_SORT, ["Сортировка", "Razvrščanje", "Sorting"], "clothes_sort", {
     productRule: select(["Что сортируем", "Kaj razvrščamo", "Sorting rule"], sortRules, "fruitVeg"),
-  }, { reshuffleOnLoop: true }),
+    productSupport: select(["Опоры категорий", "Opore za skupine", "Category supports"], {
+      pictures: ["Картинки и названия", "Slike in imena", "Pictures and names"],
+      words: ["Только названия", "Samo imena", "Names only"],
+    }, "pictures"),
+  }, { reshuffleOnLoop: true, learning: true, methodology: {
+    goal: localize(["Объединять продукты по одному заданному признаку.", "Razvrščati živila po enem izbranem pravilu.", "Group foods using one stated rule."]),
+    text: localize(["Сначала покажите примеры и объясните правило. Картинки у категорий — опоры для обучения; их можно убрать. Фрукты, овощи и ягоды разделены по бытовому употреблению, не по ботанике. Состав котлет задан названием, а не угадывается по виду.", "Najprej pokažite primere in razložite pravilo. Slikovne opore lahko odstranite. Sadje, zelenjava in jagodičevje so vsakdanje skupine, ne botanične. Sestava polpet je podana z imenom.", "Model the rule with examples first. Picture supports can be removed. Fruit, vegetables and berries use everyday, not botanical, categories. Patty ingredients are given by their names, not inferred from appearance."]),
+  } }),
   mode(PRODUCT_KITCHEN, ["Разложи покупки", "Pospravi živila", "Put the groceries away"], "products_kitchen", {
     productBoard: select(["Набор покупок", "Komplet živil", "Groceries"], kitchenBoards, "storage"),
-  }, { loop: false, finite: true, rewardOnCompletion: true }),
+  }, { loop: false, finite: true, learning: true, rewardOnCompletion: true, methodology: {
+    goal: localize(["Разложить небольшую корзину покупок по указанным местам.", "Pospraviti majhno košarico živil na ustrezna mesta.", "Put a small basket of groceries in the stated places."]),
+    text: localize(["Покажите места хранения. Можно нажать на место или перетащить покупку. Условия заданы явно: кефир охлаждённый, банка закрыта, мясо и рыба сырые в закрытом лотке. В жизни сверяйтесь с этикеткой и устройством своего холодильника. После экрана повторите действие с настоящими покупками вместе со взрослым.", "Pokažite mesta shranjevanja. Otrok lahko tapne mesto ali povleče živilo. Kefir je ohlajen, konzerva zaprta, surovo meso in ribe so v zaprti posodi. Doma upoštevajte etiketo in svoj hladilnik. Nato skupaj pospravite prava živila.", "Show the storage places. Tap a place or drag the food. Kefir is chilled, the can unopened, and raw meat and fish are in sealed trays. At home, follow package instructions and your own fridge layout. Practise with real groceries together afterwards."]),
+  } }),
 ];
