@@ -1,3 +1,4 @@
+import { isProductsMode, PRODUCT_KITCHEN } from "@/topics/renderers/products/modes";
 import { generateWardrobeTasks } from "@/topics/renderers/clothes_sort/engine";
 import { getWardrobeLocation } from "@/topics/renderers/clothes_sort/photos";
 import { CLOTHES_SORT, getSortVariant, wardrobePlacementDelay, withWardrobeCompletion } from "@/topics/renderers/clothes_sort/mode";
@@ -64,6 +65,7 @@ export function resolveModeSelection(topicRecord, mode, link, isReading, activeT
   // ZIP renderers forward intermediate mistakes; the engine applies strictness.
   let sessionParams = { ...applyParamLimits(mode?.params, readModeParams(link.params, mode)), strictStars: true,
     rewardPolicyVersion: 2, rewardLossMode: settings.lossMode };
+  if (isProductsMode(mode?.type)) return { sessionParams, selectedConceptIds: [] };
   if (mode?.type === CLOTHES_SORT) {
     return { sessionParams: { ...sessionParams, sortVariant: getSortVariant(sessionParams) }, selectedConceptIds: [] };
   }
@@ -327,6 +329,7 @@ export function useSessionEngine() {
   const { sessionParams, selectedConceptIds } = resolveModeSelection(topicRecord, baseMode, link, isReading, activeTextId);
   const mode = withWardrobeCompletion(modeWithParamEvaluation(baseMode, sessionParams), sessionParams);
   const isWardrobe = Boolean(mode?.rewardOnCompletion) && mode.type === CLOTHES_SORT;
+  const isPlacementBoard = isWardrobe || mode?.type === PRODUCT_KITCHEN;
 
   const [sessionState, setSessionState] = useState(() => {
     const generatedState = buildGeneratedSessionState({
@@ -722,7 +725,7 @@ export function useSessionEngine() {
   }, []);
 
   const onCorrect = useCallback((conceptId, cardId, options = {}) => {
-    if (options.assisted && !isWardrobe) {
+    if (options.assisted && !isPlacementBoard) {
       setSessionState((s) => {
         const next = advanceTask(recordResponse(markSessionAction(withWork(s, options.work)), "assisted"));
         if (next.status === "deck_exhausted") { setDeckExhausted(true); return next; }
@@ -751,7 +754,7 @@ export function useSessionEngine() {
     });
 
     // Number Path, grid drawing, and the wardrobe manage their own timing.
-    const shouldAutoAdvance = !isWardrobe && mode?.type !== "number_path" && !isGridDrawingMode(mode?.type)
+    const shouldAutoAdvance = !isPlacementBoard && mode?.type !== "number_path" && !isGridDrawingMode(mode?.type)
       && (options.autoAdvance === true || !tapToAdvance);
     if (shouldAutoAdvance && !adultConfirmAdvance) {
       const delayMs = options.autoAdvance === true
@@ -776,7 +779,7 @@ export function useSessionEngine() {
         else advance();
       }, delayMs);
     }
-  }, [adultConfirmAdvance, tapToAdvance, autoAdvanceDelay, advanceTask, mode?.type, isWardrobe]);
+  }, [adultConfirmAdvance, tapToAdvance, autoAdvanceDelay, advanceTask, mode?.type, isPlacementBoard]);
 
   // `answer`: what the child gave on a check task (place_value «Контрольная работа»).
   const onIncorrect = useCallback((conceptId, cardId, answer) => {
@@ -848,12 +851,12 @@ export function useSessionEngine() {
 
   // Schedule from session state so a completed card also advances after reload.
   useEffect(() => {
-    if ((!isGridDrawingMode(mode?.type) && !wardrobeZone) || sessionState?.status !== "answer_correct"
+    if ((!isGridDrawingMode(mode?.type) && !isPlacementBoard) || sessionState?.status !== "answer_correct"
         || rewardPending || rewardPendingRef.current) return;
-    const delay = wardrobeZone ? wardrobePlacementDelay(wardrobeZone) : 650;
+    const delay = wardrobeZone ? wardrobePlacementDelay(wardrobeZone) : mode?.type === PRODUCT_KITCHEN ? 550 : 650;
     const timer = setTimeout(() => advanceCompletedCard(), delay);
     return () => clearTimeout(timer);
-  }, [mode?.type, sessionState?.status, sessionState?.taskIndex, rewardPending, wardrobeZone]);
+  }, [mode?.type, sessionState?.status, sessionState?.taskIndex, rewardPending, wardrobeZone, isPlacementBoard]);
 
   const onQualityAnswer = useCallback((quality, conceptId, cardId) => {
     setSessionState((s) => {

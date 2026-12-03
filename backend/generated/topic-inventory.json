@@ -1210,6 +1210,62 @@
       "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
     },
     {
+      "id": "products_basic",
+      "title": {
+        "ru": "Продукты",
+        "sl": "Živila",
+        "en": "Groceries"
+      },
+      "version": "1.0.0",
+      "renderer": "flashcards",
+      "sources": [
+        "public/decks/products_basic_v1.0.0.zip",
+        "src/topics/renderers/flashcards"
+      ],
+      "bundle": {
+        "version": "1.0.0",
+        "url": "./decks/products_basic_v1.0.0.zip",
+        "title": {
+          "ru": "Продукты",
+          "sl": "Živila",
+          "en": "Groceries"
+        },
+        "description": {
+          "ru": "Узнаём продукты, читаем этикетки, сортируем и раскладываем покупки на кухне.",
+          "sl": "Spoznaj živila, preberi etikete, razvrsti in pospravi nakupljena živila.",
+          "en": "Recognize foods, read labels, sort groceries and put them away in the kitchen."
+        },
+        "renderer": "flashcards",
+        "modes": 5,
+        "cards": 61
+      },
+      "builtin": false,
+      "catalogEntry": {
+        "id": "products_basic",
+        "version": "1.0.0",
+        "title": {
+          "ru": "Продукты",
+          "sl": "Živila",
+          "en": "Groceries"
+        },
+        "description": {
+          "ru": "Узнаём продукты, читаем этикетки, сортируем и раскладываем покупки на кухне.",
+          "sl": "Spoznaj živila, preberi etikete, razvrsti in pospravi nakupljena živila.",
+          "en": "Recognize foods, read labels, sort groceries and put them away in the kitchen."
+        },
+        "renderer": "flashcards",
+        "materialLanguages": [
+          "ru",
+          "sl",
+          "en"
+        ],
+        "url": "./decks/products_basic_v1.0.0.zip",
+        "status": "release",
+        "access": "paid"
+      },
+      "sourceUpdatedAt": "2026-12-03T10:45:54Z"
+    },
+    {
       "id": "propis",
       "title": {
         "ru": "Прописи старые",

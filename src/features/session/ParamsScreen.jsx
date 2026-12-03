@@ -1,3 +1,5 @@
+import { ProductsKitchenPreview } from "@/topics/renderers/products/ProductsTask";
+import { PRODUCT_KITCHEN, productLanguage } from "@/topics/renderers/products/modes";
 import { WardrobePreview } from "@/topics/renderers/clothes_sort/WardrobeBoard";
 import { CLOTHES_SORT, getSortVariant } from "@/topics/renderers/clothes_sort/mode";
 import { loadTopicFileUrl } from '@/shared/hooks/useTopicFile';
@@ -1836,6 +1838,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   // «Видео в конце занятия» (owner, 2026-11-04): on top of the series videos, a session that ends on
   // its own offers «Смотреть видео» on the summary when it was gone through to the end. Kept with the
   // mode's params (link.params), so it rides the existing sync and lands in the session's paramsSnapshot.
+  const isKitchen = mode?.type === PRODUCT_KITCHEN;
   const isWardrobe = mode?.type === CLOTHES_SORT && getSortVariant(params) === "wardrobe";
   const endsOnItsOwn = sessionEndsOnItsOwn(mode, topicRecord?.meta.renderer);
   const studentRewardSettings = effectiveRewardSettings(student?.rewardSettings);
@@ -2657,6 +2660,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
             )}
             {paramsContent}
             {isWardrobe && <WardrobePreview />}
+            {isKitchen && <ProductsKitchenPreview board={params.productBoard} language={productLanguage(params)} />}
             {isManualFigureSetTooSmall && (
               <div className="param-hint" role="alert">{tr("setup.minimumFigures", { count: MIN_FIGURES_FOR_REWARD })}</div>
             )}
@@ -2689,17 +2693,17 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
               <VideoPrizeCard
                 enabled={videoReward}
                 onEnabled={setVideoReward}
-                showSeries={!isWardrobe && mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
+                showSeries={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
                 answersPerStar={answersPerStar}
                 onAnswersPerStar={setAnswersPerStar}
-                showAtEnd={!isWardrobe && !isGridDrawingMode(mode.type) && mode.evaluation !== "none" && endsOnItsOwn}
+                showAtEnd={!isWardrobe && !isKitchen && !isGridDrawingMode(mode.type) && mode.evaluation !== "none" && endsOnItsOwn}
                 atEnd={params.videoAtEnd === true}
                 onAtEnd={(on) => setParams((p) => ({ ...p, videoAtEnd: on }))}
-                showStrict={!isWardrobe && mode.evaluation !== "none" && !rewardPerPath}
+                showStrict={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath}
                 strict={strictStars}
                 onStrict={setStrictStars}
                 strictInfo={rewardPerMatrix ? tr("setup.matrixStrictInfo") : undefined}
-                rules={!isWardrobe && mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
+                rules={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
                 note={rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : null}
                 onShowInfo={setActiveInfo}
               />
