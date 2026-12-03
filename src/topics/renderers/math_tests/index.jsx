@@ -29,6 +29,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   const solveStartedAt = useRef(null);
   const solveBack = useRef(null); // SolveView's own answer to the system Back
   const [drafts, setDrafts] = useState(() => loadDrafts());
+  const dropped = useRef(null); // the test whose half-solved sheet was just dropped («Сбросить и выйти»)
   const [attempt, setAttempt] = useState(null); // the draft being solved (draft.js)
   const [tests, setTests] = useState(() => loadLocalTests().filter((t) => !t.deleted).map(normalizeTest).sort((a, b) => b.updatedAt - a.updatedAt));
   const [loading, setLoading] = useState(true);
@@ -78,6 +79,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
       d = saveDraft({ test: variantOf(t, t.locked ? 0 : newSeed()), base, values: {}, locked: [], marks: null }, accountKv);
       setDrafts((m) => ({ ...m, [t.id]: d }));
     }
+    dropped.current = null;
     solveStartedAt.current = Date.now();
     setAttempt(d);
     setScreen("solve");
@@ -141,6 +143,17 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // «Сбросить» (owner, 2026-12-03): the half-solved sheet is dropped, not kept as «Не дорешана» — the next
+  // solving starts afresh (new numbers unless the test is locked)
+  function dropDraft(id) {
+    clearDraft(id, accountKv);
+    setDrafts((m) => { const n = { ...m }; delete n[id]; return n; });
+  }
+  function leaveSolve() {
+    setAttempt(null);
+    if (solving) { setScreen("home"); setTest(null); } else setScreen("edit");
+  }
+
   if (screen === "solve" && test && attempt) {
     // the attempt's numbers, the test's own name and switches
     const sheet = { ...attempt.test, title: test.title, videoPrize: test.videoPrize };
@@ -152,14 +165,13 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         initial={attempt}
         onProgress={(state) => {
           // solved without a mistake: the attempt is over, the next solving gets new numbers
-          if (draftSolved(state)) { clearDraft(test.id, accountKv); setDrafts((m) => { const n = { ...m }; delete n[test.id]; return n; }); return; }
+          if (dropped.current === test.id) return; // «Сбросить»: the sheet's last write must not bring it back
+          if (draftSolved(state)) { dropDraft(test.id); return; }
           const d = saveDraft({ ...attempt, ...state }, accountKv);
           setDrafts((m) => ({ ...m, [test.id]: d }));
         }}
-        onBack={() => {
-          setAttempt(null);
-          if (solving) { setScreen("home"); setTest(null); } else setScreen("edit");
-        }}
+        onBack={leaveSolve}
+        onDiscard={() => { dropped.current = test.id; dropDraft(test.id); leaveSolve(); }}
         onResult={(r) => {
           onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: test.title, attempt: attempt.test.attempt ?? null, locked: test.locked, sheet: sheetSnapshot(attempt.test) });
           solveStartedAt.current = Date.now();
@@ -205,6 +217,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
       tests={tests}
       loading={loading}
       solving={solving}
+      onDropDraft={(d) => dropDraft(d.test.id)}
       drafts={Object.values(drafts).filter(draftHasWork).sort((x, y) => y.at - x.at)}
       onContinueDraft={(d) => {
         // the test itself (its name, switches), or — a ready sheet / a test gone — the draft's own sheet

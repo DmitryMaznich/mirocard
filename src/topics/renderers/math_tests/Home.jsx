@@ -28,7 +28,7 @@ function summary(test) {
 // «Мои контрольные» and «Готовые листы»: the entry of the topic. `solving` — the mode «Решить
 // контрольную»: a tap opens a sheet for solving, no «Новая контрольная», no copy/delete menu, and a
 // ready sheet is solved as it is (not copied into «Мои контрольные»).
-export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft }) {
+export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft }) {
   const [tab, setTab] = useState("mine");
   const [menuFor, setMenuFor] = useState(null);
   useEffect(() => { if (!loading && tests.length === 0) setTab(solving ? "library" : "mine"); }, [loading, tests.length, solving]);
@@ -53,6 +53,7 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
               <span className="mt-card-group">{d.marks ? "Проверено, есть ошибки" : "Не дорешано"}</span>
               <b>{tests.find((t) => t.id === d.test.id)?.title || d.test.title || "Контрольная"}</b>
             </div>
+            <button type="button" className="mt-ghost-btn mt-draft-drop" onClick={() => onDropDraft?.(d)}>Сбросить</button>
             <button type="button" className="mt-solve-btn" onClick={() => onContinueDraft(d)}>Продолжить</button>
           </div>
         ))}

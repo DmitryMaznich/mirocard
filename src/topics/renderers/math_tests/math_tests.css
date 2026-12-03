@@ -252,11 +252,13 @@
 .mt-exit-card h2 { margin: 0; font-size: 22px; font-weight: 900; }
 .mt-exit-card p { margin: 0 0 6px; color: var(--mt-muted); font-weight: 600; }
 .mt-exit-stay { min-height: 56px; font-size: 18px; justify-content: center; }
-.mt-exit-leave { min-height: 44px; justify-content: center; }
+.mt-exit-leave, .mt-exit-discard { min-height: 44px; justify-content: center; }
+.mt-exit-discard { color: #b42318; }
 
 /* «Не дорешано — Продолжить» on top of the list */
 .mt-draft { display: flex; align-items: center; gap: 14px; justify-content: space-between; margin: 0 0 16px; padding: 14px 16px; border-radius: 16px; background: #fff8dc; border: 1.5px solid #ecd486; }
-.mt-draft-text { display: flex; flex-direction: column; min-width: 0; }
+.mt-draft-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.mt-draft-drop { color: #b42318; }
 .mt-draft-text b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── «Пример»: the mask editor (MaskEditor.jsx, 2026-11-30). The example on a notebook page like a column:
