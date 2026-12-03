@@ -8,10 +8,11 @@ Run `node tools/products_basic/build.mjs` from the repository root, then
 `public/decks/products_basic_v1.0.0.zip` and writes the version in `topic.json`.
 The old archive is retained as the reproducible media source.
 
-The three transparent scene illustrations in `art/*.webp` were generated for
+The transparent scene illustrations in `art/*.webp` were generated for
 this redesign on 2026-12-03. They are backgrounds only: products, words, drop
 areas, feedback and placed purchases are rendered as live application elements.
-The bag has a second clipped foreground layer to occlude the bottom of the
+The refrigerator detail is clipped to the upper fridge opening so the original
+freezer and cupboard remain unchanged. The bag has a second clipped foreground layer to occlude the bottom of the
 current purchase. No product pictures or audio recordings were regenerated.
 
 Storage hit areas are percentages of the artwork in `products.css`; verify them

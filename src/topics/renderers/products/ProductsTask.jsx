@@ -91,6 +91,7 @@ function ProductPhoto({ product, topicId, language, showLabel = true }) {
 function Kitchen({ board, zones, placed = [], opening, hovering, mark, choose, disabled, topicId, language }) {
   const preview = !choose;
   const sceneImage = useTopicFile(topicId, `media/scenes/${board === "shelves" ? "fridge-shelves" : "kitchen"}.webp`);
+  const fridgeDetail = useTopicFile(topicId, board === "storage" ? "media/scenes/kitchen-fridge-detail.webp" : null);
   function renderZone(zone) {
     const items = placed.filter(item => item.zone === zone);
     const label = productsText(words[zone], language);
@@ -106,6 +107,7 @@ function Kitchen({ board, zones, placed = [], opening, hovering, mark, choose, d
   }
   return <div className={`products-kitchen products-kitchen--${board}${preview ? " products-kitchen--preview" : ""}`}>
     {sceneImage && <img className="products-kitchen-art" src={sceneImage} alt="" draggable={false} />}
+    {fridgeDetail && <img className="products-kitchen-art products-fridge-detail" src={fridgeDetail} alt="" draggable={false} />}
     {zones.map(renderZone)}
   </div>;
 }

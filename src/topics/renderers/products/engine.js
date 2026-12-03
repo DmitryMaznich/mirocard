@@ -10,7 +10,7 @@ const baskets = {
   storage: [
     ["kefir", "fridge", "chilled"], ["peasFrozen", "freezer"],
     ["peasCan", "cupboard", "sealed"], ["cheese", "fridge"],
-    ["dumplings", "freezer"], ["rice", "cupboard"],
+    ["dumplings", "freezer"], ["rice", "cupboard"], ["eggs", "fridge"],
   ],
   shelves: [
     ["yogurtCup", "ready"], ["beef", "raw", "rawSealed"], ["broccoli", "drawer"],
@@ -37,7 +37,7 @@ function sortTrials(cards, rule) {
   }));
 }
 
-const starterIds = ["apple", "banana", "cucumber", "bread", "cheese", "milk"];
+const starterIds = ["apple", "banana", "cucumber", "bread", "cheese", "milk", "eggs"];
 // These pictures do not establish the exact contents/species/ingredients.
 // Transparent bags of rice and other visibly recognizable foods remain usable.
 const needsName = new Set(["milk", "kefir", "yogurt", "yogurtCup", "butter", "cream", "curd",

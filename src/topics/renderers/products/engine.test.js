@@ -8,14 +8,15 @@ import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WOR
 let cards;
 
 beforeAll(async () => {
-  const zip = await JSZip.loadAsync(await readFile("public/decks/products_basic_v1.1.0.zip"));
+  const { meta } = JSON.parse(await readFile("tools/products_basic/topic.json", "utf8"));
+  const zip = await JSZip.loadAsync(await readFile(`public/decks/products_basic_v${meta.version}.zip`));
   const deck = JSON.parse(await zip.file("deck.json").async("string"));
   cards = deck.cards;
   for (const card of cards) {
     for (const image of card.variants) expect(zip.file(image.image)).toBeTruthy();
     for (const audio of Object.values(card.audio)) expect(zip.file(audio)).toBeTruthy();
   }
-  for (const scene of ["kitchen", "fridge-shelves", "shopping-bag"]) expect(zip.file(`media/scenes/${scene}.webp`)).toBeTruthy();
+  for (const scene of ["kitchen", "kitchen-fridge-detail", "fridge-shelves", "shopping-bag"]) expect(zip.file(`media/scenes/${scene}.webp`)).toBeTruthy();
   expect(deck.modes).toEqual(productsModes);
 });
 
@@ -42,7 +43,9 @@ describe("products deck", () => {
   });
 
   it("starts with a small familiar set and two choices", () => {
-    expect(new Set(generateProductTasks(PRODUCT_INTRO, cards).map(task => task.product.id)).size).toBe(6);
+    const starter = new Set(generateProductTasks(PRODUCT_INTRO, cards).map(task => task.product.id));
+    expect(starter.size).toBe(7);
+    expect(starter.has("eggs")).toBe(true);
     const tasks = generateProductTasks(PRODUCT_FIND, cards);
     expect(tasks.every(task => task.choices.length === 2 && task.cue === "listen")).toBe(true);
   });
@@ -58,7 +61,7 @@ describe("products deck", () => {
       expect(tasks.length).toBeGreaterThan(1);
       expect(tasks.every(task => task.choices.every(card => !["milk", "kefir", "yogurt", "yogurtCup", "beef", "patty", "fishPatty", "tuna"].includes(card.id)))).toBe(true);
       if (!Object.hasOwn(readingGroups, productSet)) {
-        expect(new Set(tasks.map(task => task.product.id))).toEqual(new Set(["apple", "banana", "cucumber", "bread", "cheese"]));
+        expect(new Set(tasks.map(task => task.product.id))).toEqual(new Set(["apple", "banana", "cucumber", "bread", "cheese", "eggs"]));
       }
     }
     expect(generateProductTasks(PRODUCT_WORD, cards, { productSet: "pantry" }).some(task => task.product.id === "rice")).toBe(true);
@@ -93,8 +96,10 @@ describe("products deck", () => {
   it.each(["storage", "shelves"])("only rewards a completed basket on the %s board", productBoard => {
     const mode = productsModes.find(candidate => candidate.type === PRODUCT_KITCHEN);
     const tasks = generateProductTasks(PRODUCT_KITCHEN, cards, { productBoard });
+    const expectedCount = productBoard === "storage" ? 7 : 6;
+    if (productBoard === "storage") expect(tasks.find(task => task.product.id === "eggs")?.correct).toBe("fridge");
     let state = createSessionState(tasks, mode, "test-student", "products_basic", "1.0.0", [], null, true);
-    expect(tasks).toHaveLength(6);
+    expect(tasks).toHaveLength(expectedCount);
     state = handleInPlaceIncorrect(state, tasks[0].product.id, tasks[0].product.id);
     expect(handleAdvance(state).taskIndex).toBe(0);
     for (const [index, task] of tasks.entries()) {
@@ -105,7 +110,7 @@ describe("products deck", () => {
     }
     expect(state.status).toBe("deck_exhausted");
     expect(state.rewardEarnedCount).toBe(1);
-    expect(state.correctCount).toBe(6);
+    expect(state.correctCount).toBe(expectedCount);
     expect(state.statistics.concepts[tasks[0].product.id].total).toBe(1);
   });
 });
