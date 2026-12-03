@@ -29,7 +29,7 @@ export function fullScreenSessionRecord({ result, studentId, record, mode }) {
     // blocks with the attempt's seeds, 2026-12-03): the test may be edited later.
     // Not `mistakes` below: that list is {conceptId, cardId} for the concept progress.
     statistics: Array.isArray(result.mistakes) || result.attempt != null
-      ? { mathTests: { attempt: result.attempt ?? null, locked: Boolean(result.locked), mistakes: (result.mistakes ?? []).slice(0, 40), ...(result.paper ? { paper: true } : {}), ...(result.sheet ? { sheet: result.sheet } : {}) } }
+      ? { mathTests: { attempt: result.attempt ?? null, locked: Boolean(result.locked), mistakes: (result.mistakes ?? []).slice(0, 40), ...(result.paper ? { paper: true } : {}), ...(result.check ? { check: result.check } : {}), ...(result.sheet ? { sheet: result.sheet } : {}) } }
       : {},
     correctCount: total ? right : null,
     incorrectCount: total ? total - right : null,

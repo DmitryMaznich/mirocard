@@ -7,6 +7,8 @@ import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibra
 import { newId, newSeed } from "./blocks.js";
 import { loadDrafts, saveDraft, clearDraft, syncDrafts, draftHasWork, draftSolved } from "./draft.js";
 import { setBackInterceptor } from "@/shared/navigation/backInterceptor";
+import { useAppStore } from "@/core/store";
+import { loadCheckMode, saveCheckMode, syncCheckMode } from "./checkMode.js";
 
 const HISTORY_MAX = 80;
 const TYPING_MERGE_MS = 1200;
@@ -29,6 +31,16 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   const solveStartedAt = useRef(null);
   const solveBack = useRef(null); // SolveView's own answer to the system Back
   const [drafts, setDrafts] = useState(() => loadDrafts());
+  const studentId = useAppStore((s) => s.activeStudentId) ?? null;
+  // «Проверка: сразу / после блока / в конце» — the student's, chosen by the adult over the list (checkMode.js)
+  const [chosen, setChosen] = useState(null); // { sid, mode } — this session's choice or the account's, for that student
+  const checkMode = chosen?.sid === studentId ? chosen.mode : loadCheckMode(studentId);
+  const setCheckMode = (mode) => setChosen({ sid: studentId, mode });
+  useEffect(() => {
+    let alive = true;
+    syncCheckMode(studentId, accountKv).then((mode) => { if (alive) setChosen({ sid: studentId, mode }); });
+    return () => { alive = false; };
+  }, [studentId, accountKv]);
   const dropped = useRef(null); // the test whose half-solved sheet was just dropped («Сбросить и выйти»)
   const [attempt, setAttempt] = useState(null); // the draft being solved (draft.js)
   const [tests, setTests] = useState(() => loadLocalTests().filter((t) => !t.deleted).map(normalizeTest).sort((a, b) => b.updatedAt - a.updatedAt));
@@ -163,6 +175,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         test={sheet}
         backRef={solveBack}
         initial={attempt}
+        checkMode={checkMode}
         onProgress={(state) => {
           // solved without a mistake: the attempt is over, the next solving gets new numbers
           if (dropped.current === test.id) return; // «Сбросить»: the sheet's last write must not bring it back
@@ -218,6 +231,8 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
       loading={loading}
       solving={solving}
       onDropDraft={(d) => dropDraft(d.test.id)}
+      checkMode={checkMode}
+      onCheckMode={(m) => { setCheckMode(m); saveCheckMode(studentId, m, accountKv); }}
       drafts={Object.values(drafts).filter(draftHasWork).sort((x, y) => y.at - x.at)}
       onContinueDraft={(d) => {
         // the test itself (its name, switches), or — a ready sheet / a test gone — the draft's own sheet

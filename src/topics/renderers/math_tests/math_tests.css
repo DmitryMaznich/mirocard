@@ -393,3 +393,7 @@
 /* narrower than that (a 1024 px landscape tablet) the bar scrolls sideways rather than cut «Решать» off */
 .mt-editor--desk .mt-bar { overflow-x: auto; scrollbar-width: none; }
 .mt-dock .mt-insp-no { display: none; } /* the number is already in the dock's title */
+/* «Проверка: Сразу · После блока · В конце» over the list in «Решить контрольную» — the adult's, per student */
+.mt-check-mode { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
+.mt-check-mode .mt-seg { flex: 0 1 420px; background: #fff; border: 1.5px solid var(--mt-line); }
+.mt-check-mode .mt-seg button.is-on { background: var(--mt-teal); color: #fff; }

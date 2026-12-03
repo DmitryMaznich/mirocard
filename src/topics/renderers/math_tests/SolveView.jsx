@@ -80,7 +80,7 @@ function Numpad({ kind, kinds, onDigit, onSign, onErase, onNext }) {
 // `initial` — a saved draft to go on from (draft.js); `onProgress` — every change, to be kept;
 // `backRef.current` — what the system Back does here (index.jsx's back interceptor): it never leaves
 // a half-solved sheet at once, it asks first (and the work is kept either way).
-export default function SolveView({ test, onBack, onDiscard, onResult, initial = null, onProgress, backRef }) {
+export default function SolveView({ test, onBack, onDiscard, onResult, initial = null, onProgress, backRef, checkMode = "end" }) {
   const narrow = useMediaQuery(NARROW_QUERY);
   const canvasRef = useRef(null);
   const [width, setWidth] = useState(() => (typeof window !== "undefined" ? Math.min(window.innerWidth, 1100) : 800));
@@ -100,6 +100,15 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
   const [asking, setAsking] = useState(false); // «Выйти из контрольной?»
   const [focus, setFocus] = useState(() => graded.find((b) => !(initial?.locked ?? []).includes(b.key) && !(initial?.values?.[b.key]))?.key ?? graded[0]?.key ?? null);
   const [prize, setPrize] = useState("none"); // none | ready | watching | used
+  // «Проверка сразу / после блока» (checkMode.js): a right answer is kept (`locked`, green, can't be changed), a wrong
+  // one turns red and can be written again; `tries` — wrong answers per box (after the second the child may go on, the
+  // box stays red for «Исправить ошибки»); `first` — the first wrong answer (the score counts first tries);
+  // `opened` — blocks already checked in «После блока» (their boxes are then checked one by one, like «Сразу»).
+  const live = checkMode !== "end";
+  const [wrong, setWrong] = useState(() => new Set(initial?.wrong ?? []));
+  const [tries, setTries] = useState(() => initial?.tries ?? {});
+  const [first, setFirst] = useState(() => initial?.first ?? {});
+  const [opened, setOpened] = useState(() => new Set(initial?.opened ?? []));
 
   const students = useAppStore((s) => s.students);
   const activeStudentId = useAppStore((s) => s.activeStudentId);
@@ -118,7 +127,7 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
   const scale = Math.max(MIN_CELL_PX, Math.min(cellPx, (width - 16) / (layout.grid.w / layout.grid.cell))) / layout.grid.cell;
 
   // every change is kept (draft.js) — leaving by mistake loses nothing
-  useEffect(() => { onProgress?.({ values, locked: [...locked], marks }); }, [values, locked, marks]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onProgress?.({ values, locked: [...locked], marks, wrong: [...wrong], tries, first, opened: [...opened] }); }, [values, locked, marks, wrong, tries, first, opened]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const written = Object.values(values).some((v) => v !== "" && v != null);
   const requestExit = useCallback(() => {
@@ -156,6 +165,66 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
     return j >= 0 && j < open.length ? open[j].key : null;
   }, [open]);
 
+  // right / wrong of the given answer boxes (written ones only); an example with several windows is judged when all
+  // its windows are written, as a whole (like check() below)
+  const judge = useCallback((keys, vals) => {
+    const out = {};
+    for (const k of keys) {
+      const b = byKey[k];
+      if (!b || b.aux) continue;
+      if (b.eq) {
+        const bs = graded.filter((x) => x.item === b.item && x.eq);
+        if (bs.some((x) => (vals[x.key] ?? "") === "")) continue;
+        const ok = eqHolds(b.eq, Object.fromEntries(bs.map((x) => [x.bi, vals[x.key]])));
+        for (const x of bs) out[x.key] = ok || isAnswerRight(x.answer, vals[x.key]) ? "right" : "wrong";
+      } else if ((vals[k] ?? "") !== "") out[k] = isAnswerRight(b.answer, vals[k]) ? "right" : "wrong";
+    }
+    return out;
+  }, [byKey, graded]);
+  // check boxes now («Сразу» / «После блока»); a wrong box gets the child back to it until the second wrong answer
+  const settle = useCallback((keys, vals) => {
+    const out = judge(keys.filter((k) => !locked.has(k)), vals);
+    const ks = Object.keys(out);
+    if (!ks.length) return;
+    const rights = ks.filter((k) => out[k] === "right");
+    const wrongs = ks.filter((k) => out[k] === "wrong");
+    if (rights.length) setLocked((s) => new Set([...s, ...rights]));
+    setWrong((s) => { const n = new Set(s); for (const k of rights) n.delete(k); for (const k of wrongs) n.add(k); return n; });
+    if (!wrongs.length) return;
+    setTries((t) => ({ ...t, ...Object.fromEntries(wrongs.map((k) => [k, (t[k] ?? 0) + 1])) }));
+    setFirst((f) => ({ ...f, ...Object.fromEntries(wrongs.filter((k) => !(k in f)).map((k) => [k, vals[k]])) }));
+    const back = graded.find((b) => wrongs.includes(b.key) && (tries[b.key] ?? 0) < 1);
+    if (back) setFocus(back.key);
+  }, [judge, locked, graded, tries]);
+  // leaving a box (any way: the keypad, «Дальше», a tap on another box) checks it; in «После блока» the block is
+  // checked once all its answers are written and the child leaves it
+  const leave = useCallback((from, to, vals) => {
+    if (!live || !from || from === to) return;
+    const b = byKey[from];
+    if (!b || b.aux || locked.has(from)) return;
+    if (checkMode === "block" && !opened.has(b.blockId)) {
+      if (to && byKey[to]?.blockId === b.blockId) return;
+      const keys = graded.filter((x) => x.blockId === b.blockId).map((x) => x.key);
+      if (keys.some((k) => (vals[k] ?? "") === "")) return;
+      setOpened((s) => new Set([...s, b.blockId]));
+      settle(keys, vals);
+      return;
+    }
+    settle([from], vals);
+  }, [live, byKey, locked, checkMode, opened, graded, settle]);
+  // focus moves → the box left behind is checked (or, at the last box, nothing to move to — checked in place)
+  const prevFocus = useRef(focus);
+  useEffect(() => {
+    const from = prevFocus.current;
+    prevFocus.current = focus;
+    if (from !== focus) leave(from, focus, values);
+  }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
+  // every answer is green, or red after its second wrong answer: the sheet is done — the score, as after «Проверить»
+  useEffect(() => {
+    if (!live || marks !== null || !graded.length) return;
+    if (graded.every((b) => locked.has(b.key) || (wrong.has(b.key) && (tries[b.key] ?? 0) >= 2))) check();
+  }, [locked, wrong, tries]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // the answer box of the same column example (back from a mark)
   const answerOf = useCallback((item) => graded.find((x) => x.item === item)?.key ?? null, [graded]);
   const typeDigit = useCallback((d) => {
@@ -173,12 +242,17 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
       return;
     }
     if (b.kind !== "num") return;
-    const cur = values[focus] ?? "";
+    const cur = wrong.has(focus) ? "" : values[focus] ?? ""; // a red box is written afresh
+    if (wrong.has(focus)) setWrong((s) => { const n = new Set(s); n.delete(focus); return n; });
     // a column answer is written from the right: each new digit goes in front
     const next = cur.length >= b.w ? d : b.rtl ? d + cur : cur + d;
     setValues((v) => ({ ...v, [focus]: next }));
-    if (next.length >= b.w) { const n = nextOpen(focus); if (n) setFocus(n); }
-  }, [focus, checked, byKey, locked, values, nextOpen, answerOf]);
+    if (next.length >= b.w) {
+      const n = nextOpen(focus);
+      if (n) setFocus(n);
+      else leave(focus, null, { ...values, [focus]: next }); // the last box: checked where it is
+    }
+  }, [focus, checked, byKey, locked, values, nextOpen, answerOf, wrong, leave]);
   // «↑ сверху»: from a column answer to the mark over the next place (where the carry goes, or the
   // digit borrowed from)
   const goUp = useCallback(() => {
@@ -209,9 +283,11 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
     const b = byKey[focus];
     if (!b || !SIGN_VALUES[b.kind]?.includes(op) || locked.has(focus)) return;
     setValues((v) => ({ ...v, [focus]: op }));
+    if (wrong.has(focus)) setWrong((s) => { const n = new Set(s); n.delete(focus); return n; });
     const n = nextOpen(focus);
     if (n) setFocus(n);
-  }, [focus, checked, byKey, locked, nextOpen]);
+    else leave(focus, null, { ...values, [focus]: op });
+  }, [focus, checked, byKey, locked, nextOpen, wrong, values, leave]);
   const erase = useCallback(() => {
     if (!focus || checked || locked.has(focus)) return;
     const cur = values[focus] ?? "";
@@ -221,9 +297,18 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
       return;
     }
     const b = byKey[focus];
+    if (wrong.has(focus)) { // a red box is erased at once
+      setWrong((s) => { const n = new Set(s); n.delete(focus); return n; });
+      setValues((v) => ({ ...v, [focus]: "" }));
+      return;
+    }
     setValues((v) => ({ ...v, [focus]: b?.kind === "num" ? (b.rtl ? cur.slice(1) : cur.slice(0, -1)) : b?.kind === "mark" && b.op === "subtract" ? cur.slice(1) : "" }));
-  }, [focus, checked, locked, values, nextOpen, byKey]);
-  const goNext = useCallback(() => { const n = nextOpen(focus); setFocus(n ?? open[0]?.key ?? null); }, [focus, nextOpen, open]);
+  }, [focus, checked, locked, values, nextOpen, byKey, wrong]);
+  const goNext = useCallback(() => {
+    const n = nextOpen(focus) ?? open[0]?.key ?? null;
+    if (n === focus) leave(focus, null, values); // nowhere else to go: check it here
+    setFocus(n);
+  }, [focus, nextOpen, open, leave, values]);
 
   useEffect(() => {
     if (checked) return undefined;
@@ -256,11 +341,13 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
       if (eqHolds(bs[0].eq, vals)) for (const b of bs) m[b.key] = "right";
     }
     setMarks(m);
-    const right = Object.values(m).filter((x) => x === "right").length;
+    // «Сразу» / «После блока»: the score counts first tries — a box put right after a red one is a mistake
+    const missed = (b) => m[b.key] === "wrong" || (live && b.key in first);
+    const right = graded.filter((b) => !missed(b)).length;
     // the mistakes as text: an open test is other numbers every time, the record keeps what was solved
-    const mistakes = graded.filter((b) => m[b.key] === "wrong").slice(0, 40)
-      .map((b) => ({ example: itemText(layout, b.item), answer: answerText(values[b.key]), right: answerText(b.answer) }));
-    onResult?.({ right, total: graded.length, at: Date.now(), mistakes });
+    const mistakes = graded.filter(missed).slice(0, 40)
+      .map((b) => ({ example: itemText(layout, b.item), answer: answerText(b.key in first ? first[b.key] : values[b.key]), right: answerText(b.answer) }));
+    onResult?.({ right, total: graded.length, at: Date.now(), mistakes, check: checkMode });
     if (test.videoPrize && hasVideos && filled === graded.length && prize === "none") setPrize("ready");
     canvasRef.current?.scrollTo?.({ top: 0, left: 0, behavior: "smooth" });
   }
@@ -270,30 +357,37 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
     // wrong answers are cleared; the child's marks and crossings stay
     setValues((v) => Object.fromEntries(Object.entries(v).filter(([k]) => keepRight.has(k) || !byKey[k] || byKey[k].aux)));
     setMarks(null);
+    setWrong(new Set());
     setFocus(graded.find((b) => !keepRight.has(b.key))?.key ?? null);
   }
   function restart() {
     setLocked(new Set());
     setValues({});
     setMarks(null);
+    setWrong(new Set());
+    setTries({});
+    setFirst({});
+    setOpened(new Set());
     setFocus(graded[0]?.key ?? null);
   }
 
-  const right = marks ? Object.values(marks).filter((x) => x === "right").length : 0;
+  const right = marks ? graded.filter((b) => marks[b.key] === "right" && !(live && b.key in first)).length : 0;
   const perBlock = useMemo(() => {
     if (!marks) return [];
     const rows = [];
     for (const p of layout.pages) for (const b of p.blocks) {
       const keys = graded.filter((x) => x.blockId === b.block.id).map((x) => x.key);
-      rows.push({ no: b.no, title: blockTitle(b.block), right: keys.filter((k) => marks[k] === "right").length, total: keys.length });
+      rows.push({ no: b.no, title: blockTitle(b.block), right: keys.filter((k) => marks[k] === "right" && !(live && k in first)).length, total: keys.length });
     }
     return rows;
-  }, [marks, layout, graded]);
+  }, [marks, layout, graded, live, first]);
 
   const childPdf = usePdfSaver();
   const focusKind = byKey[focus]?.kind === "mark" ? "num" : byKey[focus]?.kind ?? "num";
   const kinds = useMemo(() => new Set(blanks.map((b) => b.kind)), [blanks]);
-  const lockedMarks = !checked && locked.size ? Object.fromEntries([...locked].map((k) => [k, "right"])) : null;
+  const lockedMarks = !checked && (locked.size || wrong.size)
+    ? { ...Object.fromEntries([...locked].map((k) => [k, "right"])), ...Object.fromEntries([...wrong].map((k) => [k, "wrong"])) }
+    : null;
 
   if (prize === "watching") {
     return (
@@ -312,7 +406,7 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
   );
   const scoreCard = checked && (
     <div className="mt-score">
-      <span className="mt-score-cap">Верно</span>
+      <span className="mt-score-cap">{live ? "Верно с первого раза" : "Верно"}</span>
       <b className="mt-score-num">{right} <span>из {graded.length}</span></b>
       <span className="mt-score-sub">{right === graded.length ? "Без ошибок!" : `Ошибок: ${graded.length - right}`}</span>
       {prizeButton}
@@ -325,8 +419,8 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
         <button className="back-btn" onClick={requestExit} aria-label="Выйти из контрольной"><IconBack /></button>
         <div className="mt-solve-title">
           <b>{test.title || "Контрольная"}</b>
-          {!checked && <span className="mt-progress"><span className="mt-progress-bar"><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? "" : "заполнено "}{filled} из {graded.length}</span>}
-          {checked && <span className="mt-progress">верно {right} из {graded.length}</span>}
+          {!checked && <span className="mt-progress"><span className="mt-progress-bar"><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? "" : "заполнено "}{filled} из {graded.length}{!narrow && live ? ` · проверка ${checkMode === "now" ? "сразу" : "после блока"}` : ""}</span>}
+          {checked && <span className="mt-progress">{live ? "с первого раза" : "верно"} {right} из {graded.length}</span>}
         </div>
         {!checked && <button type="button" className="mt-solve-btn" onClick={check} disabled={filled === 0}>Проверить</button>}
         {checked && !narrow && <>
