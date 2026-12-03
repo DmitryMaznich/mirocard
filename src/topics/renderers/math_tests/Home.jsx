@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { CHECK_MODES } from "./checkMode.js";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import SheetSvg from "./SheetSvg";
 import { layoutTest, blanksOf } from "./layout.js";
@@ -28,7 +29,7 @@ function summary(test) {
 // «Мои контрольные» and «Готовые листы»: the entry of the topic. `solving` — the mode «Решить
 // контрольную»: a tap opens a sheet for solving, no «Новая контрольная», no copy/delete menu, and a
 // ready sheet is solved as it is (not copied into «Мои контрольные»).
-export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft }) {
+export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft, checkMode = "now", onCheckMode }) {
   const [tab, setTab] = useState("mine");
   const [menuFor, setMenuFor] = useState(null);
   useEffect(() => { if (!loading && tests.length === 0) setTab(solving ? "library" : "mine"); }, [loading, tests.length, solving]);
@@ -45,6 +46,17 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
         <button type="button" role="tab" aria-selected={tab === "library"} className={tab === "library" ? "is-on" : ""} onClick={() => setTab("library")}>Готовые листы<span className="mt-tab-n">{LIBRARY.length}</span></button>
       </div>
       <div className="mt-home-body">
+        {solving && onCheckMode && (
+          // the adult's choice, kept for this student (checkMode.js); the child can't change it while solving
+          <div className="mt-check-mode">
+            <span className="mt-field-label">Проверка</span>
+            <div className="mt-seg" role="radiogroup" aria-label="Проверка">
+              {CHECK_MODES.map((m) => (
+                <button key={m.id} type="button" role="radio" aria-checked={checkMode === m.id} className={checkMode === m.id ? "is-on" : ""} onClick={() => onCheckMode(m.id)}>{m.label}</button>
+              ))}
+            </div>
+          </div>
+        )}
         {solving && drafts.slice(0, 3).map((d) => (
           // a sheet left half-solved (Back, a reload, another test opened): it goes on from where it
           // stopped, with the same numbers (draft.js) — one per test
