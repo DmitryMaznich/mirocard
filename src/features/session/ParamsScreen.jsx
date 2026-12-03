@@ -1,7 +1,7 @@
 import { ProductsKitchenPreview } from "@/topics/renderers/products/ProductsTask";
 import { PRODUCT_KITCHEN, productLanguage } from "@/topics/renderers/products/modes";
 import { WardrobePreview } from "@/topics/renderers/clothes_sort/WardrobeBoard";
-import { CLOTHES_SORT, getSortVariant } from "@/topics/renderers/clothes_sort/mode";
+import { CLOTHES_SORT, getSortVariant, isWardrobeVariant, wardrobeZoneIds } from "@/topics/renderers/clothes_sort/mode";
 import { loadTopicFileUrl } from '@/shared/hooks/useTopicFile';
 import DrawingCover from '@/topics/renderers/drawing/DrawingCover';
 import { FIGURE_GRID_ID, FIGURE_GRID_MODE, normalizeFigureGrid } from '@/topics/renderers/drawing/figureGrid.js';
@@ -1839,7 +1839,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   // its own offers «Смотреть видео» on the summary when it was gone through to the end. Kept with the
   // mode's params (link.params), so it rides the existing sync and lands in the session's paramsSnapshot.
   const isKitchen = mode?.type === PRODUCT_KITCHEN;
-  const isWardrobe = mode?.type === CLOTHES_SORT && getSortVariant(params) === "wardrobe";
+  const isWardrobe = mode?.type === CLOTHES_SORT && isWardrobeVariant(getSortVariant(params));
   const endsOnItsOwn = sessionEndsOnItsOwn(mode, topicRecord?.meta.renderer);
   const studentRewardSettings = effectiveRewardSettings(student?.rewardSettings);
   const rewardLossMode = studentRewardSettings.lossMode;
@@ -2659,7 +2659,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 onChange={figureGrid => setParams(previous => ({ ...previous, figureGrid }))} />
             )}
             {paramsContent}
-            {isWardrobe && <WardrobePreview />}
+            {isWardrobe && <WardrobePreview zones={wardrobeZoneIds(getSortVariant(params))} />}
             {isKitchen && <ProductsKitchenPreview params={params} language={productLanguage(params)} topicId={activeTopicId} />}
             {isManualFigureSetTooSmall && (
               <div className="param-hint" role="alert">{tr("setup.minimumFigures", { count: MIN_FIGURES_FOR_REWARD })}</div>

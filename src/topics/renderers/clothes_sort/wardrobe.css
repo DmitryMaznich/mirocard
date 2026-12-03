@@ -126,7 +126,22 @@ button.clothes-wardrobe__zone { cursor: pointer; touch-action: manipulation; }
 .clothes-wardrobe__zone[data-mark="hint"] { outline: 3px solid #2563eb; outline-offset: -3px; }
 .clothes-wardrobe__zone[data-mark="chosen"] { outline: 3px solid #16a34a; outline-offset: -3px; }
 
-.clothes-wardrobe__zone[data-mark="retry"] { outline: 3px solid #ef4444; outline-offset: -3px; }
+/* Closed doors: places that are not part of this step yet. */
+.clothes-wardrobe__zone[data-closed] {
+  background: linear-gradient(90deg, #c99b6e, #d6ab80 48%, #c4956a);
+  box-shadow: inset 0 0 0 2px #e2bd95, inset 0 -5px 0 #a87a50;
+}
+
+.clothes-wardrobe__door-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 6px;
+  border-radius: 3px;
+  background: #8a5f3b;
+  transform: translate(-50%, -50%);
+}
 
 .clothes-wardrobe-ghost {
   position: fixed;
@@ -146,6 +161,9 @@ button.clothes-wardrobe__zone { cursor: pointer; touch-action: manipulation; }
   .clothes-wardrobe-layout { max-width: 480px; grid-template-columns: 1fr; gap: 10px; }
   .clothes-wardrobe-tray { grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 8px; }
   .clothes-wardrobe-tray__photo { grid-column: 2; width: min(100%, 140px, 24dvh); }
+  .clothes-wardrobe-tray .clothes-sort__controls { display: contents; }
+  .clothes-wardrobe-tray .clothes-sort__voice { grid-column: 1; grid-row: 1; }
+  .clothes-wardrobe-tray .clothes-sort__hint { grid-column: 3; grid-row: 1; }
   .clothes-wardrobe { grid-template-rows: clamp(62px, 12dvh, 94px) repeat(2, clamp(52px, 11dvh, 82px)) clamp(62px, 12dvh, 94px); }
   .clothes-wardrobe__zone[data-location] .clothes-wardrobe__stored { max-width: 34px; }
   .clothes-wardrobe__zone[data-location="rail"] .clothes-wardrobe__label { padding-inline: 5px; }

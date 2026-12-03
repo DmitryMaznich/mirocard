@@ -2,11 +2,29 @@ export const CLOTHES_TOPIC_ID = "clothes_basic";
 export const CLOTHES_SORT = "clothes_sort";
 export const SORT_ICON = "media/icons/clothes_sort.svg";
 
+// Wardrobe ladder (docs/clothes-review-2026-12-03.md): two very different places first, then the rail,
+// then the whole closet. "wardrobe" stays the id of the whole closet — saved plans and sessions use it.
 export const sortVariantLabels = {
+  wardrobe_2: "Шкаф: шапки и обувь",
+  wardrobe_3: "Шкаф: + верхняя одежда",
+  wardrobe: "Шкаф целиком",
   cleanliness: "Грязное / Чистое",
   tone: "Светлое / Тёмное",
-  wardrobe: "По местам в шкафу",
 };
+
+export const WARDROBE_STAGE_ZONES = {
+  wardrobe_2: ["hats", "shoes"],
+  wardrobe_3: ["hats", "rail", "shoes"],
+  wardrobe: ["hats", "shelves", "rail", "drawer", "shoes"],
+};
+
+export function isWardrobeVariant(variant) {
+  return Object.hasOwn(WARDROBE_STAGE_ZONES, variant);
+}
+
+export function wardrobeZoneIds(variant) {
+  return WARDROBE_STAGE_ZONES[variant] ?? WARDROBE_STAGE_ZONES.wardrobe;
+}
 
 export const clothesSortMode = {
   id: CLOTHES_SORT,
@@ -22,22 +40,22 @@ export const clothesSortMode = {
       label: { ru: "Что сортируем" },
       values: Object.keys(sortVariantLabels),
       labels: { ru: sortVariantLabels },
-      default: "cleanliness",
+      default: "wardrobe_2",
     },
   },
   methodology: {
-    text: "Взрослый озвучивает правило. Ребёнок выбирает группу или место для вещи.",
-    goal: "Ребёнок применяет выбранное правило к разным вещам.",
+    text: "Вещь называется голосом. Шкаф идёт ступенями: шапки и обувь → + верхняя одежда → шкаф целиком. Закрытые отделения не нажимаются. После ответа взрослый просит назвать полку обобщающим словом: «Что тут лежит?» — «Обувь».",
+    goal: "Ребёнок раскладывает вещи по местам и называет группу обобщающим словом.",
   },
 };
 
 export function getSortVariant(params) {
   const variant = params?.sortVariant;
-  return typeof variant === "string" && Object.hasOwn(sortVariantLabels, variant) ? variant : "cleanliness";
+  return typeof variant === "string" && Object.hasOwn(sortVariantLabels, variant) ? variant : "wardrobe_2";
 }
 
 export function withWardrobeCompletion(mode, params) {
-  if (mode?.type !== CLOTHES_SORT || getSortVariant(params) !== "wardrobe") return mode;
+  if (mode?.type !== CLOTHES_SORT || !isWardrobeVariant(getSortVariant(params))) return mode;
   return { ...mode, loop: false, finite: true, rewardOnCompletion: true };
 }
 
@@ -46,9 +64,9 @@ export const sortZones = {
   tone: [{ id: "light", label: "Светлое" }, { id: "dark", label: "Тёмное" }],
   wardrobe: [
     { id: "hats", label: "Головные уборы" },
-    { id: "shelves", label: "Полки" },
+    { id: "shelves", label: "Одежда" },
     { id: "rail", label: "Верхняя одежда" },
-    { id: "drawer", label: "Ящик для белья" },
+    { id: "drawer", label: "Бельё" },
     { id: "shoes", label: "Обувь" },
   ],
 };

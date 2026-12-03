@@ -33,10 +33,20 @@ function Rail({ picked, topicId, arriving }) {
   );
 }
 
-function WardrobeBoard({ placed, topicId, getMark, hoverZone, disabled, onChoose, arriving }) {
+// Places not yet in this step of the ladder stay behind closed doors and cannot be pressed.
+function ClosedZone({ zone }) {
+  return (
+    <div className="clothes-wardrobe__zone" data-location={zone.id} data-closed="" aria-hidden="true">
+      <i className="clothes-wardrobe__door-handle" />
+    </div>
+  );
+}
+
+function WardrobeBoard({ placed, topicId, getMark, hoverZone, disabled, onChoose, arriving, zones }) {
   return (
     <div className="clothes-wardrobe">
       {sortZones.wardrobe.map(zone => {
+        if (zones && !zones.includes(zone.id)) return <ClosedZone key={zone.id} zone={zone} />;
         const picked = placed.filter(photo => getWardrobeLocation(photo) === zone.id);
         const items = (
           <span className="clothes-wardrobe__items" aria-hidden="true">
@@ -75,10 +85,12 @@ function WardrobeBoard({ placed, topicId, getMark, hoverZone, disabled, onChoose
   );
 }
 
-export function WardrobePreview() {
+export function WardrobePreview({ zones }) {
   return (
     <div className="clothes-wardrobe-preview">
-      <WardrobeBoard placed={Object.entries(WARDROBE_LOCAL_GROUPS).flatMap(([zone, photos]) => photos.slice(0, zone === "drawer" ? 2 : 1))} />
+      <WardrobeBoard zones={zones} placed={Object.entries(WARDROBE_LOCAL_GROUPS)
+        .filter(([zone]) => !zones || zones.includes(zone))
+        .flatMap(([zone, photos]) => photos.slice(0, zone === "drawer" ? 2 : 1))} />
     </div>
   );
 }
@@ -92,7 +104,7 @@ export function WardrobeCompleted({ task, topicId, disabled, onFinish }) {
         <strong role="status">{t("session.wardrobeDone")}</strong>
         <Button disabled={disabled} onClick={onFinish}>{t("common.done")}</Button>
       </div>
-      <WardrobeBoard placed={[...task.placed, task.photo]} topicId={topicId} />
+      <WardrobeBoard placed={[...task.placed, task.photo]} topicId={topicId} zones={task.zones} />
     </div>
   );
 }
@@ -186,7 +198,7 @@ export function WardrobeItem({ task, topicId, chosen, disabled, getMark, onChoos
       <div ref={board}>
         <WardrobeBoard
           placed={chosen ? [...task.placed, task.photo] : task.placed}
-          topicId={topicId} getMark={getMark} disabled={disabled}
+          topicId={topicId} getMark={getMark} disabled={disabled} zones={task.zones}
           hoverZone={drag?.zone} onChoose={chooseZone} arriving={arriving}
         />
       </div>

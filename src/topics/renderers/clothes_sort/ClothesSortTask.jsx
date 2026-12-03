@@ -6,6 +6,7 @@ import "./clothesSort.css";
 
 export default function ClothesSortTask({
   task, topicId, sessionStatus, interactionDisabled, onCorrect, onStreakReset, rewardAttemptBlocked, onFinishWardrobe,
+  soundEnabled, playTopicFile,
 }) {
   const [hint, setHint] = useState(false);
   const [mistakes, setMistakes] = useState({ count: 0, zone: null });
@@ -21,6 +22,12 @@ export default function ClothesSortTask({
   useEffect(() => {
     stage.current?.focus({ preventScroll: true });
   }, []);
+
+  // Each garment is named aloud when it appears (the deck's recorded word), so the sorting is not silent.
+  const say = () => { if (task.audio && soundEnabled !== false) playTopicFile?.(topicId, task.audio); };
+  useEffect(() => {
+    if (!completed) say();
+  }, [task.photo.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function choose(zone) {
     if (disabled || submitted.current) return;
@@ -41,6 +48,14 @@ export default function ClothesSortTask({
     return undefined;
   }
 
+  const voiceButton = task.audio && soundEnabled !== false ? (
+    <button type="button" className="clothes-sort__voice" aria-label="Послушать" onClick={say}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+      </svg>
+    </button>
+  ) : null;
+
   const hintButton = (
     <button
       type="button" className="clothes-sort__hint" disabled={disabled || showHint}
@@ -58,7 +73,7 @@ export default function ClothesSortTask({
         <WardrobeCompleted task={task} topicId={topicId} disabled={interactionDisabled} onFinish={onFinishWardrobe} />
       ) : task.rule === "wardrobe" ? (
         <WardrobeItem task={task} topicId={topicId} disabled={disabled} chosen={chosen} getMark={getMark}
-          onChoose={choose} controls={hintButton} />
+          onChoose={choose} controls={<div className="clothes-sort__controls">{voiceButton}{hintButton}</div>} />
       ) : (
         <>
           <div className="clothes-sort__image-slot">
@@ -75,7 +90,7 @@ export default function ClothesSortTask({
                 </button>
               ))}
             </div>
-            {hintButton}
+            <div className="clothes-sort__controls">{voiceButton}{hintButton}</div>
           </div>
         </>
       )}
