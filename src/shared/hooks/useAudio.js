@@ -189,5 +189,5 @@ export function useAudio(initiallyEnabled = true) {
     return Boolean(a && !a.paused && !a.ended);
   }, []);
 
-  return { soundEnabled, toggleSound, playFeedback, playTopicFile, playTopicFiles, isAudioPlaying, isTopicAudioPlaying };
+  return { soundEnabled, toggleSound, stopTopicAudio: stop, playFeedback, playTopicFile, playTopicFiles, isAudioPlaying, isTopicAudioPlaying };
 }

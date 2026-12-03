@@ -1,3 +1,5 @@
+import { generateProductTasks } from "../products/engine";
+import { isProductsMode } from "../products/modes";
 import { generateClothesSortTasks } from "../clothes_sort/engine";
 import { CLOTHES_SORT } from "../clothes_sort/mode";
 import { generateLineOperationTasks, LINE_OPERATIONS_MODE } from "@/features/session/lineOperations/model.js";
@@ -539,6 +541,7 @@ function generateSortByAttributeTasks(concepts) {
 }
 
 export function generateTasks(modeType, concepts, allCards, rawParams = {}, mode = null) {
+  if (isProductsMode(modeType)) return generateProductTasks(modeType, allCards, rawParams);
   if (modeType === CLOTHES_SORT) return generateClothesSortTasks(allCards, rawParams);
   // mode.stepPresets: one "Ступень" setting stands for several engine params at
   // once (verbs_v2 «Покажи»: step 2 = 4 options, medium-similar distractors),

@@ -1,3 +1,5 @@
+import ProductsTask from "@/topics/renderers/products/ProductsTask";
+import { isProductsMode, PRODUCT_KITCHEN } from "@/topics/renderers/products/modes";
 import { CLOTHES_SORT, CLOTHES_TOPIC_ID } from "@/topics/renderers/clothes_sort/mode";
 import { effectiveRewardSettings } from "../../../shared/reward-policy.mjs";
 import { rewardText } from "@/features/rewards/rewardText.js";
@@ -50,7 +52,7 @@ export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer,
 // its ZIP used to ship a renderer.js; if one remains in IndexedDB it must not
 // override the current bundled component after the topic has been updated.
 export function shouldPreferBundledRenderer(renderer, modeType) {
-  return modeType === CLOTHES_SORT || renderer === "spatial_prepositions" || renderer === "my_people" ||
+  return modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
     (renderer === "drawing" && (modeType === "drawing_steps" || modeType === FIGURE_GRID_MODE));
 }
 
@@ -83,7 +85,7 @@ export default function SessionScreen() {
 
   const sessionRewardSettings = sessionState?.rewardSettings ?? effectiveRewardSettings(null);
 
-  const { soundEnabled, playFeedback, playTopicFile, playTopicFiles, isAudioPlaying, isTopicAudioPlaying } = useAudio();
+  const { soundEnabled, stopTopicAudio, playFeedback, playTopicFile, playTopicFiles, isAudioPlaying, isTopicAudioPlaying } = useAudio();
   const pendingAudioAdvanceRef = useRef(null);
   const [manualAdvanceGate, setManualAdvanceGate] = useState({ key: null, state: null });
   const [pillFlash, setPillFlash] = useState(null);
@@ -325,7 +327,9 @@ export default function SessionScreen() {
   const topicTitle = getTopicTitle(topicRecord.meta.title, topicRecord.languageContract ? uiLanguage : "ru") || topicRecord.meta.id;
   const gridDrawing = isGridDrawingMode(mode.type);
   const isClothesSort = mode.type === CLOTHES_SORT;
-  const Renderer = gridDrawing
+  const isProducts = isProductsMode(mode.type);
+  const isKitchen = mode.type === PRODUCT_KITCHEN;
+  const Renderer = isProducts ? ProductsTask : gridDrawing
     ? (mode.type === GRAPHIC_MATRIX_MODE ? GraphicMatrixTask : LineOperationsTask)
     : TopicRenderer;
   const modeTitle = gridDrawing
@@ -354,12 +358,13 @@ export default function SessionScreen() {
   const isNumberPath = currentTask?.type === "number_path";
   const rewardPerPath = isNumberPath && numberPathRewardPerCard(currentTask.size);
   const isWardrobe = isClothesSort && currentTask?.rule === "wardrobe";
-  const tapToAdvanceOnBoard = !isNumberPath && !gridDrawing && !isWardrobe && (isCorrectFeedback || isAdvanceGateActive);
-  const rendererTaskKey = isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
+  const tapToAdvanceOnBoard = !isNumberPath && !gridDrawing && !isWardrobe && !isProducts && (isCorrectFeedback || isAdvanceGateActive);
+  const rendererTaskKey = isProducts ? `${sessionState.id}:${taskIndex}`
+    : isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
     : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsStorySupportOnMistake
       ? String(taskIndex)
       : `${taskIndex}_${sessionState.taskRetry ?? 0}`;
-  const showStreak = !isWardrobe && !rewardPerPath && shouldShowSessionStreak({
+  const showStreak = !isWardrobe && !isKitchen && !rewardPerPath && shouldShowSessionStreak({
     mode,
     isNavigatorFlashCards,
     renderer: topicRecord.meta.renderer,
@@ -423,9 +428,10 @@ export default function SessionScreen() {
             mode={mode}
             sessionStatus={status}
             tapToAdvance={tapToAdvance}
+            adultConfirmAdvance={adultConfirmAdvance}
             sessionId={sessionState.id}
             rewardAttemptBlocked={Boolean(sessionState.rewardAttemptBlocked)}
-            interactionDisabled={rewardPending || sessionExitPromptOpen || (deckExhausted && !isWardrobe)}
+            interactionDisabled={rewardPending || sessionExitPromptOpen || (deckExhausted && !isWardrobe && !isKitchen)}
             topicId={topicRecord.meta.id}
             topicRecord={topicRecord}
             accountKv={accountKv}
@@ -435,6 +441,7 @@ export default function SessionScreen() {
             student={activeStudent}
             soundEnabled={soundEnabled}
             playFeedback={playFeedback}
+            stopTopicAudio={stopTopicAudio}
             playTopicFile={playTopicFile}
             playTopicFiles={playTopicFiles}
             loadTopicFileUrl={loadTopicFileUrl}
@@ -450,7 +457,7 @@ export default function SessionScreen() {
             onRequestVideoBonus={mode?.adultVideoReward === true ? adultVideoBonus.request : undefined}
             onQualityAnswer={isAdvanceGateActive ? noop : handleQualityAnswer}
             onClose={openSessionExitPrompt}
-            onFinishWardrobe={isWardrobe ? () => handleFinishDeck().catch(openSessionExitPrompt) : undefined}
+            onFinishWardrobe={isWardrobe || isKitchen ? () => handleFinishDeck().catch(openSessionExitPrompt) : undefined}
             onCardShown={onCardShown}
             onTap={onTap}
             onQuality={onQuality}
@@ -504,13 +511,13 @@ export default function SessionScreen() {
           settingsOverride={sessionRewardSettings}
           studentId={activeStudent.id}
           onDismiss={clearRewardPending}
-          showSeriesStars={!isWardrobe}
+          showSeriesStars={!isWardrobe && !isKitchen}
           continueLabel={isWardrobe ? t("common.close") : undefined}
-          title={isWardrobe ? t("session.wardrobeDone") : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
+          title={isWardrobe ? t("session.wardrobeDone") : isKitchen ? "Всё на местах!" : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
         />
       )}
 
-      {deckExhausted && !isWardrobe && (!topicRecord?.meta?.loopModes || mode?.excludeFromLoop || sessionSaveError) && (
+      {deckExhausted && !isWardrobe && !isKitchen && (!topicRecord?.meta?.loopModes || mode?.excludeFromLoop || sessionSaveError) && (
         <div className="deck-exhausted-overlay">
           <div className="deck-exhausted-dialog">
             <div className="deck-exhausted-dialog__icon">🎉</div>

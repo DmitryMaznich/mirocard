@@ -38,7 +38,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-28T09:24:18+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "can_i_watch_tv",
@@ -59,7 +59,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "chat_with_mom",
@@ -86,7 +86,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "clothes_basic",
@@ -131,7 +131,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-02T14:33:53Z"
+      "sourceUpdatedAt": "2026-12-02T14:34:08Z"
     },
     {
       "id": "column_addition",
@@ -173,7 +173,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "comparison",
@@ -213,7 +213,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "comparison_language_pilot",
@@ -301,7 +301,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "daily_orientation",
@@ -314,7 +314,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "drawing",
@@ -360,7 +360,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T12:55:52Z"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "emotions_v2",
@@ -405,7 +405,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-02T11:57:44Z"
     },
     {
       "id": "feel_sick",
@@ -426,7 +426,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "first_then",
@@ -464,7 +464,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "games",
@@ -476,7 +476,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "good_night",
@@ -497,7 +497,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "help_me",
@@ -518,7 +518,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "im_hungry",
@@ -539,7 +539,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "latin_letters",
@@ -583,7 +583,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "learn_slovene",
@@ -630,7 +630,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "letter_writing",
@@ -671,7 +671,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "magnetic_alphabet",
@@ -711,7 +711,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "math_houses",
@@ -756,7 +756,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T18:22:41Z"
     },
     {
       "id": "math_tests",
@@ -802,7 +802,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-03T07:36:37Z"
     },
     {
       "id": "morning_greeting",
@@ -823,7 +823,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "multiplication",
@@ -931,7 +931,7 @@
           }
         }
       },
-      "sourceUpdatedAt": "2026-11-27T14:54:34+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "my_people",
@@ -944,7 +944,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "opposites",
@@ -981,7 +981,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "people_names",
@@ -1027,7 +1027,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-02T11:57:44Z"
     },
     {
       "id": "phonetic_analysis",
@@ -1071,7 +1071,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-29T19:50:29+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "place_value",
@@ -1116,7 +1116,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "print_letters",
@@ -1162,7 +1162,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "print_materials",
@@ -1207,7 +1207,46 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
+    },
+    {
+      "id": "products_basic",
+      "title": {
+        "ru": "Продукты",
+        "sl": "Živila",
+        "en": "Groceries"
+      },
+      "version": "1.0.0",
+      "renderer": "flashcards",
+      "sources": [
+        "src/topics/renderers/flashcards"
+      ],
+      "bundle": null,
+      "builtin": false,
+      "catalogEntry": {
+        "id": "products_basic",
+        "version": "1.0.0",
+        "title": {
+          "ru": "Продукты",
+          "sl": "Živila",
+          "en": "Groceries"
+        },
+        "description": {
+          "ru": "Узнаём продукты, читаем этикетки, сортируем и раскладываем покупки на кухне.",
+          "sl": "Spoznaj živila, preberi etikete, razvrsti in pospravi nakupljena živila.",
+          "en": "Recognize foods, read labels, sort groceries and put them away in the kitchen."
+        },
+        "renderer": "flashcards",
+        "materialLanguages": [
+          "ru",
+          "sl",
+          "en"
+        ],
+        "url": "./decks/products_basic_v1.0.0.zip",
+        "status": "beta",
+        "access": "paid"
+      },
+      "sourceUpdatedAt": "2026-12-02T11:57:44Z"
     },
     {
       "id": "propis",
@@ -1282,7 +1321,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T20:34:54+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "propis2_bg",
@@ -1321,7 +1360,7 @@
           "bg"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T20:34:54+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "propis2_lang",
@@ -1363,7 +1402,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T20:34:54+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "reading_dad_instructions",
@@ -1408,7 +1447,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "reading_dad_poems",
@@ -1456,7 +1495,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "reading_dad_texts",
@@ -1468,7 +1507,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "reading_short_stories",
@@ -1513,7 +1552,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "sentence_puzzle",
@@ -1553,7 +1592,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "spatial_prepositions_ru",
@@ -1598,7 +1637,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "streak_tracker",
@@ -1611,7 +1650,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "symmetry_draw",
@@ -1652,7 +1691,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-02T11:57:44Z"
     },
     {
       "id": "tools_functions",
@@ -1697,7 +1736,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "transport_photo",
@@ -1742,7 +1781,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-02T11:57:44Z"
     },
     {
       "id": "verbs_v2",
@@ -1787,7 +1826,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-02T11:57:44Z"
     },
     {
       "id": "vowel_consonant_ru",
@@ -1830,7 +1869,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "word_agreement_ru",
@@ -1874,7 +1913,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "word_formation_soup",
@@ -1919,7 +1958,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     },
     {
       "id": "written_letters",
@@ -1964,7 +2003,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-27T06:02:24+00:00"
+      "sourceUpdatedAt": "2026-12-01T15:36:22Z"
     }
   ],
   "warnings": []
