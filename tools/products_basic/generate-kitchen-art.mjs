@@ -12,6 +12,11 @@
  * Then cut the background and size them:
  *   python3 tools/products_basic/cutout-kitchen-art.py <id> <k>   # → art/<id>.webp
  *
+ * Whole scenes (`scene: true`, e.g. kitchen-room) are opaque pictures: no cutout, just
+ * convert the chosen raw draft to lossless WebP. A piece with `editOf` edits one chosen
+ * raw draft of another piece instead of drawing from scratch:
+ *   node tools/products_basic/generate-kitchen-art.mjs --only=kitchen-room-freezer-closed --from=kitchen-room_2.jpg
+ *
  * No npm dependencies; Python 3 + Pillow is used to flatten the reference.
  * In the cloud sandbox run with NODE_USE_ENV_PROXY=1: Node's fetch otherwise skips
  * HTTPS_PROXY, so the proxy never injects the key and Google answers "API key not valid".
@@ -29,6 +34,8 @@ const MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3-pro-image";
 const API_KEY = process.env.GEMINI_API_KEY || "dummy";
 
 const ONLY = process.argv.find(a => a.startsWith("--only="))?.split("=")[1];
+const FROM = process.argv.find(a => a.startsWith("--from="))?.split("=")[1];
+const START = Number(process.argv.find(a => a.startsWith("--start="))?.split("=")[1] ?? 1);
 const TRIES = Number(process.argv.find(a => a.startsWith("--tries="))?.split("=")[1] ?? 3);
 
 const STYLE_TEMPLATE = `The (first) reference image is a kitchen from a children's picture-book app: a soft, slightly 3D,
@@ -50,10 +57,21 @@ const BACKGROUNDS = {
   // for pieces with white parts (window frame, white jars): cut against magenta instead
   magenta: "PURE MAGENTA (#FF00FF) chroma-key",
 };
+
+const SCENE_STYLE = `The reference image shows the style to copy exactly: a soft, slightly 3D, gently rendered
+children's picture-book illustration, almost flat, smooth matte surfaces, clean rounded edges, soft
+even light, very soft shadows, subtle wood grain. Its sage-green retro fridge and its light
+natural-wood (pale birch/maple) cupboard with rounded wooden handles and cream worktop must appear in
+the new picture with the same look, colours and materials. Warm cream and pale wood palette with sage
+green accents. No people, no animals, no text, no letters, no numbers, no labels, no logos, no
+watermark.`;
 const style = bg => STYLE_TEMPLATE.replace("BACKGROUND", BACKGROUNDS[bg ?? "white"]);
 
 // Optional per piece: refs (extra reference images in art/, sent after kitchen.webp),
-// bg ("white" default | "magenta"; the cutout script knows which is which).
+// bg ("white" default | "magenta"; the cutout script knows which is which),
+// size ("1K" | "2K" | "4K" output resolution), scene (true: the text is the whole prompt,
+// a full picture rather than one object on a flat background), editOf (id of the piece
+// whose chosen raw draft, given with --from=, is the only reference to edit).
 export const PIECES = {
   table: {
     aspect: "9:16",
@@ -85,6 +103,71 @@ background.`,
 above, so the top edges of the back slats are just visible). Same pale wood as the cupboard,
 3 horizontal slats on the front with gaps between them, sturdy corner posts, a cut-out handle hole
 in each short side. Long and low: width about 2.25 times its height. Empty.`,
+  },
+  "kitchen-room": {
+    aspect: "3:2",
+    size: "4K",
+    scene: true,
+    text: `${SCENE_STYLE}
+
+Draw ONE complete, cosy kitchen interior seen straight from the front, landscape. It must read as a
+real room: back wall in warm cream, a tiled cream backsplash behind the worktop, a pale wooden floor
+going back in gentle perspective with a baseboard along the wall, a soft round ceiling lamp hanging
+from the top edge. Everything open and empty must be clearly visible and not hidden behind anything.
+
+RIGHT HALF — the fridge: the tall sage-green retro fridge from the reference, standing on the floor,
+with BOTH doors swung WIDE open towards the right so the inside faces the viewer:
+- Fridge part (top, larger): empty cream interior with exactly 2 glass shelves, and at its bottom 2
+  transparent crisper drawers side by side, empty. The open fridge door shows its inside with door
+  shelves (2-3 shallow rails), empty.
+- Freezer part (below, smaller): its door is also wide open; empty freezer box. The inside of the
+  freezer door is a PLAIN smooth panel with NO shelves, NO rails, NO pockets.
+
+CENTRE — next to the fridge, on the floor: the light-wood base cupboard from the reference with both
+doors wide open, two empty shelves inside (an empty wooden slatted crate on the lower shelf is fine),
+cream worktop on top. On the worktop, clearly apart from each other: a closed wooden roll-top bread box
+(left) and a beautiful, wide, shallow, empty glazed ceramic fruit platter with a pretty soft pattern on
+its rim (right). Above the worktop on the wall: one open light-wood wall shelf with a few small cream
+and sage ceramic jars. Further up and towards the left: a proper, generously sized kitchen window
+(white frame, light sky with a soft tree outside) with light-green curtains on both sides — the window
+is big, not tiny.
+
+LEFT FOREGROUND — a separate small light-wood kitchen table standing on the floor in front of the room
+at the left edge, lower than the worktop and clearly separate from it, not covering the cupboard or
+the fridge. On the left part of the table top: a LARGE beige canvas shopping tote with thin sage-green
+side stripes and two handles. The bag is BIG: its body is as tall as the cupboard doors (about a third
+of the picture height) and about as wide as half the table. It is full of groceries (bulging) but the
+contents are completely hidden: the top of the bag is folded over and closed, NOTHING sticks out. To the right of
+the bag a clearly FREE, empty part of the table top, wide enough for one product.
+
+No food visible anywhere (only hidden inside the bag). No dishes except the empty fruit platter and
+the jars.`,
+  },
+  "kitchen-room-bag": {
+    aspect: "3:2",
+    size: "4K",
+    scene: true,
+    editOf: "kitchen-room",
+    text: `Edit this picture. Change ONLY the canvas shopping bag on the small table at the left: make it
+clearly BIGGER — its body about 1.4 times taller and wider than now, as tall as the cupboard doors —
+still standing on the left part of the same table top, its bottom on the table top, top folded over
+and closed, nothing sticking out, same beige canvas with sage-green stripes and handles. Keep a free
+empty part of the table top to the right of the bag. Everything else must stay exactly the same, pixel
+for pixel: framing, room, window, curtains, cupboard, worktop, bread box, platter, fridge, freezer,
+table. Do not move, crop, zoom or redraw anything else. No text, no logos.`,
+  },
+  "kitchen-room-freezer-closed": {
+    aspect: "3:2",
+    size: "4K",
+    scene: true,
+    editOf: "kitchen-room",
+    text: `Edit this picture. Change ONLY one thing: the freezer door (the lower, smaller door of the
+sage-green fridge) is now CLOSED: a smooth sage-green freezer door covering the freezer box exactly,
+with the same rounded edges and a sage-green handle like the fridge's own door handle. The freezer
+interior is no longer visible and the open freezer door is gone. Everything else must stay exactly the
+same, pixel for pixel: same framing, composition, size, position, colours, light, the open fridge part
+above, the room, the cupboard, the table and the bag. Do not move, crop, zoom or redraw anything else.
+No text, no logos.`,
   },
   bag: {
     aspect: "4:3",
@@ -133,14 +216,14 @@ sys.stdout.write(base64.b64encode(buf.getvalue()).decode())
   return { inline_data: { mime_type: "image/png", data: b64 } };
 }
 
-async function callGemini(parts, aspect) {
+async function callGemini(parts, aspect, size) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
     body: JSON.stringify({
       contents: [{ parts }],
-      generationConfig: { responseModalities: ["IMAGE", "TEXT"], imageConfig: { aspectRatio: aspect } },
+      generationConfig: { responseModalities: ["IMAGE", "TEXT"], imageConfig: { aspectRatio: aspect, ...(size ? { imageSize: size } : {}) } },
     }),
   });
   const body = await res.json();
@@ -158,10 +241,15 @@ const ids = ONLY ? ONLY.split(",") : Object.keys(PIECES);
 await Promise.all(ids.map(async id => {
   const piece = PIECES[id];
   if (!piece) throw new Error(`unknown piece ${id}`);
-  for (let k = 1; k <= TRIES; k++) {
+  for (let k = START; k < START + TRIES; k++) {
     try {
-      const refs = [ref, ...(piece.refs ?? []).map(f => referencePart(f))];
-      const { buf, ext } = await callGemini([...refs, { text: `${style(piece.bg)}\n\n${piece.text}` }], piece.aspect);
+      let refs = [ref, ...(piece.refs ?? []).map(f => referencePart(f))];
+      if (piece.editOf) {
+        if (!FROM?.startsWith(piece.editOf)) throw new Error(`needs --from=${piece.editOf}_<k>.<ext>`);
+        refs = [referencePart(path.join("drafts", "raw", FROM))];
+      }
+      const text = piece.scene ? piece.text : `${style(piece.bg)}\n\n${piece.text}`;
+      const { buf, ext } = await callGemini([...refs, { text }], piece.aspect, piece.size);
       const file = path.join(RAW, `${id}_${k}.${ext}`);
       fs.writeFileSync(file, buf);
       console.log(`✓ ${path.relative(process.cwd(), file)}`);
