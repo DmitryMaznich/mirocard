@@ -139,6 +139,7 @@ try{
   await page.getByRole('button',{name:'Завершить занятие',exact:true}).tap();
   assert.equal(await page.evaluate(()=>window.finishCount),1);
  }else{
+  if(await page.getByRole('button',{name:'Другой рисунок',exact:true}).isDisabled())await page.clock.runFor(10000);
   await page.getByRole('button',{name:'Другой рисунок',exact:true}).tap();
   assert.equal(await page.locator('.drawing-card').count(),manifest.cards.filter(card=>card.id!=='figure_grid').length);
   const bounds=await page.locator('.drawing-card').evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right};}));assert(bounds.every(b=>b.left>=0&&b.right<=390));

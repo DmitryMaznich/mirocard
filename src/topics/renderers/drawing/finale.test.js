@@ -23,6 +23,29 @@ beforeEach(() => {
 });
 afterEach(() => { controller.dispose(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+describe('finale playback lifecycle', () => {
+  it('reports the actual animation start and natural end', () => {
+    controller.dispose(); const onPlayingChange = vi.fn();
+    controller = createDrawingFinale(svg, { finale: { type: 'fish', mouth: [488, 368] } }, { onPlayingChange });
+    expect(controller.play()).toBe(true); expect(onPlayingChange.mock.calls).toEqual([[true]]);
+    advance(4300); expect(onPlayingChange.mock.calls).toEqual([[true]]);
+    advance(300); expect(onPlayingChange.mock.calls).toEqual([[true], [false]]);
+    controller.stop(); expect(onPlayingChange).toHaveBeenCalledTimes(2);
+  });
+  it('releases playback on cancellation, replay and disposal', () => {
+    controller.dispose(); const changes = [];
+    controller = createDrawingFinale(svg, { finale: { type: 'fish', mouth: [488, 368] } }, { onPlayingChange: value => changes.push(value) });
+    controller.play(); advance(500); controller.play(); advance(500); controller.dispose();
+    expect(changes).toEqual([true, false, true, false]); expect(queue.size).toBe(0);
+  });
+  it('does not wait when reduced motion skips the animation', () => {
+    controller.dispose(); const onPlayingChange = vi.fn();
+    controller = createDrawingFinale(svg, { finale: { type: 'fish', mouth: [488, 368] } }, { onPlayingChange });
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    expect(controller.play()).toBe(false); expect(onPlayingChange).not.toHaveBeenCalled();
+  });
+});
+
 describe('shark swim finale', () => {
   let lesson;
   beforeEach(() => {

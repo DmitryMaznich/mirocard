@@ -9,12 +9,17 @@ let snowfallId = 0;
 let sharkId = 0;
 let parrotId = 0;
 export function createDrawingFinale(svg, lesson, options = {}) {
-  let frame = null, cleanup = null;
+  let frame = null, cleanup = null, playing = false;
+  const reportPlaying = value => {
+    if (playing === value) return;
+    playing = value; options.onPlayingChange?.(value);
+  };
   const horn = lesson.finale?.type === 'car-drive' ? options.horn ?? createCarHorn() : null;
   const meow = lesson.finale?.type === 'cat' ? options.meow ?? createCatMeow() : null;
   function stop() {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null; horn?.stop(); meow?.stop(); cleanup?.(); cleanup = null;
+    reportPlaying(false);
   }
   function playBoySmile(config) {
     const parts = part => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === part);
@@ -838,5 +843,5 @@ export function createDrawingFinale(svg, lesson, options = {}) {
   }
   const onVisibility = () => { if (document.hidden) stop(); };
   document.addEventListener('visibilitychange', onVisibility);
-  return { play, stop, setSoundEnabled(value) { horn?.setEnabled(value); meow?.setEnabled(value); }, dispose() { stop(); horn?.dispose(); meow?.dispose(); document.removeEventListener('visibilitychange', onVisibility); } };
+  return { play: () => { const started = play(); if (started && frame !== null) reportPlaying(true); return started; }, stop, setSoundEnabled(value) { horn?.setEnabled(value); meow?.setEnabled(value); }, dispose() { stop(); horn?.dispose(); meow?.dispose(); document.removeEventListener('visibilitychange', onVisibility); } };
 }
