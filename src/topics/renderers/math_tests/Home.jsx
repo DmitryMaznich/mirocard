@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import SheetSvg from "./SheetSvg";
 import { layoutTest, blanksOf } from "./layout.js";
-import { LIBRARY, libraryPreview } from "./store.js";
+import { LIBRARY, libraryPreview, structureOf } from "./store.js";
 
 const THUMB_W = 168; // px
 
@@ -78,10 +78,12 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
                       {draft && <span className="mt-card-draft" title="Ученик начал решать и не закончил. Если изменить лист, следующее решение начнётся заново.">{draft.marks ? "Проверена, есть ошибки" : "Не дорешана"}</span>}
                       <b>{t.title || "Без названия"}</b>
                       <span>{summary(t)}</span>
+                      {t.basedOn && <span className="mt-card-base">на основе: {t.basedOn}</span>}
                       <span>
                         {dateOf(t.updatedAt)}
                         {t.lastResult ? <> · решено <b className="mt-card-score">{t.lastResult.right} из {t.lastResult.total}</b></> : null}
                       </span>
+                      {t.lastResult?.structure && t.lastResult.structure !== structureOf(t) && <span className="mt-card-changed" title="Последний результат — по прежнему листу">изменена после решения</span>}
                     </span>
                   </button>
                   {!solving && <button type="button" className="mt-card-more" aria-label="Ещё" onClick={() => setMenuFor(menuFor === t.id ? null : t.id)}>⋯</button>}

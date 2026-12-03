@@ -42,6 +42,8 @@ describe("«Сделано на бумаге»", () => {
   it("the lesson record keeps «на бумаге»", () => {
     const rec = fullScreenSessionRecord({ result: { paper: true, right: 0, total: 0, at: 1, startedAt: 1, attempt: null, mistakes: [] }, studentId: "s1", record: { meta: { id: "math_tests", version: "1" } }, mode: { id: "constructor" } });
     expect(rec.statistics.mathTests.paper).toBe(true);
+    const withSheet = fullScreenSessionRecord({ result: { right: 1, total: 1, at: 1, attempt: 3, mistakes: [], sheet: { format: "a4", blocks: [{ type: "one" }] } }, studentId: "s1", record: { meta: { id: "math_tests", version: "1" } }, mode: { id: "solve" } });
+    expect(withSheet.statistics.mathTests.sheet.blocks).toHaveLength(1);
     expect(rec.correctCount).toBeNull();
   });
 });

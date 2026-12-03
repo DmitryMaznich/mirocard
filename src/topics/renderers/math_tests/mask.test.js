@@ -156,3 +156,18 @@ describe("math_tests «Пример»: a given > or <, the child writes a number
     for (const p of MASK_PRESETS) expect(PRESET_GROUPS.some((g) => g.id === p.group), p.id).toBe(true);
   });
 });
+
+import { structureOf, isAutoTitle, myVariantTitle } from "./store.js";
+describe("math_tests copies and versions", () => {
+  it("«мой вариант», then numbered", () => {
+    expect(myVariantTitle("Итоговая до 1000", [])).toBe("Итоговая до 1000 — мой вариант");
+    expect(myVariantTitle("Итоговая до 1000", [{ title: "Итоговая до 1000 — мой вариант" }])).toBe("Итоговая до 1000 — мой вариант 2");
+    expect(isAutoTitle("Итоговая до 1000 — мой вариант 2")).toBe(true);
+    expect(isAutoTitle("Петя, вторник")).toBe(false);
+  });
+  it("the structure ignores numbers, not settings", () => {
+    const t = { format: "a4", blocks: [{ id: "a", seed: 1, type: "one", count: 6 }] };
+    expect(structureOf({ ...t, blocks: [{ ...t.blocks[0], seed: 99 }] })).toBe(structureOf(t));
+    expect(structureOf({ ...t, blocks: [{ ...t.blocks[0], count: 8 }] })).not.toBe(structureOf(t));
+  });
+});

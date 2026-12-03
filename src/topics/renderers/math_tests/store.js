@@ -1,5 +1,5 @@
 // «Контрольные по математике»: a test document, where it is kept, and the ready sheets.
-// A test is { id, title, format, paper, nameLine, videoPrize, blocks, updatedAt, lastResult }.
+// A test is { id, title, format, paper, nameLine, videoPrize, blocks, updatedAt, lastResult, basedOn }.
 // It is kept on this device (localStorage) and in the account (`math_tests:t:<id>` kv documents via
 // the `accountKv` prop); the newer copy wins. A deleted test stays as { id, deleted: true } so the
 // deletion reaches the other devices.
@@ -22,19 +22,39 @@ export function normalizeTest(t) {
     blocks: Array.isArray(t?.blocks) ? t.blocks.map(normalizeBlock) : [],
     updatedAt: Number(t?.updatedAt) || Date.now(),
     lastResult: t?.lastResult && Number.isFinite(t.lastResult.right) ? t.lastResult : null,
+    // the ready sheet it was made from («на основе: …» on the card), or null
+    basedOn: typeof t?.basedOn === "string" && t.basedOn ? t.basedOn.slice(0, 60) : null,
     // «Закрепить числа» (2026-11-30): locked — solved exactly as made; open — new numbers at every new
     // attempt (`variantOf`). A test saved before has none and stays as it was made: locked.
     locked: t?.locked !== false,
   };
 }
 
-// «Каждый день А» taken a second time becomes «Каждый день А (2)»: two cards with one name confused (owner, 2026-12-03)
+// A copy of a ready sheet is never saved under the sheet's own name (owner, 2026-12-03: the same names in both
+// tabs confused): «Каждый день А — мой вариант», then «… мой вариант 2». «Мой» agrees with «вариант», whatever
+// the gender of the sheet's name. `uniqueTitle` — any other name taken twice gets « (2)».
+export const MY_VARIANT = "мой вариант";
+export const isAutoTitle = (title) => new RegExp(`— ${MY_VARIANT}( \\d+)?$`).test(title ?? "");
+export function myVariantTitle(base, tests) {
+  const taken = new Set(tests.filter((t) => !t.deleted).map((t) => t.title));
+  let n = 1;
+  while (taken.has(`${base} — ${MY_VARIANT}${n > 1 ? ` ${n}` : ""}`)) n += 1;
+  return `${base} — ${MY_VARIANT}${n > 1 ? ` ${n}` : ""}`;
+}
 export function uniqueTitle(title, tests) {
   const taken = new Set(tests.filter((t) => !t.deleted).map((t) => t.title));
   if (!taken.has(title)) return title;
   let n = 2;
   while (taken.has(`${title} (${n})`)) n += 1;
   return `${title} (${n})`;
+}
+// The first save of a test that isn't in the list yet: a ready sheet's copy — «мой вариант», another — unique.
+export const firstSaveTitle = (t, tests) => (t.basedOn && t.title === t.basedOn ? myVariantTitle(t.basedOn, tests) : uniqueTitle(t.title, tests));
+
+// What the sheet is, without the numbers: an edit changes it, «Новые числа» / another attempt doesn't. Kept with
+// the last result — the card says «изменена после решения» when they differ (2026-12-03).
+export function structureOf(test) {
+  return JSON.stringify([test.format, test.blocks.map(({ id, seed, ...rest }) => rest)]);
 }
 
 export function newTest(patch = {}) {
@@ -189,7 +209,7 @@ export const LIBRARY = [
 ];
 
 export function testFromLibrary(entry) {
-  return newTest({ title: entry.title, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b) => newBlock(b.type, b)) });
+  return newTest({ title: entry.title, basedOn: entry.title, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b) => newBlock(b.type, b)) });
 }
 
 // a ready sheet solved as it is («Решить контрольную»): one stable id, so its draft is found again and

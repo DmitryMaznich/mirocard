@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Home from "./Home";
 import Editor from "./Editor";
 import SolveView from "./SolveView";
-import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibrary, libraryTest, normalizeTest, variantOf, sheetSignature, uniqueTitle } from "./store.js";
+import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibrary, libraryTest, normalizeTest, variantOf, sheetSignature, firstSaveTitle, structureOf } from "./store.js";
 import { newId, newSeed } from "./blocks.js";
 import { loadDrafts, saveDraft, clearDraft, syncDrafts, draftHasWork, draftSolved } from "./draft.js";
 import { setBackInterceptor } from "@/shared/navigation/backInterceptor";
@@ -20,6 +20,10 @@ const TYPING_MERGE_MS = 1200;
 // «Решать на экране»); "math_tests_solve" — «Решить контрольную»: the list of tests, a tap opens one
 // straight for solving, no editor. Every «Проверить» is reported to the host as a lesson
 // (`onSessionResult`, PrintLettersScreen → the student's history and «Продолжить» on the home screen).
+// The sheet a lesson was solved on, kept in the lesson record (2026-12-03): the test may be edited later, and
+// rebuilding the sheet from its current blocks would show another sheet. Blocks with the attempt's own seeds.
+const sheetSnapshot = (t) => ({ format: t.format, paper: t.paper, nameLine: t.nameLine, blocks: t.blocks });
+
 export default function MathTestsRenderer({ task, accountKv, onBack, onSessionResult }) {
   const solving = task?.type === "math_tests_solve";
   const solveStartedAt = useRef(null);
@@ -50,7 +54,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
       // looking created copies) — under a name no other test of «Мои контрольные» has
       const list = testsRef.current;
       const fresh = !list.some((x) => x.id === t.id);
-      const saved = saveTest(fresh ? { ...t, title: uniqueTitle(t.title, list) } : t, accountKv);
+      const saved = saveTest(fresh ? { ...t, title: firstSaveTitle(t, list) } : t, accountKv);
       if (fresh && saved.title !== t.title) setTest((cur) => (cur?.id === saved.id ? { ...cur, title: saved.title } : cur));
       setTests((l) => [saved, ...l.filter((x) => x.id !== saved.id)]);
     }, 400);
@@ -157,11 +161,11 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
           if (solving) { setScreen("home"); setTest(null); } else setScreen("edit");
         }}
         onResult={(r) => {
-          onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: test.title, attempt: attempt.test.attempt ?? null, locked: test.locked });
+          onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: test.title, attempt: attempt.test.attempt ?? null, locked: test.locked, sheet: sheetSnapshot(attempt.test) });
           solveStartedAt.current = Date.now();
           // a ready sheet solved in «Решить контрольную» is not one of «Мои контрольные»: nothing to save
           if (!tests.some((x) => x.id === test.id)) return;
-          const next = { ...test, lastResult: { right: r.right, total: r.total, at: r.at } };
+          const next = { ...test, lastResult: { right: r.right, total: r.total, at: r.at, structure: structureOf(test) } };
           setTest(next);
           const saved = saveTest(next, accountKv);
           setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
@@ -185,10 +189,10 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
           // «Сделано на бумаге»: the printed sheet (the numbers the editor shows); mistakes not counted — no score
           const at = Date.now();
           const counted = mistakes != null;
-          onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: test.id, testTitle: test.title, attempt: null, locked: test.locked, mistakes: [] });
+          onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: test.id, testTitle: test.title, attempt: null, locked: test.locked, mistakes: [], sheet: sheetSnapshot(test) });
           if (!counted) return;
-          const next = { ...test, lastResult: { right: total - mistakes, total, at, paper: true } };
-          if (!tests.some((x) => x.id === test.id)) next.title = uniqueTitle(test.title, tests);
+          const next = { ...test, lastResult: { right: total - mistakes, total, at, paper: true, structure: structureOf(test) } };
+          if (!tests.some((x) => x.id === test.id)) next.title = firstSaveTitle(test, tests);
           setTest(next);
           const saved = saveTest(next, accountKv);
           setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);

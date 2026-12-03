@@ -5,6 +5,7 @@ import Inspector from "./Inspector";
 import BlockPicker from "./BlockPicker";
 import PdfDialog from "./PdfDialog";
 import PaperDialog from "./PaperDialog";
+import { isAutoTitle } from "./store.js";
 import { layoutTest, blanksOf, FORMATS } from "./layout.js";
 import { newBlock, newId, newSeed, normalizeBlock, blockTitle } from "./blocks.js";
 import { NARROW_QUERY, useFitScale, useMediaQuery } from "./hooks.js";
@@ -104,7 +105,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   const header = (
     <div className="screen-header mt-header">
       <button className="back-btn" onClick={onBack} aria-label="К списку контрольных"><BackArrowIcon /></button>
-      <input className="mt-title-input" value={test.title} onChange={(e) => set(() => ({ title: e.target.value }), { typing: true })} placeholder="Без названия" aria-label="Название контрольной" />
+      <input className={`mt-title-input${isAutoTitle(test.title) ? " mt-title-input--suggest" : ""}`} title={isAutoTitle(test.title) ? "Название дано само — можно заменить своим" : undefined} value={test.title} onChange={(e) => set(() => ({ title: e.target.value }), { typing: true })} placeholder="Без названия" aria-label="Название контрольной" />
       <button type="button" className="mt-hist" onClick={onUndo} disabled={!canUndo} aria-label="Отменить" title="Отменить"><IconUndo /></button>
       <button type="button" className="mt-hist" onClick={onRedo} disabled={!canRedo} aria-label="Вернуть" title="Вернуть"><IconRedo /></button>
       {narrow && <button type="button" className="mt-solve-btn mt-solve-btn--sm" onClick={onSolve} disabled={total === 0}>Решать</button>}
@@ -180,7 +181,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
           {paperTool}
           <span className="mt-fill" />
           {zoomEl}
-          <button type="button" className="mt-solve-btn" onClick={onSolve} disabled={total === 0}><IconSolve />Решать на экране</button>
+          <button type="button" className="mt-solve-btn" onClick={onSolve} disabled={total === 0} aria-label="Решать на экране"><IconSolve />Решать<span className="mt-solve-long">&nbsp;на экране</span></button>
         </div>
         <div className="mt-desk">
           <div className="mt-thumbs">

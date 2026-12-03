@@ -51,7 +51,7 @@ describe("math_tests modes", () => {
     expect(el.textContent).toContain("Новая контрольная");
   });
 
-  it("a ready sheet opened in the constructor is not saved until changed; then under a name of its own", async () => {
+  it("a ready sheet opened in the constructor is not saved until changed; then as «… — мой вариант»", async () => {
     window.localStorage.clear();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const el = await mount(generateTasks({ type: "constructor" })[0], vi.fn());
@@ -72,8 +72,11 @@ describe("math_tests modes", () => {
       await back();
     }
     await act(async () => tab("Мои контрольные").click());
-    expect(el.querySelector('[aria-label="Открыть «Каждый день А»"]')).not.toBeNull();
-    expect(el.querySelector('[aria-label="Открыть «Каждый день А (2)»"]')).not.toBeNull();
+    // never under the ready sheet's own name
+    expect(el.querySelector('[aria-label="Открыть «Каждый день А — мой вариант»"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="Открыть «Каждый день А — мой вариант 2»"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="Открыть «Каждый день А»"]')).toBeNull();
+    expect(el.textContent).toContain("на основе: Каждый день А");
     vi.useRealTimers();
   });
 
