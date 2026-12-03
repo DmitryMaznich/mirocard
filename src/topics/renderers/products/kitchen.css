@@ -49,6 +49,10 @@
 .pk-kept-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .pk-kept-item--raise { position: relative; z-index: 2; transform: translateY(-18%) scale(1.35); animation: pk-bob 1.4s ease-in-out infinite; }
 
+/* What is still in the bag: tops stick out above the front panel, a little apart in height. */
+.pk-in-bag { position: absolute; pointer-events: none; display: flex; justify-content: center; align-items: flex-end; }
+.pk-in-bag .pk-kept-item { width: calc(370 * var(--kk)); margin: 0 calc(-45 * var(--kk)); translate: 0 calc(var(--lift) * var(--kk)); rotate: var(--tilt); }
+
 /* The purchase on the table, next to the bag; its word above it. */
 .pk-table-spot { position: absolute; }
 .pk-on-table {

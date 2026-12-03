@@ -250,7 +250,8 @@ export default function ProductsTask({
     return <div className="session-body products-stage products-stage--kitchen" lang={language}>
       <Kitchen sceneRef={scene} step={task.step} scene={task.scene ?? (task.board === "shelves" ? "fridge" : "kitchen")} zones={task.zones} veiled={task.veiled ?? []} stored={stored} states={states}
         raiseId={hintLevel >= 1 && sample && !answerStatus ? sample.product.id : null} choose={choose} disabled={blocked}
-        topicId={topicId} language={language} onTable={onTable} word={word} done={done} hint={hintButton} />
+        topicId={topicId} language={language} onTable={onTable} word={word} done={done} hint={hintButton}
+        inBag={task.inBag ?? []} />
     </div>;
   }
 

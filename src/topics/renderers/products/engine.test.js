@@ -16,7 +16,7 @@ beforeAll(async () => {
     for (const image of card.variants) expect(zip.file(image.image)).toBeTruthy();
     for (const audio of Object.values(card.audio)) expect(zip.file(audio)).toBeTruthy();
   }
-  for (const scene of ["kitchen-room", "freezer-closed"]) expect(zip.file(`media/scenes/${scene}.webp`)).toBeTruthy();
+  for (const scene of ["kitchen-room", "freezer-closed", "bag-front"]) expect(zip.file(`media/scenes/${scene}.webp`)).toBeTruthy();
   expect(deck.modes).toEqual(productsModes);
 });
 

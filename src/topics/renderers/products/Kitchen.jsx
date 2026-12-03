@@ -38,8 +38,11 @@ const WHOLE_KITCHEN = {
   fruitBowl: { box: b(2640, 1440, 575, 268), shelves: [{ box: b(2660, 1400, 535, 270), size: 200, floor: 40 }] },
 };
 const placeOf = (zone, step) => (step === 4 && WHOLE_KITCHEN[zone]) || PLACES[zone];
-// The purchase stands on the table to the right of the bag; its word above it.
-const TABLE_SPOT = b(1260, 1480, 520, 610);
+// The purchase stands on the table to the right of the bag; its word above it. What is still to unpack
+// sticks out of the open bag: between the room picture and the bag's front panel (kitchen-room-bag-front).
+const TABLE_SPOT = b(1405, 1520, 370, 570);
+const IN_BAG = b(250, 740, 1130, 560);
+const IN_BAG_SHOWN = 4;
 const FREEZER_CLOSED = b(3294, 1996, 1762, 1077);
 // The part of the picture each step must show (the rest of the room shows around it when the screen allows).
 const VIEWS = {
@@ -69,9 +72,10 @@ function Art({ file, topicId, className, style }) {
   return src ? <img className={className} src={src} alt="" draggable={false} style={style} /> : null;
 }
 
-function Kept({ product, topicId, raise }) {
+function Kept({ product, topicId, raise, lean }) {
   const src = useTopicFile(topicId, product.variant.image);
-  return <span className={`pk-kept-item${raise ? " pk-kept-item--raise" : ""}`}>{src && <img src={src} alt="" draggable={false} />}</span>;
+  return <span className={`pk-kept-item${raise ? " pk-kept-item--raise" : ""}`} style={lean === undefined ? undefined : { "--lift": [40, 0, 70, 20][lean % 4], "--tilt": `${[-5, 3, -2, 5][lean % 4]}deg` }}>
+    {src && <img src={src} alt="" draggable={false} />}</span>;
 }
 
 // Where a food stands inside its place.
@@ -112,7 +116,7 @@ function Turn({ language }) {
  */
 export default function Kitchen({
   scene = "kitchen", step, zones, veiled = [], stored = [], states = {}, raiseId, choose, disabled,
-  topicId, language, onTable = null, word = null, done = null, hint = null, preview = false, sceneRef,
+  topicId, language, onTable = null, word = null, done = null, hint = null, preview = false, sceneRef, inBag = [],
 }) {
   const view = VIEWS[scene === "fridge" ? "fridge" : "room"];
   const style = { "--vx": view.x, "--vy": view.y, "--vw": view.w, "--vh": view.h };
@@ -121,6 +125,10 @@ export default function Kitchen({
       <div className="pk-scene">
         <Art file="kitchen-room" topicId={topicId} className="pk-art" />
         {veiled.includes("freezer") && <Art file="freezer-closed" topicId={topicId} className="pk-art-part" style={box(FREEZER_CLOSED)} />}
+        <span className="pk-in-bag" style={box(IN_BAG)}>
+          {inBag.slice(0, IN_BAG_SHOWN).map((product, index) => <Kept key={product.id} product={product} topicId={topicId} raise={false} lean={index} />)}
+        </span>
+        <Art file="bag-front" topicId={topicId} className="pk-art" />
         {zones.map(zone =>
           <Place key={zone} zone={zone} step={step} items={stored.filter(item => item.zone === zone)} state={states[zone]}
             choose={choose} disabled={disabled} topicId={topicId} language={language} raiseId={raiseId} />)}

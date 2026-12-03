@@ -19,6 +19,7 @@ const art = name => path.join(root, `tools/products_basic/art/${name}.webp`);
 const scale = SCENE_WIDTH / 5056;
 const webp = image => image.webp({ quality: 80, effort: 6, smartSubsample: true }).toBuffer();
 zip.file('media/scenes/kitchen-room.webp', await webp(sharp(art('kitchen-room')).resize({ width: SCENE_WIDTH })), { date });
+zip.file('media/scenes/bag-front.webp', await webp(sharp(art('kitchen-room-bag-front')).resize({ width: SCENE_WIDTH })), { date });
 const freezer = { left: 3294, top: 1996, width: 1762, height: 1077 };
 const closed = await sharp(art('kitchen-room-freezer-closed')).extract(freezer).toBuffer();
 zip.file('media/scenes/freezer-closed.webp', await webp(sharp(closed).resize({ width: Math.round(freezer.width * scale) })), { date });
