@@ -25,6 +25,9 @@
 .pk-tall { position: relative; flex: none; width: calc(67.34 * var(--pk-u)); height: calc(100 * var(--pk-u)); }
 .pk-tall--open { width: calc(109.2 * var(--pk-u)); }
 .pk-table { position: relative; flex: none; width: calc(44 * var(--pk-u)); height: calc(77.4 * var(--pk-u)); }
+.pk-table-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
+.pk-prop { position: absolute; height: auto; pointer-events: none; user-select: none; }
+.pk-counter.pk-counter--whole .pk-card { width: calc(28 * var(--pk-u)); }
 .pk-table-top { position: absolute; left: 0; right: 0; top: 25.3%; height: 4.6%; border-radius: 6px; background: linear-gradient(#f6f0e6, #ece2d1); box-shadow: 0 3px 0 #dccdb4, 0 8px 14px #6b4e2a1f; }
 .pk-table-legs { position: absolute; left: 6%; right: 6%; top: 29.9%; bottom: 0; border-top: calc(3 * var(--pk-u)) solid #e3c79f; display: flex; justify-content: space-between; }
 .pk-table-legs i { width: calc(3.6 * var(--pk-u)); background: #d9b88b; border-radius: 0 0 4px 4px; }
@@ -103,6 +106,7 @@
 @media (max-height: 520px) {
   .pk-split { --pk-u: min(.86cqh, calc(100cqw / var(--pk-span))); }
   .pk-card { width: calc(30 * var(--pk-u)); }
+  .pk-counter.pk-counter--whole .pk-card { width: calc(25 * var(--pk-u)); }
   .pk-card-word b { font-size: max(13px, calc(3.7 * var(--pk-u))); }
 }
 

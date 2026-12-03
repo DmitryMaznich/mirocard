@@ -26,11 +26,29 @@ const PLACES = {
   raw: place("shelves", 497, 420, 672, 231),
   drawer: place("shelves", 497, 682, 672, 231),
 };
+// Step 4, the whole kitchen: the cupboard's top shelf is for grains and cans, a crate stands on its bottom
+// shelf (potatoes, onions); bread box and fruit bowl stand at the two ends of the worktop (its line is 29 %
+// from the top of the cupboard crop).
+const WHOLE_KITCHEN = {
+  cupboard: place("cupboard", 749, 488, 525, 194, { keptWidth: 17 }),
+  dark: place("cupboard", 749, 719, 525, 221, { keptWidth: 15, floor: 14 }),
+  breadbox: { crop: "cupboard", left: 2, top: 9, width: 24, height: 20, floor: 4, keptWidth: 40 },
+  fruitBowl: { crop: "cupboard", left: 74, top: 15, width: 24, height: 14, floor: 22, keptWidth: 30 },
+};
+const PROPS = [
+  { file: "breadbox", left: 3.5, top: 14, width: 21 },
+  { file: "fruit-bowl", left: 75.5, top: 20.5, width: 21 },
+  { file: "potato-crate", left: 18.8, top: 66, width: 56 },
+];
+const placeOf = (zone, step) => (step === 4 && WHOLE_KITCHEN[zone]) || PLACES[zone];
 
 const kitchenWords = {
   fridge: ["Холодильник", "Hladilnik", "Fridge"],
   freezer: ["Морозилка", "Zamrzovalnik", "Freezer"],
   cupboard: ["Шкаф", "Omara", "Cupboard"],
+  dark: ["Картофель и лук", "Krompir in čebula", "Potatoes and onions"],
+  breadbox: ["Хлебница", "Krušnik", "Bread box"],
+  fruitBowl: ["Ваза для фруктов", "Skleda za sadje", "Fruit bowl"],
   door: ["Дверца", "Vrata", "Door"],
   ready: ["Готовое", "Pripravljeno", "Ready to eat"],
   raw: ["Сырое", "Surovo", "Raw"],
@@ -51,8 +69,13 @@ function Kept({ product, topicId, raise }) {
   return <span className={`pk-kept-item${raise ? " pk-kept-item--raise" : ""}`}>{src && <img src={src} alt="" draggable={false} />}</span>;
 }
 
-function Place({ zone, items, state, veiled, choose, disabled, topicId, language, raiseId }) {
-  const p = PLACES[zone];
+function Prop({ file, left, top, width, topicId }) {
+  const src = useTopicFile(topicId, `media/scenes/${file}.webp`);
+  return src ? <img className="pk-prop" src={src} alt="" draggable={false} style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }} /> : null;
+}
+
+function Place({ zone, step, items, state, veiled, choose, disabled, topicId, language, raiseId }) {
+  const p = placeOf(zone, step);
   const label = productsText(kitchenWords[zone], language);
   const style = { "--x": `${p.left}%`, "--y": `${p.top}%`, "--w": `${p.width}%`, "--h": `${p.height}%`,
     ...(p.floor ? { "--floor": `${p.floor}%` } : {}), ...(p.keptWidth ? { "--kw": `${p.keptWidth}%` } : {}) };
@@ -81,14 +104,15 @@ function Turn({ language }) {
  * `hint` the 💡 button on the wall above it. Without `choose` it is a still picture (the settings preview).
  */
 export default function Kitchen({
-  scene = "kitchen", zones, veiled = [], stored = [], states = {}, raiseId, choose, disabled,
+  scene = "kitchen", step, zones, veiled = [], stored = [], states = {}, raiseId, choose, disabled,
   topicId, language, onTop = null, hint = null, preview = false, sceneRef,
 }) {
   const kitchenArt = useTopicFile(topicId, "media/scenes/kitchen.webp");
   const fridgeDetail = useTopicFile(topicId, scene === "kitchen" ? "media/scenes/kitchen-fridge-detail.webp" : null);
   const shelvesArt = useTopicFile(topicId, scene === "fridge" ? "media/scenes/fridge-shelves.webp" : null);
-  const places = (crop) => [...zones, ...veiled].filter(zone => PLACES[zone].crop === crop).map(zone =>
-    <Place key={zone} zone={zone} items={stored.filter(item => item.zone === zone)} state={states[zone]}
+  const tableArt = useTopicFile(topicId, scene === "fridge" ? "media/scenes/table.webp" : null);
+  const places = (crop) => [...zones, ...veiled].filter(zone => placeOf(zone, step).crop === crop).map(zone =>
+    <Place key={zone} zone={zone} step={step} items={stored.filter(item => item.zone === zone)} state={states[zone]}
       veiled={veiled.includes(zone)} choose={choose} disabled={disabled} topicId={topicId} language={language} raiseId={raiseId} />);
   const worktop = <>
     <div className="pk-on-top">{onTop}</div>
@@ -97,9 +121,14 @@ export default function Kitchen({
   return <>
     <div ref={sceneRef} className={`pk-split pk-split--${scene}${preview ? " pk-split--preview" : ""}`}>
       {scene === "fridge"
-        ? <div className="pk-table" aria-hidden={!onTop}><div className="pk-table-top" /><div className="pk-table-legs"><i /><i /></div>{worktop}</div>
-        : <div className="pk-counter">
+        ? <div className="pk-table">
+          {tableArt ? <img className="pk-table-art" src={tableArt} alt="" draggable={false} />
+            : <><div className="pk-table-top" /><div className="pk-table-legs"><i /><i /></div></>}
+          {worktop}
+        </div>
+        : <div className={`pk-counter${step === 4 ? " pk-counter--whole" : ""}`}>
           <div className="pk-crop pk-crop--cupboard"><CropImage crop="cupboard" src={kitchenArt} /></div>
+          {step === 4 && PROPS.map(prop => <Prop key={prop.file} {...prop} topicId={topicId} />)}
           {places("cupboard")}{worktop}
         </div>}
       {scene === "fridge"

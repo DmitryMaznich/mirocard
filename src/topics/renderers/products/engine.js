@@ -7,6 +7,9 @@ export const kitchenSteps = {
   1: { scene: "kitchen", zones: ["fridge", "cupboard"], veiled: ["freezer"], perZone: 4 },
   2: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard"], perZone: 3, total: 8 },
   3: { scene: "fridge", zones: ["door", "ready", "raw", "drawer"], perZone: 2 },
+  // The whole kitchen: not every food goes into the fridge. The cupboard splits into a shelf for
+  // grains and cans and a crate below for potatoes and onions; bread box and fruit bowl stand on the worktop.
+  4: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], perZone: 2, total: 10 },
 };
 export const storageZones = Object.fromEntries(Object.entries(kitchenSteps).map(([step, { zones }]) => [step, zones]));
 
@@ -47,13 +50,15 @@ function kitchenTasks(cards, params, base) {
     const zone = zoneOn(product, step);
     if (zone) byZone.get(zone).push({ product });
   }
-  // One food already stands in every place: the board is a kitchen, not empty boxes, and the
-  // second hint («look what is already there») always has something to show.
+  // One food already stands in (almost) every place: the board is a kitchen, not empty boxes, and
+  // the first hint («look what is already there») has something to show.
   const seed = [];
   const basket = [];
   for (const [zone, options] of byZone) {
-    const [first, ...rest] = shuffle(options);
-    if (first) seed.push({ product: firstVariant(first.product), zone });
+    // A place with a single food (bread → bread box) keeps it for the basket instead.
+    const mixed = shuffle(options);
+    const rest = mixed.length > 1 ? mixed.slice(1) : mixed;
+    if (mixed.length > 1) seed.push({ product: firstVariant(mixed[0].product), zone });
     basket.push(...rest.slice(0, board.perZone).map(item => ({ ...item, zone })));
   }
   const total = board.total ?? basket.length;

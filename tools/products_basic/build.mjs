@@ -10,7 +10,7 @@ const source = JSON.parse(await readFile(path.join(root, 'tools/products_basic/t
 const zip = await JSZip.loadAsync(await readFile(path.join(root, 'test-fixtures/decks/products_basic_v1.0.0.zip')));
 const date = new Date('2026-12-03T00:00:00Z');
 zip.file('deck.json', JSON.stringify({ ...source, modes: productsModes }, null, 2), { date });
-for (const name of ['kitchen', 'kitchen-fridge-detail', 'fridge-shelves']) {
+for (const name of ['kitchen', 'kitchen-fridge-detail', 'fridge-shelves', 'table', 'breadbox', 'fruit-bowl', 'potato-crate']) {
   zip.file(`media/scenes/${name}.webp`, await readFile(path.join(root, `tools/products_basic/art/${name}.webp`)), { date });
 }
 const iconPath = 'media/icons/products_kitchen.svg';

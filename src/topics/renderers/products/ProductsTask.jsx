@@ -69,7 +69,7 @@ function ProductPhoto({ product, topicId, language, showLabel = true }) {
 
 export function ProductsKitchenPreview({ params, language, topicId }) {
   const board = kitchenSteps[kitchenStep(params)];
-  return <Kitchen preview scene={board.scene} zones={board.zones} veiled={board.veiled} language={language} topicId={topicId} />;
+  return <Kitchen preview step={kitchenStep(params)} scene={board.scene} zones={board.zones} veiled={board.veiled} language={language} topicId={topicId} />;
 }
 
 function flyingCopy(node, left, top) {
@@ -246,7 +246,7 @@ export default function ProductsTask({
         </div>
       </div>;
     return <div className="session-body products-stage products-stage--kitchen" lang={language}>
-      <Kitchen sceneRef={scene} scene={task.scene ?? (task.board === "shelves" ? "fridge" : "kitchen")} zones={task.zones} veiled={task.veiled ?? []} stored={stored} states={states}
+      <Kitchen sceneRef={scene} step={task.step} scene={task.scene ?? (task.board === "shelves" ? "fridge" : "kitchen")} zones={task.zones} veiled={task.veiled ?? []} stored={stored} states={states}
         raiseId={hintLevel >= 1 && sample && !answerStatus ? sample.product.id : null} choose={choose} disabled={blocked}
         topicId={topicId} language={language} onTop={card} hint={hintButton} />
     </div>;

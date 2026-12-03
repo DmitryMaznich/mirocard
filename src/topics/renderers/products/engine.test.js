@@ -16,7 +16,7 @@ beforeAll(async () => {
     for (const image of card.variants) expect(zip.file(image.image)).toBeTruthy();
     for (const audio of Object.values(card.audio)) expect(zip.file(audio)).toBeTruthy();
   }
-  for (const scene of ["kitchen", "kitchen-fridge-detail", "fridge-shelves"]) expect(zip.file(`media/scenes/${scene}.webp`)).toBeTruthy();
+  for (const scene of ["kitchen", "kitchen-fridge-detail", "fridge-shelves", "table", "breadbox", "fruit-bowl", "potato-crate"]) expect(zip.file(`media/scenes/${scene}.webp`)).toBeTruthy();
   expect(deck.modes).toEqual(productsModes);
 });
 
@@ -103,6 +103,7 @@ describe("products deck", () => {
     [1, ["fridge", "cupboard"], 8],
     [2, ["fridge", "freezer", "cupboard"], 8],
     [3, ["door", "ready", "raw", "drawer"], 7],
+    [4, ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], 10],
   ])("step %i: a fresh basket for every place, every food in its own place", (kitchenStep, zones, count) => {
     const byId = new Map(cards.map(card => [card.id, card]));
     const baskets = Array.from({ length: 6 }, () => generateProductTasks(PRODUCT_KITCHEN, cards, { kitchenStep: String(kitchenStep) }));
@@ -118,7 +119,7 @@ describe("products deck", () => {
       }
       // One food stands in every place from the start; it is never also in the basket.
       const seed = tasks[0].seed;
-      expect(seed.map(item => item.zone)).toEqual(zones);
+      expect(seed.map(item => item.zone)).toEqual(zones.filter(zone => zone !== "breadbox"));
       expect(seed.some(item => tasks.some(task => task.product.id === item.product.id))).toBe(false);
     }
     expect(new Set(baskets.map(tasks => tasks.map(task => task.product.id).sort().join())).size).toBeGreaterThan(1);
