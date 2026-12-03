@@ -12,11 +12,12 @@ The transparent scene illustrations in `art/*.webp` were generated for
 this redesign on 2026-12-03. They are backgrounds only: products, words, drop
 areas, feedback and placed purchases are rendered as live application elements.
 The refrigerator detail is clipped to the upper fridge opening so the original
-freezer and cupboard remain unchanged. The bag has a second clipped foreground layer to occlude the bottom of the
-current purchase. No product pictures or audio recordings were regenerated.
+freezer and cupboard remain unchanged. No product pictures or audio recordings were regenerated.
+`shopping-bag.webp` is no longer packed (deck 1.2.0 puts the card on the worktop instead).
 
-Storage hit areas are percentages of the artwork in `products.css`; verify them
-visually if the artwork changes. Shelves use a dedicated fridge illustration,
-so the freezer is never presented as a vegetable drawer.
+Since deck 1.2.0 the kitchen is cut into crops of `kitchen.webp` (fridge right, cupboard with
+worktop left) in `src/topics/renderers/products/Kitchen.jsx`; storage places are given there in
+picture pixels (1400×1050). Every card carries `storage` (where it is kept) — the kitchen basket
+is drawn from it. Verify places visually if the artwork changes.
 
 Methodology, limitations and the redesign rationale: `docs/products-methodology.md`.
