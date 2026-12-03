@@ -62,6 +62,25 @@ describe("math_tests layout", () => {
   });
 });
 
+describe("math_tests pages re-flow", () => {
+  it("a part that grew spills onto the next page and the next part goes on under it, no half-empty page", () => {
+    const t = testFromLibrary(LIBRARY.find((e) => e.id === "dailyA"));
+    const before = layoutTest(t);
+    expect(before.pages.length).toBe(2);
+    // page 1 grows: one more block on it (a copy of the crossing-ten one)
+    const grown = normalizeTest({ ...t, blocks: [...t.blocks.slice(0, 2), { ...t.blocks[1], id: "extra" }, ...t.blocks.slice(2)] });
+    const after = layoutTest(grown);
+    const breakAt = grown.blocks.findIndex((b) => b.pageBreak);
+    const page2 = after.pages[1];
+    expect(page2.spill).toBe(true);
+    // the part that had its own page now starts right under the spill, on the same page
+    expect(page2.blocks.some((b) => b.block.id === grown.blocks[breakAt].id)).toBe(true);
+    // and a real break (nothing spilled) still starts a clean page
+    expect(before.pages[1].blocks[0].block.pageBreak).toBe(true);
+    expect(after.pages.length).toBe(2);
+  });
+});
+
 describe("math_tests blocks", () => {
   it("the same seed gives the same examples, another seed others", () => {
     const a = normalizeBlock({ type: "one", id: "x", seed: 5 });

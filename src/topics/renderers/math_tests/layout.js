@@ -120,8 +120,8 @@ export function layoutTest(test, { screenCols = null, maxScreenCols = null } = {
   const pages = [];
   let page = null;
   let r = 0;
-  const startPage = () => {
-    page = { index: pages.length, blocks: [] };
+  const startPage = (spill = false) => {
+    page = { index: pages.length, blocks: [], spill };
     pages.push(page);
     r = pages.length === 1 ? (test.nameLine !== false ? 6 : 4) : 2; // the block's name stands half a cell above its frame
   };
@@ -131,9 +131,14 @@ export function layoutTest(test, { screenCols = null, maxScreenCols = null } = {
     const built = buildBlock(block);
     no += 1;
     let laid = layoutBlock(block, built, grid, r);
-    // «С новой страницы» (2026-12-01): a notebook's topic starts on a clean page
-    if ((block.pageBreak || r + laid.h > grid.rows - 1) && page.blocks.length > 0) {
-      startPage();
+    // «С новой страницы» (2026-12-01): a part starts on a clean page — unless the page it would leave is itself
+    // only the spill of the part before (owner, 2026-12-03: page 1 grew by a block, it spilled onto page 2, and
+    // the break pushed page 2's own part to page 3, leaving page 2 half-empty). Then the part goes on right
+    // under the spill, and the pages re-flow as the sheet changes.
+    const fits = r + laid.h <= grid.rows - 1;
+    const breakHere = block.pageBreak && !page.spill;
+    if ((breakHere || !fits) && page.blocks.length > 0) {
+      startPage(!fits && !block.pageBreak);
       laid = layoutBlock(block, built, grid, r);
     }
     page.blocks.push({ block, built, no, r0: r, h: laid.h, items: laid.items });
