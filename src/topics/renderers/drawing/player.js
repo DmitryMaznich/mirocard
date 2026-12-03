@@ -94,15 +94,17 @@ function buildRegion(part,regionIndex){
   const clip=element('clipPath',{id:`${prefix}-pencil-clip-${i}`,clipPathUnits:'userSpaceOnUse'},defs);
   const shape=element('path',{d,'clip-rule':'evenodd','fill-rule':'evenodd'},clip);
   const group=element('g',{'clip-path':`url(#${prefix}-pencil-clip-${i})`},container);
- if(part.clip){const outerClip=element('clipPath',{id:`${prefix}-outer-clip-${i}`},defs);element('path',{d:part.clip},outerClip);container.setAttribute('clip-path',`url(#${prefix}-outer-clip-${i})`)}
-  const box=shape.getBBox();
+ let outerShape=null;
+ if(part.clip){const outerClip=element('clipPath',{id:`${prefix}-outer-clip-${i}`},defs);outerShape=element('path',{d:part.clip},outerClip);container.setAttribute('clip-path',`url(#${prefix}-outer-clip-${i})`)}
+  let box=shape.getBBox();
+  if(outerShape){const outerBox=outerShape.getBBox();const x=Math.max(box.x,outerBox.x),y=Math.max(box.y,outerBox.y);box={x,y,width:Math.max(0,Math.min(box.x+box.width,outerBox.x+outerBox.width)-x),height:Math.max(0,Math.min(box.y+box.height,outerBox.y+outerBox.height)-y)}}
   // Scan the shape along diagonal rows. Every other row reverses direction.
   const commands=[];let row=0;
   const slope=-0.32;
   for(let y=box.y-6;y<=box.y+box.height+box.width*0.32+6;y+=4.3){
    let run=[];const runs=[];
    for(let x=box.x-3;x<=box.x+box.width+3;x+=2){
-    const py=y+slope*(x-box.x),inside=shape.isPointInFill(new DOMPoint(x,py));
+    const py=y+slope*(x-box.x),point=new DOMPoint(x,py),inside=shape.isPointInFill(point)&&(!outerShape||outerShape.isPointInFill(point));
     if(inside)run.push([x,py]);
     else if(run.length){runs.push(run);run=[]}
    }

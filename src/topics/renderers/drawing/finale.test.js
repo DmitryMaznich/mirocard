@@ -84,6 +84,49 @@ describe('shark swim finale', () => {
   });
 });
 
+describe('perched parrot finale', () => {
+  beforeEach(() => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="background"><path data-finish-part="branch" d="M100 900Q350 700 600 900"/></g><g data-layer="colors"><g data-finish-part="head"><path d="M200 450L350 600"/></g><g data-finish-part="eye"/><g data-finish-part="crest-tall"/><g data-finish-part="crest-small"/><g data-finish-part="tail"/></g><g data-layer="drawing"><path data-finish-part="eye" d="M235 496C235 440 313 440 313 496Z"/><path data-finish-part="crest-tall" d="M330 422Q350 390 360 332Q420 360 374 440"/><path data-finish-part="crest-small" d="M374 440Q420 420 431 388Q470 440 400 485"/><path data-finish-part="tail" d="M543 725Q700 760 597 785Q640 870 512 772"/></g>';
+    controller = createDrawingFinale(svg, { viewBox: '65 300 635 695', finale: {
+      type: 'perched-parrot', eye: { part: 'eye', centre: [274, 496], radius: [39, 41], textureOffset: [-46, -94] },
+      crest: [{ part: 'crest-tall', root: 422 }, { part: 'crest-small', root: 440 }], tail: { part: 'tail', root: 543 },
+    } });
+  });
+  it('blinks, raises the free ends with fixed attachment seams and restores the exact drawing', () => {
+    const original = svg.innerHTML, branch = svg.querySelector('[data-layer="background"]').outerHTML;
+    expect(controller.play()).toBe(true); advance(580);
+    expect(Number(svg.querySelector('[data-parrot-eye]').getAttribute('transform').match(/scale\(1 ([^)]+)/)[1])).toBeLessThan(.08);
+    advance(870);
+    for (const part of ['crest-tall', 'crest-small']) {
+      const transform = svg.querySelector(`[data-parrot-motion="${part}"]`).getAttribute('transform');
+      expect(Number(transform.match(/scale\(1 ([^)]+)/)[1])).toBeGreaterThan(1.2);
+      const roots = [...transform.matchAll(/translate\(0 ([^)]+)/g)].map(match => Number(match[1]));
+      expect(roots[0]).toBe(-roots[1]);
+    }
+    const [, b, , , , f] = svg.querySelector('[data-parrot-motion="tail"]').getAttribute('transform').slice(7, -1).split(' ').map(Number);
+    expect(b).toBeLessThan(-.1); expect(543*b+f).toBeCloseTo(0);
+    expect(svg.querySelector('[data-layer="background"]').outerHTML).toBe(branch);
+    advance(1650);
+    expect(svg.querySelector('[data-parrot-motion="tail"]').getAttribute('transform')).toBe('matrix(1 0 0 1 0 0)');
+    advance(1300); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
+  it('cancels without overlap on replay, stopping and hiding; honours reduced motion', () => {
+    const original = svg.innerHTML;
+    controller.play(); advance(900); controller.play(); expect(svg.querySelectorAll('[data-finale]')).toHaveLength(1);
+    controller.stop(); expect(svg.innerHTML).toBe(original);
+    controller.play(); advance(700); vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange')); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(original);
+  });
+  it('leaves an incomplete parrot untouched', () => {
+    for (const node of svg.querySelectorAll('[data-finish-part="tail"]')) node.remove();
+    const original = svg.innerHTML;
+    expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
+});
+
 describe('house evening finale', () => {
   let lesson;
   beforeEach(() => {
