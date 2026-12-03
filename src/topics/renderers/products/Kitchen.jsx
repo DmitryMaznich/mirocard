@@ -2,45 +2,46 @@ import { useTopicFile } from "@/shared/hooks/useTopicFile";
 import { productsText } from "./modes";
 import "./kitchen.css";
 
-// The kitchen on a landscape tablet (docs/products-design-brief.md, 9.1): the fridge takes the whole height
-// on the right, the cupboard with its worktop stands on the left, and the purchase card stands on that
-// worktop. Both are crops of the one kitchen picture (1400×1050) at the same scale, plinths on one line.
-// Step 3 shows the inside of the fridge (fridge-shelves.webp) next to a plain table with the same worktop.
-const ART = 1400;
-const CROP = {
-  fridge: { x0: 0, y0: 20, cw: 670, ch: 995 },
-  cupboard: { x0: 670, y0: 245, cw: 730, ch: 770 },
-  shelves: { x0: 170, y0: 70, cw: 1010, ch: 925 },
-};
-// A place in picture pixels → percents of its crop.
-function place(crop, x, y, w, h, extra = {}) {
-  const c = CROP[crop];
-  return { crop, left: (x - c.x0) / c.cw * 100, top: (y - c.y0) / c.ch * 100, width: w / c.cw * 100, height: h / c.ch * 100, ...extra };
-}
+// One kitchen room (docs/products-design-brief.md, 9.1 and 10): the kitchen picture (1400×1050, fridge
+// standing right against the cupboard) is shown mirrored, so the worktop is on the left and the fridge doors
+// open outwards on the right. Around it a wall and a floor, on the wall a window, on the worktop the shopping
+// bag the purchases come out of. Every step is the same room; step 3 only comes closer to the fridge.
+// All geometry is in picture pixels of the MIRRORED picture (x → 1400 − x − w of the file).
+const W = 1400;
+const H = 1050;
+const mirror = (x, y, w, h, extra = {}) => ({ x: W - x - w, y, w, h, ...extra });
+// Places, measured on kitchen.webp (+ the crisper-drawer overlay) and mirrored.
 const PLACES = {
-  fridge: place("fridge", 245, 94, 406, 505, { floor: 33, keptWidth: 17 }),
-  freezer: place("fridge", 245, 672, 406, 268),
-  cupboard: place("cupboard", 749, 504, 525, 431, { keptWidth: 17 }),
-  door: place("shelves", 217, 126, 252, 798, { floor: 4, keptWidth: 70 }),
-  ready: place("shelves", 497, 157, 672, 231),
-  raw: place("shelves", 497, 420, 672, 231),
-  drawer: place("shelves", 497, 682, 672, 231),
+  fridge: mirror(245, 94, 406, 505, { floor: 33, keptWidth: 17 }),
+  freezer: mirror(245, 672, 406, 268),
+  cupboard: mirror(749, 504, 525, 431, { keptWidth: 17 }),
+  door: mirror(40, 46, 200, 560, { floor: 6, keptWidth: 62 }),
+  ready: mirror(245, 94, 406, 164, { floor: 6, keptWidth: 16 }),
+  raw: mirror(245, 270, 406, 170, { floor: 6, keptWidth: 16 }),
+  drawer: mirror(258, 451, 394, 152, { floor: 10, keptWidth: 16 }),
 };
-// Step 4, the whole kitchen: the cupboard's top shelf is for grains and cans, a crate stands on its bottom
-// shelf (potatoes, onions); bread box and fruit bowl stand at the two ends of the worktop (its line is 29 %
-// from the top of the cupboard crop).
+// Step 4, the whole kitchen: the cupboard's top shelf for grains and cans, a crate on its bottom shelf
+// (potatoes, onions), bread box and fruit bowl on the worktop.
 const WHOLE_KITCHEN = {
-  cupboard: place("cupboard", 749, 488, 525, 194, { keptWidth: 17 }),
-  dark: place("cupboard", 749, 719, 525, 221, { keptWidth: 15, floor: 14 }),
-  breadbox: { crop: "cupboard", left: 2, top: 9, width: 24, height: 20, floor: 4, keptWidth: 40 },
-  fruitBowl: { crop: "cupboard", left: 74, top: 15, width: 24, height: 14, floor: 22, keptWidth: 30 },
+  cupboard: mirror(749, 488, 525, 194, { keptWidth: 17 }),
+  dark: mirror(749, 719, 525, 221, { keptWidth: 15, floor: 14 }),
+  breadbox: { x: 40, y: 300, w: 200, h: 165, floor: 6, keptWidth: 42 },
+  fruitBowl: { x: 245, y: 330, w: 195, h: 135, floor: 20, keptWidth: 30 },
 };
-const PROPS = [
-  { file: "breadbox", left: 3.5, top: 14, width: 21 },
-  { file: "fruit-bowl", left: 75.5, top: 20.5, width: 21 },
-  { file: "potato-crate", left: 18.8, top: 66, width: 56 },
-];
 const placeOf = (zone, step) => (step === 4 && WHOLE_KITCHEN[zone]) || PLACES[zone];
+// What stands in the room. The bag stands on the worktop near the fridge in every step.
+const BAG = { x: 455, y: 268, w: 250, h: 194 };
+const WINDOW = { x: 70, y: 18, w: 260, h: 223 };
+const PROPS = [
+  { file: "breadbox", x: 55, y: 330, w: 175 },
+  { file: "fruit-bowl", x: 255, y: 388, w: 175 },
+  { file: "potato-crate", x: 184, y: 753, w: 409 },
+];
+// The part of the room each step shows (picture pixels).
+const VIEWS = {
+  room: { x: 0, y: 0, w: W, h: H + 60 }, // 60 px more below the picture: the floor
+  fridge: { x: 250, y: 0, w: W - 250, h: 730 },
+};
 
 const kitchenWords = {
   fridge: ["Холодильник", "Hladilnik", "Fridge"],
@@ -57,11 +58,11 @@ const kitchenWords = {
   turnWhy: ["Раскладка покупок — на горизонтальном экране", "Pospravljanje živil je na vodoravnem zaslonu", "Putting groceries away works with the screen sideways"],
 };
 
-function CropImage({ crop, src, className = "" }) {
-  const c = CROP[crop];
-  if (!src) return null;
-  return <img className={`pk-crop-img ${className}`} src={src} alt="" draggable={false}
-    style={{ width: `${ART / c.cw * 100}%`, left: `${-c.x0 / c.cw * 100}%`, top: `${-c.y0 / c.ch * 100}%` }} />;
+const box = ({ x, y, w, h }) => ({ left: `${x / W * 100}%`, top: `${y / H * 100}%`, width: `${w / W * 100}%`, ...(h ? { height: `${h / H * 100}%` } : {}) });
+
+function Art({ file, topicId, className, style }) {
+  const src = useTopicFile(topicId, `media/scenes/${file}.webp`);
+  return src ? <img className={className} src={src} alt="" draggable={false} style={style} /> : null;
 }
 
 function Kept({ product, topicId, raise }) {
@@ -69,20 +70,14 @@ function Kept({ product, topicId, raise }) {
   return <span className={`pk-kept-item${raise ? " pk-kept-item--raise" : ""}`}>{src && <img src={src} alt="" draggable={false} />}</span>;
 }
 
-function Prop({ file, left, top, width, topicId }) {
-  const src = useTopicFile(topicId, `media/scenes/${file}.webp`);
-  return src ? <img className="pk-prop" src={src} alt="" draggable={false} style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }} /> : null;
-}
-
 function Place({ zone, step, items, state, veiled, choose, disabled, topicId, language, raiseId }) {
   const p = placeOf(zone, step);
   const label = productsText(kitchenWords[zone], language);
-  const style = { "--x": `${p.left}%`, "--y": `${p.top}%`, "--w": `${p.width}%`, "--h": `${p.height}%`,
-    ...(p.floor ? { "--floor": `${p.floor}%` } : {}), ...(p.keptWidth ? { "--kw": `${p.keptWidth}%` } : {}) };
+  const style = { ...box(p), ...(p.floor ? { "--floor": `${p.floor}%` } : {}), ...(p.keptWidth ? { "--kw": `${p.keptWidth}%` } : {}) };
   const content = <>
     <span className="pk-kept">{items.map(({ product }) =>
       <Kept key={product.id} product={product} topicId={topicId} raise={raiseId === product.id} />)}</span>
-    {!veiled && <span className="pk-tag">{label}</span>}
+    <span className="pk-tag">{label}</span>
   </>;
   if (veiled) return <span className="pk-place pk-place--veiled" style={style} aria-hidden="true" />;
   if (!choose) return <span className="pk-place pk-place--preview" style={style}>{content}</span>;
@@ -100,44 +95,38 @@ function Turn({ language }) {
 }
 
 /**
- * One board of the kitchen ladder. `onTop` is what stands on the worktop (the purchase card or «Готово»),
- * `hint` the 💡 button on the wall above it. Without `choose` it is a still picture (the settings preview).
+ * One board of the kitchen ladder. `inBag` is what sticks out of the bag (the purchase), `onBag` the label
+ * on its front (word and sound), `aboveBag` what replaces them at the end, `hint` the 💡 button.
+ * Without `choose` it is a still picture (the settings preview).
  */
 export default function Kitchen({
   scene = "kitchen", step, zones, veiled = [], stored = [], states = {}, raiseId, choose, disabled,
-  topicId, language, onTop = null, hint = null, preview = false, sceneRef,
+  topicId, language, inBag = null, onBag = null, aboveBag = null, hint = null, preview = false, sceneRef,
 }) {
-  const kitchenArt = useTopicFile(topicId, "media/scenes/kitchen.webp");
-  const fridgeDetail = useTopicFile(topicId, scene === "kitchen" ? "media/scenes/kitchen-fridge-detail.webp" : null);
-  const shelvesArt = useTopicFile(topicId, scene === "fridge" ? "media/scenes/fridge-shelves.webp" : null);
-  const tableArt = useTopicFile(topicId, scene === "fridge" ? "media/scenes/table.webp" : null);
-  const places = (crop) => [...zones, ...veiled].filter(zone => placeOf(zone, step).crop === crop).map(zone =>
-    <Place key={zone} zone={zone} step={step} items={stored.filter(item => item.zone === zone)} state={states[zone]}
-      veiled={veiled.includes(zone)} choose={choose} disabled={disabled} topicId={topicId} language={language} raiseId={raiseId} />);
-  const worktop = <>
-    <div className="pk-on-top">{onTop}</div>
-    {hint && <div className="pk-hint">{hint}</div>}
-  </>;
+  const view = VIEWS[scene === "fridge" ? "fridge" : "room"];
+  const style = { "--vx": view.x, "--vy": view.y, "--vw": view.w, "--vh": view.h };
   return <>
-    <div ref={sceneRef} className={`pk-split pk-split--${scene}${preview ? " pk-split--preview" : ""}`}>
-      {scene === "fridge"
-        ? <div className="pk-table">
-          {tableArt ? <img className="pk-table-art" src={tableArt} alt="" draggable={false} />
-            : <><div className="pk-table-top" /><div className="pk-table-legs"><i /><i /></div></>}
-          {worktop}
+    <div ref={sceneRef} className={`pk-room pk-room--${scene}${preview ? " pk-room--preview" : ""}`} style={style}>
+      <div className="pk-floor" />
+      <div className="pk-scene">
+        <Art file="window" topicId={topicId} className="pk-window" style={box(WINDOW)} />
+        <Art file="kitchen" topicId={topicId} className="pk-art" />
+        <Art file="kitchen-fridge-detail" topicId={topicId} className="pk-art pk-fridge-detail" />
+        {step === 4 && PROPS.map(prop => <Art key={prop.file} file={prop.file} topicId={topicId} className="pk-prop" style={box(prop)} />)}
+        {[...zones, ...veiled].map(zone =>
+          <Place key={zone} zone={zone} step={step} items={stored.filter(item => item.zone === zone)} state={states[zone]}
+            veiled={veiled.includes(zone)} choose={choose} disabled={disabled} topicId={topicId} language={language} raiseId={raiseId} />)}
+        <div className="pk-bag" style={box(BAG)}>
+          <Art file="bag" topicId={topicId} className="pk-bag-back" />
+          <div className="pk-bag-item">{inBag}</div>
+          <Art file="bag-front" topicId={topicId} className="pk-bag-front" />
+          {onBag && <div className="pk-bag-label">{onBag}</div>}
+          {aboveBag && <div className="pk-bag-above">{aboveBag}</div>}
         </div>
-        : <div className={`pk-counter${step === 4 ? " pk-counter--whole" : ""}`}>
-          <div className="pk-crop pk-crop--cupboard"><CropImage crop="cupboard" src={kitchenArt} /></div>
-          {step === 4 && PROPS.map(prop => <Prop key={prop.file} {...prop} topicId={topicId} />)}
-          {places("cupboard")}{worktop}
-        </div>}
-      {scene === "fridge"
-        ? <div className="pk-tall pk-tall--open"><div className="pk-crop"><CropImage crop="shelves" src={shelvesArt} /></div>{places("shelves")}</div>
-        : <div className="pk-tall">
-          <div className="pk-crop"><CropImage crop="fridge" src={kitchenArt} /><CropImage crop="fridge" src={fridgeDetail} className="pk-fridge-detail" /></div>
-          {places("fridge")}
-        </div>}
+      </div>
+      {hint && <div className="pk-hint">{hint}</div>}
     </div>
     {!preview && <Turn language={language} />}
   </>;
 }
+

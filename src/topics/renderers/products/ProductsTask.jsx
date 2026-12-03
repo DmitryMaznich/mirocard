@@ -235,20 +235,23 @@ export default function ProductsTask({
       data-used={hintLevel > 0} disabled={blocked || hintLevel >= maxHint}
       onClick={() => { setHintLevel(level => Math.min(level + 1, maxHint)); setAssisted(true); }}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.hint} /></svg></button>;
-    const card = completed
-      ? <div className="pk-done"><span className="pk-done-check"><Icon name="check" /></span><Button onClick={onFinishWardrobe}>{text("finish")}</Button></div>
-      : <div ref={current} className={`pk-card${dragging ? " pk-card--ghost" : ""}${answerStatus ? " pk-card--gone" : ""}`} key={product.id}
-        onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
-        <ProductPhoto product={product} topicId={topicId} language={language} />
-        <div className="pk-card-word"><b>{productsText(product.packageName ?? product.names, language)}</b>
-          <button type="button" className="pk-card-sound" aria-label={text("sound")} title={text("sound")} data-active={audioStatus === "playing"}
-            disabled={!soundEnabled || blocked} onPointerDown={event => event.stopPropagation()} onClick={repeat}><Icon name="sound" /></button>
-        </div>
-      </div>;
+    // The purchase sticks out of the bag on the worktop; it is what gets dragged. Its word and the sound
+    // button are a label on the bag's front.
+    const inBag = !completed && <div ref={current} key={product.id}
+      className={`pk-bag-item${dragging ? " pk-bag-item--ghost" : ""}${answerStatus ? " pk-bag-item--gone" : ""}`}
+      onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
+      <ProductPhoto product={product} topicId={topicId} language={language} />
+    </div>;
+    const onBag = !completed && !answerStatus && <>
+      <b>{productsText(product.packageName ?? product.names, language)}</b>
+      <button type="button" className="pk-sound" aria-label={text("sound")} title={text("sound")} data-active={audioStatus === "playing"}
+        disabled={!soundEnabled || blocked} onClick={repeat}><Icon name="sound" /></button>
+    </>;
+    const aboveBag = completed && <><span className="pk-done-check"><Icon name="check" /></span><Button onClick={onFinishWardrobe}>{text("finish")}</Button></>;
     return <div className="session-body products-stage products-stage--kitchen" lang={language}>
       <Kitchen sceneRef={scene} step={task.step} scene={task.scene ?? (task.board === "shelves" ? "fridge" : "kitchen")} zones={task.zones} veiled={task.veiled ?? []} stored={stored} states={states}
         raiseId={hintLevel >= 1 && sample && !answerStatus ? sample.product.id : null} choose={choose} disabled={blocked}
-        topicId={topicId} language={language} onTop={card} hint={hintButton} />
+        topicId={topicId} language={language} inBag={inBag} onBag={onBag} aboveBag={aboveBag} hint={hintButton} />
     </div>;
   }
 

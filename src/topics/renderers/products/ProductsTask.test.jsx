@@ -108,7 +108,7 @@ describe('products learning interaction', () => {
   });
   it('a mistake changes nothing on the board; the hint lifts the sample, then pulses the place', async () => {
     await mount(kitchenTask);
-    expect(container.querySelector('.pk-card b').textContent).toBe('Яблоко');
+    expect(container.querySelector('.pk-bag-label b').textContent).toBe('Яблоко');
     click('Холодильник');
     expect(props.onMistake).toHaveBeenCalledWith('apple', 'apple');
     expect([...container.querySelectorAll('.pk-place[data-state]')]).toHaveLength(0);
