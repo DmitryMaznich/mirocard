@@ -167,6 +167,18 @@
 .mt-dock-toggle svg { width: 22px; height: 22px; flex: 0 0 auto; }
 .mt-dock-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--mt-line); }
 .mt-dock.is-folded { max-height: none; }
+/* The dock is the tool tray, not paper (owner, 2026-12-03: a white panel under white sheets read as one noisy
+   surface): it takes the top toolbar's warm tone, so tools frame the sheet from above and below and only the
+   sheets are white. A teal top edge and a grabber mark it as a sheet that slides; the block's number is the same
+   teal as the selected block's outline on the canvas. Inside it, fields and cards turn white to stay readable. */
+.mt-dock { position: relative; background: var(--mt-strip); border-top: 3px solid var(--mt-teal); box-shadow: 0 -10px 24px rgba(30,40,38,.22); }
+.mt-dock::before { content: ""; position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #c9bfa8; pointer-events: none; }
+.mt-dock-toggle { padding-top: 8px; }
+.mt-dock-toggle b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; margin: 0 2px; border-radius: 13px; background: var(--mt-teal); color: #fff; font-size: 14px; }
+.mt-dock-body { border-top-color: #e0d6c0; }
+.mt-dock .mt-insp-acts, .mt-dock .mt-seg, .mt-dock .mx-typical, .mt-dock .mx-legend, .mt-dock .mx-sheet { background: #fff; }
+.mt-dock .mt-insp-acts { box-shadow: 0 1px 2px rgba(30,40,38,.08); }
+.mt-dock .mt-seg button.is-on { background: var(--mt-teal-soft); box-shadow: none; }
 
 /* PDF dialog */
 .mt-modal { position: fixed; inset: 0; z-index: 900; background: rgba(36,48,46,.45); display: flex; align-items: center; justify-content: center; padding: calc(16px + var(--app-safe-top, 0px)) calc(16px + var(--app-safe-right, 0px)) calc(16px + var(--app-safe-bottom, 0px)) calc(16px + var(--app-safe-left, 0px)); }
@@ -380,3 +392,4 @@
 @media (max-width: 1320px) { .mt-solve-long { display: none; } }
 /* narrower than that (a 1024 px landscape tablet) the bar scrolls sideways rather than cut «Решать» off */
 .mt-editor--desk .mt-bar { overflow-x: auto; scrollbar-width: none; }
+.mt-dock .mt-insp-no { display: none; } /* the number is already in the dock's title */
