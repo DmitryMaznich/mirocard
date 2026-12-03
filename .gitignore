@@ -67,6 +67,8 @@ scripts/*.svg
 !tools/comparison/media/scenes/*.jpg
 !tools/comparison/media/enough/*.webp
 !tools/comparison/media-src/enough/*.jpg
+# Source scene art for the products topic's reproducible deck build.
+!tools/products_basic/art/*.webp
 # «Покажи на пальцах»: every hand drawing (app copies + Gemini drafts), see its README
 !docs/mockups/addition-subtraction/hands/app/*.webp
 !docs/mockups/addition-subtraction/hands/drafts/*.webp

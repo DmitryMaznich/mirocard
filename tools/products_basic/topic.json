@@ -1,0 +1,1936 @@
+{
+  "meta": {
+    "id": "products_basic",
+    "title": {
+      "ru": "Продукты",
+      "sl": "Živila",
+      "en": "Groceries"
+    },
+    "description": {
+      "ru": "Знакомимся с продуктами, понимаем названия, читаем слова, сортируем и раскладываем покупки на кухне.",
+      "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
+      "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
+    },
+    "version": "1.1.0",
+    "minAppVersion": "1.1.282",
+    "renderer": "flashcards",
+    "customModesOnly": true,
+    "materialLanguages": [
+      "ru",
+      "sl",
+      "en"
+    ],
+    "conceptCount": 61
+  },
+  "cards": [
+    {
+      "id": "apple",
+      "conceptId": "apple",
+      "primary": true,
+      "image": "media/apple.webp",
+      "label": {
+        "ru": "Яблоко",
+        "sl": "Jabolko",
+        "en": "Apple"
+      },
+      "names": [
+        "Яблоко",
+        "Jabolko",
+        "Apple"
+      ],
+      "audio": {
+        "ru": "audio/ru/apple.mp3",
+        "sl": "audio/sl/apple.mp3",
+        "en": "audio/en/apple.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/apple.webp"
+        }
+      ]
+    },
+    {
+      "id": "pear",
+      "conceptId": "pear",
+      "primary": true,
+      "image": "media/pear.webp",
+      "label": {
+        "ru": "Груша",
+        "sl": "Hruška",
+        "en": "Pear"
+      },
+      "names": [
+        "Груша",
+        "Hruška",
+        "Pear"
+      ],
+      "audio": {
+        "ru": "audio/ru/pear.mp3",
+        "sl": "audio/sl/pear.mp3",
+        "en": "audio/en/pear.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/pear.webp"
+        }
+      ]
+    },
+    {
+      "id": "banana",
+      "conceptId": "banana",
+      "primary": true,
+      "image": "media/banana.webp",
+      "label": {
+        "ru": "Банан",
+        "sl": "Banana",
+        "en": "Banana"
+      },
+      "names": [
+        "Банан",
+        "Banana",
+        "Banana"
+      ],
+      "audio": {
+        "ru": "audio/ru/banana.mp3",
+        "sl": "audio/sl/banana.mp3",
+        "en": "audio/en/banana.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/banana.webp"
+        }
+      ]
+    },
+    {
+      "id": "orange",
+      "conceptId": "orange",
+      "primary": true,
+      "image": "media/orange.webp",
+      "label": {
+        "ru": "Апельсин",
+        "sl": "Pomaranča",
+        "en": "Orange"
+      },
+      "names": [
+        "Апельсин",
+        "Pomaranča",
+        "Orange"
+      ],
+      "audio": {
+        "ru": "audio/ru/orange.mp3",
+        "sl": "audio/sl/orange.mp3",
+        "en": "audio/en/orange.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/orange.webp"
+        }
+      ]
+    },
+    {
+      "id": "mandarin",
+      "conceptId": "mandarin",
+      "primary": true,
+      "image": "media/mandarin.webp",
+      "label": {
+        "ru": "Мандарин",
+        "sl": "Mandarina",
+        "en": "Mandarin"
+      },
+      "names": [
+        "Мандарин",
+        "Mandarina",
+        "Mandarin"
+      ],
+      "audio": {
+        "ru": "audio/ru/mandarin.mp3",
+        "sl": "audio/sl/mandarin.mp3",
+        "en": "audio/en/mandarin.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/mandarin.webp"
+        }
+      ]
+    },
+    {
+      "id": "lemon",
+      "conceptId": "lemon",
+      "primary": true,
+      "image": "media/lemon.webp",
+      "label": {
+        "ru": "Лимон",
+        "sl": "Limona",
+        "en": "Lemon"
+      },
+      "names": [
+        "Лимон",
+        "Limona",
+        "Lemon"
+      ],
+      "audio": {
+        "ru": "audio/ru/lemon.mp3",
+        "sl": "audio/sl/lemon.mp3",
+        "en": "audio/en/lemon.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/lemon.webp"
+        }
+      ]
+    },
+    {
+      "id": "grape",
+      "conceptId": "grape",
+      "primary": true,
+      "image": "media/grape.webp",
+      "label": {
+        "ru": "Виноград",
+        "sl": "Grozdje",
+        "en": "Grapes"
+      },
+      "names": [
+        "Виноград",
+        "Grozdje",
+        "Grapes"
+      ],
+      "audio": {
+        "ru": "audio/ru/grape.mp3",
+        "sl": "audio/sl/grape.mp3",
+        "en": "audio/en/grape.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/grape.webp"
+        }
+      ]
+    },
+    {
+      "id": "peach",
+      "conceptId": "peach",
+      "primary": true,
+      "image": "media/peach.webp",
+      "label": {
+        "ru": "Персик",
+        "sl": "Breskev",
+        "en": "Peach"
+      },
+      "names": [
+        "Персик",
+        "Breskev",
+        "Peach"
+      ],
+      "audio": {
+        "ru": "audio/ru/peach.mp3",
+        "sl": "audio/sl/peach.mp3",
+        "en": "audio/en/peach.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/peach.webp"
+        }
+      ]
+    },
+    {
+      "id": "plum",
+      "conceptId": "plum",
+      "primary": true,
+      "image": "media/plum.webp",
+      "label": {
+        "ru": "Слива",
+        "sl": "Sliva",
+        "en": "Plum"
+      },
+      "names": [
+        "Слива",
+        "Sliva",
+        "Plum"
+      ],
+      "audio": {
+        "ru": "audio/ru/plum.mp3",
+        "sl": "audio/sl/plum.mp3",
+        "en": "audio/en/plum.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/plum.webp"
+        }
+      ]
+    },
+    {
+      "id": "mango",
+      "conceptId": "mango",
+      "primary": true,
+      "image": "media/mango.webp",
+      "label": {
+        "ru": "Манго",
+        "sl": "Mango",
+        "en": "Mango"
+      },
+      "names": [
+        "Манго",
+        "Mango",
+        "Mango"
+      ],
+      "audio": {
+        "ru": "audio/ru/mango.mp3",
+        "sl": "audio/sl/mango.mp3",
+        "en": "audio/en/mango.mp3"
+      },
+      "group": "fruit",
+      "variants": [
+        {
+          "image": "media/mango.webp"
+        }
+      ]
+    },
+    {
+      "id": "carrot",
+      "conceptId": "carrot",
+      "primary": true,
+      "image": "media/carrot.webp",
+      "label": {
+        "ru": "Морковь",
+        "sl": "Korenje",
+        "en": "Carrot"
+      },
+      "names": [
+        "Морковь",
+        "Korenje",
+        "Carrot"
+      ],
+      "audio": {
+        "ru": "audio/ru/carrot.mp3",
+        "sl": "audio/sl/carrot.mp3",
+        "en": "audio/en/carrot.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/carrot.webp"
+        }
+      ]
+    },
+    {
+      "id": "cucumber",
+      "conceptId": "cucumber",
+      "primary": true,
+      "image": "media/cucumber.webp",
+      "label": {
+        "ru": "Огурец",
+        "sl": "Kumara",
+        "en": "Cucumber"
+      },
+      "names": [
+        "Огурец",
+        "Kumara",
+        "Cucumber"
+      ],
+      "audio": {
+        "ru": "audio/ru/cucumber.mp3",
+        "sl": "audio/sl/cucumber.mp3",
+        "en": "audio/en/cucumber.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/cucumber.webp"
+        }
+      ]
+    },
+    {
+      "id": "potato",
+      "conceptId": "potato",
+      "primary": true,
+      "image": "media/potato.webp",
+      "label": {
+        "ru": "Картофель",
+        "sl": "Krompir",
+        "en": "Potato"
+      },
+      "names": [
+        "Картофель",
+        "Krompir",
+        "Potato"
+      ],
+      "audio": {
+        "ru": "audio/ru/potato.mp3",
+        "sl": "audio/sl/potato.mp3",
+        "en": "audio/en/potato.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/potato.webp"
+        }
+      ]
+    },
+    {
+      "id": "tomato",
+      "conceptId": "tomato",
+      "primary": true,
+      "image": "media/tomato.webp",
+      "label": {
+        "ru": "Помидор",
+        "sl": "Paradižnik",
+        "en": "Tomato"
+      },
+      "names": [
+        "Помидор",
+        "Paradižnik",
+        "Tomato"
+      ],
+      "audio": {
+        "ru": "audio/ru/tomato.mp3",
+        "sl": "audio/sl/tomato.mp3",
+        "en": "audio/en/tomato.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/tomato.webp"
+        }
+      ]
+    },
+    {
+      "id": "onion",
+      "conceptId": "onion",
+      "primary": true,
+      "image": "media/onion.webp",
+      "label": {
+        "ru": "Репчатый лук",
+        "sl": "Čebula",
+        "en": "Onion"
+      },
+      "names": [
+        "Репчатый лук",
+        "Čebula",
+        "Onion"
+      ],
+      "audio": {
+        "ru": "audio/ru/onion.mp3",
+        "sl": "audio/sl/onion.mp3",
+        "en": "audio/en/onion.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/onion.webp"
+        }
+      ]
+    },
+    {
+      "id": "beet",
+      "conceptId": "beet",
+      "primary": true,
+      "image": "media/beet.webp",
+      "label": {
+        "ru": "Свёкла",
+        "sl": "Rdeča pesa",
+        "en": "Beetroot"
+      },
+      "names": [
+        "Свёкла",
+        "Rdeča pesa",
+        "Beetroot"
+      ],
+      "audio": {
+        "ru": "audio/ru/beet.mp3",
+        "sl": "audio/sl/beet.mp3",
+        "en": "audio/en/beet.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/beet.webp"
+        }
+      ]
+    },
+    {
+      "id": "zucchini",
+      "conceptId": "zucchini",
+      "primary": true,
+      "image": "media/zucchini.webp",
+      "label": {
+        "ru": "Кабачок",
+        "sl": "Bučka",
+        "en": "Zucchini"
+      },
+      "names": [
+        "Кабачок",
+        "Bučka",
+        "Zucchini"
+      ],
+      "audio": {
+        "ru": "audio/ru/zucchini.mp3",
+        "sl": "audio/sl/zucchini.mp3",
+        "en": "audio/en/zucchini.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/zucchini.webp"
+        }
+      ]
+    },
+    {
+      "id": "pepper",
+      "conceptId": "pepper",
+      "primary": true,
+      "image": "media/pepper.webp",
+      "label": {
+        "ru": "Сладкий перец",
+        "sl": "Sladka paprika",
+        "en": "Bell pepper"
+      },
+      "names": [
+        "Сладкий перец",
+        "Sladka paprika",
+        "Bell pepper"
+      ],
+      "audio": {
+        "ru": "audio/ru/pepper.mp3",
+        "sl": "audio/sl/pepper.mp3",
+        "en": "audio/en/pepper.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/pepper.webp"
+        }
+      ]
+    },
+    {
+      "id": "cabbage",
+      "conceptId": "cabbage",
+      "primary": true,
+      "image": "media/cabbage.webp",
+      "label": {
+        "ru": "Капуста",
+        "sl": "Zelje",
+        "en": "Cabbage"
+      },
+      "names": [
+        "Капуста",
+        "Zelje",
+        "Cabbage"
+      ],
+      "audio": {
+        "ru": "audio/ru/cabbage.mp3",
+        "sl": "audio/sl/cabbage.mp3",
+        "en": "audio/en/cabbage.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/cabbage.webp"
+        }
+      ]
+    },
+    {
+      "id": "broccoli",
+      "conceptId": "broccoli",
+      "primary": true,
+      "image": "media/broccoli.webp",
+      "label": {
+        "ru": "Брокколи",
+        "sl": "Brokoli",
+        "en": "Broccoli"
+      },
+      "names": [
+        "Брокколи",
+        "Brokoli",
+        "Broccoli"
+      ],
+      "audio": {
+        "ru": "audio/ru/broccoli.mp3",
+        "sl": "audio/sl/broccoli.mp3",
+        "en": "audio/en/broccoli.mp3"
+      },
+      "group": "vegetable",
+      "variants": [
+        {
+          "image": "media/broccoli.webp"
+        }
+      ]
+    },
+    {
+      "id": "strawberry",
+      "conceptId": "strawberry",
+      "primary": true,
+      "image": "media/strawberry.webp",
+      "label": {
+        "ru": "Клубника",
+        "sl": "Jagoda",
+        "en": "Strawberry"
+      },
+      "names": [
+        "Клубника",
+        "Jagoda",
+        "Strawberry"
+      ],
+      "audio": {
+        "ru": "audio/ru/strawberry.mp3",
+        "sl": "audio/sl/strawberry.mp3",
+        "en": "audio/en/strawberry.mp3"
+      },
+      "group": "berry",
+      "variants": [
+        {
+          "image": "media/strawberry.webp"
+        }
+      ]
+    },
+    {
+      "id": "raspberry",
+      "conceptId": "raspberry",
+      "primary": true,
+      "image": "media/raspberry.webp",
+      "label": {
+        "ru": "Малина",
+        "sl": "Malina",
+        "en": "Raspberry"
+      },
+      "names": [
+        "Малина",
+        "Malina",
+        "Raspberry"
+      ],
+      "audio": {
+        "ru": "audio/ru/raspberry.mp3",
+        "sl": "audio/sl/raspberry.mp3",
+        "en": "audio/en/raspberry.mp3"
+      },
+      "group": "berry",
+      "variants": [
+        {
+          "image": "media/raspberry.webp"
+        }
+      ]
+    },
+    {
+      "id": "blueberry",
+      "conceptId": "blueberry",
+      "primary": true,
+      "image": "media/blueberry.webp",
+      "label": {
+        "ru": "Голубика",
+        "sl": "Borovnica",
+        "en": "Blueberry"
+      },
+      "names": [
+        "Голубика",
+        "Borovnica",
+        "Blueberry"
+      ],
+      "audio": {
+        "ru": "audio/ru/blueberry.mp3",
+        "sl": "audio/sl/blueberry.mp3",
+        "en": "audio/en/blueberry.mp3"
+      },
+      "group": "berry",
+      "variants": [
+        {
+          "image": "media/blueberry.webp"
+        }
+      ]
+    },
+    {
+      "id": "redcurrant",
+      "conceptId": "redcurrant",
+      "primary": true,
+      "image": "media/redcurrant.webp",
+      "label": {
+        "ru": "Красная смородина",
+        "sl": "Rdeči ribez",
+        "en": "Redcurrant"
+      },
+      "names": [
+        "Красная смородина",
+        "Rdeči ribez",
+        "Redcurrant"
+      ],
+      "audio": {
+        "ru": "audio/ru/redcurrant.mp3",
+        "sl": "audio/sl/redcurrant.mp3",
+        "en": "audio/en/redcurrant.mp3"
+      },
+      "group": "berry",
+      "variants": [
+        {
+          "image": "media/redcurrant.webp"
+        }
+      ]
+    },
+    {
+      "id": "blackberry",
+      "conceptId": "blackberry",
+      "primary": true,
+      "image": "media/blackberry.webp",
+      "label": {
+        "ru": "Ежевика",
+        "sl": "Robida",
+        "en": "Blackberry"
+      },
+      "names": [
+        "Ежевика",
+        "Robida",
+        "Blackberry"
+      ],
+      "audio": {
+        "ru": "audio/ru/blackberry.mp3",
+        "sl": "audio/sl/blackberry.mp3",
+        "en": "audio/en/blackberry.mp3"
+      },
+      "group": "berry",
+      "variants": [
+        {
+          "image": "media/blackberry.webp"
+        }
+      ]
+    },
+    {
+      "id": "blackcurrant",
+      "conceptId": "blackcurrant",
+      "primary": true,
+      "image": "media/blackcurrant.webp",
+      "label": {
+        "ru": "Чёрная смородина",
+        "sl": "Črni ribez",
+        "en": "Blackcurrant"
+      },
+      "names": [
+        "Чёрная смородина",
+        "Črni ribez",
+        "Blackcurrant"
+      ],
+      "audio": {
+        "ru": "audio/ru/blackcurrant.mp3",
+        "sl": "audio/sl/blackcurrant.mp3",
+        "en": "audio/en/blackcurrant.mp3"
+      },
+      "group": "berry",
+      "variants": [
+        {
+          "image": "media/blackcurrant.webp"
+        }
+      ]
+    },
+    {
+      "id": "dill",
+      "conceptId": "dill",
+      "primary": true,
+      "image": "media/dill.webp",
+      "label": {
+        "ru": "Укроп",
+        "sl": "Koper",
+        "en": "Dill"
+      },
+      "names": [
+        "Укроп",
+        "Koper",
+        "Dill"
+      ],
+      "audio": {
+        "ru": "audio/ru/dill.mp3",
+        "sl": "audio/sl/dill.mp3",
+        "en": "audio/en/dill.mp3"
+      },
+      "group": "greens",
+      "variants": [
+        {
+          "image": "media/dill.webp"
+        }
+      ]
+    },
+    {
+      "id": "parsley",
+      "conceptId": "parsley",
+      "primary": true,
+      "image": "media/parsley.webp",
+      "label": {
+        "ru": "Петрушка",
+        "sl": "Peteršilj",
+        "en": "Parsley"
+      },
+      "names": [
+        "Петрушка",
+        "Peteršilj",
+        "Parsley"
+      ],
+      "audio": {
+        "ru": "audio/ru/parsley.mp3",
+        "sl": "audio/sl/parsley.mp3",
+        "en": "audio/en/parsley.mp3"
+      },
+      "group": "greens",
+      "variants": [
+        {
+          "image": "media/parsley.webp"
+        }
+      ]
+    },
+    {
+      "id": "basil",
+      "conceptId": "basil",
+      "primary": true,
+      "image": "media/basil.webp",
+      "label": {
+        "ru": "Базилик",
+        "sl": "Bazilika",
+        "en": "Basil"
+      },
+      "names": [
+        "Базилик",
+        "Bazilika",
+        "Basil"
+      ],
+      "audio": {
+        "ru": "audio/ru/basil.mp3",
+        "sl": "audio/sl/basil.mp3",
+        "en": "audio/en/basil.mp3"
+      },
+      "group": "greens",
+      "variants": [
+        {
+          "image": "media/basil.webp"
+        }
+      ]
+    },
+    {
+      "id": "scallion",
+      "conceptId": "scallion",
+      "primary": true,
+      "image": "media/scallion.webp",
+      "label": {
+        "ru": "Зелёный лук",
+        "sl": "Mlada čebula",
+        "en": "Spring onion"
+      },
+      "names": [
+        "Зелёный лук",
+        "Mlada čebula",
+        "Spring onion"
+      ],
+      "audio": {
+        "ru": "audio/ru/scallion.mp3",
+        "sl": "audio/sl/scallion.mp3",
+        "en": "audio/en/scallion.mp3"
+      },
+      "group": "greens",
+      "variants": [
+        {
+          "image": "media/scallion.webp"
+        }
+      ]
+    },
+    {
+      "id": "milk",
+      "conceptId": "milk",
+      "primary": true,
+      "image": "media/milk.webp",
+      "label": {
+        "ru": "Молоко",
+        "sl": "Mleko",
+        "en": "Milk"
+      },
+      "names": [
+        "Молоко",
+        "Mleko",
+        "Milk"
+      ],
+      "audio": {
+        "ru": "audio/ru/milk.mp3",
+        "sl": "audio/sl/milk.mp3",
+        "en": "audio/en/milk.mp3"
+      },
+      "group": "dairy",
+      "variants": [
+        {
+          "image": "media/milk.webp",
+          "label": {
+            "x": 48.38,
+            "y": 50.69,
+            "width": 45.34,
+            "size": 5.89,
+            "ink": "#212b43"
+          }
+        },
+        {
+          "image": "media/milkAlt.webp",
+          "label": {
+            "x": 51.62,
+            "y": 51.16,
+            "width": 38.4,
+            "size": 4.99,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kefir",
+      "conceptId": "kefir",
+      "primary": true,
+      "image": "media/kefir.webp",
+      "label": {
+        "ru": "Кефир",
+        "sl": "Kefir",
+        "en": "Kefir"
+      },
+      "names": [
+        "Кефир",
+        "Kefir",
+        "Kefir"
+      ],
+      "audio": {
+        "ru": "audio/ru/kefir.mp3",
+        "sl": "audio/sl/kefir.mp3",
+        "en": "audio/en/kefir.mp3"
+      },
+      "group": "dairy",
+      "origin": "milk",
+      "variants": [
+        {
+          "image": "media/kefir.webp",
+          "label": {
+            "x": 50.97,
+            "y": 63.46,
+            "width": 26.95,
+            "size": 3.5,
+            "ink": "#255243"
+          }
+        },
+        {
+          "image": "media/kefirAlt.webp",
+          "label": {
+            "x": 49.77,
+            "y": 51.16,
+            "width": 43.96,
+            "size": 5.71,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yogurt",
+      "conceptId": "yogurt",
+      "primary": true,
+      "image": "media/yogurt.webp",
+      "label": {
+        "ru": "Питьевой йогурт",
+        "sl": "Tekoči jogurt",
+        "en": "Drinking yogurt"
+      },
+      "names": [
+        "Питьевой йогурт",
+        "Tekoči jogurt",
+        "Drinking yogurt"
+      ],
+      "audio": {
+        "ru": "audio/ru/yogurt.mp3",
+        "sl": "audio/sl/yogurt.mp3",
+        "en": "audio/en/yogurt.mp3"
+      },
+      "group": "dairy",
+      "origin": "milk",
+      "packageName": [
+        "Йогурт",
+        "Jogurt",
+        "Yogurt"
+      ],
+      "variants": [
+        {
+          "image": "media/yogurt.webp",
+          "label": {
+            "x": 49.77,
+            "y": 54.4,
+            "width": 30.07,
+            "size": 3.91,
+            "ink": "#212b43"
+          }
+        },
+        {
+          "image": "media/yogurtAlt.webp",
+          "label": {
+            "x": 47.92,
+            "y": 52.54,
+            "width": 33.31,
+            "size": 4.33,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "butter",
+      "conceptId": "butter",
+      "primary": true,
+      "image": "media/butter.webp",
+      "label": {
+        "ru": "Сливочное масло",
+        "sl": "Maslo",
+        "en": "Butter"
+      },
+      "names": [
+        "Сливочное масло",
+        "Maslo",
+        "Butter"
+      ],
+      "audio": {
+        "ru": "audio/ru/butter.mp3",
+        "sl": "audio/sl/butter.mp3",
+        "en": "audio/en/butter.mp3"
+      },
+      "group": "dairy",
+      "origin": "milk",
+      "variants": [
+        {
+          "image": "media/butter.webp",
+          "label": {
+            "x": 50.23,
+            "y": 54.86,
+            "width": 66.16,
+            "size": 8.59,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cheese",
+      "conceptId": "cheese",
+      "primary": true,
+      "image": "media/cheese.webp",
+      "label": {
+        "ru": "Сыр",
+        "sl": "Sir",
+        "en": "Cheese"
+      },
+      "names": [
+        "Сыр",
+        "Sir",
+        "Cheese"
+      ],
+      "audio": {
+        "ru": "audio/ru/cheese.mp3",
+        "sl": "audio/sl/cheese.mp3",
+        "en": "audio/en/cheese.mp3"
+      },
+      "group": "dairy",
+      "origin": "milk",
+      "variants": [
+        {
+          "image": "media/cheese.webp"
+        }
+      ]
+    },
+    {
+      "id": "cream",
+      "conceptId": "cream",
+      "primary": true,
+      "image": "media/cream.webp",
+      "label": {
+        "ru": "Сметана",
+        "sl": "Kisla smetana",
+        "en": "Sour cream"
+      },
+      "names": [
+        "Сметана",
+        "Kisla smetana",
+        "Sour cream"
+      ],
+      "audio": {
+        "ru": "audio/ru/cream.mp3",
+        "sl": "audio/sl/cream.mp3",
+        "en": "audio/en/cream.mp3"
+      },
+      "group": "dairy",
+      "origin": "milk",
+      "variants": [
+        {
+          "image": "media/cream.webp",
+          "label": {
+            "x": 50.23,
+            "y": 53.01,
+            "width": 49.04,
+            "size": 6.37,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "curd",
+      "conceptId": "curd",
+      "primary": true,
+      "image": "media/curd.webp",
+      "label": {
+        "ru": "Творог",
+        "sl": "Skuta",
+        "en": "Cottage cheese"
+      },
+      "names": [
+        "Творог",
+        "Skuta",
+        "Cottage cheese"
+      ],
+      "audio": {
+        "ru": "audio/ru/curd.mp3",
+        "sl": "audio/sl/curd.mp3",
+        "en": "audio/en/curd.mp3"
+      },
+      "group": "dairy",
+      "origin": "milk",
+      "variants": [
+        {
+          "image": "media/curd.webp",
+          "label": {
+            "x": 49.77,
+            "y": 53.01,
+            "width": 58.76,
+            "size": 7.63,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yogurtCup",
+      "conceptId": "yogurtCup",
+      "primary": true,
+      "image": "media/yogurtCup.webp",
+      "label": {
+        "ru": "Йогурт в стаканчике",
+        "sl": "Jogurt v lončku",
+        "en": "Yogurt in a cup"
+      },
+      "names": [
+        "Йогурт в стаканчике",
+        "Jogurt v lončku",
+        "Yogurt in a cup"
+      ],
+      "audio": {
+        "ru": "audio/ru/yogurtCup.mp3",
+        "sl": "audio/sl/yogurtCup.mp3",
+        "en": "audio/en/yogurtCup.mp3"
+      },
+      "group": "dairy",
+      "origin": "milk",
+      "packageName": [
+        "Йогурт",
+        "Jogurt",
+        "Yogurt"
+      ],
+      "variants": [
+        {
+          "image": "media/yogurtCup.webp",
+          "label": {
+            "x": 50.17,
+            "y": 43.06,
+            "width": 49.3,
+            "size": 8.3,
+            "ink": "#523270"
+          }
+        }
+      ]
+    },
+    {
+      "id": "oil",
+      "conceptId": "oil",
+      "primary": true,
+      "image": "media/oil.webp",
+      "label": {
+        "ru": "Подсолнечное масло",
+        "sl": "Sončnično olje",
+        "en": "Sunflower oil"
+      },
+      "names": [
+        "Подсолнечное масло",
+        "Sončnično olje",
+        "Sunflower oil"
+      ],
+      "audio": {
+        "ru": "audio/ru/oil.mp3",
+        "sl": "audio/sl/oil.mp3",
+        "en": "audio/en/oil.mp3"
+      },
+      "group": "pantry",
+      "variants": [
+        {
+          "image": "media/oil.webp",
+          "label": {
+            "x": 48.84,
+            "y": 53.93,
+            "width": 30.54,
+            "size": 3.97,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bread",
+      "conceptId": "bread",
+      "primary": true,
+      "image": "media/bread.webp",
+      "label": {
+        "ru": "Хлеб",
+        "sl": "Kruh",
+        "en": "Bread"
+      },
+      "names": [
+        "Хлеб",
+        "Kruh",
+        "Bread"
+      ],
+      "audio": {
+        "ru": "audio/ru/bread.mp3",
+        "sl": "audio/sl/bread.mp3",
+        "en": "audio/en/bread.mp3"
+      },
+      "group": "pantry",
+      "variants": [
+        {
+          "image": "media/bread.webp"
+        }
+      ]
+    },
+    {
+      "id": "rice",
+      "conceptId": "rice",
+      "primary": true,
+      "image": "media/rice.webp",
+      "label": {
+        "ru": "Рис",
+        "sl": "Riž",
+        "en": "Rice"
+      },
+      "names": [
+        "Рис",
+        "Riž",
+        "Rice"
+      ],
+      "audio": {
+        "ru": "audio/ru/rice.mp3",
+        "sl": "audio/sl/rice.mp3",
+        "en": "audio/en/rice.mp3"
+      },
+      "group": "pantry",
+      "variants": [
+        {
+          "image": "media/rice.webp",
+          "label": {
+            "x": 49.77,
+            "y": 52.08,
+            "width": 57.37,
+            "size": 7.45,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "buckwheat",
+      "conceptId": "buckwheat",
+      "primary": true,
+      "image": "media/buckwheat.webp",
+      "label": {
+        "ru": "Гречка",
+        "sl": "Ajdova kaša",
+        "en": "Buckwheat"
+      },
+      "names": [
+        "Гречка",
+        "Ajdova kaša",
+        "Buckwheat"
+      ],
+      "audio": {
+        "ru": "audio/ru/buckwheat.mp3",
+        "sl": "audio/sl/buckwheat.mp3",
+        "en": "audio/en/buckwheat.mp3"
+      },
+      "group": "pantry",
+      "variants": [
+        {
+          "image": "media/buckwheat.webp",
+          "label": {
+            "x": 49.77,
+            "y": 52.54,
+            "width": 57.84,
+            "size": 7.51,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pasta",
+      "conceptId": "pasta",
+      "primary": true,
+      "image": "media/pasta.webp",
+      "label": {
+        "ru": "Спагетти",
+        "sl": "Špageti",
+        "en": "Spaghetti"
+      },
+      "names": [
+        "Спагетти",
+        "Špageti",
+        "Spaghetti"
+      ],
+      "audio": {
+        "ru": "audio/ru/pasta.mp3",
+        "sl": "audio/sl/pasta.mp3",
+        "en": "audio/en/pasta.mp3"
+      },
+      "group": "pantry",
+      "variants": [
+        {
+          "image": "media/pasta.webp",
+          "label": {
+            "x": 49.31,
+            "y": 55.78,
+            "width": 42.1,
+            "size": 5.47,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flour",
+      "conceptId": "flour",
+      "primary": true,
+      "image": "media/flour.webp",
+      "label": {
+        "ru": "Мука",
+        "sl": "Moka",
+        "en": "Flour"
+      },
+      "names": [
+        "Мука",
+        "Moka",
+        "Flour"
+      ],
+      "audio": {
+        "ru": "audio/ru/flour.mp3",
+        "sl": "audio/sl/flour.mp3",
+        "en": "audio/en/flour.mp3"
+      },
+      "group": "pantry",
+      "variants": [
+        {
+          "image": "media/flour.webp",
+          "label": {
+            "x": 50.69,
+            "y": 41.9,
+            "width": 59.22,
+            "size": 7.69,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "juice",
+      "conceptId": "juice",
+      "primary": true,
+      "image": "media/juice.webp",
+      "label": {
+        "ru": "Апельсиновый сок",
+        "sl": "Pomarančni sok",
+        "en": "Orange juice"
+      },
+      "names": [
+        "Апельсиновый сок",
+        "Pomarančni sok",
+        "Orange juice"
+      ],
+      "audio": {
+        "ru": "audio/ru/juice.mp3",
+        "sl": "audio/sl/juice.mp3",
+        "en": "audio/en/juice.mp3"
+      },
+      "group": "pantry",
+      "variants": [
+        {
+          "image": "media/juice.webp",
+          "label": {
+            "x": 48.84,
+            "y": 47.92,
+            "width": 43.03,
+            "size": 5.59,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "beans",
+      "conceptId": "beans",
+      "primary": true,
+      "image": "media/beans.webp",
+      "label": {
+        "ru": "Фасоль в банке",
+        "sl": "Fižol v konzervi",
+        "en": "Canned beans"
+      },
+      "names": [
+        "Фасоль в банке",
+        "Fižol v konzervi",
+        "Canned beans"
+      ],
+      "audio": {
+        "ru": "audio/ru/beans.mp3",
+        "sl": "audio/sl/beans.mp3",
+        "en": "audio/en/beans.mp3"
+      },
+      "group": "shelfCans",
+      "packageName": [
+        "Фасоль",
+        "Fižol",
+        "Beans"
+      ],
+      "variants": [
+        {
+          "image": "media/beans.webp",
+          "label": {
+            "x": 49.77,
+            "y": 38.2,
+            "width": 58.76,
+            "size": 7.63,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "corn",
+      "conceptId": "corn",
+      "primary": true,
+      "image": "media/corn.webp",
+      "label": {
+        "ru": "Кукуруза в банке",
+        "sl": "Koruza v konzervi",
+        "en": "Canned corn"
+      },
+      "names": [
+        "Кукуруза в банке",
+        "Koruza v konzervi",
+        "Canned corn"
+      ],
+      "audio": {
+        "ru": "audio/ru/corn.mp3",
+        "sl": "audio/sl/corn.mp3",
+        "en": "audio/en/corn.mp3"
+      },
+      "group": "shelfCans",
+      "packageName": [
+        "Кукуруза",
+        "Koruza",
+        "Corn"
+      ],
+      "variants": [
+        {
+          "image": "media/corn.webp",
+          "label": {
+            "x": 49.77,
+            "y": 40.51,
+            "width": 57.84,
+            "size": 7.51,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "peasCan",
+      "conceptId": "peasCan",
+      "primary": true,
+      "image": "media/peasCan.webp",
+      "label": {
+        "ru": "Горошек в банке",
+        "sl": "Grah v konzervi",
+        "en": "Canned peas"
+      },
+      "names": [
+        "Горошек в банке",
+        "Grah v konzervi",
+        "Canned peas"
+      ],
+      "audio": {
+        "ru": "audio/ru/peasCan.mp3",
+        "sl": "audio/sl/peasCan.mp3",
+        "en": "audio/en/peasCan.mp3"
+      },
+      "group": "shelfCans",
+      "packageName": [
+        "Горошек",
+        "Grah",
+        "Peas"
+      ],
+      "variants": [
+        {
+          "image": "media/peasCan.webp",
+          "label": {
+            "x": 49.77,
+            "y": 40.51,
+            "width": 56.91,
+            "size": 7.39,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tuna",
+      "conceptId": "tuna",
+      "primary": true,
+      "image": "media/tuna.webp",
+      "label": {
+        "ru": "Тунец в банке",
+        "sl": "Tuna v konzervi",
+        "en": "Canned tuna"
+      },
+      "names": [
+        "Тунец в банке",
+        "Tuna v konzervi",
+        "Canned tuna"
+      ],
+      "audio": {
+        "ru": "audio/ru/tuna.mp3",
+        "sl": "audio/sl/tuna.mp3",
+        "en": "audio/en/tuna.mp3"
+      },
+      "group": "shelfCans",
+      "packageName": [
+        "Тунец",
+        "Tuna",
+        "Tuna"
+      ],
+      "variants": [
+        {
+          "image": "media/tuna.webp",
+          "label": {
+            "x": 49.31,
+            "y": 51.62,
+            "width": 68.94,
+            "size": 8.95,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tomatoCan",
+      "conceptId": "tomatoCan",
+      "primary": true,
+      "image": "media/tomatoCan.webp",
+      "label": {
+        "ru": "Томаты в банке",
+        "sl": "Paradižnik v kozarcu",
+        "en": "Jarred tomatoes"
+      },
+      "names": [
+        "Томаты в банке",
+        "Paradižnik v kozarcu",
+        "Jarred tomatoes"
+      ],
+      "audio": {
+        "ru": "audio/ru/tomatoCan.mp3",
+        "sl": "audio/sl/tomatoCan.mp3",
+        "en": "audio/en/tomatoCan.mp3"
+      },
+      "group": "shelfCans",
+      "packageName": [
+        "Томаты",
+        "Paradižnik",
+        "Tomatoes"
+      ],
+      "variants": [
+        {
+          "image": "media/tomatoCan.webp",
+          "label": {
+            "x": 49.31,
+            "y": 50.23,
+            "width": 52.28,
+            "size": 6.79,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "peasFrozen",
+      "conceptId": "peasFrozen",
+      "primary": true,
+      "image": "media/peasFrozen.webp",
+      "label": {
+        "ru": "Замороженный горошек",
+        "sl": "Zamrznjeni grah",
+        "en": "Frozen peas"
+      },
+      "names": [
+        "Замороженный горошек",
+        "Zamrznjeni grah",
+        "Frozen peas"
+      ],
+      "audio": {
+        "ru": "audio/ru/peasFrozen.mp3",
+        "sl": "audio/sl/peasFrozen.mp3",
+        "en": "audio/en/peasFrozen.mp3"
+      },
+      "group": "frozen",
+      "packageName": [
+        "Горошек",
+        "Grah",
+        "Peas"
+      ],
+      "variants": [
+        {
+          "image": "media/peasFrozen.webp",
+          "label": {
+            "x": 49.31,
+            "y": 47.46,
+            "width": 67.09,
+            "size": 8.71,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dumplings",
+      "conceptId": "dumplings",
+      "primary": true,
+      "image": "media/dumplings.webp",
+      "label": {
+        "ru": "Замороженные пельмени",
+        "sl": "Zamrznjeni pelmeni",
+        "en": "Frozen dumplings"
+      },
+      "names": [
+        "Замороженные пельмени",
+        "Zamrznjeni pelmeni",
+        "Frozen dumplings"
+      ],
+      "audio": {
+        "ru": "audio/ru/dumplings.mp3",
+        "sl": "audio/sl/dumplings.mp3",
+        "en": "audio/en/dumplings.mp3"
+      },
+      "group": "frozen",
+      "packageName": [
+        "Пельмени",
+        "Pelmeni",
+        "Dumplings"
+      ],
+      "variants": [
+        {
+          "image": "media/dumplings.webp",
+          "label": {
+            "x": 50.23,
+            "y": 43.75,
+            "width": 69.87,
+            "size": 9.07,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "berriesFrozen",
+      "conceptId": "berriesFrozen",
+      "primary": true,
+      "image": "media/berriesFrozen.webp",
+      "label": {
+        "ru": "Замороженные ягоды",
+        "sl": "Zamrznjeno jagodičevje",
+        "en": "Frozen berries"
+      },
+      "names": [
+        "Замороженные ягоды",
+        "Zamrznjeno jagodičevje",
+        "Frozen berries"
+      ],
+      "audio": {
+        "ru": "audio/ru/berriesFrozen.mp3",
+        "sl": "audio/sl/berriesFrozen.mp3",
+        "en": "audio/en/berriesFrozen.mp3"
+      },
+      "group": "frozen",
+      "packageName": [
+        "Ягоды",
+        "Jagodičevje",
+        "Berries"
+      ],
+      "variants": [
+        {
+          "image": "media/berriesFrozen.webp",
+          "label": {
+            "x": 49.31,
+            "y": 44.22,
+            "width": 69.87,
+            "size": 9.07,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mix",
+      "conceptId": "mix",
+      "primary": true,
+      "image": "media/mix.webp",
+      "label": {
+        "ru": "Замороженная овощная смесь",
+        "sl": "Zamrznjena zelenjavna mešanica",
+        "en": "Frozen mixed vegetables"
+      },
+      "names": [
+        "Замороженная овощная смесь",
+        "Zamrznjena zelenjavna mešanica",
+        "Frozen mixed vegetables"
+      ],
+      "audio": {
+        "ru": "audio/ru/mix.mp3",
+        "sl": "audio/sl/mix.mp3",
+        "en": "audio/en/mix.mp3"
+      },
+      "group": "frozen",
+      "packageName": [
+        "Овощная смесь",
+        "Zelenjavna mešanica",
+        "Mixed vegetables"
+      ],
+      "variants": [
+        {
+          "image": "media/mix.webp",
+          "label": {
+            "x": 49.31,
+            "y": 43.75,
+            "width": 68.48,
+            "size": 8.89,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cutletsFrozen",
+      "conceptId": "cutletsFrozen",
+      "primary": true,
+      "image": "media/cutletsFrozen.webp",
+      "label": {
+        "ru": "Замороженные мясные котлеты",
+        "sl": "Zamrznjene mesne polpete",
+        "en": "Frozen meat patties"
+      },
+      "names": [
+        "Замороженные мясные котлеты",
+        "Zamrznjene mesne polpete",
+        "Frozen meat patties"
+      ],
+      "audio": {
+        "ru": "audio/ru/cutletsFrozen.mp3",
+        "sl": "audio/sl/cutletsFrozen.mp3",
+        "en": "audio/en/cutletsFrozen.mp3"
+      },
+      "group": "frozen",
+      "origin": "meat",
+      "packageName": [
+        "Мясные котлеты",
+        "Mesne polpete",
+        "Meat patties"
+      ],
+      "variants": [
+        {
+          "image": "media/cutletsFrozen.webp",
+          "label": {
+            "x": 49.77,
+            "y": 45.6,
+            "width": 79.58,
+            "size": 9.2,
+            "ink": "#212b43"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eggs",
+      "conceptId": "eggs",
+      "primary": true,
+      "image": "media/eggs.webp",
+      "label": {
+        "ru": "Яйца",
+        "sl": "Jajca",
+        "en": "Eggs"
+      },
+      "names": [
+        "Яйца",
+        "Jajca",
+        "Eggs"
+      ],
+      "audio": {
+        "ru": "audio/ru/eggs.mp3",
+        "sl": "audio/sl/eggs.mp3",
+        "en": "audio/en/eggs.mp3"
+      },
+      "group": "proteins",
+      "variants": [
+        {
+          "image": "media/eggs.webp"
+        }
+      ]
+    },
+    {
+      "id": "beef",
+      "conceptId": "beef",
+      "primary": true,
+      "image": "media/beef.webp",
+      "label": {
+        "ru": "Охлаждённая говядина",
+        "sl": "Ohlajena govedina",
+        "en": "Chilled beef"
+      },
+      "names": [
+        "Охлаждённая говядина",
+        "Ohlajena govedina",
+        "Chilled beef"
+      ],
+      "audio": {
+        "ru": "audio/ru/beef.mp3",
+        "sl": "audio/sl/beef.mp3",
+        "en": "audio/en/beef.mp3"
+      },
+      "group": "proteins",
+      "variants": [
+        {
+          "image": "media/beef.webp"
+        }
+      ]
+    },
+    {
+      "id": "patty",
+      "conceptId": "patty",
+      "primary": true,
+      "image": "media/patty.webp",
+      "label": {
+        "ru": "Мясная котлета",
+        "sl": "Mesna polpeta",
+        "en": "Meat patty"
+      },
+      "names": [
+        "Мясная котлета",
+        "Mesna polpeta",
+        "Meat patty"
+      ],
+      "audio": {
+        "ru": "audio/ru/patty.mp3",
+        "sl": "audio/sl/patty.mp3",
+        "en": "audio/en/patty.mp3"
+      },
+      "group": "proteins",
+      "origin": "meat",
+      "variants": [
+        {
+          "image": "media/patty.webp"
+        }
+      ]
+    },
+    {
+      "id": "sausage",
+      "conceptId": "sausage",
+      "primary": true,
+      "image": "media/sausage.webp",
+      "label": {
+        "ru": "Мясная колбаса",
+        "sl": "Mesna klobasa",
+        "en": "Sausage"
+      },
+      "names": [
+        "Мясная колбаса",
+        "Mesna klobasa",
+        "Sausage"
+      ],
+      "audio": {
+        "ru": "audio/ru/sausage.mp3",
+        "sl": "audio/sl/sausage.mp3",
+        "en": "audio/en/sausage.mp3"
+      },
+      "group": "proteins",
+      "origin": "meat",
+      "variants": [
+        {
+          "image": "media/sausage.webp"
+        }
+      ]
+    },
+    {
+      "id": "salmon",
+      "conceptId": "salmon",
+      "primary": true,
+      "image": "media/salmon.webp",
+      "label": {
+        "ru": "Охлаждённая рыба",
+        "sl": "Ohlajena riba",
+        "en": "Chilled fish"
+      },
+      "names": [
+        "Охлаждённая рыба",
+        "Ohlajena riba",
+        "Chilled fish"
+      ],
+      "audio": {
+        "ru": "audio/ru/salmon.mp3",
+        "sl": "audio/sl/salmon.mp3",
+        "en": "audio/en/salmon.mp3"
+      },
+      "group": "proteins",
+      "variants": [
+        {
+          "image": "media/salmon.webp"
+        }
+      ]
+    },
+    {
+      "id": "fishPatty",
+      "conceptId": "fishPatty",
+      "primary": true,
+      "image": "media/fishPatty.webp",
+      "label": {
+        "ru": "Рыбные котлеты",
+        "sl": "Ribje polpete",
+        "en": "Fish patties"
+      },
+      "names": [
+        "Рыбные котлеты",
+        "Ribje polpete",
+        "Fish patties"
+      ],
+      "audio": {
+        "ru": "audio/ru/fishPatty.mp3",
+        "sl": "audio/sl/fishPatty.mp3",
+        "en": "audio/en/fishPatty.mp3"
+      },
+      "group": "proteins",
+      "origin": "fish",
+      "variants": [
+        {
+          "image": "media/fishPatty.webp"
+        }
+      ]
+    }
+  ]
+}

@@ -3,18 +3,20 @@ import JSZip from "jszip";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createSessionState, handleAdvance, handleAnswer, handleInPlaceIncorrect } from "@/features/session/sessionEngine";
 import { generateProductTasks } from "./engine";
-import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WORD, productsModes } from "./modes";
+import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WORD, groups, readingGroups, productsModes } from "./modes";
 
 let cards;
 
 beforeAll(async () => {
-  const zip = await JSZip.loadAsync(await readFile("public/decks/products_basic_v1.0.0.zip"));
+  const zip = await JSZip.loadAsync(await readFile("public/decks/products_basic_v1.1.0.zip"));
   const deck = JSON.parse(await zip.file("deck.json").async("string"));
   cards = deck.cards;
   for (const card of cards) {
     for (const image of card.variants) expect(zip.file(image.image)).toBeTruthy();
     for (const audio of Object.values(card.audio)) expect(zip.file(audio)).toBeTruthy();
   }
+  for (const scene of ["kitchen", "fridge-shelves", "shopping-bag"]) expect(zip.file(`media/scenes/${scene}.webp`)).toBeTruthy();
+  expect(deck.modes).toEqual(productsModes);
 });
 
 describe("products deck", () => {
@@ -30,11 +32,45 @@ describe("products deck", () => {
 
   it("uses different photograph variants without offering the same word twice", () => {
     for (const type of [PRODUCT_FIND, PRODUCT_WORD]) {
-      const tasks = generateProductTasks(type, cards, { productSet: "labels" });
-      expect(tasks).toHaveLength(6);
+      const tasks = generateProductTasks(type, cards, { productSet: "fruit", productChoices: "3" });
+      expect(tasks).toHaveLength(10);
       for (const task of tasks) {
         expect(new Set(task.choices.map(card => card.id)).size).toBe(3);
         expect(task.choices.filter(card => card.id === task.correct)).toEqual([task.product]);
+      }
+    }
+  });
+
+  it("starts with a small familiar set and two choices", () => {
+    expect(new Set(generateProductTasks(PRODUCT_INTRO, cards).map(task => task.product.id)).size).toBe(6);
+    const tasks = generateProductTasks(PRODUCT_FIND, cards);
+    expect(tasks.every(task => task.choices.length === 2 && task.cue === "listen")).toBe(true);
+  });
+
+  it("separates reading from listening and records the product concept", () => {
+    const tasks = generateProductTasks(PRODUCT_FIND, cards, { productCue: "read" });
+    expect(tasks.every(task => task.cue === "read" && task.conceptId === task.product.id)).toBe(true);
+  });
+
+  it("does not ask readers to infer the contents of opaque packaging, including old saved sets", () => {
+    for (const productSet of Object.keys(groups)) {
+      const tasks = generateProductTasks(PRODUCT_WORD, cards, { productSet });
+      expect(tasks.length).toBeGreaterThan(1);
+      expect(tasks.every(task => task.choices.every(card => !["milk", "kefir", "yogurt", "yogurtCup", "beef", "patty", "fishPatty", "tuna"].includes(card.id)))).toBe(true);
+      if (!Object.hasOwn(readingGroups, productSet)) {
+        expect(new Set(tasks.map(task => task.product.id))).toEqual(new Set(["apple", "banana", "cucumber", "bread", "cheese"]));
+      }
+    }
+    expect(generateProductTasks(PRODUCT_WORD, cards, { productSet: "pantry" }).some(task => task.product.id === "rice")).toBe(true);
+  });
+
+  it("never duplicates an answer at any offered choice count or language", () => {
+    for (const productChoices of ["2", "3", "4"]) for (const productLanguage of ["ru", "sl", "en"]) {
+      const tasks = generateProductTasks(PRODUCT_FIND, cards, { productChoices, productLanguage });
+      for (const task of tasks) {
+        expect(task.choices).toHaveLength(Number(productChoices));
+        expect(new Set(task.choices.map(card => card.id)).size).toBe(Number(productChoices));
+        expect(task.choices.some(card => card.id === task.correct)).toBe(true);
       }
     }
   });
@@ -44,6 +80,14 @@ describe("products deck", () => {
     expect(tasks.length).toBeGreaterThan(5);
     expect(new Set(tasks.map(task => task.correct))).toEqual(new Set(tasks[0].zones));
     expect(tasks.every(task => task.zones.includes(task.correct))).toBe(true);
+    expect(tasks.every(task => task.zones.every(zone => task.examples[zone]))).toBe(true);
+  });
+
+  it("does not teach an alternating category pattern instead of sorting", () => {
+    const rounds = Array.from({ length: 10 }, () => generateProductTasks(PRODUCT_SORT, cards));
+    expect(rounds.some(tasks => tasks.some((task, index) => index > 0 && task.correct === tasks[index - 1].correct))).toBe(true);
+    const faded = generateProductTasks(PRODUCT_SORT, cards, { productSupport: "words" });
+    expect(faded.every(task => !task.support)).toBe(true);
   });
 
   it.each(["storage", "shelves"])("only rewards a completed basket on the %s board", productBoard => {
@@ -62,5 +106,6 @@ describe("products deck", () => {
     expect(state.status).toBe("deck_exhausted");
     expect(state.rewardEarnedCount).toBe(1);
     expect(state.correctCount).toBe(6);
+    expect(state.statistics.concepts[tasks[0].product.id].total).toBe(1);
   });
 });
