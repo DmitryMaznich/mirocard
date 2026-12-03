@@ -28,6 +28,15 @@ export function normalizeTest(t) {
   };
 }
 
+// «Каждый день А» taken a second time becomes «Каждый день А (2)»: two cards with one name confused (owner, 2026-12-03)
+export function uniqueTitle(title, tests) {
+  const taken = new Set(tests.filter((t) => !t.deleted).map((t) => t.title));
+  if (!taken.has(title)) return title;
+  let n = 2;
+  while (taken.has(`${title} (${n})`)) n += 1;
+  return `${title} (${n})`;
+}
+
 export function newTest(patch = {}) {
   return normalizeTest({ title: "Новая контрольная", blocks: [newBlock("one")], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
 }

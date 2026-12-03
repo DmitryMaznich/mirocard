@@ -29,7 +29,7 @@ function Tool({ label, caption, onClick, disabled, on, danger, children }) {
 // undo/redo), one tool bar (page settings · the block tier in blue · PDF · «Решать» · zoom), the pages
 // as thumbnails on the left, the sheets in the middle, the selected block's panel on the right;
 // on a phone the panel is docked at the bottom.
-export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRedo, onBack, onSolve, onPaperDone }) {
+export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRedo, onBack, onSolve, onPaperDone, draftNote = false }) {
   const narrow = useMediaQuery(NARROW_QUERY);
   const canvasRef = useRef(null);
   const pageRefs = useRef([]);
@@ -110,6 +110,10 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
       {narrow && <button type="button" className="mt-solve-btn mt-solve-btn--sm" onClick={onSolve} disabled={total === 0}>Решать</button>}
     </div>
   );
+  // the student began solving this test and didn't finish (draft.js): what an edit does to it (owner, 2026-12-03)
+  const note = draftNote && (
+    <div className="mt-editor-note" role="note">Ученик начал решать эту контрольную и не закончил. Можно менять — тогда следующее решение начнётся заново, с новым листом.</div>
+  );
 
   // «Имя, дата»: the name and date lines at the top of the first page. On a phone it stands right after the
   // block tools — at the end of the sideways-scrolling strip nobody found it.
@@ -166,6 +170,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     return (
       <div className="screen mt-root mt-editor mt-editor--desk" data-testid="math-tests-editor">
         {header}
+        {note}
         <div className="mt-bar" role="toolbar" aria-label="Инструменты">
           <div className="mt-bar-group" role="group" aria-label="Лист">{pageTools}</div>
           <span className="mt-sep" aria-hidden="true" />
@@ -204,6 +209,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   return (
     <div className="screen mt-root mt-editor mt-editor--phone" data-testid="math-tests-editor">
       {header}
+      {note}
       <div className="mt-strip" role="toolbar" aria-label="Инструменты">
         <div className="mt-bar-group mt-bar-group--block" role="group" aria-label="Блок">{blockTools}</div>
         <span className="mt-sep" aria-hidden="true" />

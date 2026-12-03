@@ -31,27 +31,36 @@
 .mt-ghost-btn:disabled { opacity: .6; }
 
 /* ---------- home ---------- */
-.mt-tabs { flex: 0 0 auto; display: flex; gap: 6px; padding: 10px calc(16px + var(--app-safe-right, 0px)) 10px calc(16px + var(--app-safe-left, 0px)); background: var(--mt-strip); border-bottom: 1px solid var(--mt-line); }
-.mt-tabs button { min-height: 40px; padding: 0 16px; border-radius: 12px; border: none; background: transparent; font-weight: 800; color: #5b6663; font-size: 15px; cursor: pointer; }
-.mt-tabs button.is-on { background: #fff; color: var(--mt-ink); font-weight: 900; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+/* the two tabs: a big segmented switch, the active one filled teal (owner, 2026-12-03: the tabs went unnoticed) */
+.mt-tabs { flex: 0 0 auto; display: flex; gap: 6px; padding: 12px calc(16px + var(--app-safe-right, 0px)) 12px calc(16px + var(--app-safe-left, 0px)); background: var(--mt-strip); border-bottom: 1px solid var(--mt-line); }
+.mt-tabs button { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 14px; border: 2px solid #cfdcd9; background: #fff; font-weight: 900; color: #3f4b48; font-size: 16px; cursor: pointer; }
+.mt-tabs button.is-on { background: var(--mt-teal); border-color: var(--mt-teal-dark); color: #fff; box-shadow: 0 3px 0 var(--mt-teal-dark); }
+.mt-tab-n { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: #e8efed; color: #3f4b48; font-size: 13px; display: inline-grid; place-items: center; }
+.mt-tabs button.is-on .mt-tab-n { background: rgba(255,255,255,.25); color: #fff; }
+@media (max-width: 520px) { .mt-tabs button { flex: 1 1 0; justify-content: center; padding: 0 10px; font-size: 15px; } }
 .mt-home-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 20px calc(16px + var(--app-safe-right, 0px)) calc(24px + var(--app-safe-bottom, 0px)) calc(16px + var(--app-safe-left, 0px)); }
 .mt-lib-hint { margin: 0 0 14px; }
-.mt-cards { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
-.mt-card { position: relative; width: 190px; display: flex; flex-direction: column; gap: 8px; }
-.mt-card-open { padding: 10px; border: 1px solid var(--mt-line); border-radius: 14px; background: #fff; cursor: pointer; display: grid; place-items: center; }
+/* a card is one framed button — the picture and its caption inside the same frame (owner, 2026-12-03: a tap on a
+   caption opened the card under it) */
+.mt-cards { display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch; }
+.mt-card { position: relative; width: 210px; display: flex; flex-direction: column; }
+.mt-card-open { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 10px 12px; border: 1.5px solid #d6e0dd; border-radius: 16px; background: #fff; cursor: pointer; text-align: left; font: inherit; color: inherit; box-shadow: 0 1px 3px rgba(30,40,38,.06); }
+.mt-card-open > .mt-thumb { align-self: center; }
 .mt-card-open:hover { border-color: var(--mt-teal); box-shadow: 0 4px 12px rgba(42,107,96,.15); }
-.mt-card-meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--mt-muted); padding-right: 26px; }
+.mt-card-meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--mt-muted); padding: 10px 26px 0 2px; border-top: 1px solid var(--mt-line); }
+.mt-card-draft { align-self: flex-start; margin-bottom: 4px; padding: 2px 8px; border-radius: 8px; background: #fff3d6; color: #8a5a00; font-size: 12px; font-weight: 800; }
+.mt-editor-note { flex: 0 0 auto; padding: 10px calc(16px + var(--app-safe-right, 0px)) 10px calc(16px + var(--app-safe-left, 0px)); background: #fff3d6; color: #6b4700; font-size: 14px; font-weight: 600; border-bottom: 1px solid #f0dca8; }
 .mt-card-meta b { font-size: 15.5px; color: var(--mt-ink); }
 .mt-card-meta .mt-card-score { font-size: 13px; color: var(--mt-teal-dark); }
 .mt-card-group { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1f7a6f; }
-.mt-card--new { height: 268px; border: 2px dashed #b8d9d4; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #1f7a6f; cursor: pointer; flex-direction: column; gap: 8px; }
+.mt-card--new { min-height: 268px; border: 2px dashed #b8d9d4; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #1f7a6f; cursor: pointer; flex-direction: column; gap: 8px; }
 .mt-new-plus { font-size: 44px; line-height: 1; }
 .mt-card--soon { min-height: 120px; padding: 14px; border: 1.5px dashed #d8d2c4; border-radius: 14px; background: #faf9f5; color: #7a8582; font-size: 13px; justify-content: center; }
 .mt-card--soon .mt-card-group { color: #8a9491; }
 .mt-card--soon b { font-size: 15px; color: #5b6663; }
-.mt-card-more { position: absolute; right: 0; bottom: 30px; width: 30px; height: 30px; border: none; border-radius: 8px; background: transparent; font-size: 20px; font-weight: 900; color: var(--mt-muted); cursor: pointer; }
+.mt-card-more { position: absolute; right: 6px; bottom: 10px; width: 30px; height: 30px; border: none; border-radius: 8px; background: transparent; font-size: 20px; font-weight: 900; color: var(--mt-muted); cursor: pointer; }
 .mt-card-more:hover { background: var(--mt-strip); }
-.mt-card-menu { position: absolute; right: 0; bottom: 64px; z-index: 5; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px; display: flex; flex-direction: column; min-width: 130px; }
+.mt-card-menu { position: absolute; right: 6px; bottom: 44px; z-index: 5; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px; display: flex; flex-direction: column; min-width: 130px; }
 .mt-card-menu button { text-align: left; border: none; background: none; padding: 10px 12px; border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; }
 .mt-card-menu button:hover { background: var(--mt-strip); }
 .mt-card-menu .is-danger { color: var(--mt-red); }

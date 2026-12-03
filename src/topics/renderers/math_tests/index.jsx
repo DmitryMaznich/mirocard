@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Home from "./Home";
 import Editor from "./Editor";
 import SolveView from "./SolveView";
-import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibrary, libraryTest, normalizeTest, variantOf, sheetSignature } from "./store.js";
+import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibrary, libraryTest, normalizeTest, variantOf, sheetSignature, uniqueTitle } from "./store.js";
 import { newId, newSeed } from "./blocks.js";
 import { loadDrafts, saveDraft, clearDraft, syncDrafts, draftHasWork, draftSolved } from "./draft.js";
 import { setBackInterceptor } from "@/shared/navigation/backInterceptor";
@@ -33,6 +33,8 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   const history = useRef({ past: [], future: [], lastTyping: 0 });
   const [, bump] = useState(0);
   const saveTimer = useRef(null);
+  const testsRef = useRef(tests);
+  testsRef.current = tests;
 
   useEffect(() => {
     let alive = true;
@@ -44,8 +46,13 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   const persist = useCallback((t) => {
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      const saved = saveTest(t, accountKv);
-      setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
+      // a ready sheet opened in the constructor is saved only at its first change (owner, 2026-12-03: just
+      // looking created copies) — under a name no other test of «Мои контрольные» has
+      const list = testsRef.current;
+      const fresh = !list.some((x) => x.id === t.id);
+      const saved = saveTest(fresh ? { ...t, title: uniqueTitle(t.title, list) } : t, accountKv);
+      if (fresh && saved.title !== t.title) setTest((cur) => (cur?.id === saved.id ? { ...cur, title: saved.title } : cur));
+      setTests((l) => [saved, ...l.filter((x) => x.id !== saved.id)]);
     }, 400);
   }, [accountKv]);
   useEffect(() => () => clearTimeout(saveTimer.current), []);
@@ -131,7 +138,6 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   });
 
   if (screen === "solve" && test && attempt) {
-    const isMine = tests.some((x) => x.id === test.id);
     // the attempt's numbers, the test's own name and switches
     const sheet = { ...attempt.test, title: test.title, videoPrize: test.videoPrize };
     return (
@@ -148,7 +154,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         }}
         onBack={() => {
           setAttempt(null);
-          if (solving || !isMine) { setScreen("home"); setTest(null); } else setScreen("edit");
+          if (solving) { setScreen("home"); setTest(null); } else setScreen("edit");
         }}
         onResult={(r) => {
           onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: test.title, attempt: attempt.test.attempt ?? null, locked: test.locked });
@@ -174,6 +180,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         canRedo={history.current.future.length > 0}
         onBack={() => { setScreen("home"); setTest(null); }}
         onSolve={() => startSolve(test)}
+        draftNote={draftHasWork(drafts[test.id])}
         onPaperDone={({ total, mistakes }) => {
           // «Сделано на бумаге»: the printed sheet (the numbers the editor shows); mistakes not counted — no score
           const at = Date.now();
@@ -181,6 +188,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
           onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: test.id, testTitle: test.title, attempt: null, locked: test.locked, mistakes: [] });
           if (!counted) return;
           const next = { ...test, lastResult: { right: total - mistakes, total, at, paper: true } };
+          if (!tests.some((x) => x.id === test.id)) next.title = uniqueTitle(test.title, tests);
           setTest(next);
           const saved = saveTest(next, accountKv);
           setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
@@ -206,7 +214,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
       onBack={onBack}
       onNew={() => create(newTest())}
       onOpen={(t) => openTest(t, solving ? "solve" : "edit")}
-      onFromLibrary={(entry) => (solving ? openTest(libraryTest(entry), "solve") : create(testFromLibrary(entry)))}
+      onFromLibrary={(entry) => (solving ? openTest(libraryTest(entry), "solve") : openTest(testFromLibrary(entry)))}
       onDuplicate={(t) => {
         const copy = normalizeTest({ ...t, id: newId("t"), title: `${t.title} (копия)`, blocks: t.blocks.map((b) => ({ ...b, id: newId(), seed: newSeed() })), lastResult: null, updatedAt: Date.now() });
         const saved = saveTest(copy, accountKv);
