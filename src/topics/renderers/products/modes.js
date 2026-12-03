@@ -31,9 +31,10 @@ export const sortRules = {
   pack: ["Свежие, замороженные и консервированные", "Sveža, zamrznjena in konzervirana živila", "Fresh, frozen and canned"],
 };
 
-export const kitchenBoards = {
-  storage: ["Холодильник, морозилка и шкаф", "Hladilnik, zamrzovalnik in omara", "Fridge, freezer and cupboard"],
-  shelves: ["Полки холодильника", "Police v hladilniku", "Fridge shelves"],
+export const kitchenStepNames = {
+  1: ["1 · Холодильник и шкаф", "1 · Hladilnik in omara", "1 · Fridge and cupboard"],
+  2: ["2 · Холодильник, морозилка и шкаф", "2 · Hladilnik, zamrzovalnik in omara", "2 · Fridge, freezer and cupboard"],
+  3: ["3 · Внутри холодильника", "3 · V hladilniku", "3 · Inside the fridge"],
 };
 
 const languages = { ru: 0, sl: 1, en: 2 };
@@ -74,7 +75,7 @@ const instructions = {
   [PRODUCT_FIND]: ["Послушай название или прочитай слово и покажи продукт.", "Poslušaj ime ali preberi besedo in pokaži živilo.", "Listen to the name or read the word and find the food."],
   [PRODUCT_WORD]: ["Рассмотри продукт и выбери его название.", "Oglej si živilo in izberi njegovo ime.", "Look at the food and choose its name."],
   [PRODUCT_SORT]: ["Рассмотри продукт. Выбери подходящую группу.", "Oglej si živilo. Izberi ustrezno skupino.", "Look at the food. Choose its group."],
-  [PRODUCT_KITCHEN]: ["Доставай покупки из сумки и раскладывай их по местам.", "Vzemi živila iz torbe in jih pospravi na ustrezna mesta.", "Take groceries out of the bag and put them away."],
+  [PRODUCT_KITCHEN]: ["Покупка стоит на столе. Отнеси её на место: нажми на место или перетащи карточку.", "Živilo stoji na mizi. Pospravi ga: tapni mesto ali povleci kartico.", "The food is on the table. Put it away: tap its place or drag the card."],
 };
 
 function mode(id, title, icon, params, extra = {}) {
@@ -123,9 +124,9 @@ export const productsModes = [
     text: localize(["Сначала покажите примеры и объясните правило. Картинки у категорий — опоры для обучения; их можно убрать. Фрукты, овощи и ягоды разделены по бытовому употреблению, не по ботанике. Состав котлет задан названием, а не угадывается по виду.", "Najprej pokažite primere in razložite pravilo. Slikovne opore lahko odstranite. Sadje, zelenjava in jagodičevje so vsakdanje skupine, ne botanične. Sestava polpet je podana z imenom.", "Model the rule with examples first. Picture supports can be removed. Fruit, vegetables and berries use everyday, not botanical, categories. Patty ingredients are given by their names, not inferred from appearance."]),
   } }),
   mode(PRODUCT_KITCHEN, ["Разложи покупки", "Pospravi živila", "Put the groceries away"], "products_kitchen", {
-    productBoard: select(["Набор покупок", "Komplet živil", "Groceries"], kitchenBoards, "storage"),
+    kitchenStep: select(["Ступень", "Stopnja", "Step"], kitchenStepNames, "1"),
   }, { loop: false, finite: true, learning: true, rewardOnCompletion: true, methodology: {
-    goal: localize(["Разложить небольшую корзину покупок по указанным местам.", "Pospraviti majhno košarico živil na ustrezna mesta.", "Put a small basket of groceries in the stated places."]),
-    text: localize(["Покажите места хранения. Можно нажать на место или перетащить покупку. Условия заданы явно: кефир охлаждённый, банка закрыта, мясо и рыба сырые в закрытом лотке. В жизни сверяйтесь с этикеткой и устройством своего холодильника. После экрана повторите действие с настоящими покупками вместе со взрослым.", "Pokažite mesta shranjevanja. Otrok lahko tapne mesto ali povleče živilo. Kefir je ohlajen, konzerva zaprta, surovo meso in ribe so v zaprti posodi. Doma upoštevajte etiketo in svoj hladilnik. Nato skupaj pospravite prava živila.", "Show the storage places. Tap a place or drag the food. Kefir is chilled, the can unopened, and raw meat and fish are in sealed trays. At home, follow package instructions and your own fridge layout. Practise with real groceries together afterwards."]),
+    goal: localize(["Разложить покупки по местам хранения: от двух мест к полкам холодильника.", "Pospraviti živila na mesta shranjevanja: od dveh mest do polic v hladilniku.", "Put groceries in their storage places: from two places to the fridge shelves."]),
+    text: localize(["Лучше на горизонтальном планшете. Ступени: 1 — холодильник и шкаф, 2 — плюс морозилка, 3 — полки холодильника (дверца, готовое, сырое, овощи). Покупки каждый раз новые, неоднозначные продукты (помидоры, виноград) не попадаются. В каждом месте уже стоит один продукт. Подсказка 💡: первое нажатие — приподнимается то, что уже стоит в верном месте, второе — место подсвечивается. Ответ с подсказкой учитывается как выполненный с помощью. Молоко и кефир — охлаждённые, банки закрыты, мясо и рыба — сырые в закрытом лотке. Дома сверяйтесь с этикеткой и своим холодильником, а после экрана разложите настоящие покупки вместе.", "Najbolje na vodoravni tablici. Stopnje: 1 — hladilnik in omara, 2 — še zamrzovalnik, 3 — police v hladilniku (vrata, pripravljeno, surovo, zelenjava). Živila so vsakič nova, dvoumnih živil (paradižnik, grozdje) ni. Na vsakem mestu že stoji eno živilo. Namig 💡: prvi dotik dvigne živilo, ki že stoji na pravem mestu, drugi osvetli mesto. Odgovor z namigom šteje kot opravljen s pomočjo. Mleko in kefir sta ohlajena, konzerve zaprte, meso in ribe surovi v zaprti posodi. Doma upoštevajte etiketo in svoj hladilnik, nato skupaj pospravite prava živila.", "Best on a tablet held sideways. Steps: 1 — fridge and cupboard, 2 — plus the freezer, 3 — fridge shelves (door, ready-to-eat, raw, vegetables). The groceries change every time; ambiguous foods (tomatoes, grapes) never appear. One food already stands in every place. Hint 💡: the first tap lifts the food already in the right place, the second highlights the place. An answer after a hint counts as assisted. Milk and kefir are chilled, cans unopened, meat and fish raw in sealed trays. At home, follow the label and your own fridge, then put real groceries away together."]),
   } }),
 ];

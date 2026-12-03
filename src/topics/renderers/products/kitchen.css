@@ -1,0 +1,127 @@
+/* Kitchen board on a landscape tablet (docs/products-design-brief.md, 9.1; mockup
+   docs/mockups/products-2026-12-03/, screens k1–k6). One unit --pk-u = 1 % of the fridge height,
+   everything scales together. Colours: drag — blue, correct — green, hint — teal; a mistake has
+   no colour at all (owner's rule, docs/multiplication-design-brief.md, item 6). */
+.session-body.products-stage.products-stage--kitchen {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0; overflow: hidden; max-width: none;
+  padding: clamp(6px, 1.4vh, 14px) calc(clamp(8px, 1.6vw, 20px) + var(--app-safe-right, 0px))
+    calc(clamp(6px, 1.4vh, 14px) + var(--app-safe-bottom, 0px)) calc(clamp(8px, 1.6vw, 20px) + var(--app-safe-left, 0px));
+}
+.pk-split {
+  flex: 1; min-height: 0; width: 100%; container-type: size; background: #fdfcf9;
+  --pk-span: 143; --pk-u: min(1cqh, calc(100cqw / var(--pk-span)));
+  display: flex; justify-content: center; align-items: flex-end; gap: calc(1.2 * var(--pk-u));
+}
+.pk-split--fridge { --pk-span: 158; }
+.pk-split--preview { flex: none; width: min(100%, 460px); aspect-ratio: 143 / 100; margin: 10px auto 0; pointer-events: none; }
+.pk-split--preview.pk-split--fridge { aspect-ratio: 158 / 100; }
+.pk-crop { position: absolute; inset: 0; overflow: hidden; }
+.pk-crop-img { position: absolute; max-width: none; height: auto; pointer-events: none; user-select: none; }
+/* Only the fridge cavity of the overlay (the crisper drawers) is used. */
+.pk-fridge-detail { clip-path: inset(8% 52.3% 41% 17%); }
+/* The fridge's edge reaches into the cupboard crop above the worktop — hidden. */
+.pk-crop--cupboard { clip-path: polygon(.96% 0, 100% 0, 100% 100%, 0 100%, 0 33.8%, .96% 33.8%); }
+.pk-counter { position: relative; flex: none; width: calc(73.38 * var(--pk-u)); height: calc(77.4 * var(--pk-u)); }
+.pk-tall { position: relative; flex: none; width: calc(67.34 * var(--pk-u)); height: calc(100 * var(--pk-u)); }
+.pk-tall--open { width: calc(109.2 * var(--pk-u)); }
+.pk-table { position: relative; flex: none; width: calc(44 * var(--pk-u)); height: calc(77.4 * var(--pk-u)); }
+.pk-table-top { position: absolute; left: 0; right: 0; top: 25.3%; height: 4.6%; border-radius: 6px; background: linear-gradient(#f6f0e6, #ece2d1); box-shadow: 0 3px 0 #dccdb4, 0 8px 14px #6b4e2a1f; }
+.pk-table-legs { position: absolute; left: 6%; right: 6%; top: 29.9%; bottom: 0; border-top: calc(3 * var(--pk-u)) solid #e3c79f; display: flex; justify-content: space-between; }
+.pk-table-legs i { width: calc(3.6 * var(--pk-u)); background: #d9b88b; border-radius: 0 0 4px 4px; }
+
+/* Places */
+.pk-place {
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); padding: 0; margin: 0;
+  border: 2.5px dashed rgba(148, 163, 184, .85); border-radius: calc(1.4 * var(--pk-u)); background: transparent;
+  font: inherit; color: #243f39; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.pk-place:disabled { cursor: default; }
+.pk-place:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.pk-place--preview { border-color: transparent; }
+.pk-place--veiled { border: 0; background: rgba(253, 252, 249, .78); border-radius: calc(1.4 * var(--pk-u)); }
+.pk-place[data-state=over] { border-style: solid; border-color: #3b82f6; background: rgba(239, 246, 255, .45); box-shadow: 0 0 0 4px rgba(59, 130, 246, .35); }
+.pk-place[data-state=correct] { border-style: solid; border-color: #16a34a; background: rgba(220, 252, 231, .5); }
+.pk-place[data-state=hint] { border-style: solid; border-color: #4a9b8f; animation: pk-pulse 1.1s ease-in-out infinite; }
+.pk-tag {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none;
+  padding: calc(.35 * var(--pk-u)) calc(1 * var(--pk-u)); border-radius: calc(1 * var(--pk-u)); background: #fffdf6f0;
+  box-shadow: 0 1px 5px #354a3424; font-size: max(11px, calc(1.75 * var(--pk-u))); font-weight: 800; line-height: 1.15;
+}
+.pk-kept {
+  position: absolute; left: 4%; right: 4%; bottom: var(--floor, 6%); top: 8%; pointer-events: none;
+  display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; align-items: flex-end; gap: 2%;
+}
+.pk-kept-item { width: var(--kw, 22%); max-height: 48%; aspect-ratio: 1; mix-blend-mode: multiply; transition: transform .3s; }
+.pk-kept-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pk-kept-item--raise { position: relative; z-index: 2; transform: translateY(-18%) scale(1.35); animation: pk-bob 1.4s ease-in-out infinite; }
+
+/* The worktop: its line is 29 % up the cupboard / table. */
+.pk-on-top { position: absolute; left: 0; right: 0; bottom: 71%; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; }
+.pk-on-top > * { pointer-events: auto; }
+.pk-hint { position: absolute; z-index: 6; left: 2%; bottom: calc(71% + 28 * var(--pk-u)); }
+.pk-table .pk-hint { left: 0; }
+.pk-hint-button {
+  display: grid; place-items: center; width: max(48px, calc(6.4 * var(--pk-u))); height: max(48px, calc(6.4 * var(--pk-u)));
+  border: 0; border-radius: 50%; background: #2563eb; color: #fff; padding: 0;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .32); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.pk-hint-button svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.pk-hint-button:active:enabled { transform: translateY(2px); }
+.pk-hint-button:disabled { opacity: .45; cursor: default; }
+.pk-hint-button[data-used=true] { background: #93b4f5; box-shadow: none; }
+.pk-hint-button:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
+
+/* The purchase card: it stands on the worktop and is what gets dragged. */
+.pk-card {
+  width: calc(34 * var(--pk-u)); padding: calc(1.6 * var(--pk-u)) calc(1.6 * var(--pk-u)) calc(1.2 * var(--pk-u));
+  margin-bottom: calc(.6 * var(--pk-u)); background: #fff; border-radius: calc(2.4 * var(--pk-u));
+  display: grid; gap: calc(.6 * var(--pk-u)); justify-items: center; cursor: grab; touch-action: none; user-select: none;
+  box-shadow: 0 calc(.5 * var(--pk-u)) 0 #e6dfd2, 0 calc(1.4 * var(--pk-u)) calc(2.4 * var(--pk-u)) #4a3b2020;
+  animation: pk-arrive .35s ease-out both; transition: opacity .16s;
+}
+.pk-card .products-photo { border-radius: calc(1.4 * var(--pk-u)); }
+.pk-card-word { display: flex; align-items: center; justify-content: center; gap: calc(1 * var(--pk-u)); width: 100%; }
+.pk-card-word b { font-size: calc(3.7 * var(--pk-u)); font-weight: 800; line-height: 1.05; text-align: center; text-wrap: balance; color: #243f39; }
+.pk-card-sound {
+  flex: none; display: grid; place-items: center; width: max(44px, calc(5.6 * var(--pk-u))); aspect-ratio: 1; padding: 0;
+  border: 1px solid #cbd9ce; border-radius: 50%; color: #28675d; background: #fff; box-shadow: 0 3px 0 #d9e3da; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.pk-card-sound svg { width: 56%; height: 56%; }
+.pk-card-sound[data-active=true] { border-color: #4a9b8f; background: #e7f3ef; }
+.pk-card-sound:disabled { opacity: .48; cursor: default; }
+.pk-card-sound:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.pk-card--ghost { opacity: .28; box-shadow: none; outline: 2px dashed #b9b1a3; outline-offset: -2px; }
+.pk-card--gone { opacity: 0; pointer-events: none; }
+.pk-table .pk-card { width: calc(30 * var(--pk-u)); }
+.pk-done { display: grid; justify-items: center; gap: calc(2.4 * var(--pk-u)); margin-bottom: calc(3 * var(--pk-u)); }
+.pk-done-check { display: grid; place-items: center; width: calc(11 * var(--pk-u)); height: calc(11 * var(--pk-u)); border-radius: 50%; background: #dcfce7; color: #16a34a; }
+.pk-done-check svg { width: 60%; height: 60%; }
+
+/* A phone held sideways: the card's 44 px sound button outgrows its share — leave room above the card. */
+@media (max-height: 520px) {
+  .pk-split { --pk-u: min(.86cqh, calc(100cqw / var(--pk-span))); }
+  .pk-card { width: calc(30 * var(--pk-u)); }
+  .pk-card-word b { font-size: max(13px, calc(3.7 * var(--pk-u))); }
+}
+
+.pk-turn { display: none; }
+@media (orientation: portrait) {
+  .products-stage--kitchen .pk-split:not(.pk-split--preview) { display: none; }
+  .products-stage--kitchen .pk-turn {
+    display: grid; place-items: center; align-content: center; gap: 14px; height: 100%; padding: 24px; text-align: center; color: #243f39;
+  }
+  .pk-turn svg { width: 96px; height: 96px; color: #4a9b8f; }
+  .pk-turn b { font-size: 26px; }
+  .pk-turn span { color: #64766c; font-size: 17px; }
+}
+
+@keyframes pk-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(74, 155, 143, .55); } 50% { box-shadow: 0 0 0 14px rgba(74, 155, 143, 0); } }
+@keyframes pk-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes pk-arrive { from { transform: translateY(12%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (hover: hover) { .pk-place:hover:enabled:not([data-state]) { border-color: #4a9b8f; } }
+@media (prefers-reduced-motion: reduce) {
+  .pk-card, .pk-place[data-state=hint], .pk-kept-item--raise { animation: none; }
+  .pk-place, .pk-kept-item, .pk-card { transition: none; }
+}

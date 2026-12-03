@@ -11,8 +11,8 @@
       "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
       "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
     },
-    "version": "1.1.1",
-    "minAppVersion": "1.1.283",
+    "version": "1.2.0",
+    "minAppVersion": "1.1.287",
     "renderer": "flashcards",
     "customModesOnly": true,
     "materialLanguages": [
@@ -48,7 +48,10 @@
         {
           "image": "media/apple.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fruitBowl"
+      }
     },
     {
       "id": "pear",
@@ -75,7 +78,10 @@
         {
           "image": "media/pear.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fruitBowl"
+      }
     },
     {
       "id": "banana",
@@ -102,7 +108,10 @@
         {
           "image": "media/banana.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fruitBowl"
+      }
     },
     {
       "id": "orange",
@@ -129,7 +138,10 @@
         {
           "image": "media/orange.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fruitBowl"
+      }
     },
     {
       "id": "mandarin",
@@ -156,7 +168,10 @@
         {
           "image": "media/mandarin.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fruitBowl"
+      }
     },
     {
       "id": "lemon",
@@ -183,7 +198,10 @@
         {
           "image": "media/lemon.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fruitBowl"
+      }
     },
     {
       "id": "grape",
@@ -210,7 +228,10 @@
         {
           "image": "media/grape.webp"
         }
-      ]
+      ],
+      "storage": {
+        "ambiguous": true
+      }
     },
     {
       "id": "peach",
@@ -237,7 +258,10 @@
         {
           "image": "media/peach.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fruitBowl"
+      }
     },
     {
       "id": "plum",
@@ -264,7 +288,10 @@
         {
           "image": "media/plum.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fruitBowl"
+      }
     },
     {
       "id": "mango",
@@ -291,7 +318,10 @@
         {
           "image": "media/mango.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fruitBowl"
+      }
     },
     {
       "id": "carrot",
@@ -318,7 +348,11 @@
         {
           "image": "media/carrot.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "cucumber",
@@ -345,7 +379,11 @@
         {
           "image": "media/cucumber.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "potato",
@@ -372,7 +410,10 @@
         {
           "image": "media/potato.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "dark"
+      }
     },
     {
       "id": "tomato",
@@ -399,7 +440,10 @@
         {
           "image": "media/tomato.webp"
         }
-      ]
+      ],
+      "storage": {
+        "ambiguous": true
+      }
     },
     {
       "id": "onion",
@@ -426,7 +470,10 @@
         {
           "image": "media/onion.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "dark"
+      }
     },
     {
       "id": "beet",
@@ -453,7 +500,11 @@
         {
           "image": "media/beet.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "zucchini",
@@ -480,7 +531,11 @@
         {
           "image": "media/zucchini.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "pepper",
@@ -507,7 +562,11 @@
         {
           "image": "media/pepper.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "cabbage",
@@ -534,7 +593,11 @@
         {
           "image": "media/cabbage.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "broccoli",
@@ -561,7 +624,11 @@
         {
           "image": "media/broccoli.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "strawberry",
@@ -588,7 +655,11 @@
         {
           "image": "media/strawberry.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "raspberry",
@@ -615,7 +686,11 @@
         {
           "image": "media/raspberry.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "blueberry",
@@ -642,7 +717,11 @@
         {
           "image": "media/blueberry.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "redcurrant",
@@ -669,7 +748,11 @@
         {
           "image": "media/redcurrant.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "blackberry",
@@ -696,7 +779,11 @@
         {
           "image": "media/blackberry.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "blackcurrant",
@@ -723,7 +810,11 @@
         {
           "image": "media/blackcurrant.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "dill",
@@ -750,7 +841,11 @@
         {
           "image": "media/dill.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "parsley",
@@ -777,7 +872,11 @@
         {
           "image": "media/parsley.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "basil",
@@ -804,7 +903,10 @@
         {
           "image": "media/basil.webp"
         }
-      ]
+      ],
+      "storage": {
+        "ambiguous": true
+      }
     },
     {
       "id": "scallion",
@@ -831,7 +933,11 @@
         {
           "image": "media/scallion.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "drawer"
+      }
     },
     {
       "id": "milk",
@@ -875,7 +981,11 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "door"
+      }
     },
     {
       "id": "kefir",
@@ -920,7 +1030,11 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "door"
+      }
     },
     {
       "id": "yogurt",
@@ -970,7 +1084,11 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "door"
+      }
     },
     {
       "id": "butter",
@@ -1005,7 +1123,11 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "ready"
+      }
     },
     {
       "id": "cheese",
@@ -1033,7 +1155,11 @@
         {
           "image": "media/cheese.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "ready"
+      }
     },
     {
       "id": "cream",
@@ -1068,7 +1194,11 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "ready"
+      }
     },
     {
       "id": "curd",
@@ -1103,7 +1233,11 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "ready"
+      }
     },
     {
       "id": "yogurtCup",
@@ -1143,7 +1277,11 @@
             "ink": "#523270"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "ready"
+      }
     },
     {
       "id": "oil",
@@ -1177,7 +1315,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "bread",
@@ -1204,7 +1345,10 @@
         {
           "image": "media/bread.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "breadbox"
+      }
     },
     {
       "id": "rice",
@@ -1238,7 +1382,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "buckwheat",
@@ -1272,7 +1419,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "pasta",
@@ -1306,7 +1456,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "flour",
@@ -1340,7 +1493,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "juice",
@@ -1374,7 +1530,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "beans",
@@ -1413,7 +1572,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "corn",
@@ -1452,7 +1614,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "peasCan",
@@ -1491,7 +1656,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "tuna",
@@ -1530,7 +1698,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "tomatoCan",
@@ -1569,7 +1740,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "cupboard"
+      }
     },
     {
       "id": "peasFrozen",
@@ -1608,7 +1782,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "freezer"
+      }
     },
     {
       "id": "dumplings",
@@ -1647,7 +1824,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "freezer"
+      }
     },
     {
       "id": "berriesFrozen",
@@ -1686,7 +1866,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "freezer"
+      }
     },
     {
       "id": "mix",
@@ -1725,7 +1908,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "freezer"
+      }
     },
     {
       "id": "cutletsFrozen",
@@ -1765,7 +1951,10 @@
             "ink": "#212b43"
           }
         }
-      ]
+      ],
+      "storage": {
+        "place": "freezer"
+      }
     },
     {
       "id": "eggs",
@@ -1792,7 +1981,10 @@
         {
           "image": "media/eggs.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge"
+      }
     },
     {
       "id": "beef",
@@ -1819,7 +2011,11 @@
         {
           "image": "media/beef.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "raw"
+      }
     },
     {
       "id": "patty",
@@ -1847,7 +2043,10 @@
         {
           "image": "media/patty.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge"
+      }
     },
     {
       "id": "sausage",
@@ -1875,7 +2074,11 @@
         {
           "image": "media/sausage.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "ready"
+      }
     },
     {
       "id": "salmon",
@@ -1902,7 +2105,11 @@
         {
           "image": "media/salmon.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge",
+        "shelf": "raw"
+      }
     },
     {
       "id": "fishPatty",
@@ -1930,7 +2137,10 @@
         {
           "image": "media/fishPatty.webp"
         }
-      ]
+      ],
+      "storage": {
+        "place": "fridge"
+      }
     }
   ]
 }

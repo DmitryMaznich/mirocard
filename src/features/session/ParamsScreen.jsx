@@ -2660,7 +2660,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
             )}
             {paramsContent}
             {isWardrobe && <WardrobePreview />}
-            {isKitchen && <ProductsKitchenPreview board={params.productBoard} language={productLanguage(params)} topicId={activeTopicId} />}
+            {isKitchen && <ProductsKitchenPreview params={params} language={productLanguage(params)} topicId={activeTopicId} />}
             {isManualFigureSetTooSmall && (
               <div className="param-hint" role="alert">{tr("setup.minimumFigures", { count: MIN_FIGURES_FOR_REWARD })}</div>
             )}

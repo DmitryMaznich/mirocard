@@ -95,12 +95,29 @@ describe('products learning interaction', () => {
     await act(async () => root.render(<ProductsTask {...props} task={{ ...task, support: false }} />));
     expect(container.querySelectorAll('.products-answer img')).toHaveLength(0);
   });
-  it('keeps completed purchases visible and disables an already accepted purchase', async () => {
-    await mount({ ...find, type: PRODUCT_KITCHEN, board: 'storage', zones: ['fridge', 'freezer', 'cupboard'], correct: 'cupboard', placed: [{ product: pear, zone: 'cupboard' }] },
-      { sessionStatus: 'answer_correct' });
-    expect(container.querySelectorAll('.products-kept')).toHaveLength(2);
+  const milk = { ...apple, id: 'milk', names: ['Молоко', 'Mleko', 'Milk'], variant: { image: 'milk.webp' } };
+  const kitchenTask = { ...find, type: PRODUCT_KITCHEN, step: 1, scene: 'kitchen', zones: ['fridge', 'cupboard'], veiled: ['freezer'],
+    correct: 'cupboard', seed: [{ product: milk, zone: 'fridge' }, { product: pear, zone: 'cupboard' }], placed: [] };
+  it('keeps the seed and completed purchases visible and disables an already accepted purchase', async () => {
+    await mount(kitchenTask, { sessionStatus: 'answer_correct' });
+    expect(container.querySelectorAll('.pk-kept-item')).toHaveLength(3);
     expect(container.querySelector('[data-zone=cupboard]').disabled).toBe(true);
-    expect(container.querySelector('.products-shopping-bag')).toBeTruthy();
-    expect(container.querySelector('.products-kitchen-art')).toBeTruthy();
+    expect(container.querySelector('[data-zone=cupboard]').dataset.state).toBe('correct');
+    expect(container.querySelector('[data-zone=freezer]')).toBeNull();
+    expect(container.querySelector('.pk-place--veiled')).toBeTruthy();
+  });
+  it('a mistake changes nothing on the board; the hint lifts the sample, then pulses the place', async () => {
+    await mount(kitchenTask);
+    expect(container.querySelector('.pk-card b').textContent).toBe('Яблоко');
+    click('Холодильник');
+    expect(props.onMistake).toHaveBeenCalledWith('apple', 'apple');
+    expect([...container.querySelectorAll('.pk-place[data-state]')]).toHaveLength(0);
+    click('Показать подсказку');
+    expect(container.querySelector('.pk-kept-item--raise')).toBeTruthy();
+    expect(container.querySelector('[data-zone=cupboard]').dataset.state).toBeUndefined();
+    click('Показать подсказку');
+    expect(container.querySelector('[data-zone=cupboard]').dataset.state).toBe('hint');
+    click('Шкаф');
+    expect(props.onCorrect).toHaveBeenCalledWith('apple', 'apple', { assisted: true });
   });
 });
