@@ -1216,16 +1216,16 @@
         "sl": "Živila",
         "en": "Groceries"
       },
-      "version": "1.2.0",
+      "version": "1.2.1",
       "renderer": "flashcards",
       "sources": [
-        "public/decks/products_basic_v1.2.0.zip",
+        "public/decks/products_basic_v1.2.1.zip",
         "src/topics/renderers/flashcards",
         "tools/products_basic/topic.json"
       ],
       "bundle": {
-        "version": "1.2.0",
-        "url": "./decks/products_basic_v1.2.0.zip",
+        "version": "1.2.1",
+        "url": "./decks/products_basic_v1.2.1.zip",
         "title": {
           "ru": "Продукты",
           "sl": "Živila",
@@ -1243,7 +1243,7 @@
       "builtin": false,
       "catalogEntry": {
         "id": "products_basic",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "title": {
           "ru": "Продукты",
           "sl": "Živila",
@@ -1260,11 +1260,11 @@
           "sl",
           "en"
         ],
-        "url": "./decks/products_basic_v1.2.0.zip",
+        "url": "./decks/products_basic_v1.2.1.zip",
         "status": "release",
         "access": "paid"
       },
-      "sourceUpdatedAt": "2026-12-03T18:43:35+00:00"
+      "sourceUpdatedAt": "2026-12-03T18:07:22+00:00"
     },
     {
       "id": "propis",
