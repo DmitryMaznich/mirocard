@@ -70,13 +70,13 @@
 .pk-bag-item:empty { display: none; }
 .pk-bag-item .products-photo { background: #fff; border-radius: 0; }
 .pk-bag-item--ghost { opacity: .25; }
-.pk-bag-item--gone { opacity: 0; pointer-events: none; }
+.pk-bag-item--gone { opacity: 0; pointer-events: none; animation: none; }
 .pk-bag-label {
-  position: absolute; left: 50%; top: 50%; translate: -50% 0; display: flex; align-items: center; gap: calc(10 * var(--k));
+  position: absolute; left: 50%; bottom: 7%; translate: -50% 0; display: flex; align-items: center; gap: calc(10 * var(--k));
   padding: calc(6 * var(--k)) calc(8 * var(--k)) calc(6 * var(--k)) calc(18 * var(--k)); border-radius: 999px; background: #fffdf8;
   box-shadow: 0 calc(3 * var(--k)) 0 #e3d9c6, 0 calc(6 * var(--k)) calc(14 * var(--k)) #4a3b2022; white-space: nowrap;
 }
-.pk-bag-label b { font-size: max(15px, calc(34 * var(--k))); font-weight: 800; line-height: 1.1; color: #243f39; }
+.pk-bag-label b { font-size: max(15px, calc(30 * var(--k))); font-weight: 800; line-height: 1.1; color: #243f39; }
 .pk-sound {
   flex: none; display: grid; place-items: center; width: max(40px, calc(54 * var(--k))); aspect-ratio: 1; padding: 0;
   border: 1px solid #cbd9ce; border-radius: 50%; color: #28675d; background: #fff; box-shadow: 0 2px 0 #d9e3da; cursor: pointer;
