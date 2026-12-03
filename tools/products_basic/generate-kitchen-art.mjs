@@ -31,7 +31,7 @@ const API_KEY = process.env.GEMINI_API_KEY || "dummy";
 const ONLY = process.argv.find(a => a.startsWith("--only="))?.split("=")[1];
 const TRIES = Number(process.argv.find(a => a.startsWith("--tries="))?.split("=")[1] ?? 3);
 
-const STYLE = `The reference image is a kitchen from a children's picture-book app: a soft, slightly 3D,
+const STYLE_TEMPLATE = `The (first) reference image is a kitchen from a children's picture-book app: a soft, slightly 3D,
 gently rendered illustration with a sage-green retro fridge, a light natural-wood (pale birch/maple)
 cupboard with rounded wooden handles, a cream worktop, cream tiles. Soft even studio light from the
 front, very soft shadows, clean rounded edges, smooth matte surfaces, subtle wood grain.
@@ -41,10 +41,19 @@ palette, the same light, the same pale wood colour and grain as the cupboard, th
 as the worktop. Do NOT redraw the kitchen, fridge or cupboard.
 
 The object stands alone, centred, fully visible with a margin on all sides, on a perfectly plain,
-flat, uniform PURE WHITE (#FFFFFF) background: no floor, no wall, no cast shadow on the background,
+flat, uniform BACKGROUND background: no floor, no wall, no cast shadow on the background,
 no gradient, no vignette. No people, no hands, no animals, no text, no letters, no numbers, no
 labels, no logos, no watermark.`;
 
+const BACKGROUNDS = {
+  white: "PURE WHITE (#FFFFFF)",
+  // for pieces with white parts (window frame, white jars): cut against magenta instead
+  magenta: "PURE MAGENTA (#FF00FF) chroma-key",
+};
+const style = bg => STYLE_TEMPLATE.replace("BACKGROUND", BACKGROUNDS[bg ?? "white"]);
+
+// Optional per piece: refs (extra reference images in art/, sent after kitchen.webp),
+// bg ("white" default | "magenta"; the cutout script knows which is which).
 export const PIECES = {
   table: {
     aspect: "9:16",
@@ -77,10 +86,41 @@ above, so the top edges of the back slats are just visible). Same pale wood as t
 3 horizontal slats on the front with gaps between them, sturdy corner posts, a cut-out handle hole
 in each short side. Long and low: width about 2.25 times its height. Empty.`,
   },
+  bag: {
+    aspect: "4:3",
+    refs: ["shopping-bag.webp"],
+    text: `OBJECT: the SAME canvas shopping tote as in the SECOND reference image: beige canvas, a thin
+sage-green stripe down each front side edge, two beige canvas handles. Draw it alone: no board, no
+table, no shelf, no shadow plate under it. Front view, slightly from above so the opening is clearly
+visible: the bag is OPEN and EMPTY, and through the opening the INSIDE BACK WALL of the bag shows
+as a wide band of the inner canvas above the front rim. The front rim is a clean, gently curved
+hemmed line. Handles rise from the side edges and loop outwards. The bag fills most of the image
+width; its flat bottom edge is fully visible.`,
+  },
+  window: {
+    aspect: "5:4",
+    bg: "magenta",
+    text: `OBJECT: a kitchen window for a warm cream wall, front view: a white painted wooden frame with a
+cross of glazing bars (4 panes), soft rounded edges. Through the glass: a light pale-blue sky and
+one soft, rounded green tree, gently blurred, picture-book style. Short light-green (same sage green
+as the fridge) café curtains hang on a thin rod across the lower half of the window, slightly
+gathered. Below: a small white windowsill with ONE small terracotta or cream pot holding a little
+green herb. Nothing outside the frame and sill: the background around them is the plain
+background.`,
+  },
+  "wall-shelf": {
+    aspect: "21:9",
+    bg: "magenta",
+    text: `OBJECT: a short wooden wall shelf, front view, same pale wood as the cupboard: one thick plank
+with two small rounded wooden brackets under it. On the shelf: three small ceramic jars with lids
+in the kitchen's palette (cream, pale sage green, warm white; different heights) and one tiny
+green plant in a small cream pot. No labels or writing on the jars. Long and low: width about 2.7
+times the height of everything together.`,
+  },
 };
 
-function referencePart() {
-  // kitchen.webp is RGBA; flatten onto a warm paper colour so transparency is not read as black.
+function referencePart(file = "kitchen.webp") {
+  // the references are RGBA; flatten onto a warm paper colour so transparency is not read as black.
   const b64 = execFileSync("python3", ["-I", "-c", `
 import sys, io, base64
 from PIL import Image
@@ -89,7 +129,7 @@ bg = Image.new("RGBA", im.size, (250, 246, 238, 255))
 bg.alpha_composite(im)
 buf = io.BytesIO(); bg.convert("RGB").save(buf, "PNG")
 sys.stdout.write(base64.b64encode(buf.getvalue()).decode())
-`, path.join(ART, "kitchen.webp")], { maxBuffer: 64 << 20 }).toString();
+`, path.join(ART, file)], { maxBuffer: 64 << 20 }).toString();
   return { inline_data: { mime_type: "image/png", data: b64 } };
 }
 
@@ -120,7 +160,8 @@ await Promise.all(ids.map(async id => {
   if (!piece) throw new Error(`unknown piece ${id}`);
   for (let k = 1; k <= TRIES; k++) {
     try {
-      const { buf, ext } = await callGemini([ref, { text: `${STYLE}\n\n${piece.text}` }], piece.aspect);
+      const refs = [ref, ...(piece.refs ?? []).map(f => referencePart(f))];
+      const { buf, ext } = await callGemini([...refs, { text: `${style(piece.bg)}\n\n${piece.text}` }], piece.aspect);
       const file = path.join(RAW, `${id}_${k}.${ext}`);
       fs.writeFileSync(file, buf);
       console.log(`✓ ${path.relative(process.cwd(), file)}`);
