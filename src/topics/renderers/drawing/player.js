@@ -42,7 +42,8 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
   element("path", { d: "M-5 -14 L0 0 L5 -14 Z", style: "fill:#f1d7ad;stroke:#514535;stroke-width:1.2" }, pencilBody);
   element("path", { d: "M-1.3 -4 L0 0 L1.3 -4 Z", style: "fill:#514535;stroke:none" }, pencilBody);
   const tip = element("circle", { r: 4, fill: "#749b80", visibility: "hidden" }, svg);
-  const finale = createDrawingFinale(svg, lesson);
+  let finalePlaying = false;
+  const finale = createDrawingFinale(svg, lesson, { onPlayingChange(value) { finalePlaying = value; emit(); } });
   finale.setSoundEnabled(options.effectsSoundEnabled !== false);
   const steps = lesson.steps;
   const sound = options.sound ?? createPencilSound();
@@ -56,7 +57,7 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
       else node.removeAttribute('clip-path');
     }
     for (const { node, afterStep } of labels) node.setAttribute('visibility', index >= afterStep ? 'visible' : 'hidden');
-    onChange({ index, busy, paused });
+    onChange({ index, busy, paused, finalePlaying });
   };
   const path = (item, step) => {
     const node = element("path", { d: typeof item === "string" ? item : item.d }, step?.background ? backgroundDrawing : drawing);
@@ -239,6 +240,6 @@ function revealRegion(region,distance){
     setSoundEnabled(value) { sound.setEnabled(value); },
     setEffectsSoundEnabled(value) { finale.setSoundEnabled(value); },
     setSpeed(value) { speed = { slow: 1.65, normal: 1, fast: .6 }[value] ?? 1; },
-    dispose() { stop(); finale.dispose(); sound.dispose(); disposed=true; svg.replaceChildren(); },
+    dispose() { disposed=true; stop(); finale.dispose(); sound.dispose(); svg.replaceChildren(); },
   };
 }

@@ -11,7 +11,7 @@ import { MenuButton, Primary, ShowAgain } from './ui.jsx';
 import { writeSignature } from './signature.js';
 import { FIGURE_GRID_ID, FIGURE_GRID_MODE } from './figureGrid.js';
 
-const initialState = { index: 0, busy: false, paused: false };
+const initialState = { index: 0, busy: false, paused: false, finalePlaying: false };
 const TOOL_PAUSE_MS = 1100;
 const icons = {
   next: <path d="M7 16h18M19 7l9 9-9 9" />,
@@ -168,6 +168,7 @@ function Lesson({ card, saved, choices, onChoice, soundEnabled, onSave, onDrawin
   const done = phase === 'done';
   const offerBonus = done && bonus.enabled && bonus.available && !bonusGiven;
   const finishDrawing = () => {
+    if (last.current.finalePlaying) return;
     if (!offerBonus) { onDrawings(); return; }
     if (bonusPending) return;
     player.current.stopFinale(); setBonusPending(true);
@@ -197,7 +198,7 @@ function Lesson({ card, saved, choices, onChoice, soundEnabled, onSave, onDrawin
     {state.index > 0 && !state.busy && <button type="button" className="drawing-back" data-icon={done ? 'again' : 'back'}
       aria-label={done ? 'Начать сначала' : 'Назад на шаг'} disabled={done && bonusPending} onClick={done ? reset : previous}>
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d={done ? 'M12 16a14 14 0 1 1-2 15M11 7v10h10' : 'M37 24H13M23 13 12 24l11 11'} /></svg></button>}
-    {done ? <Primary icon={isFigureGrid ? 'finish' : offerBonus ? 'next' : 'drawings'} label={isFigureGrid ? 'Завершить занятие' : offerBonus ? 'Дальше — бонус' : 'Другой рисунок'} disabled={bonusPending} onClick={finishDrawing} />
+    {done ? <Primary icon={isFigureGrid ? 'finish' : offerBonus ? 'next' : 'drawings'} label={isFigureGrid ? 'Завершить занятие' : offerBonus ? 'Дальше — бонус' : 'Другой рисунок'} disabled={bonusPending || state.finalePlaying} onClick={finishDrawing} />
       : <Primary icon="next" label="Дальше" disabled={state.busy && !state.paused} onClick={next} />}
     <span className="drawing-sr-only" role="status" aria-live="polite">{state.paused ? 'Анимация на паузе' : done ? 'Рисунок готов' : phase === 'copy' ? 'Можно рисовать на бумаге' : phase === 'tool' ? 'Подготовьте следующий карандаш' : 'Показать следующий шаг'}</span>
     {!isFigureGrid && <AdultDialog page={menu} onDismiss={() => setMenu(null)}>
