@@ -5,7 +5,7 @@ teaching notes come from `src/topics/renderers/products/modes.js`.
 
 Run `node tools/products_basic/build.mjs` from the repository root, then
 `npm run build`. The builder reuses immutable media from
-`public/decks/products_basic_v1.0.0.zip` and writes the version in `topic.json`.
+`test-fixtures/decks/products_basic_v1.0.0.zip` and writes the version in `topic.json`.
 The old archive is retained as the reproducible media source.
 
 The transparent scene illustrations in `art/*.webp` were generated for

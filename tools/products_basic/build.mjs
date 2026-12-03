@@ -7,7 +7,7 @@ import JSZip from 'jszip';
 import { productsModes } from '../../src/topics/renderers/products/modes.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const source = JSON.parse(await readFile(path.join(root, 'tools/products_basic/topic.json'), 'utf8'));
-const zip = await JSZip.loadAsync(await readFile(path.join(root, 'public/decks/products_basic_v1.0.0.zip')));
+const zip = await JSZip.loadAsync(await readFile(path.join(root, 'test-fixtures/decks/products_basic_v1.0.0.zip')));
 const date = new Date('2026-12-03T00:00:00Z');
 zip.file('deck.json', JSON.stringify({ ...source, modes: productsModes }, null, 2), { date });
 for (const name of ['kitchen', 'kitchen-fridge-detail', 'fridge-shelves', 'shopping-bag']) {
