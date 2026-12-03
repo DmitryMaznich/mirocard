@@ -22,7 +22,7 @@ try{
   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({index:37,phase:'done',revision:revision-1}));
  },{id,revision:lesson.progressRevision});
  await page.goto(process.env.DRAWING_PREVIEW_URL??`http://localhost:8081/tools/drawing/preview.html?lesson=${id}`);
- if(!grid)await page.locator('.drawing-card').filter({hasText:card.label}).tap();
+ if(!grid)await page.getByRole('button',{name:card.label,exact:true}).tap();
  if(lesson.paperOrientation==='landscape')await page.getByRole('button',{name:'Начать рисовать',exact:true}).tap();
  assert.equal(await page.locator('.drawing-show').count(),0,'Start without legacy progress');
  await page.clock.install();
@@ -54,6 +54,18 @@ try{
    await page.clock.runFor(120);assert.equal(await index(),i-1,'Colour index advances only after animation');
    const firstRegion=currentStep.regions?`${i-1}-0`:i-1;
    assert(await page.locator(`[data-layer=${currentStep.background?'background-colors':'colors'}] [data-region="${firstRegion}"] g[visibility=hidden]`).count()>0,'Future pencil lines must remain hidden');
+  }
+  if(lesson.id==='blue_parrot_perch'&&i===lesson.steps.length){
+   await page.clock.runFor(90);
+   const check=await page.evaluate(index=>{
+    const region=document.querySelector(`[data-layer=background-colors] [data-region="${index}"]`);
+    const branch=document.getElementById(region.getAttribute('clip-path').slice(5,-1)).querySelector('path');
+    const inside=p=>branch.isPointInFill(p)||branch.isPointInStroke(p);
+    const strokes=[...region.querySelectorAll('g[visibility] > path:first-child')];
+    const m=document.querySelector('[data-pencil]').transform.baseVal.consolidate().matrix;
+    return {bad:strokes.filter(p=>!inside(p.getPointAtLength(p.getTotalLength()/2))).length,cursor:inside(new DOMPoint(m.e,m.f))};
+   },i-1);
+   assert.equal(check.bad,0,'No hidden colouring outside the branch');assert(check.cursor,'Begin colouring directly on the branch');
   }
   await page.clock.runFor(Math.max(16000,(currentStep.regions?.length??1)*4500));assert.equal(await index(),i,'Step '+i);
   assert.deepEqual(await page.locator('[data-layer=labels] text[visibility=visible]').allTextContents(),(lesson.labels??[]).filter(label=>i>=(label.afterStep??0)).map(label=>label.text),'Labels must follow their object outlines');
@@ -91,6 +103,18 @@ try{
   assert.equal(await scenery.getAttribute('visibility'),null,'Drawn seabed remains visible');
   await page.clock.runFor(4100);
   assert.equal(await page.locator('[data-finale=shark-swim]').count(),0,'Finite finale restores the drawing');
+ }
+ if(lesson.finale?.type==='perched-parrot'){
+  const scenery=page.locator('.drawing-board > svg > [data-layer=background]');const still=await scenery.innerHTML();
+  assert.equal(await page.locator('[data-finale=perched-parrot]').count(),1);
+  await page.clock.runFor(580);
+  assert(Number((await page.locator('[data-parrot-eye]').getAttribute('transform')).match(/scale\(1 ([^)]+)/)[1])<.08,'Parrot blinks');
+  await page.clock.runFor(870);
+  const crest=await page.locator('[data-parrot-motion="crest-tall"]').evaluate(n=>n.transform.baseVal.consolidate().matrix.d);
+  const tail=await page.locator('[data-parrot-motion="tail"]').evaluate(n=>n.transform.baseVal.consolidate().matrix.b);
+  assert(crest>1.7&&tail<-.4,'Crest and tail lift with the approved amplitude');
+  assert.equal(await scenery.innerHTML(),still,'Branch remains still');
+  await page.clock.runFor(3000);assert.equal(await page.locator('[data-finale=perched-parrot]').count(),0,'Finite finale restores the drawing');
  }
  if(lesson.labels?.length){
   assert.deepEqual(await page.locator('[data-layer=labels] text[visibility=visible]').allTextContents(),lesson.labels.map(label=>label.text),'Labels survive repeat, saved resume and finish');

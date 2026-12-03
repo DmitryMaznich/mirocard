@@ -7,6 +7,7 @@ const ns = 'http://www.w3.org/2000/svg';
 const smooth = value => { const t = Math.max(0, Math.min(1, value)); return t*t*(3-2*t); };
 let snowfallId = 0;
 let sharkId = 0;
+let parrotId = 0;
 export function createDrawingFinale(svg, lesson, options = {}) {
   let frame = null, cleanup = null;
   const horn = lesson.finale?.type === 'car-drive' ? options.horn ?? createCarHorn() : null;
@@ -679,6 +680,93 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     }
     frame = requestAnimationFrame(tick); return true;
   }
+  function playPerchedParrot(config) {
+    const parts = name => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === name);
+    const feathers = (config.crest ?? []).map(part => ({ ...part, nodes: parts(part.part), axis: 'y' }));
+    const tail = { ...config.tail, nodes: parts(config.tail?.part), axis: 'x' };
+    const eye = config.eye, eyeNodes = parts(eye?.part);
+    const bounds = String(lesson.viewBox ?? '').split(/\s+/).map(Number);
+    if (feathers.length !== 2 || [...feathers, tail].some(part => !part.nodes.length || !Number.isFinite(part.root)) ||
+      !eyeNodes.length || eye?.centre?.length !== 2 || eye?.radius?.length !== 2 ||
+      ![...bounds, ...eye.centre, ...eye.radius].every(Number.isFinite) || bounds.length !== 4) return false;
+    const layer = document.createElementNS(ns, 'g'); layer.dataset.finale = 'perched-parrot';
+    layer.setAttribute('aria-hidden', 'true'); layer.setAttribute('pointer-events', 'none');
+    const make = (tag, attrs, parent) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      parent.append(node); return node;
+    };
+    const prefix = `parrot-${++parrotId}`, defs = make('defs', {}, layer);
+    const [x, y, width, height] = bounds;
+    const copy = (nodes, id, parent) => {
+      const group = make('g', { id }, parent);
+      for (const node of nodes) group.append(node.cloneNode(true));
+      const ids = new Map([...group.querySelectorAll('[id]')].map(node => [node.id, `${id}-${node.id}`]));
+      for (const node of group.querySelectorAll('*')) for (const attr of [...node.attributes]) {
+        if (attr.name === 'id') node.setAttribute('id', ids.get(attr.value));
+        else node.setAttribute(attr.name, attr.value.replace(/url\(#([^)]+)\)/g, (all, key) => ids.has(key) ? `url(#${ids.get(key)})` : all));
+      }
+      return group;
+    };
+    for (const [i, part] of [...feathers, tail].entries()) {
+      const id = `${prefix}-part-${i}`;
+      copy(part.nodes, id, defs);
+      const stationary = make('clipPath', { id: `${id}-still`, clipPathUnits: 'userSpaceOnUse' }, defs);
+      const moving = make('clipPath', { id: `${id}-moving`, clipPathUnits: 'userSpaceOnUse' }, defs);
+      // The entire curved attachment stays stationary. Only the free end
+      // stretches/lifts, and both sides of the clipping seam meet exactly.
+      if (part.axis === 'y') {
+        make('rect', { x: x-64, y: part.root, width: width+128, height: y+height-part.root+64 }, stationary);
+        make('rect', { x: x-64, y: y-64, width: width+128, height: part.root-y+64 }, moving);
+      } else {
+        make('rect', { x: x-64, y: y-64, width: part.root-x+64, height: height+128 }, stationary);
+        make('rect', { x: part.root, y: y-64, width: x+width-part.root+64, height: height+128 }, moving);
+      }
+      make('use', { href: `#${id}`, 'clip-path': `url(#${id}-still)` }, layer);
+      part.moving = make('g', { 'data-parrot-motion': part.part }, layer);
+      make('use', { href: `#${id}`, 'clip-path': `url(#${id}-moving)` }, part.moving);
+    }
+    const [ex, ey] = eye.centre, [rx, ry] = eye.radius;
+    const fade = make('radialGradient', { id: `${prefix}-eye-fade` }, defs);
+    make('stop', { offset: '.78', 'stop-color': 'white' }, fade); make('stop', { offset: '1', 'stop-color': 'black' }, fade);
+    const mask = make('mask', { id: `${prefix}-eye-mask`, maskUnits: 'userSpaceOnUse', x: ex-rx-14, y: ey-ry-14, width: 2*rx+28, height: 2*ry+28 }, defs);
+    make('ellipse', { cx: ex, cy: ey, rx: rx+13, ry: ry+13, fill: `url(#${prefix}-eye-fade)` }, mask);
+    const patch = make('g', { mask: `url(#${prefix}-eye-mask)`, opacity: 0, 'data-parrot-eye-patch': '' }, layer);
+    make('ellipse', { cx: ex, cy: ey, rx: rx+13, ry: ry+13, fill: '#fffefa' }, patch);
+    const headColor = svg.querySelector(`[data-layer="colors"] [data-finish-part="${eye.headPart ?? 'head'}"]`);
+    if (headColor && eye.textureOffset?.length === 2) {
+      const sample = copy([headColor], `${prefix}-eye-texture`, patch);
+      sample.setAttribute('transform', `translate(${eye.textureOffset.join(' ')})`);
+    } else make('ellipse', { cx: ex, cy: ey, rx: rx+13, ry: ry+13, fill: eye.patchColor ?? '#0866d1' }, patch);
+    const eyeGroup = make('g', { 'data-parrot-eye': '' }, layer);
+    make('ellipse', { cx: ex, cy: ey, rx, ry, fill: '#fffefa' }, eyeGroup);
+    copy(eyeNodes, `${prefix}-eye`, eyeGroup);
+    const original = [...feathers.flatMap(part => part.nodes), ...tail.nodes, ...eyeNodes].map(node => [node, node.getAttribute('visibility')]);
+    for (const [node] of original) node.setAttribute('visibility', 'hidden');
+    svg.insertBefore(layer, svg.querySelector('[data-layer="drawing"]'));
+    cleanup = () => {
+      for (const [node, visibility] of original) {
+        if (visibility === null) node.removeAttribute('visibility'); else node.setAttribute('visibility', visibility);
+      }
+      layer.remove();
+    };
+    let elapsed = 0, last = performance.now();
+    function tick(now) {
+      elapsed += Math.min(64, now-last); last = now; const t = elapsed/1000;
+      const crestLift = smooth((t-.6)/.65)*(1-smooth((t-1.6)/.75));
+      for (const part of feathers) {
+        const scale = 1+(part.lift ?? .22)*crestLift;
+        part.moving.setAttribute('transform', `translate(0 ${part.root}) scale(1 ${scale}) translate(0 ${-part.root})`);
+      }
+      const tailLift = (tail.lift ?? .2)*smooth((t-1)/.7)*(1-smooth((t-2.1)/.85));
+      tail.moving.setAttribute('transform', `matrix(1 ${-tailLift} 0 1 0 ${tail.root*tailLift})`);
+      const blink = Math.max(...[.4, 3.05].map(start => smooth((t-start)/.16)*(1-smooth((t-start-.23)/.22))));
+      eyeGroup.setAttribute('transform', `translate(${ex} ${ey}) scale(1 ${1-.96*blink}) translate(${-ex} ${-ey})`);
+      patch.setAttribute('opacity', String(smooth(blink/.12)));
+      if (t >= 4.1) { stop(); return; } frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick); return true;
+  }
   function play() {
     stop();
     const config = lesson.finale;
@@ -687,6 +775,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
+    if (config?.type === 'perched-parrot') return playPerchedParrot(config);
     if (config?.type === 'shark-swim') return playShark(config);
     if (config?.type === 'boy-smile') return playBoySmile(config);
     if (config?.type === 'resting-dog') return playRestingDog(config);

@@ -322,16 +322,16 @@
         "ru": "Рисование",
         "en": "Drawing"
       },
-      "version": "0.57.0",
+      "version": "0.58.0",
       "renderer": "drawing",
       "sources": [
-        "public/decks/drawing_v0.57.0.zip",
+        "public/decks/drawing_v0.58.0.zip",
         "src/topics/renderers/drawing",
         "tools/drawing/topic.json"
       ],
       "bundle": {
-        "version": "0.57.0",
-        "url": "./decks/drawing_v0.57.0.zip",
+        "version": "0.58.0",
+        "url": "./decks/drawing_v0.58.0.zip",
         "title": {
           "ru": "Рисование",
           "en": "Drawing"
@@ -339,28 +339,28 @@
         "description": "Рисование на бумаге по образцу, первые линии и тренировка закрашивания фигур и дорожек на экране.",
         "renderer": "drawing",
         "modes": 5,
-        "cards": 32
+        "cards": 33
       },
       "builtin": false,
       "catalogEntry": {
         "id": "drawing",
-        "version": "0.57.0",
+        "version": "0.58.0",
         "title": {
           "ru": "Рисование",
           "en": "Drawing"
         },
         "description": {
-          "ru": "«Учимся делить лист» — первые упражнения на пропорции: делим лист на равные части, размещаем фигуры и сравниваем размеры. В режиме «Рисуем по шагам» тридцать рисунков на бумаге. Улыбчивая акула из 30 шагов: простое песочное дно, камешки, водоросли и морская звезда; в конце акула моргает, покачивает хвостом и уплывает влево с пузырьками. Мальчик в кедах из 29 шагов: светло-розовая кожа, белые шнурки, моргание и широкая улыбка в финале. Собака с косточкой из 24 шагов: шесть соприкасающихся кружков, плавная мордочка, деревянный пол, моргание и виляние хвостом. Крокодил у воды из 30 шагов: в конце моргает и открывает пасть. Рыжая кошка из 25 шагов, которую можно нарисовать четырьмя обычными карандашами; в конце она мяукает, моргает и шевелит хвостом. Первым идёт простой домик с красной крышей, дымом и светом в окнах. Также есть снеговик с метлой и снегопадом, зебра с бабочкой и оживлением, зелёная машинка, разноцветная полосатая рыбка, малыш, домик с деревом, шесть пар героев из мира Пеппы, снеговик в очках, собачка и другие. Доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
-          "en": "Learn to Divide the Page introduces proportions with equal sections, shapes, and size comparisons. The step-by-step mode has thirty paper drawing lessons, including a 30-step smiling shark with a sandy seabed, stones, seaweed and a starfish; the shark blinks, sways its tail and swims left with bubbles, with a 29-step boy in sneakers, light pink skin, white laces, blinking eyes and a wider smile finale, including a 24-step resting puppy with six touching rounded shapes, a bone, a wooden floor, blinking eyes and a wagging tail, including a 30-step crocodile by the water that blinks and opens its mouth, including a ginger cat in 25 steps using four basic pencils, with a meow, blinking eyes and a gently swaying tail. Start with a simple red-roofed house with animated chimney smoke and warm window lights. Also includes a snowman with a snowfall finale, a zebra and butterfly, a green car, a rainbow striped fish, a baby, a house and tree, six Peppa family and friends pairs, a snowman with glasses and a dog, plus First Lines and coloring practice."
+          "ru": "«Учимся делить лист» — первые упражнения на пропорции: делим лист на равные части, размещаем фигуры и сравниваем размеры. В режиме «Рисуем по шагам» тридцать один рисунок на бумаге. Синий попугай на ветке из 24 шагов, шесть обычных карандашей; в конце моргает, поднимает и опускает хохолок и хвост. Улыбчивая акула из 30 шагов: простое песочное дно, камешки, водоросли и морская звезда; в конце акула моргает, покачивает хвостом и уплывает влево с пузырьками. Мальчик в кедах из 29 шагов: светло-розовая кожа, белые шнурки, моргание и широкая улыбка в финале. Собака с косточкой из 24 шагов: шесть соприкасающихся кружков, плавная мордочка, деревянный пол, моргание и виляние хвостом. Крокодил у воды из 30 шагов: в конце моргает и открывает пасть. Рыжая кошка из 25 шагов, которую можно нарисовать четырьмя обычными карандашами; в конце она мяукает, моргает и шевелит хвостом. Первым идёт простой домик с красной крышей, дымом и светом в окнах. Также есть снеговик с метлой и снегопадом, зебра с бабочкой и оживлением, зелёная машинка, разноцветная полосатая рыбка, малыш, домик с деревом, шесть пар героев из мира Пеппы, снеговик в очках, собачка и другие. Доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
+          "en": "Learn to Divide the Page introduces proportions with equal sections, shapes, and size comparisons. The step-by-step mode has thirty-one paper drawing lessons. A blue parrot on a branch uses 24 steps and six ordinary pencils, with blinking eyes and a crest and tail that rise and settle. Other lessons include a 30-step smiling shark with a sandy seabed, stones, seaweed and a starfish; the shark blinks, sways its tail and swims left with bubbles, with a 29-step boy in sneakers, light pink skin, white laces, blinking eyes and a wider smile finale, including a 24-step resting puppy with six touching rounded shapes, a bone, a wooden floor, blinking eyes and a wagging tail, including a 30-step crocodile by the water that blinks and opens its mouth, including a ginger cat in 25 steps using four basic pencils, with a meow, blinking eyes and a gently swaying tail. Start with a simple red-roofed house with animated chimney smoke and warm window lights. Also includes a snowman with a snowfall finale, a zebra and butterfly, a green car, a rainbow striped fish, a baby, a house and tree, six Peppa family and friends pairs, a snowman with glasses and a dog, plus First Lines and coloring practice."
         },
-        "url": "./decks/drawing_v0.57.0.zip",
+        "url": "./decks/drawing_v0.58.0.zip",
         "status": "release",
         "access": "free",
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T12:55:52Z"
+      "sourceUpdatedAt": "2026-12-03T14:53:28Z"
     },
     {
       "id": "emotions_v2",

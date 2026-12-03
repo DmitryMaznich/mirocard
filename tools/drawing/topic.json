@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.57.0",
+    "version": "0.58.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -864,6 +864,14 @@
       "label": "Улыбчивая акула",
       "image": "media/smiling_shark.svg",
       "lessonFile": "lessons/smiling_shark.json"
+    },
+    {
+      "id": "blue_parrot_perch",
+      "conceptId": "blue_parrot_perch",
+      "primary": true,
+      "label": "Синий попугай на ветке",
+      "image": "media/blue_parrot_perch.svg",
+      "lessonFile": "lessons/blue_parrot_perch.json"
     },
     {
       "id": "first_lines:short_line",
