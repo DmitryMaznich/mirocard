@@ -262,6 +262,12 @@ ignored in some sandboxes, use Playwright instead when a screenshot's exact widt
 **`docs/products-review-2026-12-03.md`**; задание на выравнивание с флеш-карт темами и общий с «Одеждой» экран
 «Разложи по местам» — **`docs/products-design-brief.md`**. История редизайна 1.1.x — `docs/products-methodology.md`. **Кухня внедрена в колоде 1.2.0** (ступени 1–4, данные `storage` у карточек, горизонтальный планшет): раздел «Кухня 1.2.0» там же; ступени 5–6 и словарные экраны — ещё нет.
 
+## Одежда (clothes_basic) — разбор логопеда-методиста (2026-12-03)
+
+Ошибки в карточках (`tshirt` «майка» — на 4 из 5 картинок футболка, `scarf_3` — косынка, логотип на `shorts_2`),
+сортировка без речи, с ответами-словами и красной ошибкой; предложена лестница раскладки из 7 ступеней на общем с кухней
+экране. **Read `docs/clothes-review-2026-12-03.md` first.**
+
 ## Контрольные по математике (math_tests) — new topic (started 2026-11-11)
 
 Test-sheet constructor like `print_letters` (canvas, blocks, block panel, PDF) plus «Решать на экране»
