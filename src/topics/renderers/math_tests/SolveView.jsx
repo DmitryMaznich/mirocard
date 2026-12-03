@@ -1,3 +1,4 @@
+import { draftSolved } from "./draft.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppStore } from "@/core/store";
 import RewardVideoModal from "@/shared/components/RewardVideoModal";
@@ -11,7 +12,7 @@ import { NARROW_QUERY, useMediaQuery } from "./hooks.js";
 import { IconBack, IconVideo } from "./icons";
 
 // how big one notebook cell is on screen while solving; 24 on a phone so two column examples stand side by side
-const CELL_PX = { wide: 32, narrow: 28 }; // +18 % (owner, 2026-11-30: was 27 / 24)
+const CELL_PX = { wide: 38, narrow: 34 }; // +20 % (owner, 2026-12-03: was 32 / 28; 2026-11-30: 27 / 24)
 const MIN_CELL_PX = 22; // a slightly wider example gets cells this small before it is broken into lines
 
 const SIGN_KEYS = [{ v: "add", label: "+", aria: "Плюс" }, { v: "subtract", label: "−", aria: "Минус" }];
@@ -79,7 +80,7 @@ function Numpad({ kind, kinds, onDigit, onSign, onErase, onNext }) {
 // `initial` — a saved draft to go on from (draft.js); `onProgress` — every change, to be kept;
 // `backRef.current` — what the system Back does here (index.jsx's back interceptor): it never leaves
 // a half-solved sheet at once, it asks first (and the work is kept either way).
-export default function SolveView({ test, onBack, onResult, initial = null, onProgress, backRef }) {
+export default function SolveView({ test, onBack, onDiscard, onResult, initial = null, onProgress, backRef }) {
   const narrow = useMediaQuery(NARROW_QUERY);
   const canvasRef = useRef(null);
   const [width, setWidth] = useState(() => (typeof window !== "undefined" ? Math.min(window.innerWidth, 1100) : 800));
@@ -121,7 +122,8 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
 
   const written = Object.values(values).some((v) => v !== "" && v != null);
   const requestExit = useCallback(() => {
-    if (marks !== null || !written) onBack();
+    // nothing written, or checked without a mistake (the attempt is over) — nothing to keep or drop
+    if (!written || draftSolved({ marks })) onBack();
     else setAsking(true);
   }, [marks, written, onBack]);
   useEffect(() => {
@@ -376,9 +378,10 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
         <div className="mt-modal" role="dialog" aria-modal="true" aria-label="Выйти из контрольной?">
           <div className="mt-modal-card mt-exit-card">
             <h2>Выйти из контрольной?</h2>
-            <p>Всё, что написано, сохранится — потом можно продолжить с этого места.</p>
+            <p>Сохранить — потом можно продолжить с этого места. Сбросить — написанное сотрётся, в следующий раз лист начнётся заново.</p>
             <button type="button" className="mt-solve-btn mt-exit-stay" onClick={() => setAsking(false)}>Решать дальше</button>
-            <button type="button" className="mt-ghost-btn mt-exit-leave" onClick={() => { setAsking(false); onBack(); }}>Выйти</button>
+            <button type="button" className="mt-ghost-btn mt-exit-leave" onClick={() => { setAsking(false); onBack(); }}>Сохранить и выйти</button>
+            {onDiscard && <button type="button" className="mt-ghost-btn mt-exit-discard" onClick={() => { setAsking(false); onDiscard(); }}>Сбросить и выйти</button>}
           </div>
         </div>
       )}
