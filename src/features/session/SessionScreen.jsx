@@ -167,7 +167,8 @@ export default function SessionScreen() {
     // «Считаем на пальцах»: the same «Готово» → «Дальше» flow, its own sounds.
     "fingers_count",
   ]);
-  const ownsFeedback = OWNS_FEEDBACK_TYPES.has(currentTask?.type);
+  // Products use a quiet retry and play success only for an unassisted answer.
+  const ownsFeedback = OWNS_FEEDBACK_TYPES.has(currentTask?.type) || isProductsMode(currentTask?.type);
 
   // useCallback here isn't a perf nicety: some renderers (e.g. HouseGrow) key a
   // completion useEffect's setTimeout on this callback's identity via a `[done,
