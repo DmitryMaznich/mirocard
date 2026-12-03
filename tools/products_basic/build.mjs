@@ -11,17 +11,17 @@ const source = JSON.parse(await readFile(path.join(root, 'tools/products_basic/t
 const zip = await JSZip.loadAsync(await readFile(path.join(root, 'test-fixtures/decks/products_basic_v1.0.0.zip')));
 const date = new Date('2026-12-03T00:00:00Z');
 zip.file('deck.json', JSON.stringify({ ...source, modes: productsModes }, null, 2), { date });
-// Scene art: the sources in tools/products_basic/art/ stay lossless and large; the deck gets each picture at
-// about twice its biggest size on a tablet screen (Kitchen.jsx, in picture pixels × --k ≤ ~1.05 × DPR 2), lossy
-// WebP. kitchen + its overlay are full-width and keep their size. bag and bag-front share a size (they overlap).
-const sceneWidths = { kitchen: null, 'kitchen-fridge-detail': null, breadbox: 380, 'fruit-bowl': 380, 'potato-crate': 860, bag: 560, 'bag-front': 560, window: 560 };
-for (const [name, width] of Object.entries(sceneWidths)) {
-  const original = await readFile(path.join(root, `tools/products_basic/art/${name}.webp`));
-  let image = sharp(original);
-  if (width) image = image.resize({ width, withoutEnlargement: true });
-  const lossy = await image.webp({ quality: 82, alphaQuality: 90, effort: 6, smartSubsample: true }).toBuffer();
-  zip.file(`media/scenes/${name}.webp`, lossy.length < original.length ? lossy : original, { date });
-}
+// Scene art: the kitchen is one picture (art/kitchen-room.webp, 5056 × 3392, lossless source). The deck gets
+// it at SCENE_WIDTH — about twice its biggest size on a tablet screen — as lossy WebP, plus the closed
+// freezer cut out of art/kitchen-room-freezer-closed.webp at the same scale (Kitchen.jsx, FREEZER_CLOSED).
+const SCENE_WIDTH = 2600;
+const art = name => path.join(root, `tools/products_basic/art/${name}.webp`);
+const scale = SCENE_WIDTH / 5056;
+const webp = image => image.webp({ quality: 80, effort: 6, smartSubsample: true }).toBuffer();
+zip.file('media/scenes/kitchen-room.webp', await webp(sharp(art('kitchen-room')).resize({ width: SCENE_WIDTH })), { date });
+const freezer = { left: 3294, top: 1996, width: 1762, height: 1077 };
+const closed = await sharp(art('kitchen-room-freezer-closed')).extract(freezer).toBuffer();
+zip.file('media/scenes/freezer-closed.webp', await webp(sharp(closed).resize({ width: Math.round(freezer.width * scale) })), { date });
 const iconPath = 'media/icons/products_kitchen.svg';
 const icon = await zip.file(iconPath).async('string');
 zip.file(iconPath, icon.replace(/#6740ac/gi, '#4a9b8f'), { date });
