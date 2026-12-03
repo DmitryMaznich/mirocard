@@ -270,6 +270,33 @@ img { -webkit-user-drag: none; user-select: none; }
 .table-legs i { width: calc(3.6 * var(--u)); background: #d9b88b; border-radius: 0 0 4px 4px; }
 .table .counter-hint { left: 0; }
 
+
+/* ---------- одежда: шкаф во всю высоту + комод ---------- */
+.split--ward { --span: 148; }
+.split--ward .wtall { margin-left: calc(5 * var(--u)); }
+.wtall { position: relative; flex: none; width: calc(74 * var(--u)); height: calc(100 * var(--u)); isolation: isolate; }
+.wtall > .w-door { position: absolute; top: 1%; bottom: 3%; width: 6%; background: linear-gradient(90deg, #e9c99c, #f3d9b2); border-radius: 6px; box-shadow: 0 4px 10px #6b4e2a30; }
+.w-door--l { left: -5%; transform: perspective(300px) rotateY(28deg); transform-origin: right; }
+.w-door--r { right: -5%; transform: perspective(300px) rotateY(-28deg); transform-origin: left; }
+.wtall-in { position: absolute; inset: 0 0 3% 0; border-radius: 10px 10px 4px 4px; background: #e2b984; padding: 3.5%; }
+.wtall-in::before { content: ""; position: absolute; inset: 2.2% 4.5% 1.5%; border-radius: 6px; background: linear-gradient(#f0d2a8, #e9c597); box-shadow: inset 0 6px 14px #8b6a4a30; }
+.w-shelf { position: absolute; left: 4.5%; right: 4.5%; height: 1.6%; background: #f6dfbd; box-shadow: 0 3px 0 #d3a874, 0 6px 8px #6b4e2a26; border-radius: 2px; z-index: 1; }
+.w-shelf--half { right: 50.5%; }
+.w-wall { position: absolute; left: 49%; width: 1.8%; top: 22%; bottom: 23.5%; background: #e2b984; box-shadow: 1px 0 4px #6b4e2a30; z-index: 1; }
+.w-rod { position: absolute; left: 52%; right: 6%; top: 28%; height: 1.1%; border-radius: 4px; background: linear-gradient(#cfd4d6, #9aa1a5); z-index: 1; }
+.w-plinth { position: absolute; left: 1.5%; right: 1.5%; bottom: 0; height: 3%; background: #d6ac78; border-radius: 0 0 4px 4px; }
+.wtall .zone .tag, .komod .zone .tag { font-size: max(11px, calc(1.75 * var(--u))); }
+.wtall .kept .ph, .komod .kept .ph { --kw: 36%; mix-blend-mode: multiply; }
+.komod { position: relative; flex: none; width: calc(60 * var(--u)); height: calc(77.4 * var(--u)); isolation: isolate; }
+.k-wall { position: absolute; left: 4%; right: 4%; top: 0; height: 25.3%; border-radius: 8px 8px 0 0; background: #f4eee4; box-shadow: inset 0 -1px 0 #e6dccb; }
+.k-top { position: absolute; left: 0; right: 0; top: 25.3%; height: 4.6%; border-radius: 6px; background: linear-gradient(#f6f0e6, #ece2d1); box-shadow: 0 3px 0 #dccdb4, 0 8px 14px #6b4e2a1f; z-index: 1; }
+.k-body { position: absolute; left: 3%; right: 3%; top: 29.9%; bottom: 0; background: #e2b984; border-radius: 0 0 4px 4px; }
+.k-open { position: absolute; left: 4%; right: 4%; top: 6%; height: 34%; border-radius: 4px; background: linear-gradient(#c99c66, #f0d2a8 30%); box-shadow: inset 0 8px 12px #6b4e2a40; }
+.k-open::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: -10%; height: 22%; border-radius: 4px; background: #f3d6ae; box-shadow: 0 4px 6px #6b4e2a30; }
+.k-front { position: absolute; left: 4%; right: 4%; height: 24%; border-radius: 4px; background: linear-gradient(#f3d6ae, #ebc898); box-shadow: 0 2px 0 #d3a874; }
+.k-front::after { content: ""; position: absolute; left: 42%; right: 42%; top: 42%; height: 12%; border-radius: 6px; background: #b48860; }
+.cloth-photo img { border-radius: 10px; }
+
 /* Портрет: режим рассчитан на горизонтальный экран */
 .rotate { display: none; }
 @media (orientation: portrait) {
@@ -457,7 +484,7 @@ function fridgeOpen(zones) {
   return `<div class="tall tall--open"><div class="crop">${cropImg(SH, "fridge-shelves.webp")}</div>${zonesOf(zones)}</div>`;
 }
 const rotate = `<div class="rotate"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="40" rx="4"/><path d="M10 40a24 24 0 0 0 26 18m0 0-6-5m6 5-5 6"/></svg><b>Поверните планшет</b><span>Раскладка покупок — на горизонтальном экране</span></div>`;
-const split = (left, right, open = false) => `<div class="split${open ? " split--open" : ""}">${left}${right}</div>${rotate}`;
+const split = (left, right, open = false) => `<div class="split${open === true ? " split--open" : open ? " split--" + open : ""}">${left}${right}</div>${rotate}`;
 
 const breadBox2 = `<div class="prop" style="--x:3%;--y:9%;--w:21%;--h:16.5%"><svg viewBox="0 0 150 100" preserveAspectRatio="none"><path d="M6 96V44a40 40 0 0 1 40-40h58a40 40 0 0 1 40 40v52Z" fill="#d9b48a" stroke="#b48860" stroke-width="4"/><path d="M20 96V50a28 28 0 0 1 28-28h54a28 28 0 0 1 28 28v46" fill="#c49a6c" opacity=".55"/><rect x="58" y="38" width="34" height="8" rx="4" fill="#8b6a4a"/></svg></div>`;
 const fruitBowl2 = `<div class="prop" style="--x:76%;--y:19.5%;--w:21%;--h:6%"><svg viewBox="0 0 170 60" preserveAspectRatio="none"><path d="M4 6h162c-6 30-36 50-81 50S10 36 4 6Z" fill="#e8dcc6" stroke="#c7b48f" stroke-width="4"/></svg></div>`;
@@ -499,10 +526,34 @@ group("Обратные режимы и конец", [
     () => split(counter({ onTop: `<div class="done"><span class="check">${check}</span><button class="btn-primary">Готово</button></div>`, zones: [["cupboard", { kept: many(["rice", "peasCan"]) }]], noHint: true }), fridgeTall([["fridge", { kept: many(["milk", "cheese", "eggs"]) }], ["freezer", { kept: many(["dumplings", "peasFrozen"]) }]]))],
 ]);
 
-group("Одежда в общем виде", [
-  ["wardrobe", "Шкаф · тот же экран", "«Одежда / По местам в шкафу» — тот же экран раскладки: слово сверху, вещь выходит из корзины для белья, 💡 под ней, те же подписи и состояния мест. Шкаф и корзина здесь временные (блоки) — в работе их нужно перерисовать в манере кухни.",
-    () => `${reply("Куртка")}<div class="place">${item(`<div class="item-box"><span class="lift" style="top:-2%">${cloth("jacket_2")}</span><span class="basket"></span></div>`)}<div class="cell board-cell"><div class="board wardrobe"><span class="rail" style="left:53%;right:5%;top:33%"></span>${Object.entries(WZ).map(([k, d]) => zone(d, { id: k, state: k === "rail" ? "over" : "", kept: { hats: cloth("hat_1") + cloth("hat_2"), shelves: cloth("pants_1"), shoes: cloth("boots_1") + cloth("sneakers_1"), rail: cloth("jacket_1") }[k] || "" })).join("")}</div></div></div>`],
+/* ---------- одежда: та же схема — шкаф во всю высоту, вещь на комоде ----------
+   Шкаф и комод нарисованы блоками в палитре кухонного шкафа (заглушка до иллюстрации в манере кухни).
+   Зоны в процентах шкафа / комода. */
+const WT = {
+  hats:    { x: 7, y: 4.5, w: 86, h: 15.5, tag: "Шапки" },
+  shelves: { x: 7, y: 24, w: 40, h: 49, tag: "Полки", floor: "4%" },
+  rail:    { x: 51, y: 24, w: 42, h: 49, tag: "Куртки", floor: "40%", kw: "72%" },
+  shoes:   { x: 7, y: 78, w: 86, h: 15, tag: "Обувь" },
+  drawer:  { x: 6, y: 12, w: 88, h: 26, tag: "Бельё", floor: "8%" },
+};
+const wz = list => list.map(([key, opt]) => zone(WT[key], { id: key, ...opt })).join("");
+function clothCard(file, word, { cls = "", talk = false } = {}) {
+  return `<div class="pcard ${cls}"><div class="pcard-photo">${cloth(file, "cloth-photo")}</div><div class="pcard-word"><b>${word}</b><button class="audio${talk ? " audio--talk" : ""}" aria-label="Повторить">${speaker}</button></div></div>`;
+}
+function wardrobeTall(zones) {
+  return `<div class="wtall"><div class="wtall-in"><i class="w-shelf" style="top:21.5%"></i><i class="w-shelf" style="top:75.5%"></i><i class="w-wall"></i><i class="w-rod"></i><i class="w-shelf w-shelf--half" style="top:40%"></i><i class="w-shelf w-shelf--half" style="top:57%"></i></div><i class="w-door w-door--l"></i><i class="w-door w-door--r"></i><i class="w-plinth"></i>${wz(zones)}</div>`;
+}
+function komod({ onTop = "", drawer = {}, hintUsed = false }) {
+  return `<div class="komod"><div class="k-wall"></div><div class="k-top"></div><div class="k-body"><div class="k-open"></div><i class="k-front" style="top:42%"></i><i class="k-front" style="top:70%"></i><i class="w-plinth"></i>${wz([["drawer", drawer]])}</div><div class="on-top">${onTop}</div><div class="counter-hint">${hint(hintUsed)}</div></div>`;
+}
+const wardKept = { hats: cloth("hat_1") + cloth("hat_2"), shelves: cloth("pants_1") + cloth("pants_2"), shoes: cloth("boots_1") + cloth("sneakers_1"), rail: cloth("jacket_1"), drawer: cloth("socks_1") };
+group("Одежда: та же схема", [
+  ["wardrobe", "Шкаф · перетаскивание", "«Одежда / По местам в шкафу» по той же схеме, что кухня: шкаф во всю высоту справа, слева — комод, на нём карточка вещи (фото, слово, голос). Ящик комода — место «Бельё», как шкаф под столешницей на кухне. Куртку тянут к штанге — место подсвечено синим. Шкаф и комод — блоки до иллюстрации в манере кухни.",
+    () => split(komod({ onTop: clothCard("jacket_2", "Куртка", { cls: "pcard--ghost" }), drawer: { kept: wardKept.drawer } }), wardrobeTall([["hats", { kept: wardKept.hats }], ["shelves", { kept: wardKept.shelves }], ["rail", { state: "over", kept: wardKept.rail + cloth("jacket_2", "", ) }], ["shoes", { kept: wardKept.shoes }]]), "ward")],
+  ["wardrobe2", "Шкаф · вещь на комоде", "Следующая вещь — носки: карточка стоит на комоде, 💡 на стене. Верное место — открытый ящик комода прямо под карточкой.",
+    () => split(komod({ onTop: clothCard("socks_2", "Носки"), drawer: { kept: wardKept.drawer } }), wardrobeTall([["hats", { kept: wardKept.hats }], ["shelves", { kept: wardKept.shelves }], ["rail", { kept: wardKept.rail + cloth("jacket_2") }], ["shoes", { kept: wardKept.shoes }]]), "ward")],
 ]);
+
 
 /* ---------- вывод ---------- */
 const ids = Object.keys(S);
