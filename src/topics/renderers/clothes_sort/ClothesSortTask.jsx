@@ -68,12 +68,12 @@ export default function ClothesSortTask({
   );
 
   return (
-    <div className="session-body clothes-sort" ref={stage} tabIndex={-1}>
+    <div className={`session-body clothes-sort${task.rule === "wardrobe" ? " clothes-sort--wardrobe" : ""}`} ref={stage} tabIndex={-1}>
       {completed ? (
         <WardrobeCompleted task={task} topicId={topicId} disabled={interactionDisabled} onFinish={onFinishWardrobe} />
       ) : task.rule === "wardrobe" ? (
         <WardrobeItem task={task} topicId={topicId} disabled={disabled} chosen={chosen} getMark={getMark}
-          onChoose={choose} controls={<div className="clothes-sort__controls">{voiceButton}{hintButton}</div>} />
+          onChoose={choose} hint={hintButton} voice={voiceButton} />
       ) : (
         <>
           <div className="clothes-sort__image-slot">

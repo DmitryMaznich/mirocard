@@ -4,14 +4,19 @@ import { CLOTHES_PHOTOS, getWardrobeLocation, LAUNDRY_PAIRS, LAUNDRY_PROBE_PAIRS
 
 const GARMENTS_PER_ZONE = 5;
 
-// The deck's recorded word for the garment («шапка», «ботинки»), so the sorting names each thing aloud.
-function conceptAudio(cards) {
+// The deck's word and recording for the garment («шапка», «ботинки»), so the sorting names each thing aloud
+// and the card on the dresser shows the same word as the flash cards.
+function conceptWords(cards) {
   const byConcept = new Map();
   for (const card of cards ?? []) {
-    const audio = card.audio?.ru;
-    if (audio && card.conceptId && (card.primary || !byConcept.has(card.conceptId))) byConcept.set(card.conceptId, audio);
+    if (!card.conceptId || (byConcept.has(card.conceptId) && !card.primary)) continue;
+    byConcept.set(card.conceptId, { audio: card.audio?.ru ?? null, label: card.label ?? null });
   }
-  return photo => (photo.concept && byConcept.get(photo.concept)) || null;
+  const capital = text => text ? text[0].toUpperCase() + text.slice(1) : null;
+  return {
+    audioOf: photo => (photo.concept && byConcept.get(photo.concept)?.audio) || null,
+    wordOf: photo => photo.word ?? capital(photo.concept && byConcept.get(photo.concept)?.label) ?? null,
+  };
 }
 
 export function generateWardrobeTasks(cards, kept = [], variant = "wardrobe") {
@@ -27,7 +32,7 @@ export function generateWardrobeTasks(cards, kept = [], variant = "wardrobe") {
     return shuffle(pool.filter(photo => !keptIds.has(photo.id))).slice(0, Math.max(0, GARMENTS_PER_ZONE - alreadyPresent));
   });
   const photos = [...kept, ...shuffle(remaining)];
-  const audioOf = conceptAudio(cards);
+  const { audioOf, wordOf } = conceptWords(cards);
   return photos.map((photo, index) => ({
     type: CLOTHES_SORT,
     singleResponse: true,
@@ -35,6 +40,7 @@ export function generateWardrobeTasks(cards, kept = [], variant = "wardrobe") {
     zones,
     photo,
     audio: audioOf(photo),
+    word: wordOf(photo),
     placed: photos.slice(0, index),
   }));
 }
@@ -43,6 +49,6 @@ export function generateClothesSortTasks(cards, params) {
   const rule = getSortVariant(params);
   if (isWardrobeVariant(rule)) return generateWardrobeTasks(cards, [], rule);
   const photos = shuffle((rule === "cleanliness" ? [...LAUNDRY_PAIRS, ...LAUNDRY_PROBE_PAIRS] : CLOTHES_PHOTOS).flat());
-  const audioOf = conceptAudio(cards);
+  const { audioOf } = conceptWords(cards);
   return photos.map(photo => ({ type: CLOTHES_SORT, singleResponse: true, rule, photo, audio: audioOf(photo) }));
 }

@@ -68,12 +68,14 @@ export const LAUNDRY_PROBE_PAIRS = makeLaundryPairs([
 ], "laundry-probe", [null, "shirt", "shorts", "pants"]);
 
 const wardrobeProbeGroups = Object.entries({
-  hats: [["Бейсболка", null], ["Сиреневая вязаная шапка", "hat"], ["Панама", null]],
+  hats: [["Бейсболка", null, "Кепка"], ["Сиреневая вязаная шапка", "hat"], ["Панама", null, "Панама"]],
   shelves: [["Сложенные джинсы", "pants"], ["Сложенная светло-зелёная футболка", "tshirt"], ["Сложенный синий свитер", "sweater"]],
   rail: [["Чёрная парка", "jacket"], ["Зелёная стёганая куртка", "jacket"], ["Рыжая куртка-дождевик", "jacket"]],
   shoes: [["Коричневые ботинки", "boots"], ["Серые беговые кроссовки", "sneakers"], ["Серые кеды", "sneakers"]],
 }).map(([wardrobe, entries], column) =>
-  [wardrobe, entries.map(([label, concept], row) => ({ id: `wardrobe-probe-${row + 1}-${column + 1}`, label, concept, wardrobe }))],
+  [wardrobe, entries.map(([label, concept, word], row) => ({
+    id: `wardrobe-probe-${row + 1}-${column + 1}`, label, concept, wardrobe, ...(word && { word }),
+  }))],
 );
 
 export const WARDROBE_LOCAL_GROUPS = {
