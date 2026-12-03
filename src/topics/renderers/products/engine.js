@@ -69,7 +69,7 @@ export function generateProductTasks(type, cards, params = {}) {
     }));
   }
   if (type === PRODUCT_SORT) {
-    const rule = params.productRule in groupRules || ["origin", "pack"].includes(params.productRule) ? params.productRule : "fruitVeg";
+    const rule = Object.hasOwn(groupRules, params.productRule) || ["origin", "pack"].includes(params.productRule) ? params.productRule : "fruitVeg";
     return sortTrials(cards, rule).map(trial => ({ ...base, ...trial, product: chosenVariant(trial.product) }));
   }
   const pool = vocabularySet(cards, params.productSet ?? "fruit");

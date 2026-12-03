@@ -1,5 +1,5 @@
 import ProductsTask from "@/topics/renderers/products/ProductsTask";
-import { isProductsMode, PRODUCT_KITCHEN } from "@/topics/renderers/products/modes";
+import { isProductsMode, PRODUCT_KITCHEN, PRODUCT_SORT } from "@/topics/renderers/products/modes";
 import { CLOTHES_SORT, CLOTHES_TOPIC_ID } from "@/topics/renderers/clothes_sort/mode";
 import { effectiveRewardSettings } from "../../../shared/reward-policy.mjs";
 import { rewardText } from "@/features/rewards/rewardText.js";
@@ -371,7 +371,7 @@ export default function SessionScreen() {
     rewardAvailable: rewardProgress?.available ?? false,
   });
   const showProgress = !(
-    gridDrawing || (isClothesSort && !isWardrobe) || mode.type === "drawing_coloring" || mode.type === FIGURE_GRID_MODE
+    gridDrawing || mode.type === PRODUCT_SORT || (isClothesSort && !isWardrobe) || mode.type === "drawing_coloring" || mode.type === FIGURE_GRID_MODE
     || (topicRecord.meta.renderer === "reading" && (currentTask?.text?.kind === "story" || currentTask?.text?.kind === "poem"))
     || topicRecord.meta.renderer === "print_materials"
     || topicRecord.meta.renderer === "spatial_prepositions"
@@ -513,7 +513,7 @@ export default function SessionScreen() {
           onDismiss={clearRewardPending}
           showSeriesStars={!isWardrobe && !isKitchen}
           continueLabel={isWardrobe ? t("common.close") : undefined}
-          title={isWardrobe ? t("session.wardrobeDone") : isKitchen ? "Всё на местах!" : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
+          title={isWardrobe || isKitchen ? t("session.wardrobeDone") : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
         />
       )}
 

@@ -70,20 +70,25 @@ function ProductPhoto({ product, topicId, language, showLabel = true }) {
 
 function Kitchen({ board, zones, placed = [], opening, mark, choose, disabled, topicId, language }) {
   const preview = !choose;
+  function renderZone(zone) {
+    const items = placed.filter(item => item.zone === zone);
+    const label = productsText(words[zone], language);
+    const content = <><span className={`products-storage products-storage--${zone}`} data-open={items.length > 0 || opening === zone}>
+      {items.map(({ product }) => <span className="products-kept" key={product.id}>
+        <ProductPhoto product={product} topicId={topicId} language={language} showLabel={false} /></span>)}
+      <span className="products-door"><Icon name={zone} /></span>
+    </span><span className="products-zone-title">{label}</span></>;
+    return preview
+      ? <div className="products-zone" key={zone}>{content}</div>
+      : <button type="button" className="products-zone" key={zone} data-zone={zone} data-mark={mark(zone)}
+        aria-label={label} disabled={disabled} onClick={() => choose(zone)}>{content}</button>;
+  }
+
   return <div className={`products-kitchen products-kitchen--${board}${preview ? " products-kitchen--preview" : ""}`}>
-    {zones.map(zone => {
-      const items = placed.filter(item => item.zone === zone);
-      const label = productsText(words[zone], language);
-      const content = <><span className={`products-storage products-storage--${zone}`} data-open={items.length > 0 || opening === zone}>
-        {items.map(({ product }) => <span className="products-kept" key={product.id}>
-          <ProductPhoto product={product} topicId={topicId} language={language} showLabel={false} /></span>)}
-        <span className="products-door"><Icon name={zone} /></span>
-      </span><span>{label}</span></>;
-      return preview
-        ? <div className="products-zone" key={zone}>{content}</div>
-        : <button type="button" className="products-zone" key={zone} data-zone={zone} data-mark={mark(zone)}
-          aria-label={label} disabled={disabled} onClick={() => choose(zone)}>{content}</button>;
-    })}
+    {board === "storage" ? <>
+      <div className="products-appliance">{renderZone("fridge")}{renderZone("freezer")}</div>
+      <div className="products-cabinet">{renderZone("cupboard")}</div>
+    </> : zones.map(renderZone)}
   </div>;
 }
 
@@ -140,9 +145,10 @@ export default function ProductsTask({
 
   useEffect(() => () => {
     audioRequest.current += 1;
+    if (!sorting) stopTopicAudio();
     drag.current?.copy?.remove();
     flight.current?.remove();
-  }, []);
+  }, [sorting, stopTopicAudio]);
 
   const blocked = interactionDisabled || answerStatus || completed || (sorting && soundEnabled && !heard);
   const mark = zone => zone === task.correct && (answerStatus || completed) ? "correct"
