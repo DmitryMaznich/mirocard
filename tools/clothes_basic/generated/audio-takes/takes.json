@@ -62,68 +62,12 @@
     "tries": 2,
     "seconds": 1.25
   },
-  "mittens__g25__1": {
-    "word": "варежки",
-    "model": "gemini-2.5-flash-preview-tts",
-    "heard": "Варежки.",
-    "tries": 1,
-    "seconds": 1.54
-  },
-  "mittens__g25__2": {
-    "word": "варежки",
-    "model": "gemini-2.5-flash-preview-tts",
-    "heard": "Варежки.",
-    "tries": 2,
-    "seconds": 0.98
-  },
-  "mittens__g25__3": {
-    "word": "варежки",
-    "model": "gemini-2.5-flash-preview-tts",
-    "heard": "Варежки.",
-    "tries": 2,
-    "seconds": 1.18
-  },
-  "gloves__g25__1": {
-    "word": "перчатки",
-    "model": "gemini-2.5-flash-preview-tts",
-    "heard": "Перчатки.",
-    "tries": 1,
-    "seconds": 1.39
-  },
-  "gloves__g25__2": {
-    "word": "перчатки",
-    "model": "gemini-2.5-flash-preview-tts",
-    "heard": "Перчатки.",
-    "tries": 1,
-    "seconds": 1.58
-  },
-  "gloves__g25__3": {
-    "word": "перчатки",
-    "model": "gemini-2.5-flash-preview-tts",
-    "heard": "Перчатки.",
-    "tries": 1,
-    "seconds": 1.7
-  },
   "hat__g25__1": {
     "word": "шапка",
     "model": "gemini-2.5-flash-preview-tts",
     "heard": "Шапка.",
     "tries": 1,
     "seconds": 1.03
-  },
-  "hat__g25__2": {
-    "word": "шапка",
-    "model": "gemini-2.5-flash-preview-tts",
-    "heard": "Шапка.",
-    "tries": 1,
-    "seconds": 1.18
-  },
-  "hat__g25__3": {
-    "word": "шапка",
-    "model": "gemini-2.5-flash-preview-tts",
-    "heard": "Шапка.",
-    "tries": 1,
-    "seconds": 1.08
   },
   "sweater__g38__2": {
     "word": "свитер",
@@ -160,47 +104,12 @@
     "tries": 1,
     "seconds": 0.96
   },
-  "mittens__g38__1": {
-    "word": "варежки",
-    "model": "gemini-3.8-flash-tts",
-    "heard": "Варежки.",
-    "tries": 1,
-    "seconds": 1.27
-  },
-  "mittens__g38__2": {
-    "word": "варежки",
-    "model": "gemini-3.8-flash-tts",
-    "heard": "Варежки.",
-    "tries": 5,
-    "seconds": 1.37
-  },
-  "gloves__g38__2": {
-    "word": "перчатки",
-    "model": "gemini-3.8-flash-tts",
-    "heard": "Перчатки.",
-    "tries": 4,
-    "seconds": 1.2
-  },
-  "gloves__g38__3": {
-    "word": "перчатки",
-    "model": "gemini-3.8-flash-tts",
-    "heard": "Перчатки.",
-    "tries": 4,
-    "seconds": 1.18
-  },
   "hat__g38__1": {
     "word": "шапка",
     "model": "gemini-3.8-flash-tts",
     "heard": "Шапка.",
     "tries": 2,
     "seconds": 1.03
-  },
-  "hat__g38__2": {
-    "word": "шапка",
-    "model": "gemini-3.8-flash-tts",
-    "heard": "Шапка.",
-    "tries": 2,
-    "seconds": 1.06
   },
   "sweater__g38__1": {
     "word": "свитер",
@@ -233,29 +142,5 @@
     "tries": 1,
     "cutAfterWord": true,
     "seconds": 0.89
-  },
-  "mittens__g38__3": {
-    "word": "варежки",
-    "model": "gemini-3.8-flash-tts",
-    "heard": "варежки.",
-    "tries": 1,
-    "cutAfterWord": false,
-    "seconds": 1.18
-  },
-  "gloves__g38__1": {
-    "word": "перчатки",
-    "model": "gemini-3.8-flash-tts",
-    "heard": "Перчатки.",
-    "tries": 1,
-    "cutAfterWord": false,
-    "seconds": 1.32
-  },
-  "hat__g38__3": {
-    "word": "шапка",
-    "model": "gemini-3.8-flash-tts",
-    "heard": "Шапка.",
-    "tries": 1,
-    "cutAfterWord": true,
-    "seconds": 0.79
   }
 }

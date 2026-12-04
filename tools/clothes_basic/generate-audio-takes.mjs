@@ -1,7 +1,8 @@
 // Voice takes for «Одежда» (clothes_basic): the owner found «свитер», «рубашка»,
 // «куртка» unclear in the deck's old clips (Gemini TTS, voice Kore, 24 kHz mono
 // 64 kbit/s). Several takes per word from two TTS models, so the owner can pick by
-// ear; «шапка» is a control take to compare with the deck's old hat.mp3.
+// ear (mittens and gloves: their ElevenLabs clips were accepted, not here);
+// «шапка» is a control take (one per model is enough: --only=hat --takes=1) to compare with the deck's old hat.mp3.
 //
 // Each take: Gemini TTS (voice Kore) → PCM 24 kHz → trim silence to ~80 ms on both
 // ends → MP3 24 kHz mono 64 kbit/s (ffmpeg), then checked by ElevenLabs scribe:
@@ -35,8 +36,6 @@ const WORDS = {
   sweater: ["свитер", "сви́тер"],
   shirt: ["рубашка", "руба́шка"],
   jacket: ["куртка", "ку́ртка"],
-  mittens: ["варежки", "ва́режки"],
-  gloves: ["перчатки", "перча́тки"],
   hat: ["шапка", "ша́пка"],
 };
 
