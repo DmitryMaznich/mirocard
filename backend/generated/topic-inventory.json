@@ -94,15 +94,15 @@
         "ru": "Одежда",
         "en": "clothes_basic"
       },
-      "version": "1.2.1",
+      "version": "1.3.0",
       "renderer": "flashcards",
       "sources": [
-        "public/decks/clothes_basic_v1.2.1.zip",
+        "public/decks/clothes_basic_v1.3.0.zip",
         "src/topics/renderers/flashcards"
       ],
       "bundle": {
-        "version": "1.2.1",
-        "url": "./decks/clothes_basic_v1.2.1.zip",
+        "version": "1.3.0",
+        "url": "./decks/clothes_basic_v1.3.0.zip",
         "title": {
           "ru": "Одежда",
           "en": "clothes_basic"
@@ -110,28 +110,28 @@
         "description": null,
         "renderer": "flashcards",
         "modes": 4,
-        "cards": 75
+        "cards": 90
       },
       "builtin": false,
       "catalogEntry": {
         "id": "clothes_basic",
-        "version": "1.2.1",
+        "version": "1.3.0",
         "title": {
           "ru": "Одежда",
           "en": "Clothing"
         },
         "description": {
-          "ru": "16 предметов одежды: фото, рисунок, силуэт. Аудио произношение, раскладка по шкафу. Для детей от 3 лет.",
-          "en": "16 clothing items: photos, a drawing and a silhouette. Audio pronunciation, wardrobe sorting."
+          "ru": "18 предметов одежды: фото, рисунок, силуэт. Аудио произношение, раскладка по шкафу. Для детей от 3 лет.",
+          "en": "18 clothing items: photos, a drawing and a silhouette. Audio pronunciation, wardrobe sorting."
         },
-        "url": "./decks/clothes_basic_v1.2.1.zip",
+        "url": "./decks/clothes_basic_v1.3.0.zip",
         "status": "beta",
         "access": "paid",
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T10:45:54+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "column_addition",
@@ -405,7 +405,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T10:45:54+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "feel_sick",
@@ -1027,7 +1027,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T10:45:54+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "phonetic_analysis",
@@ -1264,7 +1264,7 @@
         "status": "release",
         "access": "paid"
       },
-      "sourceUpdatedAt": "2026-12-03T18:07:22+00:00"
+      "sourceUpdatedAt": "2026-12-04T07:32:17+00:00"
     },
     {
       "id": "propis",
@@ -1709,7 +1709,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T10:45:54+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "tools_functions",
@@ -1799,7 +1799,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T10:45:54+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "verbs_v2",
@@ -1844,7 +1844,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T10:45:54+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "vowel_consonant_ru",

@@ -92,16 +92,16 @@
     },
     {
       "id": "clothes_basic",
-      "version": "1.2.1",
+      "version": "1.3.0",
       "title": {
         "ru": "Одежда",
         "en": "Clothing"
       },
       "description": {
-        "ru": "16 предметов одежды: фото, рисунок, силуэт. Аудио произношение, раскладка по шкафу. Для детей от 3 лет.",
-        "en": "16 clothing items: photos, a drawing and a silhouette. Audio pronunciation, wardrobe sorting."
+        "ru": "18 предметов одежды: фото, рисунок, силуэт. Аудио произношение, раскладка по шкафу. Для детей от 3 лет.",
+        "en": "18 clothing items: photos, a drawing and a silhouette. Audio pronunciation, wardrobe sorting."
       },
-      "url": "./decks/clothes_basic_v1.2.1.zip",
+      "url": "./decks/clothes_basic_v1.3.0.zip",
       "status": "beta",
       "access": "paid",
       "materialLanguages": [

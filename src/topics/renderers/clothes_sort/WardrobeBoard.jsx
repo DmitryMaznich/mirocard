@@ -41,11 +41,16 @@ const LABELS = Object.fromEntries(sortZones.wardrobe.map(zone => [zone.id, zone.
 // Picture on the box front for children who don't read: a scarf and a mitten.
 function BoxSign() {
   return (
-    <svg className="cw-box__sign" viewBox="0 0 64 32" aria-hidden="true">
+    <svg className="cw-box__sign" viewBox="0 0 92 32" aria-hidden="true">
       <path d="M6 9c6-4 16-4 22 0v6c-6-3-16-3-22 0z" fill="#3f7fb5" />
       <path d="M20 13h7v15h-7z" fill="#3f7fb5" /><path d="M20 26h7M20 22h7" stroke="#e9eef4" strokeWidth="1.6" />
       <path d="M43 28V14a6 6 0 0 1 12 0v14zM43 18l-3-3a3 3 0 0 1 4-4l2 2" fill="#c0504d" />
       <path d="M43 25h12" stroke="#f3d7d6" strokeWidth="1.6" />
+      {/* A glove: five fingers, so the box also says «перчатки» to a child who reads the sign literally. */}
+      <g fill="#7d8792"><path d="M71 28V17h12v11z" /><rect x="71" y="7" width="2.6" height="12" rx="1.3" />
+        <rect x="74.2" y="5" width="2.6" height="13" rx="1.3" /><rect x="77.4" y="5.5" width="2.6" height="13" rx="1.3" />
+        <rect x="80.6" y="8" width="2.4" height="11" rx="1.2" /><path d="M71 21l-3.5-4a1.6 1.6 0 0 1 2.4-2l3 3z" /></g>
+      <path d="M71 25h12" stroke="#dfe3e8" strokeWidth="1.6" />
     </svg>
   );
 }

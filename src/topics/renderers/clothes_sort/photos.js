@@ -30,11 +30,16 @@ export const CLOTHES_PHOTOS = labelsByRow.map((row, rowIndex) =>
 
 const wardrobePhotos = {
   hats: [["hat_1", "Шапка с помпоном", "hat"], ["hat_2", "Вязаная шапка", "hat"], ["hat_3", "Шапка-ушанка", "hat"]],
-  // Mittens and gloves are not in the deck yet (need photos and recorded words) — the box holds scarves for now.
-  scarves: [["scarf_1", "Полосатый шарф", "scarf"], ["scarf_2", "Разноцветный шарф", "scarf"]],
+  // Exactly five, all shown: a scarf, two mittens, two gloves — the box is about the word, not the colour.
+  scarves: [
+    ["scarf_1", "Полосатый шарф", "scarf"],
+    ["mittens_1", "Красные варежки со снежинкой", "mittens"], ["mittens_3", "Жёлтые варежки с узором", "mittens"],
+    ["gloves_1", "Серые вязаные перчатки", "gloves"], ["gloves_3", "Коричневые кожаные перчатки", "gloves"],
+  ],
   shelves: [["pants_1", "Джинсы", "pants"], ["pants_2", "Спортивные брюки", "pants"], ["sweater_1", "Свитер", "sweater"]],
   rail: [["jacket_1", "Утеплённый жилет", "vest"], ["jacket_2", "Зимняя куртка", "jacket"], ["jacket_3", "Ветровка", "jacket"]],
-  shoes: [["boots_1", "Ботинки", "boots"], ["boots_3", "Зимние ботинки", "boots"], ["boots_2", "Коричневые ботинки", "boots"]],
+  shoes: [["boots_1", "Ботинки", "boots"], ["boots_3", "Зимние ботинки", "boots"], ["boots_2", "Коричневые ботинки", "boots"],
+    ["sneakers_1", "Белые кеды", "sneakers"]],
 };
 // Every garment here has a cut-out photo in media/cut/, so none depends on the installed deck's pictures.
 
