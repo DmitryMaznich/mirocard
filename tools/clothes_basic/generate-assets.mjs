@@ -94,7 +94,10 @@ const SCARF_1 = "classic knitted striped scarf with stripes of blue, white, oran
 const SCARF_3 = "warm mustard yellow cable-knit scarf with tassels on both ends";
 Object.assign(PICTURES, {
   "scarves/scarf_1": scarfPhoto(SCARF_1),
-  "scarves/scarf_2": scarfPhoto("plain solid red fleece scarf, smooth soft fleece, no tassels, no fringe, plain cut ends"),
+  // A plain red fleece strip read as a ribbon (owner): a warm chunky rib knit
+  // with fringe on both ends reads as a scarf.
+  "scarves/scarf_2": scarfPhoto("solid plain red warm chunky rib-knit scarf, thick clearly visible vertical ribbing along its whole length, "
+    + "red fringe tassels on BOTH ends, one single color, no stripes, no cables, no pattern"),
   "scarves/scarf_3": scarfPhoto(SCARF_3),
   "scarves/scarf_4": "soft watercolor children's book illustration, gentle outlines, warm pastel colors, simple and clear, "
     + `шарф item, ${SCARF}, pastel striped scarf with fringe on both ends, hand-drawn children book illustration style, `
@@ -107,6 +110,13 @@ Object.assign(PICTURES, {
     + `the scarf occupies only the central 75 percent of the frame, ${TAIL}, ${RULES}`,
   "scarves/blue-bg/scarf_1": scarfPhoto(SCARF_1, "#8fb3c8", "medium blue"),
   "scarves/blue-bg/scarf_3": scarfPhoto(SCARF_3, "#8fb3c8", "medium blue"),
+  // The same striped scarf folded away, for a small icon in a wardrobe drawer.
+  "scarves/blue-bg/scarf_1-rolled": "high-quality photorealistic product photo, "
+    + `one single ${SCARF_1}, neatly folded for storage into a compact flat rectangle several layers thick, `
+    + "the tassels of one end hanging out at the front so it is clearly recognisable as a scarf, "
+    + "seen from the front and slightly above, almost square overall proportions, "
+    + `lying on a ${FLAT_BG("#8fb3c8", "medium blue")}, true-to-life colors, sharp focus, realistic knit texture, `
+    + `square 1:1 composition, no text, no watermark, ${RULES}`,
 });
 
 const VOICE_ID = "R2G2Gb9OjCtLhIBQErXd";
@@ -197,10 +207,12 @@ async function ensureMargin(file) {
   const side = Math.max(x1 - x0, y1 - y0) + 1;
   const full = Math.round(side / (1 - 2 * MIN_MARGIN / 512));
   const cx = Math.round((x0 + x1) / 2), cy = Math.round((y0 + y1) / 2);
-  const left = Math.round(full / 2 - cx), top = Math.round(full / 2 - cy);
+  // Extend the picture with the background on every side, then cut the square
+  // out around the item (the square may be smaller or larger than 512).
   const background = { r: bg[0], g: bg[1], b: bg[2] };
-  const canvas = await sharp({ create: { width: full, height: full, channels: 3, background } })
-    .composite([{ input: await sharp(file).removeAlpha().toBuffer(), left: Math.max(left, -info.width), top: Math.max(top, -info.height) }])
+  const canvas = await sharp(file).removeAlpha()
+    .extend({ top: full, bottom: full, left: full, right: full, background })
+    .extract({ left: full + cx - Math.round(full / 2), top: full + cy - Math.round(full / 2), width: full, height: full })
     .png().toBuffer();
   writeFileSync(file, await sharp(canvas).resize(512, 512).webp({ quality: 85 }).toBuffer());
   return `${margin} -> padded`;
