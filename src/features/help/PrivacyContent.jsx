@@ -23,8 +23,8 @@ export default function PrivacyContent() {
 
       <div className="settings-section-title">Кто отвечает за ваши данные</div>
       <p>
-        Smart Washing d.o.o. (Словения), VAT SI98748092, зарегистрированный адрес:
-        Kamnica 11b, 1262 Dol pri Ljubljani, Slovenija — компания, которая управляет
+        SMART SOLUTIONS d.o.o. (Словения), VAT SI98748092, зарегистрированный адрес:
+        Kamnica 11B, 1262 Dol pri Ljubljani, Slovenija — компания, которая управляет
         Mironium. По вопросам о данных — <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
       </p>
 
