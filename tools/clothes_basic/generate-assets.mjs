@@ -31,6 +31,7 @@ const args = process.argv.slice(2);
 const onlyArg = args.find((a) => a.startsWith("--only="));
 const ONLY = onlyArg ? onlyArg.slice(7).split(",").filter(Boolean) : null;
 const FORCE = args.includes("--force");
+const PAD_ONLY = args.includes("--pad"); // only re-apply ensureMargin() to existing scarves files
 
 const TAIL = "single centered subject, square 1:1 composition, clean light background, no text, no watermark, child-friendly, consistent style across the whole deck";
 const RULES = "no people, no hands, no body parts, no mannequin, no logos, no brand names, no letters or labels, "
@@ -75,12 +76,45 @@ const PICTURES = {
   "white-bg/sneakers_1": blueBg("a pair of plain white children's canvas sneakers with white laces and white rubber soles, side by side, no brand"),
 };
 
+// Scarves, second pass (owner, 2026-12-04): every deck scarf was coiled or
+// knotted and read as a hat or a lump at drawer size (~70 px); shadows and a
+// card frame made the cut-out ragged. Now: one scarf laid out flat, full length,
+// both ends visible, flat background, no shadow, wide margins.
+const SCARF = "one single children's knitted scarf laid out completely flat and unrolled, seen from directly above, "
+  + "a long narrow strip running diagonally from corner to corner in one gentle S-curve, the full length and both ends clearly visible, "
+  + "no ring, no loop, no knot, no twist, no crossing over itself, not wrapped, not coiled, not folded in a bundle";
+const FLAT_BG = (hex, name) => `perfectly flat uniform solid ${name} background of exactly one color (hex ${hex}), `
+  + "even shadowless lighting, absolutely no shadow under the item, no gradient, no vignette, no frame, no border, no card, no rounded corners, "
+  + "the background is one flat digital color fill, identical in every corner and at the centre, like a studio backdrop lit perfectly evenly, "
+  + "the item occupies only the central 75 percent of the frame, wide empty margins on all sides";
+const scarfPhoto = (subject, hex = "#eeeeee", name = "light grey") => "high-quality photorealistic product photo, flat lay, "
+  + `${SCARF}, ${subject}, lying on a ${FLAT_BG(hex, name)}, true-to-life colors, sharp focus, realistic knit texture, `
+  + `square 1:1 composition, no text, no watermark, ${RULES}`;
+const SCARF_1 = "classic knitted striped scarf with stripes of blue, white, orange and grey, short tassels on both ends";
+const SCARF_3 = "warm mustard yellow cable-knit scarf with tassels on both ends";
+Object.assign(PICTURES, {
+  "scarves/scarf_1": scarfPhoto(SCARF_1),
+  "scarves/scarf_2": scarfPhoto("plain solid red fleece scarf, smooth soft fleece, no tassels, no fringe, plain cut ends"),
+  "scarves/scarf_3": scarfPhoto(SCARF_3),
+  "scarves/scarf_4": "soft watercolor children's book illustration, gentle outlines, warm pastel colors, simple and clear, "
+    + `шарф item, ${SCARF}, pastel striped scarf with fringe on both ends, hand-drawn children book illustration style, `
+    + `the painting fills the whole square edge to edge on plain soft cream background, no visible paper edge, no card, no frame, no border, no drop shadow, `
+    + `the scarf never crosses or overlaps itself, the scarf occupies only the central 75 percent of the frame, ${TAIL}, ${RULES}`,
+  "scarves/scarf_5": "flat black silhouette icon, minimal, clean white background, no gradients, no texture, "
+    + "clean black silhouette of one long scarf laid out flat as a long narrow strip in one gentle S-curve running diagonally, "
+    + "with clearly visible fringe tassels on BOTH ends, the strip never crosses, twists or overlaps itself, its two ends far apart, "
+    + "no ring, no loop, no knot, simple recognizable shape, no details, "
+    + `the scarf occupies only the central 75 percent of the frame, ${TAIL}, ${RULES}`,
+  "scarves/blue-bg/scarf_1": scarfPhoto(SCARF_1, "#8fb3c8", "medium blue"),
+  "scarves/blue-bg/scarf_3": scarfPhoto(SCARF_3, "#8fb3c8", "medium blue"),
+});
+
 const VOICE_ID = "R2G2Gb9OjCtLhIBQErXd";
 const VOICE_MODEL = "eleven_v4";
 const WORD_TAG = "[calm, clear, like a teacher dictating to a class]";
 const CLIPS = { mittens: "Варежки.", gloves: "Перчатки." };
 
-const selected = (name) => !ONLY || ONLY.some((o) => o === name || name.startsWith(`${o}_`) || (o === "audio" && name.startsWith("audio/")));
+const selected = (name) => !ONLY || ONLY.some((o) => o === name || name.startsWith(`${o}_`) || name.startsWith(`${o}/`) || (o === "audio" && name.startsWith("audio/")));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function generateImage(prompt) {
@@ -141,7 +175,46 @@ async function transcribe(file) {
   return (await res.json()).text ?? "";
 }
 
+
+// The scarves need ≥8% empty margin for the cut-out; the model often puts a
+// fringe closer. Their background is flat (checked), so shrink the picture and
+// fill around it with the corner colour instead of generating again.
+const MIN_MARGIN = Math.ceil(512 * 0.09);
+async function ensureMargin(file) {
+  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const at = (x, y) => { const i = (y * info.width + x) * 3; return [data[i], data[i + 1], data[i + 2]]; };
+  const bg = at(3, 3);
+  let x0 = info.width, y0 = info.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
+    const p = at(x, y);
+    if (Math.abs(p[0] - bg[0]) + Math.abs(p[1] - bg[1]) + Math.abs(p[2] - bg[2]) > 45) {
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+  }
+  const margin = Math.min(x0, y0, info.width - 1 - x1, info.height - 1 - y1);
+  if (margin >= MIN_MARGIN) return margin;
+  // Crop to the item plus the wanted margin, centred, then back to 512.
+  const side = Math.max(x1 - x0, y1 - y0) + 1;
+  const full = Math.round(side / (1 - 2 * MIN_MARGIN / 512));
+  const cx = Math.round((x0 + x1) / 2), cy = Math.round((y0 + y1) / 2);
+  const left = Math.round(full / 2 - cx), top = Math.round(full / 2 - cy);
+  const background = { r: bg[0], g: bg[1], b: bg[2] };
+  const canvas = await sharp({ create: { width: full, height: full, channels: 3, background } })
+    .composite([{ input: await sharp(file).removeAlpha().toBuffer(), left: Math.max(left, -info.width), top: Math.max(top, -info.height) }])
+    .png().toBuffer();
+  writeFileSync(file, await sharp(canvas).resize(512, 512).webp({ quality: 85 }).toBuffer());
+  return `${margin} -> padded`;
+}
+
 const failures = [];
+
+if (PAD_ONLY) {
+  for (const name of Object.keys(PICTURES).filter((n) => n.startsWith("scarves/") && selected(n))) {
+    const file = join(OUT, `${name}.webp`);
+    if (existsSync(file)) console.log(`pad  ${name}: margin ${await ensureMargin(file)}`);
+  }
+  process.exit(0);
+}
 
 const jobs = Object.entries(PICTURES).filter(([name]) => selected(name) && (FORCE || !existsSync(join(OUT, `${name}.webp`))));
 let next = 0;
@@ -155,7 +228,8 @@ async function worker() {
       try {
         const { buffer, model } = await generateImage(prompt);
         writeFileSync(file, await sharp(buffer).resize(512, 512, { fit: "cover" }).webp({ quality: 85 }).toBuffer());
-        console.log(`ok   ${name} (${model})`);
+        const pad = name.startsWith("scarves/") ? ` margin ${await ensureMargin(file)}` : "";
+        console.log(`ok   ${name} (${model})${pad}`);
         ok = true;
       } catch (err) {
         console.log(`fail ${name} (${attempt}): ${err.message}`);
