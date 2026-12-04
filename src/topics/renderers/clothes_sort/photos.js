@@ -32,11 +32,12 @@ const wardrobePhotos = {
   hats: [["hat_1", "Шапка с помпоном", "hat"], ["hat_2", "Вязаная шапка", "hat"], ["hat_3", "Шапка-ушанка", "hat"]],
   shelves: [["pants_1", "Джинсы", "pants"], ["pants_2", "Спортивные брюки", "pants"], ["sweater_1", "Свитер", "sweater"]],
   rail: [["jacket_1", "Утеплённый жилет", "vest"], ["jacket_2", "Зимняя куртка", "jacket"], ["jacket_3", "Ветровка", "jacket"]],
-  shoes: [["boots_1", "Ботинки", "boots"], ["sneakers_1", "Белые кроссовки", "sneakers"], ["sneakers_3", "Яркие кроссовки", "sneakers"]],
+  shoes: [["boots_1", "Ботинки", "boots"], ["boots_3", "Зимние ботинки", "boots"], ["boots_2", "Коричневые ботинки", "boots"]],
 };
+// Every garment here has a cut-out photo in media/cut/, so none depends on the installed deck's pictures.
 
 export const WARDROBE_GROUPS = Object.fromEntries(Object.entries(wardrobePhotos).map(([wardrobe, entries]) =>
-  [wardrobe, entries.map(([id, label, concept], index) => ({ id, label, concept, wardrobe, image: `media/${id}.webp`, bundled: index < 2 }))],
+  [wardrobe, entries.map(([id, label, concept]) => ({ id, label, concept, wardrobe, image: `media/${id}.webp`, bundled: true }))],
 ));
 
 export function getWardrobeLocation(photo) {

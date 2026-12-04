@@ -13,9 +13,13 @@ import "./wardrobe.css";
 // the screen asks to turn the tablet (the settings preview is drawn in any orientation).
 
 const photos = import.meta.glob("./media/*.webp", { eager: true, import: "default" });
+// The same garments with the photo background removed (transparent), for the wardrobe room: on the wood
+// a white or grey photo square would show. White underwear and socks have a soft oval fade instead —
+// they disappear into the closed drawer anyway.
+const cutouts = import.meta.glob("./media/cut/*.webp", { eager: true, import: "default" });
 
-export function GarmentPhoto({ photo, topicId, decorative = false }) {
-  const localSource = photos[`./media/${photo.id}.webp`];
+export function GarmentPhoto({ photo, topicId, decorative = false, cut = false }) {
+  const localSource = (cut && cutouts[`./media/cut/${photo.id}.webp`]) || photos[`./media/${photo.id}.webp`];
   const topicSource = useTopicFile(localSource ? null : topicId, photo.image);
   const source = localSource ?? topicSource;
   return source
@@ -40,7 +44,7 @@ function Rail({ picked, topicId, arriving }) {
         <span key={photo.id} className="clothes-rail__slot" data-garment={photo.id}
           data-arriving={photo.id === arriving || undefined}>
           <i className="clothes-rail__hook" />
-          <GarmentPhoto photo={photo} topicId={topicId} decorative />
+          <GarmentPhoto photo={photo} topicId={topicId} decorative cut />
         </span>
       )) : (
         <span className="clothes-rail__empty"><i className="clothes-rail__hanger" /><i className="clothes-rail__hanger" /></span>
@@ -54,17 +58,26 @@ function Place({ id, zones, placed, topicId, getMark, hoverZone, disabled, onCho
   const style = { left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}%`, height: `${p.h}%` };
   if (zones && !zones.includes(id)) return <span className="cw-place cw-place--veiled" style={style} aria-hidden="true" />;
   const picked = placed.filter(photo => getWardrobeLocation(photo) === id);
+  const keptItems = (
+    <span className="cw-kept" aria-hidden="true">
+      {picked.map(photo => (
+        <span className="cw-kept__item" key={photo.id} data-arriving={photo.id === arriving || undefined}>
+          <GarmentPhoto photo={photo} topicId={topicId} decorative cut />
+        </span>
+      ))}
+    </span>
+  );
   const content = (
     <>
-      {id === "rail" ? <Rail picked={picked} topicId={topicId} arriving={arriving} /> : (
-        <span className="cw-kept" aria-hidden="true">
-          {picked.map(photo => (
-            <span className="cw-kept__item" key={photo.id} data-arriving={photo.id === arriving || undefined}>
-              <GarmentPhoto photo={photo} topicId={topicId} decorative />
-            </span>
-          ))}
-        </span>
-      )}
+      {id === "rail" ? <Rail picked={picked} topicId={topicId} arriving={arriving} />
+        : id === "drawer" ? (
+          // A real drawer: closed, the underwear goes inside and is not seen. It slides out to take a thing
+          // and slides back (the garment flies into the cavity while it is open).
+          <span className="cw-drawer" aria-hidden="true">
+            <span className="cw-drawer__cavity">{keptItems}</span>
+            <span className="cw-drawer__front" />
+          </span>
+        ) : keptItems}
       <span className="cw-tag">{LABELS[id]}</span>
     </>
   );
@@ -88,7 +101,6 @@ function Room({ zones, placed = [], topicId, getMark, hoverZone, disabled, onCho
         <div className="cw-dresser">
           <div className="cw-dresser__top" />
           <div className="cw-dresser__body">
-            <i className="cw-dresser__open" />
             <i className="cw-dresser__front" style={{ top: "42%" }} />
             <i className="cw-dresser__front" style={{ top: "70%" }} />
             <i className="cw-plinth" />
@@ -162,13 +174,14 @@ export function WardrobeItem({ task, topicId, chosen, disabled, getMark, onChoos
 
   useLayoutEffect(() => {
     if (!chosen || !flight || !flyingItem.current) return;
-    const landing = board.current?.querySelector("[data-receiving] [data-arriving]")
-      ?? board.current?.querySelector("[data-receiving]");
+    const intoDrawer = flight.zone === "drawer";
+    const receiver = board.current?.querySelector("[data-receiving]");
+    const landing = receiver?.querySelector(intoDrawer ? ".cw-drawer__cavity" : "[data-arriving]") ?? receiver;
     if (!landing) return;
     const rect = landing.getBoundingClientRect();
     const dx = rect.x + rect.width / 2 - flight.x;
-    const dy = rect.y + rect.height / 2 - flight.y;
-    const scale = Math.min(0.94, rect.width / flight.size, rect.height / flight.size);
+    const dy = rect.y + rect.height * (intoDrawer ? 0.6 : 0.5) - flight.y;
+    const scale = Math.min(0.94, rect.width / flight.size, rect.height * (intoDrawer ? 0.7 : 1) / flight.size);
     const arc = Math.min(34, Math.hypot(dx, dy) * 0.14);
     const position = (x, y, size) => `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${size})`;
     const animation = flyingItem.current.animate([
@@ -176,7 +189,7 @@ export function WardrobeItem({ task, topicId, chosen, disabled, getMark, onChoos
       { transform: position(dx * 0.52, dy * 0.52 - arc, (1 + scale) / 2), opacity: 1, offset: 0.55 },
       { transform: position(dx * 0.9, dy * 0.9 - arc * 0.2, scale * 1.12), opacity: 1, offset: 0.84 },
       { transform: position(dx, dy, scale), opacity: 0 },
-    ], { duration: 420, easing: "cubic-bezier(.27,.58,.35,1)", fill: "both" });
+    ], { delay: intoDrawer ? 145 : 0, duration: intoDrawer ? 505 : 420, easing: "cubic-bezier(.27,.58,.35,1)", fill: "both" });
     return () => animation.cancel();
   }, [chosen, flight]);
 
@@ -226,7 +239,7 @@ export function WardrobeItem({ task, topicId, chosen, disabled, getMark, onChoos
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag}
         onPointerCancel={() => setDrag(null)} onLostPointerCapture={() => setDrag(null)}
       >
-        <GarmentPhoto photo={task.photo} topicId={topicId} />
+        <GarmentPhoto photo={task.photo} topicId={topicId} cut />
       </div>
       {(task.word || voice) && <div className="cw-card__word">{task.word && <b>{task.word}</b>}{voice}</div>}
     </div>
@@ -246,7 +259,7 @@ export function WardrobeItem({ task, topicId, chosen, disabled, getMark, onChoos
       )}
       {drag && !disabled && (
         <div className="clothes-wardrobe-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
-          <GarmentPhoto photo={task.photo} topicId={topicId} decorative />
+          <GarmentPhoto photo={task.photo} topicId={topicId} decorative cut />
         </div>
       )}
     </div>

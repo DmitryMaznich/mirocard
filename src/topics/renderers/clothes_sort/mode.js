@@ -77,5 +77,5 @@ export function prefersReducedMotion() {
 
 export function wardrobePlacementDelay(zone) {
   if (prefersReducedMotion()) return 220;
-  return zone === "rail" ? 820 : 640;
+  return zone === "drawer" ? 1080 : zone === "rail" ? 820 : 640;
 }

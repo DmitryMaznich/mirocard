@@ -27,14 +27,6 @@
   position: absolute; left: 3%; right: 3%; top: calc(3.6 * var(--u)); bottom: 0;
   background: #e2b984; border-radius: 0 0 4px 4px;
 }
-.cw-dresser__open {
-  position: absolute; left: 4%; right: 4%; top: 5%; height: 30%; border-radius: 4px;
-  background: linear-gradient(#c99c66, #f0d2a8 30%); box-shadow: inset 0 8px 12px #6b4e2a40;
-}
-.cw-dresser__open::after {
-  content: ""; position: absolute; left: -2%; right: -2%; bottom: -10%; height: 22%; border-radius: 4px;
-  background: #f3d6ae; box-shadow: 0 4px 6px #6b4e2a30;
-}
 .cw-dresser__front {
   position: absolute; left: 4%; right: 4%; height: 24%; border-radius: 4px;
   background: linear-gradient(#f3d6ae, #ebc898); box-shadow: 0 2px 0 #d3a874;
@@ -101,8 +93,28 @@ span.cw-place { cursor: default; border-color: transparent; }
 /* Shelves: three boards inside the place (at 32.7 % and 67.3 % of its height); a row of things stands on
    each, filled from the bottom board up. */
 .cw-place[data-location="shelves"] .cw-kept { top: 0; bottom: 1.5%; row-gap: calc(5.9 * var(--u)); --ks: calc(10.4 * var(--u)); }
-.cw-place[data-location="drawer"] .cw-kept { top: 18%; bottom: 10%; flex-wrap: nowrap; --ks: calc(8.4 * var(--u)); }
-.cw-kept__item { flex: none; width: var(--ks); height: var(--ks); mix-blend-mode: multiply; }
+.cw-place[data-location="drawer"] .cw-kept { inset: 8% 4% 6%; flex-wrap: nowrap; --ks: calc(7 * var(--u)); }
+
+/* The dresser's top drawer: closed; on receiving it slides out, takes the thing and slides back. */
+.cw-drawer { position: absolute; inset: 14% 3% 6%; pointer-events: none; }
+.cw-place[data-location="drawer"][data-receiving] { z-index: 4; }
+.cw-drawer__cavity {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 4px;
+  background: linear-gradient(#6f4a30, #a57a57 22%, #dcb895 68%, #c39a70);
+  box-shadow: inset 0 3px 8px #4f351e88;
+}
+.cw-drawer__front {
+  position: absolute; inset: 0; border-radius: 4px;
+  background: linear-gradient(#f3d6ae, #ebc898); box-shadow: 0 2px 0 #d3a874, inset 0 2px #f8e4c6;
+}
+.cw-drawer__front::after {
+  content: ""; position: absolute; left: 42%; right: 42%; top: 44%; height: 12%; border-radius: 6px; background: #b48860;
+}
+.cw-place[data-receiving] .cw-drawer__front { animation: cw-open-drawer 980ms cubic-bezier(.27,.75,.32,1) both; }
+.cw-place[data-location="drawer"] .cw-kept__item[data-arriving] { animation-delay: 540ms; }
+@keyframes cw-open-drawer { 0%, 100% { transform: translateY(0); } 21%, 73% { transform: translateY(78%); } }
+/* The drawer stays closed at the end too: the underwear is put away, not on show. */
+.cw-kept__item { flex: none; width: var(--ks); height: var(--ks); }
 .cw-kept__item img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .cw-kept__item[data-arriving] { animation: clothes-store 190ms 310ms both; }
 .cw-place[data-location="rail"] .clothes-rail { position: absolute; inset: 9% 3% 4%; }
@@ -302,30 +314,8 @@ span.cw-place { cursor: default; border-color: transparent; }
   100% { opacity: 1; transform: rotate(0); }
 }
 
-/* The teaching cards keep their original photos. In the closet each crop
-   follows the coat outline so its background cannot cover the one behind it. */
-[data-garment] > img { clip-path: var(--garment-outline); }
-[data-garment="jacket_1"] {
-  --garment-outline: polygon(26% 21%, 36% 15%, 40% 10%, 59% 10%, 62% 15%, 74% 21%, 72% 33%, 74% 42%, 79% 46%, 79% 89%, 22% 89%, 21% 47%, 25% 42%, 27% 32%);
-}
-[data-garment="jacket_2"] {
-  --garment-outline: polygon(34% 10%, 44% 6%, 58% 6%, 65% 11%, 68% 17%, 66% 22%, 73% 27%, 78% 39%, 86% 71%, 77% 74%, 71% 53%, 71% 93%, 29% 93%, 28% 53%, 23% 74%, 15% 72%, 21% 42%, 27% 29%, 34% 22%, 33% 16%);
-}
-[data-garment="jacket_3"] {
-  --garment-outline: polygon(41% 8%, 59% 8%, 65% 15%, 66% 23%, 62% 29%, 70% 34%, 76% 43%, 84% 55%, 93% 77%, 84% 81%, 76% 72%, 73% 58%, 72% 85%, 28% 85%, 28% 61%, 24% 72%, 15% 81%, 7% 77%, 15% 58%, 25% 42%, 31% 35%, 38% 30%, 35% 24%, 36% 16%);
-}
-[data-garment="wardrobe-probe-1-3"] {
-  --garment-outline: polygon(39% 13%, 46% 11%, 55% 11%, 64% 15%, 67% 20%, 65% 25%, 69% 31%, 76% 68%, 70% 70%, 66% 63%, 67% 86%, 58% 89%, 41% 89%, 32% 86%, 33% 63%, 31% 70%, 24% 68%, 31% 35%, 34% 25%, 33% 21%, 35% 16%);
-}
-[data-garment="wardrobe-probe-2-3"] {
-  --garment-outline: polygon(37% 17%, 42% 11%, 58% 11%, 61% 16%, 69% 20%, 75% 25%, 79% 42%, 85% 67%, 88% 86%, 80% 89%, 76% 82%, 73% 64%, 73% 83%, 27% 85%, 27% 63%, 23% 83%, 20% 89%, 12% 88%, 11% 83%, 15% 64%, 19% 43%, 25% 26%, 31% 20%);
-}
-[data-garment="wardrobe-probe-3-3"] {
-  --garment-outline: polygon(38% 13%, 46% 11%, 57% 11%, 63% 14%, 64% 22%, 64% 26%, 71% 29%, 74% 35%, 82% 55%, 85% 69%, 84% 85%, 76% 86%, 72% 70%, 70% 87%, 54% 89%, 41% 89%, 29% 86%, 28% 71%, 24% 86%, 16% 85%, 15% 75%, 18% 58%, 24% 40%, 29% 32%, 36% 27%, 36% 20%);
-}
-
 
 @media (prefers-reduced-motion: reduce) {
-  .clothes-rail__slot, .cw-kept__item, .cw-place[data-mark="hint"] { animation: none !important; }
+  .clothes-rail__slot, .cw-kept__item, .cw-place[data-mark="hint"], .cw-drawer__front { animation: none !important; }
   .cw-place { transition: none; }
 }
