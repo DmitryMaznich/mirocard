@@ -94,15 +94,15 @@
         "ru": "Одежда",
         "en": "clothes_basic"
       },
-      "version": "1.3.0",
+      "version": "1.3.1",
       "renderer": "flashcards",
       "sources": [
-        "public/decks/clothes_basic_v1.3.0.zip",
+        "public/decks/clothes_basic_v1.3.1.zip",
         "src/topics/renderers/flashcards"
       ],
       "bundle": {
-        "version": "1.3.0",
-        "url": "./decks/clothes_basic_v1.3.0.zip",
+        "version": "1.3.1",
+        "url": "./decks/clothes_basic_v1.3.1.zip",
         "title": {
           "ru": "Одежда",
           "en": "clothes_basic"
@@ -115,7 +115,7 @@
       "builtin": false,
       "catalogEntry": {
         "id": "clothes_basic",
-        "version": "1.3.0",
+        "version": "1.3.1",
         "title": {
           "ru": "Одежда",
           "en": "Clothing"
@@ -124,14 +124,14 @@
           "ru": "18 предметов одежды: фото, рисунок, силуэт. Аудио произношение, раскладка по шкафу. Для детей от 3 лет.",
           "en": "18 clothing items: photos, a drawing and a silhouette. Audio pronunciation, wardrobe sorting."
         },
-        "url": "./decks/clothes_basic_v1.3.0.zip",
+        "url": "./decks/clothes_basic_v1.3.1.zip",
         "status": "beta",
         "access": "paid",
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-04T08:14:11+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "column_addition",
