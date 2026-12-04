@@ -25,6 +25,16 @@ function click(label) {
 afterEach(() => { act(() => root?.unmount()); container?.remove(); vi.restoreAllMocks(); });
 
 describe('products learning interaction', () => {
+  it('prints package names in the lesson language on every package, target or not', async () => {
+    const pos = { x: 50, y: 50, width: 40, size: 5, ink: '#222' };
+    const beans = { id: 'beans', names: ['Фасоль в банке', 'Fižol v pločevinki', 'Canned beans'], packageName: ['Фасоль', 'Fižol', 'Beans'], audio: { sl: 'b.mp3' }, variant: { image: 'beans.webp', label: pos } };
+    const corn = { ...beans, id: 'corn', names: ['Кукуруза', 'Koruza', 'Corn'], packageName: ['Кукуруза', 'Koruza', 'Corn'], variant: { image: 'corn.webp', label: pos } };
+    await mount({ ...find, language: 'sl', product: apple, correct: 'apple', choices: [apple, beans, corn] });
+    expect([...container.querySelectorAll('.products-label')].map(node => node.textContent)).toEqual(['Fižol', 'Koruza']);
+    act(() => root.unmount()); container.remove();
+    await mount({ type: PRODUCT_WORD, language: 'ru', product: beans, correct: 'beans', choices: [beans, corn], cue: 'read' });
+    expect(container.querySelector('.products-display .products-label').textContent).toBe('Фасоль');
+  });
   it('presents the listening prompt without revealing the target word', async () => {
     await mount(find);
     expect(props.playTopicFile).toHaveBeenCalledWith('products_basic', 'apple.mp3');

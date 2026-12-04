@@ -54,14 +54,16 @@ function Control({ name, label, onClick, disabled, active, caption = false }) {
   </button>;
 }
 
-function ProductPhoto({ product, topicId, language, showLabel = true }) {
+// The package's own name is printed on the picture in the lesson language, in every mode: a milk carton or a can is
+// recognised by what is written on it, as in a shop. Without it two cartons are the same picture.
+function ProductPhoto({ product, topicId, language }) {
   const { variant } = product;
   const src = useTopicFile(topicId, variant.image);
   const position = variant.label;
   const text = productsText(product.packageName ?? product.names, language);
   return <div className="products-photo">
     {src && <img src={src} alt="" draggable={false} />}
-    {src && position && showLabel && <span className="products-label" lang={language}
+    {src && position && <span className="products-label" lang={language}
       style={{ "--left": `${position.x}%`, "--top": `${position.y}%`, "--width": `${position.width}%`, "--size": `${position.size}cqw`,
         "--label-ink": position.ink, "--label-paper": position.paper }} aria-hidden="true">{text}</span>}
   </div>;
@@ -287,13 +289,13 @@ export default function ProductsTask({
       {fallback && <p className="products-audio-notice">{text("unavailable")}</p>}
     </header>
     <div className="products-challenge-layout">
-      {!pictureChoice && <div className="products-display"><ProductPhoto product={product} topicId={topicId} language={language} showLabel={sorting} />
+      {!pictureChoice && <div className="products-display"><ProductPhoto product={product} topicId={topicId} language={language} />
         {sorting && <strong>{title}</strong>}</div>}
       <div className="products-options">
         <div className="products-answers" style={{ "--choices": options.length }}>{options.map(({ id, label, card }, index) =>
           <button type="button" className="products-answer" data-mark={mark(id)} key={id}
             disabled={blocked} aria-label={pictureChoice ? `${text("picture")} ${index + 1}` : label} onClick={() => choose(id)}>
-            {card && (pictureChoice || sorting) && <ProductPhoto product={card} topicId={topicId} language={language} showLabel={Boolean(pictureChoice && task.labelSupport)} />}
+            {card && (pictureChoice || sorting) && <ProductPhoto product={card} topicId={topicId} language={language} />}
             {pictureChoice && task.labelSupport && <span className="products-choice-label">{label}</span>}
             {!pictureChoice && <span>{label}</span>}
             {mark(id) === "correct" && <span className="products-answer-check"><Icon name="check" /></span>}
