@@ -4,12 +4,13 @@ import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WOR
 // Kitchen ladder (docs/products-review-2026-12-03.md, «Продвинутая раскладка»): every step is its own
 // board, places never move. Step 1 — two places, step 2 — plus the freezer, step 3 — inside the fridge.
 export const kitchenSteps = {
-  1: { scene: "kitchen", zones: ["fridge", "cupboard"], veiled: ["freezer"], perZone: 4 },
-  2: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard"], perZone: 3, total: 8 },
-  3: { scene: "fridge", zones: ["door", "ready", "raw", "drawer"], perZone: 2 },
+// Basket sizes doubled on the owner's request (2026-12-04): 16 purchases (step 3 — 14, few door and raw foods).
+  1: { scene: "kitchen", zones: ["fridge", "cupboard"], veiled: ["freezer"], perZone: 8 },
+  2: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard"], perZone: 6, total: 16 },
+  3: { scene: "fridge", zones: ["door", "ready", "raw", "drawer"], perZone: 6 },
   // The whole kitchen: not every food goes into the fridge. The cupboard splits into a shelf for
   // grains and cans and a crate below for potatoes and onions; bread box and fruit bowl stand on the worktop.
-  4: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], perZone: 2, total: 10 },
+  4: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], perZone: 5, total: 20 },
 };
 export const storageZones = Object.fromEntries(Object.entries(kitchenSteps).map(([step, { zones }]) => [step, zones]));
 

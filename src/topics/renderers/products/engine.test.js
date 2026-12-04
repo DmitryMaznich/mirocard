@@ -100,10 +100,10 @@ describe("products deck", () => {
   });
 
   it.each([
-    [1, ["fridge", "cupboard"], 8],
-    [2, ["fridge", "freezer", "cupboard"], 8],
-    [3, ["door", "ready", "raw", "drawer"], 7],
-    [4, ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], 10],
+    [1, ["fridge", "cupboard"], 16],
+    [2, ["fridge", "freezer", "cupboard"], 16],
+    [3, ["door", "ready", "raw", "drawer"], 14],
+    [4, ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], 20],
   ])("step %i: a fresh basket for every place, every food in its own place", (kitchenStep, zones, count) => {
     const byId = new Map(cards.map(card => [card.id, card]));
     const baskets = Array.from({ length: 6 }, () => generateProductTasks(PRODUCT_KITCHEN, cards, { kitchenStep: String(kitchenStep) }));
