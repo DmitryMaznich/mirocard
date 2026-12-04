@@ -30,6 +30,8 @@ export const CLOTHES_PHOTOS = labelsByRow.map((row, rowIndex) =>
 
 const wardrobePhotos = {
   hats: [["hat_1", "Шапка с помпоном", "hat"], ["hat_2", "Вязаная шапка", "hat"], ["hat_3", "Шапка-ушанка", "hat"]],
+  // Mittens and gloves are not in the deck yet (need photos and recorded words) — the box holds scarves for now.
+  scarves: [["scarf_1", "Полосатый шарф", "scarf"], ["scarf_2", "Разноцветный шарф", "scarf"]],
   shelves: [["pants_1", "Джинсы", "pants"], ["pants_2", "Спортивные брюки", "pants"], ["sweater_1", "Свитер", "sweater"]],
   rail: [["jacket_1", "Утеплённый жилет", "vest"], ["jacket_2", "Зимняя куртка", "jacket"], ["jacket_3", "Ветровка", "jacket"]],
   shoes: [["boots_1", "Ботинки", "boots"], ["boots_3", "Зимние ботинки", "boots"], ["boots_2", "Коричневые ботинки", "boots"]],
@@ -80,6 +82,7 @@ const wardrobeProbeGroups = Object.entries({
 );
 
 export const WARDROBE_LOCAL_GROUPS = {
+  scarves: [],
   ...Object.fromEntries(wardrobeProbeGroups),
   drawer: [
     { id: "underwear_1", label: "Белые трусы", concept: "underwear", wardrobe: "drawer" },

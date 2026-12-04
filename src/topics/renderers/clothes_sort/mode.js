@@ -8,6 +8,7 @@ export const sortVariantLabels = {
   wardrobe_2: "Шкаф: шапки и обувь",
   wardrobe_3: "Шкаф: + верхняя одежда",
   wardrobe: "Шкаф целиком",
+  wardrobe_scarves: "Шкаф: + шарфы и варежки",
   cleanliness: "Грязное / Чистое",
   tone: "Светлое / Тёмное",
 };
@@ -16,6 +17,11 @@ export const WARDROBE_STAGE_ZONES = {
   wardrobe_2: ["hats", "shoes"],
   wardrobe_3: ["hats", "rail", "shoes"],
   wardrobe: ["hats", "shelves", "rail", "drawer", "shoes"],
+  // The box «Шарфы и варежки» on the top left shelf comes last: a scarf is easy to mix up with a hat, so
+  // telling them apart is a step of its own. Named by what is inside, not «Зимние вещи» — a winter hat,
+  // coat and boots are winter things too, and a literal reader would be right to put them there
+  // (docs/clothes-review-2026-12-03.md).
+  wardrobe_scarves: ["hats", "scarves", "shelves", "rail", "drawer", "shoes"],
 };
 
 export function isWardrobeVariant(variant) {
@@ -44,7 +50,7 @@ export const clothesSortMode = {
     },
   },
   methodology: {
-    text: "Вещь называется голосом. Шкаф идёт ступенями: шапки и обувь → + верхняя одежда → шкаф целиком. Закрытые отделения не нажимаются. После ответа взрослый просит назвать полку обобщающим словом: «Что тут лежит?» — «Обувь».",
+    text: "Вещь называется голосом. Шкаф идёт ступенями: шапки и обувь → + верхняя одежда → шкаф целиком → + ящик «Шарфы и варежки». Закрытые отделения не нажимаются. После ответа взрослый просит назвать полку обобщающим словом: «Что тут лежит?» — «Обувь».",
     goal: "Ребёнок раскладывает вещи по местам и называет группу обобщающим словом.",
   },
 };
@@ -64,6 +70,7 @@ export const sortZones = {
   tone: [{ id: "light", label: "Светлое" }, { id: "dark", label: "Тёмное" }],
   wardrobe: [
     { id: "hats", label: "Головные уборы" },
+    { id: "scarves", label: "Шарфы и варежки" },
     { id: "shelves", label: "Одежда" },
     { id: "rail", label: "Верхняя одежда" },
     { id: "drawer", label: "Бельё" },

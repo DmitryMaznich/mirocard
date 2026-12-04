@@ -30,12 +30,25 @@ export function GarmentPhoto({ photo, topicId, decorative = false, cut = false }
 // Places in % of their piece of furniture.
 const PLACES = {
   hats: { x: 7, y: 4.5, w: 86, h: 15.5 },
-  shelves: { x: 7, y: 24, w: 40, h: 49 },
+  scarves: { x: 7, y: 24, w: 40, h: 15.5 },
+  shelves: { x: 7, y: 41.5, w: 40, h: 31.5 },
   rail: { x: 51, y: 24, w: 42, h: 49 },
   shoes: { x: 7, y: 78, w: 86, h: 15 },
   drawer: { x: 6, y: 5, w: 88, h: 30 },
 };
 const LABELS = Object.fromEntries(sortZones.wardrobe.map(zone => [zone.id, zone.label]));
+
+// Picture on the box front for children who don't read: a scarf and a mitten.
+function BoxSign() {
+  return (
+    <svg className="cw-box__sign" viewBox="0 0 64 32" aria-hidden="true">
+      <path d="M6 9c6-4 16-4 22 0v6c-6-3-16-3-22 0z" fill="#3f7fb5" />
+      <path d="M20 13h7v15h-7z" fill="#3f7fb5" /><path d="M20 26h7M20 22h7" stroke="#e9eef4" strokeWidth="1.6" />
+      <path d="M43 28V14a6 6 0 0 1 12 0v14zM43 18l-3-3a3 3 0 0 1 4-4l2 2" fill="#c0504d" />
+      <path d="M43 25h12" stroke="#f3d7d6" strokeWidth="1.6" />
+    </svg>
+  );
+}
 
 function Rail({ picked, topicId, arriving }) {
   return (
@@ -70,7 +83,13 @@ function Place({ id, zones, placed, topicId, getMark, hoverZone, disabled, onCho
   const content = (
     <>
       {id === "rail" ? <Rail picked={picked} topicId={topicId} arriving={arriving} />
-        : id === "drawer" ? (
+        : id === "scarves" ? (
+          // A box on the top left shelf; what is put in sticks out over its front.
+          <span className="cw-box" aria-hidden="true">
+            <span className="cw-box__inside">{keptItems}</span>
+            <span className="cw-box__front"><BoxSign /></span>
+          </span>
+        ) : id === "drawer" ? (
           // A real drawer: closed, the underwear goes inside and is not seen. It slides out to take a thing
           // and slides back (the garment flies into the cavity while it is open).
           <span className="cw-drawer" aria-hidden="true">
@@ -119,7 +138,7 @@ function Room({ zones, placed = [], topicId, getMark, hoverZone, disabled, onCho
           <i className="cw-door cw-door--left" />
           <i className="cw-door cw-door--right" />
           <i className="cw-plinth" />
-          {["hats", "shelves", "rail", "shoes"].map(place)}
+          {["hats", "scarves", "shelves", "rail", "shoes"].map(place)}
         </div>
       </div>
       {hint && <div className="cw-hint">{hint}</div>}

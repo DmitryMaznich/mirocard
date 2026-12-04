@@ -13,13 +13,14 @@ describe("clothes sorting", () => {
     expect(categories).toEqual(new Set(wardrobe ? wardrobeZoneIds(sortVariant) : sortZones[sortVariant].map(zone => zone.id)));
     expect(new Set(tasks.map(task => task.photo.id)).size).toBe(tasks.length);
     if (wardrobe) {
-      expect(tasks).toHaveLength(5 * wardrobeZoneIds(sortVariant).length);
+      const perZone = zone => zone === "scarves" ? 2 : 5; // only two scarf photos until mittens and gloves exist
+      expect(tasks).toHaveLength(wardrobeZoneIds(sortVariant).reduce((sum, zone) => sum + perZone(zone), 0));
       tasks.forEach(task => expect(task.zones).toEqual(wardrobeZoneIds(sortVariant)));
       tasks.forEach((task, index) => {
         expect(task.placed).toEqual(tasks.slice(0, index).map(previous => previous.photo));
       });
       for (const zone of categories) {
-        expect(tasks.filter(task => task.photo.wardrobe === zone)).toHaveLength(5);
+        expect(tasks.filter(task => task.photo.wardrobe === zone)).toHaveLength(perZone(zone));
       }
     }
   });
