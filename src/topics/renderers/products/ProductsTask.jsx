@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTopicFile } from "@/shared/hooks/useTopicFile";
 import Button from "@/shared/components/Button";
 import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WORD, groups, productsText } from "./modes";
-import { kitchenStep, kitchenSteps } from "./engine";
+import { isDrawerFood, kitchenStep, kitchenSteps } from "./engine";
 import Kitchen from "./Kitchen";
 import "./products.css";
 
@@ -155,7 +155,8 @@ export default function ProductsTask({
 
   function fly(zone, from) {
     if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const target = scene.current?.querySelector(`[data-zone="${zone}"] .pk-kept`);
+    const shelves = [...(scene.current?.querySelectorAll(`[data-kept="${zone}"]`) ?? [])];
+    const target = shelves.find(shelf => !shelf.dataset.drawer || (shelf.dataset.drawer === "true") === isDrawerFood(product)) ?? shelves[0];
     const source = current.current;
     if (!target || !source) return;
     const origin = from ?? source.getBoundingClientRect();
@@ -217,9 +218,9 @@ export default function ProductsTask({
     if (zone && scene.current?.contains(zone)) choose(zone.dataset.zone, origin);
   }
 
-  // The kitchen: the card stands on the worktop, 💡 on the wall above it. The hint has steps — first the
-  // food already standing in the right place lifts up, then the place itself pulses. A mistake changes
-  // nothing on the screen (no red): the card stays on the table.
+  // The kitchen: the purchase comes out of the bag onto the table, its word above it, 💡 in the corner. The
+  // hint has steps — first the food already standing in the right place lifts up, then the place itself
+  // pulses. A mistake changes nothing on the screen (no red): the purchase stays on the table.
   function renderKitchen() {
     // A session saved before deck 1.2.0 has no seed / scene.
     const before = [...(task.seed ?? []), ...task.placed];
@@ -235,23 +236,22 @@ export default function ProductsTask({
       data-used={hintLevel > 0} disabled={blocked || hintLevel >= maxHint}
       onClick={() => { setHintLevel(level => Math.min(level + 1, maxHint)); setAssisted(true); }}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.hint} /></svg></button>;
-    // The purchase sticks out of the bag on the worktop; it is what gets dragged. Its word and the sound
-    // button are a label on the bag's front.
-    const inBag = !completed && <div ref={current} key={product.id}
-      className={`pk-bag-item${dragging ? " pk-bag-item--ghost" : ""}${answerStatus ? " pk-bag-item--gone" : ""}`}
+    const onTable = !completed && <div ref={current} key={product.id}
+      className={`pk-on-table${dragging ? " pk-on-table--ghost" : ""}${answerStatus ? " pk-on-table--gone" : ""}`}
       onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
       <ProductPhoto product={product} topicId={topicId} language={language} />
     </div>;
-    const onBag = !completed && !answerStatus && <>
+    const word = !completed && !answerStatus && <>
       <b>{productsText(product.packageName ?? product.names, language)}</b>
       <button type="button" className="pk-sound" aria-label={text("sound")} title={text("sound")} data-active={audioStatus === "playing"}
         disabled={!soundEnabled || blocked} onClick={repeat}><Icon name="sound" /></button>
     </>;
-    const aboveBag = completed && <><span className="pk-done-check"><Icon name="check" /></span><Button onClick={onFinishWardrobe}>{text("finish")}</Button></>;
+    const done = completed && <><span className="pk-done-check"><Icon name="check" /></span><Button onClick={onFinishWardrobe}>{text("finish")}</Button></>;
     return <div className="session-body products-stage products-stage--kitchen" lang={language}>
       <Kitchen sceneRef={scene} step={task.step} scene={task.scene ?? (task.board === "shelves" ? "fridge" : "kitchen")} zones={task.zones} veiled={task.veiled ?? []} stored={stored} states={states}
         raiseId={hintLevel >= 1 && sample && !answerStatus ? sample.product.id : null} choose={choose} disabled={blocked}
-        topicId={topicId} language={language} inBag={inBag} onBag={onBag} aboveBag={aboveBag} hint={hintButton} />
+        topicId={topicId} language={language} onTable={onTable} word={word} done={done} hint={hintButton}
+        inBag={task.inBag ?? []} />
     </div>;
   }
 

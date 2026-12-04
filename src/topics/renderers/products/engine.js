@@ -30,6 +30,9 @@ function zoneOn(product, step) {
   return kitchenSteps[step].zones.includes(zone) ? zone : null;
 }
 
+// In the whole fridge vegetables and berries go into the crisper drawers (Kitchen.jsx).
+export const isDrawerFood = product => product.storage?.shelf === "drawer";
+
 // Decks before 1.2.0 have no `storage`: the fixed baskets of 1.1.x.
 const legacyStorage = {
   kefir: { place: "fridge", shelf: "door" }, cheese: { place: "fridge", shelf: "ready" }, eggs: { place: "fridge" },
@@ -74,6 +77,8 @@ function kitchenTasks(cards, params, base) {
   return items.map(({ product, zone }, index) => ({
     ...base, step, scene: board.scene, product, correct: zone,
     zones: board.zones, veiled: board.veiled ?? [], seed, placed: items.slice(0, index).map(({ product: placed, zone: at }) => ({ product: placed, zone: at })),
+    // what is still in the bag after this purchase (drawn sticking out of it)
+    inBag: items.slice(index + 1).map(item => item.product),
   }));
 }
 
