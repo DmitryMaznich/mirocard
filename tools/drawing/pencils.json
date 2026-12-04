@@ -160,5 +160,11 @@
     "type": "pencil",
     "name": "Светло-голубой карандаш",
     "color": "#b2dcef"
+  },
+  "bright_red": {
+    "id": "bright_red",
+    "type": "pencil",
+    "name": "Красный карандаш",
+    "color": "#ed1c24"
   }
 }

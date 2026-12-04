@@ -172,6 +172,29 @@ describe('house evening finale', () => {
     expect(svg.querySelector('[data-layer="drawing"]').outerHTML).toBe(outline);
     advance(5000); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
   });
+  it('sways the whole trees from their roots and drifts a cloud without requiring window lights', () => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="background"><g data-layer="background-drawing"/></g><g data-layer="colors"><g data-finish-part="pine"><path d="M10 10L20 30Z"/></g><g data-finish-part="cloud"><path d="M40 10L60 10Z"/></g></g><g data-layer="drawing"><path data-finish-part="smoke" d="M100 50L90 10"/><path data-finish-part="pine" d="M10 10L20 30Z"/><path data-finish-part="cloud" d="M40 10L60 10Z"/></g>';
+    lesson.finale.windows = [];
+    lesson.finale.smoke.helix = { angle: 75 };
+    lesson.finale.trees = [{part:'pine', root:30, silhouette:'M10 10L20 30Z'}];
+    lesson.finale.cloud = {part:'cloud', distance:-65};
+    lesson.finale.backdrop = [{d:'M10 10L20 30Z',clip:'M0 0H30V40H0Z'}];
+    controller = createDrawingFinale(svg, lesson);
+    const original = svg.innerHTML;
+    expect(controller.play()).toBe(true); advance(1800);
+    const trees = [...svg.querySelectorAll('[data-finish-part="pine"]')];
+    expect(trees[0].getAttribute('transform')).toBe(trees[1].getAttribute('transform'));
+    const values = trees[0].getAttribute('transform').match(/[-\d.e]+/g).map(Number);
+    expect(Math.abs(values[2])).toBeGreaterThan(.001);
+    expect(values[2]*30+values[4]).toBeCloseTo(0,8);
+    expect(svg.querySelector('[data-house-tree-paper] path').getAttribute('transform')).toBe(trees[0].getAttribute('transform'));
+    const clouds = [...svg.querySelectorAll('[data-finish-part="cloud"]')];
+    expect(clouds[0].getAttribute('transform')).toBe(clouds[1].getAttribute('transform'));
+    expect(clouds[0].getAttribute('transform')).toMatch(/^translate\(-/);
+    expect(svg.querySelector('[data-finish-part="smoke"]').getAttribute('d')).toMatch(/^M 100 50 C /);
+    advance(5500); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
   it('cancels light and smoke on replay, stopping and hiding; honours reduced motion', () => {
     const original = svg.innerHTML;
     controller.play(); advance(2000); controller.play(); expect(svg.querySelectorAll('[data-finale]')).toHaveLength(1);
@@ -295,6 +318,31 @@ describe('car departure finale', () => {
     const count = horn.play.mock.calls.length;
     expect(controller.play()).toBe(false); expect(horn.play).toHaveBeenCalledTimes(count+1);
     expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
+  it('flashes twice before the delayed horn and drive, keeps the tire joints and ground still', () => {
+    controller.dispose();
+    controller = createDrawingFinale(svg, { viewBox: '0 520 705 455', finale: {
+      type: 'car-drive', track: [[0, 854], [2000, 854]], hornDelay: .85, driveStart: 1.5, returnAt: 5.1, duration: 5.9, fitExit: true,
+      lights: [{ d: 'M650 770H665V795H650Z' }], honkOrigin: [672, 782],
+      ground: { d: 'M20 925H680V960H20Z', cutouts: ['M100 900H200V940H100Z'], fill: '#fdf9d5' },
+      wheels: [{ rim: 'wheel-1', hub: 'hub-1', centre: [185, 854], radius: 67, spinHubOnly: true },
+        { rim: 'wheel-2', hub: 'hub-2', centre: [501, 854], radius: 63, spinHubOnly: true }],
+    } }, { horn });
+    const original = svg.innerHTML, road = svg.querySelector('[data-finish-part="road"]').outerHTML;
+    controller.play(); expect(horn.play).toHaveBeenCalledWith(.85);
+    const lights = () => Number(svg.querySelector('[data-car-lights]').getAttribute('opacity'));
+    advance(150); expect(lights()).toBeGreaterThan(.9);
+    advance(210); expect(lights()).toBe(0);
+    advance(200); expect(lights()).toBeGreaterThan(.9);
+    advance(210); expect(lights()).toBe(0);
+    advance(400); expect(Number(svg.querySelector('[data-car-honk]').getAttribute('opacity'))).toBeGreaterThan(.9);
+    expect(svg.querySelector('[data-finale]').getAttribute('transform')).toContain('translate(0 0)');
+    advance(1000);
+    expect(svg.querySelector('[data-finish-part="wheel-1"]').getAttribute('transform')).toBeNull();
+    expect(svg.querySelector('[data-finish-part="hub-1"]').getAttribute('transform')).toMatch(/^rotate\(/);
+    expect(svg.querySelector('[data-finish-part="road"]').outerHTML).toBe(road);
+    expect(svg.querySelector('[data-car-ground-patch]').getAttribute('transform')).toBeNull();
+    advance(4300); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
   });
 });
 

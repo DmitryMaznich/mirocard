@@ -8,6 +8,8 @@ const smooth = value => { const t = Math.max(0, Math.min(1, value)); return t*t*
 let snowfallId = 0;
 let sharkId = 0;
 let parrotId = 0;
+let carId = 0;
+let houseId = 0;
 export function createDrawingFinale(svg, lesson, options = {}) {
   let frame = null, cleanup = null, playing = false;
   const reportPlaying = value => {
@@ -191,14 +193,34 @@ export function createDrawingFinale(svg, lesson, options = {}) {
       return { strokes: group ? [...group.querySelectorAll('path')].filter(node => node.style.stroke && node.style.stroke !== 'none')
         .map(node => ({ node, style: node.getAttribute('style') })) : [], lastColor: null };
     });
-    if (smoke.length !== 1 || !windows.length || windows.some(window => !window.strokes.length) ||
+    const parts = part => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === part);
+    const trees = (config.trees ?? []).map(tree => ({ ...tree, nodes: parts(tree.part) }));
+    const cloud = config.cloud ? parts(config.cloud.part) : [];
+    if (trees.some(tree => !tree.nodes.length || !Number.isFinite(tree.root) || !tree.silhouette) || (config.cloud && !cloud.length)) return false;
+    if (smoke.length !== 1 || (!windows.length && !trees.length) || windows.some(window => !window.strokes.length) ||
       config.smoke.origin?.length !== 2 || !config.smoke.origin.every(Number.isFinite)) return false;
     const [cx, cy] = config.smoke.origin;
     const original = smoke.map(node => [node, node.getAttribute('d')]);
+    const transforms = [...trees.flatMap(tree => tree.nodes), ...cloud].map(node => [node, node.getAttribute('transform')]);
     const layer = document.createElementNS(ns, 'g');
     layer.dataset.finale = 'house-evening'; layer.setAttribute('aria-hidden', 'true'); layer.setAttribute('pointer-events', 'none');
     svg.append(layer);
+    const paper = document.createElementNS(ns, 'g'); paper.dataset.houseTreePaper = ''; paper.setAttribute('pointer-events', 'none');
+    const colors = svg.querySelector('[data-layer=colors]'); svg.insertBefore(paper, colors ?? layer);
+    for (const tree of trees) {
+      tree.paper = document.createElementNS(ns, 'path'); tree.paper.setAttribute('d', tree.silhouette); tree.paper.setAttribute('fill', '#fffefa'); tree.paper.setAttribute('stroke', 'none'); paper.append(tree.paper);
+    }
+    const backdrop = document.createElementNS(ns, 'g'); backdrop.dataset.houseBackdrop = ''; backdrop.setAttribute('pointer-events', 'none');
+    const background = svg.querySelector('[data-layer=background]'); if (background) background.insertBefore(backdrop, svg.querySelector('[data-layer=background-drawing]')); else svg.insertBefore(backdrop, paper);
+    const backdropId = ++houseId;
+    for (const [i, patch] of (config.backdrop ?? []).entries()) {
+      const node = document.createElementNS(ns, 'path'); node.setAttribute('d', patch.d); node.setAttribute('fill', patch.fill ?? '#e7e6e3'); node.setAttribute('stroke', patch.stroke ?? 'none'); if (patch.stroke) { node.setAttribute('stroke-width', '3.5'); node.setAttribute('stroke-linecap', 'round'); }
+      if (patch.clip) { const clip = document.createElementNS(ns, 'clipPath'), shape = document.createElementNS(ns, 'path'); const id = `house-backdrop-${backdropId}-${i}`; clip.id = id; shape.setAttribute('d', patch.clip); clip.append(shape); backdrop.append(clip); node.setAttribute('clip-path', `url(#${id})`); }
+      backdrop.append(node);
+    }
     cleanup = () => {
+      for (const [node, value] of transforms) { if (value === null) node.removeAttribute('transform'); else node.setAttribute('transform', value); }
+      paper.remove(); backdrop.remove();
       for (const [node, path] of original) node.setAttribute('d', path);
       for (const window of windows) for (const { node, style } of window.strokes) {
         if (style === null) node.removeAttribute('style'); else node.setAttribute('style', style);
@@ -206,7 +228,10 @@ export function createDrawingFinale(svg, lesson, options = {}) {
       layer.remove();
     };
     const cold = [52, 198, 232], warm = [255, 198, 85];
-    const { pitch = 8, radiusX = 18, radiusY = 14, turns = 5 } = config.smoke.helix ?? {};
+    const { pitch = 8, radiusX = 18, radiusY = 14, turns = 5, angle = 0 } = config.smoke.helix ?? {};
+    const rotation = angle*Math.PI/180, cos = Math.cos(rotation), sin = Math.sin(rotation);
+    const rotate = (p, point = false) => { const x = p[0]-(point ? cx : 0), y = p[1]-(point ? cy : 0); return [x*cos-y*sin+(point ? cx : 0), x*sin+y*cos+(point ? cy : 0)]; };
+    const duration = config.duration ?? 6.8;
     // Travelling helix phase: each turn rotates and advances away from the
     // chimney. A tapered first turn keeps the real pencil line attached to it.
     const helix = t => {
@@ -220,8 +245,8 @@ export function createDrawingFinale(svg, lesson, options = {}) {
         const stillTangent = [-pitch+radiusX*Math.cos(u), -radiusY*Math.sin(u)];
         const movingTangent = [-pitch+radiusX*(dr*Math.sin(angle)+radius*Math.cos(angle)),
           radiusY*(dr*(Math.cos(angle)-1)-radius*Math.sin(angle))];
-        return { point: still.map((value, j) => value+(moving[j]-value)*motion),
-          tangent: stillTangent.map((value, j) => value+(movingTangent[j]-value)*motion) };
+        return { point: rotate(still.map((value, j) => value+(moving[j]-value)*motion), true),
+          tangent: rotate(stillTangent.map((value, j) => value+(movingTangent[j]-value)*motion)) };
       };
       let path = `M ${cx} ${cy}`;
       const count = Math.ceil(turns*12), step = turns*Math.PI*2/count;
@@ -237,6 +262,16 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     function tick(now) {
       elapsed += Math.min(64, now-last); last = now;
       const t = elapsed/1000;
+      const envelope = smooth(t/.7)*(1-smooth((t-duration+.9)/.9));
+      trees.forEach((tree, i) => {
+        const shear = (tree.amplitude ?? .035)*envelope*Math.sin(t*1.65+(tree.phase ?? i*.65));
+        const transform = `matrix(1 0 ${shear} 1 ${-tree.root*shear} 0)`;
+        for (const node of [...tree.nodes, tree.paper]) node.setAttribute('transform', transform);
+      });
+      if (cloud.length) {
+        const drift = (config.cloud.distance ?? -65)*Math.sin(Math.PI*Math.min(1,t/duration))**2;
+        for (const node of cloud) node.setAttribute('transform', `translate(${drift} 0)`);
+      }
       const path = helix(t);
       for (const node of smoke) node.setAttribute('d', path);
       windows.forEach((window, i) => {
@@ -247,7 +282,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
           window.lastColor = color;
         }
       });
-      if (t >= 6.8) { stop(); return; }
+      if (t >= duration) { stop(); return; }
       frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick); return true;
@@ -348,9 +383,9 @@ export function createDrawingFinale(svg, lesson, options = {}) {
   function playCar(config, reducedMotion) {
     const actor = [...svg.querySelectorAll('[data-finish-actor="car"]')];
     const wheels = (config.wheels ?? []).map(wheel => ({ ...wheel,
-      nodes: actor.filter(node => [wheel.rim, wheel.hub].includes(node.dataset.finishPart)) }));
+      nodes: actor.filter(node => [wheel.rim, wheel.hub, wheel.tire].includes(node.dataset.finishPart)) }));
     if (!actor.length || wheels.length !== 2 || wheels.some(wheel => !wheel.nodes.length) || !(config.track?.length >= 2)) return false;
-    horn?.play();
+    if (config.hornDelay) horn?.play(config.hornDelay); else horn?.play();
     if (reducedMotion) return false;
     const positions = actor.map(node => [node, node.parentNode, node.nextSibling]);
     const originals = actor.map(node => [node, node.getAttribute('transform')]);
@@ -373,13 +408,30 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     }
     const honk = shape('g', { 'data-car-honk': '', stroke: '#dba143', 'stroke-width': 2.8, 'stroke-linecap': 'round', opacity: 0 });
     for (const d of ['M680 340L692 334', 'M683 351L699 351', 'M680 363L692 370']) shape('path', { d }, honk);
+    if (config.honkOrigin) honk.setAttribute('transform', `translate(${config.honkOrigin[0]-680} ${config.honkOrigin[1]-351})`);
+    const lights = shape('g', { 'data-car-lights': '', opacity: 0 });
+    for (const [i, light] of (config.lights ?? []).entries()) {
+      shape('path', { d: light.d, 'data-car-light': i, fill: '#ffe83e', stroke: '#ffe83e', 'stroke-width': 20, 'stroke-opacity': .2, 'fill-opacity': .45 }, lights);
+      shape('path', { d: light.d, fill: '#fff8b6', stroke: '#fff2a1', 'stroke-width': 2 }, lights);
+    }
+    // Reveal the ground originally hidden by the parked wheels. The patch
+    // stays in world coordinates while the car's white silhouette moves away.
+    let groundPatch = null;
+    if (config.ground) {
+      groundPatch = shape('g', { 'data-car-ground-patch': '' }, svg);
+      const id = `car-ground-${++carId}`, defs = shape('defs', {}, groundPatch);
+      const clip = shape('clipPath', { id, clipPathUnits: 'userSpaceOnUse' }, defs);
+      for (const d of config.ground.cutouts ?? []) shape('path', { d }, clip);
+      const patch = shape('g', { 'clip-path': `url(#${id})` }, groundPatch);
+      shape('path', { d: config.ground.d, fill: config.ground.fill, stroke: '#26352d', 'stroke-width': 1.6 }, patch);
+    }
     svg.append(layer);
     cleanup = () => {
       for (const [node, transform] of originals) {
         if (transform === null) node.removeAttribute('transform'); else node.setAttribute('transform', transform);
       }
       for (const [node, parent, next] of positions.slice().reverse()) parent.insertBefore(node, next?.parentNode === parent ? next : null);
-      layer.remove();
+      layer.remove(); groundPatch?.remove();
     };
     const track = x => {
       let i = 1;
@@ -389,24 +441,35 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     };
     const [[rx, ry], [fx, fy]] = wheels.map(wheel => wheel.centre);
     const baseAngle = Math.atan2(fy-ry, fx-rx);
+    const driveStart = config.driveStart ?? .85, driveDuration = config.driveDuration ?? 3.25;
+    const returnAt = config.returnAt ?? 4.45, duration = config.duration ?? 5.25;
+    let distance = 830;
+    if (config.fitExit) {
+      const [, , width, height] = lesson.viewBox.split(/\s+/).map(Number), box = svg.getBoundingClientRect();
+      const scale = Math.min(box.width/width, box.height/height);
+      distance = width+Math.max(110, (scale > 0 ? (box.width/scale-width)/2 : 0)+64);
+    }
     let elapsed = 0, last = performance.now();
     function tick(now) {
       elapsed += Math.min(64, now-last); last = now;
-      const t = elapsed/1000, returning = t >= 4.45;
-      const dx = returning ? 0 : 830*smooth((t-.85)/3.25);
+      const t = elapsed/1000, returning = t >= returnAt;
+      const dx = returning ? 0 : distance*smooth((t-driveStart)/driveDuration);
       const dy = returning ? 0 : track(rx+dx)-ry;
       const angle = returning ? 0 : (Math.atan2(track(fx+dx)-track(rx+dx), fx-rx)-baseAngle)*180/Math.PI;
       layer.setAttribute('transform', `translate(${dx} ${dy}) translate(${rx} ${ry}) rotate(${angle}) translate(${-rx} ${-ry})`);
-      layer.setAttribute('opacity', String(returning ? smooth((t-4.45)/.75) : 1));
-      const pulse = smooth(t/.04)*(1-smooth((t-.48)/.12));
+      layer.setAttribute('opacity', String(returning ? smooth((t-returnAt)/.75) : 1));
+      const hornTime = t-(config.hornDelay ?? 0);
+      const pulse = smooth(hornTime/.04)*(1-smooth((hornTime-.48)/.12));
       honk.setAttribute('opacity', String(pulse));
+      lights.setAttribute('opacity', String(Math.max(...[.06, .44].map(start => smooth((t-start)/.04)*(1-smooth((t-start-.17)/.09))))));
       for (const wheel of wheels) {
         const [x, y] = wheel.centre;
         const transform = `rotate(${returning ? 0 : dx/wheel.radius*180/Math.PI} ${x} ${y})`;
-        for (const node of wheel.nodes) node.setAttribute('transform', transform);
+        for (const node of wheel.nodes) if (!wheel.spinHubOnly || node.dataset.finishPart === wheel.hub) node.setAttribute('transform', transform);
         wheel.spokes.setAttribute('transform', transform);
+        if (wheel.spinHubOnly) wheel.spokes.setAttribute('opacity', String(returning ? 0 : .85*smooth((t-driveStart)/.15)));
       }
-      if (t >= 5.25) { stop(); return; }
+      if (t >= duration) { stop(); return; }
       frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick); return true;

@@ -30,4 +30,15 @@ describe('completion car horn', () => {
     horn.dispose(); expect(context.close).toHaveBeenCalled();
     horn.setEnabled(true); expect(horn.play()).toBe(false);
   });
+  it('unlocks audio on the completion gesture and schedules a delayed horn after the lights', () => {
+    const { horn, factory, voices, gains } = fixture();
+    expect(horn.play(.85)).toBe(true); expect(factory).toHaveBeenCalledTimes(1);
+    for (const voice of voices) {
+      expect(voice.start.mock.calls[0][0]).toBeCloseTo(2.85);
+      expect(voice.stop.mock.calls[0][0]).toBeCloseTo(3.37);
+    }
+    expect(gains[0].gain.setValueAtTime.mock.calls[0]).toEqual([0, 2.85]);
+    horn.stop(); expect(voices.every(voice => voice.disconnect.mock.calls.length > 0)).toBe(true);
+    horn.dispose();
+  });
 });

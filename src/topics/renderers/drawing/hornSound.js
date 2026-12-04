@@ -16,7 +16,7 @@ export function createCarHorn({ contextFactory, visibilityTarget = document } = 
     } catch { /* Audio availability must never affect the drawing. */ }
     voices = []; gain = null; filter = null;
   }
-  function play() {
+  function play(delaySeconds = 0) {
     stop();
     if (!enabled || disposed || visibilityTarget.hidden) return false;
     try {
@@ -29,7 +29,7 @@ export function createCarHorn({ contextFactory, visibilityTarget = document } = 
       gain = context.createGain(); gain.gain.value = 0;
       filter = context.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 1800; filter.Q.value = .5;
       gain.connect(filter); filter.connect(context.destination);
-      const now = context.currentTime;
+      const now = context.currentTime+(Number.isFinite(delaySeconds) ? Math.max(0, delaySeconds) : 0);
       gain.gain.setValueAtTime(0, now);
       for (const offset of [0, .27]) {
         gain.gain.setValueAtTime(0, now+offset);
