@@ -18,8 +18,11 @@ const photos = import.meta.glob("./media/*.webp", { eager: true, import: "defaul
 // they disappear into the closed drawer anyway.
 const cutouts = import.meta.glob("./media/cut/*.webp", { eager: true, import: "default" });
 
-export function GarmentPhoto({ photo, topicId, decorative = false, cut = false }) {
-  const localSource = (cut && cutouts[`./media/cut/${photo.id}.webp`]) || photos[`./media/${photo.id}.webp`];
+// `stored`: the garment as it lies put away, if it has such a picture (`<id>-stored.webp`) — a long scarf is
+// folded in the box, else it shrinks to a thin stripe there. The card keeps it unrolled, so it is recognised.
+export function GarmentPhoto({ photo, topicId, decorative = false, cut = false, stored = false }) {
+  const localSource = (stored && cutouts[`./media/cut/${photo.id}-stored.webp`])
+    || (cut && cutouts[`./media/cut/${photo.id}.webp`]) || photos[`./media/${photo.id}.webp`];
   const topicSource = useTopicFile(localSource ? null : topicId, photo.image);
   const source = localSource ?? topicSource;
   return source
@@ -80,7 +83,7 @@ function Place({ id, zones, placed, topicId, getMark, hoverZone, disabled, onCho
     <span className="cw-kept" aria-hidden="true">
       {picked.map(photo => (
         <span className="cw-kept__item" key={photo.id} data-arriving={photo.id === arriving || undefined}>
-          <GarmentPhoto photo={photo} topicId={topicId} decorative cut />
+          <GarmentPhoto photo={photo} topicId={topicId} decorative cut stored />
         </span>
       ))}
     </span>
