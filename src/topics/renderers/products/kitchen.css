@@ -20,7 +20,6 @@
   top: clamp(calc(100cqh - 3392 * var(--kk)), calc(50cqh - (var(--vy) + var(--vh) / 2) * var(--kk)), 0px);
 }
 .pk-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
-.pk-art-part { position: absolute; pointer-events: none; user-select: none; }
 
 /* Places */
 .pk-place {

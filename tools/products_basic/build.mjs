@@ -12,17 +12,13 @@ const zip = await JSZip.loadAsync(await readFile(path.join(root, 'test-fixtures/
 const date = new Date('2026-12-03T00:00:00Z');
 zip.file('deck.json', JSON.stringify({ ...source, modes: productsModes }, null, 2), { date });
 // Scene art: the kitchen is one picture (art/kitchen-room.webp, 5056 × 3392, lossless source). The deck gets
-// it at SCENE_WIDTH — about twice its biggest size on a tablet screen — as lossy WebP, plus the closed
-// freezer cut out of art/kitchen-room-freezer-closed.webp at the same scale (Kitchen.jsx, FREEZER_CLOSED).
+// it at SCENE_WIDTH — about twice its biggest size on a tablet screen — as lossy WebP, and the bag's front
+// panel (art/kitchen-room-bag-front.webp) at the same size.
 const SCENE_WIDTH = 2600;
 const art = name => path.join(root, `tools/products_basic/art/${name}.webp`);
-const scale = SCENE_WIDTH / 5056;
 const webp = image => image.webp({ quality: 80, effort: 6, smartSubsample: true }).toBuffer();
 zip.file('media/scenes/kitchen-room.webp', await webp(sharp(art('kitchen-room')).resize({ width: SCENE_WIDTH })), { date });
 zip.file('media/scenes/bag-front.webp', await webp(sharp(art('kitchen-room-bag-front')).resize({ width: SCENE_WIDTH })), { date });
-const freezer = { left: 3294, top: 1996, width: 1762, height: 1077 };
-const closed = await sharp(art('kitchen-room-freezer-closed')).extract(freezer).toBuffer();
-zip.file('media/scenes/freezer-closed.webp', await webp(sharp(closed).resize({ width: Math.round(freezer.width * scale) })), { date });
 const iconPath = 'media/icons/products_kitchen.svg';
 const icon = await zip.file(iconPath).async('string');
 zip.file(iconPath, icon.replace(/#6740ac/gi, '#4a9b8f'), { date });

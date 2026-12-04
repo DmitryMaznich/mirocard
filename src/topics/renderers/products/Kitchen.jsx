@@ -6,7 +6,6 @@ import "./kitchen.css";
 // One picture of a whole kitchen (docs/products-design-brief.md, 10; art/kitchen-room.webp, 3:2): on the
 // left a separate table with a big shopping bag, the purchase is taken out of it onto the table next to the
 // bag; in the middle the cupboard with the worktop (bread box, fruit platter), on the right the open fridge.
-// Step 1 lays the closed-freezer picture over the open freezer. Step 3 comes closer to the fridge.
 // All geometry is in pixels of the picture as generated (5056 × 3392); the shipped file may be smaller.
 const W = 5056;
 const H = 3392;
@@ -19,6 +18,8 @@ const FRIDGE_TOP = b(3412, 621, 847, 310);
 const FRIDGE_SHELF = b(3412, 945, 847, 369);
 const CRISPER = b(3415, 1648, 793, 279);
 const CUPBOARD_TOP = b(2050, 1840, 1110, 395);
+// The cupboard: its upper shelf for grains and cans, the crate on its lower shelf for potatoes and onions;
+// the bread box and the fruit platter on the worktop.
 const PLACES = {
   fridge: { box: b(3412, 621, 847, 1330), shelves: [
     { box: CRISPER, size: 150, floor: 30, max: 10, drawer: true },
@@ -26,36 +27,18 @@ const PLACES = {
     { box: FRIDGE_TOP, size: 190, floor: 12, max: 8, drawer: false },
   ] },
   freezer: { box: b(3421, 2085, 820, 668), shelves: [{ box: b(3421, 2085, 820, 668), size: 220, floor: 40, max: 9 }] },
-  cupboard: { box: b(2050, 1840, 1110, 860), shelves: [
-    { box: CUPBOARD_TOP, size: 185, floor: 0, max: 10 },
-    { box: b(2050, 2280, 540, 420), size: 185, floor: 10, max: 4 },
-  ] },
-  // step 3, inside the fridge
-  door: { box: b(4269, 725, 531, 1202), shelves: [{ box: b(4269, 1500, 531, 430), size: 170, floor: 30, max: 3 }] },
-  ready: { box: FRIDGE_TOP, shelves: [{ box: FRIDGE_TOP, size: 145, floor: 12, max: 10 }] },
-  raw: { box: FRIDGE_SHELF, shelves: [{ box: FRIDGE_SHELF, size: 190, floor: 18, max: 8 }] },
-  drawer: { box: CRISPER, shelves: [{ box: CRISPER, size: 150, floor: 30, max: 10 }] },
-};
-// Step 4, the whole kitchen: the cupboard's upper shelf for grains and cans, the crate on its lower shelf
-// for potatoes and onions, the bread box and the fruit platter on the worktop.
-const WHOLE_KITCHEN = {
   cupboard: { box: CUPBOARD_TOP, shelves: [{ box: CUPBOARD_TOP, size: 185, floor: 0, max: 10 }] },
   dark: { box: b(2050, 2280, 1110, 420), shelves: [{ box: b(2610, 2375, 495, 300), size: 170, floor: 70, max: 6 }] },
   breadbox: { box: b(1998, 1445, 514, 263), shelves: [{ box: b(1998, 1445, 514, 263), size: 230, floor: -10, max: 2 }] },
   fruitBowl: { box: b(2620, 1440, 615, 268), shelves: [{ box: b(2620, 1420, 615, 290), size: 140, floor: 40, max: 8 }] },
 };
-const placeOf = (zone, step) => (step === 4 && WHOLE_KITCHEN[zone]) || PLACES[zone];
 // The purchase stands on the table to the right of the bag; its word above it. What is still to unpack
 // sticks out of the open bag: between the room picture and the bag's front panel (kitchen-room-bag-front).
 const TABLE_SPOT = b(1405, 1520, 370, 570);
 const IN_BAG = b(250, 740, 1130, 560);
 const IN_BAG_SHOWN = 4;
-const FREEZER_CLOSED = b(3294, 1996, 1762, 1077);
-// The part of the picture each step must show (the rest of the room shows around it when the screen allows).
-const VIEWS = {
-  room: b(0, 250, W, 2850),
-  fridge: b(700, 480, W - 700, 1700),
-};
+// The part of the picture that must be seen (the rest of the room shows around it when the screen allows).
+const VIEW = b(0, 250, W, 2850);
 
 const kitchenWords = {
   fridge: ["Холодильник", "Hladilnik", "Fridge"],
@@ -64,10 +47,6 @@ const kitchenWords = {
   dark: ["Картофель и лук", "Krompir in čebula", "Potatoes and onions"],
   breadbox: ["Хлебница", "Krušnik", "Bread box"],
   fruitBowl: ["Фрукты", "Sadje", "Fruit"],
-  door: ["Дверца", "Vrata", "Door"],
-  ready: ["Готовое", "Pripravljeno", "Ready to eat"],
-  raw: ["Сырое", "Surovo", "Raw"],
-  drawer: ["Овощи", "Zelenjava", "Vegetables"],
   turn: ["Поверните планшет", "Obrnite tablico", "Turn the tablet"],
   turnWhy: ["Раскладка покупок — на горизонтальном экране", "Pospravljanje živil je na vodoravnem zaslonu", "Putting groceries away works with the screen sideways"],
 };
@@ -98,8 +77,8 @@ function onShelves(place, items) {
   });
 }
 
-function Place({ zone, step, items, state, choose, disabled, topicId, language, raiseId }) {
-  const place = placeOf(zone, step);
+function Place({ zone, items, state, choose, disabled, topicId, language, raiseId }) {
+  const place = PLACES[zone];
   const label = productsText(kitchenWords[zone], language);
   const placed = onShelves(place, items);
   const shelves = place.shelves.map((shelf, index) =>
@@ -127,26 +106,23 @@ function Turn({ language }) {
 /**
  * One board of the kitchen ladder. `onTable` is the purchase standing on the table (dragged from there),
  * `word` its word and sound button above it, `done` what stands there at the end, `hint` the 💡 button.
- * Without `choose` it is a still picture (the settings preview). `veiled` places are not on the board:
- * for the freezer that means its door is closed.
+ * Without `choose` it is a still picture (the settings preview).
  */
 export default function Kitchen({
-  scene = "kitchen", step, zones, veiled = [], stored = [], states = {}, raiseId, choose, disabled,
+  zones, stored = [], states = {}, raiseId, choose, disabled,
   topicId, language, onTable = null, word = null, done = null, hint = null, preview = false, sceneRef, inBag = [],
 }) {
-  const view = VIEWS[scene === "fridge" ? "fridge" : "room"];
-  const style = { "--vx": view.x, "--vy": view.y, "--vw": view.w, "--vh": view.h };
+  const style = { "--vx": VIEW.x, "--vy": VIEW.y, "--vw": VIEW.w, "--vh": VIEW.h };
   return <>
-    <div ref={sceneRef} className={`pk-room pk-room--${scene}${preview ? " pk-room--preview" : ""}`} style={style}>
+    <div ref={sceneRef} className={`pk-room${preview ? " pk-room--preview" : ""}`} style={style}>
       <div className="pk-scene">
         <Art file="kitchen-room" topicId={topicId} className="pk-art" />
-        {veiled.includes("freezer") && <Art file="freezer-closed" topicId={topicId} className="pk-art-part" style={box(FREEZER_CLOSED)} />}
         <span className="pk-in-bag" style={box(IN_BAG)}>
           {inBag.slice(0, IN_BAG_SHOWN).map((product, index) => <Kept key={product.id} product={product} topicId={topicId} raise={false} lean={index} />)}
         </span>
         <Art file="bag-front" topicId={topicId} className="pk-art" />
         {zones.map(zone =>
-          <Place key={zone} zone={zone} step={step} items={stored.filter(item => item.zone === zone)} state={states[zone]}
+          <Place key={zone} zone={zone} items={stored.filter(item => item.zone === zone)} state={states[zone]}
             choose={choose} disabled={disabled} topicId={topicId} language={language} raiseId={raiseId} />)}
         <div className="pk-table-spot" style={box(TABLE_SPOT)}>
           {onTable}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTopicFile } from "@/shared/hooks/useTopicFile";
 import Button from "@/shared/components/Button";
 import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WORD, groups, productsText } from "./modes";
-import { isDrawerFood, kitchenStep, kitchenSteps } from "./engine";
+import { isDrawerFood, kitchenBoard } from "./engine";
 import Kitchen from "./Kitchen";
 import "./products.css";
 
@@ -67,9 +67,8 @@ function ProductPhoto({ product, topicId, language, showLabel = true }) {
   </div>;
 }
 
-export function ProductsKitchenPreview({ params, language, topicId }) {
-  const board = kitchenSteps[kitchenStep(params)];
-  return <Kitchen preview step={kitchenStep(params)} scene={board.scene} zones={board.zones} veiled={board.veiled} language={language} topicId={topicId} />;
+export function ProductsKitchenPreview({ language, topicId }) {
+  return <Kitchen preview zones={kitchenBoard.zones} language={language} topicId={topicId} />;
 }
 
 function flyingCopy(node, left, top) {
@@ -248,7 +247,7 @@ export default function ProductsTask({
     </>;
     const done = completed && <><span className="pk-done-check"><Icon name="check" /></span><Button onClick={onFinishWardrobe}>{text("finish")}</Button></>;
     return <div className="session-body products-stage products-stage--kitchen" lang={language}>
-      <Kitchen sceneRef={scene} step={task.step} scene={task.scene ?? (task.board === "shelves" ? "fridge" : "kitchen")} zones={task.zones} veiled={task.veiled ?? []} stored={stored} states={states}
+      <Kitchen sceneRef={scene} zones={kitchenBoard.zones} stored={stored.filter(item => kitchenBoard.zones.includes(item.zone))} states={states}
         raiseId={hintLevel >= 1 && sample && !answerStatus ? sample.product.id : null} choose={choose} disabled={blocked}
         topicId={topicId} language={language} onTable={onTable} word={word} done={done} hint={hintButton}
         inBag={task.inBag ?? []} />

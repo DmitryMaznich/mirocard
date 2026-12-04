@@ -11,7 +11,7 @@
       "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
       "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
     },
-    "version": "1.2.1",
+    "version": "1.2.2",
     "minAppVersion": "1.1.287",
     "renderer": "flashcards",
     "customModesOnly": true,

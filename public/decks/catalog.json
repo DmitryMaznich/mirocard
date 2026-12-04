@@ -110,7 +110,7 @@
     },
     {
       "id": "products_basic",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "title": {
         "ru": "Продукты",
         "sl": "Živila",
@@ -127,7 +127,7 @@
         "sl",
         "en"
       ],
-      "url": "./decks/products_basic_v1.2.1.zip",
+      "url": "./decks/products_basic_v1.2.2.zip",
       "status": "release",
       "access": "paid"
     },

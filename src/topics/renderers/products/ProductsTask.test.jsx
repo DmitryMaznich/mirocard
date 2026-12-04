@@ -96,14 +96,14 @@ describe('products learning interaction', () => {
     expect(container.querySelectorAll('.products-answer img')).toHaveLength(0);
   });
   const milk = { ...apple, id: 'milk', names: ['Молоко', 'Mleko', 'Milk'], variant: { image: 'milk.webp' } };
-  const kitchenTask = { ...find, type: PRODUCT_KITCHEN, step: 1, scene: 'kitchen', zones: ['fridge', 'cupboard'], veiled: ['freezer'],
+  const kitchenTask = { ...find, type: PRODUCT_KITCHEN, zones: ['fridge', 'freezer', 'cupboard', 'dark', 'breadbox', 'fruitBowl'],
     correct: 'cupboard', seed: [{ product: milk, zone: 'fridge' }, { product: pear, zone: 'cupboard' }], placed: [] };
   it('keeps the seed and completed purchases visible and disables an already accepted purchase', async () => {
     await mount(kitchenTask, { sessionStatus: 'answer_correct' });
     expect(container.querySelectorAll('.pk-kept-item')).toHaveLength(3);
     expect(container.querySelector('[data-zone=cupboard]').disabled).toBe(true);
     expect(container.querySelector('[data-zone=cupboard]').dataset.state).toBe('correct');
-    expect(container.querySelector('[data-zone=freezer]')).toBeNull();
+    expect(container.querySelectorAll('[data-zone]')).toHaveLength(6);
   });
   it('a mistake changes nothing on the board; the hint lifts the sample, then pulses the place', async () => {
     await mount(kitchenTask);

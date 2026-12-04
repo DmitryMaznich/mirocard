@@ -1,34 +1,19 @@
 import { shuffle } from "@/shared/utils/shuffle";
 import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WORD, productLanguage, readingGroups } from "./modes";
 
-// Kitchen ladder (docs/products-review-2026-12-03.md, «Продвинутая раскладка»): every step is its own
-// board, places never move. Step 1 — two places, step 2 — plus the freezer, step 3 — inside the fridge.
-export const kitchenSteps = {
-// Basket sizes doubled on the owner's request (2026-12-04): 16 purchases (step 3 — 14, few door and raw foods).
-  1: { scene: "kitchen", zones: ["fridge", "cupboard"], veiled: ["freezer"], perZone: 8 },
-  2: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard"], perZone: 6, total: 16 },
-  3: { scene: "fridge", zones: ["door", "ready", "raw", "drawer"], perZone: 6 },
-  // The whole kitchen: not every food goes into the fridge. The cupboard splits into a shelf for
-  // grains and cans and a crate below for potatoes and onions; bread box and fruit bowl stand on the worktop.
-  4: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], perZone: 5, total: 20 },
-};
-export const storageZones = Object.fromEntries(Object.entries(kitchenSteps).map(([step, { zones }]) => [step, zones]));
+// The kitchen (docs/products-review-2026-12-03.md, «Продвинутая раскладка»): one board, the whole kitchen,
+// places never move. The ladder of steps (two places → + freezer → fridge shelves → whole kitchen) was
+// dropped on the owner's request on 2026-12-04: the mode is the whole kitchen, basket after basket, until
+// the adult ends the lesson (a new basket per round, useSessionEngine). The cupboard splits into a shelf for
+// grains and cans and a crate below for potatoes and onions; bread box and fruit platter stand on the worktop.
+export const kitchenBoard = { zones: ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], perZone: 5, total: 20 };
 
-export function kitchenStep(params = {}) {
-  const step = Number(params.kitchenStep);
-  if (kitchenSteps[step]) return step;
-  // Deck ≤ 1.1.x stored the board instead of the step.
-  return params.productBoard === "shelves" ? 3 : params.productBoard === "storage" ? 2 : 1;
-}
-
-// Where a card belongs on a board, read from `card.storage` (topic.json): `place`, and inside the fridge
-// `shelf`. Ambiguous foods (tomatoes, grapes, basil), a fridge food with no shelf of its own (eggs: door
-// or shelf depends on the fridge) and places a board does not have never get into its basket.
-function zoneOn(product, step) {
+// Where a card belongs, read from `card.storage` (topic.json). Ambiguous foods (tomatoes, grapes, basil)
+// never get into a basket.
+function zoneOn(product) {
   const storage = product.storage;
   if (!storage || storage.ambiguous) return null;
-  const zone = step === 3 ? storage.place === "fridge" && storage.shelf : storage.place;
-  return kitchenSteps[step].zones.includes(zone) ? zone : null;
+  return kitchenBoard.zones.includes(storage.place) ? storage.place : null;
 }
 
 // In the whole fridge vegetables and berries go into the crisper drawers (Kitchen.jsx).
@@ -46,12 +31,11 @@ const withStorage = cards => cards.some(card => card.storage) ? cards
 
 const firstVariant = product => ({ ...product, variant: product.variants[0] });
 
-function kitchenTasks(cards, params, base) {
-  const step = kitchenStep(params);
-  const board = kitchenSteps[step];
+function kitchenTasks(cards, base) {
+  const board = kitchenBoard;
   const byZone = new Map(board.zones.map(zone => [zone, []]));
   for (const product of withStorage(cards)) {
-    const zone = zoneOn(product, step);
+    const zone = zoneOn(product);
     if (zone) byZone.get(zone).push({ product });
   }
   // One food already stands in (almost) every place: the board is a kitchen, not empty boxes, and
@@ -76,8 +60,7 @@ function kitchenTasks(cards, params, base) {
   }
   const items = shuffle(chosen).map(({ product, zone }) => ({ product: firstVariant(product), zone }));
   return items.map(({ product, zone }, index) => ({
-    ...base, step, scene: board.scene, product, correct: zone,
-    zones: board.zones, veiled: board.veiled ?? [], seed, placed: items.slice(0, index).map(({ product: placed, zone: at }) => ({ product: placed, zone: at })),
+    ...base, product, correct: zone, zones: board.zones, seed, placed: items.slice(0, index).map(({ product: placed, zone: at }) => ({ product: placed, zone: at })),
     // what is still in the bag after this purchase (drawn sticking out of it)
     inBag: items.slice(index + 1).map(item => item.product),
   }));
@@ -137,7 +120,7 @@ function categoryExamples(cards, zones) {
 function makeProductTasks(type, cards, params = {}) {
   const language = productLanguage(params);
   const base = { type, language, singleResponse: type !== PRODUCT_INTRO };
-  if (type === PRODUCT_KITCHEN) return kitchenTasks(cards, params, base);
+  if (type === PRODUCT_KITCHEN) return kitchenTasks(cards, base);
   if (type === PRODUCT_SORT) {
     const rule = Object.hasOwn(groupRules, params.productRule) || ["origin", "pack"].includes(params.productRule) ? params.productRule : "fruitVeg";
     return sortTrials(cards, rule).map(trial => ({

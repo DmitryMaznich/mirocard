@@ -21,6 +21,7 @@ import { ENGINE_REGISTRY } from "@/topics/renderers/engineRegistry";
 import { FIGURE_GRID_ID } from "@/topics/renderers/drawing/figureGrid.js";
 import { aboutMeHistory, insertRetryTrial } from "@/topics/renderers/my_people/engine";
 import { generateNumberPath } from "@/topics/renderers/math_houses/numberPath.js";
+import { generateProductTasks } from "@/topics/renderers/products/engine";
 import { normalizeNumberPathParams } from "@/topics/renderers/math_houses/numberPathConfig.js";
 import { createSessionState, markSessionAction, handleAnswer, handleAdvance, handleQualityAnswer, handleInstantCorrect, handleInstantIncorrect, handleInPlaceIncorrect, handleStreakReset, computeSessionRecord, withWork } from "./sessionEngine";
 import { persistSessionRecord } from "./sessionPersistence";
@@ -672,6 +673,11 @@ export function useSessionEngine() {
     const next = handleAdvance(state);
     if (state.mode?.type === "number_path" && state.taskIndex + 1 >= state.tasks.length && next.status === "task_active") {
       const tasks = generateNumberPath(topicRecord.cards, sessionParams, state.tasks);
+      return tasks.length ? { ...next, tasks } : next;
+    }
+    // «Продукты» → «Разложи покупки» goes round until the adult ends it: an empty bag brings a new basket.
+    if (state.mode?.type === PRODUCT_KITCHEN && state.taskIndex + 1 >= state.tasks.length && next.status === "task_active") {
+      const tasks = generateProductTasks(PRODUCT_KITCHEN, topicRecord.cards, sessionParams);
       return tasks.length ? { ...next, tasks } : next;
     }
     if (!isMyPeopleRoundEnd) return next;
