@@ -62,7 +62,7 @@ export function usePdfSaver() {
 // the paper differed from the screen); another variant to print — «Новые числа» first.
 export default function PdfDialog({ test, onClose }) {
   const layout = useMemo(() => layoutTest(test), [test]);
-  const [answers, setAnswers] = useState(true);
+  const [answers, setAnswers] = useState(false); // off by default (owner, 2026-12-06): usually only the sheet is printed
   const pdf = usePdfSaver();
   const { job } = pdf;
   const pages = layout.pages.length;
