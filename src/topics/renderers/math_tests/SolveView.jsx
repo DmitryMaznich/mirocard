@@ -12,7 +12,7 @@ import { NARROW_QUERY, useMediaQuery } from "./hooks.js";
 import { IconBack, IconVideo } from "./icons";
 
 // how big one notebook cell is on screen while solving; 24 on a phone so two column examples stand side by side
-const CELL_PX = { wide: 38, narrow: 34 }; // +20 % (owner, 2026-12-03: was 32 / 28; 2026-11-30: 27 / 24)
+const CELL_PX = { wide: 46, narrow: 40 }; // +20 % (owner, 2026-12-06: was 38 / 34; 2026-12-03: 32 / 28; 2026-11-30: 27 / 24)
 const MIN_CELL_PX = 22; // a slightly wider example gets cells this small before it is broken into lines
 
 const SIGN_KEYS = [{ v: "add", label: "+", aria: "Плюс" }, { v: "subtract", label: "−", aria: "Минус" }];
@@ -150,11 +150,18 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
   const filled = graded.filter((b) => (values[b.key] ?? "") !== "").length;
   const checked = marks !== null;
 
-  // the focused box stays in view (the sheet scrolls itself on a phone)
+  // the focused box stays in view — the sheet moves only when the box is out of sight (owner, 2026-12-06: it was
+  // centred on every move, so the canvas jumped even when the next box was right there on the screen)
   useEffect(() => {
     if (!focus || checked) return;
-    const el = canvasRef.current?.querySelector(`[data-blank="${focus}"]`);
-    el?.scrollIntoView?.({ behavior: "smooth", block: "center", inline: "nearest" });
+    const box = canvasRef.current;
+    const el = box?.querySelector(`[data-blank="${focus}"]`);
+    if (!el || !box) return;
+    const r = el.getBoundingClientRect();
+    const v = box.getBoundingClientRect();
+    const m = 12; // a box touching the edge counts as out of sight
+    if (r.top >= v.top + m && r.bottom <= v.bottom - m && r.left >= v.left && r.right <= v.right) return;
+    el.scrollIntoView?.({ behavior: "smooth", block: "center", inline: "nearest" });
   }, [focus, checked]);
 
   const nextOpen = useCallback((key, dir = 1) => {
