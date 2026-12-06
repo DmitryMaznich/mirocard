@@ -7,6 +7,7 @@ import {
   importTopic,
   getTopicRecord,
   listTopicRecords,
+  listTopicSummaries,
   deleteTopicRecord,
   TopicImportError,
 } from "./topicLoader";
@@ -165,6 +166,36 @@ describe("importTopic — valid cases", () => {
     expect(record.cards).toHaveLength(1);
     expect(record.installedAt).toBeTruthy();
     expect(record.modes.every((mode) => mode.ui?.icon)).toBe(true);
+  });
+
+  it("stores a card image once and reads it back as photo and imageUrl", async () => {
+    const db = await freshDb();
+    await importTopic(db, await makeObjectTopicZip(), "2.0.0");
+
+    const stored = await kv.get(db, "topic:test_clothes");
+    expect(stored.cards[0].photo).toMatch(/^data:/);
+    expect(stored.cards[0].imageUrl).toBeUndefined();
+
+    const record = await getTopicRecord(db, "test_clothes");
+    expect(record.cards[0].imageUrl).toBe(record.cards[0].photo);
+  });
+
+  it("drops the second image copy of a record stored before the dedupe", async () => {
+    const db = await freshDb();
+    await importTopic(db, await makeObjectTopicZip(), "2.0.0");
+    const stored = await kv.get(db, "topic:test_clothes");
+    await kv.set(db, "topic:test_clothes", { ...stored, cards: stored.cards.map((c) => ({ ...c, imageUrl: c.photo })) });
+
+    const [record] = await listTopicRecords(db);
+    expect(record.cards[0].imageUrl).toBe(record.cards[0].photo);
+  });
+
+  it("lists light topic summaries for the account sync and forgets deleted topics", async () => {
+    const db = await freshDb();
+    await importTopic(db, await makeObjectTopicZip(), "2.0.0");
+    expect(await listTopicSummaries(db)).toEqual([{ meta: { id: "test_clothes" } }]);
+    await deleteTopicRecord(db, "test_clothes");
+    expect(await listTopicSummaries(db)).toEqual([]);
   });
 
   it("imports a procedural topic (no image files)", async () => {
