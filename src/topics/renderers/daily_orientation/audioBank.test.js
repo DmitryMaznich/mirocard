@@ -60,23 +60,10 @@ describe("daily orientation clip bank", () => {
     expect(weekWagonClipKeys(new Date(2026, 9, 16), 3)).toEqual(["weekday_5"]);
   });
 
-  // TEMPORARY (2026-09-25): the first generation run hit Gemini's daily TTS
-  // quota at hour_18, so hours 18-23 and every minute clip are still missing
-  // and the Время card falls back to browser TTS. Re-run
-  // `node scripts/generate-daily-orientation-audio.mjs` (it resumes), then
-  // delete this set so the test demands the complete bank again.
-  const NOT_YET_RECORDED = new Set([
-    ...[18, 19, 20, 21, 22, 23].map((hours) => `hour_${hours}`),
-    ...Array.from({ length: 60 }, (_, minutes) => `min_${String(minutes).padStart(2, "0")}`),
-    // 2026-10-14: the week modal's two phrases, added without GEMINI_API_KEY in that session.
-    "week_one",
-    "week_again",
-  ]);
-
   it("has a recorded file for every clip", () => {
     const dir = join(process.cwd(), "public", "audio", "daily-orientation");
     const missing = AUDIO_ENTRIES
-      .filter((entry) => !NOT_YET_RECORDED.has(entry.key) && !existsSync(join(dir, `${entry.key}.mp3`)))
+      .filter((entry) => !existsSync(join(dir, `${entry.key}.mp3`)))
       .map((entry) => entry.key);
     expect(missing).toEqual([]);
   });

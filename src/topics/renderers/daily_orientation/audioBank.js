@@ -32,12 +32,14 @@ export const DAYPART_WORDS = {
   night: "ночь",
 };
 
+// As the card says it: «Сегодня солнечно / идёт дождь» (2026-12-06; the old
+// «Погода солнечная» clips were not how anyone talks).
 export const WEATHER_WORDS = {
-  sunny: "солнечная",
-  cloudy: "пасмурная",
-  rain: "дождливая",
-  snow: "снежная",
-  fog: "туманная",
+  sunny: "солнечно",
+  cloudy: "пасмурно",
+  rain: "идёт дождь",
+  snow: "идёт снег",
+  fog: "туман",
 };
 
 const PAST_VERB_KEY = { был: "lead_yesterday_m", была: "lead_yesterday_f", было: "lead_yesterday_n" };
@@ -49,7 +51,6 @@ const LEADS = [
   { key: "lead_yesterday_f", text: "Вчера была" },
   { key: "lead_yesterday_n", text: "Вчера было" },
   { key: "lead_tomorrow", text: "Завтра будет" },
-  { key: "lead_weather", text: "Погода" },
 ].map((entry) => ({ ...entry, tone: "lead" }));
 
 // The week modal's "Дни недели по порядку": the days are named with the
@@ -114,7 +115,7 @@ export function seasonClipKeys(date, offset) {
 }
 
 export function weatherClipKeys(weatherId) {
-  return ["lead_weather", `weather_${weatherId}`];
+  return ["lead_today", `weather_${weatherId}`];
 }
 
 export function daypartClipKeys(daypartId) {
