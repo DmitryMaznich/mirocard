@@ -1706,6 +1706,15 @@
       "title": "Прописи — диктант",
       "items": [
         {
+          "id": "audio/propis-dictation/cue_capital.mp3",
+          "key": "cue_capital",
+          "path": "audio/propis-dictation/cue_capital.mp3",
+          "url": "/audio/propis-dictation/cue_capital.mp3",
+          "label": "cue_capital",
+          "category": "Прочее",
+          "version": "ed3e46b7389fb0f5"
+        },
+        {
           "id": "audio/propis-dictation/lo_а.mp3",
           "key": "lo_а",
           "path": "audio/propis-dictation/lo_а.mp3",
