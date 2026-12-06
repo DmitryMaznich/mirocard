@@ -13887,6 +13887,14 @@ kbd {
 /* general-sibling, not adjacent: BooleanParam's optional hint renders as its
    own element right after the row, which would break a plain `+` chain */
 .param-plate .param-row ~ .param-row { border-top: 1px solid #eef2f1; }
+/* CheckBlock: ticks in one plate (ParamsScreen.jsx) */
+.param-check-block__title { font-weight: 700; padding: 12px 16px 2px; }
+.param-check-block .param-check-row { padding-top: 8px; padding-bottom: 8px; }
+.param-check-block .param-row ~ .param-row { border-top: none; }
+.param-check { display: flex; align-items: center; gap: 12px; flex: 1; min-height: 40px; padding: 0; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.param-check:disabled { cursor: default; }
+.param-check__box { flex: none; width: 24px; height: 24px; border: 2px solid #b9c9c5; border-radius: 6px; background: #fff; box-sizing: border-box; }
+.param-check--on .param-check__box { border-color: #1c7a6e; background: #1c7a6e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; }
 .param-section__header {
   font-size: 0.72rem;
   font-weight: 700;

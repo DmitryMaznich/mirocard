@@ -880,6 +880,25 @@ function BooleanParam({ label, hint, value, onChange, disabled, info, onShowInfo
   );
 }
 
+// `block: { ru: "Голос называет" }` on boolean params: the consecutive on/off choices of one kind as ticks in one plate under a
+// small title (propis2 dictation, 2026-12-06: «what the voice says» — signs, capitals), instead of a card with a switch and a hint each.
+function CheckBlock({ title, items }) {
+  return (
+    <div className="param-plate param-check-block">
+      <div className="param-check-block__title">{title}</div>
+      {items.map(({ key, label, value, disabled, onChange, info, onShowInfo }) => (
+        <div key={key} className={`param-row param-check-row${disabled ? " param-row--disabled" : ""}`}>
+          <button type="button" role="checkbox" aria-checked={Boolean(value)} className={`param-check${value ? " param-check--on" : ""}`} disabled={disabled} onClick={() => onChange(!value)}>
+            <span className="param-check__box" aria-hidden="true" />
+            <span className="param-label">{label}</span>
+          </button>
+          {info ? <ParamLabel label="" info={info} onShowInfo={(x) => onShowInfo({ ...x, title: label })} /> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // Two-segment switch: left side is a text label (the "off" state), right side is a
 // small preview of the actual visual it turns on — used where the setting IS a choice
 // between two concrete looks, so showing the look directly reads faster than a label.
@@ -2564,9 +2583,25 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
           }
         }
 
+        // `block` (CheckBlock): rendered once, where its first visible member stands
+        const shown = (def) => !def.showWhen || Object.entries(def.showWhen).every(([k, v]) => showWhenMatches(params[k] ?? mode.params?.[k]?.default, v));
+        const blockDone = new Set();
+        const renderEntry = ([key, def]) => {
+          if (!def.block || def.type !== "boolean") return renderParam(key, def);
+          if (!shown(def)) return null;
+          const name = setupText(def.block);
+          if (blockDone.has(name)) return null;
+          blockDone.add(name);
+          const items = ungrouped.filter(([, d]) => d.block && d.type === "boolean" && setupText(d.block) === name && shown(d)).map(([k, d]) => ({
+            key: k, label: setupText(d.label) || k, value: params[k] ?? d.default ?? false, disabled: d.dependsOn ? !params[d.dependsOn] : false,
+            onChange: (v) => setParams((p) => ({ ...p, [k]: v })), info: setupInfo(d.info), onShowInfo: setActiveInfo,
+          }));
+          return <CheckBlock key={`block:${name}`} title={name} items={items} />;
+        };
+
         return (
           <>
-            {ungrouped.map(([key, def]) => renderParam(key, def))}
+            {ungrouped.map(renderEntry)}
             {Object.entries(sectionMap).map(([sectionName, entries]) => (
               <div key={sectionName} className="param-section">
                 <div className="param-section__header">{setupText(sectionName)}</div>

@@ -76,7 +76,9 @@ describe("propis2 writing languages", () => {
     expect(multi.words).toEqual(ru.words);
     expect(multi.texts).toEqual(ru.texts);
     const dict = (rec) => rec.modes.find((m) => m.type === "dictation");
-    expect(dict(multi).params).toEqual(dict(ru).params); // the dictation's settings: no language (Russian only)
+    // the dictation's settings: no language (Russian only); the same settings as then, plus «с заглавной буквы» (2026-12-06; labels,
+    // hints and the «Голос называет» block of the settings screen changed since)
+    expect(Object.keys(dict(multi).params).filter((k) => k !== "capitalCue")).toEqual(Object.keys(dict(ru).params));
     const lettersDict = (rec) => JSON.stringify(generateTasks(dict(rec), rec, 10, { level: "letters", itemCount: 999 })[0].items.map((i) => i.display).sort());
     expect(lettersDict(multi)).toBe(lettersDict(ru));
   });
