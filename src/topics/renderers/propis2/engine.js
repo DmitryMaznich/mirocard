@@ -80,7 +80,7 @@ function dictationTask(topicRecord, sessionParams) {
 const SYLLABLE_PAUSE_MS = 450;
 function syllableAudio(word) {
   if ((word.syllables?.length ?? 0) < 2) return undefined;
-  return word.syllables.map((syl, i) => ({ key: syllableDictationKey(syl), pauseAfterMs: i < word.syllables.length - 1 ? SYLLABLE_PAUSE_MS : 0 }));
+  return word.syllables.map((syl, i) => ({ key: syllableDictationKey(syl), letters: syl.length, pauseAfterMs: i < word.syllables.length - 1 ? SYLLABLE_PAUSE_MS : 0 }));
 }
 
 // Pauses of the dictation with the signs voiced (ms). A text: the child writes the piece, then hears the sign. A letter or word: the sign

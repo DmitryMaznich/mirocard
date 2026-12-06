@@ -55,18 +55,18 @@ describe("propis2 dictation screen", () => {
     const task = { type: "dictation", level: "words", items: [{ key: "w1", display: "молоко", syllableAudio }], repeatLimit: 2, syllablesOn: true };
     act(() => root.render(<DictationScreen task={task} onClose={() => {}} />));
     const syl = () => host.querySelector(".p2d-syl");
-    expect(host.querySelectorAll(".p2d-arc")).toHaveLength(3);
+    expect(host.querySelectorAll(".p2d-tile")).toHaveLength(3);
     expect(syl().disabled).toBe(true); // the word sounds first
     act(() => FakeAudio.all[0].end());
     act(() => vi.runAllTimers());
     expect(syl().disabled).toBe(false);
     act(() => syl().click());
     expect(FakeAudio.all.at(-1).url).toContain("syl_мо");
-    expect(host.querySelector(".p2d-arc.is-now")).toBe(host.querySelectorAll(".p2d-arc")[0]);
+    expect(host.querySelector(".p2d-tile.is-now")).toBe(host.querySelectorAll(".p2d-tile")[0]);
     act(() => FakeAudio.all.at(-1).end());
     act(() => vi.advanceTimersByTime(450));
     expect(FakeAudio.all.at(-1).url).toContain("syl_ло");
-    expect(host.querySelector(".p2d-arc.is-now")).toBe(host.querySelectorAll(".p2d-arc")[1]);
+    expect(host.querySelector(".p2d-tile.is-now")).toBe(host.querySelectorAll(".p2d-tile")[1]);
     expect(host.querySelectorAll(".p2d-listen.is-left")).toHaveLength(1); // one of two listens spent
   });
 
