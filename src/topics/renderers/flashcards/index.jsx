@@ -834,7 +834,8 @@ export default function FlashcardsRenderer({ task, mode, sessionParams, topicId,
   if (task?.type === CLOTHES_SORT) {
     return <ClothesSortTask task={task} topicId={topicId} sessionStatus={sessionStatus}
       interactionDisabled={interactionDisabled} rewardAttemptBlocked={rewardAttemptBlocked}
-      onCorrect={onCorrect} onStreakReset={onStreakReset} onFinishWardrobe={onFinishWardrobe} />;
+      onCorrect={onCorrect} onStreakReset={onStreakReset} onFinishWardrobe={onFinishWardrobe}
+      soundEnabled={soundEnabled} playTopicFile={playTopicFile} />;
   }
   const TaskRenderer = TASK_RENDERERS[task?.type];
   if (!TaskRenderer) return <div className="session-body">Неизвестный тип задания: {task?.type}</div>;

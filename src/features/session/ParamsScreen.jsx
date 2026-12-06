@@ -1,7 +1,7 @@
 import { ProductsKitchenPreview } from "@/topics/renderers/products/ProductsTask";
 import { PRODUCT_KITCHEN, productLanguage } from "@/topics/renderers/products/modes";
 import { WardrobePreview } from "@/topics/renderers/clothes_sort/WardrobeBoard";
-import { CLOTHES_SORT, getSortVariant } from "@/topics/renderers/clothes_sort/mode";
+import { CLOTHES_SORT, getSortVariant, isWardrobeVariant, wardrobeZoneIds } from "@/topics/renderers/clothes_sort/mode";
 import { loadTopicFileUrl } from '@/shared/hooks/useTopicFile';
 import DrawingCover from '@/topics/renderers/drawing/DrawingCover';
 import { FIGURE_GRID_ID, FIGURE_GRID_MODE, normalizeFigureGrid } from '@/topics/renderers/drawing/figureGrid.js';
@@ -877,6 +877,25 @@ function BooleanParam({ label, hint, value, onChange, disabled, info, onShowInfo
       </div>
       {hint ? <div className="param-hint param-hint--under-row">{hint}</div> : null}
     </>
+  );
+}
+
+// `block: { ru: "Голос называет" }` on boolean params: the consecutive on/off choices of one kind as ticks in one plate under a
+// small title (propis2 dictation, 2026-12-06: «what the voice says» — signs, capitals), instead of a card with a switch and a hint each.
+function CheckBlock({ title, items }) {
+  return (
+    <div className="param-plate param-check-block">
+      <div className="param-check-block__title">{title}</div>
+      {items.map(({ key, label, value, disabled, onChange, info, onShowInfo }) => (
+        <div key={key} className={`param-row param-check-row${disabled ? " param-row--disabled" : ""}`}>
+          <button type="button" role="checkbox" aria-checked={Boolean(value)} className={`param-check${value ? " param-check--on" : ""}`} disabled={disabled} onClick={() => onChange(!value)}>
+            <span className="param-check__box" aria-hidden="true" />
+            <span className="param-label">{label}</span>
+          </button>
+          {info ? <ParamLabel label="" info={info} onShowInfo={(x) => onShowInfo({ ...x, title: label })} /> : null}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -1839,7 +1858,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   // its own offers «Смотреть видео» on the summary when it was gone through to the end. Kept with the
   // mode's params (link.params), so it rides the existing sync and lands in the session's paramsSnapshot.
   const isKitchen = mode?.type === PRODUCT_KITCHEN;
-  const isWardrobe = mode?.type === CLOTHES_SORT && getSortVariant(params) === "wardrobe";
+  const isWardrobe = mode?.type === CLOTHES_SORT && isWardrobeVariant(getSortVariant(params));
   const endsOnItsOwn = sessionEndsOnItsOwn(mode, topicRecord?.meta.renderer);
   const studentRewardSettings = effectiveRewardSettings(student?.rewardSettings);
   const rewardLossMode = studentRewardSettings.lossMode;
@@ -2564,9 +2583,25 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
           }
         }
 
+        // `block` (CheckBlock): rendered once, where its first visible member stands
+        const shown = (def) => !def.showWhen || Object.entries(def.showWhen).every(([k, v]) => showWhenMatches(params[k] ?? mode.params?.[k]?.default, v));
+        const blockDone = new Set();
+        const renderEntry = ([key, def]) => {
+          if (!def.block || def.type !== "boolean") return renderParam(key, def);
+          if (!shown(def)) return null;
+          const name = setupText(def.block);
+          if (blockDone.has(name)) return null;
+          blockDone.add(name);
+          const items = ungrouped.filter(([, d]) => d.block && d.type === "boolean" && setupText(d.block) === name && shown(d)).map(([k, d]) => ({
+            key: k, label: setupText(d.label) || k, value: params[k] ?? d.default ?? false, disabled: d.dependsOn ? !params[d.dependsOn] : false,
+            onChange: (v) => setParams((p) => ({ ...p, [k]: v })), info: setupInfo(d.info), onShowInfo: setActiveInfo,
+          }));
+          return <CheckBlock key={`block:${name}`} title={name} items={items} />;
+        };
+
         return (
           <>
-            {ungrouped.map(([key, def]) => renderParam(key, def))}
+            {ungrouped.map(renderEntry)}
             {Object.entries(sectionMap).map(([sectionName, entries]) => (
               <div key={sectionName} className="param-section">
                 <div className="param-section__header">{setupText(sectionName)}</div>
@@ -2659,8 +2694,8 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 onChange={figureGrid => setParams(previous => ({ ...previous, figureGrid }))} />
             )}
             {paramsContent}
-            {isWardrobe && <WardrobePreview />}
-            {isKitchen && <ProductsKitchenPreview board={params.productBoard} language={productLanguage(params)} topicId={activeTopicId} />}
+            {isWardrobe && <WardrobePreview zones={wardrobeZoneIds(getSortVariant(params))} />}
+            {isKitchen && <ProductsKitchenPreview params={params} language={productLanguage(params)} topicId={activeTopicId} />}
             {isManualFigureSetTooSmall && (
               <div className="param-hint" role="alert">{tr("setup.minimumFigures", { count: MIN_FIGURES_FOR_REWARD })}</div>
             )}

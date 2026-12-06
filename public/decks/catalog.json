@@ -92,16 +92,16 @@
     },
     {
       "id": "clothes_basic",
-      "version": "1.2.0",
+      "version": "1.3.1",
       "title": {
         "ru": "Одежда",
         "en": "Clothing"
       },
       "description": {
-        "ru": "16 предметов одежды × 5 вариаций. Аудио произношение. Для детей от 3 лет.",
-        "en": "16 clothing items × 5 variations each. Audio pronunciation included."
+        "ru": "18 предметов одежды: фото, рисунок, силуэт. Аудио произношение, раскладка по шкафу. Для детей от 3 лет.",
+        "en": "18 clothing items: photos, a drawing and a silhouette. Audio pronunciation, wardrobe sorting."
       },
-      "url": "./decks/clothes_basic_v1.2.0.zip",
+      "url": "./decks/clothes_basic_v1.3.1.zip",
       "status": "beta",
       "access": "paid",
       "materialLanguages": [
@@ -110,7 +110,7 @@
     },
     {
       "id": "products_basic",
-      "version": "1.1.1",
+      "version": "1.2.1",
       "title": {
         "ru": "Продукты",
         "sl": "Živila",
@@ -127,7 +127,7 @@
         "sl",
         "en"
       ],
-      "url": "./decks/products_basic_v1.1.1.zip",
+      "url": "./decks/products_basic_v1.2.1.zip",
       "status": "release",
       "access": "paid"
     },
@@ -525,7 +525,7 @@
     },
     {
       "id": "propis2",
-      "version": "0.8.0",
+      "version": "0.8.2",
       "title": {
         "ru": "Прописи",
         "en": "Copybook"
@@ -534,7 +534,7 @@
         "ru": "Конструктор тетрадей по письму и тренажёры букв на русском, болгарском, казахском, английском и словенском: вы отмечаете свои языки, остальные не мешают. Прописные, печатные и книжные стили, страницы из элементов, букв, слов, цифр и текстов, готовые тетради, показ анимации, печать; режимы «Узнай букву», «Строчная и заглавная», «Диктант» (русский).",
         "en": "Handwriting notebook builder and letter trainers in Russian, Bulgarian, Kazakh, English and Slovenian: pick your languages, the others stay out of the way. Cursive, print and book styles, pages of elements, letters, words, digits and texts, ready notebooks, pen animation, printing; modes: Recognise the letter, Upper and lower case, Dictation (Russian)."
       },
-      "url": "./decks/propis2_v0.8.0.zip",
+      "url": "./decks/propis2_v0.8.2.zip",
       "status": "release",
       "access": "paid",
       "materialLanguages": [
@@ -797,16 +797,16 @@
     },
     {
       "id": "drawing",
-      "version": "0.57.0",
+      "version": "0.60.0",
       "title": {
         "ru": "Рисование",
         "en": "Drawing"
       },
       "description": {
-        "ru": "«Учимся делить лист» — первые упражнения на пропорции: делим лист на равные части, размещаем фигуры и сравниваем размеры. В режиме «Рисуем по шагам» тридцать рисунков на бумаге. Улыбчивая акула из 30 шагов: простое песочное дно, камешки, водоросли и морская звезда; в конце акула моргает, покачивает хвостом и уплывает влево с пузырьками. Мальчик в кедах из 29 шагов: светло-розовая кожа, белые шнурки, моргание и широкая улыбка в финале. Собака с косточкой из 24 шагов: шесть соприкасающихся кружков, плавная мордочка, деревянный пол, моргание и виляние хвостом. Крокодил у воды из 30 шагов: в конце моргает и открывает пасть. Рыжая кошка из 25 шагов, которую можно нарисовать четырьмя обычными карандашами; в конце она мяукает, моргает и шевелит хвостом. Первым идёт простой домик с красной крышей, дымом и светом в окнах. Также есть снеговик с метлой и снегопадом, зебра с бабочкой и оживлением, зелёная машинка, разноцветная полосатая рыбка, малыш, домик с деревом, шесть пар героев из мира Пеппы, снеговик в очках, собачка и другие. Доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
-        "en": "Learn to Divide the Page introduces proportions with equal sections, shapes, and size comparisons. The step-by-step mode has thirty paper drawing lessons, including a 30-step smiling shark with a sandy seabed, stones, seaweed and a starfish; the shark blinks, sways its tail and swims left with bubbles, with a 29-step boy in sneakers, light pink skin, white laces, blinking eyes and a wider smile finale, including a 24-step resting puppy with six touching rounded shapes, a bone, a wooden floor, blinking eyes and a wagging tail, including a 30-step crocodile by the water that blinks and opens its mouth, including a ginger cat in 25 steps using four basic pencils, with a meow, blinking eyes and a gently swaying tail. Start with a simple red-roofed house with animated chimney smoke and warm window lights. Also includes a snowman with a snowfall finale, a zebra and butterfly, a green car, a rainbow striped fish, a baby, a house and tree, six Peppa family and friends pairs, a snowman with glasses and a dog, plus First Lines and coloring practice."
+        "ru": "«Учимся делить лист» — первые упражнения на пропорции: делим лист на равные части, размещаем фигуры и сравниваем размеры. В режиме «Рисуем по шагам» тридцать три рисунка на бумаге. Домик в горах из 44 шагов: обычные насыщенные цвета, графитово-серые горы; в конце спиральный дым, покачивание ёлок и движение облака. Красная машинка из 22 шагов: четыре карандаша; в конце мигает фарами, сигналит и уезжает вправо. Синий попугай на ветке из 24 шагов, шесть обычных карандашей; в конце моргает, поднимает и опускает хохолок и хвост. Улыбчивая акула из 30 шагов: простое песочное дно, камешки, водоросли и морская звезда; в конце акула моргает, покачивает хвостом и уплывает влево с пузырьками. Мальчик в кедах из 29 шагов: светло-розовая кожа, белые шнурки, моргание и широкая улыбка в финале. Собака с косточкой из 24 шагов: шесть соприкасающихся кружков, плавная мордочка, деревянный пол, моргание и виляние хвостом. Крокодил у воды из 30 шагов: в конце моргает и открывает пасть. Рыжая кошка из 25 шагов, которую можно нарисовать четырьмя обычными карандашами; в конце она мяукает, моргает и шевелит хвостом. Первым идёт простой домик с красной крышей, дымом и светом в окнах. Также есть снеговик с метлой и снегопадом, зебра с бабочкой и оживлением, зелёная машинка, разноцветная полосатая рыбка, малыш, домик с деревом, шесть пар героев из мира Пеппы, снеговик в очках, собачка и другие. Доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
+        "en": "A mountain cabin in 44 steps uses saturated basic pencil colours and graphite-grey mountains, with winding chimney smoke, swaying firs and a drifting cloud. A red car in 22 steps using four pencils; it flashes its lights, honks and drives right. Learn to Divide the Page introduces proportions with equal sections, shapes, and size comparisons. The step-by-step mode has thirty-three paper drawing lessons. A blue parrot on a branch uses 24 steps and six ordinary pencils, with blinking eyes and a crest and tail that rise and settle. Other lessons include a 30-step smiling shark with a sandy seabed, stones, seaweed and a starfish; the shark blinks, sways its tail and swims left with bubbles, with a 29-step boy in sneakers, light pink skin, white laces, blinking eyes and a wider smile finale, including a 24-step resting puppy with six touching rounded shapes, a bone, a wooden floor, blinking eyes and a wagging tail, including a 30-step crocodile by the water that blinks and opens its mouth, including a ginger cat in 25 steps using four basic pencils, with a meow, blinking eyes and a gently swaying tail. Start with a simple red-roofed house with animated chimney smoke and warm window lights. Also includes a snowman with a snowfall finale, a zebra and butterfly, a green car, a rainbow striped fish, a baby, a house and tree, six Peppa family and friends pairs, a snowman with glasses and a dog, plus First Lines and coloring practice."
       },
-      "url": "./decks/drawing_v0.57.0.zip",
+      "url": "./decks/drawing_v0.60.0.zip",
       "status": "release",
       "access": "free",
       "materialLanguages": [

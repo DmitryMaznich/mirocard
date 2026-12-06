@@ -23,6 +23,29 @@ beforeEach(() => {
 });
 afterEach(() => { controller.dispose(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+describe('finale playback lifecycle', () => {
+  it('reports the actual animation start and natural end', () => {
+    controller.dispose(); const onPlayingChange = vi.fn();
+    controller = createDrawingFinale(svg, { finale: { type: 'fish', mouth: [488, 368] } }, { onPlayingChange });
+    expect(controller.play()).toBe(true); expect(onPlayingChange.mock.calls).toEqual([[true]]);
+    advance(4300); expect(onPlayingChange.mock.calls).toEqual([[true]]);
+    advance(300); expect(onPlayingChange.mock.calls).toEqual([[true], [false]]);
+    controller.stop(); expect(onPlayingChange).toHaveBeenCalledTimes(2);
+  });
+  it('releases playback on cancellation, replay and disposal', () => {
+    controller.dispose(); const changes = [];
+    controller = createDrawingFinale(svg, { finale: { type: 'fish', mouth: [488, 368] } }, { onPlayingChange: value => changes.push(value) });
+    controller.play(); advance(500); controller.play(); advance(500); controller.dispose();
+    expect(changes).toEqual([true, false, true, false]); expect(queue.size).toBe(0);
+  });
+  it('does not wait when reduced motion skips the animation', () => {
+    controller.dispose(); const onPlayingChange = vi.fn();
+    controller = createDrawingFinale(svg, { finale: { type: 'fish', mouth: [488, 368] } }, { onPlayingChange });
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    expect(controller.play()).toBe(false); expect(onPlayingChange).not.toHaveBeenCalled();
+  });
+});
+
 describe('shark swim finale', () => {
   let lesson;
   beforeEach(() => {
@@ -84,6 +107,49 @@ describe('shark swim finale', () => {
   });
 });
 
+describe('perched parrot finale', () => {
+  beforeEach(() => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="background"><path data-finish-part="branch" d="M100 900Q350 700 600 900"/></g><g data-layer="colors"><g data-finish-part="head"><path d="M200 450L350 600"/></g><g data-finish-part="eye"/><g data-finish-part="crest-tall"/><g data-finish-part="crest-small"/><g data-finish-part="tail"/></g><g data-layer="drawing"><path data-finish-part="eye" d="M235 496C235 440 313 440 313 496Z"/><path data-finish-part="crest-tall" d="M330 422Q350 390 360 332Q420 360 374 440"/><path data-finish-part="crest-small" d="M374 440Q420 420 431 388Q470 440 400 485"/><path data-finish-part="tail" d="M543 725Q700 760 597 785Q640 870 512 772"/></g>';
+    controller = createDrawingFinale(svg, { viewBox: '65 300 635 695', finale: {
+      type: 'perched-parrot', eye: { part: 'eye', centre: [274, 496], radius: [39, 41], textureOffset: [-46, -94] },
+      crest: [{ part: 'crest-tall', root: 422 }, { part: 'crest-small', root: 440 }], tail: { part: 'tail', root: 543 },
+    } });
+  });
+  it('blinks, raises the free ends with fixed attachment seams and restores the exact drawing', () => {
+    const original = svg.innerHTML, branch = svg.querySelector('[data-layer="background"]').outerHTML;
+    expect(controller.play()).toBe(true); advance(580);
+    expect(Number(svg.querySelector('[data-parrot-eye]').getAttribute('transform').match(/scale\(1 ([^)]+)/)[1])).toBeLessThan(.08);
+    advance(870);
+    for (const part of ['crest-tall', 'crest-small']) {
+      const transform = svg.querySelector(`[data-parrot-motion="${part}"]`).getAttribute('transform');
+      expect(Number(transform.match(/scale\(1 ([^)]+)/)[1])).toBeGreaterThan(1.2);
+      const roots = [...transform.matchAll(/translate\(0 ([^)]+)/g)].map(match => Number(match[1]));
+      expect(roots[0]).toBe(-roots[1]);
+    }
+    const [, b, , , , f] = svg.querySelector('[data-parrot-motion="tail"]').getAttribute('transform').slice(7, -1).split(' ').map(Number);
+    expect(b).toBeLessThan(-.1); expect(543*b+f).toBeCloseTo(0);
+    expect(svg.querySelector('[data-layer="background"]').outerHTML).toBe(branch);
+    advance(1650);
+    expect(svg.querySelector('[data-parrot-motion="tail"]').getAttribute('transform')).toBe('matrix(1 0 0 1 0 0)');
+    advance(1300); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
+  it('cancels without overlap on replay, stopping and hiding; honours reduced motion', () => {
+    const original = svg.innerHTML;
+    controller.play(); advance(900); controller.play(); expect(svg.querySelectorAll('[data-finale]')).toHaveLength(1);
+    controller.stop(); expect(svg.innerHTML).toBe(original);
+    controller.play(); advance(700); vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange')); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(original);
+  });
+  it('leaves an incomplete parrot untouched', () => {
+    for (const node of svg.querySelectorAll('[data-finish-part="tail"]')) node.remove();
+    const original = svg.innerHTML;
+    expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
+});
+
 describe('house evening finale', () => {
   let lesson;
   beforeEach(() => {
@@ -105,6 +171,29 @@ describe('house evening finale', () => {
     for (const path of svg.querySelectorAll('[data-layer="colors"] path')) expect(path.style.stroke).toBe('rgb(255, 198, 85)');
     expect(svg.querySelector('[data-layer="drawing"]').outerHTML).toBe(outline);
     advance(5000); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
+  it('sways the whole trees from their roots and drifts a cloud without requiring window lights', () => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="background"><g data-layer="background-drawing"/></g><g data-layer="colors"><g data-finish-part="pine"><path d="M10 10L20 30Z"/></g><g data-finish-part="cloud"><path d="M40 10L60 10Z"/></g></g><g data-layer="drawing"><path data-finish-part="smoke" d="M100 50L90 10"/><path data-finish-part="pine" d="M10 10L20 30Z"/><path data-finish-part="cloud" d="M40 10L60 10Z"/></g>';
+    lesson.finale.windows = [];
+    lesson.finale.smoke.helix = { angle: 75 };
+    lesson.finale.trees = [{part:'pine', root:30, silhouette:'M10 10L20 30Z'}];
+    lesson.finale.cloud = {part:'cloud', distance:-65};
+    lesson.finale.backdrop = [{d:'M10 10L20 30Z',clip:'M0 0H30V40H0Z'}];
+    controller = createDrawingFinale(svg, lesson);
+    const original = svg.innerHTML;
+    expect(controller.play()).toBe(true); advance(1800);
+    const trees = [...svg.querySelectorAll('[data-finish-part="pine"]')];
+    expect(trees[0].getAttribute('transform')).toBe(trees[1].getAttribute('transform'));
+    const values = trees[0].getAttribute('transform').match(/[-\d.e]+/g).map(Number);
+    expect(Math.abs(values[2])).toBeGreaterThan(.001);
+    expect(values[2]*30+values[4]).toBeCloseTo(0,8);
+    expect(svg.querySelector('[data-house-tree-paper] path').getAttribute('transform')).toBe(trees[0].getAttribute('transform'));
+    const clouds = [...svg.querySelectorAll('[data-finish-part="cloud"]')];
+    expect(clouds[0].getAttribute('transform')).toBe(clouds[1].getAttribute('transform'));
+    expect(clouds[0].getAttribute('transform')).toMatch(/^translate\(-/);
+    expect(svg.querySelector('[data-finish-part="smoke"]').getAttribute('d')).toMatch(/^M 100 50 C /);
+    advance(5500); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
   });
   it('cancels light and smoke on replay, stopping and hiding; honours reduced motion', () => {
     const original = svg.innerHTML;
@@ -229,6 +318,31 @@ describe('car departure finale', () => {
     const count = horn.play.mock.calls.length;
     expect(controller.play()).toBe(false); expect(horn.play).toHaveBeenCalledTimes(count+1);
     expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
+  });
+  it('flashes twice before the delayed horn and drive, keeps the tire joints and ground still', () => {
+    controller.dispose();
+    controller = createDrawingFinale(svg, { viewBox: '0 520 705 455', finale: {
+      type: 'car-drive', track: [[0, 854], [2000, 854]], hornDelay: .85, driveStart: 1.5, returnAt: 5.1, duration: 5.9, fitExit: true,
+      lights: [{ d: 'M650 770H665V795H650Z' }], honkOrigin: [672, 782],
+      ground: { d: 'M20 925H680V960H20Z', cutouts: ['M100 900H200V940H100Z'], fill: '#fdf9d5' },
+      wheels: [{ rim: 'wheel-1', hub: 'hub-1', centre: [185, 854], radius: 67, spinHubOnly: true },
+        { rim: 'wheel-2', hub: 'hub-2', centre: [501, 854], radius: 63, spinHubOnly: true }],
+    } }, { horn });
+    const original = svg.innerHTML, road = svg.querySelector('[data-finish-part="road"]').outerHTML;
+    controller.play(); expect(horn.play).toHaveBeenCalledWith(.85);
+    const lights = () => Number(svg.querySelector('[data-car-lights]').getAttribute('opacity'));
+    advance(150); expect(lights()).toBeGreaterThan(.9);
+    advance(210); expect(lights()).toBe(0);
+    advance(200); expect(lights()).toBeGreaterThan(.9);
+    advance(210); expect(lights()).toBe(0);
+    advance(400); expect(Number(svg.querySelector('[data-car-honk]').getAttribute('opacity'))).toBeGreaterThan(.9);
+    expect(svg.querySelector('[data-finale]').getAttribute('transform')).toContain('translate(0 0)');
+    advance(1000);
+    expect(svg.querySelector('[data-finish-part="wheel-1"]').getAttribute('transform')).toBeNull();
+    expect(svg.querySelector('[data-finish-part="hub-1"]').getAttribute('transform')).toMatch(/^rotate\(/);
+    expect(svg.querySelector('[data-finish-part="road"]').outerHTML).toBe(road);
+    expect(svg.querySelector('[data-car-ground-patch]').getAttribute('transform')).toBeNull();
+    advance(4300); expect(svg.innerHTML).toBe(original); expect(queue.size).toBe(0);
   });
 });
 

@@ -1,0 +1,118 @@
+/* The kitchen picture on a landscape tablet (Kitchen.jsx). --k = screen pixels per picture pixel: the view
+   rectangle of the step (--vx --vy --vw --vh, picture pixels) fits the room, the rest of the picture shows
+   around it. Colours of states: drag — blue, correct — green, hint — teal; a mistake has no colour at all
+   (owner's rule, docs/multiplication-design-brief.md, item 6). */
+.session-body.products-stage.products-stage--kitchen {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0; overflow: hidden; max-width: none;
+  padding: 0 var(--app-safe-right, 0px) var(--app-safe-bottom, 0px) var(--app-safe-left, 0px);
+}
+.pk-room {
+  position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; container-type: size;
+  --k: min(calc(100cqw / var(--vw)), calc(100cqh / var(--vh)));
+  background: #efe3d3;
+}
+.pk-room--preview { flex: none; width: min(100%, 460px); aspect-ratio: 3 / 2; margin: 10px auto 0; border-radius: 14px; pointer-events: none; }
+/* The picture is at least as big as the room: never a blank margin around it. */
+.pk-scene {
+  --kk: max(var(--k), calc(100cqw / 5056), calc(100cqh / 3392));
+  position: absolute; width: calc(5056 * var(--kk)); height: calc(3392 * var(--kk));
+  left: clamp(calc(100cqw - 5056 * var(--kk)), calc(50cqw - (var(--vx) + var(--vw) / 2) * var(--kk)), 0px);
+  top: clamp(calc(100cqh - 3392 * var(--kk)), calc(50cqh - (var(--vy) + var(--vh) / 2) * var(--kk)), 0px);
+}
+.pk-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.pk-art-part { position: absolute; pointer-events: none; user-select: none; }
+
+/* Places */
+.pk-place {
+  position: absolute; padding: 0; margin: 0;
+  border: 2.5px dashed rgba(120, 134, 152, .7); border-radius: calc(40 * var(--kk)); background: transparent;
+  font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.pk-place:disabled { cursor: default; }
+.pk-place:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.pk-place--preview { border-color: transparent; pointer-events: none; }
+.pk-place[data-state=over] { border-style: solid; border-color: #3b82f6; background: rgba(239, 246, 255, .4); box-shadow: 0 0 0 4px rgba(59, 130, 246, .35); }
+.pk-place[data-state=correct] { border-style: solid; border-color: #16a34a; background: rgba(220, 252, 231, .4); }
+.pk-place[data-state=hint] { border-style: solid; border-color: #4a9b8f; animation: pk-pulse 1.1s ease-in-out infinite; }
+.pk-tag {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; z-index: 2;
+  padding: calc(14 * var(--kk)) calc(36 * var(--kk)); border-radius: calc(32 * var(--kk)); background: #fffdf6f0; color: #243f39;
+  box-shadow: 0 1px 5px #354a3424; font-size: max(11px, calc(62 * var(--kk))); font-weight: 800; line-height: 1.15;
+}
+.pk-kept {
+  position: absolute; pointer-events: none; padding: 0 calc(20 * var(--kk)) calc(var(--floor) * var(--kk));
+  display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; align-items: flex-end;
+  gap: 0 calc(14 * var(--kk));
+}
+.pk-kept-item { width: calc(var(--size) * var(--kk)); aspect-ratio: 1; mix-blend-mode: multiply; transition: transform .3s; }
+.pk-kept-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pk-kept-item--raise { position: relative; z-index: 2; transform: translateY(-18%) scale(1.35); animation: pk-bob 1.4s ease-in-out infinite; }
+
+/* What is still in the bag: tops stick out above the front panel, a little apart in height. */
+.pk-in-bag { position: absolute; pointer-events: none; display: flex; justify-content: center; align-items: flex-end; }
+.pk-in-bag .pk-kept-item { width: calc(370 * var(--kk)); margin: 0 calc(-45 * var(--kk)); translate: 0 calc(var(--lift) * var(--kk)); rotate: var(--tilt); }
+
+/* The purchase on the table, next to the bag; its word above it. */
+.pk-table-spot { position: absolute; }
+.pk-on-table {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+  mix-blend-mode: multiply; cursor: grab; touch-action: none; user-select: none;
+  animation: pk-unpack .55s cubic-bezier(.3, .7, .4, 1) both; transition: opacity .16s;
+}
+.pk-on-table .products-photo { width: 100%; height: auto; aspect-ratio: 1; background: #fff; border-radius: 0; }
+.pk-on-table--ghost { opacity: .25; }
+.pk-on-table--gone { opacity: 0; pointer-events: none; animation: none; }
+.pk-word {
+  position: absolute; left: 50%; bottom: calc(100% + 30 * var(--kk)); translate: -50% 0; display: flex; align-items: center;
+  gap: calc(28 * var(--kk)); padding: calc(18 * var(--kk)) calc(22 * var(--kk)) calc(18 * var(--kk)) calc(56 * var(--kk));
+  border-radius: 999px; background: #fffdf8; white-space: nowrap; z-index: 3;
+  box-shadow: 0 calc(8 * var(--kk)) 0 #e3d9c6, 0 calc(16 * var(--kk)) calc(40 * var(--kk)) #4a3b2022;
+}
+.pk-word b { font-size: max(18px, calc(118 * var(--kk))); font-weight: 800; line-height: 1.1; color: #243f39; }
+.pk-sound {
+  flex: none; display: grid; place-items: center; width: max(44px, calc(160 * var(--kk))); aspect-ratio: 1; padding: 0;
+  border: 1px solid #cbd9ce; border-radius: 50%; color: #28675d; background: #fff; box-shadow: 0 2px 0 #d9e3da; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.pk-sound svg { width: 56%; height: 56%; }
+.pk-sound[data-active=true] { border-color: #4a9b8f; background: #e7f3ef; }
+.pk-sound:disabled { opacity: .48; cursor: default; }
+.pk-sound:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.pk-done { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; gap: calc(50 * var(--kk)); }
+.pk-done-check { display: grid; place-items: center; width: max(56px, calc(260 * var(--kk))); aspect-ratio: 1; border-radius: 50%; background: #dcfce7; color: #16a34a; }
+.pk-done-check svg { width: 60%; height: 60%; }
+
+/* 💡 in the room's top-left corner, on the wall */
+.pk-hint { position: absolute; z-index: 6; top: 12px; left: 12px; }
+.pk-hint-button {
+  display: grid; place-items: center; width: 56px; aspect-ratio: 1;
+  border: 0; border-radius: 50%; background: #2563eb; color: #fff; padding: 0;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .32); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.pk-hint-button svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.pk-hint-button:active:enabled { transform: translateY(2px); }
+.pk-hint-button:disabled { opacity: .45; cursor: default; }
+.pk-hint-button[data-used=true] { background: #93b4f5; box-shadow: none; }
+.pk-hint-button:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
+
+.pk-turn { display: none; }
+@media (orientation: portrait) {
+  .products-stage--kitchen .pk-room:not(.pk-room--preview) { display: none; }
+  .products-stage--kitchen .pk-turn {
+    display: grid; place-items: center; align-content: center; gap: 14px; height: 100%; padding: 24px; text-align: center; color: #243f39;
+  }
+  .pk-turn svg { width: 96px; height: 96px; color: #4a9b8f; }
+  .pk-turn b { font-size: 26px; }
+  .pk-turn span { color: #64766c; font-size: 17px; }
+}
+
+@keyframes pk-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(74, 155, 143, .55); } 50% { box-shadow: 0 0 0 14px rgba(74, 155, 143, 0); } }
+@keyframes pk-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+/* out of the bag (to the left and up) onto the table */
+@keyframes pk-unpack { from { transform: translate(-75%, -55%) scale(.55); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
+@media (hover: hover) { .pk-place:hover:enabled:not([data-state]) { border-color: #4a9b8f; } }
+@media (prefers-reduced-motion: reduce) {
+  .pk-on-table, .pk-place[data-state=hint], .pk-kept-item--raise { animation: none; }
+  .pk-place, .pk-kept-item, .pk-on-table { transition: none; }
+}

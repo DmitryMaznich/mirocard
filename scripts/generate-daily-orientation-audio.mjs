@@ -53,7 +53,8 @@ function findNestedAudioData(value) {
   return null;
 }
 
-const apiKey = getGeminiApiKey();
+// GEMINI_VIA_PROXY: no local key; in a cloud session a proxy adds it.
+const apiKey = process.env.GEMINI_VIA_PROXY ? null : getGeminiApiKey();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 class DailyQuotaExhausted extends Error {}
@@ -78,7 +79,7 @@ async function synthesize({ text, tone }) {
   const response = usesInteractionsApi
     ? await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        headers: { "Content-Type": "application/json", ...(apiKey ? { "x-goog-api-key": apiKey } : {}) },
         body: JSON.stringify({
           model: MODEL,
           input: [{
@@ -89,7 +90,7 @@ async function synthesize({ text, tone }) {
           generation_config: { speech_config: [{ voice: VOICE, language: "ru-RU" }] },
         }),
       })
-    : await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${apiKey}`, {
+    : await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent${apiKey ? `?key=${apiKey}` : ""}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

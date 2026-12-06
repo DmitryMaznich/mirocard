@@ -69,6 +69,9 @@ scripts/*.svg
 !tools/comparison/media-src/enough/*.jpg
 # Source scene art for the products topic's reproducible deck build.
 !tools/products_basic/art/*.webp
+# Clothes sorting: garment photos and their cut-outs (transparent background) bundled with the app.
+!src/topics/renderers/clothes_sort/media/*.webp
+!src/topics/renderers/clothes_sort/media/cut/*.webp
 # «Покажи на пальцах»: every hand drawing (app copies + Gemini drafts), see its README
 !docs/mockups/addition-subtraction/hands/app/*.webp
 !docs/mockups/addition-subtraction/hands/drafts/*.webp

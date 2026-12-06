@@ -13,3 +13,4 @@ archive
 .env
 backend/.env
 .claude
+tools/products_basic/art

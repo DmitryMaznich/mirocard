@@ -16,7 +16,7 @@ beforeAll(async () => {
     for (const image of card.variants) expect(zip.file(image.image)).toBeTruthy();
     for (const audio of Object.values(card.audio)) expect(zip.file(audio)).toBeTruthy();
   }
-  for (const scene of ["kitchen", "kitchen-fridge-detail", "fridge-shelves", "shopping-bag"]) expect(zip.file(`media/scenes/${scene}.webp`)).toBeTruthy();
+  for (const scene of ["kitchen-room", "freezer-closed", "bag-front"]) expect(zip.file(`media/scenes/${scene}.webp`)).toBeTruthy();
   expect(deck.modes).toEqual(productsModes);
 });
 
@@ -93,13 +93,53 @@ describe("products deck", () => {
     expect(faded.every(task => !task.support)).toBe(true);
   });
 
-  it.each(["storage", "shelves"])("only rewards a completed basket on the %s board", productBoard => {
+  it("knows where every food is kept", () => {
+    for (const card of cards) expect(card.storage, card.id).toBeTruthy();
+    const ambiguous = cards.filter(card => card.storage.ambiguous).map(card => card.id);
+    expect(ambiguous.sort()).toEqual(["basil", "grape", "tomato"]);
+  });
+
+  it.each([
+    [1, ["fridge", "cupboard"], 8],
+    [2, ["fridge", "freezer", "cupboard"], 8],
+    [3, ["door", "ready", "raw", "drawer"], 7],
+    [4, ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], 10],
+  ])("step %i: a fresh basket for every place, every food in its own place", (kitchenStep, zones, count) => {
+    const byId = new Map(cards.map(card => [card.id, card]));
+    const baskets = Array.from({ length: 6 }, () => generateProductTasks(PRODUCT_KITCHEN, cards, { kitchenStep: String(kitchenStep) }));
+    for (const tasks of baskets) {
+      expect(tasks).toHaveLength(count);
+      expect(new Set(tasks.map(task => task.product.id)).size).toBe(count);
+      expect(new Set(tasks.map(task => task.correct))).toEqual(new Set(zones));
+      for (const task of tasks) {
+        const { storage } = byId.get(task.product.id);
+        expect(storage.ambiguous).toBeFalsy();
+        expect(kitchenStep === 3 ? storage.shelf : storage.place).toBe(task.correct);
+        expect(task.zones).toEqual(zones);
+      }
+      // One food stands in every place from the start; it is never also in the basket.
+      const seed = tasks[0].seed;
+      expect(seed.map(item => item.zone)).toEqual(zones.filter(zone => zone !== "breadbox"));
+      expect(seed.some(item => tasks.some(task => task.product.id === item.product.id))).toBe(false);
+    }
+    expect(new Set(baskets.map(tasks => tasks.map(task => task.product.id).sort().join())).size).toBeGreaterThan(1);
+    if (kitchenStep === 1) expect(baskets[0][0].veiled).toEqual(["freezer"]);
+  });
+
+  it("reads the board of a deck ≤ 1.1.x link and works without storage data", () => {
+    expect(generateProductTasks(PRODUCT_KITCHEN, cards, { productBoard: "shelves" })[0].step).toBe(3);
+    expect(generateProductTasks(PRODUCT_KITCHEN, cards, { productBoard: "storage" })[0].step).toBe(2);
+    expect(generateProductTasks(PRODUCT_KITCHEN, cards, {})[0].step).toBe(1);
+    const old = cards.map(({ storage: _storage, ...card }) => card);
+    const tasks = generateProductTasks(PRODUCT_KITCHEN, old, { kitchenStep: "2" });
+    expect(tasks.length).toBeGreaterThan(3);
+    expect(new Set(tasks.map(task => task.correct))).toEqual(new Set(["fridge", "freezer", "cupboard"]));
+  });
+
+  it("only rewards a completed basket", () => {
     const mode = productsModes.find(candidate => candidate.type === PRODUCT_KITCHEN);
-    const tasks = generateProductTasks(PRODUCT_KITCHEN, cards, { productBoard });
-    const expectedCount = productBoard === "storage" ? 7 : 6;
-    if (productBoard === "storage") expect(tasks.find(task => task.product.id === "eggs")?.correct).toBe("fridge");
+    const tasks = generateProductTasks(PRODUCT_KITCHEN, cards, { kitchenStep: "2" });
     let state = createSessionState(tasks, mode, "test-student", "products_basic", "1.0.0", [], null, true);
-    expect(tasks).toHaveLength(expectedCount);
     state = handleInPlaceIncorrect(state, tasks[0].product.id, tasks[0].product.id);
     expect(handleAdvance(state).taskIndex).toBe(0);
     for (const [index, task] of tasks.entries()) {
@@ -110,7 +150,7 @@ describe("products deck", () => {
     }
     expect(state.status).toBe("deck_exhausted");
     expect(state.rewardEarnedCount).toBe(1);
-    expect(state.correctCount).toBe(expectedCount);
+    expect(state.correctCount).toBe(tasks.length);
     expect(state.statistics.concepts[tasks[0].product.id].total).toBe(1);
   });
 });

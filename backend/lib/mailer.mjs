@@ -130,7 +130,7 @@ export async function sendEntitlementReminderEmail(email, { kind, endsAt, plan }
 
 // Durable purchase record, sent once a paid order is confirmed by a
 // provider webhook (see backend/lib/billing-orchestrator.mjs).
-const SELLER_LINE = "Smart Washing d.o.o., Kamnica 11b, 1262 Dol pri Ljubljani, Slovenija";
+const SELLER_LINE = "SMART SOLUTIONS d.o.o., Kamnica 11B, 1262 Dol pri Ljubljani, Slovenija";
 
 const PURCHASE_EMAIL = {
   ru: {

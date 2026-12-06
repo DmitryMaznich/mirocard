@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.57.0",
+    "version": "0.60.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -818,6 +818,14 @@
       "lessonFile": "lessons/green_car.json"
     },
     {
+      "id": "red_toy_car",
+      "conceptId": "red_toy_car",
+      "primary": true,
+      "label": "Красная машинка",
+      "image": "media/red_toy_car.svg",
+      "lessonFile": "lessons/red_toy_car.json"
+    },
+    {
       "id": "zebra_butterfly",
       "conceptId": "zebra_butterfly",
       "primary": true,
@@ -864,6 +872,22 @@
       "label": "Улыбчивая акула",
       "image": "media/smiling_shark.svg",
       "lessonFile": "lessons/smiling_shark.json"
+    },
+    {
+      "id": "blue_parrot_perch",
+      "conceptId": "blue_parrot_perch",
+      "primary": true,
+      "label": "Синий попугай на ветке",
+      "image": "media/blue_parrot_perch.svg",
+      "lessonFile": "lessons/blue_parrot_perch.json"
+    },
+    {
+      "id": "mountain_cabin",
+      "conceptId": "mountain_cabin",
+      "primary": true,
+      "label": "Домик в горах",
+      "image": "media/mountain_cabin.svg",
+      "lessonFile": "lessons/mountain_cabin.json"
     },
     {
       "id": "first_lines:short_line",

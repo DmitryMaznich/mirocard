@@ -269,6 +269,23 @@ function accusativeLabel(card) {
   return card?.accusative ?? card?.label;
 }
 
+// card.confusableWith (deck data, e.g. clothes: шорты ↔ трусы, юбка): the words a child really mixes up.
+// params.distractors: "close" — the wrong word is one of those (a plain random word is nearly always an
+// obvious «нет»: «Это шапка?» over boots); "far" — never one of those (first step); anything else — random.
+// Without confusableWith data every setting falls back to a random word.
+export function confusablesOf(concept) {
+  return new Set(concept.cards?.flatMap((card) => card.confusableWith ?? []) ?? []);
+}
+
+export function pickYesNoDistractor(concept, others, kind) {
+  const close = confusablesOf(concept);
+  const pool = kind === "close" ? others.filter((c) => close.has(c.conceptId))
+    : kind === "far" ? others.filter((c) => !close.has(c.conceptId))
+      : others;
+  const from = pool.length ? pool : others;
+  return from[Math.floor(Math.random() * from.length)];
+}
+
 function generateYesNoTasks(concepts, params) {
   const reps = params.repsPerConcept ?? 1;
   const tasks = [];
@@ -283,7 +300,7 @@ function generateYesNoTasks(concepts, params) {
           displayLabel = accusativeLabel(concept.primary) ?? concept.conceptId;
         } else {
           const others = concepts.filter((c) => c.conceptId !== concept.conceptId && !alsoShows(targetCard, c.conceptId));
-          const distractor = others[Math.floor(Math.random() * others.length)];
+          const distractor = pickYesNoDistractor(concept, others, params.distractors);
           displayLabel = accusativeLabel(distractor?.primary) ?? accusativeLabel(concept.primary);
         }
         tasks.push({

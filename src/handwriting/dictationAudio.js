@@ -65,3 +65,6 @@ export function textChunkDictationKey(textEntry, sentenceIndex, chunkIndex) {
 
 // `propis2`, «По слогам»: one clip per distinct syllable (lowercase, so the same file serves "Ма" of Маша and "ма" of мама).
 export const syllableDictationKey = (syllable) => `syl_${syllable.toLowerCase()}`;
+
+// `propis2`, «Говорить „с заглавной буквы“»: one clip «С заглавной буквы.», played before a word that starts with a capital.
+export const CAPITAL_CUE_KEY = "cue_capital";

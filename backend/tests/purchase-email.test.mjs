@@ -31,7 +31,7 @@ test("purchase email defaults to Russian and confirms the withdrawal-right waive
   assert.match(body.text, /План: Год/);
   assert.match(body.text, /утрачиваете право на отказ/);
   assert.match(body.text, /версия 2026-10-01\): https:\/\/app\.example\.test\/terms/);
-  assert.match(body.text, /Smart Washing d\.o\.o\./);
+  assert.match(body.text, /SMART SOLUTIONS d\.o\.o\./);
 });
 
 test("purchase email in Slovenian uses Slovenian text, dates and /sl legal links", async () => {
