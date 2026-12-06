@@ -37,7 +37,7 @@ async function synth(text) {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "xi-api-key": process.env.ELEVENLABS_API_KEY || "via-proxy" },
-      body: JSON.stringify({ text: `${TAG} ${text}`, model_id: MODEL_ID }),
+      body: JSON.stringify({ text: NO_TAG ? text : `${TAG} ${text}`, model_id: MODEL_ID }),
     });
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     const body = await res.text();
@@ -49,7 +49,10 @@ async function synth(text) {
 // Every clip is checked by speech recognition (ElevenLabs scribe_v1): the model
 // sometimes says a short word two or three times («Суббота, суббота»). A clip that
 // doesn't say exactly its text is made again, up to MAX_TRIES times.
-const MAX_TRIES = 5;
+const MAX_TRIES = Number(arg("tries") ?? 5);
+// --no-tag: plain text, no delivery tag -- with the tag the model said a few one-word
+// clips twice every time («Июнь. Июнь.», «Утро, утро.»).
+const NO_TAG = args.includes("--no-tag");
 const norm = (t) => String(t).toLowerCase().replace(/ё/g, "е").replace(/[^а-я ]+/g, " ").replace(/\s+/g, " ").trim();
 // The recognizer writes numbers as digits («25-е», «18 часов»), so a clip passes
 // when it says nothing twice and every word it says (digits aside, and the
@@ -59,7 +62,9 @@ function saysRight(got, expected) {
   const tokens = String(got).toLowerCase().replace(/ё/g, "е").match(/[а-я]+|\d+/g) ?? [];
   if (!tokens.length) return false;
   if (new Set(tokens).size !== tokens.length) return false;
-  return tokens.every((token) => /\d/.test(token) || ["е", "й", "я"].includes(token) || want.has(token))
+  // «мин»: the recognizer shortens «минут/минуты/минута».
+  return tokens.every((token) => /\d/.test(token) || ["е", "й", "я"].includes(token) || want.has(token)
+    || (token === "мин" && [...want].some((word) => word.startsWith("минут"))))
     && tokens.some((token) => /\d/.test(token) || want.has(token));
 }
 
