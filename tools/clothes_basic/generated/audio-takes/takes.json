@@ -142,5 +142,149 @@
     "tries": 1,
     "cutAfterWord": true,
     "seconds": 0.89
+  },
+  "kofta__g25__1": {
+    "word": "кофта",
+    "model": "gemini-2.5-flash-preview-tts",
+    "heard": "Кофта.",
+    "tries": 2,
+    "cutAfterWord": false,
+    "seconds": 0.84
+  },
+  "kofta__g25__2": {
+    "word": "кофта",
+    "model": "gemini-2.5-flash-preview-tts",
+    "heard": "Кофта.",
+    "tries": 1,
+    "cutAfterWord": false,
+    "seconds": 1.15
+  },
+  "kofta__g25__3": {
+    "word": "кофта",
+    "model": "gemini-2.5-flash-preview-tts",
+    "heard": "кофта.",
+    "tries": 1,
+    "cutAfterWord": false,
+    "seconds": 0.89
+  },
+  "cap__g25__1": {
+    "word": "кепка",
+    "model": "gemini-2.5-flash-preview-tts",
+    "heard": "Кепка.",
+    "tries": 1,
+    "cutAfterWord": false,
+    "seconds": 0.89
+  },
+  "cap__g25__2": {
+    "word": "кепка",
+    "model": "gemini-2.5-flash-preview-tts",
+    "heard": "Кепка.",
+    "tries": 2,
+    "cutAfterWord": false,
+    "seconds": 0.89
+  },
+  "cap__g25__3": {
+    "word": "кепка",
+    "model": "gemini-2.5-flash-preview-tts",
+    "heard": "Кепка.",
+    "tries": 1,
+    "cutAfterWord": false,
+    "seconds": 0.96
+  },
+  "panama__g25__1": {
+    "word": "панама",
+    "model": "gemini-2.5-flash-preview-tts",
+    "heard": "Панама.",
+    "tries": 1,
+    "cutAfterWord": false,
+    "seconds": 1.3
+  },
+  "panama__g25__2": {
+    "word": "панама",
+    "model": "gemini-2.5-flash-preview-tts",
+    "heard": "Панама.",
+    "tries": 1,
+    "cutAfterWord": false,
+    "seconds": 1.39
+  },
+  "panama__g25__3": {
+    "word": "панама",
+    "model": "gemini-2.5-flash-preview-tts",
+    "heard": "Панама.",
+    "tries": 2,
+    "cutAfterWord": false,
+    "seconds": 1.66
+  },
+  "kofta__g38__1": {
+    "word": "кофта",
+    "model": "gemini-3.8-flash-tts",
+    "heard": "Кофта.",
+    "tries": 1,
+    "cutAfterWord": true,
+    "seconds": 0.65
+  },
+  "kofta__g38__2": {
+    "word": "кофта",
+    "model": "gemini-3.8-flash-tts",
+    "heard": "Кофта.",
+    "tries": 1,
+    "cutAfterWord": false,
+    "seconds": 1.06
+  },
+  "kofta__g38__3": {
+    "word": "кофта",
+    "model": "gemini-3.8-flash-tts",
+    "heard": "Кофта.",
+    "tries": 1,
+    "cutAfterWord": true,
+    "seconds": 0.67
+  },
+  "cap__g38__1": {
+    "word": "кепка",
+    "model": "gemini-3.8-flash-tts",
+    "heard": "Кепка.",
+    "tries": 1,
+    "cutAfterWord": true,
+    "seconds": 0.74
+  },
+  "cap__g38__2": {
+    "word": "кепка",
+    "model": "gemini-3.8-flash-tts",
+    "heard": "Кепка.",
+    "tries": 1,
+    "cutAfterWord": false,
+    "seconds": 0.96
+  },
+  "cap__g38__3": {
+    "word": "кепка",
+    "model": "gemini-3.8-flash-tts",
+    "heard": "Кепка.",
+    "tries": 1,
+    "cutAfterWord": true,
+    "seconds": 0.72
+  },
+  "panama__g38__1": {
+    "word": "панама",
+    "model": "gemini-3.8-flash-tts",
+    "heard": "Панама.",
+    "tries": 1,
+    "cutAfterWord": true,
+    "seconds": 0.67
+  },
+  "panama__g38__2": {
+    "word": "панама",
+    "model": "gemini-3.8-flash-tts",
+    "heard": "Панама.",
+    "tries": 1,
+    "cutAfterWord": true,
+    "seconds": 0.89
+  },
+  "panama__g38__3": {
+    "word": "панама",
+    "model": "gemini-3.8-flash-tts",
+    "heard": "Панама.",
+    "tries": 1,
+    "cutAfterWord": false,
+    "seconds": 1.18
   }
 }
