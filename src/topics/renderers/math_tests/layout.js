@@ -17,6 +17,21 @@ export function textWidth900(s, size) {
   return (u / NUNITO_900.upm) * size;
 }
 
+// the block's instruction in lines that fit inside the frame (cells 2 … cols−2) at 0.62 of a cell:
+// on a phone a long one («Реши столбиком, переносы и займы пиши сверху») runs over the frame in one line,
+// so it breaks by words, a row of the grid per line
+export function instructionLines(block, grid) {
+  const words = blockInstruction(block).split(/\s+/).filter(Boolean);
+  const room = grid.cols - 4;
+  const lines = [];
+  for (const w of words) {
+    const tail = lines.length ? `${lines[lines.length - 1]} ${w}` : null;
+    if (tail != null && textWidth900(tail, 0.62) <= room) lines[lines.length - 1] = tail;
+    else lines.push(w);
+  }
+  return lines.length ? lines : [""];
+}
+
 export const FORMATS = {
   a4: { id: "a4", label: "А4", w: 210, h: 297 },
   a5: { id: "a5", label: "А5", w: 148, h: 210 },
@@ -102,7 +117,8 @@ function layoutBlock(block, built, grid, r0, { from = 0, to = built.items.length
   const pitch = hasArrows ? itemH + 2 : itemH + 1; // a chain's steps stand in the row above it
   const colStep = cols > 1 ? Math.max(itemW + gap, Math.floor((inner - itemW) / (cols - 1))) : 0;
   // the block's name sits on the frame's top line (row r0); inside: the instruction (row r0+1), then the items
-  const firstRow = r0 + 3 + (hasArrows ? 1 : 0);
+  const extra = from === 0 ? instructionLines(block, grid).length - 1 : 0;
+  const firstRow = r0 + 3 + extra + (hasArrows ? 1 : 0);
   const placed = items.map((it, k) => {
     const col = Math.floor(k / perCol);
     const row = k % perCol;
@@ -377,7 +393,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     out.push({ k: "circle", cx: X(2), cy: fy, r: cell * 0.42, stroke: COLORS.ink, w2: lw, fill: "#fff" });
     text(no, X(2), fy + cell * 0.22, cell * 0.6, { anchor: "middle", weight: 900 });
     text(title, tx, fy + titleSize * 0.36, titleSize, { weight: 900 });
-    if (!b.cont) text(blockInstruction(block), X(2), Y(r0 + 2) - cell * 0.3, cell * 0.62, { weight: 600, fill: COLORS.muted });
+    if (!b.cont) instructionLines(block, grid).forEach((line, i) => text(line, X(2), Y(r0 + 2 + i) - cell * 0.3, cell * 0.62, { weight: 600, fill: COLORS.muted }));
 
     for (const it of b.items) {
       // a wrong answer: a bright red dot left of the example, as a teacher's pen does (owner, 2026-12-01) —

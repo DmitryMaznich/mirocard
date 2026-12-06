@@ -98,8 +98,8 @@ export const FINAL_1000 = [
   X("Десятки минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cAny(), cAny())], seeks: [4] }, "line", 3),
   X("Сотни минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "line", 3),
   X("Плюс один через круглое", "Реши примеры", 6, { rows: [num(cOpt(), cDig(8, "ge"), cDig(9)), sign("+"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "line", 3),
-  X("Столбик до 100", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "column"),
-  X("Столбик до 1000", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "column"),
+  X("Столбик до 100", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] }, "column"),
+  X("Столбик до 1000", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "column"),
   X("Сравни пример и число", "Поставь знак >, < или =", 4, { rows: [num(cAny(), cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny(), cAny())], seeks: [3] }),
 ];
 
@@ -145,7 +145,7 @@ export const LIBRARY = [
   {
     id: "column1000", group: "В столбик", title: "Столбик до 1000", note: "трёхзначные, переносы и займы",
     blocks: [
-      { type: "column", operands: { top: 3, bottom: 3 }, ops: "add", regroup: "with", count: 4 },
+      { type: "column", operands: { top: 3, bottom: 3 }, ops: "add", regroup: "with", count: 4, newPlace: false },
       { type: "column", operands: { top: 3, bottom: 2 }, ops: "subtract", regroup: "with", count: 4 },
     ],
   },
@@ -161,7 +161,7 @@ export const LIBRARY = [
   {
     id: "columnCopy1000", group: "В столбик", title: "Запиши в столбик до 1000", note: "трёхзначные строкой — столбик в тетради",
     blocks: [
-      { type: "column", form: "line", operands: { top: 3, bottom: 3 }, ops: "both", regroup: "mixed", count: 4 },
+      { type: "column", form: "line", operands: { top: 3, bottom: 3 }, ops: "both", regroup: "mixed", count: 4, newPlace: false },
       { type: "column", form: "line", operands: { top: 3, bottom: 2 }, ops: "both", regroup: "mixed", count: 4 },
       { type: "column", form: "line", operands: { top: 3, bottom: 1 }, ops: "both", regroup: "mixed", count: 2 },
     ],
