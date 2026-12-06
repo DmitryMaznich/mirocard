@@ -42,26 +42,52 @@ describe("math_tests: the system Back while solving", () => {
     expect(el.querySelector('[data-testid="math-tests-solve"]')).not.toBeNull();
 
     // the work is already kept
-    const d = loadDraft();
+    const d = loadDraft("lib:warmup5");
     expect(d.test.title).toBe("Разминка до 5");
     expect(Object.values(d.values)).toContain("4");
 
     // «Выйти» → the list shows «Продолжить»; it opens the same sheet with the «4» in place
     await act(async () => { interceptBack(); });
-    await act(async () => button(el, "Выйти").click());
+    await act(async () => button(el, "Сохранить и выйти").click());
     expect(el.querySelector('[data-testid="math-tests-solve"]')).toBeNull();
     expect(el.textContent).toContain("Не дорешано");
     await act(async () => button(el, "Продолжить").click());
     expect(el.querySelector('[data-testid="math-tests-solve"]')).not.toBeNull();
-    const texts = [...el.querySelectorAll("svg text")].map((t) => t.textContent);
+    const texts = [...el.querySelectorAll("svg [data-digit]")].map((t) => t.dataset.digit); // digits are Primo outlines
     expect(texts).toContain("4");
 
     // from the list Back leaves the topic (the app handles it)
     await act(async () => { interceptBack(); await Promise.resolve(); });
-    await act(async () => button(el, "Выйти")?.click());
+    await act(async () => button(el, "Сохранить и выйти")?.click());
     let fromList;
     await act(async () => { fromList = interceptBack(); });
     expect(fromList).toBe(false);
+    act(() => root.unmount());
+  });
+
+  it("«Сбросить и выйти» drops the half-solved sheet; «Сбросить» on the list does the same", async () => {
+    window.localStorage.clear();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const root = createRoot(el);
+    await act(async () => root.render(<MathTestsRenderer task={generateTasks({ type: "solve" })[0]} accountKv={null} onBack={() => {}} onSessionResult={() => {}} />));
+    const solveOne = async () => {
+      await act(async () => el.querySelector('[aria-label="Решать «Разминка до 5»"]').click());
+      await act(async () => key(el, "4").click());
+      await act(async () => { interceptBack(); });
+    };
+    await solveOne();
+    await act(async () => button(el, "Сбросить и выйти").click());
+    expect(el.querySelector('[data-testid="math-tests-solve"]')).toBeNull();
+    expect(loadDraft("lib:warmup5")).toBeNull();
+    expect(el.textContent).not.toContain("Не дорешано");
+
+    await solveOne();
+    await act(async () => button(el, "Сохранить и выйти").click());
+    expect(el.textContent).toContain("Не дорешано");
+    await act(async () => button(el, "Сбросить").click());
+    expect(el.textContent).not.toContain("Не дорешано");
+    expect(loadDraft("lib:warmup5")).toBeNull();
     act(() => root.unmount());
   });
 });

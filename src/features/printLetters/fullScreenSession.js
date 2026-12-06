@@ -23,7 +23,14 @@ export function fullScreenSessionRecord({ result, studentId, record, mode }) {
     paramsSnapshot: { testId: result.testId ?? null, testTitle: result.testTitle ?? null },
     entryPoint: "therapist",
     completionReason: "series_completed",
-    statistics: {},
+    // math_tests: an open test is other numbers every time — what was solved is kept with the lesson
+    // (2026-11-30): the attempt (with the test's blocks it rebuilds the sheet) and each mistake as text; `paper` — solved on a
+    // printed sheet, recorded by the adult («Сделано на бумаге», 2026-12-01); `sheet` — the sheet itself as solved (its
+    // blocks with the attempt's seeds, 2026-12-03): the test may be edited later.
+    // Not `mistakes` below: that list is {conceptId, cardId} for the concept progress.
+    statistics: Array.isArray(result.mistakes) || result.attempt != null
+      ? { mathTests: { attempt: result.attempt ?? null, locked: Boolean(result.locked), mistakes: (result.mistakes ?? []).slice(0, 40), ...(result.paper ? { paper: true } : {}), ...(result.check ? { check: result.check } : {}), ...(result.sheet ? { sheet: result.sheet } : {}) } }
+      : {},
     correctCount: total ? right : null,
     incorrectCount: total ? total - right : null,
     percentCorrect: total ? Math.round((right / total) * 100) : null,

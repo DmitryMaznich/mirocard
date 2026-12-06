@@ -125,6 +125,21 @@ function allLettersTasks(words, learned, count) {
   });
 }
 
+// «Набери слово ★» (owner, 2026-11-29): the word is typed on a full ЙЦУКЕН keyboard,
+// letter by letter into the cells. Words up to 6 letters (собака) made only of learned
+// letters, spelled as heard (`typeable`, words.src.py: no unstressed О Е Я Э, no devoicing —
+// «лодка», «хлеб», no жи ши ци): typed by ear, «сабака» must not be a «mistake».
+// Only words with a recording — the owner wants no speech synthesis here.
+function typeWordTasks(words, learned, count, picture) {
+  const pool = words.filter((w) => w.typeable && w.word.length <= 6 && w.audio
+    && [...w.word.toUpperCase()].every((c) => learned.includes(c)));
+  if (!pool.length) return needMore("Нет слов только из выбранных букв. Добавьте буквы в «Изменить».");
+  return cycle(pool, count).map((w) => {
+    const letters = [...w.word.toUpperCase()];
+    return { type: "pa_type_word", conceptId: letters[0], letter: letters[0], word: w, letters, picture };
+  });
+}
+
 // Lotto, like the board game (owner, 2026-11-18): a 3×3 board of pictures and
 // a card for every picture — the board closes completely. The pictures are spread
 // over the learned letters in turn, so with few letters a letter repeats (two
@@ -273,6 +288,7 @@ function build(type, words, learned, count, params, voiced) {
     // «Буквы в клетки»: the last letter only, or the whole word.
     case "pa_all_letters":
       return params.scope === "word" ? allLettersTasks(words, learned, count) : lastLetterTasks(words, learned, count);
+    case "pa_type_word": return typeWordTasks(words, learned, count, params.picture !== "no");
     case "pa_lotto": return lottoTasks(words, learned, params.direction, params.by === "last" ? "last" : "first");
     case "pa_find_letter": return findLetterTasks(learned, count, params.difficulty, params.unit, voiced);
     case "pa_missing": return missingTasks(learned, count, params.difficulty, params.unit, voiced);

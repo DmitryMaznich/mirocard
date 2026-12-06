@@ -19,6 +19,7 @@ export const CATALOG_CATEGORIES = {
   column_addition:          "Математика",
   emotions_v2:              "Словарный запас",
   people_names:             "Словарный запас",
+  products_basic:           "Словарный запас",
   clothes_basic:            "Словарный запас",
   verbs_v2:                 "Словарный запас",
   transport_photo:          "Словарный запас",
@@ -32,6 +33,9 @@ export const CATALOG_CATEGORIES = {
   daily_orientation:        "Практика",
   games:                    "Практика",
 };
+
+// Same category as «Сравнение» — by reference, so the category value stays one stable string.
+CATALOG_CATEGORIES.multiplication = CATALOG_CATEGORIES.comparison;
 
 export const OTHER_CATEGORY = "Другое";
 export const CATEGORY_ORDER = ["Чтение", "Математика", "Словарный запас", "Практика"];

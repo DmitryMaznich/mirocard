@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {chromium} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium'});
+try{
+ const page=await browser.newPage({viewport:{width:1000,height:750},hasTouch:true});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setContent(readFileSync(process.argv[2]??'/workspace/shark-animation.html','utf8'));
+ await page.waitForFunction(()=>window.__stepReview);
+ await page.clock.install();await page.clock.pauseAt(new Date());
+ const svg=page.locator('.board svg'),original=await svg.innerHTML();
+ const background=svg.locator(':scope > [data-layer=background]');
+ const scenery=await background.count()?await background.innerHTML():null;
+ await page.locator('#animate').click();
+ assert.equal(await page.locator('[data-finale=shark-swim]').count(),1);
+ await page.clock.runFor(630);
+ const blink=await page.locator('[data-shark-eye]').getAttribute('transform');
+ assert(Number(blink.match(/scale\(1 ([^)]+)/)[1])<.12,'Eye closes smoothly');
+ await svg.screenshot({path:'/workspace/shark-blink.png'});
+ await page.clock.runFor(1600);
+ const matrix=await page.locator('[data-shark-swimmer]').evaluate(n=>{const m=n.transform.baseVal.consolidate().matrix;return {a:m.a,d:m.d,x:m.e}});
+ assert(matrix.a>0&&matrix.d>0&&matrix.x<0,'Swim left without mirroring');
+ const root=await page.locator('[data-shark-tail]').evaluate(n=>{const m=n.transform.baseVal.consolidate().matrix;return [265,308].map(y=>{const p=new DOMPoint(625,y).matrixTransform(m);return {x:p.x,y:p.y,originalY:y}})});
+ assert(root.every(p=>Math.abs(p.x-625)<.001&&Math.abs(p.y-p.originalY)<.001),'Tail attachment remains fixed');
+ assert(await page.locator('[data-finale-bubble]').evaluateAll(nodes=>nodes.some(n=>Number(n.getAttribute('opacity'))>.1)));
+ if(scenery!==null){
+  assert.equal(await background.innerHTML(),scenery,'Drawn sand, leaves, stones and star remain unchanged');
+  assert.equal(await background.getAttribute('visibility'),null,'Seabed stays visible');
+  assert.equal(await page.locator('[data-finale] [data-layer=background]').count(),0,'Seabed must not be copied into the swimmer');
+ }
+ await svg.screenshot({path:'/workspace/shark-swimming.png'});
+ await page.clock.runFor(2400);
+ const out=await page.locator('[data-shark-swimmer]').getAttribute('transform');
+ assert(Number(out.match(/translate\(([^ ]+)/)[1]) < -760,'Whole shark leaves the sheet');
+ assert(await page.locator('[data-shark-tail]').evaluate(n=>n.getBoundingClientRect().right<=n.ownerSVGElement.getBoundingClientRect().left+2),'Tail leaves the physical board, including horizontal margins');
+ if(scenery!==null)assert.equal(await background.innerHTML(),scenery,'Scenery stays after the shark exits');
+ await page.clock.runFor(1800);
+ assert.equal(await svg.innerHTML(),original,'Exact restoration after animation');
+ await page.locator('#animate').click();await page.clock.runFor(800);
+ await page.locator('#animate').click();assert.equal(await page.locator('[data-finale=shark-swim]').count(),1,'Replay cancels first run');
+ await page.evaluate(()=>window.__stepReview.show(3));
+ assert.equal(await page.locator('[data-finale]').count(),0,'Changing step cancels swim');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#animate').click();
+ assert.equal(await page.locator('[data-finale]').count(),0);
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:390,height:844});
+ await page.locator('#animate').tap();await page.clock.runFor(1000);
+ await page.screenshot({path:'/workspace/shark-animation-phone.png'});
+ assert.deepEqual(errors,[]);
+ console.log('PASS: smooth blink, anchored tail, unmirrored leftward swim, visible bubbles, full exit, exact restore, replay/cancel/reduced motion, phone');
+}finally{await browser.close()}

@@ -4,11 +4,13 @@ import SheetSvg from "./SheetSvg";
 import Inspector from "./Inspector";
 import BlockPicker from "./BlockPicker";
 import PdfDialog from "./PdfDialog";
+import PaperDialog from "./PaperDialog";
+import { isAutoTitle } from "./store.js";
 import { layoutTest, blanksOf, FORMATS } from "./layout.js";
 import { newBlock, newId, newSeed, normalizeBlock, blockTitle } from "./blocks.js";
 import { NARROW_QUERY, useFitScale, useMediaQuery } from "./hooks.js";
 import {
-  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconVideo, IconShuffle, IconTrash, IconPdf, IconSolve, IconChevUp, IconChevDown,
+  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconVideo, IconDice, IconLock, IconUnlock, IconTrash, IconPdf, IconPaperDone, IconSolve, IconChevUp, IconChevDown,
 } from "./icons";
 
 const THUMB_W = 116;
@@ -28,13 +30,14 @@ function Tool({ label, caption, onClick, disabled, on, danger, children }) {
 // undo/redo), one tool bar (page settings · the block tier in blue · PDF · «Решать» · zoom), the pages
 // as thumbnails on the left, the sheets in the middle, the selected block's panel on the right;
 // on a phone the panel is docked at the bottom.
-export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRedo, onBack, onSolve }) {
+export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRedo, onBack, onSolve, onPaperDone, draftNote = false }) {
   const narrow = useMediaQuery(NARROW_QUERY);
   const canvasRef = useRef(null);
   const pageRefs = useRef([]);
   const [selectedId, setSelectedId] = useState(test.blocks[0]?.id ?? null);
   const [zoom, setZoom] = useState(1);
   const [pdfOpen, setPdfOpen] = useState(false);
+  const [paperOpen, setPaperOpen] = useState(false);
   const [dockOpen, setDockOpen] = useState(() => { try { return window.localStorage.getItem(DOCK_KEY) !== "0"; } catch { return true; } });
 
   const layout = useMemo(() => layoutTest(test), [test]);
@@ -51,8 +54,8 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   const setBlocks = (fn, opts) => onChange((t) => ({ ...t, blocks: fn(t.blocks) }), opts);
   const patchBlock = (patch, opts) => setBlocks((bs) => bs.map((b) => (b.id === selectedId ? normalizeBlock({ ...b, ...patch }) : b)), opts);
 
-  function addBlock(type) {
-    const b = newBlock(type);
+  function addBlock(type, patch = {}) {
+    const b = newBlock(type, patch);
     setBlocks((bs) => [...bs, b]);
     setSelectedId(b.id);
     requestAnimationFrame(() => {
@@ -82,7 +85,6 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     setBlocks((bs) => bs.filter((b) => b.id !== selectedId));
     setSelectedId(neighbour?.id ?? null);
   }
-  const reseed = () => patchBlock({ seed: newSeed() });
   const reseedAll = () => setBlocks((bs) => bs.map((b) => ({ ...b, seed: newSeed() })));
   const toggleDock = () => setDockOpen((o) => { try { window.localStorage.setItem(DOCK_KEY, o ? "0" : "1"); } catch { /* */ } return !o; });
   const scrollToPage = (i) => pageRefs.current[i]?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -93,7 +95,6 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
       index={index}
       count={test.blocks.length}
       onPatch={patchBlock}
-      onReseed={reseed}
       onDuplicate={duplicate}
       onMove={move}
       onRemove={remove}
@@ -104,11 +105,15 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   const header = (
     <div className="screen-header mt-header">
       <button className="back-btn" onClick={onBack} aria-label="К списку контрольных"><BackArrowIcon /></button>
-      <input className="mt-title-input" value={test.title} onChange={(e) => set(() => ({ title: e.target.value }), { typing: true })} placeholder="Без названия" aria-label="Название контрольной" />
+      <input className={`mt-title-input${isAutoTitle(test.title) ? " mt-title-input--suggest" : ""}`} title={isAutoTitle(test.title) ? "Название дано само — можно заменить своим" : undefined} value={test.title} onChange={(e) => set(() => ({ title: e.target.value }), { typing: true })} placeholder="Без названия" aria-label="Название контрольной" />
       <button type="button" className="mt-hist" onClick={onUndo} disabled={!canUndo} aria-label="Отменить" title="Отменить"><IconUndo /></button>
       <button type="button" className="mt-hist" onClick={onRedo} disabled={!canRedo} aria-label="Вернуть" title="Вернуть"><IconRedo /></button>
       {narrow && <button type="button" className="mt-solve-btn mt-solve-btn--sm" onClick={onSolve} disabled={total === 0}>Решать</button>}
     </div>
+  );
+  // the student began solving this test and didn't finish (draft.js): what an edit does to it (owner, 2026-12-03)
+  const note = draftNote && (
+    <div className="mt-editor-note" role="note">Ученик начал решать эту контрольную и не закончил. Можно менять — тогда следующее решение начнётся заново, с новым листом.</div>
   );
 
   // «Имя, дата»: the name and date lines at the top of the first page. On a phone it stands right after the
@@ -124,10 +129,19 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   </>;
   const blockTools = <>
     <BlockPicker onPick={addBlock} />
-    <Tool label="Другие примеры во всех блоках" caption="Перемешать" onClick={reseedAll} disabled={!test.blocks.length}><IconShuffle /></Tool>
+    {/* one button for other numbers, the whole sheet (2026-11-30; was «Другие» per block and «Перемешать») */}
+    <Tool label="Новые числа во всех заданиях — те же настройки" caption="Новые числа" onClick={reseedAll} disabled={!test.blocks.length}><IconDice /></Tool>
+    <Tool
+      label={test.locked ? "Числа закреплены: контрольная решается ровно такой. Нажмите — при каждом решении будут новые числа" : "При каждом решении новые числа. Нажмите — закрепить эти"}
+      caption={test.locked ? "Закреплено" : "Закрепить"}
+      on={test.locked}
+      onClick={() => set((t) => ({ locked: !t.locked }))}
+    >{test.locked ? <IconLock /> : <IconUnlock />}</Tool>
     <Tool label="Удалить выбранный блок" caption="Удалить" danger onClick={remove} disabled={!block}><IconTrash /></Tool>
   </>;
   const pdfTool = <Tool label="Сохранить в PDF" caption="PDF" onClick={() => setPdfOpen(true)} disabled={!test.blocks.length}><IconPdf /></Tool>;
+  // the printed sheet was solved: the adult gives the video prize and records the lesson (PaperDialog)
+  const paperTool = <Tool label="Ученик решил лист на бумаге — записать и дать видео" caption="На бумаге" onClick={() => setPaperOpen(true)} disabled={total === 0}><IconPaperDone /></Tool>;
   const zoomEl = (
     <div className="mt-zoom" role="group" aria-label="Масштаб">
       <button type="button" onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)])} disabled={zoom === ZOOMS[0]} aria-label="Уменьшить">−</button>
@@ -148,21 +162,26 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     </div>
   );
 
-  const pdf = pdfOpen && <PdfDialog test={test} layout={layout} onClose={() => setPdfOpen(false)} />;
+  const pdf = <>
+    {pdfOpen && <PdfDialog test={test} onClose={() => setPdfOpen(false)} />}
+    {paperOpen && <PaperDialog test={test} total={total} onClose={() => setPaperOpen(false)} onRecord={(mistakes) => onPaperDone?.({ total, mistakes })} />}
+  </>;
 
   if (!narrow) {
     return (
       <div className="screen mt-root mt-editor mt-editor--desk" data-testid="math-tests-editor">
         {header}
+        {note}
         <div className="mt-bar" role="toolbar" aria-label="Инструменты">
           <div className="mt-bar-group" role="group" aria-label="Лист">{pageTools}</div>
           <span className="mt-sep" aria-hidden="true" />
           <div className="mt-bar-group mt-bar-group--block" role="group" aria-label="Блок">{blockTools}</div>
           <span className="mt-sep" aria-hidden="true" />
           {pdfTool}
+          {paperTool}
           <span className="mt-fill" />
           {zoomEl}
-          <button type="button" className="mt-solve-btn" onClick={onSolve} disabled={total === 0}><IconSolve />Решать на экране</button>
+          <button type="button" className="mt-solve-btn" onClick={onSolve} disabled={total === 0} aria-label="Решать на экране"><IconSolve />Решать<span className="mt-solve-long">&nbsp;на экране</span></button>
         </div>
         <div className="mt-desk">
           <div className="mt-thumbs">
@@ -191,11 +210,13 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   return (
     <div className="screen mt-root mt-editor mt-editor--phone" data-testid="math-tests-editor">
       {header}
+      {note}
       <div className="mt-strip" role="toolbar" aria-label="Инструменты">
         <div className="mt-bar-group mt-bar-group--block" role="group" aria-label="Блок">{blockTools}</div>
         <span className="mt-sep" aria-hidden="true" />
         {nameTool}
         {pdfTool}
+        {paperTool}
         <span className="mt-sep" aria-hidden="true" />
         {pageTools}
       </div>

@@ -43,20 +43,41 @@ describe("math_tests layout", () => {
     expect(signs.every((b) => b.kind === "sign" && b.w === 1)).toBe(true);
   });
 
-  it("shows the right answer over a wrong box", () => {
+  it("a wrong box gets a red dot left of its example, never the right answer", () => {
     const t = testOf([{ type: "one", count: 2 }]);
     const layout = layoutTest(t);
     const [first] = blanksOf(layout);
     const prims = pagePrimitives(layout, 0, { test: t, values: { [first.key]: "0" }, marks: { [first.key]: "wrong" } });
-    expect(prims.some((p) => p.k === "text" && p.text === String(first.answer) && p.fill === "#1f7a4f")).toBe(true);
+    expect(prims.some((p) => p.k === "text" && p.fill === "#1f7a4f")).toBe(false);
+    expect(prims.filter((p) => p.k === "circle" && p.fill === "#e5121b")).toHaveLength(1);
   });
 
   it("every ready sheet fits its pages", () => {
     for (const entry of LIBRARY) {
       const { overflow, pages } = layoutTest(testFromLibrary(entry));
       expect(overflow, entry.id).toBe(false);
-      expect(pages.length, entry.id).toBe(1);
+      // «Итоговая до 1000» and «Каждый день» — two A4 pages
+      expect(pages.length, entry.id).toBe(entry.pages ?? 1);
     }
+  });
+});
+
+describe("math_tests pages re-flow", () => {
+  it("a part that grew spills onto the next page and the next part goes on under it, no half-empty page", () => {
+    const t = testFromLibrary(LIBRARY.find((e) => e.id === "dailyA"));
+    const before = layoutTest(t);
+    expect(before.pages.length).toBe(2);
+    // page 1 grows: one more block on it (a copy of the crossing-ten one)
+    const grown = normalizeTest({ ...t, blocks: [...t.blocks.slice(0, 2), { ...t.blocks[1], id: "extra" }, ...t.blocks.slice(2)] });
+    const after = layoutTest(grown);
+    const breakAt = grown.blocks.findIndex((b) => b.pageBreak);
+    const page2 = after.pages[1];
+    expect(page2.spill).toBe(true);
+    // the part that had its own page now starts right under the spill, on the same page
+    expect(page2.blocks.some((b) => b.block.id === grown.blocks[breakAt].id)).toBe(true);
+    // and a real break (nothing spilled) still starts a clean page
+    expect(before.pages[1].blocks[0].block.pageBreak).toBe(true);
+    expect(after.pages.length).toBe(2);
   });
 });
 
@@ -79,20 +100,28 @@ describe("math_tests blocks", () => {
     expect(a.id).not.toBe(b.id);
     expect(a.steps).toBe(2);
   });
-  it("column marks: the borrowed «1» in front, the same size — «12» over a crossed digit, a lone «1» on the left (one record with the trainer)", () => {
+  it("column marks: small, one size, centred in their cell — «12» over a crossed digit, a lone «1»", () => {
     const t = testOf([{ type: "column", count: 2, ops: "subtract", size: "3+3", regroup: "with" }]);
     const layout = layoutTest(t);
     const it0 = layout.pages[0].blocks[0].items[0];
     const k = `${t.blocks[0].id}:${it0.index}`;
     const values = { [`${k}:m1`]: "12", [`${k}:x1`]: "x", [`${k}:m0`]: "1" };
     const prims = pagePrimitives(layout, 0, { test: t, values });
-    const marks = prims.filter((p) => p.k === "text" && p.font === "primo" && p.fill === COLORS.child);
-    const two = marks.find((p) => p.text === "2");
-    const ones = marks.filter((p) => p.text === "1");
+    const marks = prims.filter((p) => p.k === "glyph" && p.fill === COLORS.child);
+    const two = marks.find((p) => p.ch === "2");
+    const ones = marks.filter((p) => p.ch === "1");
     expect(ones).toHaveLength(2);
-    expect(ones.every((p) => p.size === two.size)).toBe(true); // one size, as in a notebook
-    // the tens: «1» just in front of «2»; the units: a lone «1» at the left of its cell
-    const tensOne = ones.find((p) => p.x < two.x && two.x - p.x < two.size);
+    expect(ones.every((p) => p.ink[3] === two.ink[3])).toBe(true); // one size, as in a notebook
+    expect(two.ink[3]).toBeLessThan(layout.grid.cell * 0.6); // small: about half a cell
+    // every mark centred in its cell: the pair «12» over the tens, the lone «1» over the units
+    const { cell, ox } = layout.grid;
+    const mid = (ps) => (Math.min(...ps.map((p) => p.ink[0])) + Math.max(...ps.map((p) => p.ink[0] + p.ink[2]))) / 2;
+    const cellOf = (x) => Math.floor((x - ox) / cell);
+    const tensOne = ones.find((p) => cellOf(p.ink[0]) === cellOf(two.ink[0]));
+    const pairMid = mid([tensOne, two]);
+    expect((pairMid - ox) / cell % 1).toBeCloseTo(0.5, 6);
+    const lone = ones.find((p) => p !== tensOne);
+    expect((mid([lone]) - ox) / cell % 1).toBeCloseTo(0.5, 6);
     expect(tensOne).toBeTruthy();
   });
 });

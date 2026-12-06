@@ -9,6 +9,8 @@ import { semver } from "@/shared/utils/semver";
 import { applyReleaseTopicCopy } from "./releaseTopicCopy";
 import { MATH_HOUSE_MODES, NUMBER_PATH_MODE } from "./renderers/math_houses/numberPathConfig.js";
 
+import { CLOTHES_SORT, CLOTHES_TOPIC_ID, clothesSortMode } from "./renderers/clothes_sort/mode.js";
+
 export class TopicImportError extends Error {
   constructor(message) {
     super(message);
@@ -71,9 +73,10 @@ function validateManifest(manifest, appVersion) {
 
   if (manifest.meta.minAppVersion && appVersion) {
     if (semver.lt(appVersion, manifest.meta.minAppVersion)) {
-      throw new TopicImportError(
+      // `code` lets callers (e.g. the topic language dialog) say «update the app» instead of a generic failure.
+      throw Object.assign(new TopicImportError(
         `Обновите приложение до версии ${manifest.meta.minAppVersion}`
-      );
+      ), { code: "app_too_old", minAppVersion: manifest.meta.minAppVersion });
     }
   }
 
@@ -484,14 +487,16 @@ const DEFAULT_MODE_METHODOLOGY = {
   addition_subtraction: {
     fingers_show: {
       summary: "Покажи число пальцами.",
-      text: "На экране — цифра и эталонная поза рук. Ребёнок воспроизводит позу своими пальцами. Логопед оценивает и переходит к следующей.",
+      text: "Обучение: на экране цифра и поза рук, как ребёнок видит свои ладони; числа 0–10 идут по кругу, пока взрослый не закончит, без звёзд и видео. Проверка «цифра → пальцы»: ребёнок выставляет число на экранных руках кнопками ▼ ▲ под запястьем, верна любая раскладка по рукам; после второй ошибки — образец. Показывает ли ребёнок число и своими пальцами — контроль взрослого. Проверка «пальцы → цифра»: руки в разных раскладках и разными пальцами, ребёнок считает и набирает число на клавиатуре.",
       settings: [
-        "«Подсказка» — показывать ли схему рук или только цифру.",
+        "«Задание» — обучение или одна из двух проверок.",
+        "«Руки-подсказка» (в обучении) — показывать ли руки или только цифру.",
+        "«Пальцы» (в «Пальцы → цифра») — обычные позы или разные пальцы.",
       ],
-      goal: "Ребёнок запоминает каноническую позу для каждого числа 0–10.",
+      goal: "Ребёнок запоминает позу для каждого числа 0–10 и узнаёт число по пальцам в любой раскладке.",
       tips: [
-        "Начинайте с малых чисел (0–5), затем добавляйте большие.",
-        "Режим «Только цифра» — для проверки без подсказки.",
+        "Сначала обучение, потом «цифра → пальцы», потом «пальцы → цифра».",
+        "В проверках числа идут вперемешку — ребёнок отвечает по цифре, а не по порядку.",
       ],
     },
     fingers_count: {
@@ -541,6 +546,19 @@ const DEFAULT_MODE_METHODOLOGY = {
     operation_chain: {
       settings: ["Начинайте с двух действий, предела 10 и изменения на 1; три и четыре действия — когда два решаются уверенно.", "«По шагам» разбивает пример на действия; решение с подсказкой не даёт звезду."],
       goal: "Ребёнок считает пример в несколько действий (2–4) по порядку слева направо, удерживая промежуточный результат.",
+    },
+    operation_audio: {
+      settings: [
+        "«Пример» — шаблон из клеток: знак («+», «−» или «случайный») и цифры (одна определённая цифра, «случайная» или «нет»). «1» в десятках первого числа — счёт до 20; одна цифра во втором числе — один приём (+9, ±1, +10); 0 в единицах — круглые числа.",
+        "«Через десяток» — «нет», «есть» или «вперемешку»; относится к выбранному знаку.",
+      ],
+      tips: [
+        "Начинайте с однозначных без перехода (состав до 10), затем — через десяток в пределах 20 («1» в десятках первого числа).",
+        "Двузначные числа вводите, когда ребёнок уверенно считает десятками (40 + 30).",
+        "Кнопка «Ещё раз» — ребёнок сам решает, когда переслушать пример.",
+      ],
+      goal: "Ребёнок вычисляет произнесённый пример без зрительной записи, до автоматизма — вид примеров выбирает взрослый.",
+      duration: "4–6 мин",
     },
     operation_missing_term: {
       settings: ["Начинайте с правого неизвестного и операции +.", "Счётный помощник (🧮) помогает отсчитать от результата назад."],
@@ -628,10 +646,9 @@ const DEFAULT_MODE_METHODOLOGY = {
       summary: "Реши пример в столбик.",
       text: "На экране — пример в столбик на клетчатом фоне. Ребёнок перетаскивает цифры из лотка: сначала результат единиц, затем перенос (или заём), затем результат десятков. При вычитании с займом: сначала ребёнок сравнивает цифры разряда и решает, хватает ли единиц, затем сам вводит количество занятых десятков и сам считает и вводит уменьшенную цифру соседнего разряда — ничего не подставляется за него.",
       settings: [
-        "«Операция» — выберите сложение, вычитание или оба.",
-        "«Перенос / заём» — упражняйте сначала без переноса, потом с переносом, потом микс.",
-        "«Разрядность» — начинайте с 2-значных чисел.",
-        "«Сравнение» — перед займом ребёнок сравнивает цифры разряда и решает, хватает ли единиц; выключите этот шаг, когда ребёнок перестанет в нём нуждаться.",
+        "«Пример» — шаблон из клеток: знак («+», «−» или «случайный») и цифры обоих чисел (одна определённая цифра, «случайная» или «нет»). Начинайте с двузначных и одного знака.",
+        "«Перенос / заём» — кнопка нажата: только с ним, отжата: без него, «вперемешку»: с ним и без. Кнопка действия, которого нет в выбранном знаке, выключена.",
+        "«Хватает?» — перед заёмом ребёнок сравнивает цифры разряда и решает, хватает ли единиц; выключите этот шаг, когда ребёнок перестанет в нём нуждаться.",
       ],
       goal: "Ребёнок решает пример по правильному алгоритму, шаг за шагом, без ошибок в порядке действий, и понимает, откуда берётся каждая цифра при займе.",
       tips: [
@@ -877,6 +894,12 @@ function buildFlashcardModes(meta, existingModes) {
     : DEFAULT_FLASHCARD_MODES;
   const withoutQA = base.filter((m) => m.id !== "question_answer");
   const sorted   = sortModes(withoutQA);
+  if (meta.id === CLOTHES_TOPIC_ID) {
+    const clothesModes = sorted.filter(mode => mode.id !== CLOTHES_SORT).map(mode => mode.type === "choose_all"
+      ? { ...mode, ui: { ...mode.ui, promptTemplate: "{label}" } }
+      : mode);
+    return [...clothesModes, clothesSortMode];
+  }
   if (!meta.questionKey) return sorted;
   const existingQA = base.find((m) => m.id === "question_answer");
   const qaMode = existingQA
@@ -1049,17 +1072,47 @@ const DEFAULT_MODES = {
     {
       id: "fingers_show",
       type: "fingers_show",
-      evaluation: "none",
+      // «Обучение» is not scored (no stars, no video); both checks are. The session goes
+      // round until the adult ends it (`loop`), in every variant (owner, 2026-11-27).
+      evaluation: "instant",
+      evaluationByParam: { param: "task", values: { learn: "none", show: "instant", recognize: "instant" } },
+      loop: true,
       ui: { title: "1. Покажи на пальцах", instruction: "Покажи число на пальцах", icon: "media/icons/fingers_show_mode.svg" },
       hideConceptPicker: true,
       params: {
+        task: {
+          type: "enum",
+          values: ["learn", "show", "recognize"],
+          labels: { ru: { learn: "Обучение", show: "Проверка: цифра → пальцы", recognize: "Проверка: пальцы → цифра" } },
+          default: "learn",
+          label: { ru: "Задание" },
+          info: {
+            ru: {
+              text: "Обучение — цифра и руки-образец, числа по порядку, без звёзд и видео. «Цифра → пальцы» — цифра и два кулака, под каждой рукой кнопки ▼ (опустить палец) и ▲ (поднять): ребёнок выставляет число на экранных руках, верна любая раскладка по рукам (5 и 2, 4 и 3…); после второй ошибки появляется образец. «Пальцы → цифра» — на экране руки с разными раскладками (5 = 5 и 0, 4 и 1, 3 и 2) и разными пальцами (2 — указательный и средний, большой и мизинец…), ребёнок считает и набирает число на клавиатуре.",
+              tip: "Проверку начинайте, когда ребёнок уверенно повторяет позы по образцу. «Пальцы → цифра» — после «Цифра → пальцы»: разные раскладки не должны сбивать уже выученную позу.",
+            },
+          },
+        },
+        fingers: {
+          type: "enum",
+          values: ["usual", "varied"],
+          labels: { ru: { usual: "Обычные", varied: "Разные" } },
+          default: "usual",
+          label: { ru: "Пальцы" },
+          info: {
+            ru: {
+              text: "Только для «Пальцы → цифра». «Обычные» — на каждой руке стандартная поза, как в обучении (3 — указательный, средний, безымянный). «Разные» — любая из нарисованных поз: «коза», большой и мизинец и другие; ребёнку приходится пересчитывать пальцы, а не узнавать позу.",
+              tip: "Начинайте с «Обычных»; «Разные» — когда ребёнок уверенно отвечает по знакомым позам.",
+            },
+          },
+        },
         hint: {
           type: "boolean",
           default: true,
           label: { ru: "Руки-подсказка" },
           info: {
             ru: {
-              text: "Показывает руки с поднятыми пальцами рядом с цифрой — наглядная подсказка, как это число выглядит на пальцах.",
+              text: "Только для «Обучения». Показывает руки с поднятыми пальцами рядом с цифрой — наглядная подсказка, как это число выглядит на пальцах.",
               tip: "Выключите, когда ребёнок уже узнаёт цифры без опоры на руки — останется только сама цифра.",
             },
           },
@@ -1173,8 +1226,20 @@ const DEFAULT_MODES = {
           label: { ru: "Тип ввода" },
         },
         timer: { type: "number", min: 0, max: 60, default: 0, label: { ru: "Таймер (сек, 0 = выкл)" } },
-        showHelper: { type: "boolean", default: false, label: { ru: "Кнопка счётного помощника" } },
-        showMoveHint: { type: "boolean", default: false, dependsOn: "showHelper", label: { ru: "Подсказка последнего хода" }, hint: { ru: "Показывает +N / −N под палкой после каждого сдвига бусин" } },
+        stick: {
+          type: "enum",
+          values: ["mistake", "always"],
+          labels: { ru: { mistake: "После ошибки", always: "Всегда на экране" } },
+          default: "mistake",
+          label: { ru: "Счётная палка" },
+          info: {
+            ru: {
+              text: "«После ошибки» — палка появляется под примером после первой неверной попытки, ответ не подсказывается. «Всегда на экране» — палка стоит под примером с первого задания и всё занятие, ребёнок считает с опорой.",
+              tip: "Начинайте с «Всегда на экране»; «После ошибки» — когда ребёнок уверенно отвечает без палки.",
+            },
+          },
+        },
+        showMoveHint: { type: "boolean", default: false, label: { ru: "Подсказка последнего хода" }, hint: { ru: "Показывает +N / −N под палкой после каждого сдвига бусин" } },
       },
     },
     {
@@ -1255,6 +1320,54 @@ const DEFAULT_MODES = {
         },
       },
     },
+    // «Слушай и посчитай»: settings in the style of «Столбик — Тренажёр» (2026-11-25) — the
+    // example drawn as cells, each «случайная» / a fixed digit / «нет» (dictation.js). Code-owned
+    // here, so installed decks (their manifest still lists maxNumber/changeMax) get it too.
+    {
+      id: "operation_audio",
+      type: "operation_audio",
+      evaluation: "auto",
+      defaultCardId: "operation_plus",
+      hideConceptPicker: true,
+      ui: { title: "12. Слушай и посчитай", instruction: "Слушай пример и вводи ответ", icon: "media/icons/ops_audio.svg" },
+      params: {
+        // the sign is a cell of «Пример» (2026-11-26): «+», «−» or «случайный»; not a row of its own
+        operation: {
+          type: "enum",
+          values: ["add", "subtract", "mixed"],
+          labels: { ru: { add: "+", subtract: "−", mixed: "случайный" } },
+          default: "add",
+          label: { ru: "Знак" },
+          hidden: true,
+        },
+        numbers: {
+          type: "dictation_numbers",
+          label: { ru: "Пример" },
+          section: "Какие примеры",
+          info: {
+            ru: {
+              text: "Пример нарисован клетками: знак и десятки и единицы обоих чисел. Нажмите на клетку и выберите: для цифры — одна определённая цифра, «случайная» или «нет» (разряда нет); для знака — «+», «−» или «случайный» (вперемешку). «Случайная» не даёт 0: ноль — только когда выбран. Ответ — от 1 до 99. Внизу — пример, который услышит ребёнок; ▶ проигрывает его тем же голосом.",
+              tip: "«1» в десятках первого числа — счёт в пределах 20 (13 − 6). Одна цифра во втором числе — отработка приёма: 9 — «прибавить 9», 1 — «плюс-минус один», 1 и 0 — «прибавить 10». 0 в единицах — круглые числа (40 + 30).",
+            },
+          },
+        },
+        // one row for whichever sign is chosen (owner, 2026-11-26)
+        crossTen: {
+          type: "enum",
+          values: ["none", "with", "any"],
+          labels: { ru: { none: "нет", with: "есть", any: "вперемешку" } },
+          default: "none",
+          label: { ru: "Через десяток" },
+          section: "Какие примеры",
+          info: {
+            ru: {
+              text: "Переходит ли пример через десяток: 7 + 5, 13 − 6, 45 + 7 — с переходом; 3 + 4, 8 − 3, 45 + 3 — без. «нет» — примеры без перехода, «есть» — только с переходом, «вперемешку» — с ним и без. Относится к выбранному знаку; при знаке «случайный» — и к сложению, и к вычитанию.",
+              tip: "Сначала «нет», потом «есть» отдельно, «вперемешку» — когда оба вида считаются уверенно. Если цифры в клетках не дают выбранного (40 + 30 через десяток не переходит), под примером будет пояснение.",
+            },
+          },
+        },
+      },
+    },
   ],
   column_addition: [
     {
@@ -1265,45 +1378,42 @@ const DEFAULT_MODES = {
       hideConceptPicker: true,
       rewardDefaults: { strictStars: false },
       params: {
+        // the sign is a cell of «Числа в примере» (2026-11-26): «+», «−» or «случайный»; not a row of its own
         operation: {
           type: "enum",
           values: ["add", "subtract", "mixed"],
-          labels: { ru: { add: "+", subtract: "−", mixed: "Микс" } },
+          labels: { ru: { add: "+", subtract: "−", mixed: "случайный" } },
           default: "add",
-          label: { ru: "Операция" },
-          section: "Что решаем",
-          info: {
-            ru: {
-              text: "Какие примеры видит ребёнок — только сложение, только вычитание или оба вида вперемешку.",
-              tip: "Если ребёнок только начал осваивать столбик — выберите одну операцию, чтобы не путать алгоритмы. «Микс» включайте, когда оба действия отработаны отдельно.",
-            },
-          },
-        },
-        carryMode: {
-          type: "enum",
-          values: ["none", "carry", "mixed"],
-          labels: { ru: { none: "Без", carry: "С", mixed: "Микс" } },
-          default: "none",
-          label: { ru: "Перенос / заём" },
-          section: "Что решаем",
-          info: {
-            ru: {
-              text: "Определяет, встречаются ли в примерах перенос через разряд при сложении или заём при вычитании — самая сложная часть счёта в столбик.",
-              tip: "Начните с «Без переноса/займа», пока ребёнок уверенно считает без него, и включайте «Микс» только когда база отработана.",
-            },
-          },
+          label: { ru: "Знак" },
+          hidden: true,
         },
         operands: {
           type: "column_operands",
-          label: { ru: "Числа в примере" },
+          label: { ru: "Пример" },
           section: "Что решаем",
           info: {
             ru: {
-              text: "Число примера нарисовано клетками: сколько клеток отмечено — столько в нём цифр. Нажатие на пустую клетку растягивает число до неё, на отмеченную — ставит в ней 0 (340 — круглое, 305 и 400 — с нулём: при вычитании с займом это заём через ноль), на левую — убирает её. В неотмеченной клетке 0 не выпадает. Нижнее число не длиннее верхнего, ответ не длиннее верхнего числа. Внизу — пример, какой получит ребёнок.",
-              tip: "Однозначное снизу — отдельная трудность: ребёнок должен поставить его под единицы. Круглые числа учат считать десятками как единицами. На трёхзначные переходите, когда двузначные с переносом/займом решаются уверенно.",
+              text: "Пример нарисован клетками: знак и цифры обоих чисел. Нажмите на клетку и выберите: для цифры — одна определённая цифра, «случайная» или «нет» (разряда нет); для знака — «+», «−» или «случайный» (сложение и вычитание вперемешку). Нижнее число при «−» не длиннее верхнего, ответ не длиннее верхнего числа. Внизу — пример, какой получит ребёнок.",
+              tip: "Если ребёнок только начал осваивать столбик — выберите один знак, чтобы не путать алгоритмы; «случайный» — когда оба действия отработаны отдельно. Однозначное снизу — отдельная трудность: его ставят под единицы. 0 в клетке — круглые числа и заём через ноль (305 − 7). На трёхзначные переходите, когда двузначные с переносом и заёмом решаются уверенно.",
             },
           },
         },
+        // one row of buttons for both (owner, 2026-11-26): «Перенос» / «Заём» on or off, «вперемешку» — mixed;
+        // the values live in `carry` and `borrow` (none / with / any), the row draws and sets them
+        regroup: {
+          type: "column_regroup",
+          label: { ru: "Перенос / заём" },
+          labels: { ru: { carry: "Перенос", borrow: "Заём", any: "вперемешку" } },
+          section: "Что решаем",
+          info: {
+            ru: {
+              text: "«Перенос» — примеры сложения только с переносом в следующий разряд (47 + 38), «Заём» — вычитания только с заёмом (52 − 17); кнопка отжата — без него. «вперемешку» — с ним и без него. Кнопка действия, которого нет в выбранном знаке, выключена (заём при «+»).",
+              tip: "Без → только с ним → «вперемешку»: вперемешку ребёнок сам решает, нужен ли перенос или заём, — это и есть проверка навыка. С заёмом сначала «Хватает?» «При заёме», потом «Всегда».",
+            },
+          },
+        },
+        carry: { type: "enum", values: ["none", "with", "any"], default: "none", label: { ru: "Перенос" }, hidden: true },
+        borrow: { type: "enum", values: ["none", "with", "any"], default: "none", label: { ru: "Заём" }, hidden: true },
         showHelper: {
           type: "boolean",
           default: false,
@@ -1323,6 +1433,7 @@ const DEFAULT_MODES = {
           default: "onBorrow",
           label: { ru: "«Хватает?»" },
           section: "Отображение в занятии",
+          showWhen: { operation: ["subtract", "mixed"] },
           info: {
             ru: {
               text: "Перед разрядом вычитания ребёнок отвечает «2 − 7: единиц хватает?» — «Хватает» / «Не хватает», теми же словами, что в «Разрядах числа». «При заёме» — вопрос только там, где занимать придётся. «Всегда» — на каждом разряде, включая те, где хватает: ребёнок сам решает, нужен ли заём. «Выкл» — без вопроса.",
@@ -2173,8 +2284,8 @@ function mergeDefaultModes(existingModes = [], defaultModes = []) {
 // mergeDefaultModesKeepOrder only appends new defaults at the end. The finger
 // modes (moved in from column_addition) belong inside the ladder, so the order
 // is pinned here for both fresh imports and already-installed records.
-// operation_audio is manifest-only (no DEFAULT_MODES entry), so its number is
-// set here too.
+// operation_audio came from the manifest only until 2026-11-25 (now also in
+// DEFAULT_MODES for its settings); its number is still set here too.
 const ADDITION_SUBTRACTION_ORDER = [
   "fingers_show",
   "operation_observe",
@@ -2377,8 +2488,17 @@ export function getDefaultModeSettings(renderer, modeId) {
   };
 }
 
-export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin, installedContent = {}, keepFiles = [], installation, coreBuffer } = {}) {
+// `timings`, when given, gets the milliseconds of each install stage (catalogService sends
+// them to the server log: a deck took over a minute to install on a tablet, 2026-11-29).
+export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin, installedContent = {}, keepFiles = [], installation, coreBuffer, timings } = {}) {
+  let stageAt = performance.now();
+  const stage = (name) => {
+    const now = performance.now();
+    if (timings) timings[name] = Math.round(now - stageAt);
+    stageAt = now;
+  };
   const zip = await JSZip.loadAsync(zipBuffer);
+  stage("unzipIndex");
 
   let manifest = await parseManifest(zip);
   manifest = await loadTopicLanguages(manifest, (path) => zip.file(path)?.async("string"), { allowMissingContent: Boolean(manifest.languageContract?.delivery), installedContent });
@@ -2411,12 +2531,15 @@ export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin,
     cardImageUrls[card.id] = `data:${inferMimeType(card.image)};base64,${btoa(binary)}`;
   }
 
+  stage("manifest");
   // Prepare outside the transaction. Quota/write failures leave the old topic intact.
   const files = {};
   for (const filename of Object.keys(zip.files)) {
     if (zip.files[filename].dir || filename === "topic.json" || filename === "deck.json") continue;
     files[filename] = { buf: await zip.files[filename].async("arraybuffer"), type: inferMimeType(filename) };
   }
+  stage("extract");
+  if (timings) timings.files = Object.keys(files).length;
 
   // Pre-resolve scene image and audio paths to base64 data URLs (same approach as card images)
   const sceneAssetUrls = {};
@@ -2506,7 +2629,9 @@ export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin,
     }
     coreCache = { sha256: installed.coreSha256, manifest: JSON.parse(await coreZip.file("topic.json").async("string")), files: inventory };
   }
+  stage("prepare");
   await topics.replaceTopic(db, topicId, files, record, { keepFiles, extraValues: { [`topicCore:${topicId}`]: coreCache } });
+  stage("dbWrite");
   // Re-importing an updated copy must replace its cached IIFE on the next launch.
   clearRendererCache(topicId);
 
@@ -2599,7 +2724,8 @@ function migrateRecord(record) {
     const allModes  = [...patchedModes, ...missing];
     const reordered = buildFlashcardModes(record.meta, allModes);
     const sameOrder = JSON.stringify(reordered.map((m) => m.id)) === JSON.stringify((record.modes ?? []).map((m) => m.id));
-    const hadPatches = patchedModes.some((m, i) => m !== (record.modes ?? [])[i]);
+    const hadPatches = patchedModes.some((m, i) => m !== (record.modes ?? [])[i])
+      || record.meta.id === CLOTHES_TOPIC_ID;
     const oldQA = (record.modes ?? []).find((m) => m.id === "question_answer");
     const newQA = reordered.find((m) => m.id === "question_answer");
     const hadQAParamChange = newQA && oldQA && !oldQA.params?.useKeyboard && !!newQA.params?.useKeyboard;

@@ -729,3 +729,8 @@ button.p2-warn.is-open { box-shadow: inset 0 -3px 0 #b91c1c; }
 /* the phone's «Штрихи» popup (PartsPicker): the letter with its strokes to tap, over the sheet */
 .p2-parts-panel { z-index: 710; padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgba(15, 23, 42, .22); max-width: calc(100vw - 16px); }
 .p2-parts-panel .p2-partpad { display: block; max-width: 100%; height: auto; }
+
+/* The strips' popups at the end of <body> (usePopupPos.js PopupLayer, owner 2026-11-30: iOS Safari clipped them inside the scrolling strip):
+   over the editor, which is a fixed layer at z-index 800 while a tablet's keyboard is open */
+.p2-popup-layer > .p2-pick-list, .p2-popup-layer > .p2-parts-panel, .p2-popup-layer > .p2-elements-panel, .p2-popup-layer > .p2-letters-panel { z-index: 850; }
+.p2-popup-layer > .p2-parts-panel, .p2-popup-layer > .p2-letters-panel { position: fixed; }

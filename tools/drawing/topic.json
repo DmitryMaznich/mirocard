@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.44.0",
+    "version": "0.60.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -18,9 +18,74 @@
       ],
       "finalGoal": "Ребёнок рисует и раскрашивает знакомый рисунок на бумаге, самостоятельно переходя к следующему шагу."
     },
-    "minAppVersion": "1.1.98"
+    "minAppVersion": "1.1.270"
   },
   "modes": [
+    {
+      "id": "drawing_figure_grid",
+      "type": "drawing_figure_grid",
+      "evaluation": "none",
+      "finite": true,
+      "paramsScope": "mode",
+      "cardIds": [
+        "figure_grid"
+      ],
+      "hideConceptPicker": true,
+      "hideVideoReward": true,
+      "learning": true,
+      "ui": {
+        "title": "Учимся делить лист",
+        "instruction": "Первые шаги в рисовании. Учимся делить лист на равные части и сравнивать размеры фигур.",
+        "icon": "media/figure_grid.svg"
+      },
+      "methodology": {
+        "summary": "Первые упражнения на пропорции перед рисованием по шагам.",
+        "goal": "Ребёнок делит лист на равные части, размещает фигуры и передаёт разницу их размеров.",
+        "text": "Ребёнок смотрит, где начинается и заканчивается каждая линия, и повторяет её на бумаге. В первом упражнении одна вертикальная и одна горизонтальная линия проходят через середины сторон листа. Получаются четыре равные части. В следующих упражнениях ребёнок размещает фигуры, сравнивает их размеры и раскрашивает контуры. Настройки выбирает взрослый перед занятием. Ребёнок сам продвигается по шагам.",
+        "tips": [
+          "Попросите ребёнка сначала показать пальцем середину края листа.",
+          "После двух линий вместе сравните части: похожи ли они по размеру?"
+        ]
+      },
+      "params": {
+        "speed": {
+          "type": "enum",
+          "label": {
+            "ru": "Темп анимации"
+          },
+          "values": [
+            "slow",
+            "normal",
+            "fast"
+          ],
+          "default": "normal",
+          "labels": {
+            "ru": {
+              "slow": "Медленно",
+              "normal": "Обычно",
+              "fast": "Быстро"
+            }
+          }
+        },
+        "pencilSound": {
+          "type": "enum",
+          "label": {
+            "ru": "Шуршание карандаша"
+          },
+          "values": [
+            "on",
+            "off"
+          ],
+          "default": "on",
+          "labels": {
+            "ru": {
+              "on": "Включено",
+              "off": "Без звука"
+            }
+          }
+        }
+      }
+    },
     {
       "id": "drawing_steps",
       "type": "drawing_steps",
@@ -554,6 +619,21 @@
   ],
   "cards": [
     {
+      "id": "figure_grid",
+      "conceptId": "figure_grid",
+      "primary": true,
+      "label": "Учимся делить лист",
+      "image": "media/figure_grid.svg"
+    },
+    {
+      "id": "yellow_house",
+      "conceptId": "yellow_house",
+      "primary": true,
+      "label": "Домик с красной крышей",
+      "image": "media/yellow_house.svg",
+      "lessonFile": "lessons/yellow_house.json"
+    },
+    {
       "id": "kompot",
       "conceptId": "kompot",
       "primary": true,
@@ -650,6 +730,14 @@
       "lessonFile": "lessons/snowman_glasses.json"
     },
     {
+      "id": "snowman_broom",
+      "conceptId": "snowman_broom",
+      "primary": true,
+      "label": "Снеговик с метлой",
+      "image": "media/snowman_broom.svg",
+      "lessonFile": "lessons/snowman_broom.json"
+    },
+    {
       "id": "cute_baby",
       "conceptId": "cute_baby",
       "primary": true,
@@ -720,6 +808,86 @@
       "label": "Полосатая рыбка",
       "image": "media/striped_fish.svg",
       "lessonFile": "lessons/striped_fish.json"
+    },
+    {
+      "id": "green_car",
+      "conceptId": "green_car",
+      "primary": true,
+      "label": "Зелёная машинка",
+      "image": "media/green_car.svg",
+      "lessonFile": "lessons/green_car.json"
+    },
+    {
+      "id": "red_toy_car",
+      "conceptId": "red_toy_car",
+      "primary": true,
+      "label": "Красная машинка",
+      "image": "media/red_toy_car.svg",
+      "lessonFile": "lessons/red_toy_car.json"
+    },
+    {
+      "id": "zebra_butterfly",
+      "conceptId": "zebra_butterfly",
+      "primary": true,
+      "label": "Зебра и бабочка",
+      "image": "media/zebra_butterfly.svg",
+      "lessonFile": "lessons/zebra_butterfly.json"
+    },
+    {
+      "id": "ginger_cat",
+      "conceptId": "ginger_cat",
+      "primary": true,
+      "label": "Рыжая кошка",
+      "image": "media/ginger_cat.svg",
+      "lessonFile": "lessons/ginger_cat.json"
+    },
+    {
+      "id": "friendly_crocodile",
+      "conceptId": "friendly_crocodile",
+      "primary": true,
+      "label": "Крокодил у воды",
+      "image": "media/friendly_crocodile.svg",
+      "lessonFile": "lessons/friendly_crocodile.json"
+    },
+    {
+      "id": "resting_puppy",
+      "conceptId": "resting_puppy",
+      "primary": true,
+      "label": "Собака с косточкой",
+      "image": "media/resting_puppy.svg",
+      "lessonFile": "lessons/resting_puppy.json"
+    },
+    {
+      "id": "boy_in_sneakers",
+      "conceptId": "boy_in_sneakers",
+      "primary": true,
+      "label": "Мальчик в кедах",
+      "image": "media/boy_in_sneakers.svg",
+      "lessonFile": "lessons/boy_in_sneakers.json"
+    },
+    {
+      "id": "smiling_shark",
+      "conceptId": "smiling_shark",
+      "primary": true,
+      "label": "Улыбчивая акула",
+      "image": "media/smiling_shark.svg",
+      "lessonFile": "lessons/smiling_shark.json"
+    },
+    {
+      "id": "blue_parrot_perch",
+      "conceptId": "blue_parrot_perch",
+      "primary": true,
+      "label": "Синий попугай на ветке",
+      "image": "media/blue_parrot_perch.svg",
+      "lessonFile": "lessons/blue_parrot_perch.json"
+    },
+    {
+      "id": "mountain_cabin",
+      "conceptId": "mountain_cabin",
+      "primary": true,
+      "label": "Домик в горах",
+      "image": "media/mountain_cabin.svg",
+      "lessonFile": "lessons/mountain_cabin.json"
     },
     {
       "id": "first_lines:short_line",

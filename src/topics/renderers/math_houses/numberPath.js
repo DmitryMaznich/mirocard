@@ -109,20 +109,55 @@ function layoutsForSize(size) {
 
 const LAYOUTS = new Map(NUMBER_PATH_MODE.params.boardSize.values.map((size) => [size, layoutsForSize(size)]));
 
-function createTask(card, number, size, route, layoutIndex) {
+// Deterministic per task, so a replayed or restored round builds the same board.
+function seededRandom(seed) {
+  let state = (Math.abs(Math.floor(seed)) % 2147483646) + 1;
+  return () => (state = (state * 16807) % 2147483647) / 2147483647;
+}
+
+// Pairs for the cells between start and finish. "ordered" moves one unit at a
+// time from the first part to the second (n−1 + 1 … 1 + n−1); "shuffled" never
+// repeats a pair and never lets "first part + 1" predict the next cell, so the
+// path cannot be walked by the pattern alone.
+function routePairs(number, count, order, random) {
+  const pairs = Array.from({ length: number - 1 }, (_, index) => [number - 1 - index, index + 1]);
+  if (order === "ordered") return Array.from({ length: count }, (_, step) => pairs[step % pairs.length]);
+  const result = [];
+  let previous = [number, 0];
+  for (let step = 0; step < count; step += 1) {
+    const fits = pairs.filter(([first]) => first !== previous[0] && first !== previous[0] + 1 && first !== previous[0] - 1);
+    const pool = fits.length ? fits : pairs.filter(([first]) => first !== previous[0]);
+    const pair = (pool.length ? pool : pairs)[Math.floor(random() * (pool.length || pairs.length))];
+    result.push(pair);
+    previous = pair;
+  }
+  return result;
+}
+
+function distractorTotal(number, distractors, random) {
+  const max = NUMBER_PATH_MODE.params.maxNumber.max;
+  if (distractors === "far") {
+    const options = [-3, -2, 2, 3].map((delta) => number + delta).filter((total) => total >= 1 && total <= max + 1);
+    return options[Math.floor(random() * options.length)];
+  }
+  return random() < .5 && number < max ? number + 1 : number - 1;
+}
+
+function createTask(card, number, size, fullRoute, layoutIndex, { pairOrder = "shuffled", distractors = "near" } = {}) {
   const columns = columnsForSize(size);
+  // In order, the path holds each pair once: n + 0 … 0 + n, so it is n + 1 cells
+  // long whenever the layout is long enough.
+  const route = pairOrder === "ordered" && fullRoute.length > number + 1 ? fullRoute.slice(0, number + 1) : fullRoute;
   const innerRoute = route.slice(1, -1);
-  const offset = number > NUMBER_PATH_NUMBERS.at(-1) ? layoutIndex : 0;
+  const random = seededRandom(layoutIndex * 7919 + number * 104729 + size);
+  const pairs = routePairs(number, innerRoute.length, pairOrder, random);
   const cells = Array.from({ length: columns * size }, (_, index) => {
     if (index === route[0]) return [number, 0];
     if (index === route.at(-1)) return [0, number];
     const step = innerRoute.indexOf(index);
-    if (step !== -1) {
-      const first = ((step + offset) % (number - 1)) + 1;
-      return [first, number - first];
-    }
-    const otherTotal = index % 2 === 0 && number < NUMBER_PATH_MODE.params.maxNumber.max ? number + 1 : number - 1;
-    const first = (index + number - 1) % (otherTotal + 1);
+    if (step !== -1) return pairs[step];
+    const otherTotal = distractorTotal(number, distractors, random);
+    const first = Math.floor(random() * (otherTotal + 1));
     return [first, otherTotal - first];
   });
 
@@ -130,7 +165,7 @@ function createTask(card, number, size, route, layoutIndex) {
 }
 
 export function generateNumberPath(cards, params, previousRound = []) {
-  const { minNumber, maxNumber, boardSize: size } = normalizeNumberPathParams(params);
+  const { minNumber, maxNumber, boardSize: size, pairOrder, distractors } = normalizeNumberPathParams(params);
   const layouts = LAYOUTS.get(size);
   // Only the first round needs randomness. Advancing from saved tasks yields
   // the same next round if the session state update is replayed.
@@ -150,7 +185,7 @@ export function generateNumberPath(cards, params, previousRound = []) {
       && prior.route.at(-1) === layouts[layoutIndex].at(-1))) {
       layoutIndex = (layoutIndex + 1) % layouts.length;
     }
-    tasks.push(createTask(card, number, size, layouts[layoutIndex], layoutIndex));
+    tasks.push(createTask(card, number, size, layouts[layoutIndex], layoutIndex, { pairOrder, distractors }));
   }
   return tasks;
 }

@@ -1,3 +1,7 @@
+import { generateProductTasks } from "../products/engine";
+import { isProductsMode } from "../products/modes";
+import { generateClothesSortTasks } from "../clothes_sort/engine";
+import { CLOTHES_SORT } from "../clothes_sort/mode";
 import { generateLineOperationTasks, LINE_OPERATIONS_MODE } from "@/features/session/lineOperations/model.js";
 import { generateGraphicMatrixTasks, GRAPHIC_MATRIX_MODE } from "@/features/session/graphicMatrix/model.js";
 import { shuffle } from "@/shared/utils/shuffle";
@@ -265,6 +269,23 @@ function accusativeLabel(card) {
   return card?.accusative ?? card?.label;
 }
 
+// card.confusableWith (deck data, e.g. clothes: шорты ↔ трусы, юбка): the words a child really mixes up.
+// params.distractors: "close" — the wrong word is one of those (a plain random word is nearly always an
+// obvious «нет»: «Это шапка?» over boots); "far" — never one of those (first step); anything else — random.
+// Without confusableWith data every setting falls back to a random word.
+export function confusablesOf(concept) {
+  return new Set(concept.cards?.flatMap((card) => card.confusableWith ?? []) ?? []);
+}
+
+export function pickYesNoDistractor(concept, others, kind) {
+  const close = confusablesOf(concept);
+  const pool = kind === "close" ? others.filter((c) => close.has(c.conceptId))
+    : kind === "far" ? others.filter((c) => !close.has(c.conceptId))
+      : others;
+  const from = pool.length ? pool : others;
+  return from[Math.floor(Math.random() * from.length)];
+}
+
 function generateYesNoTasks(concepts, params) {
   const reps = params.repsPerConcept ?? 1;
   const tasks = [];
@@ -279,7 +300,7 @@ function generateYesNoTasks(concepts, params) {
           displayLabel = accusativeLabel(concept.primary) ?? concept.conceptId;
         } else {
           const others = concepts.filter((c) => c.conceptId !== concept.conceptId && !alsoShows(targetCard, c.conceptId));
-          const distractor = others[Math.floor(Math.random() * others.length)];
+          const distractor = pickYesNoDistractor(concept, others, params.distractors);
           displayLabel = accusativeLabel(distractor?.primary) ?? accusativeLabel(concept.primary);
         }
         tasks.push({
@@ -537,6 +558,8 @@ function generateSortByAttributeTasks(concepts) {
 }
 
 export function generateTasks(modeType, concepts, allCards, rawParams = {}, mode = null) {
+  if (isProductsMode(modeType)) return generateProductTasks(modeType, allCards, rawParams);
+  if (modeType === CLOTHES_SORT) return generateClothesSortTasks(allCards, rawParams);
   // mode.stepPresets: one "Ступень" setting stands for several engine params at
   // once (verbs_v2 «Покажи»: step 2 = 4 options, medium-similar distractors),
   // so the adult picks a ladder step instead of option counts and similarity.

@@ -1,9 +1,16 @@
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation";
+import { useAppStore } from "@/core/store";
+import { persistStudentTopicLink } from "@/core/linkUtils";
+import { readModeParams, writeModeParams } from "@/shared/utils/topicUtils";
+import { useTimer } from "@/features/timer/TimerContext";
+import { CLOTHES_SORT, getSortVariant } from "@/topics/renderers/clothes_sort/mode";
 import { useState } from "react";
 import Modal from "@/shared/components/Modal";
 import Button from "@/shared/components/Button";
 import { startSessionPlan, closeSessionPlan } from "./lessonPlanApi";
 
 export default function SessionPlanBuilderSheet({ studentId, periodPlan, existingSessionPlan, onClose }) {
+  const { t } = useUiTranslation();
   const [checkedPeriodItems, setCheckedPeriodItems] = useState(() => {
     if (existingSessionPlan) {
       return new Set(
@@ -17,6 +24,8 @@ export default function SessionPlanBuilderSheet({ studentId, periodPlan, existin
     existingSessionPlan ? existingSessionPlan.items.filter((i) => i.origin === "adhoc").map((i) => i.text) : []
   );
   const [saving, setSaving] = useState(false);
+  const topicRecords = useAppStore(state => state.topicRecords);
+  const { markSessionStart } = useTimer();
 
   function togglePeriodItem(itemId) {
     setCheckedPeriodItems((prev) => {
@@ -55,6 +64,25 @@ export default function SessionPlanBuilderSheet({ studentId, periodPlan, existin
     onClose();
   }
 
+  function playSorting(item, mode) {
+    const store = useAppStore.getState();
+    const saved = store.studentTopicLinks[`${studentId}_${item.topicId}`]?.params;
+    const params = { ...readModeParams(saved, mode), sortVariant: getSortVariant(item) };
+    persistStudentTopicLink(studentId, item.topicId, { params: writeModeParams(saved, mode, params) });
+    onClose();
+    markSessionStart();
+    useAppStore.setState({
+      activeStudentId: studentId,
+      activeTopicId: item.topicId,
+      activeModeId: mode.id,
+      activeTextId: null,
+      activeText: null,
+      activeLessonPlanItemId: item.id,
+      sessionReturnScreen: null,
+      screen: "session",
+    });
+  }
+
   const totalCount = checkedPeriodItems.size + adhocItems.length;
 
   return (
@@ -65,18 +93,29 @@ export default function SessionPlanBuilderSheet({ studentId, periodPlan, existin
             Из плана периода
           </div>
           <ul className="lesson-plan-add-sheet__list">
-            {periodPlan.items.map((item) => (
-              <li key={item.id} style={{ padding: "6px 0" }}>
-                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <input
-                    type="checkbox"
-                    checked={checkedPeriodItems.has(item.id)}
-                    onChange={() => togglePeriodItem(item.id)}
-                  />
-                  <span>{item.label ?? item.text}</span>
-                </label>
-              </li>
-            ))}
+            {periodPlan.items.map(item => {
+              const planned = existingSessionPlan?.items.find(entry => entry.periodItemId === item.id && !entry.done);
+              const mode = planned?.mode === CLOTHES_SORT
+                ? topicRecords.find(topic => topic.meta.id === item.topicId)?.modes?.find(mode => mode.id === item.mode)
+                : null;
+              return (
+                <li key={item.id} className="lesson-plan-sheet__row" style={{ padding: "6px 0" }}>
+                  <label style={{ display: "flex", gap: 8, alignItems: "center", flex: 1 }}>
+                    <input
+                      type="checkbox"
+                      checked={checkedPeriodItems.has(item.id)}
+                      onChange={() => togglePeriodItem(item.id)}
+                    />
+                    <span>{item.label ?? item.text}</span>
+                  </label>
+                  {mode && checkedPeriodItems.has(item.id) && (
+                    <button type="button" className="lesson-plan-sheet__play" disabled={saving} onClick={() => playSorting(planned, mode)}>
+                      {t("setup.start")}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </>
       )}

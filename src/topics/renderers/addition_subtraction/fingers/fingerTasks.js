@@ -13,14 +13,130 @@ export const FINGER_CARDS = [
   ...SUB_PAIRS.map(([a, b]) => ({ id: `fcount_s_${a}_${b}`, conceptId: `fcount_s_${a}_${b}`, params: { mode: "fingers_count", op: "sub", a, b } })),
 ];
 
-export function generateFingersShow(card) {
+export function generateFingersShow(card, variant = "learn") {
   const n = card.params?.n ?? 0;
   return {
     type: "fingers_show",
     cardId: card.id,
     conceptId: card.conceptId,
     n,
+    variant,
   };
+}
+
+// «Пальцы → цифра»: every way to split n between two hands of 0–5 fingers
+// (5 = 5+0, 4+1, 3+2, 2+3, 1+4, 0+5). `left` / `right` are the child's own hands.
+export function fingerSplits(n) {
+  const splits = [];
+  for (let left = 0; left <= 5; left++) {
+    const right = n - left;
+    if (right >= 0 && right <= 5) splits.push({ left, right });
+  }
+  return splits;
+}
+
+// Which fingers can show a count on one hand (t i m r p = thumb index middle ring pinky).
+// The first one is the canonical pose of «Обучение» (public/hands/hand_right_<n>.webp);
+// the others are public/hands/combo_<pose>.webp (owner-approved 2026-11-27). The
+// middle finger alone is left out on purpose.
+export const HAND_POSES = {
+  0: [""],
+  1: ["i", "t", "p"],
+  2: ["im", "ti", "tp", "ip"],
+  // «mrp» (middle + ring + pinky) was dropped on 2026-11-28: the approved drawing had four
+  // fingers up — a task «3 + 5» showed 9. Every drawing here was re-counted by eye that day.
+  3: ["imr", "tim"],
+  4: ["imrp", "timr"],
+  5: ["timrp"],
+};
+
+// Fingertips of the raised fingers on each drawing, in its own 256×320 pixels (the
+// drawing as is = the child's left hand; mirror x for the right one). Found by the
+// outline and checked by eye on 2026-11-28 — the «Пальцы → цифра» hint numbers them.
+export const FINGER_TIPS = {
+  i: { i: [94, 28] },
+  t: { t: [24, 143] },
+  p: { p: [207, 47] },
+  im: { i: [87, 48], m: [140, 28] },
+  ti: { t: [24, 142], i: [81, 40] },
+  tp: { t: [24, 143], p: [226, 83] },
+  ip: { i: [92, 23], p: [202, 61] },
+  imr: { i: [82, 48], m: [134, 28], r: [179, 46] },
+  tim: { t: [24, 141], i: [80, 40], m: [132, 20] },
+  imrp: { i: [87, 48], m: [137, 28], r: [183, 46], p: [215, 90] },
+  timr: { t: [24, 143], i: [81, 40], m: [131, 20], r: [182, 38] },
+  timrp: { t: [28, 147], i: [80, 50], m: [135, 29], r: [181, 47], p: [223, 91] },
+};
+
+export function handPoseImage(pose) {
+  const count = pose.length;
+  return pose === HAND_POSES[count][0] ? `hands/hand_right_${count}.webp` : `hands/combo_${pose}.webp`;
+}
+
+function pick(items, random) {
+  return items[Math.floor(random() * items.length)];
+}
+
+function shuffled(items, random) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+// Rounds of all numbers in a new order each; a round never starts with the
+// number that closed the one before (no accidental «7, 7»).
+function shuffledRounds(items, rounds, random, keyOf) {
+  const out = [];
+  for (let r = 0; r < rounds; r++) {
+    let round = shuffled(items, random);
+    const last = out.at(-1);
+    if (last && round.length > 1 && keyOf(round[0]) === keyOf(last)) {
+      round = [...round.slice(1), round[0]];
+    }
+    out.push(...round);
+  }
+  return out;
+}
+
+export function generateFingersShowTasks(params = {}, cards = FINGER_CARDS, random = Math.random) {
+  const variant = ["show", "recognize"].includes(params.task) ? params.task : "learn";
+  const pool = cards.filter(c => c.params?.mode === "fingers_show")
+    .sort((a, b) => (a.params?.n ?? 0) - (b.params?.n ?? 0));
+  if (!pool.length) return [];
+
+  // Обучение: 0 → 10 in order; the mode loops, so it goes round again.
+  if (variant === "learn") return pool.map(card => generateFingersShow(card, "learn"));
+
+  if (variant === "show") {
+    return shuffledRounds(pool, 10, random, card => card.params?.n)
+      .map(card => generateFingersShow(card, "show"));
+  }
+
+  // Пальцы → цифра: one task per number per round; the split between the hands
+  // and the fingers on each hand are drawn at random. 0 (two fists) is left out.
+  const numbers = pool.map(card => card.params?.n ?? 0).filter(n => n > 0);
+  const varied = params.fingers === "varied";
+  return shuffledRounds(numbers, 10, random, n => n).map((n) => {
+    const { left, right } = pick(fingerSplits(n), random);
+    // «Пальцы»: «обычные» — the canonical pose on each hand; «разные» — any drawn pose.
+    const poses = (count) => (varied ? HAND_POSES[count] : HAND_POSES[count].slice(0, 1));
+    const leftPose = pick(poses(left), random);
+    const rightPose = pick(poses(right), random);
+    return {
+      type: "fingers_show",
+      variant: "recognize",
+      cardId: `frec_${n}_${leftPose || "0"}_${rightPose || "0"}`,
+      conceptId: `frec_${n}`,
+      n,
+      left,
+      right,
+      leftPose,
+      rightPose,
+    };
+  });
 }
 
 export function generateFingersCount(card) {
@@ -33,18 +149,29 @@ export function generateFingersCount(card) {
   return base;
 }
 
-export function generateFingerTasks(mode, count, params = {}, cards = FINGER_CARDS) {
-  const fingerShowCards  = cards.filter(c => c.params?.mode === "fingers_show");
+// «Считаем на пальцах»: how hard an example is on two hands (owner, 2026-11-28 — the
+// lesson goes from easy to hard, the examples of one step shuffled):
+// 1 — on one hand (sum ≤ 5; subtract from ≤ 5);
+// 2 — over five (4 + 3: the second hand starts; 8 − 3: the answer is still ≥ 5);
+// 3 — the rest (a number over 5; 7 − 3: the answer drops below five).
+export function countStep(card) {
+  const { op = "add", a = 0, b = 0 } = card.params ?? {};
+  if (op === "sub") return a <= 5 ? 1 : a - b >= 5 ? 2 : 3;
+  if (a + b <= 5) return 1;
+  return a <= 5 && b <= 5 ? 2 : 3;
+}
+
+// Step 1, step 2, step 3 (each shuffled), then two more rounds of all of them shuffled;
+// the session goes round after that.
+function countLadder(pool, random) {
+  const steps = [1, 2, 3].flatMap(step => shuffled(pool.filter(c => countStep(c) === step), random));
+  return [...steps, ...shuffled(pool, random), ...shuffled(pool, random)];
+}
+
+export function generateFingerTasks(mode, count, params = {}, cards = FINGER_CARDS, random = Math.random) {
   const fingerCountCards = cards.filter(c => c.params?.mode === "fingers_count");
 
-  if (mode === "fingers_show") {
-    const pool = fingerShowCards;
-    const tasks = [];
-    for (let i = 0; tasks.length < count && i < pool.length * 3; i++) {
-      tasks.push(generateFingersShow(pool[i % pool.length]));
-    }
-    return tasks;
-  }
+  if (mode === "fingers_show") return generateFingersShowTasks(params, cards);
 
   if (mode === "fingers_count") {
     const opFilter = params.op;
@@ -53,11 +180,7 @@ export function generateFingerTasks(mode, count, params = {}, cards = FINGER_CAR
       pool = pool.filter(c => (c.params?.op ?? "add") === opFilter);
     }
     if (!pool.length) pool = fingerCountCards;
-    const tasks = [];
-    for (let i = 0; tasks.length < count && i < pool.length * 3; i++) {
-      tasks.push(generateFingersCount(pool[i % pool.length]));
-    }
-    return tasks;
+    return countLadder(pool, random).slice(0, count).map(generateFingersCount);
   }
 
   return [];

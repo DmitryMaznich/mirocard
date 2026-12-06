@@ -237,7 +237,7 @@ describe("propis2 (zip topic)", () => {
     const click = async (el) => { await act(async () => { el.click(); await tick(); }); };
     const btn = (text) => [...host.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent).includes(text));
     const fill = () => host.querySelector('button[aria-label="Подсветка рабочей строки"]');
-    const pick = async (name) => { await click(fill()); await click(host.querySelector(`[role="option"][aria-label="${name}"]`)); };
+    const pick = async (name) => { await click(fill()); await click(document.querySelector(`[role="option"][aria-label="${name}"]`)); };
     const offer = () => host.querySelector('[data-testid="propis2-offer"]');
     const bands = () => [...host.querySelectorAll('[data-testid="propis2-preview"] [data-band-fill]')];
 
@@ -248,7 +248,7 @@ describe("propis2 (zip topic)", () => {
     expect(fill().getAttribute("data-value")).toBe("none");
     // six tints after «Без подсветки», grey first
     await click(fill());
-    expect([...host.querySelectorAll('[role="option"]')].map((o) => o.getAttribute("aria-label"))).toEqual(["Без подсветки", "Серая", "Голубая", "Зелёная", "Жёлтая", "Розовая", "Сиреневая"]);
+    expect([...document.querySelectorAll('[role="option"]')].map((o) => o.getAttribute("aria-label"))).toEqual(["Без подсветки", "Серая", "Голубая", "Зелёная", "Жёлтая", "Розовая", "Сиреневая"]);
     await click(fill());
     await pick("Серая");
     // every narrow row of the sheet, the one with letters too (17 on an A5 page)
@@ -265,12 +265,12 @@ describe("propis2 (zip topic)", () => {
     expect(bands()[0].getAttribute("fill")).toBe("#ebe5f6");
     // the Mazina steps tint their working band too (9 rows of 22 mm on A5; owner, 2026-11-05: every variant of the copybook ruling)
     await click(host.querySelector('button[aria-label="Тип бумаги"]'));
-    await click(host.querySelector('[role="option"][aria-label="Ступень 1 (строка 8 мм)"]'));
+    await click(document.querySelector('[role="option"][aria-label="Ступень 1 (строка 8 мм)"]'));
     expect(fill().disabled).toBe(false);
     expect(bands()).toHaveLength(9);
     expect(bands()[0].getAttribute("fill")).toBe("#ebe5f6");
     await click(host.querySelector('button[aria-label="Тип бумаги"]'));
-    await click(host.querySelector('[role="option"][aria-label="Ступень 2 (строка 5 мм)"]'));
+    await click(document.querySelector('[role="option"][aria-label="Ступень 2 (строка 5 мм)"]'));
     expect(bands()).toHaveLength(13);
     await click(btn("Отменить"));
     await click(btn("Показать ученику"));
@@ -407,7 +407,7 @@ describe("propis2 (zip topic)", () => {
     const before = kindBtn().getAttribute("data-value");
     expect(dotOn(kindBtn())).toBe(false); // both pages on the same paper
     await click(kindBtn());
-    await click([...host.querySelectorAll('[role="option"]')].find((o) => !o.classList.contains("is-on") && o.getAttribute("aria-label") === "Клетка")); // squared paper (the back cover below shows its digits)
+    await click([...document.querySelectorAll('[role="option"]')].find((o) => !o.classList.contains("is-on") && o.getAttribute("aria-label") === "Клетка")); // squared paper (the back cover below shows its digits)
     const kind = kindBtn().getAttribute("data-value");
     expect(kind).not.toBe(before);
     // the pages differ now: the dot; and the change is offered for the whole notebook
@@ -430,7 +430,7 @@ describe("propis2 (zip topic)", () => {
     // the offer went with the page; picking the paper again offers it again, and it goes onto all pages
     expect(offer()).toBeNull();
     await click(kindBtn());
-    await click([...host.querySelectorAll('[role="option"]')].find((o) => o.classList.contains("is-on")));
+    await click([...document.querySelectorAll('[role="option"]')].find((o) => o.classList.contains("is-on")));
     await click([...offer().querySelectorAll("button")].find((b) => b.textContent === "На всю тетрадь"));
     expect(offer().textContent).toMatch(/на всех 2 страницах/);
     expect(dotOn(kindBtn())).toBe(false);
@@ -439,7 +439,7 @@ describe("propis2 (zip topic)", () => {
     expect(offer()).toBeNull();
     expect(dotOn(kindBtn())).toBe(true);
     await click(kindBtn());
-    await click([...host.querySelectorAll('[role="option"]')].find((o) => o.classList.contains("is-on")));
+    await click([...document.querySelectorAll('[role="option"]')].find((o) => o.classList.contains("is-on")));
     await click([...offer().querySelectorAll("button")].find((b) => b.textContent === "На всю тетрадь"));
     expect(dotOn(kindBtn())).toBe(false);
     await click(host.querySelector('[aria-label="Предыдущая страница"]'));
@@ -587,7 +587,7 @@ describe("propis2 (zip topic)", () => {
     const kindBtn = () => host.querySelector('button[aria-label="Тип бумаги"]');
     const kind0 = kindBtn().getAttribute("data-value");
     await click(kindBtn());
-    await click([...host.querySelectorAll('[role="option"]')].find((o) => !o.classList.contains("is-on")));
+    await click([...document.querySelectorAll('[role="option"]')].find((o) => !o.classList.contains("is-on")));
     expect(kindBtn().getAttribute("data-value")).not.toBe(kind0);
     await click(host.querySelector('[aria-label="Добавить страницу"]'));
     expect(pos()).toBe("Стр. 2 из 2");
@@ -639,7 +639,7 @@ describe("propis2 (zip topic)", () => {
     expect(host.querySelectorAll('[data-overlay="select"]').length).toBeLessThanOrEqual(1);
     // the list of elements: a tap puts the element's id at the caret as a word of its own (mid-line too)
     await click(host.querySelector('button[aria-label="Элементы"]'));
-    const elementTiles = host.querySelectorAll('[role="dialog"][aria-label="Элементы"] .propis2-tile');
+    const elementTiles = document.querySelectorAll('[role="dialog"][aria-label="Элементы"] .propis2-tile');
     expect(elementTiles.length).toBeGreaterThan(5);
     await click(elementTiles[0]);
     expect(fieldOf(host).value).toContain("{э1}"); // shown by its code; the row itself keeps the id (checked in fieldText.test)
@@ -650,7 +650,7 @@ describe("propis2 (zip topic)", () => {
     const pickBtn = (group) => host.querySelector(`button[aria-label="${group}"][aria-haspopup]`) ?? host.querySelector(`[role="radiogroup"][aria-label="${group}"]`);
     const pick = async (group, option) => {
       const b = host.querySelector(`button[aria-label="${group}"][aria-haspopup]`);
-      if (b) { await click(b); await click([...host.querySelectorAll(`[role="listbox"][aria-label="${group}"] button`)].find((x) => x.getAttribute("aria-label") === option)); return; }
+      if (b) { await click(b); await click([...document.querySelectorAll(`[role="listbox"][aria-label="${group}"] button`)].find((x) => x.getAttribute("aria-label") === option)); return; }
       await click([...host.querySelectorAll(`[role="radiogroup"][aria-label="${group}"] button`)].find((x) => x.getAttribute("aria-label") === option));
     };
     expect(pickBtn("Повтор").getAttribute("aria-disabled")).toBeNull();
@@ -717,9 +717,9 @@ describe("propis2 (zip topic)", () => {
     expect(preview().querySelector("line[stroke-dasharray]").getAttribute("stroke")).toBe("#e57d7a");
     // the sparse slant does not apply to the Mazina steps: it stays in the list, greyed out and not pickable
     await click(pickBtn("Косая линейка"));
-    const sparse = host.querySelector('[role="listbox"][aria-label="Косая линейка"] button[aria-label="Редкая"]');
+    const sparse = document.querySelector('[role="listbox"][aria-label="Косая линейка"] button[aria-label="Редкая"]');
     expect(sparse.disabled).toBe(true);
-    expect(host.querySelector('[role="listbox"][aria-label="Косая линейка"] button[aria-label="Частая"]').disabled).toBe(false);
+    expect(document.querySelector('[role="listbox"][aria-label="Косая линейка"] button[aria-label="Частая"]').disabled).toBe(false);
     await click(pickBtn("Косая линейка"));
     await pick("Тип бумаги", "Ступень 2 (строка 5 мм)");
     await act(async () => { await tick(60); });
@@ -817,7 +817,7 @@ describe("propis2 (zip topic)", () => {
     const pickBtn = (group) => host.querySelector(`button[aria-label="${group}"][aria-haspopup]`) ?? host.querySelector(`[role="radiogroup"][aria-label="${group}"]`);
     const pick = async (group, option) => {
       const b = host.querySelector(`button[aria-label="${group}"][aria-haspopup]`);
-      if (b) { await click(b); await click([...host.querySelectorAll(`[role="listbox"][aria-label="${group}"] button`)].find((x) => x.getAttribute("aria-label") === option)); return; }
+      if (b) { await click(b); await click([...document.querySelectorAll(`[role="listbox"][aria-label="${group}"] button`)].find((x) => x.getAttribute("aria-label") === option)); return; }
       await click([...host.querySelectorAll(`[role="radiogroup"][aria-label="${group}"] button`)].find((x) => x.getAttribute("aria-label") === option));
     };
     const caretTo = async (pos) => { await act(async () => { const f = fieldOf(host); f.focus(); f.setSelectionRange(pos, pos); f.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true })); await tick(); }); };
@@ -936,7 +936,7 @@ describe("propis2 (zip topic)", () => {
     expect(host.querySelector(".p2-tip").textContent).toBe("Тип бумаги");
     // the press that showed the bubble does not open the list
     await act(async () => { fmt.dispatchEvent(new MouseEvent("pointerup", { bubbles: true })); fmt.click(); await tick(); });
-    expect(host.querySelector('[role="listbox"]')).toBeNull();
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
     await act(async () => { root.unmount(); await tick(300); });
     host.remove();
   }, 20000);
@@ -953,7 +953,7 @@ describe("propis2 (zip topic)", () => {
     const fmt = () => host.querySelector('button[aria-label="Формат"]');
     expect(fmt().dataset.value).toBe("a5");
     await click(fmt());
-    await click([...host.querySelectorAll('[role="listbox"][aria-label="Формат"] button')].find((b) => b.getAttribute("aria-label")?.startsWith("А4")));
+    await click([...document.querySelectorAll('[role="listbox"][aria-label="Формат"] button')].find((b) => b.getAttribute("aria-label")?.startsWith("А4")));
     expect(fmt().dataset.value).toBe("a4");
     await click(host.querySelector('[aria-label="Предыдущая страница"]'));
     expect(fmt().dataset.value).toBe("a4");

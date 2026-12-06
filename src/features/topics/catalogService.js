@@ -89,6 +89,7 @@ export async function fetchCatalogTopic(entry, appVersion, options = {}) {
   }
   const access = entry.access ?? "free";
   const token = getApiToken();
+  const startedAt = performance.now();
 
   let res;
   if (access === "free" && entry.url) {
@@ -123,11 +124,26 @@ export async function fetchCatalogTopic(entry, appVersion, options = {}) {
     throw new Error(message);
   }
 
+  const timings = { response: Math.round(performance.now() - startedAt) };
+  let stageAt = performance.now();
   const buf = await readBodyWithProgress(res, onProgress);
+  timings.download = Math.round(performance.now() - stageAt);
+  stageAt = performance.now();
   const db = await getDb();
-  const record = await importTopic(db, buf, appVersion);
+  timings.openDb = Math.round(performance.now() - stageAt);
+  const record = await importTopic(db, buf, appVersion, { timings });
   clearRendererCache(record.meta.id);
+  timings.total = Math.round(performance.now() - startedAt);
+  reportDeckInstallTiming({ topicId: entry.id, version: entry.version, bytes: buf.byteLength, background: Boolean(options.background), timings });
   return record;
+}
+
+// One line in the server log per installed deck: where an install's time goes on a
+// real device (a deck took over a minute on a tablet with the server answering in
+// 0.1 s, 2026-11-29). Best-effort, never blocks or fails the install.
+function reportDeckInstallTiming(report) {
+  if (!getApiToken()) return;
+  api.post("/client/deck-install-timing", report).catch(() => {});
 }
 
 export async function silentUpdateOutdatedTopics({ topicRecords, appVersion }) {
@@ -144,7 +160,7 @@ export async function silentUpdateOutdatedTopics({ topicRecords, appVersion }) {
     const updated = [];
     for (const entry of outdated) {
       try {
-        const record = await fetchCatalogTopic(entry, appVersion);
+        const record = await fetchCatalogTopic(entry, appVersion, { background: true });
         const idx = nextRecords.findIndex((r) => r.meta.id === record.meta.id);
         if (idx >= 0) nextRecords[idx] = record;
         updated.push(record);

@@ -51,6 +51,35 @@ describe("math_tests modes", () => {
     expect(el.textContent).toContain("Новая контрольная");
   });
 
+  it("a ready sheet opened in the constructor is not saved until changed; then as «… — мой вариант»", async () => {
+    window.localStorage.clear();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const el = await mount(generateTasks({ type: "constructor" })[0], vi.fn());
+    const tab = (t) => [...el.querySelectorAll("[role=tab]")].find((b) => b.textContent.startsWith(t));
+    const openDaily = async () => {
+      await act(async () => tab("Готовые листы").click());
+      await act(async () => el.querySelector('[aria-label="Открыть «Каждый день А»"]').click());
+    };
+    const back = () => act(async () => el.querySelector('[aria-label="К списку контрольных"]').click());
+    await openDaily();
+    await back();
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect(tab("Мои контрольные").textContent).toBe("Мои контрольные0");
+    for (let k = 0; k < 2; k++) {
+      await openDaily();
+      await act(async () => el.querySelector('[aria-label="Строки «Имя» и «Дата» сверху листа"]').click());
+      await act(async () => vi.advanceTimersByTime(1000));
+      await back();
+    }
+    await act(async () => tab("Мои контрольные").click());
+    // never under the ready sheet's own name
+    expect(el.querySelector('[aria-label="Открыть «Каждый день А — мой вариант»"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="Открыть «Каждый день А — мой вариант 2»"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="Открыть «Каждый день А»"]')).toBeNull();
+    expect(el.textContent).toContain("на основе: Каждый день А");
+    vi.useRealTimers();
+  });
+
   it("a check becomes a compact session record", () => {
     const rec = fullScreenSessionRecord({
       result: { right: 7, total: 10, at: Date.parse("2026-11-12T10:10:00Z"), startedAt: Date.parse("2026-11-12T10:00:00Z"), testTitle: "Т" },

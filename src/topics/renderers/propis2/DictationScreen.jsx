@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useLayoutEffect, useMemo, useState } from "react";
 import DictationReview from "./DictationReview";
 import { dictationAudioUrl } from "../../../handwriting/dictationAudio";
 import { useDictationVoice } from "./useDictationVoice";
@@ -12,7 +12,7 @@ import { useDictationVoice } from "./useDictationVoice";
 //   the cells say it (the cell of now carries its number);
 // - the session as notebook cells (done / now / left), in rows of ten: how much is left is seen, not read;
 // - a text shows which of its sentences sounds; a repeat limit shows the listens left as dots under the circle;
-// - words: «по слогам» under the circle -- one syllable arc per syllable, lit in time as they sound; the same repeat limit as the circle;
+// - words: «по слогам» under the circle -- the word as blank syllable tiles with hyphens, lit in time as they sound; the same repeat limit as the circle;
 //   it wakes once the word has sounded whole (it is a prompt: the word first, then its syllables); a one-syllable word has no button,
 //   but its place stays, so nothing under the circle jumps from word to word;
 // - any screen: one composition drawn in the px of a reference screen and scaled by one unit (--u, dictation.css); portrait = one
@@ -140,12 +140,16 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
           </div>
           <div className="p2d-under">
             {syllables.length > 0 ? (
-              // «по слогам»: one arc per syllable (the syllable arcs of a speech therapist's notation), lit one by one as they sound
+              // «по слогам» (2026-12-06, variant A of docs/mockups/propis2-dictation-syllables-2026-12-06): the word cut into blank tiles
+              // with hyphens, a tile as wide as its syllable has letters (no letters shown: it is a dictation), a small sound icon in front;
+              // the tiles light one by one as they sound. Replaced the speech therapist's syllable arcs: the child never tapped them.
               <button type="button" className={`p2d-syl${sylNow >= 0 ? " is-playing" : ""}`} onClick={handleSyllables} disabled={isPlaying || !canRepeat} aria-label="Повторить по слогам">
-                {syllables.map((_, i) => (
-                  <span key={i} className={`p2d-arc${i === sylNow && speaking ? " is-now" : i <= sylNow ? " is-done" : ""}`}>
-                    <svg viewBox="0 0 24 10" aria-hidden="true" focusable="false"><path d="M2 2Q12 13 22 2" /></svg>
-                  </span>
+                <span className="p2d-syl-ico" aria-hidden="true"><i /><i /><i /></span>
+                {syllables.map((s, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && <span className="p2d-hy" aria-hidden="true" />}
+                    <span className={`p2d-tile${i === sylNow && speaking ? " is-now" : i <= sylNow ? " is-done" : ""}`} style={{ "--n": s.letters ?? 2 }} />
+                  </Fragment>
                 ))}
               </button>
             ) : task?.syllablesOn ? <span className="p2d-syl p2d-syl--none" aria-hidden="true" /> /* a one-syllable word: no button, its place kept */ : null}

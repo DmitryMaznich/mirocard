@@ -1,3 +1,6 @@
+import ProductsTask from "@/topics/renderers/products/ProductsTask";
+import { isProductsMode, PRODUCT_KITCHEN, PRODUCT_SORT } from "@/topics/renderers/products/modes";
+import { CLOTHES_SORT, CLOTHES_TOPIC_ID } from "@/topics/renderers/clothes_sort/mode";
 import { effectiveRewardSettings } from "../../../shared/reward-policy.mjs";
 import { rewardText } from "@/features/rewards/rewardText.js";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
@@ -7,6 +10,7 @@ import { RENDERER_REGISTRY } from "@/topics/registry";
 import { loadRenderer } from "@/topics/rendererLoader";
 import { accountKv } from "@/topics/accountKv";
 import { numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPathConfig.js";
+import { useChoiceFeedbackTap } from "./useChoiceFeedbackTap";
 import { useSessionEngine } from "./useSessionEngine";
 import { useLessonPlan } from "@/features/lessonPlan/LessonPlanContext";
 import { useAudio } from "@/shared/hooks/useAudio";
@@ -22,6 +26,7 @@ import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model";
 import LineOperationsTask from "./lineOperations/LineOperationsTask";
 import { isGridDrawingMode } from "./gridDrawingModes";
 import { ADVANCE_GATE_IDLE, ADVANCE_GATE_WAITING, ADVANCE_GATE_READY, resolveTapAdvanceGate } from "./advanceGate";
+import { FIGURE_GRID_MODE } from "@/topics/renderers/drawing/figureGrid.js";
 
 const noop = () => {};
 
@@ -33,7 +38,7 @@ function isEditableTarget(target) {
 }
 
 export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer, rewardAvailable }) {
-  if (mode?.type === "daily_sentences" || isNavigatorFlashCards) return false;
+  if (mode?.type === "daily_sentences" || mode?.type === FIGURE_GRID_MODE || isNavigatorFlashCards) return false;
   // Spatial-prepositions sessions normally keep the header minimal.  An
   // evaluated spatial mode with video rewards is the exception: without the
   // bar, the child cannot see the progress that unlocks the reward.
@@ -46,8 +51,9 @@ export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer,
 // This renderer is maintained by the application itself.  Older versions of
 // its ZIP used to ship a renderer.js; if one remains in IndexedDB it must not
 // override the current bundled component after the topic has been updated.
-export function shouldPreferBundledRenderer(renderer) {
-  return renderer === "spatial_prepositions" || renderer === "my_people";
+export function shouldPreferBundledRenderer(renderer, modeType) {
+  return modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
+    (renderer === "drawing" && (modeType === "drawing_steps" || modeType === FIGURE_GRID_MODE));
 }
 
 export default function SessionScreen() {
@@ -67,7 +73,7 @@ export default function SessionScreen() {
   const activeStudent   = students.find((s) => s.id === activeStudentId) ?? null;
 
   const {
-    sessionState, currentTask, mode, topicRecord, sessionParams,
+    sessionState, currentTask, tapToAdvance, mode, topicRecord, sessionParams,
     completedRecord, rewardProgress, streakCount, bestStreak, answersPerStar,
     rewardPending, clearRewardPending, rewardChangeReason,
     deckExhausted, sessionSaveError, handleRestartDeck, handleFinishDeck, finishCurrentSession,
@@ -79,7 +85,7 @@ export default function SessionScreen() {
 
   const sessionRewardSettings = sessionState?.rewardSettings ?? effectiveRewardSettings(null);
 
-  const { soundEnabled, playFeedback, playTopicFile, playTopicFiles, isAudioPlaying, isTopicAudioPlaying } = useAudio();
+  const { soundEnabled, stopTopicAudio, playFeedback, playTopicFile, playTopicFiles, isAudioPlaying, isTopicAudioPlaying } = useAudio();
   const pendingAudioAdvanceRef = useRef(null);
   const [manualAdvanceGate, setManualAdvanceGate] = useState({ key: null, state: null });
   const [pillFlash, setPillFlash] = useState(null);
@@ -105,7 +111,8 @@ export default function SessionScreen() {
     closeSessionExitPrompt();
     // A looping mode that collects the child's work (mode.summaryOnFinish — «Пишу на экране») ends on
     // the summary with that work («Мои буквы»), not straight on the home screen.
-    if (mode?.summaryOnFinish && record?.works?.length) {
+    if ((mode?.summaryOnFinish && record?.works?.length)
+        || (mode?.type === CLOTHES_SORT && record?.statistics?.firstTotal > 0)) {
       setSessionReturnScreen(null);
       setScreen("summary");
       return;
@@ -154,8 +161,14 @@ export default function SessionScreen() {
     "pl_screen_write",
     // «Почини букву»: its own soft click when a part snaps in, no error sound (docs/print-letters-fix-letter.md)
     "pl_fix_letter",
+    // «Покажи на пальцах»: «Цифра → пальцы» rings on «Готово», but the answer is counted on
+    // the next tap («Дальше») — the renderer plays both sounds itself; «Обучение» is silent.
+    "fingers_show",
+    // «Считаем на пальцах»: the same «Готово» → «Дальше» flow, its own sounds.
+    "fingers_count",
   ]);
-  const ownsFeedback = OWNS_FEEDBACK_TYPES.has(currentTask?.type);
+  // Products use a quiet retry and play success only for an unassisted answer.
+  const ownsFeedback = OWNS_FEEDBACK_TYPES.has(currentTask?.type) || isProductsMode(currentTask?.type);
 
   // useCallback here isn't a perf nicety: some renderers (e.g. HouseGrow) key a
   // completion useEffect's setTimeout on this callback's identity via a `[done,
@@ -250,6 +263,15 @@ export default function SessionScreen() {
     onAdvance();
   }, [adultConfirmAdvance, advanceGate, advanceGateKey, mode?.type, onAdvance, ownsFeedback, isAudioPlaying]);
 
+  const isChoiceTask = currentTask?.type === "find_n" || currentTask?.type === "choose_word_by_picture";
+  const advanceChoiceOnTap = isChoiceTask && isCorrectFeedback;
+  const choiceFeedbackHandlers = useChoiceFeedbackTap({
+    cardKey: `${sessionState?.id}:${taskIndex}:${sessionState?.taskRetry ?? 0}`,
+    feedback: advanceChoiceOnTap,
+    blocked: rewardPending || sessionExitPromptOpen,
+    advance: requestAdvance,
+  });
+
   useEffect(() => () => {
     if (pendingAudioAdvanceRef.current) clearInterval(pendingAudioAdvanceRef.current);
   }, []);
@@ -266,21 +288,23 @@ export default function SessionScreen() {
     if (!topicRecord) return;
     const { renderer: rendererId } = topicRecord.meta;
 
-    if (shouldPreferBundledRenderer(rendererId)) {
+    if (shouldPreferBundledRenderer(rendererId, mode?.type)) {
       setRenderer(() => RENDERER_REGISTRY[rendererId] ?? null);
       setRendererReady(true);
       return undefined;
     }
 
+    let active = true;
     loadRenderer(topicRecord.meta.id)
       .then((DynamicRenderer) => {
-        setRenderer(() => DynamicRenderer ?? RENDERER_REGISTRY[rendererId] ?? null);
+        if (active) setRenderer(() => DynamicRenderer ?? RENDERER_REGISTRY[rendererId] ?? null);
       })
       .catch(() => {
-        setRenderer(() => RENDERER_REGISTRY[rendererId] ?? null);
+        if (active) setRenderer(() => RENDERER_REGISTRY[rendererId] ?? null);
       })
-      .finally(() => setRendererReady(true));
-  }, [topicRecord?.meta.id, topicRecord?.meta.renderer]);
+      .finally(() => { if (active) setRendererReady(true); });
+    return () => { active = false; };
+  }, [topicRecord?.meta.id, topicRecord?.meta.renderer, mode?.type]);
 
   if (!sessionState || !topicRecord || !mode) {
     return (
@@ -303,7 +327,10 @@ export default function SessionScreen() {
 
   const topicTitle = getTopicTitle(topicRecord.meta.title, topicRecord.languageContract ? uiLanguage : "ru") || topicRecord.meta.id;
   const gridDrawing = isGridDrawingMode(mode.type);
-  const Renderer = gridDrawing
+  const isClothesSort = mode.type === CLOTHES_SORT;
+  const isProducts = isProductsMode(mode.type);
+  const isKitchen = mode.type === PRODUCT_KITCHEN;
+  const Renderer = isProducts ? ProductsTask : gridDrawing
     ? (mode.type === GRAPHIC_MATRIX_MODE ? GraphicMatrixTask : LineOperationsTask)
     : TopicRenderer;
   const modeTitle = gridDrawing
@@ -331,19 +358,21 @@ export default function SessionScreen() {
   const keepsStorySupportOnMistake = currentTask?.type === "story_quiz";
   const isNumberPath = currentTask?.type === "number_path";
   const rewardPerPath = isNumberPath && numberPathRewardPerCard(currentTask.size);
-  const tapToAdvanceOnBoard = !isNumberPath && !gridDrawing && (isCorrectFeedback || isAdvanceGateActive);
-  const rendererTaskKey = isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
+  const isWardrobe = isClothesSort && currentTask?.rule === "wardrobe";
+  const tapToAdvanceOnBoard = !isNumberPath && !gridDrawing && !isWardrobe && !isProducts && (isCorrectFeedback || isAdvanceGateActive);
+  const rendererTaskKey = isProducts ? `${sessionState.id}:${taskIndex}`
+    : isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
     : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsStorySupportOnMistake
       ? String(taskIndex)
       : `${taskIndex}_${sessionState.taskRetry ?? 0}`;
-  const showStreak = !rewardPerPath && shouldShowSessionStreak({
+  const showStreak = !isWardrobe && !isKitchen && !rewardPerPath && shouldShowSessionStreak({
     mode,
     isNavigatorFlashCards,
     renderer: topicRecord.meta.renderer,
     rewardAvailable: rewardProgress?.available ?? false,
   });
   const showProgress = !(
-    gridDrawing || mode.type === "drawing_coloring"
+    gridDrawing || mode.type === PRODUCT_SORT || (isClothesSort && !isWardrobe) || mode.type === "drawing_coloring" || mode.type === FIGURE_GRID_MODE
     || (topicRecord.meta.renderer === "reading" && (currentTask?.text?.kind === "story" || currentTask?.text?.kind === "poem"))
     || topicRecord.meta.renderer === "print_materials"
     || topicRecord.meta.renderer === "spatial_prepositions"
@@ -359,12 +388,12 @@ export default function SessionScreen() {
   const isDailyOrientation = topicRecord.meta.renderer === "daily_orientation";
 
   return (
-    <div className={`session-screen${isDailyOrientation ? " session-screen--daily-orientation" : ""}${currentTask?.text?.storyStage === "micro" ? " session-screen--micro-reading" : ""}${isNumberPath ? " session-screen--number-path" : ""}${gridDrawing ? " session-screen--graphic-matrix" : ""}`}>
+    <div className={`session-screen${topicRecord.meta.id === CLOTHES_TOPIC_ID ? " session-screen--clothes" : ""}${isDailyOrientation ? " session-screen--daily-orientation" : ""}${currentTask?.text?.storyStage === "micro" ? " session-screen--micro-reading" : ""}${isNumberPath ? " session-screen--number-path" : ""}${gridDrawing ? " session-screen--graphic-matrix" : ""}`}>
       {sessionExitPromptOpen && (
         <SessionExitPrompt onContinue={closeSessionExitPrompt} onFinish={handleFinishSession} />
       )}
       {sessionSaveError && !deckExhausted && <div role="alert" style={{ padding: "12px 16px" }}>{sessionSaveError}</div>}
-      {!isDailyOrientation && <div className={`session-header-wrap${mode.evaluation === "none" ? " session-header-wrap--compact" : ""}`}>
+      {!isDailyOrientation && <div className={`session-header-wrap${(mode.evaluation === "none" || isClothesSort) ? " session-header-wrap--compact" : ""}`}>
         <SessionHeader
           topicTitle={topicTitle}
           modeTitle={modeTitle}
@@ -379,18 +408,19 @@ export default function SessionScreen() {
           total={total}
           correctCount={correctCount}
           incorrectCount={incorrectCount}
-          answerStatus={tongueAnswerStatus}
+          answerStatus={isClothesSort ? undefined : tongueAnswerStatus}
           evaluation={mode.evaluation}
           finite={Boolean(mode.finite)}
           onClose={openSessionExitPrompt}
-          onOpenModeSettings={handleOpenModeSettings}
+          onOpenModeSettings={mode.type === FIGURE_GRID_MODE ? undefined : handleOpenModeSettings}
         />
       </div>}
 
       {Renderer && currentTask ? (
         <div
-          className={`session-renderer-wrap${tapToAdvanceOnBoard && (!adultConfirmAdvance || isAdvanceReady) ? " session-renderer-wrap--tappable" : ""}`}
-          onClick={tapToAdvanceOnBoard ? requestAdvance : undefined}
+          className={`session-renderer-wrap${tapToAdvanceOnBoard && (!adultConfirmAdvance || isAdvanceReady) ? " session-renderer-wrap--tappable" : ""}${advanceChoiceOnTap ? " session-renderer-wrap--choice-advance" : ""}`}
+          {...(isChoiceTask ? choiceFeedbackHandlers : {})}
+          onClick={tapToAdvanceOnBoard && !advanceChoiceOnTap ? requestAdvance : undefined}
         >
           <Renderer
             key={rendererTaskKey}
@@ -398,9 +428,11 @@ export default function SessionScreen() {
             taskRetry={sessionState.taskRetry ?? 0}
             mode={mode}
             sessionStatus={status}
+            tapToAdvance={tapToAdvance}
+            adultConfirmAdvance={adultConfirmAdvance}
             sessionId={sessionState.id}
             rewardAttemptBlocked={Boolean(sessionState.rewardAttemptBlocked)}
-            interactionDisabled={rewardPending || sessionExitPromptOpen || deckExhausted}
+            interactionDisabled={rewardPending || sessionExitPromptOpen || (deckExhausted && !isWardrobe && !isKitchen)}
             topicId={topicRecord.meta.id}
             topicRecord={topicRecord}
             accountKv={accountKv}
@@ -410,6 +442,7 @@ export default function SessionScreen() {
             student={activeStudent}
             soundEnabled={soundEnabled}
             playFeedback={playFeedback}
+            stopTopicAudio={stopTopicAudio}
             playTopicFile={playTopicFile}
             playTopicFiles={playTopicFiles}
             loadTopicFileUrl={loadTopicFileUrl}
@@ -420,10 +453,12 @@ export default function SessionScreen() {
             onMistake={isAdvanceGateActive ? noop : handleMistake}
             onStreakReset={isAdvanceGateActive ? noop : handleStreakReset}
             onFlashIncorrect={isAdvanceGateActive ? noop : handleFlashIncorrect}
-            onAdvance={isNumberPath ? onAdvance : requestAdvance}
+            onAdvance={isNumberPath || mode?.type === FIGURE_GRID_MODE ? onAdvance : requestAdvance}
+            onRequestDrawingSelection={mode?.type === "drawing_steps" ? () => { setSessionReturnScreen(null); setScreen("params"); } : undefined}
             onRequestVideoBonus={mode?.adultVideoReward === true ? adultVideoBonus.request : undefined}
             onQualityAnswer={isAdvanceGateActive ? noop : handleQualityAnswer}
             onClose={openSessionExitPrompt}
+            onFinishWardrobe={isWardrobe || isKitchen ? () => handleFinishDeck().catch(openSessionExitPrompt) : undefined}
             onCardShown={onCardShown}
             onTap={onTap}
             onQuality={onQuality}
@@ -477,11 +512,13 @@ export default function SessionScreen() {
           settingsOverride={sessionRewardSettings}
           studentId={activeStudent.id}
           onDismiss={clearRewardPending}
-          title={rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
+          showSeriesStars={!isWardrobe && !isKitchen}
+          continueLabel={isWardrobe ? t("common.close") : undefined}
+          title={isWardrobe || isKitchen ? t("session.wardrobeDone") : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
         />
       )}
 
-      {deckExhausted && (!topicRecord?.meta?.loopModes || mode?.excludeFromLoop || sessionSaveError) && (
+      {deckExhausted && !isWardrobe && !isKitchen && (!topicRecord?.meta?.loopModes || mode?.excludeFromLoop || sessionSaveError) && (
         <div className="deck-exhausted-overlay">
           <div className="deck-exhausted-dialog">
             <div className="deck-exhausted-dialog__icon">🎉</div>

@@ -1,0 +1,335 @@
+/* The wardrobe room (WardrobeBoard.jsx): dresser on the left, the wardrobe the whole height on the right —
+   the same layout as the kitchen (docs/products-design-brief.md, 9.1–9.2). --u = 1 % of the room's height;
+   everything scales together. Place states: drag — blue, correct — green, hint — teal pulse; a mistake has
+   no colour at all (owner's rule). */
+.session-body.clothes-sort.clothes-sort--wardrobe {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: stretch; gap: 0;
+  overflow: hidden; max-width: none;
+  padding: 6px calc(10px + var(--app-safe-right, 0px)) calc(6px + var(--app-safe-bottom, 0px)) calc(10px + var(--app-safe-left, 0px));
+}
+.cw-layout { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
+.cw-room {
+  position: relative; flex: 1; min-height: 0; width: 100%; container-type: size;
+  --u: min(calc(100cqh / 100), calc(100cqw / 158));
+}
+.cw-stage {
+  position: absolute; left: 50%; bottom: 0; width: calc(158 * var(--u)); height: calc(100 * var(--u));
+  transform: translateX(-50%);
+}
+
+/* Dresser */
+.cw-dresser { position: absolute; left: calc(2 * var(--u)); bottom: 0; width: calc(58 * var(--u)); height: calc(53 * var(--u)); }
+.cw-dresser__top {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(3.6 * var(--u)); z-index: 1; border-radius: calc(1 * var(--u));
+  background: linear-gradient(#f6f0e6, #ece2d1); box-shadow: 0 3px 0 #dccdb4, 0 8px 14px #6b4e2a1f;
+}
+.cw-dresser__body {
+  position: absolute; left: 3%; right: 3%; top: calc(3.6 * var(--u)); bottom: 0;
+  background: #e2b984; border-radius: 0 0 4px 4px;
+}
+.cw-dresser__front {
+  position: absolute; left: 4%; right: 4%; height: 24%; border-radius: 4px;
+  background: linear-gradient(#f3d6ae, #ebc898); box-shadow: 0 2px 0 #d3a874;
+}
+.cw-dresser__front::after {
+  content: ""; position: absolute; left: 42%; right: 42%; top: 42%; height: 12%; border-radius: 6px; background: #b48860;
+}
+.cw-dresser__on-top {
+  position: absolute; left: 50%; bottom: calc(100% - 0.4 * var(--u)); transform: translateX(-50%);
+  display: grid; justify-items: center; z-index: 2;
+}
+.cw-plinth {
+  position: absolute; left: 1.5%; right: 1.5%; bottom: 0; height: 3%; background: #d6ac78; border-radius: 0 0 4px 4px;
+}
+
+/* Wardrobe, doors open */
+.cw-wardrobe { position: absolute; left: calc(68 * var(--u)); top: 0; bottom: 0; width: calc(84 * var(--u)); isolation: isolate; }
+.cw-wardrobe__inside {
+  position: absolute; inset: 0 0 3% 0; border-radius: calc(1.5 * var(--u)) calc(1.5 * var(--u)) 4px 4px;
+  background: #e2b984; padding: 3.5%;
+}
+.cw-wardrobe__inside::before {
+  content: ""; position: absolute; inset: 2.2% 4.5% 1.5%; border-radius: 6px;
+  background: linear-gradient(#f0d2a8, #e9c597); box-shadow: inset 0 6px 14px #8b6a4a30;
+}
+.cw-shelf {
+  position: absolute; left: 4.5%; right: 4.5%; height: 1.6%; z-index: 1; border-radius: 2px;
+  background: #f6dfbd; box-shadow: 0 3px 0 #d3a874, 0 6px 8px #6b4e2a26;
+}
+.cw-shelf--half { right: 50.5%; }
+.cw-wall { position: absolute; left: 49%; width: 1.8%; top: 22%; bottom: 23.5%; z-index: 1; background: #e2b984; box-shadow: 1px 0 4px #6b4e2a30; }
+.cw-door {
+  position: absolute; top: 1%; bottom: 3%; width: 6%; border-radius: 6px;
+  background: linear-gradient(90deg, #e9c99c, #f3d9b2); box-shadow: 0 4px 10px #6b4e2a30;
+}
+.cw-door--left { left: -5%; transform: perspective(300px) rotateY(28deg); transform-origin: right; }
+.cw-door--right { right: -5%; transform: perspective(300px) rotateY(-28deg); transform-origin: left; }
+
+/* Places */
+.cw-place {
+  position: absolute; z-index: 2; padding: 0; margin: 0; box-sizing: border-box;
+  border: 2.5px dashed rgba(148, 163, 184, .85); border-radius: calc(1.4 * var(--u)); background: transparent;
+  font: inherit; color: #243f39; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+span.cw-place { cursor: default; border-color: transparent; }
+.cw-place:disabled { cursor: default; }
+.cw-place:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.cw-place--veiled { border: 0; background: rgba(253, 252, 249, .72); }
+.cw-place[data-hover] { border-style: solid; border-color: #3b82f6; background: rgba(239, 246, 255, .45); box-shadow: 0 0 0 4px rgba(59, 130, 246, .35); }
+.cw-place[data-mark="chosen"] { border-style: solid; border-color: #16a34a; background: rgba(220, 252, 231, .5); }
+.cw-place[data-mark="hint"] { border-style: solid; border-color: #4a9b8f; animation: cw-pulse 1.1s ease-in-out infinite; }
+@media (hover: hover) { .cw-place:hover:enabled:not([data-mark]) { border-color: #4a9b8f; } }
+.cw-tag {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none;
+  padding: calc(0.4 * var(--u)) calc(1.1 * var(--u)); border-radius: calc(1 * var(--u)); background: #fffdf6f0;
+  box-shadow: 0 1px 5px #354a3424; font-size: max(11px, calc(2.1 * var(--u))); font-weight: 800; line-height: 1.15;
+}
+.cw-kept {
+  position: absolute; left: 3%; right: 3%; top: 12%; bottom: 7%; pointer-events: none;
+  display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; align-items: flex-end;
+  gap: 0 calc(1 * var(--u)); --ks: calc(10 * var(--u));
+}
+/* Shelves: three boards inside the place (at 32.7 % and 67.3 % of its height); a row of things stands on
+   each, filled from the bottom board up. */
+.cw-place[data-location="shelves"] .cw-kept { top: 0; bottom: 2%; gap: calc(6.1 * var(--u)) calc(0.8 * var(--u)); --ks: calc(9.4 * var(--u)); }
+
+/* «Шарфы и варежки»: a box on the top left shelf, things stick out over its front. */
+.cw-box { position: absolute; inset: 22% 8% 4%; pointer-events: none; }
+.cw-box__inside {
+  position: absolute; inset: 0; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(#a98257, #c9a274 60%); box-shadow: inset 0 3px 6px #4f351e66;
+}
+.cw-box__inside .cw-kept { inset: -38% 2% 30%; flex-wrap: nowrap; --ks: calc(7.4 * var(--u)); justify-content: center; gap: 0; }
+.cw-box__inside .cw-kept__item + .cw-kept__item { margin-left: calc(-2.6 * var(--u)); }
+.cw-box__front {
+  position: absolute; left: -2%; right: -2%; bottom: 0; height: 58%; display: grid; place-items: center;
+  border-radius: 3px; background: linear-gradient(#f2d3a6, #e4bd8a); box-shadow: 0 2px 0 #c99a64, 0 4px 6px #6b4e2a30;
+}
+.cw-box__sign { height: 70%; width: auto; }
+.cw-place[data-location="drawer"] .cw-kept { inset: 8% 4% 6%; flex-wrap: nowrap; --ks: calc(7 * var(--u)); }
+
+/* The dresser's top drawer: closed; on receiving it slides out, takes the thing and slides back. */
+.cw-drawer { position: absolute; inset: 14% 3% 6%; pointer-events: none; }
+.cw-place[data-location="drawer"][data-receiving] { z-index: 4; }
+.cw-drawer__cavity {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 4px;
+  background: linear-gradient(#6f4a30, #a57a57 22%, #dcb895 68%, #c39a70);
+  box-shadow: inset 0 3px 8px #4f351e88;
+}
+.cw-drawer__front {
+  position: absolute; inset: 0; border-radius: 4px;
+  background: linear-gradient(#f3d6ae, #ebc898); box-shadow: 0 2px 0 #d3a874, inset 0 2px #f8e4c6;
+}
+.cw-drawer__front::after {
+  content: ""; position: absolute; left: 42%; right: 42%; top: 44%; height: 12%; border-radius: 6px; background: #b48860;
+}
+.cw-place[data-receiving] .cw-drawer__front { animation: cw-open-drawer 980ms cubic-bezier(.27,.75,.32,1) both; }
+.cw-place[data-location="drawer"] .cw-kept__item[data-arriving] { animation-delay: 540ms; }
+@keyframes cw-open-drawer { 0%, 100% { transform: translateY(0); } 21%, 73% { transform: translateY(78%); } }
+/* The drawer stays closed at the end too: the underwear is put away, not on show. */
+.cw-kept__item { flex: none; width: var(--ks); height: var(--ks); }
+.cw-kept__item img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cw-kept__item[data-arriving] { animation: clothes-store 190ms 310ms both; }
+.cw-place[data-location="rail"] .clothes-rail { position: absolute; inset: 9% 3% 4%; }
+@keyframes clothes-store { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+
+/* The garment card standing on the dresser */
+.cw-card {
+  display: grid; justify-items: center; gap: calc(0.8 * var(--u)); width: calc(30 * var(--u));
+  max-height: calc(46 * var(--u)); grid-template-rows: minmax(0, 1fr) auto;
+  padding: calc(1.2 * var(--u)) calc(1.2 * var(--u)) calc(1 * var(--u));
+  border-radius: calc(2.2 * var(--u)) calc(2.2 * var(--u)) 0 0; background: #fff;
+  box-shadow: 0 -2px 12px #6b4e2a1c;
+}
+.cw-card__photo {
+  width: auto; height: 100%; max-width: 100%; aspect-ratio: 1; min-height: 0; border-radius: calc(1.6 * var(--u)); overflow: hidden; background: #fff;
+  touch-action: none; user-select: none; cursor: grab;
+}
+.cw-card__photo img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.cw-card[data-dragging] .cw-card__photo { opacity: .25; cursor: grabbing; }
+.cw-card[data-placed] .cw-card__photo { visibility: hidden; }
+.cw-card__word { display: flex; align-items: center; justify-content: center; gap: calc(1 * var(--u)); min-height: max(40px, calc(5.4 * var(--u))); }
+.cw-card__word b { font-size: max(16px, calc(3.6 * var(--u))); font-weight: 800; line-height: 1.1; color: #243f39; }
+.cw-card .clothes-sort__voice { width: max(40px, calc(5.4 * var(--u))); height: max(40px, calc(5.4 * var(--u))); }
+
+/* 💡 on the wall above the dresser */
+.cw-hint { position: absolute; z-index: 6; top: 8px; left: 8px; }
+
+/* End of the lesson: the card is replaced by a check and «Готово» */
+.cw-done {
+  display: grid; justify-items: center; gap: calc(1.6 * var(--u)); padding-bottom: calc(2 * var(--u));
+  color: #23483f; text-align: center;
+}
+.cw-done__check { display: grid; place-items: center; width: max(56px, calc(10 * var(--u))); aspect-ratio: 1; border-radius: 50%; background: #dcfce7; color: #16a34a; }
+.cw-done__check svg { width: 60%; height: 60%; }
+.cw-done strong { font-size: max(18px, calc(3.4 * var(--u))); line-height: 1.18; }
+
+/* Settings preview: the same room, small */
+.clothes-wardrobe-preview { width: min(100%, 420px); margin: 8px auto; }
+.cw-room--preview { flex: none; aspect-ratio: 158 / 100; pointer-events: none; }
+
+/* Portrait: the room is for a landscape screen */
+.cw-turn { display: none; }
+@media (orientation: portrait) {
+  .cw-layout > .cw-room { display: none; }
+  .cw-turn {
+    display: grid; place-items: center; align-content: center; gap: 14px; flex: 1; padding: 24px; text-align: center; color: #243f39;
+  }
+  .cw-turn svg { width: 96px; height: 96px; color: #4a9b8f; }
+  .cw-turn b { font-size: 26px; }
+  .cw-turn span { color: #64766c; font-size: 17px; }
+}
+
+@keyframes cw-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(74, 155, 143, .55); } 50% { box-shadow: 0 0 0 14px rgba(74, 155, 143, 0); } }
+
+.clothes-wardrobe-ghost {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 76px;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 12px #17253450;
+}
+
+.clothes-wardrobe-ghost img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+
+.clothes-wardrobe-flight {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.clothes-wardrobe-flight img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12%;
+}
+
+.clothes-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  align-self: stretch;
+  min-height: 0;
+  flex: 1;
+  margin-top: 3px;
+  container-type: size;
+}
+
+.clothes-rail::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px 1px auto;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(#f6efdb, #8b7964);
+  box-shadow: 0 2px 3px #55300f44;
+}
+
+.clothes-rail__empty {
+  width: 100%;
+  display: flex;
+  justify-content: space-evenly;
+}
+
+.clothes-rail__slot {
+  --slot-size: min(81cqw, calc(100cqh - 12px), 168px);
+  --slot-step: min(42px, calc((100cqw - var(--slot-size)) / var(--hanger-gaps)));
+  position: relative;
+  flex: 0 0 var(--slot-size);
+  width: var(--slot-size);
+  aspect-ratio: 1;
+}
+
+.clothes-rail__slot + .clothes-rail__slot { margin-inline-start: calc(var(--slot-step) - var(--slot-size)); }
+
+.clothes-rail__slot img {
+  position: absolute;
+  inset: 9px 0 auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.09);
+  transform-origin: 50% 12%;
+}
+
+.clothes-rail__hook {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(6px, 8%, 11px);
+  aspect-ratio: .75;
+  box-sizing: border-box;
+  border: 2px solid #6f5440;
+  border-inline-end-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 50% 50% 0 0;
+  transform: translateX(-45%);
+}
+
+.clothes-rail__hook::after {
+  content: "";
+  position: absolute;
+  top: 65%;
+  left: -2px;
+  width: 2px;
+  height: clamp(5px, 10cqh, 14px);
+  background: #6f5440;
+  border-radius: 2px;
+}
+
+.clothes-rail__hanger {
+  position: relative;
+  display: block;
+  width: clamp(20px, 31cqw, 45px);
+  aspect-ratio: 1.4;
+}
+
+.clothes-rail__hanger::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  margin-inline: auto;
+  width: 18%;
+  aspect-ratio: .75;
+  border: 2px solid #705133;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 6px 6px 0 0;
+}
+
+.clothes-rail__hanger::after {
+  content: "";
+  position: absolute;
+  inset: 19% 0 0;
+  background: linear-gradient(#bc946e, #8b6039);
+  clip-path: polygon(47% 0, 53% 0, 100% 80%, 100% 100%, 0 100%, 0 80%, 47% 0, 50% 16%, 8% 84%, 92% 84%, 50% 16%, 0 80%);
+}
+
+.clothes-rail__slot[data-arriving] {
+  transform-origin: 50% 6px;
+  animation: clothes-hang 370ms 350ms both;
+}
+
+@keyframes clothes-hang {
+  0% { opacity: 0; transform: translateY(3px) rotate(-4deg); }
+  28% { opacity: 1; transform: rotate(2deg); }
+  62% { transform: rotate(-1deg); }
+  100% { opacity: 1; transform: rotate(0); }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .clothes-rail__slot, .cw-kept__item, .cw-place[data-mark="hint"], .cw-drawer__front { animation: none !important; }
+  .cw-place { transition: none; }
+}

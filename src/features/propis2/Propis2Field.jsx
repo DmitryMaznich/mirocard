@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TileGlyph } from "./Propis2Carousel";
 import * as I from "./Propis2Icons";
 import { useHint } from "./Propis2Hint";
-import { usePopupPos } from "./usePopupPos";
+import { PopupLayer, inside, usePopupPos } from "./usePopupPos";
 
 // The constructor's one input: a multi-line field that grows with its text up to the room it has (then it scrolls) and
 // a button with the list of the deck's elements. The system keyboard does the typing: no letter tiles.
@@ -16,12 +16,13 @@ export function ElementPicker({ elements: all, disabled, onInsert }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const btnRef = useRef(null);
+  const panelRef = useRef(null);
   // fixed to the screen under the button (usePopupPos): the button lives in the row's tool strip, which clips what sticks out of it
   const panelStyle = usePopupPos(open, btnRef, 520, () => setOpen(false));
   const { bind, tip } = useHint("Элементы");
   useEffect(() => {
     if (!open) return undefined;
-    const away = (e) => { if (!wrapRef.current?.contains(e.target)) setOpen(false); };
+    const away = (e) => { if (!inside([wrapRef, panelRef], e.target)) setOpen(false); };
     const esc = (e) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
@@ -35,7 +36,8 @@ export function ElementPicker({ elements: all, disabled, onInsert }) {
         {tip}
       </button>
       {open && (
-        <div className="p2-elements-panel" role="dialog" aria-label="Элементы" onMouseDown={(e) => e.preventDefault()} style={panelStyle ? { ...panelStyle, bottom: "auto", right: "auto" } : undefined}>
+        <PopupLayer>
+        <div className="p2-elements-panel" ref={panelRef} role="dialog" aria-label="Элементы" onMouseDown={(e) => e.preventDefault()} style={panelStyle ? { ...panelStyle, bottom: "auto", right: "auto" } : undefined}>
           {elements.map((tile, i) => (
             <Fragment key={tile.key}>
               {tile.group && tile.group !== elements[i - 1]?.group && <div className="p2-el-group" role="presentation" style={tile.color ? { "--el-color": tile.color } : undefined}>{tile.group}</div>}
@@ -46,6 +48,7 @@ export function ElementPicker({ elements: all, disabled, onInsert }) {
             </Fragment>
           ))}
         </div>
+        </PopupLayer>
       )}
     </div>
   );
@@ -60,13 +63,14 @@ export function LetterPicker({ letters, suggestion, sides = ["left"], label = "�
   const [side, setSide] = useState("left");
   const wrapRef = useRef(null);
   const btnRef = useRef(null);
+  const panelRef = useRef(null);
   const panelStyle = usePopupPos(open, btnRef, 330, () => setOpen(false));
   const { bind, tip } = useHint(label);
   const both = sides.length > 1;
   const chosen = both ? side : sides[0] ?? "left";
   useEffect(() => {
     if (!open) return undefined;
-    const away = (e) => { if (!wrapRef.current?.contains(e.target)) setOpen(false); };
+    const away = (e) => { if (!inside([wrapRef, panelRef], e.target)) setOpen(false); };
     const esc = (e) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
@@ -81,7 +85,8 @@ export function LetterPicker({ letters, suggestion, sides = ["left"], label = "�
         {tip}
       </button>
       {open && (
-        <div className="p2-letters-panel" role="dialog" aria-label="Буква для строки" style={panelStyle ? { ...panelStyle, bottom: "auto", right: "auto" } : undefined}>
+        <PopupLayer>
+        <div className="p2-letters-panel" ref={panelRef} role="dialog" aria-label="Буква для строки" style={panelStyle ? { ...panelStyle, bottom: "auto", right: "auto" } : undefined}>
           <div className="p2-letters-title">Буква для строки</div>
           {both && (
             <div className="p2-letters-side" role="group" aria-label="Сторона">
@@ -102,6 +107,7 @@ export function LetterPicker({ letters, suggestion, sides = ["left"], label = "�
             ))}
           </div>
         </div>
+        </PopupLayer>
       )}
     </div>
   );

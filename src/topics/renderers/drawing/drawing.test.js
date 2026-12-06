@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { openDb } from "@/core/db";
 import { importTopic, getTopicRecord } from "@/topics/topicLoader";
 import { generateTasks } from "./engine.js";
+import { createFigureGridLesson, FIGURE_GRID_PRESETS, normalizeFigureGrid } from "./figureGrid.js";
 import JSZip from "jszip";
 
 describe("downloadable drawing topic", () => {
@@ -11,18 +12,112 @@ describe("downloadable drawing topic", () => {
     const bytes = await readFile(`public/decks/drawing_v${manifest.meta.version}.zip`);
     const archive = await JSZip.loadAsync(bytes);
     const db = await openDb(`drawing-test-${Date.now()}`);
-    await expect(importTopic(db, bytes, "1.1.97")).rejects.toThrow("1.1.98");
-    await importTopic(db, bytes, "1.1.98");
+    await expect(importTopic(db, bytes, "1.1.269")).rejects.toThrow(manifest.meta.minAppVersion);
+    await importTopic(db, bytes, manifest.meta.minAppVersion);
     const record = await getTopicRecord(db, "drawing");
     expect(record.meta.renderer).toBe("drawing");
-    expect(record.modes).toHaveLength(4);
-    expect(record.modes[3]).toMatchObject({ type: "drawing_portrait", evaluation: "none", finite: true });
-    expect(record.modes[1].screenPractice).toBe(true);
-    expect(record.modes[1].params).not.toHaveProperty('trackWidth');
-    expect(record.modes[1].params.practiceSet.default).toBe('mixed');
-    expect(record.modes[0]).toMatchObject({ type: "drawing_steps", evaluation: "none", finite: true, hideVideoReward: true, adultVideoReward: true });
-    expect(record.modes[0].params.videoRewardEnabled.default).toBe(false);
-    const tasks = generateTasks(record.modes[0], record.cards);
+    expect(record.modes).toHaveLength(5);
+    const mode = id => record.modes.find(item => item.id === id);
+    expect(mode('drawing_portrait')).toMatchObject({ type: "drawing_portrait", evaluation: "none", finite: true });
+    const firstLines = mode('drawing_first_lines');
+    expect(firstLines.screenPractice).toBe(true);
+    expect(firstLines.params).not.toHaveProperty('trackWidth');
+    expect(firstLines.params.practiceSet.default).toBe('mixed');
+    const paper = mode('drawing_steps');
+    expect(paper).toMatchObject({ type: "drawing_steps", evaluation: "none", finite: true, hideVideoReward: true, adultVideoReward: true });
+    expect(paper.params.videoRewardEnabled.default).toBe(false);
+    const tasks = generateTasks(paper, record.cards);
+    expect(tasks[0].cardId).toBe('yellow_house');
+    expect(tasks.some(task => task.cardId === 'figure_grid')).toBe(false);
+    const gridMode = mode('drawing_figure_grid');
+    expect(record.modes[0]).toBe(gridMode);
+    expect(gridMode).toMatchObject({ learning: true, evaluation: 'none', finite: true, cardIds: ['figure_grid'] });
+    const intro = generateTasks(gridMode, record.cards);
+    expect(intro).toHaveLength(1);
+    expect(intro[0].type).toBe('drawing_figure_grid');
+    expect(intro[0].lesson.steps.map(step => step.paths[0])).toEqual(['M 320 20 V 440', 'M 20 230 H 620']);
+    const { availablePencils } = record.cards.find(card => card.id === 'figure_grid').lesson;
+    expect(await archive.file('media/figure_grid.svg').async('string')).toContain('<rect');
+    const preset = id => FIGURE_GRID_PRESETS.find(item => item.id === id).options;
+    const [centeredTask] = generateTasks(gridMode, record.cards, 1, { figureGrid: preset('first') });
+    const [touchTask] = generateTasks(gridMode, record.cards, 1, { figureGrid: preset('touch') });
+    const grid = centeredTask.lesson;
+    const touchingGrid = touchTask.lesson;
+    expect(touchingGrid.steps.slice(0, 2)).toEqual(grid.steps.slice(0, 2));
+    const circleGeometry = lesson => lesson.steps[2].paths[0].split(' ').slice(1, 6);
+    const [startX, centerY, , radius] = circleGeometry(grid);
+    const [touchX, touchY, , touchRadius] = circleGeometry(touchingGrid);
+    expect([touchX, touchRadius]).toEqual([startX, radius]);
+    expect(Number(touchY) + Number(touchRadius)).toBeCloseTo(230);
+    expect(Number(centerY) + Number(radius)).toBeLessThan(230);
+    expect(normalizeFigureGrid({ formSet: 'face', placement: 'bottom' }).placement).toBe('center');
+    const configured = createFigureGridLesson({
+      verticalLines: 2, horizontalLines: 1, figureCount: 2, formSet: 'face',
+      coloring: true, colors: ['red', 'green'],
+    }, availablePencils);
+    expect(configured.steps.map(step => step.tool)).toEqual([...Array(9).fill('black'), 'red', 'green']);
+    expect(configured.steps[9].d).toBe(configured.steps[3].paths[0]);
+    expect(configured.steps[10].d).toBe(configured.steps[8].paths[0]);
+    expect(normalizeFigureGrid({ figureCount: 16 }).figureCount).toBe(4);
+    const house = tasks.find(task => task.cardId === 'yellow_house').lesson;
+    expect(house.steps).toHaveLength(22);
+    expect(house.finale).toMatchObject({ type: 'house-evening', smoke: { part: 'smoke', origin: [596, 116], helix: { turns: 5 } }, windows: ['window-side', 'window-attic'] });
+    expect(house.steps.find(step => step.part === 'smoke').paths).toHaveLength(1);
+    expect(house.steps.find(step => step.part === 'windows').regions).toHaveLength(2);
+    const winter = tasks.find(task => task.cardId === 'snowman_broom').lesson;
+    expect(winter.steps).toHaveLength(40);
+    expect(winter.finale.type).toBe('snowfall');
+    expect(winter.finale.drawnFlakes).toHaveLength(5);
+    expect(winter.steps.some(step => step.part?.startsWith('winter-'))).toBe(false);
+    for (const flake of winter.finale.drawnFlakes) {
+      const step = winter.steps.find(step => step.part === flake.part);
+      expect(step).toMatchObject({ kind: 'stroke', tool: 'light_blue', background: true });
+      expect(step.paths).toHaveLength(3);
+    }
+    for (const eye of winter.finale.eyes) {
+      expect(winter.steps.some(step => step.paths?.some(path => path.part === eye.part))).toBe(true);
+      expect(winter.steps.some(step => step.regions?.some(region => region.part === eye.part))).toBe(true);
+    }
+    const zebra = tasks.find(task => task.cardId === 'zebra_butterfly').lesson;
+    expect(zebra.steps).toHaveLength(46);
+    expect(zebra.finale.type).toBe('zebra-run');
+    expect(zebra.finale.legs).toHaveLength(4);
+    for (const leg of zebra.finale.legs) {
+      const step = zebra.steps.find(step => step.part === leg.part || step.paths?.some(item => item.part === leg.part));
+      expect(step.actor).toBe('zebra');
+    }
+    const zebraColourSteps = zebra.steps.filter(step => step.kind === 'color');
+    const zebraColours = zebraColourSteps.flatMap(step => step.regions?.map(region => ({ ...step, ...region })) ?? [step]);
+    expect(zebraColourSteps.filter(step => step.part === 'zebra-stripes')).toHaveLength(1);
+    expect(zebraColourSteps.find(step => step.part === 'zebra-stripes').regions).toHaveLength(13);
+    expect(zebraColourSteps.find(step => step.part === 'zebra-hooves').regions).toHaveLength(4);
+    expect(zebra.steps.find(step => step.part === 'zebra-stripes' && step.kind === 'stroke').paths).toHaveLength(13);
+    expect(zebra.steps.find(step => step.part === 'zebra-hooves' && step.kind === 'stroke').paths).toHaveLength(4);
+    expect(zebraColours.filter(step => step.part.startsWith('hoof-'))).toHaveLength(4);
+    expect(zebraColours.filter(step => step.part.startsWith('stripe-'))).toHaveLength(13);
+    for (const step of zebraColours.filter(step => step.part.startsWith('stripe-'))) expect(step.clip).toBe(zebra.geometry.body);
+    expect(zebraColours.find(step => step.part === 'inner-ear-1').tool).toBe('light_pink');
+    expect(zebraColours.find(step => step.part === 'inner-ear-2').tool).toBe('light_pink');
+    expect(zebraColours.find(step => step.part === 'butterfly-upper').tool).toBe('light_blue');
+    expect(zebraColours.find(step => step.part === 'butterfly-lower').tool).toBe('fox_orange');
+    expect(zebraColours.find(step => step.part === 'flower-petals').tool).toBe('coral');
+    expect(zebraColours.find(step => step.part === 'flower-centre').tool).toBe('yellow');
+    expect(zebraColours.find(step => step.part === 'grass').background).toBe(true);
+    expect(await archive.file('media/zebra_butterfly.svg').async('string')).toContain(zebra.viewBox);
+    const car = tasks.find(task => task.cardId === 'green_car').lesson;
+    expect(car.steps).toHaveLength(39);
+    expect(car.steps.find(step => step.part === 'sun-rays').paths).toHaveLength(8);
+    expect(car.steps.find(step => step.part === 'roadside-stones' && step.kind === 'stroke').paths).toHaveLength(4);
+    expect(car.steps.find(step => step.part === 'sun' && step.kind === 'color').tool).toBe('yellow');
+    expect(car.paperOrientation).toBe('landscape');
+    for (const name of ['rear', 'middle', 'front']) {
+      const frame = car.steps.find(step => step.part === 'window-'+name && step.kind === 'stroke');
+      const patch = car.steps.find(step => step.part === 'window-'+name && step.kind === 'color');
+      expect(patch.tool).toBe('pale_blue'); expect(patch.d).toBe(frame.paths[0]);
+    }
+    expect(car.steps.find(step => step.part === 'road-marks').paths).toHaveLength(7);
+    expect(car.steps.filter(step => step.part === 'road').every(step => step.background)).toBe(true);
+    expect(await archive.file('media/green_car.svg').async('string')).toContain('#7da89b');
     const striped = tasks.find(task => task.cardId === 'striped_fish').lesson;
     expect(striped.finale).toMatchObject({ type: 'striped-fish', tail: [470, 150] });
     const bars = striped.steps.filter(step => step.part?.startsWith('stripe-') && step.kind === 'stroke');
@@ -34,7 +129,16 @@ describe("downloadable drawing topic", () => {
     expect(colouredBars.map(step => step.d)).toEqual(bars.map(step => step.paths[0]));
     expect(colouredBars.map(step => step.tool)).toEqual(['red', 'orange', 'yellow', 'light_green', 'green', 'turquoise', 'light_blue', 'blue', 'purple', 'pink', 'coral', 'orange', 'yellow']);
     expect(striped.steps.slice(0, 15).every(step => step.kind === 'stroke')).toBe(true);
-    expect(striped.steps.slice(15).every(step => step.kind === 'color')).toBe(true);
+    expect(striped.steps.slice(15, 30).every(step => step.kind === 'color')).toBe(true);
+    expect(striped.steps).toHaveLength(40);
+    expect(striped.steps.slice(30).every(step => step.background)).toBe(true);
+    for (const { part } of striped.finale.seaweed) {
+      const pair = striped.steps.filter(step => step.part === part);
+      expect(pair.map(step => step.kind)).toEqual(['stroke', 'color']);
+      expect(pair[0].paths[0]).toBe(pair[1].d);
+    }
+    expect(striped.steps.some(step => step.part === 'seabed' && step.kind === 'stroke')).toBe(true);
+    expect(striped.steps.find(step => step.part === 'seabed' && step.kind === 'color')).toMatchObject({ tool: 'beige', fill: '#f2d69a', background: true });
     expect(striped.steps.find(step => step.kind === 'color' && step.part === 'head').d).toContain('A 4 4');
     expect(await archive.file('media/striped_fish.svg').async('string')).toContain('#24486d');
     expect(tasks.map(task => task.cardId)).toEqual(expect.arrayContaining(["kompot", "gonya", "korzhik", "goldfish", "parrot", "donkey", "peppa_george", "snail", "sun_earth_moon", "jupiter_saturn", "dog", "snowman_glasses"]));
@@ -185,12 +289,13 @@ describe("downloadable drawing topic", () => {
       }
     }
     expect(gonya.steps.findIndex(step => step.tool === "light_blue")).toBeLessThan(gonya.steps.findIndex(step => step.tool === "blue"));
-    expect(tasks[0]).toMatchObject({ type: "drawing_lesson", cardId: "kompot", conceptId: "kompot" });
-    expect(tasks[0].lesson.steps).toHaveLength(42);
-    expect(tasks[0].lesson.steps.slice(0, 20).every(step => step.kind === "stroke")).toBe(true);
-    expect(tasks[0].lesson.steps.slice(20).every(step => step.kind === "color")).toBe(true);
-    expect(tasks[0].lesson.steps[18].title).toContain("уса слева");
-    expect(tasks[0].lesson.steps[41].title).toContain("правого ушка");
+    const kompot = tasks.find(task => task.cardId === 'kompot');
+    expect(kompot).toMatchObject({ type: "drawing_lesson", cardId: "kompot", conceptId: "kompot" });
+    expect(kompot.lesson.steps).toHaveLength(42);
+    expect(kompot.lesson.steps.slice(0, 20).every(step => step.kind === "stroke")).toBe(true);
+    expect(kompot.lesson.steps.slice(20).every(step => step.kind === "color")).toBe(true);
+    expect(kompot.lesson.steps[18].title).toContain("уса слева");
+    expect(kompot.lesson.steps[41].title).toContain("правого ушка");
     db.close();
   });
   it("uses the chosen drawings in their content order, with no fixed task count", () => {
@@ -198,6 +303,7 @@ describe("downloadable drawing topic", () => {
     const cards = [{ id: "second", lesson }, { id: "first", lesson }, { id: "unfinished" }];
     expect(generateTasks({}, cards, 500).map(task => task.cardId)).toEqual(["second", "first"]);
     expect(generateTasks({}, [])).toEqual([]);
+    expect(generateTasks({ type: 'drawing_steps' }, cards, 500, { drawingCardId: 'first' }).map(task => task.cardId)).toEqual(['first']);
   });
 });
 

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { generateTasks, lottoBoard, distractors, pairedExtras } from "./engine";
 import WORDS_JSON from "../../../../tools/phonetic_analysis/words.json";
 
-const WORDS = WORDS_JSON.words;
+const WORDS = WORDS_JSON.words.map((w) => ({ ...w, audio: `audio/${w.id}.mp3` })); // build.mjs adds the recordings
 const ALL = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ".split("");
 const cards = (letters) => letters.map((L) => ({ id: `letter_${L}`, conceptId: L, letter: L }));
 const run = (type, letters = ALL, params = {}) => generateTasks({ type, words: WORDS }, cards(letters), 0, params);
@@ -159,5 +159,34 @@ describe("letter games", () => {
   it("distractors never repeat the target", () => {
     expect(distractors("Б", ALL, 5)).not.toContain("Б");
     expect(distractors("Б", ["Б"], 2)).toHaveLength(2);
+  });
+});
+
+describe("«Набери слово ★»", () => {
+  it("words up to 6 letters, only learned letters, spelled as heard; picture on by default", () => {
+    const learned = [..."СОБАКТЛНИМУРЫ"];
+    const tasks = run("pa_type_word", learned);
+    expect(tasks).toHaveLength(40);
+    for (const t of tasks) {
+      expect(t.type).toBe("pa_type_word");
+      expect(t.letters.length).toBeLessThanOrEqual(6);
+      expect(t.letters.every((c) => learned.includes(c))).toBe(true);
+      expect(t.word.typeable).toBe(true);
+      expect(t.picture).toBe(true);
+    }
+    expect(run("pa_type_word", learned, { picture: "no" }).every((t) => t.picture === false)).toBe(true);
+  });
+
+  it("no word a child would type as heard and be told it's wrong", () => {
+    // the whole pool: 40 tasks drawn from it would miss words at random
+    const words = new Set(WORDS.filter((w) => w.typeable).map((w) => w.word));
+    for (const trap of ["собака", "молоко", "сова", "лодка", "хлеб", "арбуз", "машина", "цирк", "часы"]) expect(words.has(trap), trap).toBe(false);
+    expect(new Set(run("pa_type_word", [..."КОШКА"]).map((t) => t.word.word))).toEqual(new Set(["кошка"]));
+  });
+
+  it("a word without a recording is never asked — no speech synthesis", () => {
+    const silent = WORDS.map(({ audio, ...w }) => w);
+    const tasks = generateTasks({ type: "pa_type_word", words: silent }, cards(ALL), 0, {});
+    expect(tasks[0].type).toBe("pa_need_more");
   });
 });

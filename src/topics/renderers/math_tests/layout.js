@@ -6,6 +6,7 @@
 // `layoutTest(test)` gives the pages; `pagePrimitives(page, …)` turns one page into plain shapes
 // (lines, rects, texts) that both the screen (SheetSvg.jsx) and the PDF (pdf.js) draw — one
 // source for what the child sees and what is printed.
+import { PRIMO_DIGITS } from "./primoDigits.js";
 import { buildBlock, blockTitle, blockInstruction } from "./blocks.js";
 import { NUNITO_900 } from "./nunitoWidths.js";
 
@@ -87,8 +88,11 @@ function layoutBlock(block, built, grid, r0) {
     });
   }
   const itemW = Math.max(1, ...items.map((it) => it.width));
-  const gap = items.some((it) => it.grid) ? 2 : 3; // column examples: two cells apart, so two fit a phone
-  const fitCols = Math.max(1, Math.floor((inner + gap) / (itemW + gap)));
+  let gap = items.some((it) => it.grid) ? 2 : 3; // column examples: two cells apart, so two fit a phone
+  let fitCols = Math.max(1, Math.floor((inner + gap) / (itemW + gap)));
+  // a wide line example on narrow paper (three-digit on A5): two in a row one cell apart rather than a lone
+  // column with half the sheet empty — the answer's own cells already keep them apart
+  if (fitCols === 1 && !grid.screen && !items.some((it) => it.grid) && 2 * itemW + 1 <= inner) { gap = 1; fitCols = 2; }
   const cols = Math.max(1, Math.min(block.cols === "auto" ? Math.min(fitCols, 4) : block.cols, fitCols, items.length));
   const perCol = Math.ceil(items.length / cols);
   const hasArrows = items.some((it) => it.tokens.some((t) => t.t === "arrow"));
@@ -116,8 +120,8 @@ export function layoutTest(test, { screenCols = null, maxScreenCols = null } = {
   const pages = [];
   let page = null;
   let r = 0;
-  const startPage = () => {
-    page = { index: pages.length, blocks: [] };
+  const startPage = (spill = false) => {
+    page = { index: pages.length, blocks: [], spill };
     pages.push(page);
     r = pages.length === 1 ? (test.nameLine !== false ? 6 : 4) : 2; // the block's name stands half a cell above its frame
   };
@@ -127,8 +131,14 @@ export function layoutTest(test, { screenCols = null, maxScreenCols = null } = {
     const built = buildBlock(block);
     no += 1;
     let laid = layoutBlock(block, built, grid, r);
-    if (r + laid.h > grid.rows - 1 && page.blocks.length > 0) {
-      startPage();
+    // «С новой страницы» (2026-12-01): a part starts on a clean page — unless the page it would leave is itself
+    // only the spill of the part before (owner, 2026-12-03: page 1 grew by a block, it spilled onto page 2, and
+    // the break pushed page 2's own part to page 3, leaving page 2 half-empty). Then the part goes on right
+    // under the spill, and the pages re-flow as the sheet changes.
+    const fits = r + laid.h <= grid.rows - 1;
+    const breakHere = block.pageBreak && !page.spill;
+    if ((breakHere || !fits) && page.blocks.length > 0) {
+      startPage(!fits && !block.pageBreak);
       laid = layoutBlock(block, built, grid, r);
     }
     page.blocks.push({ block, built, no, r0: r, h: laid.h, items: laid.items });
@@ -178,6 +188,20 @@ function layoutScreen(test, screenCols, maxScreenCols) {
 }
 
 // every answer box of the test, in solving order (block by block, column by column)
+// An example as a line of text, its boxes as «☐» — for the lesson record (what was solved, where the
+// mistakes were), since an open test gets other numbers every time.
+const SIGN_TEXT = { add: "+", subtract: "−" };
+export const answerText = (v) => (v == null ? "" : SIGN_TEXT[v] ?? String(v));
+export function itemText(layout, itemKey) {
+  for (const page of layout.pages) for (const b of page.blocks) for (const it of b.items) {
+    if (`${b.block.id}:${it.index}` !== itemKey) continue;
+    if (it.column) return `${it.column.a} ${SIGN_TEXT[it.column.op]} ${it.column.b} = ☐`;
+    return it.tokens.map((t) => (t.t === "num" ? String(t.v) : t.t === "op" ? SIGN_TEXT[t.op] : t.t === "eq" ? "="
+      : t.t === "arrow" ? `→${SIGN_TEXT[t.op]}${t.d}→` : t.t === "blank" ? "☐" : "")).filter(Boolean).join(" ");
+  }
+  return "";
+}
+
 export function blanksOf(layout) {
   const list = [];
   for (const page of layout.pages) {
@@ -188,7 +212,7 @@ export function blanksOf(layout) {
           const key = `${b.block.id}:${it.index}:${t.i}`;
           // a mark (carry / borrowed digit over a column) is the child's help, not an answer: `aux`
           if (t.kind === "mark") list.push({ key, blockId: b.block.id, kind: "mark", w: 1, aux: true, item: `${b.block.id}:${it.index}`, pos: t.pos, op: it.column?.op, page: page.index });
-          else list.push({ key, blockId: b.block.id, kind: t.kind, w: t.w, rtl: Boolean(t.rtl), answer: it.answers[t.i], item: `${b.block.id}:${it.index}`, page: page.index });
+          else list.push({ key, blockId: b.block.id, kind: t.kind, w: t.w, rtl: Boolean(t.rtl), answer: it.answers[t.i], item: `${b.block.id}:${it.index}`, page: page.index, ...(it.eq ? { eq: it.eq, bi: t.i } : {}) });
         }
       }
     }
@@ -196,20 +220,24 @@ export function blanksOf(layout) {
   return list;
 }
 
+const DIGIT_SPAN = { default: 0.78, 1: 0.55, 4: 0.7, 7: 0.6 };
+const SIGN_SHIFT = (1 - DIGIT_SPAN.default) / 2;
+
 export const COLORS = {
   grid: "#b9d3ea",
   ink: "#263131",
   muted: "#5b6663",
   frame: "#45524f",
   child: "#1d4ed8",
-  box: "#7f8e8b",
-  focus: "#fff3c4",
-  focusStroke: "#d9a21b",
+  // an empty answer cell on the screen: only tinted, no frame (owner, 2026-11-29)
+  cellFill: "#d3e6f5",
+  markFill: "#e8f1f8",
+  focusFill: "#ffe48a",
+  gap: "#7f8e8b", // the frame of a gap inside an example, on paper
   right: "#e3f5e9",
-  rightStroke: "#2e9b5a",
   wrong: "#fde8e8",
-  wrongStroke: "#c04040",
   fix: "#1f7a4f",
+  teacher: "#e5121b", // the teacher's red pen: the dot by a wrong example
 };
 
 // The shapes of one page. Text is { k: "text", x, y (baseline), size, weight, fill, anchor };
@@ -225,17 +253,50 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
   const Y = (r) => oy + r * cell;
   const out = [];
   const lw = Math.max(0.3, cell * 0.06);
-  // digits are the school hand of the column trainer (Primo): slanted, so a digit is put by the middle
-  // of its ink (≈0.47 em from its origin), not of its advance; ink from the baseline up to 0.72 em.
-  // Primo's line is thin for a 5 mm cell, so the digit is also stroked in its own colour (`outline`).
-  const primo = cell * 1.0;
+  // An input cell is only tinted, cell by cell, inset so the notebook grid stays visible between them;
+  // on paper nothing at all (the notebook cells are the boxes, owner 2026-11-29). The tap target is a
+  // separate invisible rect over the whole box.
+  const hasGap = (it) => it.tokens.slice(0, -1).some((t) => t.t === "blank" && t.kind !== "mark");
+  const tint = (c, r, w, fill) => {
+    const g = 0.12;
+    for (let k = 0; k < w; k += 1) out.push({ k: "rect", x: X(c + k) + g, y: Y(r) + g, w: cell - 2 * g, h: cell - 2 * g, rx: 0, stroke: "none", w2: 0, fill });
+  };
+  // Digits are the school hand of the column trainer (Primo), set in their cell the way the copybooks teach
+  // (owner, 2026-11-29; the same rule as `propis2` on squared paper, docs/propis2.md «Клетка»): the whole
+  // cell high — the ink touches the cell's bottom and top lines — and pressed to the cell's right side, the
+  // room left on the left. Width on paper per digit (propis2's CELL_DIGIT_SPAN): 0.78 cell, «1» 0.55,
+  // «4» 0.7, «7» 0.6 — Primo is squeezed or widened across only, which also brings its slant near the
+  // copybook's 65°. Drawn from Primo's outlines (primoDigits.js) as a `glyph` shape, the same on screen
+  // and in the PDF; Primo's line is thin for a 5 mm cell, so it is also stroked in its own colour.
 
   // the grid
   for (let c = 0; c <= grid.cols; c += 1) out.push({ k: "line", x1: X(c), y1: Y(0), x2: X(c), y2: Y(grid.rows), stroke: COLORS.grid, w: 0.18 });
   for (let r = 0; r <= grid.rows; r += 1) out.push({ k: "line", x1: X(0), y1: Y(r), x2: X(grid.cols), y2: Y(r), stroke: COLORS.grid, w: 0.18 });
 
   const text = (s, x, y, size, opts = {}) => out.push({ k: "text", text: String(s), x, y, size, weight: opts.weight ?? 700, fill: opts.fill ?? COLORS.ink, anchor: opts.anchor ?? "start" });
-  const digitAt = (s, c, r, fill = COLORS.ink) => out.push({ k: "text", text: String(s), x: X(c + 0.5) - primo * 0.47, y: Y(r + 0.5) + primo * 0.35, size: primo, weight: 400, fill, anchor: "start", font: "primo", outline: cell * 0.045 });
+  const digitStroke = cell * 0.04;
+  // one Primo digit, its ink box `w` × `h` with the bottom-right corner at (xr, yb) — outer edge of the
+  // stroked ink
+  const glyphAt = (ch, xr, yb, w, h, fill, stroke = digitStroke) => {
+    const g = PRIMO_DIGITS[String(ch)];
+    if (!g) return;
+    const [x0, y0, x1, y1] = g.box;
+    const pad = stroke / 2;
+    const sy = (h - 2 * pad) / (y1 - y0);
+    const sx = (w - 2 * pad) / (x1 - x0);
+    // `ink`: the box the stroked digit fills — [left, top, width, height]
+    out.push({ k: "glyph", ch: String(ch), d: g.d, m: [sx, 0, 0, -sy, xr - pad - sx * x1, yb - pad + sy * y0], fill, sw: stroke / sy, ink: [xr - w, yb - h, w, h] });
+  };
+  // on the cell's bottom line; a line's width short of the top and the right one (owner, 2026-11-29) —
+  // so a digit never touches the frame of a box, the rule of a column or the cell on its right
+  const gap = lw * 1.2;
+  const digitAt = (s, c, r, fill = COLORS.ink) =>
+    glyphAt(s, X(c + 1) - gap, Y(r + 1), (DIGIT_SPAN[s] ?? DIGIT_SPAN.default) * (cell - gap), cell - gap, fill);
+  // a carry / borrowed digit over a column: small, as in a notebook — about half a cell high, in the
+  // middle of its cell; the same slant and proportions as the big digits
+  const MARK_H = 0.48;
+  const markAt = (ch, xr, r) =>
+    glyphAt(ch, xr, Y(r + 0.5) + cell * MARK_H / 2, (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H, cell * MARK_H, COLORS.child, digitStroke * 0.8);
   // + − = drawn as strokes so they look the same on screen and in the PDF
   const opAt = (op, cx, cy, size, stroke = COLORS.ink) => {
     const a = size * 0.3;
@@ -292,6 +353,9 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     text(blockInstruction(block), X(2), Y(r0 + 2) - cell * 0.3, cell * 0.62, { weight: 600, fill: COLORS.muted });
 
     for (const it of b.items) {
+      // a wrong answer: a bright red dot left of the example, as a teacher's pen does (owner, 2026-12-01) —
+      // never the right answer: the child finds the mistake himself («Исправить ошибки»)
+      let wrongRow = null;
       for (const t of it.tokens) {
         const c = it.c0 + t.c;
         const r = it.r + (t.dr ?? 0);
@@ -315,33 +379,28 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           const v = values[key] ?? "";
           const isFocus = focus === key;
           if (screen) {
-            out.push({ k: "rect", x: X(c) + cell * 0.2, y: Y(r) + cell * 0.22, w: cell * 0.6, h: cell * 0.6, rx: cell * 0.1, stroke: isFocus ? COLORS.focusStroke : "#c9d6e2", w2: lw * (isFocus ? 1.2 : 0.7), fill: isFocus ? COLORS.focus : "none", dash: isFocus ? null : `${cell * 0.08} ${cell * 0.07}` });
-            // the tap target is the whole cell (the box itself is small)
+            tint(c, r, 1, isFocus ? COLORS.focusFill : COLORS.markFill);
             out.push({ k: "rect", x: X(c), y: Y(r), w: cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank" });
           }
           if (v !== "") {
-            // one record with the «Столбик» trainer (2026-11-15): in a subtraction the borrowed «1»
-            // stands in front of the place's number, the same size — in front of the lent-down digit over a crossed
-            // one («12»), or, over a digit not crossed, low on the left, just in front of the digit
             const str = String(v).slice(0, 2);
-            const fs = cell * 0.62;
-            const small = fs; // the same size as the other marks, as in a notebook (owner, 2026-11-15)
-            const crossed = Boolean(values[`${itemKey}:x${t.pos}`]);
-            const glyph = (ch, x, size) => out.push({ k: "text", text: ch, x, y: Y(r + 0.52) + fs * 0.35, size, weight: 400, fill: COLORS.child, anchor: "start", font: "primo", outline: cell * 0.035 });
-            if (it.column?.op === "subtract" && str === "1" && !crossed) glyph("1", X(c) + cell * 0.04, small);
-            else if (str.length === 2) {
-              const step = small * 0.47 * 1.15; // the «1», then the digit right after it
-              const start = X(c + 0.5) - (step + fs * 0.5) / 2; // the pair centred over the place
-              glyph(str[0], start, small);
-              glyph(str[1], start + step, fs);
-            } else glyph(str, X(c + 0.5) - fs * 0.47, fs);
+            const mw = (ch) => (DIGIT_SPAN[ch] ?? DIGIT_SPAN.default) * cell * MARK_H;
+            // centred in its cell, one digit or a pair («12»: the borrowed 1 in front) (owner, 2026-11-30)
+            const step = cell * 0.08;
+            const ws = [...str].map(mw);
+            const total = ws.reduce((x, y) => x + y, 0) + step * (ws.length - 1);
+            let xr = X(c + 0.5) - total / 2;
+            [...str].forEach((ch, k) => { xr += ws[k]; markAt(ch, xr, r); xr += step; });
           }
           continue;
         }
         if (t.t === "op" && t.dr != null) { opAt(t.op, X(c + 0.5), Y(it.r + t.dr + 0.5), cell); continue; }
         if (t.t === "num") String(t.v).split("").forEach((d, k) => digitAt(d, c + k, r));
-        else if (t.t === "op") opAt(t.op, X(c + 0.5), Y(r + 0.5), cell);
-        else if (t.t === "eq") eqAt(X(c + 0.5), Y(r + 0.5), cell);
+        // a sign in a line stands in the middle between the inks of its neighbours (as in propis2): the
+        // digit on its left ends at the cell line, the one on its right starts ~0.22 cell into its cell
+        else if (t.t === "op") opAt(t.op, X(c + 0.5) + SIGN_SHIFT * cell, Y(r + 0.5), cell);
+        else if (t.t === "eq") eqAt(X(c + 0.5) + SIGN_SHIFT * cell, Y(r + 0.5), cell);
+        else if (t.t === "rel") cmpAt(t.s, X(c + 0.5) + SIGN_SHIFT * cell, Y(r + 0.5), cell); // a given > or < («Пример»)
         else if (t.t === "arrow") {
           const y = Y(r + 0.5);
           out.push({ k: "line", x1: X(c) + cell * 0.2, y1: y, x2: X(c + 3) - cell * 0.25, y2: y, stroke: COLORS.ink, w: lw, cap: "round" });
@@ -354,9 +413,21 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           const answer = it.answers[t.i];
           const mark = marks?.[key] ?? null;
           const isFocus = focus === key;
-          const fill = isFocus ? COLORS.focus : mark === "right" ? COLORS.right : mark === "wrong" ? COLORS.wrong : "none";
-          const stroke = isFocus ? COLORS.focusStroke : mark === "right" ? COLORS.rightStroke : mark === "wrong" ? COLORS.wrongStroke : COLORS.box;
-          out.push({ k: "rect", x: X(c) + 0.25, y: Y(r) + 0.25, w: t.w * cell - 0.5, h: cell - 0.5, rx: cell * 0.12, stroke, w2: isFocus || mark ? lw * 1.5 : lw, fill, blankKey: key, role: "blank" });
+          // on the screen every input cell is tinted; on paper (the PDF of a solved test too) only a
+          // checked one is — green or red, still without a frame
+          const fill = isFocus ? COLORS.focusFill : mark === "right" ? COLORS.right : mark === "wrong" ? COLORS.wrong : screen ? COLORS.cellFill : null;
+          if (fill) tint(c, r, t.w, fill);
+          // on paper an example with a gap (3 + ☐ = 5, 7 ○ 5, a chain) keeps thin frames on all its boxes —
+          // an empty notebook cell inside an example reads as a space (owner, 2026-11-29); an example
+          // whose only box is its answer at the end (and a column) has none
+          if (!screen && hasGap(it)) {
+            // around the cells, just outside their grid lines — inside them the box looked smaller than a
+            // cell (owner, 2026-11-29)
+            const sw = lw * 0.8;
+            const g = sw / 2 + 0.12;
+            out.push({ k: "rect", x: X(c) - g, y: Y(r) - g, w: t.w * cell + 2 * g, h: cell + 2 * g, rx: cell * 0.08, stroke: COLORS.gap, w2: sw, fill: "none" });
+          }
+          out.push({ k: "rect", x: X(c), y: Y(r), w: t.w * cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank" });
           const shown = showAnswers ? (typeof answer === "number" ? String(answer) : answer) : values[key] ?? "";
           const ink = showAnswers ? COLORS.fix : COLORS.child;
           if (t.kind === "sign") {
@@ -369,19 +440,12 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             const shift = t.rtl ? t.w - ds.length : 0;
             ds.forEach((d, k) => digitAt(d, c + shift + k, r, ink));
           }
-          if (mark === "wrong") {
-            // the right answer, small, over the box's top-right corner
-            const fixText = typeof answer === "number" ? String(answer) : "+";
-            // over the box's top-right corner; under the box in a column (the numbers stand above it)
-            const bx = t.fixBelow ? X(c + t.w / 2) : X(c + t.w) - cell * 0.05;
-            const by = t.fixBelow ? Y(r + 1) + cell * 0.42 : Y(r) - cell * 0.05;
-            const bwid = cell * (0.38 + 0.36 * fixText.length);
-            out.push({ k: "rect", x: bx - bwid * 0.5, y: by - cell * 0.32, w: bwid, h: cell * 0.62, rx: cell * 0.3, stroke: COLORS.fix, w2: lw * 0.8, fill: "#ffffff" });
-            if (typeof answer === "number") text(fixText, bx, by + cell * 0.14, cell * 0.5, { anchor: "middle", weight: 900, fill: COLORS.fix });
-            else if (isCmp(answer)) cmpAt(answer, bx, by - cell * 0.01, cell * 0.55, COLORS.fix);
-            else opAt(answer, bx, by - cell * 0.01, cell * 0.55, COLORS.fix);
-          }
+          if (mark === "wrong" && wrongRow == null) wrongRow = r;
         }
+      }
+      if (wrongRow != null) {
+        const left = it.c0 + Math.min(...it.tokens.map((t) => t.c));
+        out.push({ k: "circle", cx: X(left) - cell * 0.45, cy: Y(wrongRow + 0.5), r: cell * 0.25, stroke: "none", w2: 0, fill: COLORS.teacher });
       }
     }
   }

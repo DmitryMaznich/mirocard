@@ -1,0 +1,288 @@
+{
+  "meta": {
+    "id": "multiplication",
+    "version": "0.3.0",
+    "renderer": "multiplication",
+    "title": {
+      "ru": "Умножение",
+      "sl": "Množenje",
+      "en": "Multiplication"
+    },
+    "minAppVersion": "1.1.238",
+    "avatar": "media/avatar.svg"
+  },
+  "languageContract": {
+    "schemaVersion": 1,
+    "ui": {
+      "ru": "ui/ru.json",
+      "sl": "ui/sl.json",
+      "en": "ui/en.json"
+    },
+    "packages": {
+      "ru": {
+        "packageId": "multiplication.ru",
+        "version": "0.2.0",
+        "file": "content/ru.json",
+        "modeIds": [
+          "equal_check",
+          "make_equal",
+          "skip_count",
+          "sum_to_product"
+        ],
+        "audio": "none",
+        "download": {
+          "url": "./decks/languages/multiplication/ru_v0.2.0.zip",
+          "bytes": 905,
+          "sha256": "c03dfde6419c07f1584b517bc1aed3b7fa2a7fcfdaf690748888307d8cfbcf39"
+        }
+      },
+      "sl": {
+        "packageId": "multiplication.sl",
+        "version": "0.2.0",
+        "file": "content/sl.json",
+        "modeIds": [
+          "equal_check",
+          "make_equal",
+          "skip_count",
+          "sum_to_product"
+        ],
+        "audio": "none",
+        "download": {
+          "url": "./decks/languages/multiplication/sl_v0.2.0.zip",
+          "bytes": 806,
+          "sha256": "7dfa42525d867cd00f380cf17f850d39abaca99e6f3d3f0b3eb49218917852ab"
+        }
+      },
+      "en": {
+        "packageId": "multiplication.en",
+        "version": "0.2.0",
+        "file": "content/en.json",
+        "modeIds": [
+          "equal_check",
+          "make_equal",
+          "skip_count",
+          "sum_to_product"
+        ],
+        "audio": "none",
+        "download": {
+          "url": "./decks/languages/multiplication/en_v0.2.0.zip",
+          "bytes": 790,
+          "sha256": "382f273a8dc43386492331ba02ece30bde2ea503c7e8a15554bc15407151d2ee"
+        }
+      }
+    },
+    "selectionScope": "topic",
+    "delivery": {
+      "version": 1,
+      "coreUrl": "./decks/multiplication_v0.3.0.zip"
+    }
+  },
+  "modes": [
+    {
+      "id": "equal_check",
+      "type": "equal_check",
+      "evaluation": "auto",
+      "defaultCardId": "mul_equal",
+      "hideConceptPicker": true,
+      "params": {
+        "level": {
+          "type": "enum",
+          "values": [
+            "auto",
+            "A",
+            "B",
+            "D"
+          ],
+          "default": "auto"
+        }
+      },
+      "contentKeys": [
+        "equal.prompt",
+        "equal.yes",
+        "equal.no",
+        "equal.look",
+        "equal.answer.equal",
+        "equal.answer.notEqual",
+        "aria.group"
+      ],
+      "ui": {
+        "icon": "media/avatar.svg"
+      },
+      "paramsScope": "mode",
+      "cardIds": [
+        "mul_equal"
+      ],
+      "finite": true
+    },
+    {
+      "id": "make_equal",
+      "type": "make_equal",
+      "evaluation": "auto",
+      "defaultCardId": "mul_make_equal",
+      "hideConceptPicker": true,
+      "params": {
+        "level": {
+          "type": "enum",
+          "values": [
+            "auto",
+            "R",
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "default": "auto"
+        }
+      },
+      "contentKeys": [
+        "make.prompt",
+        "make.watch",
+        "make.done",
+        "aria.group"
+      ],
+      "ui": {
+        "icon": "media/avatar.svg"
+      },
+      "paramsScope": "mode",
+      "cardIds": [
+        "mul_make_equal"
+      ],
+      "finite": true
+    },
+    {
+      "id": "skip_count",
+      "type": "skip_count",
+      "evaluation": "auto",
+      "defaultCardId": "mul_skip_count",
+      "hideConceptPicker": true,
+      "params": {
+        "level": {
+          "type": "enum",
+          "values": [
+            "auto",
+            "R",
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "default": "auto"
+        }
+      },
+      "contentKeys": [
+        "skip.prompt",
+        "skip.countFirst",
+        "skip.countOn",
+        "skip.done",
+        "times.1",
+        "times.2",
+        "times.3",
+        "times.4",
+        "times.5",
+        "aria.group"
+      ],
+      "ui": {
+        "icon": "media/avatar.svg"
+      },
+      "paramsScope": "mode",
+      "cardIds": [
+        "mul_skip_count"
+      ],
+      "finite": true
+    },
+    {
+      "id": "sum_to_product",
+      "type": "sum_to_product",
+      "evaluation": "auto",
+      "defaultCardId": "mul_sum_to_product",
+      "hideConceptPicker": true,
+      "params": {
+        "level": {
+          "type": "enum",
+          "values": [
+            "auto",
+            "R",
+            "A",
+            "B",
+            "C"
+          ],
+          "default": "auto"
+        }
+      },
+      "contentKeys": [
+        "sum.prompt",
+        "sum.formula",
+        "sum.ask.size.apple",
+        "sum.ask.size.banana",
+        "sum.ask.size.egg",
+        "sum.ask.groups.apple",
+        "sum.ask.groups.banana",
+        "sum.ask.groups.egg",
+        "sum.which.size.apple",
+        "sum.which.size.banana",
+        "sum.which.size.egg",
+        "sum.which.groups.apple",
+        "sum.which.groups.banana",
+        "sum.which.groups.egg",
+        "times.1",
+        "times.2",
+        "times.3",
+        "times.4",
+        "times.5",
+        "notation.sign",
+        "notation.order",
+        "aria.group"
+      ],
+      "ui": {
+        "icon": "media/avatar.svg"
+      },
+      "paramsScope": "mode",
+      "cardIds": [
+        "mul_sum_to_product"
+      ],
+      "finite": true
+    }
+  ],
+  "cards": [
+    {
+      "id": "mul_equal",
+      "conceptId": "mul_equal",
+      "primary": true,
+      "label": {
+        "ru": "Поровну или нет",
+        "sl": "Enako ali ne",
+        "en": "Equal or not"
+      }
+    },
+    {
+      "id": "mul_make_equal",
+      "conceptId": "mul_make_equal",
+      "primary": true,
+      "label": {
+        "ru": "Сделать поровну",
+        "sl": "Narediti enako",
+        "en": "Making equal groups"
+      }
+    },
+    {
+      "id": "mul_skip_count",
+      "conceptId": "mul_skip_count",
+      "primary": true,
+      "label": {
+        "ru": "Счёт группами",
+        "sl": "Štetje po skupinah",
+        "en": "Counting in groups"
+      }
+    },
+    {
+      "id": "mul_sum_to_product",
+      "conceptId": "mul_sum_to_product",
+      "primary": true,
+      "label": {
+        "ru": "От сложения к умножению",
+        "sl": "Od seštevanja k množenju",
+        "en": "From addition to multiplication"
+      }
+    }
+  ]
+}

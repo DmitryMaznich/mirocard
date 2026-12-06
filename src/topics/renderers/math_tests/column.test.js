@@ -30,6 +30,22 @@ describe("math_tests «Реши в столбик»", () => {
     }
   });
 
+  it("«Перенос» and «Заём» per action, as in the trainer: «+» with a carry, «−» without a borrow", () => {
+    for (let seed = 1; seed <= 6; seed += 1) {
+      const block = colBlock({ operands: { top: 2, bottom: 2 }, ops: "both", carry: "with", borrow: "none", seed });
+      expect(block.regroup).toBe("mixed"); // the two differ — an older app reads «вперемешку»
+      for (const it of buildBlock(block).items) {
+        const { a, b, op } = it.column;
+        expect(regroups(a, b, op)).toBe(op === "add");
+      }
+    }
+    // an old block: one value for both
+    const old = colBlock({ ops: "both", regroup: "without" });
+    expect([old.carry, old.borrow]).toEqual(["none", "none"]);
+    expect(colBlock({ ops: "add", regroup: "with" }).carry).toBe("with");
+    expect(colBlock({}).carry).toBe("any");
+  });
+
   it("the numbers as cells, as in the trainer: digits, zeros where marked, a longer bottom with «+»", () => {
     const zerosOf = (n) => String(n).split("").reverse().flatMap((d, p) => (d === "0" ? [p] : []));
     const operands = { top: 3, topZeros: [1], bottom: 2, bottomZeros: [0] };
@@ -83,9 +99,63 @@ describe("math_tests «Реши в столбик»", () => {
       expect(units.every((t) => t.c === w - 1)).toBe(true);
       const box = it.tokens.find((t) => t.t === "blank" && t.kind === "num");
       expect(box.c + box.w).toBe(w);
-      expect(box.w).toBe(String(it.answers[0]).length);
+      expect(box.w).toBe(4); // 3 + 2 with a new place: always four cells, whatever the answer
+      expect(String(it.answers[0]).length).toBeLessThanOrEqual(box.w);
       for (const t of it.tokens) { expect(Number.isInteger(t.c)).toBe(true); expect(t.c + (t.w ?? 1)).toBeLessThanOrEqual(w); }
     }
+  });
+
+  it("the answer cells don't tell the answer's length (owner, 2026-11-29)", () => {
+    for (const ops of ["add", "subtract"]) {
+      for (const newPlace of [true, false]) {
+        const { items } = buildBlock(colBlock({ operands: { top: 2, bottom: 2 }, ops, newPlace, seed: 5 }));
+        const widths = new Set(items.map((it) => it.tokens.find((t) => t.kind === "num").w));
+        expect([...widths]).toEqual([ops === "add" && newPlace ? 3 : 2]);
+      }
+    }
+    // in a line: the box is as wide as the settings allow, not as the longest answer drawn
+    expect(buildBlock(colBlock({ form: "line", operands: { top: 2, bottom: 2 }, ops: "add", newPlace: true })).maxNumber).toBe(999);
+    expect(buildBlock(colBlock({ form: "line", operands: { top: 2, bottom: 1 }, ops: "subtract" })).maxNumber).toBe(99);
+  });
+
+  it("a digit stands on the cell's bottom line, a line's width short of its top and right side", () => {
+    const t = normalizeTest({ title: "С", blocks: [colBlock({ count: 2 })] });
+    const layout = layoutTest(t);
+    const { cell, ox, oy } = layout.grid;
+    for (const p of pagePrimitives(layout, 0, { test: t }).filter((q) => q.k === "glyph" && q.fill !== "#1d4ed8")) {
+      const [x, y, w, h] = p.ink;
+      const bottom = (y + h - oy) / cell;
+      const right = (x + w - ox) / cell;
+      expect(Math.abs(bottom - Math.round(bottom))).toBeLessThan(1e-9); // on the line
+      const topGap = y - (oy + (Math.round(bottom) - 1) * cell);
+      const rightGap = ox + Math.ceil(right) * cell - (x + w);
+      expect(topGap).toBeGreaterThan(0);
+      expect(rightGap).toBeCloseTo(topGap, 6);
+    }
+  });
+
+  it("input cells: tinted on the screen without a frame, nothing on paper", () => {
+    const t = normalizeTest({ title: "С", blocks: [colBlock({ count: 2 })] });
+    const layout = layoutTest(t);
+    const visible = (prims) => prims.filter((p) => p.k === "rect" && !p.role && p.fill !== "#ffffff");
+    const paper = pagePrimitives(layout, 0, { test: t });
+    expect(visible(paper)).toEqual([]);
+    const screen = pagePrimitives(layout, 0, { test: t, screen: true });
+    expect(visible(screen).length).toBeGreaterThan(0);
+    expect(visible(screen).every((p) => p.stroke === "none")).toBe(true);
+  });
+
+  it("a gap inside an example keeps a frame on paper, the answer at the end doesn't", () => {
+    const t = normalizeTest({ title: "С", blocks: [{ type: "cmp_expr", id: "k", seed: 2, count: 4 }, colBlock({ id: "l", count: 2, form: "line" })] });
+    const frames = pagePrimitives(layoutTest(t), 0, { test: t }).filter((p) => p.k === "rect" && !p.role && p.stroke === "#7f8e8b");
+    expect(frames.length).toBe(4); // the four sign boxes; the two «= ☐» answers have none
+    const screen = pagePrimitives(layoutTest(t, { screenCols: 30 }), 0, { test: t, screen: true });
+    expect(screen.some((p) => p.k === "rect" && p.stroke === "#7f8e8b")).toBe(false);
+    // a chain: every box framed, the last one too
+    const c = normalizeTest({ title: "Ц", blocks: [{ type: "chain", id: "h", seed: 4, count: 2 }] });
+    const lay = layoutTest(c);
+    const boxes = lay.pages[0].blocks[0].items.reduce((n, it) => n + it.tokens.filter((x) => x.t === "blank").length, 0);
+    expect(pagePrimitives(lay, 0, { test: c }).filter((p) => p.k === "rect" && p.stroke === "#7f8e8b").length).toBe(boxes);
   });
 
   it("marks are aux (not graded), the answer is one box per example", () => {
@@ -100,7 +170,7 @@ describe("math_tests «Реши в столбик»", () => {
     const layout = layoutTest(t);
     const prims = pagePrimitives(layout, 0, { test: t, values: { "c:0:x1": "x", "c:0:m1": "4" } });
     expect(prims.some((p) => p.k === "line" && p.stroke === "#1d4ed8")).toBe(true);
-    expect(prims.some((p) => p.k === "text" && p.text === "4" && p.fill === "#1d4ed8")).toBe(true);
+    expect(prims.some((p) => p.k === "glyph" && p.ch === "4" && p.fill === "#1d4ed8")).toBe(true);
     // no tap targets or dashed boxes on paper
     expect(prims.some((p) => p.role === "cross" || p.dash)).toBe(false);
   });

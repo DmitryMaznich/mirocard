@@ -31,27 +31,36 @@
 .mt-ghost-btn:disabled { opacity: .6; }
 
 /* ---------- home ---------- */
-.mt-tabs { flex: 0 0 auto; display: flex; gap: 6px; padding: 10px calc(16px + var(--app-safe-right, 0px)) 10px calc(16px + var(--app-safe-left, 0px)); background: var(--mt-strip); border-bottom: 1px solid var(--mt-line); }
-.mt-tabs button { min-height: 40px; padding: 0 16px; border-radius: 12px; border: none; background: transparent; font-weight: 800; color: #5b6663; font-size: 15px; cursor: pointer; }
-.mt-tabs button.is-on { background: #fff; color: var(--mt-ink); font-weight: 900; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+/* the two tabs: a big segmented switch, the active one filled teal (owner, 2026-12-03: the tabs went unnoticed) */
+.mt-tabs { flex: 0 0 auto; display: flex; gap: 6px; padding: 12px calc(16px + var(--app-safe-right, 0px)) 12px calc(16px + var(--app-safe-left, 0px)); background: var(--mt-strip); border-bottom: 1px solid var(--mt-line); }
+.mt-tabs button { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 14px; border: 2px solid #cfdcd9; background: #fff; font-weight: 900; color: #3f4b48; font-size: 16px; cursor: pointer; }
+.mt-tabs button.is-on { background: var(--mt-teal); border-color: var(--mt-teal-dark); color: #fff; box-shadow: 0 3px 0 var(--mt-teal-dark); }
+.mt-tab-n { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: #e8efed; color: #3f4b48; font-size: 13px; display: inline-grid; place-items: center; }
+.mt-tabs button.is-on .mt-tab-n { background: rgba(255,255,255,.25); color: #fff; }
+@media (max-width: 520px) { .mt-tabs button { flex: 1 1 0; justify-content: center; padding: 0 10px; font-size: 15px; } }
 .mt-home-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 20px calc(16px + var(--app-safe-right, 0px)) calc(24px + var(--app-safe-bottom, 0px)) calc(16px + var(--app-safe-left, 0px)); }
 .mt-lib-hint { margin: 0 0 14px; }
-.mt-cards { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
-.mt-card { position: relative; width: 190px; display: flex; flex-direction: column; gap: 8px; }
-.mt-card-open { padding: 10px; border: 1px solid var(--mt-line); border-radius: 14px; background: #fff; cursor: pointer; display: grid; place-items: center; }
+/* a card is one framed button — the picture and its caption inside the same frame (owner, 2026-12-03: a tap on a
+   caption opened the card under it) */
+.mt-cards { display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch; }
+.mt-card { position: relative; width: 210px; display: flex; flex-direction: column; }
+.mt-card-open { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 10px 12px; border: 1.5px solid #d6e0dd; border-radius: 16px; background: #fff; cursor: pointer; text-align: left; font: inherit; color: inherit; box-shadow: 0 1px 3px rgba(30,40,38,.06); }
+.mt-card-open > .mt-thumb { align-self: center; }
 .mt-card-open:hover { border-color: var(--mt-teal); box-shadow: 0 4px 12px rgba(42,107,96,.15); }
-.mt-card-meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--mt-muted); padding-right: 26px; }
+.mt-card-meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--mt-muted); padding: 10px 26px 0 2px; border-top: 1px solid var(--mt-line); }
+.mt-card-draft { align-self: flex-start; margin-bottom: 4px; padding: 2px 8px; border-radius: 8px; background: #fff3d6; color: #8a5a00; font-size: 12px; font-weight: 800; }
+.mt-editor-note { flex: 0 0 auto; padding: 10px calc(16px + var(--app-safe-right, 0px)) 10px calc(16px + var(--app-safe-left, 0px)); background: #fff3d6; color: #6b4700; font-size: 14px; font-weight: 600; border-bottom: 1px solid #f0dca8; }
 .mt-card-meta b { font-size: 15.5px; color: var(--mt-ink); }
 .mt-card-meta .mt-card-score { font-size: 13px; color: var(--mt-teal-dark); }
 .mt-card-group { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1f7a6f; }
-.mt-card--new { height: 268px; border: 2px dashed #b8d9d4; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #1f7a6f; cursor: pointer; flex-direction: column; gap: 8px; }
+.mt-card--new { min-height: 268px; border: 2px dashed #b8d9d4; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #1f7a6f; cursor: pointer; flex-direction: column; gap: 8px; }
 .mt-new-plus { font-size: 44px; line-height: 1; }
 .mt-card--soon { min-height: 120px; padding: 14px; border: 1.5px dashed #d8d2c4; border-radius: 14px; background: #faf9f5; color: #7a8582; font-size: 13px; justify-content: center; }
 .mt-card--soon .mt-card-group { color: #8a9491; }
 .mt-card--soon b { font-size: 15px; color: #5b6663; }
-.mt-card-more { position: absolute; right: 0; bottom: 30px; width: 30px; height: 30px; border: none; border-radius: 8px; background: transparent; font-size: 20px; font-weight: 900; color: var(--mt-muted); cursor: pointer; }
+.mt-card-more { position: absolute; right: 6px; bottom: 10px; width: 30px; height: 30px; border: none; border-radius: 8px; background: transparent; font-size: 20px; font-weight: 900; color: var(--mt-muted); cursor: pointer; }
 .mt-card-more:hover { background: var(--mt-strip); }
-.mt-card-menu { position: absolute; right: 0; bottom: 64px; z-index: 5; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px; display: flex; flex-direction: column; min-width: 130px; }
+.mt-card-menu { position: absolute; right: 6px; bottom: 44px; z-index: 5; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px; display: flex; flex-direction: column; min-width: 130px; }
 .mt-card-menu button { text-align: left; border: none; background: none; padding: 10px 12px; border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; }
 .mt-card-menu button:hover { background: var(--mt-strip); }
 .mt-card-menu .is-danger { color: var(--mt-red); }
@@ -146,6 +155,7 @@
 .mt-seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: #f1efe8; }
 .mt-seg button { flex: 1 1 0; min-width: 0; min-height: 36px; border: none; border-radius: 9px; background: transparent; font-weight: 800; font-size: 14px; color: #45524f; cursor: pointer; white-space: nowrap; }
 .mt-seg button.is-on { background: #fff; color: var(--mt-teal-dark); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.mt-seg button:disabled { opacity: .38; cursor: default; }
 .mt-insp-note { margin: 0; font-size: 12.5px; color: var(--mt-muted); }
 .mt-insp--compact { padding: 10px 14px; gap: 10px; }
 .mt-insp--compact .mt-insp-note { display: none; }
@@ -157,6 +167,18 @@
 .mt-dock-toggle svg { width: 22px; height: 22px; flex: 0 0 auto; }
 .mt-dock-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid var(--mt-line); }
 .mt-dock.is-folded { max-height: none; }
+/* The dock is the tool tray, not paper (owner, 2026-12-03: a white panel under white sheets read as one noisy
+   surface): it takes the top toolbar's warm tone, so tools frame the sheet from above and below and only the
+   sheets are white. A teal top edge and a grabber mark it as a sheet that slides; the block's number is the same
+   teal as the selected block's outline on the canvas. Inside it, fields and cards turn white to stay readable. */
+.mt-dock { position: relative; background: var(--mt-strip); border-top: 3px solid var(--mt-teal); box-shadow: 0 -10px 24px rgba(30,40,38,.22); }
+.mt-dock::before { content: ""; position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #c9bfa8; pointer-events: none; }
+.mt-dock-toggle { padding-top: 8px; }
+.mt-dock-toggle b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; margin: 0 2px; border-radius: 13px; background: var(--mt-teal); color: #fff; font-size: 14px; }
+.mt-dock-body { border-top-color: #e0d6c0; }
+.mt-dock .mt-insp-acts, .mt-dock .mt-seg, .mt-dock .mx-typical, .mt-dock .mx-legend, .mt-dock .mx-sheet { background: #fff; }
+.mt-dock .mt-insp-acts { box-shadow: 0 1px 2px rgba(30,40,38,.08); }
+.mt-dock .mt-seg button.is-on { background: var(--mt-teal-soft); box-shadow: none; }
 
 /* PDF dialog */
 .mt-modal { position: fixed; inset: 0; z-index: 900; background: rgba(36,48,46,.45); display: flex; align-items: center; justify-content: center; padding: calc(16px + var(--app-safe-top, 0px)) calc(16px + var(--app-safe-right, 0px)) calc(16px + var(--app-safe-bottom, 0px)) calc(16px + var(--app-safe-left, 0px)); }
@@ -205,37 +227,173 @@
 
 /* ---------- keypad (interim; brief: docs/math-tests-keypad-brief.md) ----------
    Stands clear of the bottom edge (28px + the safe area): on some Android tablets the system Back and
-   menu buttons sit right under it. «Дальше» — the top key of the right column, wide, a word. */
-.mt-pad { flex: 0 0 auto; display: flex; justify-content: center; align-items: stretch; gap: 14px; padding: 12px calc(12px + var(--app-safe-right, 0px)) calc(28px + var(--app-safe-bottom, 0px)) calc(12px + var(--app-safe-left, 0px)); background: #fff; border-top: 1px solid var(--mt-line); box-shadow: 0 -6px 16px rgba(30,40,38,.06); }
-.mt-pad-digits { display: grid; grid-template-columns: repeat(5, 64px); gap: 8px; }
-.mt-pad-signs { display: grid; grid-template-columns: repeat(var(--mt-sign-cols, 2), 64px); gap: 8px; align-content: start; }
-.mt-pad-side { display: flex; flex-direction: column; gap: 8px; width: 150px; }
-.mt-pad-side-row { display: flex; gap: 8px; flex: 1 1 0; }
-.mt-pad-side-row > * { flex: 1 1 0; min-width: 0; }
-.mt-key { height: 56px; border: 2px solid #c8d4d2; border-radius: 14px; background: #fff; font-size: 24px; font-weight: 900; color: var(--mt-ink); box-shadow: 0 4px 0 #dbe4e2; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.mt-key:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #dbe4e2; }
-.mt-key:disabled { opacity: .3; cursor: default; }
-.mt-key--sign { font-size: 28px; color: var(--mt-teal-dark); }
-.mt-key--sign.is-active { border-color: var(--mt-teal); background: var(--mt-teal-soft); }
-.mt-key--next { flex: 1 1 0; background: var(--mt-teal); border-color: var(--mt-teal-dark); color: #fff; font-size: 19px; box-shadow: 0 4px 0 var(--mt-teal-dark); }
-.mt-key--next:active:not(:disabled) { box-shadow: 0 1px 0 var(--mt-teal-dark); }
-.mt-key--erase, .mt-key--up { background: #f6f8f7; font-size: 15px; padding: 0 4px; }
-.mt-solve--phone .mt-pad { gap: 6px; padding-left: calc(8px + var(--app-safe-left, 0px)); padding-right: calc(8px + var(--app-safe-right, 0px)); }
-.mt-solve--phone .mt-pad-digits { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; flex: 5 1 0; }
-.mt-solve--phone .mt-pad-signs { grid-template-columns: repeat(var(--mt-sign-cols, 2), minmax(0, 1fr)); gap: 6px; flex: var(--mt-sign-cols, 2) 1 0; }
-.mt-solve--phone .mt-pad-side { width: auto; flex: 2.4 1 0; gap: 6px; }
-.mt-solve--phone .mt-key { height: 52px; font-size: 22px; }
-.mt-solve--phone .mt-key.mt-key--next { font-size: 16px; }
-.mt-solve--phone .mt-key.mt-key--erase, .mt-solve--phone .mt-key.mt-key--up { font-size: 13px; }
+   menu buttons sit right under it. «Стереть» on top of the right column, «Дальше» under it (owner, 2026-12-01). */
+/* the keypad (2026-12-01): white keys with a soft 3D edge that sinks when pressed, upright Nunito digits,
+   pictograms for the service keys; teal only for «Дальше» and the active sign group */
+.mt-pad { flex: 0 0 auto; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 14px calc(14px + var(--app-safe-right, 0px)) calc(30px + var(--app-safe-bottom, 0px)) calc(14px + var(--app-safe-left, 0px)); background: #f4f2ec; border-top: 1px solid var(--mt-line); }
+.mt-pad-digits { display: grid; grid-template-columns: repeat(5, 64px); grid-auto-rows: 64px; gap: 10px; }
+.mt-pad-signs { display: grid; grid-template-columns: repeat(var(--mt-sign-cols, 2), 64px); grid-auto-rows: 64px; gap: 10px; }
+.mt-pad-side { display: grid; grid-template-columns: 92px; grid-auto-rows: 64px; gap: 10px; }
+.mt-key { display: grid; place-items: center; height: 100%; padding: 0; border: 0; border-radius: 16px; background: #fff; color: var(--mt-ink); font: 900 30px/1 Nunito, system-ui, sans-serif; box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6, 0 4px 10px rgba(30,40,38,.06); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .06s, box-shadow .06s, background .12s; }
+.mt-key:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #dde5e3, 0 0 0 #cfd9d6; }
+.mt-key:disabled { opacity: .3; cursor: default; box-shadow: inset 0 0 0 1.5px #dde5e3; }
+.mt-key--sign { color: var(--mt-teal-dark); font-size: 32px; }
+.mt-key--sign.is-active { background: var(--mt-teal-soft); box-shadow: inset 0 0 0 2px var(--mt-teal), 0 3px 0 #a9cfc8; }
+.mt-key--next { background: var(--mt-teal); color: #fff; box-shadow: 0 3px 0 var(--mt-teal-dark), 0 4px 10px rgba(42,107,96,.25); }
+.mt-key--next:active:not(:disabled) { box-shadow: 0 0 0 var(--mt-teal-dark); }
+.mt-key--erase { color: #45524f; background: #fbfbf9; }
+.mt-key svg { width: 34px; height: 34px; }
+/* phone and a tablet held upright: one grid — 1 2 3 4 5 «Стереть» / 6 7 8 9 0 «Дальше» (swapped by the owner, 2026-12-01) / the signs, if the sheet
+   has them, as a row of their own (five signs beside ten digits came out 30 px wide — no finger hits that) */
+.mt-solve--phone .mt-pad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr); grid-auto-rows: 56px; gap: 7px; box-sizing: border-box;
+  /* the strip is full width; the keys stay within 540 px in the middle (an upright tablet) */
+  padding: 10px max(calc(10px + var(--app-safe-right, 0px)), calc((100% - 540px) / 2)) calc(26px + var(--app-safe-bottom, 0px)) max(calc(10px + var(--app-safe-left, 0px)), calc((100% - 540px) / 2)); }
+.mt-solve--phone .mt-pad-digits, .mt-solve--phone .mt-pad-side { display: contents; }
+.mt-solve--phone .mt-key--digit:nth-child(-n+5) { grid-row: 1; }
+.mt-solve--phone .mt-key--digit:nth-child(n+6) { grid-row: 2; }
+.mt-solve--phone .mt-key--erase { grid-row: 1; grid-column: 6; }
+.mt-solve--phone .mt-key--next { grid-row: 2; grid-column: 6; }
+.mt-solve--phone .mt-pad-signs { grid-row: 3; grid-column: 1 / -1; display: flex; justify-content: center; gap: 7px; }
+.mt-solve--phone .mt-pad-signs .mt-key { flex: 0 1 64px; height: 56px; }
+.mt-solve--phone .mt-key { font-size: 27px; border-radius: 14px; }
+.mt-solve--phone .mt-key--sign { font-size: 30px; }
+.mt-solve--phone .mt-key svg { width: 30px; height: 30px; }
 
 /* «Выйти из контрольной?» — «Решать дальше» is the big default, «Выйти» the quiet one */
 .mt-exit-card { text-align: center; gap: 12px; }
 .mt-exit-card h2 { margin: 0; font-size: 22px; font-weight: 900; }
 .mt-exit-card p { margin: 0 0 6px; color: var(--mt-muted); font-weight: 600; }
 .mt-exit-stay { min-height: 56px; font-size: 18px; justify-content: center; }
-.mt-exit-leave { min-height: 44px; justify-content: center; }
+.mt-exit-leave, .mt-exit-discard { min-height: 44px; justify-content: center; }
+.mt-exit-discard { color: #b42318; }
 
 /* «Не дорешано — Продолжить» on top of the list */
 .mt-draft { display: flex; align-items: center; gap: 14px; justify-content: space-between; margin: 0 0 16px; padding: 14px 16px; border-radius: 16px; background: #fff8dc; border: 1.5px solid #ecd486; }
-.mt-draft-text { display: flex; flex-direction: column; min-width: 0; }
+.mt-draft-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.mt-draft-drop { color: #b42318; }
 .mt-draft-text b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── «Пример»: the mask editor (MaskEditor.jsx, 2026-11-30). The example on a notebook page like a column:
+   teal — what the adult sets, beige with ink — a fixed digit, blue — what the child writes. ── */
+.mx { display: flex; flex-direction: column; gap: 8px; }
+/* the paper and its legend are one piece: the legend hangs right under the paper, as wide as it (owner, 2026-12-02) */
+.mx-sheet { display: flex; flex-direction: column; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--mt-line); overflow: hidden; }
+.mx-sheet > .mx-page { border-radius: 0; }
+.mx-sheet > .mx-legend { border-radius: 0; box-shadow: none; border-top: 1px solid var(--mt-line); }
+.mx-typical, .mx-legend { border-radius: 12px; background: var(--mt-strip); }
+.mx-legend { background: #fff; box-shadow: 0 0 0 1px var(--mt-line); }
+.mx-typical summary, .mx-legend summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 900; font-size: 13.5px; color: var(--mt-teal-dark); }
+.mx-typical summary::-webkit-details-marker, .mx-legend summary::-webkit-details-marker { display: none; }
+.mx-typical summary::before, .mx-legend summary > span:first-child::before { content: "▸"; display: inline-block; margin-right: 6px; transition: transform .15s; }
+.mx-typical[open] summary::before, .mx-legend[open] summary > span:first-child::before { transform: rotate(90deg); }
+.mx-typical summary span { font-weight: 600; font-size: 12px; color: var(--mt-muted); }
+.mx-legend summary { justify-content: space-between; }
+.mx-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; padding: 0 10px 10px; }
+.mx-preset { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 0; border-radius: 10px; background: #fff; padding: 8px 10px; font: inherit; cursor: pointer; box-shadow: 0 0 0 1px var(--mt-line); }
+.mx-preset b { font-size: 13px; color: var(--mt-ink); }
+.mx-preset span { font-size: 12.5px; color: var(--mt-muted); }
+.mx-preset.is-on { box-shadow: 0 0 0 2px var(--mt-teal); }
+
+.mx-page { position: relative; max-width: 100%; border-radius: 12px; overflow: hidden; touch-action: manipulation; user-select: none;
+  background-color: #fff; box-shadow: inset 0 0 0 1px var(--mt-line);
+  background-image: linear-gradient(#c9dcee 1px, transparent 1px), linear-gradient(90deg, #c9dcee 1px, transparent 1px);
+  background-size: var(--mx-r) var(--mx-r); }
+.mx-page button { font: inherit; -webkit-tap-highlight-color: transparent; }
+.mx-cell { position: absolute; width: calc(var(--mx-r) - 6px); height: calc(var(--mx-r) - 6px); margin: 3px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: Primo, cursive !important; font-size: calc(var(--mx-r) * .64); color: var(--mt-ink); }
+.mx-cell small { font-family: Nunito, system-ui, sans-serif; font-size: calc(var(--mx-r) * .3); font-weight: 900; margin-right: 1px; }
+.mx-cell--any, .mx-cell--lim, .mx-cell--all { background: var(--mt-teal-soft); color: var(--mt-teal-dark); }
+.mx-cell--any::after, .mx-cell--opt::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mt-teal); opacity: .6; }
+.mx-cell--fix { background: var(--mt-strip); }
+.mx-cell--opt { background: repeating-linear-gradient(135deg, var(--mt-teal-soft) 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 2px #bfe0d9; }
+.mx-cell--add { background: transparent; border: 2px dashed #cdd8e2; }
+.mx-cell--add:hover { border-color: var(--mt-teal); }
+.mx-cell--win { background: #dbe8ff; color: #1d4ed8; }
+.mx-cell--win.mx-cell--any::after, .mx-cell--win.mx-cell--opt::after { background: #1d4ed8; }
+.mx-cell--win.mx-cell--opt { background: repeating-linear-gradient(135deg, #dbe8ff 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 2px #b9cdf5; }
+.mx-cell--bad { background: #fde8e8; box-shadow: inset 0 0 0 2px var(--mt-red); }
+.mx-cell.is-sel, .mx-chip.is-sel { box-shadow: 0 0 0 3px #f2b705; z-index: 1; }
+.mx-chip { position: absolute; width: calc(var(--mx-r) * .82); height: calc(var(--mx-r) * .82); margin: calc(var(--mx-r) * -.41) 0 0 calc(var(--mx-r) * -.41); padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--mt-teal), 0 2px 5px rgba(0,0,0,.08); color: var(--mt-teal-dark); display: grid; place-items: center; font-size: calc(var(--mx-r) * .45); font-weight: 900; cursor: pointer; z-index: 2; }
+.mx-chip--rel { background: var(--mt-teal-dark); color: #fff; }
+.mx-chip--seek { background: #dbe8ff; color: #1d4ed8; box-shadow: 0 0 0 2px #1d4ed8; }
+.mx-chip--add { box-shadow: none; border: 2px dashed #cdd8e2; background: #fff; }
+.mx-rg { position: absolute; width: calc(var(--mx-r) * .78); height: calc(var(--mx-r) * .78); margin-top: calc(var(--mx-r) * -.39); padding: 0; border: 0; border-radius: 8px; display: grid; place-items: center; cursor: pointer; z-index: 3; }
+.mx-rg--none { background: #fff; color: #b3bfbd; box-shadow: inset 0 0 0 2px #d5dfe8; }
+.mx-rg--with { background: var(--mt-teal); color: #fff; box-shadow: 0 2px 5px rgba(42,107,96,.3); }
+.mx-rg--any { background: transparent; color: var(--mt-teal-dark); }
+.mx-tog { position: absolute; width: calc(var(--mx-r) * .78); height: calc(var(--mx-r) * .78); margin: calc(var(--mx-r) * -.39) 0 0 calc(var(--mx-r) * -.39); padding: 0; border-radius: 50%; border: 2px dashed #9db4f5; background: #fff; color: #9db4f5; display: grid; place-items: center; font-weight: 900; font-size: calc(var(--mx-r) * .42); cursor: pointer; z-index: 2; }
+.mx-tog.is-on { border: 2px solid #1d4ed8; background: #1d4ed8; color: #fff; box-shadow: 0 2px 6px rgba(29,78,216,.35); }
+.mx-toghead { position: absolute; text-align: center; font-size: calc(var(--mx-r) * .23); font-weight: 800; line-height: 1.15; color: #1d4ed8; }
+
+.mx-picker { padding: 10px; border-radius: 14px; background: #fff; box-shadow: 0 6px 20px rgba(40,50,60,.14), 0 0 0 1px var(--mt-line); }
+.mx-picker-t { font-size: 12.5px; color: var(--mt-muted); margin-bottom: 6px; }
+.mx-tiles, .mx-flags, .mx-signseek { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.mx-flags, .mx-signseek { margin-top: 8px; gap: 8px; font-size: 12.5px; color: var(--mt-muted); }
+.mx-tile { min-width: 40px; height: 40px; padding: 0 9px; border: 0; border-radius: 10px; background: #f4f1ea; font: inherit; font-weight: 900; font-size: 14px; color: var(--mt-ink); cursor: pointer; }
+.mx-tile--digit { font-family: Primo, cursive; font-weight: 400; font-size: 22px; }
+.mx-tile--sign { border-radius: 50%; width: 42px; color: #1d4ed8; font-size: 18px; }
+.mx-tile.is-on { background: var(--mt-teal); color: #fff; }
+.mx-tile.is-win { background: #1d4ed8; color: #fff; }
+.mx-tile--del { color: var(--mt-red); }
+.mx-tile:disabled { opacity: .25; cursor: default; }
+.mx-warn { margin: 0; font-size: 13px; color: var(--mt-red); background: #fde8e8; border-radius: 8px; padding: 6px 9px; }
+.mx-note { margin: 0; font-size: 13px; color: #8a5a00; background: #fff4dc; border-radius: 8px; padding: 6px 9px; }
+.mx-why { margin: -2px 0 0; font-size: 12px; color: var(--mt-muted); }
+.mx .mt-seg button:disabled { opacity: .35; cursor: default; }
+
+.mx-peek { display: flex; gap: 2px; }
+.mx-legend[open] .mx-peek { visibility: hidden; }
+.mx-lgd { padding: 0 12px 12px; }
+.mx-lgd h4 { margin: 10px 0 6px; font-size: 11.5px; font-weight: 800; color: var(--mt-muted); }
+.mx-lgd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.mx-lgd-grid > div { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.25; min-height: 30px; }
+.mx-lgd-grid small { display: block; color: var(--mt-muted); font-size: 11px; }
+.mx-m { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 2px; border-radius: 7px; font-style: normal; font-family: Primo, cursive; font-size: 17px; color: var(--mt-ink); }
+.mx-peek .mx-m { width: 22px; height: 22px; font-size: 14px; }
+.mx-m b { font-family: Nunito, system-ui, sans-serif; font-size: 10px; font-weight: 900; }
+.mx-m--any { background: var(--mt-teal-soft); }
+.mx-m--any::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mt-teal); opacity: .7; }
+.mx-m--fix { background: var(--mt-strip); }
+.mx-m--lim { background: var(--mt-teal-soft); color: var(--mt-teal-dark); font-size: 15px; }
+.mx-m--all { background: var(--mt-teal-soft); color: var(--mt-teal-dark); font-family: Nunito, system-ui, sans-serif; font-size: 9.5px; font-weight: 900; }
+.mx-m--opt { background: repeating-linear-gradient(135deg, var(--mt-teal-soft) 0 4px, #fff 4px 8px); box-shadow: inset 0 0 0 1.5px #bfe0d9; }
+.mx-m--add { border: 2px dashed #cdd8e2; }
+.mx-m--win { background: #dbe8ff; color: #1d4ed8; }
+.mx-m--chip { border-radius: 50%; box-shadow: inset 0 0 0 2px var(--mt-teal); color: var(--mt-teal-dark); font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 15px; }
+.mx-m--rel { border-radius: 50%; background: var(--mt-teal-dark); color: #fff; font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 14px; }
+.mx-m--addchip { border-radius: 50%; border: 2px dashed #cdd8e2; }
+.mx-m--tog { border-radius: 50%; background: #1d4ed8; color: #fff; font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 14px; }
+.mx-m.mx-rg { position: static; margin: 0; width: 32px; height: 32px; }
+.mx-presets-g { grid-column: 1 / -1; margin-top: 2px; font-size: 11.5px; font-weight: 800; color: var(--mt-muted); }
+.mx-typical .mx-presets + .mx-presets { padding-top: 0; }
+.mx-rg svg { width: 72%; height: 72%; }
+.mx-rg--any svg { width: 100%; height: 100%; }
+.mx-m.mx-rg svg { width: 22px; height: 22px; }
+.mx-m.mx-rg--any svg { width: 30px; height: 30px; }
+
+/* «Сделано на бумаге» (PaperDialog) */
+.mt-paper-note { margin: 0; font-size: 14px; color: #55615f; }
+.mt-paper-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #f6f8f7; }
+.mt-paper-row > span { display: flex; flex-direction: column; font-size: 15px; }
+.mt-paper-row > span > span { font-size: 13px; color: #6b7775; }
+.mt-paper-count { display: flex; align-items: center; gap: 6px; }
+.mt-paper-count button { min-width: 40px; height: 40px; padding: 0 10px; border-radius: 12px; border: 2px solid #d5dedb; background: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+.mt-paper-count button.is-on { border-color: var(--mt-teal-dark); background: #e4f3f0; }
+.mt-paper-count button:disabled { opacity: .4; cursor: default; }
+.mt-paper-count b { min-width: 28px; text-align: center; font-size: 18px; }
+
+/* a copy of a ready sheet: where it came from; changed since its last result (2026-12-03) */
+.mt-card-base { font-size: 12px; color: #6b7775; }
+.mt-card-changed { align-self: flex-start; margin-top: 2px; padding: 1px 7px; border-radius: 7px; background: #eef1f0; color: #5b6663; font-size: 11.5px; font-weight: 800; }
+/* the name was given automatically («… — мой вариант»): the field asks to be renamed */
+.mt-title-input--suggest { background: rgba(242,201,76,.2) !important; box-shadow: inset 0 0 0 2px #f2c94c; }
+
+/* a landscape tablet: the bar's tools and «Решать» fit without «на экране» (2026-12-03: «На бумаге» pushed
+   «Решать на экране» past the edge at 1180 px) */
+@media (max-width: 1320px) { .mt-solve-long { display: none; } }
+/* narrower than that (a 1024 px landscape tablet) the bar scrolls sideways rather than cut «Решать» off */
+.mt-editor--desk .mt-bar { overflow-x: auto; scrollbar-width: none; }
+.mt-dock .mt-insp-no { display: none; } /* the number is already in the dock's title */
+/* «Проверка: Сразу · После блока · В конце» over the list in «Решить контрольную» — the adult's, per student */
+.mt-check-mode { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
+.mt-check-mode .mt-seg { flex: 0 1 420px; background: #fff; border: 1.5px solid var(--mt-line); }
+.mt-check-mode .mt-seg button.is-on { background: var(--mt-teal); color: #fff; }

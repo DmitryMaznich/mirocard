@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { pathData } from "../graphicMatrix/model.js";
-import { evaluateLineOperationStroke, lineExamplePoints, lineTicks } from "./model.js";
+import { evaluateLineOperationStroke, isLineOperationDotTap, lineExamplePoints, lineOperationDot, lineTicks } from "./model.js";
 import "./lineOperations.css";
 
 const tapSlop = 6;
@@ -12,24 +12,29 @@ const gridPath = lineTicks.slice(1, -1)
   .map((value) => `M${value} ${gridStart}V${gridEnd}M${gridStart} ${value}H${gridEnd}`)
   .join("");
 const emptyDrawing = () => ({ paths: [], accepted: new Set() });
+const [dotPosition] = lineExamplePoints([lineOperationDot]);
 
-function Grid() {
+function Frame({ showGrid }) {
   return (
     <>
-      <path className="line-operations__grid" d={gridPath} />
+      {showGrid && <path className="line-operations__grid" d={gridPath} />}
       <rect className="line-operations__frame" x={gridStart} y={gridStart} width={gridSize} height={gridSize} />
     </>
   );
 }
 
-function Example({ paths, label, side }) {
+function Dot({ point = dotPosition, className = "" }) {
+  return <circle className={`line-operations__dot ${className}`} cx={point[0]} cy={point[1]} r="3.3" />;
+}
+
+function Example({ paths, label, side, showGrid }) {
   return (
     <div className={`line-operations__panel line-operations__example line-operations__example--${side}`}>
       <svg viewBox="0 0 100 100" role="img" aria-label={label}>
-        <Grid />
-        {paths.map((path, index) => (
-          <path key={index} className="line-operations__ink" d={pathData(lineExamplePoints(path))} />
-        ))}
+        <Frame showGrid={showGrid} />
+        {paths.map((path, index) => path.length === 1
+          ? <Dot key={index} point={lineExamplePoints(path)[0]} />
+          : <path key={index} className="line-operations__ink" d={pathData(lineExamplePoints(path))} />)}
       </svg>
     </div>
   );
@@ -47,6 +52,7 @@ function addPoint(event, stroke) {
 export default function LineOperationsTask({ task, sessionStatus, interactionDisabled, onCorrect, onStreakReset }) {
   const { t } = useUiTranslation();
   const isMinus = task.operation === "minus";
+  const showGrid = task.showGrid !== false;
   const target = new Set(task.target);
   const [drawing, setDrawing] = useState(emptyDrawing);
   const [trace, setTrace] = useState(null);
@@ -107,6 +113,26 @@ export default function LineOperationsTask({ task, sessionStatus, interactionDis
     setTrace(pathData(stroke.points));
   }
 
+  function flagMistake(mark) {
+    setFeedback(mark);
+    timer.current = setTimeout(() => setFeedback({}), 750);
+    onStreakReset(task.conceptId, task.card.id);
+  }
+
+  function accept(marks, path) {
+    const previous = work.current;
+    if (marks.every((mark) => previous.accepted.has(mark))) return;
+    const next = {
+      paths: path ? [...previous.paths, path] : previous.paths,
+      accepted: new Set([...previous.accepted, ...marks]),
+    };
+    keep(next);
+    if (next.accepted.size === target.size) {
+      resolved.current = true;
+      onCorrect(task.conceptId, task.card.id);
+    }
+  }
+
   function endStroke(event) {
     const stroke = active.current;
     if (stroke?.id !== event.pointerId) return;
@@ -115,28 +141,16 @@ export default function LineOperationsTask({ task, sessionStatus, interactionDis
     if (interactionDisabled || resolved.current) return;
     dismissFeedback();
     if (!stroke.moved) {
-      if (work.current.paths.length) keep(emptyDrawing());
+      if (isLineOperationDotTap(stroke.points, target)) accept([lineOperationDot]);
+      else if (work.current.accepted.size) keep(emptyDrawing());
+      else if (target.has(lineOperationDot)) flagMistake({ point: stroke.points.at(-1) });
       return;
     }
     const evaluation = evaluateLineOperationStroke(stroke.points, target);
     if (evaluation.kind === "idle") return;
-    if (evaluation.kind === "incorrect") {
-      setFeedback({ path: pathData(stroke.points) });
-      timer.current = setTimeout(() => setFeedback({ path: null }), 750);
-      onStreakReset(task.conceptId, task.card.id);
-      return;
-    }
-    const previous = work.current;
-    if (evaluation.edges.every((edge) => previous.accepted.has(edge))) return;
-    const next = {
-      paths: [...previous.paths, pathData(stroke.points)],
-      accepted: new Set([...previous.accepted, ...evaluation.edges]),
-    };
-    keep(next);
-    if (next.accepted.size === target.size) {
-      resolved.current = true;
-      onCorrect(task.conceptId, task.card.id);
-    }
+    const path = pathData(stroke.points);
+    if (evaluation.kind === "incorrect") flagMistake({ path });
+    else accept(evaluation.edges, path);
   }
 
   function cancelPointer(event) {
@@ -148,11 +162,11 @@ export default function LineOperationsTask({ task, sessionStatus, interactionDis
       <h1 className="line-operations__title">{t("lineOperations.title")}</h1>
       <p className="line-operations__prompt">{t(isMinus ? "lineOperations.minusPrompt" : "lineOperations.plusPrompt")}</p>
       <div className="line-operations__equation">
-        <Example paths={task.first} label={t("lineOperations.first")} side="first" />
+        <Example paths={task.first} label={t("lineOperations.first")} side="first" showGrid={showGrid} />
         <span className="line-operations__symbol" role="img" aria-label={t(isMinus ? "lineOperations.minus" : "lineOperations.plus")}>
           {isMinus ? "−" : "+"}
         </span>
-        <Example paths={task.second} label={t("lineOperations.second")} side="second" />
+        <Example paths={task.second} label={t("lineOperations.second")} side="second" showGrid={showGrid} />
         <span className="line-operations__symbol line-operations__equals" role="img" aria-label={t("lineOperations.equals")}>=</span>
         <div
           className={`line-operations__panel line-operations__result${complete ? " line-operations__result--done" : ""}${feedback ? " line-operations__result--retry" : ""}`}
@@ -163,10 +177,12 @@ export default function LineOperationsTask({ task, sessionStatus, interactionDis
           onLostPointerCapture={cancelPointer}
         >
           <svg viewBox="0 0 100 100" role="img" aria-label={t("lineOperations.answer")}>
-            <Grid />
+            <Frame showGrid={showGrid} />
             {drawing.paths.map((path, index) => <path key={index} className="line-operations__ink line-operations__response" d={path} />)}
+            {drawing.accepted.has(lineOperationDot) && <Dot className="line-operations__response" />}
             {trace && <path className="line-operations__ink line-operations__response" d={trace} />}
             {feedback?.path && <path className="line-operations__ink line-operations__invalid" d={feedback.path} />}
+            {feedback?.point && <Dot point={feedback.point} className="line-operations__invalid" />}
           </svg>
           {complete && <span className="line-operations__check" aria-hidden="true">✓</span>}
         </div>

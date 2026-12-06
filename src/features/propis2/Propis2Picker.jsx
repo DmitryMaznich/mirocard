@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { useHint } from "./Propis2Hint";
-import { usePopupPos } from "./usePopupPos";
+import { PopupLayer, inside, usePopupPos } from "./usePopupPos";
 
 // A mini-picker: one button showing the current value as a pictogram, a list of the variants drops down under it.
 // The button's name is the group's `label`; the variants are named by their own labels (aria-label only). A variant with `disabled` is
@@ -39,7 +39,7 @@ export default function Propis2Picker({ label, caption, value, options, onChange
 
   useEffect(() => {
     if (!open) return undefined;
-    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const away = (e) => { if (!inside([ref, listRef], e.target)) setOpen(false); };
     const esc = (e) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
@@ -57,6 +57,7 @@ export default function Propis2Picker({ label, caption, value, options, onChange
         {tip}
       </button>
       {open && (
+        <PopupLayer>
         <div className="p2-pick-list" ref={listRef} role="listbox" aria-label={label} style={listStyle ?? undefined}>
           {options.map(({ id, label: name, Icon, text, short, disabled: off, group }, i) => (
             <Fragment key={id}>
@@ -66,6 +67,7 @@ export default function Propis2Picker({ label, caption, value, options, onChange
             </Fragment>
           ))}
         </div>
+        </PopupLayer>
       )}
     </div>
   );

@@ -7,6 +7,11 @@ import { api } from "@/core/api";
 import AccountScreen from "./AccountScreen";
 import HelpScreen from "@/features/help/HelpScreen";
 import StatisticsScreen from "@/features/analytics/StatisticsScreen";
+// These tests cover the previous interface, still offered as «Прежний
+// интерфейс» during the transition (docs/topic-ui-preview.md); the new one,
+// the default since 2026-11-29, has its own *.preview tests.
+vi.mock("@/core/topicUiPreview", async (original) => ({ ...(await original()), useTopicUiPreview: () => ({ enabled: false, setEnabled: () => true }) }));
+
 
 vi.mock("@/core/api", () => ({ api: { get: vi.fn(), patch: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
 let root, host;

@@ -38,7 +38,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "can_i_watch_tv",
@@ -59,7 +59,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "chat_with_mom",
@@ -86,7 +86,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "clothes_basic",
@@ -94,15 +94,15 @@
         "ru": "Одежда",
         "en": "clothes_basic"
       },
-      "version": "1.1.0",
+      "version": "1.3.1",
       "renderer": "flashcards",
       "sources": [
-        "public/decks/clothes_basic_v1.1.0.zip",
+        "public/decks/clothes_basic_v1.3.1.zip",
         "src/topics/renderers/flashcards"
       ],
       "bundle": {
-        "version": "1.1.0",
-        "url": "./decks/clothes_basic_v1.1.0.zip",
+        "version": "1.3.1",
+        "url": "./decks/clothes_basic_v1.3.1.zip",
         "title": {
           "ru": "Одежда",
           "en": "clothes_basic"
@@ -110,28 +110,28 @@
         "description": null,
         "renderer": "flashcards",
         "modes": 4,
-        "cards": 75
+        "cards": 90
       },
       "builtin": false,
       "catalogEntry": {
         "id": "clothes_basic",
-        "version": "1.1.0",
+        "version": "1.3.1",
         "title": {
           "ru": "Одежда",
           "en": "Clothing"
         },
         "description": {
-          "ru": "15 предметов одежды × 5 вариаций. Аудио произношение. Для детей от 3 лет.",
-          "en": "15 clothing items × 5 variations each. Audio pronunciation included."
+          "ru": "18 предметов одежды: фото, рисунок, силуэт. Аудио произношение, раскладка по шкафу. Для детей от 3 лет.",
+          "en": "18 clothing items: photos, a drawing and a silhouette. Audio pronunciation, wardrobe sorting."
         },
-        "url": "./decks/clothes_basic_v1.1.0.zip",
+        "url": "./decks/clothes_basic_v1.3.1.zip",
         "status": "beta",
         "access": "paid",
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T07:14:33+00:00"
+      "sourceUpdatedAt": "2026-12-04T09:12:48+00:00"
     },
     {
       "id": "column_addition",
@@ -173,7 +173,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-22T17:19:25+01:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "comparison",
@@ -213,7 +213,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "comparison_language_pilot",
@@ -301,7 +301,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T13:45:12+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "daily_orientation",
@@ -314,7 +314,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-24T10:03:17+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "drawing",
@@ -322,45 +322,45 @@
         "ru": "Рисование",
         "en": "Drawing"
       },
-      "version": "0.44.0",
+      "version": "0.60.0",
       "renderer": "drawing",
       "sources": [
-        "public/decks/drawing_v0.44.0.zip",
+        "public/decks/drawing_v0.60.0.zip",
         "src/topics/renderers/drawing",
         "tools/drawing/topic.json"
       ],
       "bundle": {
-        "version": "0.44.0",
-        "url": "./decks/drawing_v0.44.0.zip",
+        "version": "0.60.0",
+        "url": "./decks/drawing_v0.60.0.zip",
         "title": {
           "ru": "Рисование",
           "en": "Drawing"
         },
         "description": "Рисование на бумаге по образцу, первые линии и тренировка закрашивания фигур и дорожек на экране.",
         "renderer": "drawing",
-        "modes": 4,
-        "cards": 22
+        "modes": 5,
+        "cards": 35
       },
       "builtin": false,
       "catalogEntry": {
         "id": "drawing",
-        "version": "0.44.0",
+        "version": "0.60.0",
         "title": {
           "ru": "Рисование",
           "en": "Drawing"
         },
         "description": {
-          "ru": "Двадцать один рисунок на бумаге: разноцветная полосатая рыбка с оживлением, малыш, домик, шесть пар героев из мира Пеппы, снеговик, собачка и другие. Также доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
-          "en": "Twenty-one paper drawing lessons, including an animated rainbow striped fish, a baby, a house, six Peppa family and friends pairs, a snowman and a dog, plus First Lines and coloring practice."
+          "ru": "«Учимся делить лист» — первые упражнения на пропорции: делим лист на равные части, размещаем фигуры и сравниваем размеры. В режиме «Рисуем по шагам» тридцать три рисунка на бумаге. Домик в горах из 44 шагов: обычные насыщенные цвета, графитово-серые горы; в конце спиральный дым, покачивание ёлок и движение облака. Красная машинка из 22 шагов: четыре карандаша; в конце мигает фарами, сигналит и уезжает вправо. Синий попугай на ветке из 24 шагов, шесть обычных карандашей; в конце моргает, поднимает и опускает хохолок и хвост. Улыбчивая акула из 30 шагов: простое песочное дно, камешки, водоросли и морская звезда; в конце акула моргает, покачивает хвостом и уплывает влево с пузырьками. Мальчик в кедах из 29 шагов: светло-розовая кожа, белые шнурки, моргание и широкая улыбка в финале. Собака с косточкой из 24 шагов: шесть соприкасающихся кружков, плавная мордочка, деревянный пол, моргание и виляние хвостом. Крокодил у воды из 30 шагов: в конце моргает и открывает пасть. Рыжая кошка из 25 шагов, которую можно нарисовать четырьмя обычными карандашами; в конце она мяукает, моргает и шевелит хвостом. Первым идёт простой домик с красной крышей, дымом и светом в окнах. Также есть снеговик с метлой и снегопадом, зебра с бабочкой и оживлением, зелёная машинка, разноцветная полосатая рыбка, малыш, домик с деревом, шесть пар героев из мира Пеппы, снеговик в очках, собачка и другие. Доступны «Первые линии» и тренировка закрашивания фигур и дорожек.",
+          "en": "A mountain cabin in 44 steps uses saturated basic pencil colours and graphite-grey mountains, with winding chimney smoke, swaying firs and a drifting cloud. A red car in 22 steps using four pencils; it flashes its lights, honks and drives right. Learn to Divide the Page introduces proportions with equal sections, shapes, and size comparisons. The step-by-step mode has thirty-three paper drawing lessons. A blue parrot on a branch uses 24 steps and six ordinary pencils, with blinking eyes and a crest and tail that rise and settle. Other lessons include a 30-step smiling shark with a sandy seabed, stones, seaweed and a starfish; the shark blinks, sways its tail and swims left with bubbles, with a 29-step boy in sneakers, light pink skin, white laces, blinking eyes and a wider smile finale, including a 24-step resting puppy with six touching rounded shapes, a bone, a wooden floor, blinking eyes and a wagging tail, including a 30-step crocodile by the water that blinks and opens its mouth, including a ginger cat in 25 steps using four basic pencils, with a meow, blinking eyes and a gently swaying tail. Start with a simple red-roofed house with animated chimney smoke and warm window lights. Also includes a snowman with a snowfall finale, a zebra and butterfly, a green car, a rainbow striped fish, a baby, a house and tree, six Peppa family and friends pairs, a snowman with glasses and a dog, plus First Lines and coloring practice."
         },
-        "url": "./decks/drawing_v0.44.0.zip",
-        "status": "beta",
+        "url": "./decks/drawing_v0.60.0.zip",
+        "status": "release",
         "access": "free",
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-25T10:31:11+00:00"
+      "sourceUpdatedAt": "2026-12-04T12:35:46+00:00"
     },
     {
       "id": "emotions_v2",
@@ -405,7 +405,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T07:14:33+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "feel_sick",
@@ -426,7 +426,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "first_then",
@@ -464,7 +464,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "games",
@@ -476,7 +476,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "good_night",
@@ -497,7 +497,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "help_me",
@@ -518,7 +518,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "im_hungry",
@@ -539,7 +539,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "latin_letters",
@@ -583,7 +583,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "learn_slovene",
@@ -630,7 +630,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "letter_writing",
@@ -671,7 +671,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "magnetic_alphabet",
@@ -711,7 +711,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "math_houses",
@@ -719,20 +719,20 @@
         "ru": "Состав числа",
         "en": "Number Composition"
       },
-      "version": "1.3.5",
+      "version": "1.3.6",
       "renderer": "math_houses",
       "sources": [
-        "public/decks/math_houses_v1.3.5.zip",
+        "public/decks/math_houses_v1.3.6.zip",
         "src/topics/renderers/math_houses"
       ],
       "bundle": {
-        "version": "1.3.5",
-        "url": "./decks/math_houses_v1.3.5.zip",
+        "version": "1.3.6",
+        "url": "./decks/math_houses_v1.3.6.zip",
         "title": {
           "ru": "Состав числа",
           "en": "Number Composition"
         },
-        "description": "В «Домиках числа» и «Растущем домике» ребёнок работает с составом чисел от 2 до 10. В «Числовой дорожке» он проходит по клеткам с заданной суммой от 3 до 19.",
+        "description": "В «Домиках числа» и «Растущем домике» ребёнок работает с составом чисел от 2 до 10. В «Числовой дорожке» он проходит по клеткам с заданной суммой (по умолчанию от 3 до 10, можно до 19).",
         "renderer": "math_houses",
         "modes": 3,
         "cards": 9
@@ -740,23 +740,23 @@
       "builtin": false,
       "catalogEntry": {
         "id": "math_houses",
-        "version": "1.3.5",
+        "version": "1.3.6",
         "title": {
           "ru": "Состав числа",
           "en": "Number Composition"
         },
         "description": {
-          "ru": "В «Домиках числа» и «Растущем домике» ребёнок работает с составом чисел от 2 до 10. В «Числовой дорожке» он проходит по клеткам с заданной суммой от 3 до 19.",
+          "ru": "В «Домиках числа» и «Растущем домике» ребёнок работает с составом чисел от 2 до 10. В «Числовой дорожке» он проходит по клеткам с заданной суммой (по умолчанию от 3 до 10, можно до 19).",
           "en": "Explore number composition from 2 to 10 in Number Houses and Growing House, and from 3 to 19 in Number Path."
         },
-        "url": "./decks/math_houses_v1.3.5.zip",
+        "url": "./decks/math_houses_v1.3.6.zip",
         "status": "beta",
         "access": "paid",
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-22T19:21:32+00:00"
+      "sourceUpdatedAt": "2026-12-01T18:22:41+00:00"
     },
     {
       "id": "math_tests",
@@ -802,7 +802,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-03T15:00:15+00:00"
     },
     {
       "id": "morning_greeting",
@@ -823,7 +823,115 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+    },
+    {
+      "id": "multiplication",
+      "title": {
+        "ru": "Умножение",
+        "sl": "Množenje",
+        "en": "Multiplication"
+      },
+      "version": "0.3.0",
+      "renderer": "multiplication",
+      "sources": [
+        "public/decks/multiplication_v0.3.0.zip",
+        "src/topics/renderers/multiplication",
+        "tools/multiplication/topic.json"
+      ],
+      "bundle": {
+        "version": "0.3.0",
+        "url": "./decks/multiplication_v0.3.0.zip",
+        "title": {
+          "ru": "Умножение",
+          "sl": "Množenje",
+          "en": "Multiplication"
+        },
+        "description": null,
+        "renderer": "multiplication",
+        "modes": 4,
+        "cards": 4
+      },
+      "builtin": false,
+      "catalogEntry": {
+        "id": "multiplication",
+        "version": "0.3.0",
+        "title": {
+          "ru": "Умножение",
+          "sl": "Množenje",
+          "en": "Multiplication"
+        },
+        "description": {
+          "ru": "Путь к умножению маленькими шагами: поровну или нет, сделать поровну, счёт группами и переход от сложения к записи умножения. Ответ — нажатием, без слов; уровни приложение меняет само по успехам ребёнка.",
+          "sl": "Pot do množenja v majhnih korakih: enako ali ne, naredi enako, štetje po skupinah in prehod od seštevanja k zapisu množenja. Otrok odgovarja s pritiskom, brez besed; stopnje aplikacija spreminja sama glede na uspeh.",
+          "en": "A path to multiplication in small steps: equal or not, make them equal, counting in groups and moving from addition to the multiplication sentence. The child answers by tapping, without words; the app changes levels by itself as the child succeeds."
+        },
+        "url": "./decks/multiplication_v0.3.0.zip",
+        "status": "beta",
+        "access": "free",
+        "materialLanguages": [
+          "ru",
+          "sl",
+          "en"
+        ],
+        "languageDownload": {
+          "schemaVersion": 1,
+          "core": {
+            "url": "./decks/multiplication_v0.3.0.zip",
+            "version": "0.3.0",
+            "bytes": 59378,
+            "sha256": "88d6e8feb4f8006b9d6f3e8f84a3d94f2352c42f6f3a87f10428ed2d4b5b8d52"
+          },
+          "languages": {
+            "ru": {
+              "url": "./decks/languages/multiplication/ru_v0.2.0.zip",
+              "bytes": 905,
+              "sha256": "c03dfde6419c07f1584b517bc1aed3b7fa2a7fcfdaf690748888307d8cfbcf39",
+              "language": "ru",
+              "packageId": "multiplication.ru",
+              "version": "0.2.0",
+              "modeIds": [
+                "equal_check",
+                "make_equal",
+                "skip_count",
+                "sum_to_product"
+              ],
+              "audio": "none"
+            },
+            "sl": {
+              "url": "./decks/languages/multiplication/sl_v0.2.0.zip",
+              "bytes": 806,
+              "sha256": "7dfa42525d867cd00f380cf17f850d39abaca99e6f3d3f0b3eb49218917852ab",
+              "language": "sl",
+              "packageId": "multiplication.sl",
+              "version": "0.2.0",
+              "modeIds": [
+                "equal_check",
+                "make_equal",
+                "skip_count",
+                "sum_to_product"
+              ],
+              "audio": "none"
+            },
+            "en": {
+              "url": "./decks/languages/multiplication/en_v0.2.0.zip",
+              "bytes": 790,
+              "sha256": "382f273a8dc43386492331ba02ece30bde2ea503c7e8a15554bc15407151d2ee",
+              "language": "en",
+              "packageId": "multiplication.en",
+              "version": "0.2.0",
+              "modeIds": [
+                "equal_check",
+                "make_equal",
+                "skip_count",
+                "sum_to_product"
+              ],
+              "audio": "none"
+            }
+          }
+        }
+      },
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "my_people",
@@ -836,7 +944,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "opposites",
@@ -873,7 +981,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "people_names",
@@ -919,7 +1027,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T07:14:33+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "phonetic_analysis",
@@ -927,31 +1035,31 @@
         "ru": "Буквы и звуки",
         "en": "Letters and Sounds"
       },
-      "version": "2.11.2",
+      "version": "2.12.0",
       "renderer": "phonetic_analysis",
       "sources": [
-        "public/decks/phonetic_analysis_v2.11.2.zip",
+        "public/decks/phonetic_analysis_v2.12.0.zip",
         "src/topics/renderers/phonetic_analysis",
         "tools/phonetic_analysis/topic.json"
       ],
       "bundle": {
-        "version": "2.11.2",
-        "url": "./decks/phonetic_analysis_v2.11.2.zip",
+        "version": "2.12.0",
+        "url": "./decks/phonetic_analysis_v2.12.0.zip",
         "title": {
           "ru": "Буквы и звуки",
           "en": "Letters and Sounds"
         },
         "description": "Повторение пройденных букв и звуков. Узнать букву, найти её среди других; услышать звук в слове и показать, где он: в начале, в конце, в середине. Под картинкой — звуковая схема: одна клетка = один звук.",
         "renderer": "phonetic_analysis",
-        "modes": 5,
+        "modes": 6,
         "cards": 31
       },
       "builtin": false,
       "catalogEntry": {
         "id": "phonetic_analysis",
-        "version": "2.11.2",
-        "url": "./decks/phonetic_analysis_v2.11.2.zip",
-        "zipUrl": "phonetic_analysis_v2.11.2.zip",
+        "version": "2.12.0",
+        "url": "./decks/phonetic_analysis_v2.12.0.zip",
+        "zipUrl": "phonetic_analysis_v2.12.0.zip",
         "title": {
           "ru": "Буквы и звуки",
           "en": "Letters and Sounds"
@@ -963,7 +1071,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "place_value",
@@ -1008,7 +1116,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "print_letters",
@@ -1054,7 +1162,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "print_materials",
@@ -1099,7 +1207,64 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+    },
+    {
+      "id": "products_basic",
+      "title": {
+        "ru": "Продукты",
+        "sl": "Živila",
+        "en": "Groceries"
+      },
+      "version": "1.2.1",
+      "renderer": "flashcards",
+      "sources": [
+        "public/decks/products_basic_v1.2.1.zip",
+        "src/topics/renderers/flashcards",
+        "tools/products_basic/topic.json"
+      ],
+      "bundle": {
+        "version": "1.2.1",
+        "url": "./decks/products_basic_v1.2.1.zip",
+        "title": {
+          "ru": "Продукты",
+          "sl": "Živila",
+          "en": "Groceries"
+        },
+        "description": {
+          "ru": "Знакомимся с продуктами, понимаем названия, читаем слова, сортируем и раскладываем покупки на кухне.",
+          "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
+          "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
+        },
+        "renderer": "flashcards",
+        "modes": 5,
+        "cards": 61
+      },
+      "builtin": false,
+      "catalogEntry": {
+        "id": "products_basic",
+        "version": "1.2.1",
+        "title": {
+          "ru": "Продукты",
+          "sl": "Živila",
+          "en": "Groceries"
+        },
+        "description": {
+          "ru": "Знакомимся с продуктами, понимаем названия, читаем слова, сортируем и раскладываем покупки на кухне.",
+          "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
+          "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
+        },
+        "renderer": "flashcards",
+        "materialLanguages": [
+          "ru",
+          "sl",
+          "en"
+        ],
+        "url": "./decks/products_basic_v1.2.1.zip",
+        "status": "release",
+        "access": "paid"
+      },
+      "sourceUpdatedAt": "2026-12-04T07:32:17+00:00"
     },
     {
       "id": "propis",
@@ -1135,26 +1300,17 @@
     {
       "id": "propis2",
       "title": "Прописи",
-      "version": "0.8.0",
+      "version": "0.8.2",
       "renderer": "propis2",
       "sources": [
-        "public/decks/propis2_v0.8.0.zip",
         "src/topics/renderers/propis2",
         "tools/propis2/topic.json"
       ],
-      "bundle": {
-        "version": "0.8.0",
-        "url": "./decks/propis2_v0.8.0.zip",
-        "title": "Прописи",
-        "description": "Конструктор тетрадей по письму и тренажёры букв на нескольких языках: русский, болгарский, казахский, английский и словенский. Вы отмечаете свои языки («Языки» на экране тетрадей), и тема показывает только их — готовые тетради, язык новой тетради, карточки; тетради других языков не удаляются, они собраны под «Другие». У русского — прописные, печатные и книжные буквы, у английского — печатные и британские по схеме Nelson Handwriting (раздельные, соединённые, соединённые наклонные), у словенского — ступени словенской школы; стиль выбирается для страницы и для строки. Взрослый собирает страницы прописей из элементов, букв, слогов, слов, цифр и текстов или берёт готовую тетрадь по методике; ребёнок пишет ручкой на бумаге, а на экране смотрит, как пишется любой образец. Тетради печатаются с обложкой и номерами страниц. Кроме конструктора в теме три режима с заданиями на экране: «Узнай букву», «Строчная и заглавная» и «Диктант» (для тех, у кого среди языков есть русский). Nelson Handwriting — товарный знак Oxford University Press; приложение с издательством не связано.",
-        "renderer": "propis2",
-        "modes": 4,
-        "cards": 1
-      },
+      "bundle": null,
       "builtin": false,
       "catalogEntry": {
         "id": "propis2",
-        "version": "0.8.0",
+        "version": "0.8.2",
         "title": {
           "ru": "Прописи",
           "en": "Copybook"
@@ -1163,7 +1319,7 @@
           "ru": "Конструктор тетрадей по письму и тренажёры букв на русском, болгарском, казахском, английском и словенском: вы отмечаете свои языки, остальные не мешают. Прописные, печатные и книжные стили, страницы из элементов, букв, слов, цифр и текстов, готовые тетради, показ анимации, печать; режимы «Узнай букву», «Строчная и заглавная», «Диктант» (русский).",
           "en": "Handwriting notebook builder and letter trainers in Russian, Bulgarian, Kazakh, English and Slovenian: pick your languages, the others stay out of the way. Cursive, print and book styles, pages of elements, letters, words, digits and texts, ready notebooks, pen animation, printing; modes: Recognise the letter, Upper and lower case, Dictation (Russian)."
         },
-        "url": "./decks/propis2_v0.8.0.zip",
+        "url": "./decks/propis2_v0.8.2.zip",
         "status": "release",
         "access": "paid",
         "materialLanguages": [
@@ -1174,7 +1330,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T10:11:27+00:00"
+      "sourceUpdatedAt": "2026-12-06T07:30:25+00:00"
     },
     {
       "id": "propis2_bg",
@@ -1213,7 +1369,7 @@
           "bg"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T10:11:27+00:00"
+      "sourceUpdatedAt": "2026-12-06T07:30:25+00:00"
     },
     {
       "id": "propis2_lang",
@@ -1255,7 +1411,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T10:11:27+00:00"
+      "sourceUpdatedAt": "2026-12-06T07:30:25+00:00"
     },
     {
       "id": "reading_dad_instructions",
@@ -1300,7 +1456,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "reading_dad_poems",
@@ -1348,7 +1504,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "reading_dad_texts",
@@ -1360,7 +1516,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "reading_short_stories",
@@ -1405,7 +1561,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "sentence_puzzle",
@@ -1445,7 +1601,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "spatial_prepositions_ru",
@@ -1490,7 +1646,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "streak_tracker",
@@ -1503,7 +1659,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "symmetry_draw",
@@ -1544,7 +1700,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T09:00:36+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "tools_functions",
@@ -1589,7 +1745,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "transport_photo",
@@ -1634,7 +1790,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T07:14:33+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "verbs_v2",
@@ -1679,7 +1835,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-24T07:14:33+00:00"
+      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
     },
     {
       "id": "vowel_consonant_ru",
@@ -1722,7 +1878,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "word_agreement_ru",
@@ -1766,7 +1922,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "word_formation_soup",
@@ -1811,7 +1967,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     },
     {
       "id": "written_letters",
@@ -1856,7 +2012,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-11-21T09:18:49+00:00"
+      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
     }
   ],
   "warnings": []

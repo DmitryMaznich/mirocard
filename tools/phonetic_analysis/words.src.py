@@ -161,6 +161,26 @@ EMOJI = {
  "юбка":"👗","яблоко":"🍎","якорь":"⚓","тыква":"🎃","фонарь":"🔦",
 }
 
+# «Набери слово ★» (2026-11-29): слово набирают на слух, поэтому каждая его буква должна звучать
+# как пишется — иначе ребёнок честно слышит «сабака», нажимает А и получает «ошибку».
+# Безударные А И У Ы не мешают; О Е Я Э — только под ударением. Слова с О Е Я Э, где ВСЕ они ударные
+# (проставлено вручную; слово не из словаря — ошибка сборки):
+STRESSED_OEYA = {
+    "ослик", "иголка", "бочка", "вагон", "волк", "дом", "зонт", "замок",  # замок навесной — замо́к
+    "кот", "кошка", "кофта", "лодка", "мост", "мяч", "нос", "слон", "сок", "сом", "стол", "хвост",
+    "хлеб", "йогурт", "жилет", "укроп",
+}
+VOICED, VOICELESS = set("бвгджз"), set("пфктшсчцхщ")
+def devoiced(w):
+    # звонкая на конце или перед глухой (лодка, хлеб); глухая перед звонкой, кроме в (сделать)
+    return w[-1] in VOICED or any(
+        (a in VOICED and b in VOICELESS) or (a in VOICELESS and b in VOICED - {"в"}) for a, b in zip(w, w[1:]))
+
+def spelled_not_heard(w):
+    # жи ши ци звучат [жы шы цы] — ребёнок, который пишет как слышит, нажмёт Ы;
+    # «часы»: безударная а после ч ближе к [и]
+    return any(a in "жшц" and b == "и" for a, b in zip(w, w[1:])) or w in {"часы"}
+
 import json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 seen = set(); out = []; errors = []
@@ -188,8 +208,10 @@ for row in W:
         if pos == "end" and L in "БВГДЖЗ":
             errors.append(f"{w}: звонкая {L} на конце оглушается")
         targets.append({"letter": L, "position": pos})
-    out.append({"id": w, "word": w, "pic": pic, "note": note, "aligned": aligned,
+    typeable = aligned and not devoiced(w) and not spelled_not_heard(w) and (w in STRESSED_OEYA or not any(c in "оеяэ" for c in w))
+    out.append({"id": w, "word": w, "pic": pic, "note": note, "aligned": aligned, "typeable": typeable,
                 "only": only, "firstLetter": W_[0], "targets": targets, "emoji": EMOJI.get(w)})
+errors += [f"STRESSED_OEYA: {w} — нет в словаре" for w in sorted(STRESSED_OEYA - seen)]
 if errors:
     print("\n".join(errors)); sys.exit(1)
 json.dump({"words": out}, open(os.path.join(here, "words.json"), "w"), ensure_ascii=False, indent=1)

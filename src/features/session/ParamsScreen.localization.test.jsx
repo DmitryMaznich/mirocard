@@ -7,6 +7,11 @@ import { useAppStore } from "@/core/store";
 import { setUiLanguage } from "@/shared/i18n/uiLanguage.js";
 import { NUMBER_PATH_MODE } from "@/topics/renderers/math_houses/numberPathConfig.js";
 import { generateTasks } from "@/topics/renderers/math_houses/engine.js";
+// These tests cover the previous interface, still offered as «Прежний
+// интерфейс» during the transition (docs/topic-ui-preview.md); the new one,
+// the default since 2026-11-29, has its own *.preview tests.
+vi.mock("@/core/topicUiPreview", async (original) => ({ ...(await original()), useTopicUiPreview: () => ({ enabled: false, setEnabled: () => true }) }));
+
 
 const mocks = vi.hoisted(() => ({ persist: vi.fn(), start: vi.fn() }));
 vi.mock("@/core/linkUtils", () => ({ persistStudentTopicLink: mocks.persist }));
@@ -81,7 +86,7 @@ it("keeps the number-path bounds ordered and saves only an available grid size",
   const rangeRow = (label) => [...host.querySelectorAll(".param-row")].find((row) => row.textContent.includes(label));
   const [lowerMax] = rangeRow("Максимальное число").querySelectorAll(".stepper-btn");
   const [, raiseMin] = rangeRow("Минимальное число").querySelectorAll(".stepper-btn");
-  for (let i = 0; i < 14; i++) await act(async () => lowerMax.click());
+  for (let i = 0; i < 5; i++) await act(async () => lowerMax.click());
   expect(button("Средняя · 10 × 10")).toBeUndefined();
   await act(async () => raiseMin.click());
   await act(async () => raiseMin.click());
@@ -117,7 +122,7 @@ it.each([
   expect(minRow.querySelector(".stepper-btn").disabled).toBe(true);
   await act(async () => button("Начать занятие").click());
   const { params } = mocks.persist.mock.lastCall[2];
-  expect(params.byMode.number_path).toMatchObject({ minNumber: 6, maxNumber: 19, boardSize });
+  expect(params.byMode.number_path).toMatchObject({ minNumber: 6, maxNumber: 10, boardSize });
   const [first] = generateTasks(NUMBER_PATH_MODE, [card], params.byMode.number_path);
   expect(first).toMatchObject({ number: 6, size: boardSize });
   expect(first.cells).toHaveLength(cellCount);

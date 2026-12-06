@@ -15,10 +15,21 @@ function element(tag, attrs, parent) {
 
 export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "drawing", options = {}) {
   svg.replaceChildren();
+  if (lesson.paperFrame) {
+    const { x, y, width, height } = lesson.paperFrame;
+    element("rect", { x, y, width, height, fill: "#fffefa", stroke: "#bbbfb4", "stroke-width": 2 }, svg);
+  }
+  const background = lesson.steps.some(step => step.background) ? element('g', { 'data-layer': 'background' }, svg) : null;
+  const backgroundColors = background ? element('g', { 'data-layer': 'background-colors' }, background) : null;
+  const backgroundDrawing = background ? element('g', { 'data-layer': 'background-drawing' }, background) : null;
   const colors = element("g", { "data-layer": "colors" }, svg);
   const drawing = element("g", { "data-layer": "drawing" }, svg);
   const accents = element("g", { "data-layer": "accents" }, svg);
   const captions = element("g", { "data-layer": "labels", "pointer-events": "none" }, svg);
+  // An authored stroke stays whole until a later object covers it.
+  const occlusionDefs = lesson.steps.some(step => step.paths?.some(item => item.occlusion))
+    ? element('defs', { 'data-occlusions': '' }, svg) : null;
+  const occludedNodes = [];
   const labels = (lesson.labels ?? []).map(label => {
     const attrs = Object.fromEntries(Object.entries(drawingLabelAttributes(label)).map(([key, value]) => [svgAttributeName(key), value]));
     const node = element('text', { ...attrs, 'data-label': label.id, visibility: 'hidden' }, captions);
@@ -31,7 +42,9 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
   element("path", { d: "M-5 -14 L0 0 L5 -14 Z", style: "fill:#f1d7ad;stroke:#514535;stroke-width:1.2" }, pencilBody);
   element("path", { d: "M-1.3 -4 L0 0 L1.3 -4 Z", style: "fill:#514535;stroke:none" }, pencilBody);
   const tip = element("circle", { r: 4, fill: "#749b80", visibility: "hidden" }, svg);
-  const finale = createDrawingFinale(svg, lesson);
+  let finalePlaying = false;
+  const finale = createDrawingFinale(svg, lesson, { onPlayingChange(value) { finalePlaying = value; emit(); } });
+  finale.setSoundEnabled(options.effectsSoundEnabled !== false);
   const steps = lesson.steps;
   const sound = options.sound ?? createPencilSound();
   sound.setEnabled(options.soundEnabled !== false);
@@ -39,37 +52,60 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
   let frameId = null, animationResolve = null;
   const emit = () => {
     if (disposed) return;
+    for (const { node, clipId, afterStep } of occludedNodes) {
+      if (index >= afterStep) node.setAttribute('clip-path', `url(#${clipId})`);
+      else node.removeAttribute('clip-path');
+    }
     for (const { node, afterStep } of labels) node.setAttribute('visibility', index >= afterStep ? 'visible' : 'hidden');
-    onChange({ index, busy, paused });
+    onChange({ index, busy, paused, finalePlaying });
   };
   const path = (item, step) => {
-    const node = element("path", { d: typeof item === "string" ? item : item.d }, drawing);
+    const node = element("path", { d: typeof item === "string" ? item : item.d }, step?.background ? backgroundDrawing : drawing);
     if (step?.tool && step.tool !== "black") {
       const ink = lesson.palette?.find(tool => tool.id === step.tool)?.color;
       if (ink) node.style.stroke = ink;
     }
+    if (Number.isFinite(item.strokeWidth) && item.strokeWidth > 0) node.setAttribute("stroke-width", item.strokeWidth);
     if (item.fill) node.dataset.fill = item.fill;
-    if (step?.part) node.dataset.finishPart = step.part;
+    const part = item.part ?? step?.part;
+    if (part) node.dataset.finishPart = part;
+    if (step?.actor) node.dataset.finishActor = step.actor;
+    if (item.occlusion && occlusionDefs) {
+      const { d, afterStep } = item.occlusion;
+      const clipId = `${prefix}-occlusion-${occludedNodes.length}`;
+      const clip = element('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, occlusionDefs);
+      const [x, y, w, h] = lesson.viewBox.split(/\s+/).map(Number);
+      element('path', {
+        d: `M${x-8} ${y-8} h${w+16} v${h+16} h${-w-16} Z ${d}`,
+        'clip-rule': 'evenodd', 'fill-rule': 'evenodd',
+      }, clip);
+      occludedNodes.push({ node, clipId, afterStep });
+      if (index >= afterStep) node.setAttribute('clip-path', `url(#${clipId})`);
+    }
     return node;
   };
 function buildRegion(part,regionIndex){
- const container=element('g',{'data-region':regionIndex},part.overlay?accents:colors);
+ const container=element('g',{'data-region':regionIndex},part.background?backgroundColors:part.overlay?accents:colors);
+ if(Number.isFinite(part.opacity))container.setAttribute('opacity',Math.max(0,Math.min(1,part.opacity)));
  if(part.part)container.dataset.finishPart=part.part;
+ if(part.actor)container.dataset.finishActor=part.actor;
  const defs=element('defs',{},container);
  let seed=17;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const {fill,d}=part;const i=regionIndex;
   const clip=element('clipPath',{id:`${prefix}-pencil-clip-${i}`,clipPathUnits:'userSpaceOnUse'},defs);
   const shape=element('path',{d,'clip-rule':'evenodd','fill-rule':'evenodd'},clip);
   const group=element('g',{'clip-path':`url(#${prefix}-pencil-clip-${i})`},container);
- if(part.clip){const outerClip=element('clipPath',{id:`${prefix}-outer-clip-${i}`},defs);element('path',{d:part.clip},outerClip);container.setAttribute('clip-path',`url(#${prefix}-outer-clip-${i})`)}
-  const box=shape.getBBox();
+ let outerShape=null;
+ if(part.clip){const outerClip=element('clipPath',{id:`${prefix}-outer-clip-${i}`},defs);outerShape=element('path',{d:part.clip},outerClip);container.setAttribute('clip-path',`url(#${prefix}-outer-clip-${i})`)}
+  let box=shape.getBBox();
+  if(outerShape){const outerBox=outerShape.getBBox();const x=Math.max(box.x,outerBox.x),y=Math.max(box.y,outerBox.y);box={x,y,width:Math.max(0,Math.min(box.x+box.width,outerBox.x+outerBox.width)-x),height:Math.max(0,Math.min(box.y+box.height,outerBox.y+outerBox.height)-y)}}
   // Scan the shape along diagonal rows. Every other row reverses direction.
   const commands=[];let row=0;
   const slope=-0.32;
   for(let y=box.y-6;y<=box.y+box.height+box.width*0.32+6;y+=4.3){
    let run=[];const runs=[];
    for(let x=box.x-3;x<=box.x+box.width+3;x+=2){
-    const py=y+slope*(x-box.x),inside=shape.isPointInFill(new DOMPoint(x,py));
+    const py=y+slope*(x-box.x),point=new DOMPoint(x,py),inside=shape.isPointInFill(point)&&(!outerShape||outerShape.isPointInFill(point));
     if(inside)run.push([x,py]);
     else if(run.length){runs.push(run);run=[]}
    }
@@ -98,6 +134,10 @@ function buildRegion(part,regionIndex){
   }
   return {segments,length:total,fill,cursor:0};
 }
+  // A single child-controlled step can colour several separate shapes in order.
+  // Each keeps its own mask and part tag; other lessons remain single-region.
+  const colorParts = step => step.regions?.map(region => ({ ...step, ...region })) ?? [step];
+  const regionId = (step, index, part) => step.regions ? `${index}-${part}` : index;
 function revealRegion(region,distance){
  const segments=region.segments;
  while(region.cursor<segments.length-1&&distance>=segments[region.cursor].start+segments[region.cursor].length){
@@ -117,12 +157,16 @@ function revealRegion(region,distance){
 
   function redraw() {
     finale.stop();
+    occlusionDefs?.replaceChildren(); occludedNodes.length = 0;
     drawing.replaceChildren(); colors.replaceChildren(); accents.replaceChildren();
+    backgroundColors?.replaceChildren(); backgroundDrawing?.replaceChildren();
     for (let i = 0; i < index; i++) {
       const step = steps[i];
       if (step.kind === "stroke") for (const item of step.paths) {
         const node = path(item, step); if (node.dataset.fill) node.style.fill = node.dataset.fill;
-      } else { const region = buildRegion(step, i); revealRegion(region, region.length); }
+      } else colorParts(step).forEach((part, j) => {
+        const region = buildRegion(part, regionId(step, i, j)); revealRegion(region, region.length);
+      });
     }
     pencil.setAttribute("visibility", "hidden"); tip.setAttribute("visibility", "hidden");
   }
@@ -169,10 +213,14 @@ function revealRegion(region,distance){
         node.style.strokeDasharray = "none"; if (node.dataset.fill) node.style.fill = node.dataset.fill;
       }
     } else {
-      sound.beginStroke();
-      const region = buildRegion(step, index); pencil.setAttribute("visibility", "visible");
-      pencil.querySelector("path").style.fill = region.fill;
-      await animate(Math.max(650, Math.min(7000, region.length * .36)) * pace, token, t => { const point = revealRegion(region, region.length*t); if (!paused) sound.move(point.x, point.y, region.cursor); });
+      const parts = colorParts(step);
+      for (let j = 0; j < parts.length; j++) {
+        if (token !== version || disposed) return;
+        sound.beginStroke();
+        const region = buildRegion(parts[j], regionId(step, index, j)); pencil.setAttribute("visibility", "visible");
+        pencil.querySelector("path").style.fill = region.fill;
+        await animate(Math.max(650, Math.min(7000, region.length * .36)) * pace, token, t => { const point = revealRegion(region, region.length*t); if (!paused) sound.move(point.x, point.y, region.cursor); });
+      }
     }
     if (token !== version || disposed) return;
     tip.setAttribute("visibility", "hidden"); pencil.setAttribute("visibility", "hidden");
@@ -190,7 +238,8 @@ function revealRegion(region,distance){
     reset() { if (!disposed) { stop(); index=0; redraw(); emit(); } },
     togglePause() { if (!disposed && busy) { paused=!paused; sound.stop(); if (!paused) sound.unlock(); emit(); } },
     setSoundEnabled(value) { sound.setEnabled(value); },
+    setEffectsSoundEnabled(value) { finale.setSoundEnabled(value); },
     setSpeed(value) { speed = { slow: 1.65, normal: 1, fast: .6 }[value] ?? 1; },
-    dispose() { stop(); finale.dispose(); sound.dispose(); disposed=true; svg.replaceChildren(); },
+    dispose() { disposed=true; stop(); finale.dispose(); sound.dispose(); svg.replaceChildren(); },
   };
 }

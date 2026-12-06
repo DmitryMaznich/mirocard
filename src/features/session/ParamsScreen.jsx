@@ -1,3 +1,10 @@
+import { ProductsKitchenPreview } from "@/topics/renderers/products/ProductsTask";
+import { PRODUCT_KITCHEN, productLanguage } from "@/topics/renderers/products/modes";
+import { WardrobePreview } from "@/topics/renderers/clothes_sort/WardrobeBoard";
+import { CLOTHES_SORT, getSortVariant, isWardrobeVariant, wardrobeZoneIds } from "@/topics/renderers/clothes_sort/mode";
+import { loadTopicFileUrl } from '@/shared/hooks/useTopicFile';
+import DrawingCover from '@/topics/renderers/drawing/DrawingCover';
+import { FIGURE_GRID_ID, FIGURE_GRID_MODE, normalizeFigureGrid } from '@/topics/renderers/drawing/figureGrid.js';
 import { effectiveRewardSettings } from "../../../shared/reward-policy.mjs";
 import VideoPrizeCard from "@/features/rewards/VideoPrizeCard.jsx";
 import { topicLanguageForStudent, requestTopicLanguage } from "@/features/topics/topicLanguageChoice.js";
@@ -22,6 +29,7 @@ import ModeMethodology from "@/shared/components/ModeMethodology";
 import { getModeGoal } from "@/shared/utils/methodology";
 import ConceptDot from "@/shared/components/ConceptDot";
 import { isGridDrawingMode } from "./gridDrawingModes";
+import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
 import { deriveConcepts, getConceptCards, getFigureFilter, readModeParams, readModeSelectedConceptIds, sessionEndsOnItsOwn, withFigureFilter, writeModeParams } from "@/shared/utils/topicUtils";
 import { getTopicTitle, getInitials } from "@/shared/utils/format";
 import { computeConceptLevel } from "@/features/session/useConceptProgress";
@@ -45,12 +53,21 @@ import { shouldRequestSessionStartPin } from "@/features/session/sessionStartGat
 import { getFigureDifficultyRecommendation } from "@/features/session/figureDifficultyProgress";
 import { getSelectedReadingStories, mergeStoryQuizText, validateStoryQuizText } from "@/topics/renderers/reading/storyQuiz";
 import DrawingColoringSlider from "./DrawingColoringSlider.jsx";
+import FigureGridSettings from "./FigureGridSettings.jsx";
 import DailyOrientationSettings from "@/features/session/DailyOrientationSettings";
 import { allowedEnumValues, applyParamLimits } from "@/topics/paramLimits";
 import { normalizeNumberPathParams, numberPathBoardSizes, numberPathMinForBoard, numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPathConfig.js";
 import ColumnOperandsParam from "./ColumnOperandsParam.jsx";
+import DictationNumbersParam from "./DictationNumbersParam.jsx";
 import TopicLinkScreen from "./TopicLinkScreen.jsx";
-import { resolveOperands } from "@/topics/renderers/column_addition/engine.js";
+import { regroupActions, regroupAnyOn, resolveOperands, resolveRegroup, toggleRegroup } from "@/topics/renderers/column_addition/engine.js";
+import { resolveDictationParams } from "@/topics/renderers/addition_subtraction/dictation.js";
+
+// `showWhen: { key: value }` — or a list of values, any of which shows the setting
+// («Перенос» for «+» and «любой»: `{ operation: ["add", "mixed"] }`)
+function showWhenMatches(actual, expected) {
+  return Array.isArray(expected) ? expected.includes(actual) : actual === expected;
+}
 
 // ─── Recipe start (portions only — no group/chef/edit tooling) ───────────────
 
@@ -384,6 +401,33 @@ function EnumParam({ label, options, labels, value, onChange, disabledValues, in
         })}
       </div>
       {hint ? <div className="param-hint param-hint--ordered">{hint}</div> : null}
+    </div>
+  );
+}
+
+// «Перенос / заём» of «Столбик — Тренажёр» (owner, 2026-11-26): one row — «Перенос» and «Заём» switch
+// on and off, «любой» mixes; the button the sign has no use for is off (engine.js toggleRegroup).
+function RegroupParam({ label, labels, operation, regroup, onChange, info, onShowInfo }) {
+  const actions = regroupActions(operation);
+  const anyOn = regroupAnyOn(regroup, operation);
+  const pressed = { carry: !anyOn && regroup.carry === "with", borrow: !anyOn && regroup.borrow === "with", any: anyOn };
+  return (
+    <div className="param-row">
+      <ParamLabel label={label} info={info} onShowInfo={onShowInfo} />
+      <div className="param-enum-group">
+        {["carry", "borrow", "any"].map((b) => (
+          <button
+            key={b}
+            type="button"
+            aria-pressed={pressed[b]}
+            className={`enum-btn ${pressed[b] ? "enum-btn--active" : ""}`}
+            disabled={b !== "any" && !actions.includes(b)}
+            onClick={() => onChange(toggleRegroup(regroup, operation, b))}
+          >
+            {labels?.[b] ?? b}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -833,6 +877,25 @@ function BooleanParam({ label, hint, value, onChange, disabled, info, onShowInfo
       </div>
       {hint ? <div className="param-hint param-hint--under-row">{hint}</div> : null}
     </>
+  );
+}
+
+// `block: { ru: "Голос называет" }` on boolean params: the consecutive on/off choices of one kind as ticks in one plate under a
+// small title (propis2 dictation, 2026-12-06: «what the voice says» — signs, capitals), instead of a card with a switch and a hint each.
+function CheckBlock({ title, items }) {
+  return (
+    <div className="param-plate param-check-block">
+      <div className="param-check-block__title">{title}</div>
+      {items.map(({ key, label, value, disabled, onChange, info, onShowInfo }) => (
+        <div key={key} className={`param-row param-check-row${disabled ? " param-row--disabled" : ""}`}>
+          <button type="button" role="checkbox" aria-checked={Boolean(value)} className={`param-check${value ? " param-check--on" : ""}`} disabled={disabled} onClick={() => onChange(!value)}>
+            <span className="param-check__box" aria-hidden="true" />
+            <span className="param-label">{label}</span>
+          </button>
+          {info ? <ParamLabel label="" info={info} onShowInfo={(x) => onShowInfo({ ...x, title: label })} /> : null}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -1547,7 +1610,7 @@ function ComparisonParams({ params, onChange }) {
   );
 }
 
-export default function ParamsScreen() {
+export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {}) {
   const { t: tr } = useUiTranslation();
   const { enabled: preview } = useTopicUiPreview();
   const setScreen              = useAppStore((s) => s.setScreen);
@@ -1568,6 +1631,8 @@ export default function ParamsScreen() {
 
   const topicRecord = topicRecords.find((r) => r.meta.id === activeTopicId);
   const mode        = topicRecord?.modes.find((m) => m.id === activeModeId);
+  const isFigureGrid = mode?.type === FIGURE_GRID_MODE;
+  const gridCard = isFigureGrid ? topicRecord.cards.find(card => card.id === FIGURE_GRID_ID) : null;
   const isReading   = topicRecord?.meta.renderer === "reading";
   const isShortStories = activeTopicId === "reading_short_stories";
   const activeText  = isReading
@@ -1740,15 +1805,46 @@ export default function ParamsScreen() {
         out[key] = resolveOperands({ operands: saved[key], digits: saved.digits });
         continue;
       }
+      if (def.type === "column_regroup") continue; // draws carry / borrow, holds no value of its own
+      if ((key === "carry" || key === "borrow") && mode?.type === "column_arithmetic") {
+        // settings saved before 2026-11-26 carry one «Перенос / заём» (carryMode) for both actions
+        out[key] = resolveRegroup(saved)[key];
+        continue;
+      }
+      if (def.type === "dictation_numbers") {
+        // settings saved before 2026-11-25 carry «Максимальное число» (maxNumber); with them the
+        // other two settings of the cells change too (dictation.js resolveDictationParams)
+        const resolved = resolveDictationParams(saved);
+        out[key] = resolved.numbers;
+        if (saved.operation == null && mode?.params?.operation) out.operation = resolved.operation;
+        continue;
+      }
+      if (key === "stick" && mode?.type === "operation_result" && saved.stick == null) {
+        // «Счётная палка» (2026-11-28) replaced «Кнопка счётного помощника» (showHelper) and a day-old
+        // «Счётная палка на экране» (stickAlways): either one on reads as «Всегда на экране» (engine.js)
+        out[key] = saved.showHelper || saved.stickAlways ? "always" : def.default;
+        continue;
+      }
+      if (key === "crossTen" && mode?.type === "operation_audio") {
+        // «Через десяток» saved before 2026-11-26 was none / cross / mixed (dictation.js)
+        out[key] = resolveDictationParams(saved).crossTen;
+        continue;
+      }
       out[key] = saved[key] ?? def.default ?? (def.type === "number" ? def.min : def.values?.[0]);
     }
     // «Видео в конце занятия» is not a declared mode option: kept with the params like figureFilters
     if (saved.videoAtEnd === true) out.videoAtEnd = true;
+    if (isFigureGrid) {
+      out.figureGrid = normalizeFigureGrid(saved.figureGrid ?? link.params?.byMode?.drawing_steps?.figureGrid);
+    } else if (mode?.type === "drawing_steps" && saved.figureGrid) {
+      out.figureGrid = saved.figureGrid;
+    }
     return mode?.type === "number_path" ? normalizeNumberPathParams(out) : out;
   }
 
   const [params,         setParams]        = useState(getInitialParams);
   const rewardPerPath = mode?.type === "number_path" && numberPathRewardPerCard(params.boardSize);
+  const rewardPerMatrix = mode?.type === GRAPHIC_MATRIX_MODE;
   // Mutually dependent settings (limitBy): a value that no longer fits the
   // other setting — «изменение до 10» with numbers up to 5 — becomes the
   // largest one that fits, and is saved that way.
@@ -1761,6 +1857,8 @@ export default function ParamsScreen() {
   // «Видео в конце занятия» (owner, 2026-11-04): on top of the series videos, a session that ends on
   // its own offers «Смотреть видео» on the summary when it was gone through to the end. Kept with the
   // mode's params (link.params), so it rides the existing sync and lands in the session's paramsSnapshot.
+  const isKitchen = mode?.type === PRODUCT_KITCHEN;
+  const isWardrobe = mode?.type === CLOTHES_SORT && isWardrobeVariant(getSortVariant(params));
   const endsOnItsOwn = sessionEndsOnItsOwn(mode, topicRecord?.meta.renderer);
   const studentRewardSettings = effectiveRewardSettings(student?.rewardSettings);
   const rewardLossMode = studentRewardSettings.lossMode;
@@ -1867,22 +1965,23 @@ export default function ParamsScreen() {
     // matches on identity and would otherwise silently resurrect the old task list and
     // old answersPerStar/strictStars. An unchanged round-trip (just opened Настройки
     // and left) must still resume normally, so only clear when settings really differ.
+    const launchParams = drawingCard ? { ...params, drawingCardId: drawingCard.id } : params;
     const baseline = {
-      params: getInitialParams(),
+      params: drawingCard ? { ...getInitialParams(), drawingCardId: readModeParams(link.params, mode).drawingCardId } : getInitialParams(),
       videoRewardEnabled: hideVideoReward ? false : (link.videoRewardEnabled ?? true),
       rewardLossMode,
       answersPerStar: link.answersPerStar ?? 1,
       strictStars: link.strictStars ?? true,
     };
-    const current = { params, videoRewardEnabled: hideVideoReward ? false : videoReward, answersPerStar, strictStars, rewardLossMode };
-    if (sessionSettingsChanged(current, baseline)) {
+    const current = { params: launchParams, videoRewardEnabled: hideVideoReward ? false : videoReward, answersPerStar, strictStars, rewardLossMode };
+    if (((drawingCard || isFigureGrid) && sessionReturnScreen !== 'session') || sessionSettingsChanged(current, baseline)) {
       clearActiveSessionSnapshot();
       getDb().then((db) => clearPersistedActiveSessionSnapshot(db)).catch(() => {});
     }
 
     persistStudentTopicLink(activeStudentId, activeTopicId, {
-      params: writeModeParams(topicRecord.languageContract ? { ...link.params, topicContentLanguage: topicLanguageForStudent(topicRecord) } : link.params, mode, params),
-      videoRewardEnabled: hideVideoReward ? false : videoReward,
+      params: writeModeParams(topicRecord.languageContract ? { ...link.params, topicContentLanguage: topicLanguageForStudent(topicRecord) } : link.params, mode, launchParams),
+      ...(!isFigureGrid && { videoRewardEnabled: hideVideoReward ? false : videoReward }),
       answersPerStar,
       strictStars,
     });
@@ -1951,9 +2050,9 @@ export default function ParamsScreen() {
       {Object.entries(mode.params ?? {}).map(([key, def]) => {
         // (a choice of one: «Мои языки» left a single language — propis2/myLanguagesView.js)
         if (def.hidden) return null;
-        if (def.showWhen && !Object.entries(def.showWhen).every(([condition, expected]) => (
-          params[condition] ?? mode.params[condition]?.default
-        ) === expected)) return null;
+        if (def.showWhen && !Object.entries(def.showWhen).every(([condition, expected]) => showWhenMatches(
+          params[condition] ?? mode.params[condition]?.default, expected,
+        ))) return null;
         if (def.type === "story_quiz") {
           return (
             <StoryQuizEditorParam
@@ -2147,7 +2246,7 @@ export default function ParamsScreen() {
     </>
   ) : (
     <>
-      {!isShortStories && !modeHasCategoryParam && !mode?.hideConceptPicker && preview && (
+      {!drawingCard && !isShortStories && !modeHasCategoryParam && !mode?.hideConceptPicker && preview && (
         // New interface: how many cards go into the lesson, no mastery dots —
         // those stay on the picker «Изменить» opens (owner, 2026-11-18).
         <button type="button" className="param-row topic-ui-param-pick" onClick={() => setScreen("concepts")}>
@@ -2172,7 +2271,7 @@ export default function ParamsScreen() {
           <span className="topic-ui-param-pick__action">{tr("setup.edit")}<ChevronRightIcon size={15} /></span>
         </button>
       )}
-      {!isShortStories && !modeHasCategoryParam && !mode?.hideConceptPicker && !preview && (
+      {!drawingCard && !isShortStories && !modeHasCategoryParam && !mode?.hideConceptPicker && !preview && (
         <div className="param-row param-row--block">
           <div className="param-label">{tr(topicRecord?.meta?.conceptNoun === "letters" ? "setup.letters" : "setup.concepts")}</div>
           <div className="param-concept-col">
@@ -2241,7 +2340,7 @@ export default function ParamsScreen() {
           if (def.type === "concept_selector" || def.type === "content_language") return null;
           if (def.showWhen) {
             const [condKey, condVal] = Object.entries(def.showWhen)[0];
-            if ((params[condKey] ?? mode.params?.[condKey]?.default) !== condVal) return null;
+            if (!showWhenMatches(params[condKey] ?? mode.params?.[condKey]?.default, condVal)) return null;
           }
           const isDisabled = def.disabledWhen
             ? Object.entries(def.disabledWhen).some(([condKey, condValue]) => (params[condKey] ?? mode.params?.[condKey]?.default) === condValue)
@@ -2307,6 +2406,20 @@ export default function ParamsScreen() {
               />
             );
           }
+          if (def.type === "column_regroup") {
+            return (
+              <RegroupParam
+                key={key}
+                label={setupText(def.label) || key}
+                labels={setupLabels(def.labels)}
+                operation={params.operation ?? mode.params?.operation?.default}
+                regroup={resolveRegroup(params)}
+                onChange={(r) => setParams((p) => ({ ...p, ...r }))}
+                info={setupInfo(def.info)}
+                onShowInfo={setActiveInfo}
+              />
+            );
+          }
           if (def.type === "column_operands") {
             const label = setupText(def.label) || key;
             return (
@@ -2316,7 +2429,23 @@ export default function ParamsScreen() {
                 labelNode={<ParamLabel label={label} info={setupInfo(def.info)} onShowInfo={setActiveInfo} />}
                 value={params[key]}
                 operation={params.operation ?? mode.params?.operation?.default}
-                carryMode={params.carryMode ?? mode.params?.carryMode?.default}
+                regroup={resolveRegroup(params)}
+                onOperationChange={(v) => setParams((p) => ({ ...p, operation: v }))}
+                onChange={(v) => setParams((p) => ({ ...p, [key]: v }))}
+              />
+            );
+          }
+          if (def.type === "dictation_numbers") {
+            const label = setupText(def.label) || key;
+            return (
+              <DictationNumbersParam
+                key={key}
+                label={label}
+                labelNode={<ParamLabel label={label} info={setupInfo(def.info)} onShowInfo={setActiveInfo} />}
+                value={params[key]}
+                operation={params.operation ?? mode.params?.operation?.default}
+                crossTen={params.crossTen ?? mode.params?.crossTen?.default}
+                onOperationChange={(v) => setParams((p) => ({ ...p, operation: v }))}
                 onChange={(v) => setParams((p) => ({ ...p, [key]: v }))}
               />
             );
@@ -2454,9 +2583,25 @@ export default function ParamsScreen() {
           }
         }
 
+        // `block` (CheckBlock): rendered once, where its first visible member stands
+        const shown = (def) => !def.showWhen || Object.entries(def.showWhen).every(([k, v]) => showWhenMatches(params[k] ?? mode.params?.[k]?.default, v));
+        const blockDone = new Set();
+        const renderEntry = ([key, def]) => {
+          if (!def.block || def.type !== "boolean") return renderParam(key, def);
+          if (!shown(def)) return null;
+          const name = setupText(def.block);
+          if (blockDone.has(name)) return null;
+          blockDone.add(name);
+          const items = ungrouped.filter(([, d]) => d.block && d.type === "boolean" && setupText(d.block) === name && shown(d)).map(([k, d]) => ({
+            key: k, label: setupText(d.label) || k, value: params[k] ?? d.default ?? false, disabled: d.dependsOn ? !params[d.dependsOn] : false,
+            onChange: (v) => setParams((p) => ({ ...p, [k]: v })), info: setupInfo(d.info), onShowInfo: setActiveInfo,
+          }));
+          return <CheckBlock key={`block:${name}`} title={name} items={items} />;
+        };
+
         return (
           <>
-            {ungrouped.map(([key, def]) => renderParam(key, def))}
+            {ungrouped.map(renderEntry)}
             {Object.entries(sectionMap).map(([sectionName, entries]) => (
               <div key={sectionName} className="param-section">
                 <div className="param-section__header">{setupText(sectionName)}</div>
@@ -2494,19 +2639,20 @@ export default function ParamsScreen() {
   const isOn = (key) => Boolean(params[key] ?? mode?.params?.[key]?.default);
   const unmetStartRequirement = (mode?.startRequires ?? []).find((req) => (!req.when || req.when.some(isOn)) && !req.anyOf.some(isOn));
   const needsContentLanguage = Boolean(topicRecord?.languageContract) && !availableContentLanguages(topicRecord, mode?.id).includes(topicLanguageForStudent(topicRecord));
-  const isStartDisabled = needsContentLanguage || sentenceListEmpty || textListEmpty || poolEmpty || !myPeopleReady || (storyQuizValidation && !storyQuizValidation.valid) || isManualFigureSetTooSmall || Boolean(unmetStartRequirement);
+  const isStartDisabled = (isFigureGrid && !gridCard?.lesson?.availablePencils) || needsContentLanguage || sentenceListEmpty || textListEmpty || poolEmpty || !myPeopleReady || (storyQuizValidation && !storyQuizValidation.valid) || isManualFigureSetTooSmall || Boolean(unmetStartRequirement);
 
   // a mode that moved to another topic (the checks → «Контрольные по математике»); here, after every hook
   if (mode?.type === "topic_link") return <TopicLinkScreen mode={mode} onBack={() => setScreen("modes")} />;
 
   return (
-    <div className={preview ? "screen topic-ui-params" : "screen"}>
-      <div className="screen-header">
-        <button className="back-btn" onClick={() => setScreen(modeBackScreen)}><BackArrowIcon /></button>
-        <h1 className="screen-title">{modeTitle}</h1>
+    <div className={["screen", preview && "topic-ui-params", drawingCard && "drawing-settings-screen"].filter(Boolean).join(" ")}>
+      <div className={drawingCard ? "screen-header drawing-settings-header" : "screen-header"}>
+        <button className="back-btn" onClick={() => onDrawingBack ? onDrawingBack() : setScreen(modeBackScreen)}><BackArrowIcon /></button>
+        <h1 className="screen-title">{drawingCard ? tr("setup.drawingSettings") : modeTitle}</h1>
         <button className="header-info-btn" onClick={() => setShowModeInfo(true)} title={tr("mode.about")}>?</button>
       </div>
 
+      {drawingCard && <div className="drawing-launch-summary"><DrawingCover card={drawingCard} topicId={activeTopicId} loadTopicFileUrl={loadTopicFileUrl} /></div>}
       {needsContentLanguage && <div className="param-hint" role="alert"><p>{tr("topicLanguage.required")}</p><button className="link-btn" onClick={() => requestTopicLanguage({ record: topicRecord })}>{tr("topicLanguage.change")}</button></div>}
       <div className="params-layout">
         {/* Left info column — visible only on tablet via CSS */}
@@ -2543,7 +2689,13 @@ export default function ParamsScreen() {
         {/* Right settings column */}
         <div className="params-settings-col">
           <div className="params-body">
+            {gridCard?.lesson?.availablePencils && (
+              <FigureGridSettings options={params.figureGrid} palette={gridCard.lesson.availablePencils}
+                onChange={figureGrid => setParams(previous => ({ ...previous, figureGrid }))} />
+            )}
             {paramsContent}
+            {isWardrobe && <WardrobePreview zones={wardrobeZoneIds(getSortVariant(params))} />}
+            {isKitchen && <ProductsKitchenPreview params={params} language={productLanguage(params)} topicId={activeTopicId} />}
             {isManualFigureSetTooSmall && (
               <div className="param-hint" role="alert">{tr("setup.minimumFigures", { count: MIN_FIGURES_FOR_REWARD })}</div>
             )}
@@ -2576,17 +2728,18 @@ export default function ParamsScreen() {
               <VideoPrizeCard
                 enabled={videoReward}
                 onEnabled={setVideoReward}
-                showSeries={mode.evaluation !== "none" && !rewardPerPath}
+                showSeries={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
                 answersPerStar={answersPerStar}
                 onAnswersPerStar={setAnswersPerStar}
-                showAtEnd={!isGridDrawingMode(mode.type) && mode.evaluation !== "none" && endsOnItsOwn}
+                showAtEnd={!isWardrobe && !isKitchen && !isGridDrawingMode(mode.type) && mode.evaluation !== "none" && endsOnItsOwn}
                 atEnd={params.videoAtEnd === true}
                 onAtEnd={(on) => setParams((p) => ({ ...p, videoAtEnd: on }))}
-                showStrict={mode.evaluation !== "none" && !rewardPerPath}
+                showStrict={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath}
                 strict={strictStars}
                 onStrict={setStrictStars}
-                rules={mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
-                note={rewardPerPath ? tr("setup.rewardPerPathNote") : null}
+                strictInfo={rewardPerMatrix ? tr("setup.matrixStrictInfo") : undefined}
+                rules={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
+                note={rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : null}
                 onShowInfo={setActiveInfo}
               />
             </div>

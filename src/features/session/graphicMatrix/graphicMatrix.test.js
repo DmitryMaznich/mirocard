@@ -6,6 +6,7 @@ import { openDb } from "@/core/db";
 import { getTopicRecord, importTopic } from "@/topics/topicLoader";
 import { buildGeneratedSessionState, resolveModeSelection } from "../useSessionEngine";
 import { handleAdvance, handleAnswer, handleStreakReset } from "../sessionEngine";
+import { createActiveSessionSnapshot, restoreActiveSessionState } from "../activeSession.js";
 import { evaluateMatrixStroke, matrixCellTargets, sampleLines } from "./model";
 
 const storageTopic = "symmetry_draw";
@@ -21,16 +22,17 @@ async function install() {
   return importTopic(db, deck, app.version);
 }
 
-function sessionFor(topicRecord, boardSize, answersPerStar = 1) {
+function sessionFor(topicRecord, boardSize, { answersPerStar = 1, strictStars = true, lossMode = "one" } = {}) {
   const mode = topicRecord.modes.find(({ id }) => id === matrixMode);
   const link = {
     params: { byMode: { [matrixMode]: { boardSize } } },
     selectedConceptIds: ["yachta"],
-    answersPerStar,
+    answersPerStar, strictStars,
   };
   const selected = resolveModeSelection(topicRecord, mode, link, false, null);
   return buildGeneratedSessionState({
-    topicRecord, mode, activeTopicId: storageTopic, activeStudentId: "student", link, ...selected,
+    topicRecord, mode, activeTopicId: storageTopic, activeStudentId: "student",
+    activeStudent: { rewardSettings: { lossMode } }, link, ...selected,
   });
 }
 
@@ -117,20 +119,37 @@ describe("graphic matrix", () => {
     expect(stroke([[12, 80], [85, 80]], [accepted, second]).kind).toBe("extra");
   });
 
-  it.each([1, 2, 3])("credits complete fields at 5 × %i and blocks credit after in-place corrections", async (answersPerStar) => {
+  it.each([
+    { strictStars: false, lossMode: "all", remainingStars: 3 },
+    { strictStars: true, lossMode: "one", remainingStars: 2 },
+    { strictStars: true, lossMode: "all", remainingStars: 0 },
+  ])("credits corrected matrices with strict counting $strictStars and loss $lossMode", async ({ strictStars, lossMode, remainingStars }) => {
     const topic = await install();
-    let state = sessionFor(topic, "2x2", answersPerStar);
-    expect(state.answersPerStar).toBe(answersPerStar);
+    let state = sessionFor(topic, "2x2", { answersPerStar: 3, strictStars, lossMode });
+    expect(state.answersPerStar).toBe(1);
+    for (let i = 0; i < 3; i += 1) state = handleAdvance(handleAnswer(state, true));
+
     const { taskIndex, taskRetry } = state;
     state = handleStreakReset(state, "graphic_matrix_board", "graphic_matrix_board");
-    expect(state).toMatchObject({ status: "task_active", taskIndex, incorrectCount: 1 });
+    expect(state).toMatchObject({ status: "task_active", taskIndex, incorrectCount: 1, streakCount: remainingStars, rewardEarnedCount: 0 });
     expect(state.taskRetry).toBe(taskRetry);
     state = handleAdvance(handleAnswer(state, true));
-    expect(state.streakCount).toBe(0);
-    for (let i = 1; i <= 5 * answersPerStar; i += 1) {
+    expect(state.streakCount).toBe(remainingStars + 1);
+    for (let stars = remainingStars + 2; stars <= 5; stars += 1) {
       state = handleAdvance(handleAnswer(state, true));
-      expect(state.rewardEarnedCount).toBe(i === 5 * answersPerStar ? 1 : 0);
+      expect(state.rewardEarnedCount).toBe(stars === 5 ? 1 : 0);
     }
-    expect(state.status).toBe("task_active");
+    expect(state).toMatchObject({ status: "task_active", streakCount: 0 });
+  });
+
+  it("keeps the displayed stars when resuming an old matrix session", async () => {
+    const topic = await install();
+    const previous = { ...sessionFor(topic, "4x4"), answersPerStar: 3, streakCount: 13, taskIndex: 5 };
+    const context = { studentId: "student", topicId: storageTopic, modeId: matrixMode, topicVersion: topic.meta.version };
+    const restored = restoreActiveSessionState(createActiveSessionSnapshot(context, previous), context);
+    expect(restored).toMatchObject({ answersPerStar: 1, streakCount: 4, taskIndex: 5 });
+    const corrected = handleAnswer(handleStreakReset({ ...restored, strictStars: false }), true);
+    expect(corrected).toMatchObject({ streakCount: 0, rewardEarnedCount: 1 });
+    expect(handleAnswer(corrected, true).rewardEarnedCount).toBe(1);
   });
 });

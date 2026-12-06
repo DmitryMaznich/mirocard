@@ -5,6 +5,11 @@ import { useAppStore } from "@/core/store";
 import { api } from "@/core/api";
 import { aggregateStatistics } from "../../../shared/session-statistics.mjs";
 import HomeScreen from "./HomeScreen";
+// These tests cover the previous interface, still offered as «Прежний
+// интерфейс» during the transition (docs/topic-ui-preview.md); the new one,
+// the default since 2026-11-29, has its own *.preview tests.
+vi.mock("@/core/topicUiPreview", async (original) => ({ ...(await original()), useTopicUiPreview: () => ({ enabled: false, setEnabled: () => true }) }));
+
 
 vi.mock("@/core/api", () => ({ api: { get: vi.fn() } }));
 vi.mock("@/core/syncApi", () => ({ flushQueue: vi.fn().mockResolvedValue(undefined) }));

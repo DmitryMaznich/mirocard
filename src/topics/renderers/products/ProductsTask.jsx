@@ -1,0 +1,307 @@
+import { useEffect, useRef, useState } from "react";
+import { useTopicFile } from "@/shared/hooks/useTopicFile";
+import Button from "@/shared/components/Button";
+import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WORD, groups, productsText } from "./modes";
+import { isDrawerFood, kitchenStep, kitchenSteps } from "./engine";
+import Kitchen from "./Kitchen";
+import "./products.css";
+
+const words = {
+  ...groups,
+  milk: ["Из молока", "Iz mleka", "From milk"],
+  meat: ["Из мяса", "Iz mesa", "From meat"],
+  fish: ["Из рыбы", "Iz rib", "From fish"],
+  fresh: ["Свежие", "Sveže", "Fresh"],
+  frozen: ["Замороженные", "Zamrznjeno", "Frozen"],
+  canned: ["Консервы", "Konzerve", "Canned"],
+  hint: ["Показать подсказку", "Pokaži namig", "Show a hint"],
+  helped: ["С подсказкой", "Z namigom", "With help"],
+  labelSupport: ["С опорой на подписи", "Z oporo na napise", "With name support"],
+  sound: ["Повторить название", "Ponovi ime", "Repeat the name"],
+  listen: ["Послушай название", "Poslušaj ime", "Listen to the name"],
+  unavailable: ["Звук недоступен. Название показано как помощь.", "Zvok ni na voljo. Ime je prikazano kot pomoč.", "Audio is unavailable. The name is shown as help."],
+  intro: ["Посмотри и послушай", "Poglej in poslušaj", "Look and listen"],
+  find: ["Покажи продукт", "Pokaži živilo", "Find the food"],
+  word: ["Выбери слово", "Izberi besedo", "Choose the word"],
+  sort: ["К какой группе относится?", "V katero skupino spada?", "Which group does it belong to?"],
+  pack: ["В каком виде продукт?", "V kakšni obliki je živilo?", "How is this food prepared?"],
+  origin: ["Из чего сделан продукт?", "Iz česa je živilo narejeno?", "What is this food made from?"],
+  finish: ["Готово", "Končano", "Done"],
+  next: ["Дальше", "Naprej", "Next"],
+  prev: ["Назад", "Nazaj", "Back"],
+  correct: ["Верно", "Pravilno", "Correct"],
+  retry: ["Посмотри ещё раз", "Poglej še enkrat", "Take another look"],
+  picture: ["Картинка", "Slika", "Picture"],
+};
+
+const icons = {
+  sound: "M3 9h4l5-4v14l-5-4H3V9Zm13 0a4 4 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12",
+  hint: "M9 18h6m-5 3h4m-2-18a6 6 0 0 0-6 6c0 3 3 4 3 6h6c0-2 3-3 3-6a6 6 0 0 0-6-6Z",
+  next: "M4 12h15m-6-6 6 6-6 6",
+  prev: "M20 12H5m6-6-6 6 6 6",
+  check: "m5 12 4 4L19 6",
+};
+
+function Icon({ name }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[name]} /></svg>;
+}
+
+function Control({ name, label, onClick, disabled, active, caption = false }) {
+  return <button type="button" className={`products-control${caption ? " products-control--caption" : ""}`}
+    aria-label={label} title={label} data-active={active} disabled={disabled} onClick={onClick}>
+    <Icon name={name} />{caption && <span>{label}</span>}
+  </button>;
+}
+
+function ProductPhoto({ product, topicId, language, showLabel = true }) {
+  const { variant } = product;
+  const src = useTopicFile(topicId, variant.image);
+  const position = variant.label;
+  const text = productsText(product.packageName ?? product.names, language);
+  return <div className="products-photo">
+    {src && <img src={src} alt="" draggable={false} />}
+    {src && position && showLabel && <span className="products-label" lang={language}
+      style={{ "--left": `${position.x}%`, "--top": `${position.y}%`, "--width": `${position.width}%`, "--size": `${position.size}cqw`,
+        "--label-ink": position.ink, "--label-paper": position.paper }} aria-hidden="true">{text}</span>}
+  </div>;
+}
+
+export function ProductsKitchenPreview({ params, language, topicId }) {
+  const board = kitchenSteps[kitchenStep(params)];
+  return <Kitchen preview step={kitchenStep(params)} scene={board.scene} zones={board.zones} veiled={board.veiled} language={language} topicId={topicId} />;
+}
+
+function flyingCopy(node, left, top) {
+  const photo = node.querySelector(".products-photo");
+  const copy = photo?.cloneNode(true);
+  if (!copy) return null;
+  const width = photo.getBoundingClientRect().width;
+  if (width) copy.style.width = `${Math.min(Math.max(width * .8, 90), 220)}px`;
+  copy.classList.add("products-fly");
+  copy.setAttribute("aria-hidden", "true");
+  copy.style.left = `${left}px`;
+  copy.style.top = `${top}px`;
+  document.body.append(copy);
+  return copy;
+}
+
+export default function ProductsTask({
+  task, topicId, sessionStatus, interactionDisabled, playTopicFile, soundEnabled, stopTopicAudio, playFeedback,
+  adultConfirmAdvance, tapToAdvance, onCorrect, onMistake, onAdvance, onPrevious, onFinishWardrobe,
+}) {
+  const { product, language, type } = task;
+  const text = key => productsText(words[key], language);
+  const title = productsText(product.names, language);
+  const sorting = type === PRODUCT_SORT;
+  const kitchen = type === PRODUCT_KITCHEN;
+  const intro = type === PRODUCT_INTRO;
+  const pictureChoice = type === PRODUCT_FIND;
+  const listening = pictureChoice && task.cue !== "read";
+  const autoplay = intro || sorting || kitchen || listening;
+  const answerStatus = sessionStatus === "answer_correct";
+  const completed = kitchen && sessionStatus === "deck_exhausted";
+  const audioFile = product.audio[language];
+  const [audioStatus, setAudioStatus] = useState(autoplay && soundEnabled ? "playing" : "idle");
+  const [mistake, setMistake] = useState({ count: 0, zone: null });
+  const [hint, setHint] = useState(false);
+  const [assisted, setAssisted] = useState(false);
+  const [hovering, setHovering] = useState(null);
+  const [hintLevel, setHintLevel] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const submitted = useRef(false);
+  const scene = useRef(null);
+  const current = useRef(null);
+  const drag = useRef(null);
+  const flight = useRef(null);
+  const audioRequest = useRef(0);
+
+  // Playback failure must never leave the answer controls locked. In a
+  // listening task the visible fallback is explicitly counted as assistance.
+  useEffect(() => {
+    if (!autoplay || !soundEnabled || completed) return undefined;
+    const token = ++audioRequest.current;
+    Promise.resolve().then(() => playTopicFile(topicId, audioFile)).then(played => {
+      if (audioRequest.current === token) setAudioStatus(played ? "ready" : "unavailable");
+    }).catch(() => {
+      if (audioRequest.current === token) setAudioStatus("unavailable");
+    });
+    return () => { audioRequest.current += 1; stopTopicAudio(); };
+  }, [autoplay, soundEnabled, completed, topicId, audioFile, playTopicFile, stopTopicAudio]);
+
+  useEffect(() => () => {
+    audioRequest.current += 1;
+    stopTopicAudio();
+    drag.current?.copy?.remove();
+    flight.current?.remove();
+  }, [stopTopicAudio]);
+
+  const blocked = interactionDisabled || answerStatus || completed;
+  const fallback = listening && (!soundEnabled || audioStatus === "unavailable");
+  const withHelp = Boolean(assisted || hint || hintLevel || fallback || task.labelSupport);
+  const mark = zone => zone === task.correct && (answerStatus || completed) ? "correct"
+    : zone === task.correct && hint ? "hint" : mistake.zone === zone ? "wrong" : undefined;
+
+  function repeat() {
+    if (pictureChoice && !listening) setAssisted(true);
+    const token = ++audioRequest.current;
+    setAudioStatus("playing");
+    Promise.resolve().then(() => playTopicFile(topicId, audioFile)).then(played => {
+      if (token === audioRequest.current) setAudioStatus(played ? "ready" : "unavailable");
+    }).catch(() => {
+      if (token === audioRequest.current) setAudioStatus("unavailable");
+    });
+  }
+
+  function fly(zone, from) {
+    if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const shelves = [...(scene.current?.querySelectorAll(`[data-kept="${zone}"]`) ?? [])];
+    const target = shelves.find(shelf => !shelf.dataset.drawer || (shelf.dataset.drawer === "true") === isDrawerFood(product)) ?? shelves[0];
+    const source = current.current;
+    if (!target || !source) return;
+    const origin = from ?? source.getBoundingClientRect();
+    const destination = target.getBoundingClientRect();
+    const x = origin.left + origin.width / 2;
+    const y = origin.top + origin.height / 2;
+    const copy = flyingCopy(source, x, y);
+    if (!copy) return;
+    if (typeof copy.animate !== "function") { copy.remove(); return; }
+    flight.current = copy;
+    copy.animate([
+      { transform: "translate(-50%, -50%) scale(1.05)" },
+      { transform: `translate(calc(-50% + ${destination.left + destination.width * .5 - x}px), calc(-50% + ${destination.bottom - destination.height * .2 - y}px)) scale(.42)`, opacity: .8 },
+    ], { duration: 480, easing: "ease-in-out", fill: "forwards" }).onfinish = () => copy.remove();
+  }
+
+  function choose(zone, from) {
+    if (blocked || submitted.current) return;
+    if (zone !== task.correct) {
+      setMistake(previous => ({ count: previous.count + 1, zone }));
+      onMistake(product.id, product.id);
+      return;
+    }
+    submitted.current = true;
+    stopTopicAudio();
+    if (kitchen) fly(zone, from);
+    if (!withHelp) playFeedback?.("correct");
+    onCorrect(product.id, product.id, { assisted: withHelp, ...(sorting ? { autoAdvance: true, autoAdvanceDelayMs: 900 } : {}) });
+  }
+
+  function startDrag(event) {
+    if (blocked || event.button !== 0 || !event.isPrimary) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+  function moveDrag(event) {
+    const moving = drag.current;
+    if (moving?.id !== event.pointerId) return;
+    if (!moving.copy && Math.hypot(event.clientX - moving.x, event.clientY - moving.y) > 8) {
+      moving.copy = flyingCopy(event.currentTarget, event.clientX, event.clientY);
+      if (moving.copy) setDragging(true);
+    }
+    if (!moving.copy) return;
+    moving.copy.style.left = `${event.clientX}px`;
+    moving.copy.style.top = `${event.clientY}px`;
+    const zone = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-zone]");
+    setHovering(zone && scene.current?.contains(zone) ? zone.dataset.zone : null);
+  }
+  function endDrag(event) {
+    const moving = drag.current;
+    if (moving?.id !== event.pointerId) return;
+    const origin = moving.copy?.getBoundingClientRect();
+    drag.current = null;
+    moving.copy?.remove();
+    setHovering(null);
+    setDragging(false);
+    if (!origin || event.type === "pointercancel") return;
+    const zone = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-zone]");
+    if (zone && scene.current?.contains(zone)) choose(zone.dataset.zone, origin);
+  }
+
+  // The kitchen: the purchase comes out of the bag onto the table, its word above it, 💡 in the corner. The
+  // hint has steps — first the food already standing in the right place lifts up, then the place itself
+  // pulses. A mistake changes nothing on the screen (no red): the purchase stays on the table.
+  function renderKitchen() {
+    // A session saved before deck 1.2.0 has no seed / scene.
+    const before = [...(task.seed ?? []), ...task.placed];
+    const stored = answerStatus || completed ? [...before, { product, zone: task.correct }] : before;
+    const sample = [...stored].reverse().find(item => item.zone === task.correct && item.product.id !== product.id);
+    const pulse = hintLevel >= (sample ? 2 : 1);
+    const states = Object.fromEntries(task.zones.map(zone => [zone,
+      zone === task.correct && (answerStatus || completed) ? "correct"
+        : hovering === zone ? "over"
+          : zone === task.correct && pulse ? "hint" : undefined]));
+    const maxHint = sample ? 2 : 1;
+    const hintButton = !completed && <button type="button" className="pk-hint-button" aria-label={text("hint")} title={text("hint")}
+      data-used={hintLevel > 0} disabled={blocked || hintLevel >= maxHint}
+      onClick={() => { setHintLevel(level => Math.min(level + 1, maxHint)); setAssisted(true); }}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.hint} /></svg></button>;
+    const onTable = !completed && <div ref={current} key={product.id}
+      className={`pk-on-table${dragging ? " pk-on-table--ghost" : ""}${answerStatus ? " pk-on-table--gone" : ""}`}
+      onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
+      <ProductPhoto product={product} topicId={topicId} language={language} />
+    </div>;
+    const word = !completed && !answerStatus && <>
+      <b>{productsText(product.packageName ?? product.names, language)}</b>
+      <button type="button" className="pk-sound" aria-label={text("sound")} title={text("sound")} data-active={audioStatus === "playing"}
+        disabled={!soundEnabled || blocked} onClick={repeat}><Icon name="sound" /></button>
+    </>;
+    const done = completed && <><span className="pk-done-check"><Icon name="check" /></span><Button onClick={onFinishWardrobe}>{text("finish")}</Button></>;
+    return <div className="session-body products-stage products-stage--kitchen" lang={language}>
+      <Kitchen sceneRef={scene} step={task.step} scene={task.scene ?? (task.board === "shelves" ? "fridge" : "kitchen")} zones={task.zones} veiled={task.veiled ?? []} stored={stored} states={states}
+        raiseId={hintLevel >= 1 && sample && !answerStatus ? sample.product.id : null} choose={choose} disabled={blocked}
+        topicId={topicId} language={language} onTable={onTable} word={word} done={done} hint={hintButton}
+        inBag={task.inBag ?? []} />
+    </div>;
+  }
+
+  const nameControl = type !== PRODUCT_WORD && <Control name="sound" label={text("sound")} onClick={repeat}
+    active={audioStatus === "playing"} disabled={!soundEnabled || blocked} />;
+  const hintControl = !intro && <Control name="hint" label={text("hint")} caption onClick={() => { stopTopicAudio(); setHint(true); setAssisted(true); }}
+    disabled={blocked || hint} />;
+  const feedback = <div className="products-feedback" role="status" aria-live="polite" data-state={answerStatus ? "correct" : mistake.count && !hint ? "retry" : "help"}>
+    {answerStatus ? <><Icon name="check" />{text("correct")}</> : hint || assisted || fallback ? text("helped") : mistake.count ? text("retry") : task.labelSupport ? text("labelSupport") : ""}
+  </div>;
+  const controls = <div className="products-controls">{nameControl}{hintControl}</div>;
+
+  if (kitchen) return renderKitchen();
+
+  if (intro) return <div className="session-body products-stage products-intro" lang={language}>
+    <header className="products-instruction"><h2>{text("intro")}</h2></header>
+    <div className="products-display"><ProductPhoto product={product} topicId={topicId} language={language} /><strong>{title}</strong></div>
+    <div className="products-controls products-controls--navigation">
+      <Control name="prev" label={text("prev")} disabled={interactionDisabled} onClick={(event) => { stopTopicAudio(); onPrevious(event); }} />
+      {nameControl}
+      <Control name="next" label={text("next")} disabled={interactionDisabled} onClick={(event) => { stopTopicAudio(); onAdvance(event); }} />
+    </div>
+  </div>;
+
+  const options = sorting ? task.zones.map(id => ({ id, label: text(id), card: task.support ? task.examples?.[id] : null }))
+    : task.choices.map(card => ({ id: card.id, label: productsText(card.names, language), card }));
+  const instruction = sorting ? ["origin", "pack"].includes(task.rule) ? task.rule : "sort" : pictureChoice ? "find" : "word";
+  return <div className={`session-body products-stage products-challenge${pictureChoice ? " products-challenge--picture" : ""}${sorting ? " products-challenge--sort" : ""}`} lang={language}>
+    <header className="products-instruction"><h2>{text(instruction)}</h2>
+      {pictureChoice && (listening && !fallback
+        ? <button className="products-listen" type="button" onClick={repeat} disabled={!soundEnabled || blocked}><Icon name="sound" />{text("listen")}</button>
+        : <strong className="products-prompt">{title}</strong>)}
+      {fallback && <p className="products-audio-notice">{text("unavailable")}</p>}
+    </header>
+    <div className="products-challenge-layout">
+      {!pictureChoice && <div className="products-display"><ProductPhoto product={product} topicId={topicId} language={language} showLabel={sorting} />
+        {sorting && <strong>{title}</strong>}</div>}
+      <div className="products-options">
+        <div className="products-answers" style={{ "--choices": options.length }}>{options.map(({ id, label, card }, index) =>
+          <button type="button" className="products-answer" data-mark={mark(id)} key={id}
+            disabled={blocked} aria-label={pictureChoice ? `${text("picture")} ${index + 1}` : label} onClick={() => choose(id)}>
+            {card && (pictureChoice || sorting) && <ProductPhoto product={card} topicId={topicId} language={language} showLabel={Boolean(pictureChoice && task.labelSupport)} />}
+            {pictureChoice && task.labelSupport && <span className="products-choice-label">{label}</span>}
+            {!pictureChoice && <span>{label}</span>}
+            {mark(id) === "correct" && <span className="products-answer-check"><Icon name="check" /></span>}
+          </button>)}</div>
+        {feedback}
+        {answerStatus ? ((adultConfirmAdvance || (!sorting && tapToAdvance)) &&
+          <Control name="next" label={text("next")} caption onClick={onAdvance} disabled={interactionDisabled} />) : controls}
+      </div>
+    </div>
+  </div>;
+}

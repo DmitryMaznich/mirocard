@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import SheetSvg from "./SheetSvg";
 import { makeTestPdf, pdfFileName } from "./pdf.js";
+import { layoutTest } from "./layout.js";
 
 function download(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -57,7 +58,10 @@ export function usePdfSaver() {
   return { job, make, save, reset: () => setJob(null) };
 }
 
-export default function PdfDialog({ test, layout, onClose }) {
+// The PDF is the sheet the editor shows, locked or not (owner, 2026-11-30: a new variant per PDF confused —
+// the paper differed from the screen); another variant to print — «Новые числа» first.
+export default function PdfDialog({ test, onClose }) {
+  const layout = useMemo(() => layoutTest(test), [test]);
   const [answers, setAnswers] = useState(true);
   const pdf = usePdfSaver();
   const { job } = pdf;

@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "phonetic_analysis",
-    "version": "2.11.2",
+    "version": "2.12.0",
     "renderer": "phonetic_analysis",
     "conceptNoun": "letters",
     "showSelectedConcepts": true,
@@ -32,7 +32,7 @@
       "finalGoal": "Ребёнок слышит, где в слове звук, и знает, какая это буква.",
       "flow": [
         "В «Изменить» отметьте пройденные буквы — все задания строятся только из них.",
-        "1 — повтор букв и слогов, 5 «Что пропало?» — тоже. 2 «Где звук?»: начало → конец → середина (кнопки «Где может быть звук»). 3 «Лото» — первая буква. 4 «Буквы в клетки»: Последняя буква → Всё слово.",
+        "1 — повтор букв и слогов, 5 «Что пропало?» — тоже. 2 «Где звук?»: начало → конец → середина (кнопки «Где может быть звук»). 3 «Лото» — первая буква. 4 «Буквы в клетки»: Последняя буква → Всё слово. 6 «Набери слово ★» — потом: слово на полной клавиатуре, с картинкой → на слух.",
         "Слово звучит само; нажать на картинку — ещё раз. В «Где звук?» перед словом звучит сам звук (пока у гласных), нажать на букву в вопросе — ещё раз."
       ]
     }
@@ -579,6 +579,7 @@
           "pic": "аист, белая птица на длинных красных ногах",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -609,6 +610,7 @@
           "pic": "городской автобус сбоку",
           "note": "в перед т звучит [ф]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -643,6 +645,7 @@
           "pic": "целый арбуз",
           "note": "з на конце звучит [с]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -673,6 +676,7 @@
           "pic": "серый ослик",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -699,6 +703,7 @@
           "pic": "очки",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -721,6 +726,7 @@
           "pic": "утка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -747,6 +753,7 @@
           "pic": "ухо человека",
           "note": "о на конце безударное",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -769,6 +776,7 @@
           "pic": "удочка",
           "note": "о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -799,6 +807,7 @@
           "pic": "иголка с ниткой",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "И",
           "targets": [
@@ -833,6 +842,7 @@
           "pic": "индюк",
           "note": "д перед ю мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "И",
           "targets": [
@@ -859,6 +869,7 @@
           "pic": "жёлтый экскаватор с ковшом, сбоку",
           "note": "Э безударная — проверить на слух; к и а по два раза, о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Э",
           "targets": [
@@ -893,6 +904,7 @@
           "pic": "банан",
           "note": "н и а по два раза",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -911,6 +923,7 @@
           "pic": "бусы надеты на шею женщины, крупный план шеи и ключиц, лицо за кадром (кадр обрезан по подбородку), бусы из крупных бусин в центре кадра",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -941,6 +954,7 @@
           "pic": "бант",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -971,6 +985,7 @@
           "pic": "деревянная бочка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -1001,6 +1016,7 @@
           "pic": "собака",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -1023,6 +1039,7 @@
           "pic": "один отдельный пассажирский железнодорожный вагон сбоку, без локомотива и без других вагонов",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -1053,6 +1070,7 @@
           "pic": "ворота",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -1079,6 +1097,7 @@
           "pic": "волк",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -1109,6 +1128,7 @@
           "pic": "сова",
           "note": "ударение сова́",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -1135,6 +1155,7 @@
           "pic": "стакан воды",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -1161,6 +1182,7 @@
           "pic": "ваза",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -1183,6 +1205,7 @@
           "pic": "врач в белом халате",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -1213,6 +1236,7 @@
           "pic": "кусок ваты",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -1235,6 +1259,7 @@
           "pic": "одна большая гора со снежной вершиной, крупно, занимает почти весь кадр",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Г",
           "targets": [
@@ -1261,6 +1286,7 @@
           "pic": "стручок гороха",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Г",
           "targets": [
@@ -1287,6 +1313,7 @@
           "pic": "нога",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -1313,6 +1340,7 @@
           "pic": "гусь",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "Г",
           "targets": [],
@@ -1326,6 +1354,7 @@
           "pic": "дом",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Д",
           "targets": [
@@ -1352,6 +1381,7 @@
           "pic": "дым из трубы",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Д",
           "targets": [
@@ -1378,6 +1408,7 @@
           "pic": "жук",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ж",
           "targets": [
@@ -1404,6 +1435,7 @@
           "pic": "жираф",
           "note": "жи = [жы], И не цель",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ж",
           "targets": [
@@ -1434,6 +1466,7 @@
           "pic": "лыжи",
           "note": "и на конце звучит [ы]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -1460,6 +1493,7 @@
           "pic": "ножницы",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -1486,6 +1520,7 @@
           "pic": "крупный план открытого в улыбке рта: видны только губы и ровные белые зубы, без лица и глаз",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "З",
           "targets": [
@@ -1516,6 +1551,7 @@
           "pic": "зонт",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "З",
           "targets": [
@@ -1546,6 +1582,7 @@
           "pic": "навесной замок",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "З",
           "targets": [
@@ -1572,6 +1609,7 @@
           "pic": "коза",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -1598,6 +1636,7 @@
           "pic": "кот",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -1624,6 +1663,7 @@
           "pic": "кошка",
           "note": "к два раза — К не цель",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -1646,6 +1686,7 @@
           "pic": "кофта",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -1676,6 +1717,7 @@
           "pic": "коса (причёска)",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -1702,6 +1744,7 @@
           "pic": "комар",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -1732,6 +1775,7 @@
           "pic": "ключ",
           "note": "л перед ю мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -1754,6 +1798,7 @@
           "pic": "карандаш",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -1788,6 +1833,7 @@
           "pic": "луковица",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -1814,6 +1860,7 @@
           "pic": "деревянная вёсельная лодка сбоку, крупно, занимает почти весь кадр",
           "note": "д перед к звучит [т]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -1840,6 +1887,7 @@
           "pic": "настольная лампа",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -1866,6 +1914,7 @@
           "pic": "лопата",
           "note": "а два раза",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -1888,6 +1937,7 @@
           "pic": "луна",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -1918,6 +1968,7 @@
           "pic": "лапа собаки",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -1940,6 +1991,7 @@
           "pic": "настоящая легковая машина сбоку, целиком, обычная городская машина, не игрушка",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -1966,6 +2018,7 @@
           "pic": "небольшой каменный мост через речку, снято на природе, мост крупно во весь кадр",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -1996,6 +2049,7 @@
           "pic": "молоко в стакане",
           "note": "о три раза",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -2022,6 +2076,7 @@
           "pic": "муха",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -2048,6 +2103,7 @@
           "pic": "майка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -2074,6 +2130,7 @@
           "pic": "малыш",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -2104,6 +2161,7 @@
           "pic": "мышь",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "М",
           "targets": [],
@@ -2117,6 +2175,7 @@
           "pic": "мяч",
           "note": "м перед я мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -2135,6 +2194,7 @@
           "pic": "крупный план носа ребёнка: только нос и немного щёк, без глаз и рта",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -2161,6 +2221,7 @@
           "pic": "слон",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -2191,6 +2252,7 @@
           "pic": "пушка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -2221,6 +2283,7 @@
           "pic": "паук",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -2247,6 +2310,7 @@
           "pic": "птица",
           "note": "т перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -2269,6 +2333,7 @@
           "pic": "плащ",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -2299,6 +2364,7 @@
           "pic": "шапка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -2325,6 +2391,7 @@
           "pic": "тарелка супа",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -2351,6 +2418,7 @@
           "pic": "пальто",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "П",
           "targets": [],
@@ -2364,6 +2432,7 @@
           "pic": "рыба",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -2390,6 +2459,7 @@
           "pic": "рак",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -2416,6 +2486,7 @@
           "pic": "рука, ладонь",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -2446,6 +2517,7 @@
           "pic": "ручка (пишет)",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -2476,6 +2548,7 @@
           "pic": "сыр",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -2502,6 +2575,7 @@
           "pic": "воздушный шар",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -2528,6 +2602,7 @@
           "pic": "стакан сока",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -2554,6 +2629,7 @@
           "pic": "сом (рыба)",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -2580,6 +2656,7 @@
           "pic": "сумка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -2610,6 +2687,7 @@
           "pic": "стол",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -2640,6 +2718,7 @@
           "pic": "стул",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -2670,6 +2749,7 @@
           "pic": "санки",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -2696,6 +2776,7 @@
           "pic": "оса",
           "note": "о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -2718,6 +2799,7 @@
           "pic": "ананас",
           "note": "а и н по нескольку раз",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -2736,6 +2818,7 @@
           "pic": "тапки",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -2758,6 +2841,7 @@
           "pic": "танк",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -2788,6 +2872,7 @@
           "pic": "тыква",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -2818,6 +2903,7 @@
           "pic": "настоящее жёлтое такси сбоку, целиком",
           "note": "с перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -2848,6 +2934,7 @@
           "pic": "трамвай",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -2882,6 +2969,7 @@
           "pic": "поезд метро у платформы на станции",
           "note": "м перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -2908,6 +2996,7 @@
           "pic": "однотонный жёлтый флаг на деревянном древке, флаг без рисунка, полос, гербов и надписей — не флаг страны",
           "note": "г на конце звучит [к]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ф",
           "targets": [
@@ -2934,6 +3023,7 @@
           "pic": "фартук",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ф",
           "targets": [
@@ -2972,6 +3062,7 @@
           "pic": "фонарь",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "Ф",
           "targets": [],
@@ -2985,6 +3076,7 @@
           "pic": "шкаф",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -3015,6 +3107,7 @@
           "pic": "хвост",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Х",
           "targets": [
@@ -3049,6 +3142,7 @@
           "pic": "халат",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Х",
           "targets": [
@@ -3075,6 +3169,7 @@
           "pic": "хлеб",
           "note": "л перед е мягкий, б→[п]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Х",
           "targets": [
@@ -3093,6 +3188,7 @@
           "pic": "петух",
           "note": "п перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -3115,6 +3211,7 @@
           "pic": "цветок",
           "note": "в перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ц",
           "targets": [
@@ -3141,6 +3238,7 @@
           "pic": "цирк, шатёр",
           "note": "ци = [цы], И не цель",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ц",
           "targets": [
@@ -3167,6 +3265,7 @@
           "pic": "цыплёнок",
           "note": "длинное слово",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ц",
           "targets": [
@@ -3185,6 +3284,7 @@
           "pic": "огурец",
           "note": "о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -3215,6 +3315,7 @@
           "pic": "чашка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -3241,6 +3342,7 @@
           "pic": "часы",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -3267,6 +3369,7 @@
           "pic": "чашка чая",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -3293,6 +3396,7 @@
           "pic": "чайник",
           "note": "н перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -3323,6 +3427,7 @@
           "pic": "шуба",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -3349,6 +3454,7 @@
           "pic": "щука",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Щ",
           "targets": [
@@ -3375,6 +3481,7 @@
           "pic": "щётка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Щ",
           "targets": [
@@ -3401,6 +3508,7 @@
           "pic": "щенок",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Щ",
           "targets": [
@@ -3431,6 +3539,7 @@
           "pic": "йогурт в стаканчике",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Й",
           "targets": [
@@ -3465,6 +3574,7 @@
           "pic": "деревянный сарай во дворе",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -3491,6 +3601,7 @@
           "pic": "палец",
           "note": "л перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -3517,6 +3628,7 @@
           "pic": "кенгуру стоит на задних лапах, целиком, сбоку",
           "note": "к перед е мягкий; е безударная; у два раза — не цель (владелец 2026-11-18 вместо какаду)",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -3539,6 +3651,7 @@
           "pic": "кит",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -3561,6 +3674,7 @@
           "pic": "жилет",
           "note": "жи = [жы]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ж",
           "targets": [
@@ -3583,6 +3697,7 @@
           "pic": "носки",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -3609,6 +3724,7 @@
           "pic": "укроп",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -3643,6 +3759,7 @@
           "pic": "туфли",
           "note": "л перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -3669,6 +3786,7 @@
           "pic": "енот",
           "note": "Е в начале = [йэ]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Е",
           "targets": [],
@@ -3682,6 +3800,7 @@
           "pic": "ёлка",
           "note": "Ё в начале = [йо]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ё",
           "targets": [],
@@ -3695,6 +3814,7 @@
           "pic": "ёж",
           "note": "Ё в начале = [йо]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ё",
           "targets": [],
@@ -3708,6 +3828,7 @@
           "pic": "юла",
           "note": "Ю в начале = [йу]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ю",
           "targets": [],
@@ -3721,6 +3842,7 @@
           "pic": "юбка",
           "note": "Ю в начале = [йу]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ю",
           "targets": [],
@@ -3734,6 +3856,7 @@
           "pic": "яблоко",
           "note": "Я в начале = [йа]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Я",
           "targets": [],
@@ -3747,6 +3870,7 @@
           "pic": "ящик",
           "note": "Я в начале = [йа]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Я",
           "targets": [],
@@ -3760,6 +3884,7 @@
           "pic": "якорь",
           "note": "Я в начале = [йа]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Я",
           "targets": [],
@@ -3839,6 +3964,7 @@
           "pic": "аист, белая птица на длинных красных ногах",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -3869,6 +3995,7 @@
           "pic": "городской автобус сбоку",
           "note": "в перед т звучит [ф]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -3903,6 +4030,7 @@
           "pic": "целый арбуз",
           "note": "з на конце звучит [с]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -3933,6 +4061,7 @@
           "pic": "серый ослик",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -3959,6 +4088,7 @@
           "pic": "очки",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -3981,6 +4111,7 @@
           "pic": "утка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -4007,6 +4138,7 @@
           "pic": "ухо человека",
           "note": "о на конце безударное",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -4029,6 +4161,7 @@
           "pic": "удочка",
           "note": "о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -4059,6 +4192,7 @@
           "pic": "иголка с ниткой",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "И",
           "targets": [
@@ -4093,6 +4227,7 @@
           "pic": "индюк",
           "note": "д перед ю мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "И",
           "targets": [
@@ -4119,6 +4254,7 @@
           "pic": "жёлтый экскаватор с ковшом, сбоку",
           "note": "Э безударная — проверить на слух; к и а по два раза, о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Э",
           "targets": [
@@ -4153,6 +4289,7 @@
           "pic": "банан",
           "note": "н и а по два раза",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -4171,6 +4308,7 @@
           "pic": "бусы надеты на шею женщины, крупный план шеи и ключиц, лицо за кадром (кадр обрезан по подбородку), бусы из крупных бусин в центре кадра",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -4201,6 +4339,7 @@
           "pic": "бант",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -4231,6 +4370,7 @@
           "pic": "деревянная бочка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -4261,6 +4401,7 @@
           "pic": "собака",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -4283,6 +4424,7 @@
           "pic": "один отдельный пассажирский железнодорожный вагон сбоку, без локомотива и без других вагонов",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -4313,6 +4455,7 @@
           "pic": "ворота",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -4339,6 +4482,7 @@
           "pic": "волк",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -4369,6 +4513,7 @@
           "pic": "сова",
           "note": "ударение сова́",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -4395,6 +4540,7 @@
           "pic": "стакан воды",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -4421,6 +4567,7 @@
           "pic": "ваза",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -4443,6 +4590,7 @@
           "pic": "врач в белом халате",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -4473,6 +4621,7 @@
           "pic": "кусок ваты",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -4495,6 +4644,7 @@
           "pic": "одна большая гора со снежной вершиной, крупно, занимает почти весь кадр",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Г",
           "targets": [
@@ -4521,6 +4671,7 @@
           "pic": "стручок гороха",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Г",
           "targets": [
@@ -4547,6 +4698,7 @@
           "pic": "нога",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -4573,6 +4725,7 @@
           "pic": "гусь",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "Г",
           "targets": [],
@@ -4586,6 +4739,7 @@
           "pic": "дом",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Д",
           "targets": [
@@ -4612,6 +4766,7 @@
           "pic": "дым из трубы",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Д",
           "targets": [
@@ -4638,6 +4793,7 @@
           "pic": "жук",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ж",
           "targets": [
@@ -4664,6 +4820,7 @@
           "pic": "жираф",
           "note": "жи = [жы], И не цель",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ж",
           "targets": [
@@ -4694,6 +4851,7 @@
           "pic": "лыжи",
           "note": "и на конце звучит [ы]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -4720,6 +4878,7 @@
           "pic": "ножницы",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -4746,6 +4905,7 @@
           "pic": "крупный план открытого в улыбке рта: видны только губы и ровные белые зубы, без лица и глаз",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "З",
           "targets": [
@@ -4776,6 +4936,7 @@
           "pic": "зонт",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "З",
           "targets": [
@@ -4806,6 +4967,7 @@
           "pic": "навесной замок",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "З",
           "targets": [
@@ -4832,6 +4994,7 @@
           "pic": "коза",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -4858,6 +5021,7 @@
           "pic": "кот",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -4884,6 +5048,7 @@
           "pic": "кошка",
           "note": "к два раза — К не цель",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -4906,6 +5071,7 @@
           "pic": "кофта",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -4936,6 +5102,7 @@
           "pic": "коса (причёска)",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -4962,6 +5129,7 @@
           "pic": "комар",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -4992,6 +5160,7 @@
           "pic": "ключ",
           "note": "л перед ю мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -5014,6 +5183,7 @@
           "pic": "карандаш",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -5048,6 +5218,7 @@
           "pic": "луковица",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -5074,6 +5245,7 @@
           "pic": "деревянная вёсельная лодка сбоку, крупно, занимает почти весь кадр",
           "note": "д перед к звучит [т]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -5100,6 +5272,7 @@
           "pic": "настольная лампа",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -5126,6 +5299,7 @@
           "pic": "лопата",
           "note": "а два раза",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -5148,6 +5322,7 @@
           "pic": "луна",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -5178,6 +5353,7 @@
           "pic": "лапа собаки",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -5200,6 +5376,7 @@
           "pic": "настоящая легковая машина сбоку, целиком, обычная городская машина, не игрушка",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -5226,6 +5403,7 @@
           "pic": "небольшой каменный мост через речку, снято на природе, мост крупно во весь кадр",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -5256,6 +5434,7 @@
           "pic": "молоко в стакане",
           "note": "о три раза",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -5282,6 +5461,7 @@
           "pic": "муха",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -5308,6 +5488,7 @@
           "pic": "майка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -5334,6 +5515,7 @@
           "pic": "малыш",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -5364,6 +5546,7 @@
           "pic": "мышь",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "М",
           "targets": [],
@@ -5377,6 +5560,7 @@
           "pic": "мяч",
           "note": "м перед я мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -5395,6 +5579,7 @@
           "pic": "крупный план носа ребёнка: только нос и немного щёк, без глаз и рта",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -5421,6 +5606,7 @@
           "pic": "слон",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -5451,6 +5637,7 @@
           "pic": "пушка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -5481,6 +5668,7 @@
           "pic": "паук",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -5507,6 +5695,7 @@
           "pic": "птица",
           "note": "т перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -5529,6 +5718,7 @@
           "pic": "плащ",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -5559,6 +5749,7 @@
           "pic": "шапка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -5585,6 +5776,7 @@
           "pic": "тарелка супа",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -5611,6 +5803,7 @@
           "pic": "пальто",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "П",
           "targets": [],
@@ -5624,6 +5817,7 @@
           "pic": "рыба",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -5650,6 +5844,7 @@
           "pic": "рак",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -5676,6 +5871,7 @@
           "pic": "рука, ладонь",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -5706,6 +5902,7 @@
           "pic": "ручка (пишет)",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -5736,6 +5933,7 @@
           "pic": "сыр",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -5762,6 +5960,7 @@
           "pic": "воздушный шар",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -5788,6 +5987,7 @@
           "pic": "стакан сока",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -5814,6 +6014,7 @@
           "pic": "сом (рыба)",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -5840,6 +6041,7 @@
           "pic": "сумка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -5870,6 +6072,7 @@
           "pic": "стол",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -5900,6 +6103,7 @@
           "pic": "стул",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -5930,6 +6134,7 @@
           "pic": "санки",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -5956,6 +6161,7 @@
           "pic": "оса",
           "note": "о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -5978,6 +6184,7 @@
           "pic": "ананас",
           "note": "а и н по нескольку раз",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -5996,6 +6203,7 @@
           "pic": "тапки",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -6018,6 +6226,7 @@
           "pic": "танк",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -6048,6 +6257,7 @@
           "pic": "тыква",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -6078,6 +6288,7 @@
           "pic": "настоящее жёлтое такси сбоку, целиком",
           "note": "с перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -6108,6 +6319,7 @@
           "pic": "трамвай",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -6142,6 +6354,7 @@
           "pic": "поезд метро у платформы на станции",
           "note": "м перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -6168,6 +6381,7 @@
           "pic": "однотонный жёлтый флаг на деревянном древке, флаг без рисунка, полос, гербов и надписей — не флаг страны",
           "note": "г на конце звучит [к]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ф",
           "targets": [
@@ -6194,6 +6408,7 @@
           "pic": "фартук",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ф",
           "targets": [
@@ -6232,6 +6447,7 @@
           "pic": "фонарь",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "Ф",
           "targets": [],
@@ -6245,6 +6461,7 @@
           "pic": "шкаф",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -6275,6 +6492,7 @@
           "pic": "хвост",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Х",
           "targets": [
@@ -6309,6 +6527,7 @@
           "pic": "халат",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Х",
           "targets": [
@@ -6335,6 +6554,7 @@
           "pic": "хлеб",
           "note": "л перед е мягкий, б→[п]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Х",
           "targets": [
@@ -6353,6 +6573,7 @@
           "pic": "петух",
           "note": "п перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -6375,6 +6596,7 @@
           "pic": "цветок",
           "note": "в перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ц",
           "targets": [
@@ -6401,6 +6623,7 @@
           "pic": "цирк, шатёр",
           "note": "ци = [цы], И не цель",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ц",
           "targets": [
@@ -6427,6 +6650,7 @@
           "pic": "цыплёнок",
           "note": "длинное слово",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ц",
           "targets": [
@@ -6445,6 +6669,7 @@
           "pic": "огурец",
           "note": "о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -6475,6 +6700,7 @@
           "pic": "чашка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -6501,6 +6727,7 @@
           "pic": "часы",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -6527,6 +6754,7 @@
           "pic": "чашка чая",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -6553,6 +6781,7 @@
           "pic": "чайник",
           "note": "н перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -6583,6 +6812,7 @@
           "pic": "шуба",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -6609,6 +6839,7 @@
           "pic": "щука",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Щ",
           "targets": [
@@ -6635,6 +6866,7 @@
           "pic": "щётка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Щ",
           "targets": [
@@ -6661,6 +6893,7 @@
           "pic": "щенок",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Щ",
           "targets": [
@@ -6691,6 +6924,7 @@
           "pic": "йогурт в стаканчике",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Й",
           "targets": [
@@ -6725,6 +6959,7 @@
           "pic": "деревянный сарай во дворе",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -6751,6 +6986,7 @@
           "pic": "палец",
           "note": "л перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -6777,6 +7013,7 @@
           "pic": "кенгуру стоит на задних лапах, целиком, сбоку",
           "note": "к перед е мягкий; е безударная; у два раза — не цель (владелец 2026-11-18 вместо какаду)",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -6799,6 +7036,7 @@
           "pic": "кит",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -6821,6 +7059,7 @@
           "pic": "жилет",
           "note": "жи = [жы]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ж",
           "targets": [
@@ -6843,6 +7082,7 @@
           "pic": "носки",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -6869,6 +7109,7 @@
           "pic": "укроп",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -6903,6 +7144,7 @@
           "pic": "туфли",
           "note": "л перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -6929,6 +7171,7 @@
           "pic": "енот",
           "note": "Е в начале = [йэ]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Е",
           "targets": [],
@@ -6942,6 +7185,7 @@
           "pic": "ёлка",
           "note": "Ё в начале = [йо]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ё",
           "targets": [],
@@ -6955,6 +7199,7 @@
           "pic": "ёж",
           "note": "Ё в начале = [йо]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ё",
           "targets": [],
@@ -6968,6 +7213,7 @@
           "pic": "юла",
           "note": "Ю в начале = [йу]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ю",
           "targets": [],
@@ -6981,6 +7227,7 @@
           "pic": "юбка",
           "note": "Ю в начале = [йу]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ю",
           "targets": [],
@@ -6994,6 +7241,7 @@
           "pic": "яблоко",
           "note": "Я в начале = [йа]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Я",
           "targets": [],
@@ -7007,6 +7255,7 @@
           "pic": "ящик",
           "note": "Я в начале = [йа]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Я",
           "targets": [],
@@ -7020,6 +7269,7 @@
           "pic": "якорь",
           "note": "Я в начале = [йа]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Я",
           "targets": [],
@@ -7070,6 +7320,7 @@
           "pic": "аист, белая птица на длинных красных ногах",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -7100,6 +7351,7 @@
           "pic": "городской автобус сбоку",
           "note": "в перед т звучит [ф]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -7134,6 +7386,7 @@
           "pic": "целый арбуз",
           "note": "з на конце звучит [с]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -7164,6 +7417,7 @@
           "pic": "серый ослик",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -7190,6 +7444,7 @@
           "pic": "очки",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -7212,6 +7467,7 @@
           "pic": "утка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -7238,6 +7494,7 @@
           "pic": "ухо человека",
           "note": "о на конце безударное",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -7260,6 +7517,7 @@
           "pic": "удочка",
           "note": "о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -7290,6 +7548,7 @@
           "pic": "иголка с ниткой",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "И",
           "targets": [
@@ -7324,6 +7583,7 @@
           "pic": "индюк",
           "note": "д перед ю мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "И",
           "targets": [
@@ -7350,6 +7610,7 @@
           "pic": "жёлтый экскаватор с ковшом, сбоку",
           "note": "Э безударная — проверить на слух; к и а по два раза, о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Э",
           "targets": [
@@ -7384,6 +7645,7 @@
           "pic": "банан",
           "note": "н и а по два раза",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -7402,6 +7664,7 @@
           "pic": "бусы надеты на шею женщины, крупный план шеи и ключиц, лицо за кадром (кадр обрезан по подбородку), бусы из крупных бусин в центре кадра",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -7432,6 +7695,7 @@
           "pic": "бант",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -7462,6 +7726,7 @@
           "pic": "деревянная бочка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Б",
           "targets": [
@@ -7492,6 +7757,7 @@
           "pic": "собака",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -7514,6 +7780,7 @@
           "pic": "один отдельный пассажирский железнодорожный вагон сбоку, без локомотива и без других вагонов",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -7544,6 +7811,7 @@
           "pic": "ворота",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -7570,6 +7838,7 @@
           "pic": "волк",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -7600,6 +7869,7 @@
           "pic": "сова",
           "note": "ударение сова́",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -7626,6 +7896,7 @@
           "pic": "стакан воды",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -7652,6 +7923,7 @@
           "pic": "ваза",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -7674,6 +7946,7 @@
           "pic": "врач в белом халате",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -7704,6 +7977,7 @@
           "pic": "кусок ваты",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "В",
           "targets": [
@@ -7726,6 +8000,7 @@
           "pic": "одна большая гора со снежной вершиной, крупно, занимает почти весь кадр",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Г",
           "targets": [
@@ -7752,6 +8027,7 @@
           "pic": "стручок гороха",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Г",
           "targets": [
@@ -7778,6 +8054,7 @@
           "pic": "нога",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -7804,6 +8081,7 @@
           "pic": "гусь",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "Г",
           "targets": [],
@@ -7817,6 +8095,7 @@
           "pic": "дом",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Д",
           "targets": [
@@ -7843,6 +8122,7 @@
           "pic": "дым из трубы",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Д",
           "targets": [
@@ -7869,6 +8149,7 @@
           "pic": "жук",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ж",
           "targets": [
@@ -7895,6 +8176,7 @@
           "pic": "жираф",
           "note": "жи = [жы], И не цель",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ж",
           "targets": [
@@ -7925,6 +8207,7 @@
           "pic": "лыжи",
           "note": "и на конце звучит [ы]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -7951,6 +8234,7 @@
           "pic": "ножницы",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -7977,6 +8261,7 @@
           "pic": "крупный план открытого в улыбке рта: видны только губы и ровные белые зубы, без лица и глаз",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "З",
           "targets": [
@@ -8007,6 +8292,7 @@
           "pic": "зонт",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "З",
           "targets": [
@@ -8037,6 +8323,7 @@
           "pic": "навесной замок",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "З",
           "targets": [
@@ -8063,6 +8350,7 @@
           "pic": "коза",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -8089,6 +8377,7 @@
           "pic": "кот",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -8115,6 +8404,7 @@
           "pic": "кошка",
           "note": "к два раза — К не цель",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -8137,6 +8427,7 @@
           "pic": "кофта",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -8167,6 +8458,7 @@
           "pic": "коса (причёска)",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -8193,6 +8485,7 @@
           "pic": "комар",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -8223,6 +8516,7 @@
           "pic": "ключ",
           "note": "л перед ю мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -8245,6 +8539,7 @@
           "pic": "карандаш",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -8279,6 +8574,7 @@
           "pic": "луковица",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -8305,6 +8601,7 @@
           "pic": "деревянная вёсельная лодка сбоку, крупно, занимает почти весь кадр",
           "note": "д перед к звучит [т]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -8331,6 +8628,7 @@
           "pic": "настольная лампа",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -8357,6 +8655,7 @@
           "pic": "лопата",
           "note": "а два раза",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -8379,6 +8678,7 @@
           "pic": "луна",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -8409,6 +8709,7 @@
           "pic": "лапа собаки",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Л",
           "targets": [
@@ -8431,6 +8732,7 @@
           "pic": "настоящая легковая машина сбоку, целиком, обычная городская машина, не игрушка",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -8457,6 +8759,7 @@
           "pic": "небольшой каменный мост через речку, снято на природе, мост крупно во весь кадр",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -8487,6 +8790,7 @@
           "pic": "молоко в стакане",
           "note": "о три раза",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -8513,6 +8817,7 @@
           "pic": "муха",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -8539,6 +8844,7 @@
           "pic": "майка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -8565,6 +8871,7 @@
           "pic": "малыш",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -8595,6 +8902,7 @@
           "pic": "мышь",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "М",
           "targets": [],
@@ -8608,6 +8916,7 @@
           "pic": "мяч",
           "note": "м перед я мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -8626,6 +8935,7 @@
           "pic": "крупный план носа ребёнка: только нос и немного щёк, без глаз и рта",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -8652,6 +8962,7 @@
           "pic": "слон",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -8682,6 +8993,7 @@
           "pic": "пушка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -8712,6 +9024,7 @@
           "pic": "паук",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -8738,6 +9051,7 @@
           "pic": "птица",
           "note": "т перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -8760,6 +9074,7 @@
           "pic": "плащ",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -8790,6 +9105,7 @@
           "pic": "шапка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -8816,6 +9132,7 @@
           "pic": "тарелка супа",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -8842,6 +9159,7 @@
           "pic": "пальто",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "П",
           "targets": [],
@@ -8855,6 +9173,7 @@
           "pic": "рыба",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -8881,6 +9200,7 @@
           "pic": "рак",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -8907,6 +9227,7 @@
           "pic": "рука, ладонь",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -8937,6 +9258,7 @@
           "pic": "ручка (пишет)",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Р",
           "targets": [
@@ -8967,6 +9289,7 @@
           "pic": "сыр",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -8993,6 +9316,7 @@
           "pic": "воздушный шар",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -9019,6 +9343,7 @@
           "pic": "стакан сока",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -9045,6 +9370,7 @@
           "pic": "сом (рыба)",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -9071,6 +9397,7 @@
           "pic": "сумка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -9101,6 +9428,7 @@
           "pic": "стол",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -9131,6 +9459,7 @@
           "pic": "стул",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -9161,6 +9490,7 @@
           "pic": "санки",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -9187,6 +9517,7 @@
           "pic": "оса",
           "note": "о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -9209,6 +9540,7 @@
           "pic": "ананас",
           "note": "а и н по нескольку раз",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "А",
           "targets": [
@@ -9227,6 +9559,7 @@
           "pic": "тапки",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -9249,6 +9582,7 @@
           "pic": "танк",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -9279,6 +9613,7 @@
           "pic": "тыква",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -9309,6 +9644,7 @@
           "pic": "настоящее жёлтое такси сбоку, целиком",
           "note": "с перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -9339,6 +9675,7 @@
           "pic": "трамвай",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -9373,6 +9710,7 @@
           "pic": "поезд метро у платформы на станции",
           "note": "м перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "М",
           "targets": [
@@ -9399,6 +9737,7 @@
           "pic": "однотонный жёлтый флаг на деревянном древке, флаг без рисунка, полос, гербов и надписей — не флаг страны",
           "note": "г на конце звучит [к]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ф",
           "targets": [
@@ -9425,6 +9764,7 @@
           "pic": "фартук",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ф",
           "targets": [
@@ -9463,6 +9803,7 @@
           "pic": "фонарь",
           "note": "ь",
           "aligned": false,
+          "typeable": false,
           "only": "lotto",
           "firstLetter": "Ф",
           "targets": [],
@@ -9476,6 +9817,7 @@
           "pic": "шкаф",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -9506,6 +9848,7 @@
           "pic": "хвост",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Х",
           "targets": [
@@ -9540,6 +9883,7 @@
           "pic": "халат",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Х",
           "targets": [
@@ -9566,6 +9910,7 @@
           "pic": "хлеб",
           "note": "л перед е мягкий, б→[п]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Х",
           "targets": [
@@ -9584,6 +9929,7 @@
           "pic": "петух",
           "note": "п перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -9606,6 +9952,7 @@
           "pic": "цветок",
           "note": "в перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ц",
           "targets": [
@@ -9632,6 +9979,7 @@
           "pic": "цирк, шатёр",
           "note": "ци = [цы], И не цель",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ц",
           "targets": [
@@ -9658,6 +10006,7 @@
           "pic": "цыплёнок",
           "note": "длинное слово",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ц",
           "targets": [
@@ -9676,6 +10025,7 @@
           "pic": "огурец",
           "note": "о безударная",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "О",
           "targets": [
@@ -9706,6 +10056,7 @@
           "pic": "чашка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -9732,6 +10083,7 @@
           "pic": "часы",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -9758,6 +10110,7 @@
           "pic": "чашка чая",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -9784,6 +10137,7 @@
           "pic": "чайник",
           "note": "н перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ч",
           "targets": [
@@ -9814,6 +10168,7 @@
           "pic": "шуба",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Ш",
           "targets": [
@@ -9840,6 +10195,7 @@
           "pic": "щука",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Щ",
           "targets": [
@@ -9866,6 +10222,7 @@
           "pic": "щётка",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Щ",
           "targets": [
@@ -9892,6 +10249,7 @@
           "pic": "щенок",
           "note": "",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Щ",
           "targets": [
@@ -9922,6 +10280,7 @@
           "pic": "йогурт в стаканчике",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Й",
           "targets": [
@@ -9956,6 +10315,7 @@
           "pic": "деревянный сарай во дворе",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "С",
           "targets": [
@@ -9982,6 +10342,7 @@
           "pic": "палец",
           "note": "л перед е мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "П",
           "targets": [
@@ -10008,6 +10369,7 @@
           "pic": "кенгуру стоит на задних лапах, целиком, сбоку",
           "note": "к перед е мягкий; е безударная; у два раза — не цель (владелец 2026-11-18 вместо какаду)",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -10030,6 +10392,7 @@
           "pic": "кит",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "К",
           "targets": [
@@ -10052,6 +10415,7 @@
           "pic": "жилет",
           "note": "жи = [жы]",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Ж",
           "targets": [
@@ -10074,6 +10438,7 @@
           "pic": "носки",
           "note": "к перед и мягкий",
           "aligned": true,
+          "typeable": false,
           "only": null,
           "firstLetter": "Н",
           "targets": [
@@ -10100,6 +10465,7 @@
           "pic": "укроп",
           "note": "",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "У",
           "targets": [
@@ -10134,6 +10500,7 @@
           "pic": "туфли",
           "note": "л перед и мягкий",
           "aligned": true,
+          "typeable": true,
           "only": null,
           "firstLetter": "Т",
           "targets": [
@@ -10160,6 +10527,7 @@
           "pic": "енот",
           "note": "Е в начале = [йэ]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Е",
           "targets": [],
@@ -10173,6 +10541,7 @@
           "pic": "ёлка",
           "note": "Ё в начале = [йо]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ё",
           "targets": [],
@@ -10186,6 +10555,7 @@
           "pic": "ёж",
           "note": "Ё в начале = [йо]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ё",
           "targets": [],
@@ -10199,6 +10569,7 @@
           "pic": "юла",
           "note": "Ю в начале = [йу]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ю",
           "targets": [],
@@ -10212,6 +10583,7 @@
           "pic": "юбка",
           "note": "Ю в начале = [йу]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Ю",
           "targets": [],
@@ -10225,6 +10597,7 @@
           "pic": "яблоко",
           "note": "Я в начале = [йа]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Я",
           "targets": [],
@@ -10238,6 +10611,7 @@
           "pic": "ящик",
           "note": "Я в начале = [йа]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Я",
           "targets": [],
@@ -10251,6 +10625,7 @@
           "pic": "якорь",
           "note": "Я в начале = [йа]",
           "aligned": false,
+          "typeable": false,
           "only": "letter",
           "firstLetter": "Я",
           "targets": [],
@@ -10504,6 +10879,3362 @@
         "ЩЁ": "syllables/щё.mp3",
         "ЩИ": "syllables/щи.mp3"
       }
+    },
+    {
+      "id": "pa_type_word",
+      "type": "pa_type_word",
+      "evaluation": "instant",
+      "paramsScope": "mode",
+      "ui": {
+        "title": "6. Набери слово ★",
+        "icon": "media/icons/pa_type_word.svg"
+      },
+      "methodology": {
+        "summary": "Набрать слово на полной клавиатуре, буква за буквой в клетки; можно без картинки — на слух.",
+        "text": "Задача со звёздочкой — после «Буквы в клетки». Слово звучит само; под картинкой клетка на каждый звук, ниже клавиатура ЙЦУКЕН со всеми 33 буквами (пройденные не выделяются). Нажатая буква встаёт в следующую клетку, слева направо. Неверная клавиша вздрагивает, клетка остаётся пустой — стирать нечего; после двух ошибок на одной клетке нужная клавиша подсвечивается. Слова до 6 букв только из пройденных, где каждая буква читается как звук (без «дуб», безударных гласных). «Картинка: Нет» — вместо картинки кнопка «послушать», слово набирают на слух; начинайте с картинкой.",
+        "goal": "Вспомнить букву по звуку и найти её на настоящей клавиатуре — основа самостоятельного письма и набора текста.",
+        "duration": "3–5 минут"
+      },
+      "params": {
+        "picture": {
+          "type": "enum",
+          "label": {
+            "ru": "Картинка"
+          },
+          "values": [
+            "yes",
+            "no"
+          ],
+          "labels": {
+            "ru": {
+              "yes": "Есть",
+              "no": "Нет"
+            }
+          },
+          "default": "yes"
+        }
+      },
+      "words": [
+        {
+          "id": "аист",
+          "word": "аист",
+          "pic": "аист, белая птица на длинных красных ногах",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "А",
+          "targets": [
+            {
+              "letter": "А",
+              "position": "start"
+            },
+            {
+              "letter": "И",
+              "position": "middle"
+            },
+            {
+              "letter": "С",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/аист.webp",
+          "audio": "audio/аист.mp3"
+        },
+        {
+          "id": "автобус",
+          "word": "автобус",
+          "pic": "городской автобус сбоку",
+          "note": "в перед т звучит [ф]",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "А",
+          "targets": [
+            {
+              "letter": "А",
+              "position": "start"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Б",
+              "position": "middle"
+            },
+            {
+              "letter": "С",
+              "position": "end"
+            }
+          ],
+          "emoji": "🚌",
+          "image": "media/автобус.webp",
+          "audio": "audio/автобус.mp3"
+        },
+        {
+          "id": "арбуз",
+          "word": "арбуз",
+          "pic": "целый арбуз",
+          "note": "з на конце звучит [с]",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "А",
+          "targets": [
+            {
+              "letter": "А",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "Б",
+              "position": "middle"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🍉",
+          "image": "media/арбуз.webp",
+          "audio": "audio/арбуз.mp3"
+        },
+        {
+          "id": "ослик",
+          "word": "ослик",
+          "pic": "серый ослик",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "О",
+          "targets": [
+            {
+              "letter": "О",
+              "position": "start"
+            },
+            {
+              "letter": "С",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🫏",
+          "image": "media/ослик.webp",
+          "audio": "audio/ослик.mp3"
+        },
+        {
+          "id": "очки",
+          "word": "очки",
+          "pic": "очки",
+          "note": "к перед и мягкий",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "О",
+          "targets": [
+            {
+              "letter": "О",
+              "position": "start"
+            },
+            {
+              "letter": "Ч",
+              "position": "middle"
+            }
+          ],
+          "emoji": "👓",
+          "image": "media/очки.webp",
+          "audio": "audio/очки.mp3"
+        },
+        {
+          "id": "утка",
+          "word": "утка",
+          "pic": "утка",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "У",
+          "targets": [
+            {
+              "letter": "У",
+              "position": "start"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🦆",
+          "image": "media/утка.webp",
+          "audio": "audio/утка.mp3"
+        },
+        {
+          "id": "ухо",
+          "word": "ухо",
+          "pic": "ухо человека",
+          "note": "о на конце безударное",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "У",
+          "targets": [
+            {
+              "letter": "У",
+              "position": "start"
+            },
+            {
+              "letter": "Х",
+              "position": "middle"
+            }
+          ],
+          "emoji": "👂",
+          "image": "media/ухо.webp",
+          "audio": "audio/ухо.mp3"
+        },
+        {
+          "id": "удочка",
+          "word": "удочка",
+          "pic": "удочка",
+          "note": "о безударная",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "У",
+          "targets": [
+            {
+              "letter": "У",
+              "position": "start"
+            },
+            {
+              "letter": "Д",
+              "position": "middle"
+            },
+            {
+              "letter": "Ч",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🎣",
+          "image": "media/удочка.webp",
+          "audio": "audio/удочка.mp3"
+        },
+        {
+          "id": "иголка",
+          "word": "иголка",
+          "pic": "иголка с ниткой",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "И",
+          "targets": [
+            {
+              "letter": "И",
+              "position": "start"
+            },
+            {
+              "letter": "Г",
+              "position": "middle"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Л",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🪡",
+          "image": "media/иголка.webp",
+          "audio": "audio/иголка.mp3"
+        },
+        {
+          "id": "индюк",
+          "word": "индюк",
+          "pic": "индюк",
+          "note": "д перед ю мягкий",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "И",
+          "targets": [
+            {
+              "letter": "И",
+              "position": "start"
+            },
+            {
+              "letter": "Н",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🦃",
+          "image": "media/индюк.webp",
+          "audio": "audio/индюк.mp3"
+        },
+        {
+          "id": "экскаватор",
+          "word": "экскаватор",
+          "pic": "жёлтый экскаватор с ковшом, сбоку",
+          "note": "Э безударная — проверить на слух; к и а по два раза, о безударная",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Э",
+          "targets": [
+            {
+              "letter": "Э",
+              "position": "start"
+            },
+            {
+              "letter": "С",
+              "position": "middle"
+            },
+            {
+              "letter": "В",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "Р",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/экскаватор.webp",
+          "audio": "audio/экскаватор.mp3"
+        },
+        {
+          "id": "банан",
+          "word": "банан",
+          "pic": "банан",
+          "note": "н и а по два раза",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Б",
+          "targets": [
+            {
+              "letter": "Б",
+              "position": "start"
+            }
+          ],
+          "emoji": "🍌",
+          "image": "media/банан.webp",
+          "audio": "audio/банан.mp3"
+        },
+        {
+          "id": "бусы",
+          "word": "бусы",
+          "pic": "бусы надеты на шею женщины, крупный план шеи и ключиц, лицо за кадром (кадр обрезан по подбородку), бусы из крупных бусин в центре кадра",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Б",
+          "targets": [
+            {
+              "letter": "Б",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "С",
+              "position": "middle"
+            },
+            {
+              "letter": "Ы",
+              "position": "end"
+            }
+          ],
+          "emoji": "📿",
+          "image": "media/бусы.webp",
+          "audio": "audio/бусы.mp3"
+        },
+        {
+          "id": "бант",
+          "word": "бант",
+          "pic": "бант",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Б",
+          "targets": [
+            {
+              "letter": "Б",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Н",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": "🎀",
+          "image": "media/бант.webp",
+          "audio": "audio/бант.mp3"
+        },
+        {
+          "id": "бочка",
+          "word": "бочка",
+          "pic": "деревянная бочка",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Б",
+          "targets": [
+            {
+              "letter": "Б",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Ч",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": null,
+          "image": "media/бочка.webp",
+          "audio": "audio/бочка.mp3"
+        },
+        {
+          "id": "собака",
+          "word": "собака",
+          "pic": "собака",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "Б",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🐕",
+          "image": "media/собака.webp",
+          "audio": "audio/собака.mp3"
+        },
+        {
+          "id": "вагон",
+          "word": "вагон",
+          "pic": "один отдельный пассажирский железнодорожный вагон сбоку, без локомотива и без других вагонов",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "В",
+          "targets": [
+            {
+              "letter": "В",
+              "position": "start"
+            },
+            {
+              "letter": "Г",
+              "position": "middle"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Н",
+              "position": "end"
+            }
+          ],
+          "emoji": "🚃",
+          "image": "media/вагон.webp",
+          "audio": "audio/вагон.mp3"
+        },
+        {
+          "id": "ворота",
+          "word": "ворота",
+          "pic": "ворота",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "В",
+          "targets": [
+            {
+              "letter": "В",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            }
+          ],
+          "emoji": null,
+          "image": "media/ворота.webp",
+          "audio": "audio/ворота.mp3"
+        },
+        {
+          "id": "волк",
+          "word": "волк",
+          "pic": "волк",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "В",
+          "targets": [
+            {
+              "letter": "В",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Л",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🐺",
+          "image": "media/волк.webp",
+          "audio": "audio/волк.mp3"
+        },
+        {
+          "id": "сова",
+          "word": "сова",
+          "pic": "сова",
+          "note": "ударение сова́",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "В",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "end"
+            }
+          ],
+          "emoji": "🦉",
+          "image": "media/сова.webp",
+          "audio": "audio/сова.mp3"
+        },
+        {
+          "id": "вода",
+          "word": "вода",
+          "pic": "стакан воды",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "В",
+          "targets": [
+            {
+              "letter": "В",
+              "position": "start"
+            },
+            {
+              "letter": "Д",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "end"
+            }
+          ],
+          "emoji": "💧",
+          "image": "media/вода.webp",
+          "audio": "audio/вода.mp3"
+        },
+        {
+          "id": "ваза",
+          "word": "ваза",
+          "pic": "ваза",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "В",
+          "targets": [
+            {
+              "letter": "В",
+              "position": "start"
+            },
+            {
+              "letter": "З",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🏺",
+          "image": "media/ваза.webp",
+          "audio": "audio/ваза.mp3"
+        },
+        {
+          "id": "врач",
+          "word": "врач",
+          "pic": "врач в белом халате",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "В",
+          "targets": [
+            {
+              "letter": "В",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Ч",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/врач.webp",
+          "audio": "audio/врач.mp3"
+        },
+        {
+          "id": "вата",
+          "word": "вата",
+          "pic": "кусок ваты",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "В",
+          "targets": [
+            {
+              "letter": "В",
+              "position": "start"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            }
+          ],
+          "emoji": null,
+          "image": "media/вата.webp",
+          "audio": "audio/вата.mp3"
+        },
+        {
+          "id": "гора",
+          "word": "гора",
+          "pic": "одна большая гора со снежной вершиной, крупно, занимает почти весь кадр",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Г",
+          "targets": [
+            {
+              "letter": "Г",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "end"
+            }
+          ],
+          "emoji": "⛰️",
+          "image": "media/гора.webp",
+          "audio": "audio/гора.mp3"
+        },
+        {
+          "id": "горох",
+          "word": "горох",
+          "pic": "стручок гороха",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Г",
+          "targets": [
+            {
+              "letter": "Г",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "Х",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/горох.webp",
+          "audio": "audio/горох.mp3"
+        },
+        {
+          "id": "нога",
+          "word": "нога",
+          "pic": "нога",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Н",
+          "targets": [
+            {
+              "letter": "Н",
+              "position": "start"
+            },
+            {
+              "letter": "Г",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "end"
+            }
+          ],
+          "emoji": "🦵",
+          "image": "media/нога.webp",
+          "audio": "audio/нога.mp3"
+        },
+        {
+          "id": "гусь",
+          "word": "гусь",
+          "pic": "гусь",
+          "note": "ь",
+          "aligned": false,
+          "typeable": false,
+          "only": "lotto",
+          "firstLetter": "Г",
+          "targets": [],
+          "emoji": "🪿",
+          "image": "media/гусь.webp",
+          "audio": "audio/гусь.mp3"
+        },
+        {
+          "id": "дом",
+          "word": "дом",
+          "pic": "дом",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Д",
+          "targets": [
+            {
+              "letter": "Д",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "М",
+              "position": "end"
+            }
+          ],
+          "emoji": "🏠",
+          "image": "media/дом.webp",
+          "audio": "audio/дом.mp3"
+        },
+        {
+          "id": "дым",
+          "word": "дым",
+          "pic": "дым из трубы",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Д",
+          "targets": [
+            {
+              "letter": "Д",
+              "position": "start"
+            },
+            {
+              "letter": "Ы",
+              "position": "middle"
+            },
+            {
+              "letter": "М",
+              "position": "end"
+            }
+          ],
+          "emoji": "💨",
+          "image": "media/дым.webp",
+          "audio": "audio/дым.mp3"
+        },
+        {
+          "id": "жук",
+          "word": "жук",
+          "pic": "жук",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Ж",
+          "targets": [
+            {
+              "letter": "Ж",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🪲",
+          "image": "media/жук.webp",
+          "audio": "audio/жук.mp3"
+        },
+        {
+          "id": "жираф",
+          "word": "жираф",
+          "pic": "жираф",
+          "note": "жи = [жы], И не цель",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Ж",
+          "targets": [
+            {
+              "letter": "Ж",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Ф",
+              "position": "end"
+            }
+          ],
+          "emoji": "🦒",
+          "image": "media/жираф.webp",
+          "audio": "audio/жираф.mp3"
+        },
+        {
+          "id": "лыжи",
+          "word": "лыжи",
+          "pic": "лыжи",
+          "note": "и на конце звучит [ы]",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Л",
+          "targets": [
+            {
+              "letter": "Л",
+              "position": "start"
+            },
+            {
+              "letter": "Ы",
+              "position": "middle"
+            },
+            {
+              "letter": "Ж",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🎿",
+          "image": "media/лыжи.webp",
+          "audio": "audio/лыжи.mp3"
+        },
+        {
+          "id": "ножницы",
+          "word": "ножницы",
+          "pic": "ножницы",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Н",
+          "targets": [
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Ж",
+              "position": "middle"
+            },
+            {
+              "letter": "Ц",
+              "position": "middle"
+            }
+          ],
+          "emoji": "✂️",
+          "image": "media/ножницы.webp",
+          "audio": "audio/ножницы.mp3"
+        },
+        {
+          "id": "зубы",
+          "word": "зубы",
+          "pic": "крупный план открытого в улыбке рта: видны только губы и ровные белые зубы, без лица и глаз",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "З",
+          "targets": [
+            {
+              "letter": "З",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Б",
+              "position": "middle"
+            },
+            {
+              "letter": "Ы",
+              "position": "end"
+            }
+          ],
+          "emoji": "🦷",
+          "image": "media/зубы.webp",
+          "audio": "audio/зубы.mp3"
+        },
+        {
+          "id": "зонт",
+          "word": "зонт",
+          "pic": "зонт",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "З",
+          "targets": [
+            {
+              "letter": "З",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Н",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": "☂️",
+          "image": "media/зонт.webp",
+          "audio": "audio/зонт.mp3"
+        },
+        {
+          "id": "замок",
+          "word": "замок",
+          "pic": "навесной замок",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "З",
+          "targets": [
+            {
+              "letter": "З",
+              "position": "start"
+            },
+            {
+              "letter": "М",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🔒",
+          "image": "media/замок.webp",
+          "audio": "audio/замок.mp3"
+        },
+        {
+          "id": "коза",
+          "word": "коза",
+          "pic": "коза",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "К",
+              "position": "start"
+            },
+            {
+              "letter": "З",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "end"
+            }
+          ],
+          "emoji": "🐐",
+          "image": "media/коза.webp",
+          "audio": "audio/коза.mp3"
+        },
+        {
+          "id": "кот",
+          "word": "кот",
+          "pic": "кот",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "К",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": "🐈",
+          "image": "media/кот.webp",
+          "audio": "audio/кот.mp3"
+        },
+        {
+          "id": "кошка",
+          "word": "кошка",
+          "pic": "кошка",
+          "note": "к два раза — К не цель",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Ш",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🐱",
+          "image": "media/кошка.webp",
+          "audio": "audio/кошка.mp3"
+        },
+        {
+          "id": "кофта",
+          "word": "кофта",
+          "pic": "кофта",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "К",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Ф",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            }
+          ],
+          "emoji": null,
+          "image": "media/кофта.webp",
+          "audio": "audio/кофта.mp3"
+        },
+        {
+          "id": "коса",
+          "word": "коса",
+          "pic": "коса (причёска)",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "К",
+              "position": "start"
+            },
+            {
+              "letter": "С",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/коса.webp",
+          "audio": "audio/коса.mp3"
+        },
+        {
+          "id": "комар",
+          "word": "комар",
+          "pic": "комар",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "К",
+              "position": "start"
+            },
+            {
+              "letter": "М",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Р",
+              "position": "end"
+            }
+          ],
+          "emoji": "🦟",
+          "image": "media/комар.webp",
+          "audio": "audio/комар.mp3"
+        },
+        {
+          "id": "ключ",
+          "word": "ключ",
+          "pic": "ключ",
+          "note": "л перед ю мягкий",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "К",
+              "position": "start"
+            },
+            {
+              "letter": "Ч",
+              "position": "end"
+            }
+          ],
+          "emoji": "🔑",
+          "image": "media/ключ.webp",
+          "audio": "audio/ключ.mp3"
+        },
+        {
+          "id": "карандаш",
+          "word": "карандаш",
+          "pic": "карандаш",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "К",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "Н",
+              "position": "middle"
+            },
+            {
+              "letter": "Д",
+              "position": "middle"
+            },
+            {
+              "letter": "Ш",
+              "position": "end"
+            }
+          ],
+          "emoji": "✏️",
+          "image": "media/карандаш.webp",
+          "audio": "audio/карандаш.mp3"
+        },
+        {
+          "id": "лук",
+          "word": "лук",
+          "pic": "луковица",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Л",
+          "targets": [
+            {
+              "letter": "Л",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🧅",
+          "image": "media/лук.webp",
+          "audio": "audio/лук.mp3"
+        },
+        {
+          "id": "лодка",
+          "word": "лодка",
+          "pic": "деревянная вёсельная лодка сбоку, крупно, занимает почти весь кадр",
+          "note": "д перед к звучит [т]",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Л",
+          "targets": [
+            {
+              "letter": "Л",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🛶",
+          "image": "media/лодка.webp",
+          "audio": "audio/лодка.mp3"
+        },
+        {
+          "id": "лампа",
+          "word": "лампа",
+          "pic": "настольная лампа",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Л",
+          "targets": [
+            {
+              "letter": "Л",
+              "position": "start"
+            },
+            {
+              "letter": "М",
+              "position": "middle"
+            },
+            {
+              "letter": "П",
+              "position": "middle"
+            }
+          ],
+          "emoji": null,
+          "image": "media/лампа.webp",
+          "audio": "audio/лампа.mp3"
+        },
+        {
+          "id": "лопата",
+          "word": "лопата",
+          "pic": "лопата",
+          "note": "а два раза",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Л",
+          "targets": [
+            {
+              "letter": "Л",
+              "position": "start"
+            },
+            {
+              "letter": "П",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🪏",
+          "image": "media/лопата.webp",
+          "audio": "audio/лопата.mp3"
+        },
+        {
+          "id": "луна",
+          "word": "луна",
+          "pic": "луна",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Л",
+          "targets": [
+            {
+              "letter": "Л",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Н",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "end"
+            }
+          ],
+          "emoji": "🌙",
+          "image": "media/луна.webp",
+          "audio": "audio/луна.mp3"
+        },
+        {
+          "id": "лапа",
+          "word": "лапа",
+          "pic": "лапа собаки",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Л",
+          "targets": [
+            {
+              "letter": "Л",
+              "position": "start"
+            },
+            {
+              "letter": "П",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🐾",
+          "image": "media/лапа.webp",
+          "audio": "audio/лапа.mp3"
+        },
+        {
+          "id": "машина",
+          "word": "машина",
+          "pic": "настоящая легковая машина сбоку, целиком, обычная городская машина, не игрушка",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "М",
+          "targets": [
+            {
+              "letter": "М",
+              "position": "start"
+            },
+            {
+              "letter": "Ш",
+              "position": "middle"
+            },
+            {
+              "letter": "Н",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🚗",
+          "image": "media/машина.webp",
+          "audio": "audio/машина.mp3"
+        },
+        {
+          "id": "мост",
+          "word": "мост",
+          "pic": "небольшой каменный мост через речку, снято на природе, мост крупно во весь кадр",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "М",
+          "targets": [
+            {
+              "letter": "М",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "С",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": "🌉",
+          "image": "media/мост.webp",
+          "audio": "audio/мост.mp3"
+        },
+        {
+          "id": "молоко",
+          "word": "молоко",
+          "pic": "молоко в стакане",
+          "note": "о три раза",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "М",
+          "targets": [
+            {
+              "letter": "М",
+              "position": "start"
+            },
+            {
+              "letter": "Л",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🥛",
+          "image": "media/молоко.webp",
+          "audio": "audio/молоко.mp3"
+        },
+        {
+          "id": "муха",
+          "word": "муха",
+          "pic": "муха",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "М",
+          "targets": [
+            {
+              "letter": "М",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Х",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🪰",
+          "image": "media/муха.webp",
+          "audio": "audio/муха.mp3"
+        },
+        {
+          "id": "майка",
+          "word": "майка",
+          "pic": "майка",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "М",
+          "targets": [
+            {
+              "letter": "М",
+              "position": "start"
+            },
+            {
+              "letter": "Й",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🎽",
+          "image": "media/майка.webp",
+          "audio": "audio/майка.mp3"
+        },
+        {
+          "id": "малыш",
+          "word": "малыш",
+          "pic": "малыш",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "М",
+          "targets": [
+            {
+              "letter": "М",
+              "position": "start"
+            },
+            {
+              "letter": "Л",
+              "position": "middle"
+            },
+            {
+              "letter": "Ы",
+              "position": "middle"
+            },
+            {
+              "letter": "Ш",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/малыш.webp",
+          "audio": "audio/малыш.mp3"
+        },
+        {
+          "id": "мышь",
+          "word": "мышь",
+          "pic": "мышь",
+          "note": "ь",
+          "aligned": false,
+          "typeable": false,
+          "only": "lotto",
+          "firstLetter": "М",
+          "targets": [],
+          "emoji": "🐭",
+          "image": "media/мышь.webp",
+          "audio": "audio/мышь.mp3"
+        },
+        {
+          "id": "мяч",
+          "word": "мяч",
+          "pic": "мяч",
+          "note": "м перед я мягкий",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "М",
+          "targets": [
+            {
+              "letter": "Ч",
+              "position": "end"
+            }
+          ],
+          "emoji": "⚽",
+          "image": "media/мяч.webp",
+          "audio": "audio/мяч.mp3"
+        },
+        {
+          "id": "нос",
+          "word": "нос",
+          "pic": "крупный план носа ребёнка: только нос и немного щёк, без глаз и рта",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Н",
+          "targets": [
+            {
+              "letter": "Н",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "С",
+              "position": "end"
+            }
+          ],
+          "emoji": "👃",
+          "image": "media/нос.webp",
+          "audio": "audio/нос.mp3"
+        },
+        {
+          "id": "слон",
+          "word": "слон",
+          "pic": "слон",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "Л",
+              "position": "middle"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Н",
+              "position": "end"
+            }
+          ],
+          "emoji": "🐘",
+          "image": "media/слон.webp",
+          "audio": "audio/слон.mp3"
+        },
+        {
+          "id": "пушка",
+          "word": "пушка",
+          "pic": "пушка",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "П",
+          "targets": [
+            {
+              "letter": "П",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Ш",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": null,
+          "image": "media/пушка.webp",
+          "audio": "audio/пушка.mp3"
+        },
+        {
+          "id": "паук",
+          "word": "паук",
+          "pic": "паук",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "П",
+          "targets": [
+            {
+              "letter": "П",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🕷️",
+          "image": "media/паук.webp",
+          "audio": "audio/паук.mp3"
+        },
+        {
+          "id": "птица",
+          "word": "птица",
+          "pic": "птица",
+          "note": "т перед и мягкий",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "П",
+          "targets": [
+            {
+              "letter": "П",
+              "position": "start"
+            },
+            {
+              "letter": "Ц",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🐦",
+          "image": "media/птица.webp",
+          "audio": "audio/птица.mp3"
+        },
+        {
+          "id": "плащ",
+          "word": "плащ",
+          "pic": "плащ",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "П",
+          "targets": [
+            {
+              "letter": "П",
+              "position": "start"
+            },
+            {
+              "letter": "Л",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Щ",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/плащ.webp",
+          "audio": "audio/плащ.mp3"
+        },
+        {
+          "id": "шапка",
+          "word": "шапка",
+          "pic": "шапка",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Ш",
+          "targets": [
+            {
+              "letter": "Ш",
+              "position": "start"
+            },
+            {
+              "letter": "П",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🧢",
+          "image": "media/шапка.webp",
+          "audio": "audio/шапка.mp3"
+        },
+        {
+          "id": "суп",
+          "word": "суп",
+          "pic": "тарелка супа",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "П",
+              "position": "end"
+            }
+          ],
+          "emoji": "🍲",
+          "image": "media/суп.webp",
+          "audio": "audio/суп.mp3"
+        },
+        {
+          "id": "пальто",
+          "word": "пальто",
+          "pic": "пальто",
+          "note": "ь",
+          "aligned": false,
+          "typeable": false,
+          "only": "lotto",
+          "firstLetter": "П",
+          "targets": [],
+          "emoji": "🧥",
+          "image": "media/пальто.webp",
+          "audio": "audio/пальто.mp3"
+        },
+        {
+          "id": "рыба",
+          "word": "рыба",
+          "pic": "рыба",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Р",
+          "targets": [
+            {
+              "letter": "Р",
+              "position": "start"
+            },
+            {
+              "letter": "Ы",
+              "position": "middle"
+            },
+            {
+              "letter": "Б",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🐟",
+          "image": "media/рыба.webp",
+          "audio": "audio/рыба.mp3"
+        },
+        {
+          "id": "рак",
+          "word": "рак",
+          "pic": "рак",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Р",
+          "targets": [
+            {
+              "letter": "Р",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🦞",
+          "image": "media/рак.webp",
+          "audio": "audio/рак.mp3"
+        },
+        {
+          "id": "рука",
+          "word": "рука",
+          "pic": "рука, ладонь",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Р",
+          "targets": [
+            {
+              "letter": "Р",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "end"
+            }
+          ],
+          "emoji": "✋",
+          "image": "media/рука.webp",
+          "audio": "audio/рука.mp3"
+        },
+        {
+          "id": "ручка",
+          "word": "ручка",
+          "pic": "ручка (пишет)",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Р",
+          "targets": [
+            {
+              "letter": "Р",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Ч",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🖊️",
+          "image": "media/ручка.webp",
+          "audio": "audio/ручка.mp3"
+        },
+        {
+          "id": "сыр",
+          "word": "сыр",
+          "pic": "сыр",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "Ы",
+              "position": "middle"
+            },
+            {
+              "letter": "Р",
+              "position": "end"
+            }
+          ],
+          "emoji": "🧀",
+          "image": "media/сыр.webp",
+          "audio": "audio/сыр.mp3"
+        },
+        {
+          "id": "шар",
+          "word": "шар",
+          "pic": "воздушный шар",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Ш",
+          "targets": [
+            {
+              "letter": "Ш",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Р",
+              "position": "end"
+            }
+          ],
+          "emoji": "🎈",
+          "image": "media/шар.webp",
+          "audio": "audio/шар.mp3"
+        },
+        {
+          "id": "сок",
+          "word": "сок",
+          "pic": "стакан сока",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🧃",
+          "image": "media/сок.webp",
+          "audio": "audio/сок.mp3"
+        },
+        {
+          "id": "сом",
+          "word": "сом",
+          "pic": "сом (рыба)",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "М",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/сом.webp",
+          "audio": "audio/сом.mp3"
+        },
+        {
+          "id": "сумка",
+          "word": "сумка",
+          "pic": "сумка",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "М",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "👜",
+          "image": "media/сумка.webp",
+          "audio": "audio/сумка.mp3"
+        },
+        {
+          "id": "стол",
+          "word": "стол",
+          "pic": "стол",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "Л",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/стол.webp",
+          "audio": "audio/стол.mp3"
+        },
+        {
+          "id": "стул",
+          "word": "стул",
+          "pic": "стул",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Л",
+              "position": "end"
+            }
+          ],
+          "emoji": "🪑",
+          "image": "media/стул.webp",
+          "audio": "audio/стул.mp3"
+        },
+        {
+          "id": "санки",
+          "word": "санки",
+          "pic": "санки",
+          "note": "к перед и мягкий",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Н",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🛷",
+          "image": "media/санки.webp",
+          "audio": "audio/санки.mp3"
+        },
+        {
+          "id": "оса",
+          "word": "оса",
+          "pic": "оса",
+          "note": "о безударная",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "О",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "end"
+            }
+          ],
+          "emoji": "🐝",
+          "image": "media/оса.webp",
+          "audio": "audio/оса.mp3"
+        },
+        {
+          "id": "ананас",
+          "word": "ананас",
+          "pic": "ананас",
+          "note": "а и н по нескольку раз",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "А",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "end"
+            }
+          ],
+          "emoji": "🍍",
+          "image": "media/ананас.webp",
+          "audio": "audio/ананас.mp3"
+        },
+        {
+          "id": "тапки",
+          "word": "тапки",
+          "pic": "тапки",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Т",
+          "targets": [
+            {
+              "letter": "Т",
+              "position": "start"
+            },
+            {
+              "letter": "П",
+              "position": "middle"
+            }
+          ],
+          "emoji": null,
+          "image": "media/тапки.webp",
+          "audio": "audio/тапки.mp3"
+        },
+        {
+          "id": "танк",
+          "word": "танк",
+          "pic": "танк",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Т",
+          "targets": [
+            {
+              "letter": "Т",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Н",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/танк.webp",
+          "audio": "audio/танк.mp3"
+        },
+        {
+          "id": "тыква",
+          "word": "тыква",
+          "pic": "тыква",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Т",
+          "targets": [
+            {
+              "letter": "Т",
+              "position": "start"
+            },
+            {
+              "letter": "Ы",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            },
+            {
+              "letter": "В",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🎃",
+          "image": "media/тыква.webp",
+          "audio": "audio/тыква.mp3"
+        },
+        {
+          "id": "такси",
+          "word": "такси",
+          "pic": "настоящее жёлтое такси сбоку, целиком",
+          "note": "с перед и мягкий",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Т",
+          "targets": [
+            {
+              "letter": "Т",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            },
+            {
+              "letter": "И",
+              "position": "end"
+            }
+          ],
+          "emoji": "🚕",
+          "image": "media/такси.webp",
+          "audio": "audio/такси.mp3"
+        },
+        {
+          "id": "трамвай",
+          "word": "трамвай",
+          "pic": "трамвай",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Т",
+          "targets": [
+            {
+              "letter": "Т",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "М",
+              "position": "middle"
+            },
+            {
+              "letter": "В",
+              "position": "middle"
+            },
+            {
+              "letter": "Й",
+              "position": "end"
+            }
+          ],
+          "emoji": "🚋",
+          "image": "media/трамвай.webp",
+          "audio": "audio/трамвай.mp3"
+        },
+        {
+          "id": "метро",
+          "word": "метро",
+          "pic": "поезд метро у платформы на станции",
+          "note": "м перед е мягкий",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "М",
+          "targets": [
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "О",
+              "position": "end"
+            }
+          ],
+          "emoji": "🚇",
+          "image": "media/метро.webp",
+          "audio": "audio/метро.mp3"
+        },
+        {
+          "id": "флаг",
+          "word": "флаг",
+          "pic": "однотонный жёлтый флаг на деревянном древке, флаг без рисунка, полос, гербов и надписей — не флаг страны",
+          "note": "г на конце звучит [к]",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Ф",
+          "targets": [
+            {
+              "letter": "Ф",
+              "position": "start"
+            },
+            {
+              "letter": "Л",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🚩",
+          "image": "media/флаг.webp",
+          "audio": "audio/флаг.mp3"
+        },
+        {
+          "id": "фартук",
+          "word": "фартук",
+          "pic": "фартук",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Ф",
+          "targets": [
+            {
+              "letter": "Ф",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/фартук.webp",
+          "audio": "audio/фартук.mp3"
+        },
+        {
+          "id": "фонарь",
+          "word": "фонарь",
+          "pic": "фонарь",
+          "note": "ь",
+          "aligned": false,
+          "typeable": false,
+          "only": "lotto",
+          "firstLetter": "Ф",
+          "targets": [],
+          "emoji": "🔦",
+          "image": "media/фонарь.webp",
+          "audio": "audio/фонарь.mp3"
+        },
+        {
+          "id": "шкаф",
+          "word": "шкаф",
+          "pic": "шкаф",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Ш",
+          "targets": [
+            {
+              "letter": "Ш",
+              "position": "start"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Ф",
+              "position": "end"
+            }
+          ],
+          "emoji": "🗄️",
+          "image": "media/шкаф.webp",
+          "audio": "audio/шкаф.mp3"
+        },
+        {
+          "id": "хвост",
+          "word": "хвост",
+          "pic": "хвост",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Х",
+          "targets": [
+            {
+              "letter": "Х",
+              "position": "start"
+            },
+            {
+              "letter": "В",
+              "position": "middle"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "С",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/хвост.webp",
+          "audio": "audio/хвост.mp3"
+        },
+        {
+          "id": "халат",
+          "word": "халат",
+          "pic": "халат",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Х",
+          "targets": [
+            {
+              "letter": "Х",
+              "position": "start"
+            },
+            {
+              "letter": "Л",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/халат.webp",
+          "audio": "audio/халат.mp3"
+        },
+        {
+          "id": "хлеб",
+          "word": "хлеб",
+          "pic": "хлеб",
+          "note": "л перед е мягкий, б→[п]",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Х",
+          "targets": [
+            {
+              "letter": "Х",
+              "position": "start"
+            }
+          ],
+          "emoji": "🍞",
+          "image": "media/хлеб.webp",
+          "audio": "audio/хлеб.mp3"
+        },
+        {
+          "id": "петух",
+          "word": "петух",
+          "pic": "петух",
+          "note": "п перед е мягкий",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "П",
+          "targets": [
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "Х",
+              "position": "end"
+            }
+          ],
+          "emoji": "🐓",
+          "image": "media/петух.webp",
+          "audio": "audio/петух.mp3"
+        },
+        {
+          "id": "цветок",
+          "word": "цветок",
+          "pic": "цветок",
+          "note": "в перед е мягкий",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Ц",
+          "targets": [
+            {
+              "letter": "Ц",
+              "position": "start"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🌷",
+          "image": "media/цветок.webp",
+          "audio": "audio/цветок.mp3"
+        },
+        {
+          "id": "цирк",
+          "word": "цирк",
+          "pic": "цирк, шатёр",
+          "note": "ци = [цы], И не цель",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Ц",
+          "targets": [
+            {
+              "letter": "Ц",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🎪",
+          "image": "media/цирк.webp",
+          "audio": "audio/цирк.mp3"
+        },
+        {
+          "id": "цыплёнок",
+          "word": "цыплёнок",
+          "pic": "цыплёнок",
+          "note": "длинное слово",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Ц",
+          "targets": [
+            {
+              "letter": "Ц",
+              "position": "start"
+            }
+          ],
+          "emoji": "🐥",
+          "image": "media/цыплёнок.webp",
+          "audio": "audio/цыплёнок.mp3"
+        },
+        {
+          "id": "огурец",
+          "word": "огурец",
+          "pic": "огурец",
+          "note": "о безударная",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "О",
+          "targets": [
+            {
+              "letter": "Г",
+              "position": "middle"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "Ц",
+              "position": "end"
+            }
+          ],
+          "emoji": "🥒",
+          "image": "media/огурец.webp",
+          "audio": "audio/огурец.mp3"
+        },
+        {
+          "id": "чашка",
+          "word": "чашка",
+          "pic": "чашка",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Ч",
+          "targets": [
+            {
+              "letter": "Ч",
+              "position": "start"
+            },
+            {
+              "letter": "Ш",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "☕",
+          "image": "media/чашка.webp",
+          "audio": "audio/чашка.mp3"
+        },
+        {
+          "id": "часы",
+          "word": "часы",
+          "pic": "часы",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Ч",
+          "targets": [
+            {
+              "letter": "Ч",
+              "position": "start"
+            },
+            {
+              "letter": "С",
+              "position": "middle"
+            },
+            {
+              "letter": "Ы",
+              "position": "end"
+            }
+          ],
+          "emoji": "⌚",
+          "image": "media/часы.webp",
+          "audio": "audio/часы.mp3"
+        },
+        {
+          "id": "чай",
+          "word": "чай",
+          "pic": "чашка чая",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Ч",
+          "targets": [
+            {
+              "letter": "Ч",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Й",
+              "position": "end"
+            }
+          ],
+          "emoji": "🍵",
+          "image": "media/чай.webp",
+          "audio": "audio/чай.mp3"
+        },
+        {
+          "id": "чайник",
+          "word": "чайник",
+          "pic": "чайник",
+          "note": "н перед и мягкий",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Ч",
+          "targets": [
+            {
+              "letter": "Ч",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Й",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🫖",
+          "image": "media/чайник.webp",
+          "audio": "audio/чайник.mp3"
+        },
+        {
+          "id": "шуба",
+          "word": "шуба",
+          "pic": "шуба",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Ш",
+          "targets": [
+            {
+              "letter": "Ш",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Б",
+              "position": "middle"
+            }
+          ],
+          "emoji": null,
+          "image": "media/шуба.webp",
+          "audio": "audio/шуба.mp3"
+        },
+        {
+          "id": "щука",
+          "word": "щука",
+          "pic": "щука",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Щ",
+          "targets": [
+            {
+              "letter": "Щ",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": null,
+          "image": "media/щука.webp",
+          "audio": "audio/щука.mp3"
+        },
+        {
+          "id": "щётка",
+          "word": "щётка",
+          "pic": "щётка",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Щ",
+          "targets": [
+            {
+              "letter": "Щ",
+              "position": "start"
+            },
+            {
+              "letter": "Т",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🪥",
+          "image": "media/щётка.webp",
+          "audio": "audio/щётка.mp3"
+        },
+        {
+          "id": "щенок",
+          "word": "щенок",
+          "pic": "щенок",
+          "note": "",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Щ",
+          "targets": [
+            {
+              "letter": "Щ",
+              "position": "start"
+            },
+            {
+              "letter": "Н",
+              "position": "middle"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "К",
+              "position": "end"
+            }
+          ],
+          "emoji": "🐶",
+          "image": "media/щенок.webp",
+          "audio": "audio/щенок.mp3"
+        },
+        {
+          "id": "йогурт",
+          "word": "йогурт",
+          "pic": "йогурт в стаканчике",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Й",
+          "targets": [
+            {
+              "letter": "Й",
+              "position": "start"
+            },
+            {
+              "letter": "Г",
+              "position": "middle"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": "🥣",
+          "image": "media/йогурт.webp",
+          "audio": "audio/йогурт.mp3"
+        },
+        {
+          "id": "сарай",
+          "word": "сарай",
+          "pic": "деревянный сарай во дворе",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "С",
+          "targets": [
+            {
+              "letter": "С",
+              "position": "start"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "Й",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/сарай.webp",
+          "audio": "audio/сарай.mp3"
+        },
+        {
+          "id": "палец",
+          "word": "палец",
+          "pic": "палец",
+          "note": "л перед е мягкий",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "П",
+          "targets": [
+            {
+              "letter": "П",
+              "position": "start"
+            },
+            {
+              "letter": "А",
+              "position": "middle"
+            },
+            {
+              "letter": "Ц",
+              "position": "end"
+            }
+          ],
+          "emoji": "☝️",
+          "image": "media/палец.webp",
+          "audio": "audio/палец.mp3"
+        },
+        {
+          "id": "кенгуру",
+          "word": "кенгуру",
+          "pic": "кенгуру стоит на задних лапах, целиком, сбоку",
+          "note": "к перед е мягкий; е безударная; у два раза — не цель (владелец 2026-11-18 вместо какаду)",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "Н",
+              "position": "middle"
+            },
+            {
+              "letter": "Г",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🦘",
+          "image": "media/кенгуру.webp",
+          "audio": "audio/кенгуру.mp3"
+        },
+        {
+          "id": "кит",
+          "word": "кит",
+          "pic": "кит",
+          "note": "к перед и мягкий",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "К",
+          "targets": [
+            {
+              "letter": "И",
+              "position": "middle"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": "🐋",
+          "image": "media/кит.webp",
+          "audio": "audio/кит.mp3"
+        },
+        {
+          "id": "жилет",
+          "word": "жилет",
+          "pic": "жилет",
+          "note": "жи = [жы]",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Ж",
+          "targets": [
+            {
+              "letter": "Ж",
+              "position": "start"
+            },
+            {
+              "letter": "Т",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/жилет.webp",
+          "audio": "audio/жилет.mp3"
+        },
+        {
+          "id": "носки",
+          "word": "носки",
+          "pic": "носки",
+          "note": "к перед и мягкий",
+          "aligned": true,
+          "typeable": false,
+          "only": null,
+          "firstLetter": "Н",
+          "targets": [
+            {
+              "letter": "Н",
+              "position": "start"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "С",
+              "position": "middle"
+            }
+          ],
+          "emoji": "🧦",
+          "image": "media/носки.webp",
+          "audio": "audio/носки.mp3"
+        },
+        {
+          "id": "укроп",
+          "word": "укроп",
+          "pic": "укроп",
+          "note": "",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "У",
+          "targets": [
+            {
+              "letter": "У",
+              "position": "start"
+            },
+            {
+              "letter": "К",
+              "position": "middle"
+            },
+            {
+              "letter": "Р",
+              "position": "middle"
+            },
+            {
+              "letter": "О",
+              "position": "middle"
+            },
+            {
+              "letter": "П",
+              "position": "end"
+            }
+          ],
+          "emoji": null,
+          "image": "media/укроп.webp",
+          "audio": "audio/укроп.mp3"
+        },
+        {
+          "id": "туфли",
+          "word": "туфли",
+          "pic": "туфли",
+          "note": "л перед и мягкий",
+          "aligned": true,
+          "typeable": true,
+          "only": null,
+          "firstLetter": "Т",
+          "targets": [
+            {
+              "letter": "Т",
+              "position": "start"
+            },
+            {
+              "letter": "У",
+              "position": "middle"
+            },
+            {
+              "letter": "Ф",
+              "position": "middle"
+            }
+          ],
+          "emoji": "👠",
+          "image": "media/туфли.webp",
+          "audio": "audio/туфли.mp3"
+        },
+        {
+          "id": "енот",
+          "word": "енот",
+          "pic": "енот",
+          "note": "Е в начале = [йэ]",
+          "aligned": false,
+          "typeable": false,
+          "only": "letter",
+          "firstLetter": "Е",
+          "targets": [],
+          "emoji": "🦝",
+          "image": "media/енот.webp",
+          "audio": "audio/енот.mp3"
+        },
+        {
+          "id": "ёлка",
+          "word": "ёлка",
+          "pic": "ёлка",
+          "note": "Ё в начале = [йо]",
+          "aligned": false,
+          "typeable": false,
+          "only": "letter",
+          "firstLetter": "Ё",
+          "targets": [],
+          "emoji": "🎄",
+          "image": "media/ёлка.webp",
+          "audio": "audio/ёлка.mp3"
+        },
+        {
+          "id": "ёж",
+          "word": "ёж",
+          "pic": "ёж",
+          "note": "Ё в начале = [йо]",
+          "aligned": false,
+          "typeable": false,
+          "only": "letter",
+          "firstLetter": "Ё",
+          "targets": [],
+          "emoji": "🦔",
+          "image": "media/ёж.webp",
+          "audio": "audio/ёж.mp3"
+        },
+        {
+          "id": "юла",
+          "word": "юла",
+          "pic": "юла",
+          "note": "Ю в начале = [йу]",
+          "aligned": false,
+          "typeable": false,
+          "only": "letter",
+          "firstLetter": "Ю",
+          "targets": [],
+          "emoji": null,
+          "image": "media/юла.webp",
+          "audio": "audio/юла.mp3"
+        },
+        {
+          "id": "юбка",
+          "word": "юбка",
+          "pic": "юбка",
+          "note": "Ю в начале = [йу]",
+          "aligned": false,
+          "typeable": false,
+          "only": "letter",
+          "firstLetter": "Ю",
+          "targets": [],
+          "emoji": "👗",
+          "image": "media/юбка.webp",
+          "audio": "audio/юбка.mp3"
+        },
+        {
+          "id": "яблоко",
+          "word": "яблоко",
+          "pic": "яблоко",
+          "note": "Я в начале = [йа]",
+          "aligned": false,
+          "typeable": false,
+          "only": "letter",
+          "firstLetter": "Я",
+          "targets": [],
+          "emoji": "🍎",
+          "image": "media/яблоко.webp",
+          "audio": "audio/яблоко.mp3"
+        },
+        {
+          "id": "ящик",
+          "word": "ящик",
+          "pic": "ящик",
+          "note": "Я в начале = [йа]",
+          "aligned": false,
+          "typeable": false,
+          "only": "letter",
+          "firstLetter": "Я",
+          "targets": [],
+          "emoji": null,
+          "image": "media/ящик.webp",
+          "audio": "audio/ящик.mp3"
+        },
+        {
+          "id": "якорь",
+          "word": "якорь",
+          "pic": "якорь",
+          "note": "Я в начале = [йа]",
+          "aligned": false,
+          "typeable": false,
+          "only": "letter",
+          "firstLetter": "Я",
+          "targets": [],
+          "emoji": "⚓",
+          "image": "media/якорь.webp",
+          "audio": "audio/якорь.mp3"
+        }
+      ]
     }
   ]
 }

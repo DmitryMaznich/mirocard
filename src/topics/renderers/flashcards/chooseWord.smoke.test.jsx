@@ -34,6 +34,19 @@ describe("choose_word_by_picture — tap feedback", () => {
     });
   }
 
+  it("is ready to advance as soon as a correct word is highlighted in tap mode", () => {
+    const task = generateTasks("choose_word_by_picture", CONCEPTS, CARDS, {}).find((item) => item.conceptId === "joy");
+    const onCorrect = vi.fn();
+    mount(task, { onCorrect, onIncorrect: vi.fn(), tapToAdvance: true });
+    const buttons = Array.from(container.querySelectorAll(".choose-word-btn"));
+    const correct = buttons[task.options.findIndex((option) => option.isTarget)];
+
+    act(() => correct.click());
+
+    expect(correct.classList.contains("choose-word-btn--correct")).toBe(true);
+    expect(onCorrect).toHaveBeenCalledExactlyOnceWith("joy", task.card.id);
+  });
+
   it("marks a wrong tap red and reveals the correct word green, without advancing immediately", () => {
     vi.useFakeTimers();
     try {

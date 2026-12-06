@@ -246,6 +246,28 @@ recorded voice audio to replace browser TTS), and pitfalls already hit once this
 (don't repeat them — e.g. the raw `chrome --headless --window-size` CLI flag is silently
 ignored in some sandboxes, use Playwright instead when a screenshot's exact width matters).
 
+## Числовая дорожка (math_houses / number_path) — разбор и редизайн (2026-12-01)
+
+Методический разбор режима «Числовая дорожка» темы «Состав числа»: пары на дорожке идут по порядку
+(75–90 % ходов решаются без сложения), только близкие отвлекающие ±1, вопрос после финиша предложено убрать;
+редизайн — палитра математической семьи, контрастная подсветка хода, фишка, значки старта/финиша.
+Владелец принял всё, внедрено в колоде `math_houses` 1.3.6 (2026-12-01; рендерер в основном бандле, zip — только
+`topic.json` из `scripts/generate-math-houses.mjs`). **Read `docs/number-path-review.md` first**; макет
+`docs/mockups/number-path-2026-12-01/index.html`.
+
+## Продукты (products_basic) — разбор и задание дизайнеру (2026-12-03)
+
+Главная цель темы (владелец) — продвинутая сортировка: раскладка продуктов по местам хранения, а не только флеш-карты.
+Заключение логопеда-методиста (ошибки сортировки, лестница раскладки из 6 ступеней, поле `storage` в данных, речевая часть) —
+**`docs/products-review-2026-12-03.md`**; задание на выравнивание с флеш-карт темами и общий с «Одеждой» экран
+«Разложи по местам» — **`docs/products-design-brief.md`**. История редизайна 1.1.x — `docs/products-methodology.md`. **Кухня внедрена в колоде 1.2.0** (ступени 1–4, данные `storage` у карточек, горизонтальный планшет): раздел «Кухня 1.2.0» там же; ступени 5–6 и словарные экраны — ещё нет.
+
+## Одежда (clothes_basic) — разбор логопеда-методиста (2026-12-03)
+
+Ошибки в карточках (`tshirt` «майка» — на 4 из 5 картинок футболка, `scarf_3` — косынка, логотип на `shorts_2`),
+сортировка без речи, с ответами-словами и красной ошибкой; предложена лестница раскладки из 7 ступеней на общем с кухней
+экране. **Read `docs/clothes-review-2026-12-03.md` first.**
+
 ## Контрольные по математике (math_tests) — new topic (started 2026-11-11)
 
 Test-sheet constructor like `print_letters` (canvas, blocks, block panel, PDF) plus «Решать на экране»
@@ -321,6 +343,15 @@ faded out as a prompt). Not the app's Slovenian UI localization. **Read
 `phonetic_analysis`, не `print_letters`. Колода 2.0.0 (буквы-карточки, 6 ступеней на звуковой схеме, лото,
 «Найди букву») — с 2026-11-18 в проде, каталог `release` (открыта всем, доступ платный); меню 1–4, картинки и голос слов, звуки гласных; согласные ждут записи владельца.
 **Read `docs/letters-and-sounds.md` first.**
+
+## Умножение — новая тема, методика и макеты (started 2026-11-26)
+
+For the owner's son (minimally verbal, ASD, counts confidently). Ladder: поровну → счёт группами → запись → ряды →
+поворот; numbers are not colour-coded (overselectivity), the meaning of a number is an icon under it, faded by plan.
+Topic `multiplication` 0.1.0 in the app since 2026-11-27 (catalog `beta`, steps 0–3 as modes, lesson languages
+ru/sl/en; the multiplication record order and sign belong to the language package — `tools/multiplication/README.md`).
+**Read `docs/multiplication-methodology.md` first** — evidence table, rules, ladder, open questions,
+per-step polishing log; one mockup `docs/mockups/multiplication-2026-11-26/index.html` (step switcher, steps 0–3 live).
 
 ## Разряды числа (place_value)
 

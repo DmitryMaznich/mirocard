@@ -100,3 +100,23 @@ describe("«По слогам» (2026-10-29)", () => {
     expect(generateTasks(mode("dictation"), rec, 500, { level: "letters", itemCount: 5 })[0].syllablesOn).toBe(false);
   });
 });
+
+describe("dictation: sign right after its word, «с заглавной буквы» (2026-12-06)", () => {
+  const items = (p) => generateTasks(mode("dictation"), rec, 500, { level: "words", itemCount: 1000, ...p })[0].items;
+  it("the sign follows its word at once, not after a writing pause", () => {
+    const cat = items({ punctuation: true }).find((it) => it.display === "молоко");
+    expect(cat.audio[0].pauseAfterMs).toBeLessThan(300);
+  });
+  it("the cue sounds before a capitalised word only, before its sign too; its clip exists", () => {
+    const all = items({ capitalCue: true, punctuation: true });
+    expect(all.find((it) => it.display === "Маша").audio.map((a) => a.key)).toEqual(["cue_capital", expect.stringMatching(/^word_/), expect.stringMatching(/^punct_/)]);
+    expect(all.find((it) => it.display === "молоко").audio[0].key).toMatch(/^word_/);
+    expect(items({ capitalCue: true }).find((it) => it.display === "Маша").audio.map((a) => a.key)[0]).toBe("cue_capital");
+    expect(items({ capitalCue: true }).find((it) => it.display === "молоко").audio).toBeUndefined();
+    expect(existsSync("public/audio/propis-dictation/cue_capital.mp3")).toBe(true);
+  });
+  it("off by default and never for letters", () => {
+    expect(items({}).find((it) => it.display === "Маша").audio).toBeUndefined();
+    expect(generateTasks(mode("dictation"), rec, 500, { level: "letters", itemCount: 66, capitalCue: true })[0].items.some((it) => it.audio)).toBe(false);
+  });
+});

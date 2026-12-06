@@ -1,9 +1,11 @@
 // «Контрольные по математике»: a test document, where it is kept, and the ready sheets.
-// A test is { id, title, format, paper, nameLine, videoPrize, blocks, updatedAt, lastResult }.
+// A test is { id, title, format, paper, nameLine, videoPrize, blocks, updatedAt, lastResult, basedOn }.
 // It is kept on this device (localStorage) and in the account (`math_tests:t:<id>` kv documents via
 // the `accountKv` prop); the newer copy wins. A deleted test stays as { id, deleted: true } so the
 // deletion reaches the other devices.
 import { normalizeBlock, newBlock, newId } from "./blocks.js";
+import { num, sign, cAny, cDig, cOpt } from "./mask.js";
+import { DAILY } from "./daily.js";
 import { FORMATS, PAPERS } from "./layout.js";
 
 export const KV_PREFIX = "math_tests:t:";
@@ -20,15 +22,92 @@ export function normalizeTest(t) {
     blocks: Array.isArray(t?.blocks) ? t.blocks.map(normalizeBlock) : [],
     updatedAt: Number(t?.updatedAt) || Date.now(),
     lastResult: t?.lastResult && Number.isFinite(t.lastResult.right) ? t.lastResult : null,
+    // the ready sheet it was made from («на основе: …» on the card), or null
+    basedOn: typeof t?.basedOn === "string" && t.basedOn ? t.basedOn.slice(0, 60) : null,
+    // «Закрепить числа» (2026-11-30): locked — solved exactly as made; open — new numbers at every new
+    // attempt (`variantOf`). A test saved before has none and stays as it was made: locked.
+    locked: t?.locked !== false,
   };
 }
 
+// A copy of a ready sheet is never saved under the sheet's own name (owner, 2026-12-03: the same names in both
+// tabs confused): «Каждый день А — мой вариант», then «… мой вариант 2». «Мой» agrees with «вариант», whatever
+// the gender of the sheet's name. `uniqueTitle` — any other name taken twice gets « (2)».
+export const MY_VARIANT = "мой вариант";
+export const isAutoTitle = (title) => new RegExp(`— ${MY_VARIANT}( \\d+)?$`).test(title ?? "");
+export function myVariantTitle(base, tests) {
+  const taken = new Set(tests.filter((t) => !t.deleted).map((t) => t.title));
+  let n = 1;
+  while (taken.has(`${base} — ${MY_VARIANT}${n > 1 ? ` ${n}` : ""}`)) n += 1;
+  return `${base} — ${MY_VARIANT}${n > 1 ? ` ${n}` : ""}`;
+}
+export function uniqueTitle(title, tests) {
+  const taken = new Set(tests.filter((t) => !t.deleted).map((t) => t.title));
+  if (!taken.has(title)) return title;
+  let n = 2;
+  while (taken.has(`${title} (${n})`)) n += 1;
+  return `${title} (${n})`;
+}
+// The first save of a test that isn't in the list yet: a ready sheet's copy — «мой вариант», another — unique.
+export const firstSaveTitle = (t, tests) => (t.basedOn && t.title === t.basedOn ? myVariantTitle(t.basedOn, tests) : uniqueTitle(t.title, tests));
+
+// What the sheet is, without the numbers: an edit changes it, «Новые числа» / another attempt doesn't. Kept with
+// the last result — the card says «изменена после решения» when they differ (2026-12-03).
+export function structureOf(test) {
+  return JSON.stringify([test.format, test.blocks.map(({ id, seed, ...rest }) => rest)]);
+}
+
 export function newTest(patch = {}) {
-  return normalizeTest({ title: "Новая контрольная", blocks: [newBlock("one")], ...patch, id: newId("t"), updatedAt: Date.now() });
+  return normalizeTest({ title: "Новая контрольная", blocks: [newBlock("one")], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
+}
+
+// The sheet one attempt is solved on: a locked test as it is; an open one with every block's seed mixed
+// with the attempt's — the same settings, other numbers, one block's change still leaving the others.
+const mix = (a, b) => {
+  let h = (Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+  return 1 + (((h ^ (h >>> 13)) >>> 0) % 2 ** 30);
+};
+export function variantOf(test, attempt) {
+  if (test.locked || !attempt) return test;
+  return { ...test, blocks: test.blocks.map((b, i) => normalizeBlock({ ...b, seed: mix(b.seed + i, attempt) })), attempt };
+}
+
+// What a draft was made from: the blocks' settings and seeds, the lock. An adult's edit, «Новые числа»
+// or the lock changes it — then the draft is of another sheet and the next solving starts anew (with an
+// open test: a new variant). The name, the switches and the last result don't.
+export function sheetSignature(test) {
+  return JSON.stringify([test.locked, test.blocks.map(({ id, ...rest }) => rest)]);
 }
 
 // ready sheets — a copy is made when one is opened, the original stays as it is
+// «Итоговая до 1000» (owner, 2026-11-30): for a child who adds, subtracts (also in a column) and compares up to
+// 1000 with supports on the tablet — a check of the same on paper, two A4 pages. Built from «Пример» masks:
+// warm-up → crossing ten → the hard spots of ±1 at round numbers (30 − 1, 300 − 1, 99 + 1) → place-value split →
+// column → comparing; one kind of task and one instruction per block, an easy block at the end of each page.
+const X = (label, instruction, count, mask, form = "line", cols = "auto") => ({ type: "expr", label, instruction, count, mask, form, cols });
+export const FINAL_1000 = [
+  X("Разминка", "Реши примеры", 8, { rows: [num(cAny()), sign("±", "none"), num(cAny()), sign("="), num(cAny())], seeks: [4] }),
+  X("Через десяток: плюс", "Реши примеры", 4, { rows: [num(cAny()), sign("+", "with"), num(cAny()), sign("="), num(cDig(1), cAny())], seeks: [4] }),
+  X("Через десяток: минус", "Реши примеры", 4, { rows: [num(cDig(1), cAny()), sign("−", "with"), num(cAny()), sign("="), num(cAny())], seeks: [4] }),
+  X("Разложи двузначное", "Разложи на десятки и единицы", 6, { rows: [num(cAny(), cAny()), sign("="), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4] }, "line", 3),
+  X("Разложи трёхзначное", "Разложи на сотни, десятки и единицы", 4, { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] }),
+  X("Сравни числа", "Поставь знак >, < или =", 6, { rows: [num(cOpt(), cAny(), cAny()), sign("≶"), num(cOpt(), cAny(), cAny())], seeks: [1] }),
+  X("Десятки минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cAny(), cAny())], seeks: [4] }, "line", 3),
+  X("Сотни минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "line", 3),
+  X("Плюс один через круглое", "Реши примеры", 6, { rows: [num(cOpt(), cDig(8, "ge"), cDig(9)), sign("+"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "line", 3),
+  X("Столбик до 100", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "column"),
+  X("Столбик до 1000", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "column"),
+  X("Сравни пример и число", "Поставь знак >, < или =", 4, { rows: [num(cAny(), cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny(), cAny())], seeks: [3] }),
+];
+
 export const LIBRARY = [
+  ...DAILY,
+  {
+    id: "final1000", group: "Итоговые", title: "Итоговая до 1000", note: "плюс и минус, ±1 у круглых, разряды, столбик, сравнение — 2 листа",
+    pages: 2,
+    blocks: FINAL_1000,
+  },
   {
     id: "warmup5", group: "Плюс и минус", title: "Разминка до 5", note: "одно действие, знак",
     blocks: [{ type: "one", maxNumber: 5, changeMax: 3, count: 8 }, { type: "sign", maxNumber: 5, changeMax: 3, count: 6 }],
@@ -130,12 +209,18 @@ export const LIBRARY = [
 ];
 
 export function testFromLibrary(entry) {
-  return newTest({ title: entry.title, blocks: entry.blocks.map((b) => newBlock(b.type, b)) });
+  return newTest({ title: entry.title, basedOn: entry.title, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b) => newBlock(b.type, b)) });
+}
+
+// a ready sheet solved as it is («Решить контрольную»): one stable id, so its draft is found again and
+// tapping the sheet once more doesn't give the child other numbers; open — a new variant per attempt
+export function libraryTest(entry) {
+  return { ...libraryPreview(entry), locked: false };
 }
 
 export function libraryPreview(entry) {
   // a stable preview (fixed seeds) for the «Готовые листы» thumbnails
-  return normalizeTest({ id: `lib:${entry.id}`, title: entry.title, blocks: entry.blocks.map((b, i) => normalizeBlock({ ...b, id: `lib${i}`, seed: 1000 + i })) });
+  return normalizeTest({ id: `lib:${entry.id}`, title: entry.title, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b, i) => normalizeBlock({ ...b, id: `lib${i}`, seed: 1000 + i })) });
 }
 
 function readLocal() {

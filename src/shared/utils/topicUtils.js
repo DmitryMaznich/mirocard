@@ -224,8 +224,18 @@ export function writeModeParams(savedParams, mode, params) {
 // "instant") ends after its last task unless it is marked `loop`. Instant-scored modes go round.
 // Used for «Видео в конце занятия» (ParamsScreen, SessionSummary) — offered only where there is an end.
 export function sessionEndsOnItsOwn(mode, renderer) {
-  if (!mode) return false;
+  if (!mode || mode.loop) return false;
   if (renderer === "flashcards" || renderer === "function_cards") return true;
   if (mode.finite) return true;
   return mode.evaluation !== "instant" && !mode.loop;
+}
+
+// A mode whose scoring depends on a setting (`evaluationByParam: { param, values }`): «Покажи на
+// пальцах» → «Обучение» is unscored ("none"), its two checks are scored ("instant").
+export function modeWithParamEvaluation(mode, params) {
+  const rule = mode?.evaluationByParam;
+  if (!rule?.param) return mode;
+  const value = params?.[rule.param] ?? mode.params?.[rule.param]?.default;
+  const evaluation = rule.values?.[value];
+  return evaluation && evaluation !== mode.evaluation ? { ...mode, evaluation } : mode;
 }

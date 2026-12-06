@@ -11,6 +11,7 @@ import {
 } from "./stickModel";
 import { taskAudioItems, audioKeyUrl } from "./audioNumbers";
 import { useAudioSequence } from "./useAudioSequence";
+import "./audioDictation.css";
 import {
   observeCorrectAudioItems,
   observeQuestionAudioItems,
@@ -27,9 +28,13 @@ const ACTION_OPTIONS_PAST = [
   { value: "remove", label: "Убрали"    },
 ];
 
+// Tasks keep the sign as "+" / "-" (data, comparisons, stats); the screen always shows a
+// true minus «−» (U+2212, as wide as the plus), never the hyphen «-» (owner, 2026-11-28).
+export const showSign = (sign) => (sign === "-" ? "−" : sign);
+
 const SIGN_OPTIONS = [
   { value: "+", label: "+" },
-  { value: "-", label: "-" },
+  { value: "-", label: "−" },
 ];
 
 function getRightLabel(task) {
@@ -196,7 +201,7 @@ function OperationExpression({ task, missingSign = false, missingResult = false,
     <div className="operation-expression" aria-label="пример">
       <span className={partClass("start", "operation-expression__number")}>{task.start}</span>
       <span className={partClass("sign", `operation-expression__sign${missingSign ? " operation-expression__sign--hidden" : ` operation-expression__sign--${task.operation}`}`)}>
-        {missingSign ? "?" : task.sign}
+        {missingSign ? "?" : showSign(task.sign)}
       </span>
       <span className={partClass("delta", "operation-expression__number")}>{task.delta}</span>
       <span className="operation-expression__equals">=</span>
@@ -230,7 +235,7 @@ function getSignActionLinkPrompt(task) {
       ]
     : [
         { value: "+", label: `+${task.delta}` },
-        { value: "-", label: `-${task.delta}` },
+        { value: "-", label: `−${task.delta}` },
       ];
   const choiceVariant = isSignToAction ? "action-words" : "large-signs";
 
@@ -243,7 +248,7 @@ function getSignActionLinkPrompt(task) {
         <div className="operation-link-drill__question">{question}</div>
         {isSignToAction ? (
           <div className={`operation-link-drill__symbol operation-link-drill__symbol--${task.operation}`}>
-            {task.sign}{task.delta}
+            {showSign(task.sign)}{task.delta}
           </div>
         ) : (
           <div className={`operation-link-drill__verb operation-link-drill__verb--${task.operation}`}>
@@ -703,24 +708,62 @@ function ObserveChangeTask({ task, onCorrect, onIncorrect, playFeedback, soundEn
   );
 }
 
+// «Найди знак» (redone 2026-11-28 after the mockup docs/mockups/addition-subtraction/2026-11-28-find-sign.html):
+// the bold instruction on top, the example large with spaces and a true minus «−»,
+// step 1 «Что мы сделали?» (▲ Прибавили / ▼ Убрали — neutral arrows, not the sign's
+// colour), step 2 «Какой знак поставить?». The right sign is then WRITTEN into the
+// example (plus: the bar left → right, then the stem top → down; minus: one bar
+// left → right), the whole example lights green, the choices fade, and only then the
+// answer is counted (the session moves on as usual).
+const FIND_SIGN_ACTIONS = [
+  { value: "add",    label: <><span className="operation-find-sign__arrow" aria-hidden="true">▲</span> Прибавили</> },
+  { value: "remove", label: <><span className="operation-find-sign__arrow" aria-hidden="true">▼</span> Убрали</> },
+];
+const FIND_SIGN_SIGNS = [
+  { value: "+", label: "+" },
+  { value: "-", label: "−" },
+];
+const SIGN_WRITE_START_MS = 250;
+const SIGN_STROKE_MS = 420;
+
+function WrittenSign({ sign, writing }) {
+  const minus = sign === "-";
+  return (
+    <span className={`operation-find-sign__slot${writing ? " is-writing" : ""}`} aria-label={writing ? (minus ? "минус" : "плюс") : "пропущенный знак"}>
+      <span className="operation-find-sign__q" aria-hidden="true">?</span>
+      {writing && (
+        <svg viewBox="0 0 58 76" aria-hidden="true" className={`operation-find-sign__svg operation-find-sign__svg--${minus ? "subtract" : "add"}`}>
+          <line className="operation-find-sign__stroke" x1="8" y1="40" x2="50" y2="40" style={{ animationDelay: `${SIGN_WRITE_START_MS}ms` }} />
+          {!minus && (
+            <line className="operation-find-sign__stroke" x1="29" y1="19" x2="29" y2="61" style={{ animationDelay: `${SIGN_WRITE_START_MS + SIGN_STROKE_MS}ms` }} />
+          )}
+        </svg>
+      )}
+    </span>
+  );
+}
+
 function FindSignTask({ task, onCorrect, onIncorrect }) {
   const [step, setStep] = useState(1);
   const [selected, setSelected] = useState(null);
   const [step1Label, setStep1Label] = useState(null);
+  const [writing, setWriting] = useState(false);
+  const [written, setWritten] = useState(false);
   const [helperOpen, setHelperOpen] = useState(false);
-  const timerRef = useRef(null);
+  const timers = useRef([]);
+  const later = (fn, ms) => { timers.current.push(setTimeout(fn, ms)); };
 
-  useEffect(() => () => clearTimeout(timerRef.current), []);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   function handleStep1(value) {
     if (selected != null) return;
     setSelected(value);
     if (value === task.action) {
       const label = ACTION_OPTIONS_PAST.find((o) => o.value === value)?.label;
-      timerRef.current = setTimeout(() => { setStep1Label(label); setStep(2); setSelected(null); }, 500);
+      later(() => { setStep1Label(label); setStep(2); setSelected(null); }, 500);
     } else {
       onIncorrect(task.conceptId, task.cardId);
-      timerRef.current = setTimeout(() => setSelected(null), 700);
+      later(() => setSelected(null), 700);
     }
   }
 
@@ -728,32 +771,42 @@ function FindSignTask({ task, onCorrect, onIncorrect }) {
     if (selected != null) return;
     setSelected(value);
     if (value === task.sign) {
-      onCorrect(task.conceptId, task.cardId);
+      setWriting(true);
+      const end = SIGN_WRITE_START_MS + SIGN_STROKE_MS * (task.sign === "-" ? 1 : 2);
+      later(() => setWritten(true), end);
+      later(() => onCorrect(task.conceptId, task.cardId), end + 200);
     } else {
       onIncorrect(task.conceptId, task.cardId);
-      timerRef.current = setTimeout(() => setSelected(null), 700);
+      later(() => setSelected(null), 700);
     }
   }
 
   return (
     <div className="operation-stage operation-stage--find-sign">
-      <OperationExpression task={task} missingSign answered={step === 2 && selected === task.sign} />
-      {step === 2 && step1Label && (
-        <div className="operation-find-sign__step1-badge">
-          {step1Label} <span className="operation-find-sign__step1-check">✓</span>
-        </div>
-      )}
-      <div className="operation-link-drill__question">
-        {step === 1 ? "Что мы сделали?" : "Какой знак нужно поставить?"}
+      <div className="operation-find-sign__title">Найди знак</div>
+      <div className={`operation-expression operation-find-sign__expression${written ? " is-written" : ""}`} aria-label="пример">
+        <span className="operation-expression__number">{task.start}</span>
+        <WrittenSign sign={task.sign} writing={writing} />
+        <span className="operation-expression__number">{task.delta}</span>
+        <span className="operation-expression__equals">=</span>
+        <span className="operation-expression__number">{task.result}</span>
       </div>
-      <ChoiceGrid
-        key={step}
-        options={step === 1 ? ACTION_OPTIONS_PAST : SIGN_OPTIONS}
-        selected={selected}
-        answer={step === 1 ? task.action : task.sign}
-        variant={step === 1 ? "action-words" : "large-signs"}
-        onAnswer={step === 1 ? handleStep1 : handleStep2}
-      />
+      <div className={`operation-find-sign__step1-badge${step === 2 && step1Label ? "" : " is-hidden"}`}>
+        {step1Label ?? "Убрали"} <span className="operation-find-sign__step1-check">✓</span>
+      </div>
+      <div className="operation-link-drill__question operation-find-sign__question">
+        {step === 1 ? "Что мы сделали?" : "Какой знак поставить?"}
+      </div>
+      <div className={`operation-find-sign__choices${writing ? " is-faded" : ""}`}>
+        <ChoiceGrid
+          key={step}
+          options={step === 1 ? FIND_SIGN_ACTIONS : FIND_SIGN_SIGNS}
+          selected={selected}
+          answer={step === 1 ? task.action : task.sign}
+          variant={step === 1 ? "action-words" : "large-signs"}
+          onAnswer={step === 1 ? handleStep1 : handleStep2}
+        />
+      </div>
       {task.showHelper && !helperOpen && (
         <button
           type="button"
@@ -788,54 +841,108 @@ function TimerBar({ seconds, onExpire }) {
   );
 }
 
-function ResultTask({ task, onCorrect, onIncorrect }) {
-  const [selected, setSelected] = useState(null);
-  const [helperOpen, setHelperOpen] = useState(false);
-  const answered = selected != null;
+// «Сколько стало?» (reworked 2026-11-28, owner): the bold question on top, the example
+// large with spaces. A wrong answer is NOT revealed any more (the right option used to
+// light up, and the same example came back — the child just copied it): the wrong
+// option shakes red and goes pale, the counting stick opens right on the screen under
+// the example, and the child answers again from what is left.
+// «Счётная палка: Всегда на экране» keeps the stick there from the start (no 🧮 button here). The options are real
+// mistakes in ascending order (`makeResultOptions`). A right answer is green — the
+// subtraction result used to turn red. The keypad variant checks on «Готово».
+function ResultTask({ task, onCorrect, onIncorrect, onStreakReset }) {
+  const [solved, setSolved] = useState(false);
+  const [tried, setTried] = useState([]);
+  const [shakeValue, setShakeValue] = useState(null);
+  // «Счётная палка: Всегда на экране» (stickAlways): the stick is there from the start (owner, 2026-11-28 —
+  // a child who began this mode with support keeps it); otherwise it opens after a mistake.
+  const [helperOpen, setHelperOpen] = useState(Boolean(task.stickAlways));
+  const [typedWrong, setTypedWrong] = useState(false);
+  const shakeTimer = useRef(null);
+  useEffect(() => () => clearTimeout(shakeTimer.current), []);
 
   const handleAnswer = useCallback((value) => {
-    if (answered) return;
-    setSelected(value);
+    if (solved) return;
     if (value === task.result) {
+      setSolved(true);
       onCorrect(task.conceptId, task.cardId);
-    } else {
-      onIncorrect(task.conceptId, task.cardId);
+      return;
     }
-  }, [answered, task, onCorrect, onIncorrect]);
-  const entry = useDigitAnswer({ maxNumber: task.maxNumber, answered, onSubmit: handleAnswer });
+    if (value === -1) { onIncorrect(task.conceptId, task.cardId); return; } // the timer ran out
+    // A mistake costs the star series but keeps the task (no remount, the stick stays open).
+    (onStreakReset ?? onIncorrect)(task.conceptId, task.cardId);
+    setTried((prev) => [...prev, value]);
+    setShakeValue(value);
+    setTypedWrong(true);
+    setHelperOpen(true);
+    clearTimeout(shakeTimer.current);
+    shakeTimer.current = setTimeout(() => { setShakeValue(null); setTypedWrong(false); }, 450);
+  }, [solved, task, onCorrect, onIncorrect, onStreakReset]);
   const isPad = task.inputMode === "pad";
+  const [digits, setDigits] = useState([]);
+  const maxDigits = Math.max(1, String(task.maxNumber).length);
+  useEffect(() => { if (typedWrong) setDigits([]); }, [typedWrong]);
 
   return (
-    <div className="operation-stage operation-stage--result">
-      <OperationExpression
-        task={task}
-        missingResult={selected !== task.result}
-        answered={selected === task.result}
-        typedResult={isPad ? (answered && selected >= 0 ? String(selected) : entry.typed) : undefined}
-        typedWrong={isPad && answered && selected !== task.result}
-      />
-      {isPad ? entry.pad : (
-        <NumberChoices
-          task={task}
-          selected={selected}
-          onAnswer={handleAnswer}
-        />
+    <div className={`operation-stage operation-stage--result${solved ? " is-solved" : ""}`}>
+      <div className="operation-result__title">Сколько стало?</div>
+      <div className={`operation-expression operation-result__expression${solved ? " is-solved" : ""}${typedWrong && isPad ? " is-wrong" : ""}`} aria-label="пример">
+        <span className="operation-expression__number">{task.start}</span>
+        <span className={`operation-expression__sign operation-expression__sign--${task.operation}`}>{showSign(task.sign)}</span>
+        <span className="operation-expression__number">{task.delta}</span>
+        <span className="operation-expression__equals">=</span>
+        <span className={`operation-expression__number operation-result__answer${solved ? " is-solved" : digits.length ? " is-typed" : ""}`}>
+          {solved ? task.result : (isPad && digits.length ? digits.join("") : "?")}
+        </span>
+      </div>
+      {helperOpen && (!solved || task.stickAlways) && (
+        <div className="operation-result__helper">
+          <HelperPanel inline maxNumber={task.maxNumber} showMoveHint={task.showMoveHint} />
+        </div>
       )}
-      {task.timer > 0 && !answered && (
+      {isPad ? (
+        <div className="operation-result-keypad operation-result__pad">
+          <AudioAnswerPad
+            digits={digits}
+            disabled={solved}
+            maxDigits={maxDigits}
+            hideCheck
+            onDigit={(d) => { if (!solved && digits.length < maxDigits) setDigits((prev) => [...prev, d]); }}
+            onBackspace={() => { if (!solved) setDigits((prev) => prev.slice(0, -1)); }}
+          />
+          <button
+            type="button"
+            className="operation-result__done"
+            disabled={solved || !digits.length}
+            onClick={() => handleAnswer(Number(digits.join("")))}
+          >
+            Готово
+          </button>
+        </div>
+      ) : (
+        <div className="operation-number-grid">
+          {task.resultOptions.map((value) => {
+            const isTried = tried.includes(value);
+            return (
+              <button
+                key={value}
+                type="button"
+                className={[
+                  "operation-number-choice",
+                  solved && value === task.result ? "operation-number-choice--correct" : "",
+                  shakeValue === value ? "operation-number-choice--wrong" : "",
+                  isTried && shakeValue !== value ? "operation-number-choice--tried" : "",
+                ].filter(Boolean).join(" ")}
+                disabled={solved || isTried}
+                onClick={() => handleAnswer(value)}
+              >
+                {value}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {task.timer > 0 && !solved && (
         <TimerBar seconds={task.timer} onExpire={() => handleAnswer(-1)} />
-      )}
-      {task.showHelper && (
-        <button
-          type="button"
-          className="helper-toggle-btn"
-          onClick={() => setHelperOpen(true)}
-          aria-label="Открыть помощник"
-        >
-          🧮
-        </button>
-      )}
-      {helperOpen && (
-        <HelperPanel maxNumber={task.maxNumber} showMoveHint={task.showMoveHint} onClose={() => setHelperOpen(false)} />
       )}
     </div>
   );
@@ -1073,7 +1180,7 @@ function MissingTermExpression({ task, answered }) {
   return (
     <div className="operation-expression" aria-label="пример">
       {renderSlot(task.A, "left")}
-      <span className={`operation-expression__sign operation-expression__sign--${task.operation}`}>{task.sign}</span>
+      <span className={`operation-expression__sign operation-expression__sign--${task.operation}`}>{showSign(task.sign)}</span>
       {renderSlot(task.B, "right")}
       <span className="operation-expression__equals">=</span>
       <span className="operation-expression__number">{task.C}</span>
@@ -1170,7 +1277,7 @@ function MissingTermTask({ task, onCorrect, onIncorrect }) {
 
 const AUDIO_MAX_DIGITS = 3;
 
-function AudioAnswerPad({ digits, disabled, onDigit, onBackspace, onCheck, maxDigits = AUDIO_MAX_DIGITS }) {
+function AudioAnswerPad({ digits, disabled, onDigit, onBackspace, onCheck, maxDigits = AUDIO_MAX_DIGITS, hideCheck = false }) {
   return (
     <div className="operation-audio-keypad">
       <div className="operation-audio-keypad__grid">
@@ -1196,7 +1303,7 @@ function AudioAnswerPad({ digits, disabled, onDigit, onBackspace, onCheck, maxDi
         >
           ⌫
         </button>
-        <button
+        {!hideCheck && <button
           type="button"
           className="operation-audio-key operation-audio-key--check"
           disabled={disabled || digits.length === 0}
@@ -1204,11 +1311,16 @@ function AudioAnswerPad({ digits, disabled, onDigit, onBackspace, onCheck, maxDi
           aria-label="Проверить"
         >
           ✓
-        </button>
+        </button>}
       </div>
     </div>
   );
 }
+
+// The handwriting font's digits sit right of and above the middle of their box, each by its own amount
+// (measured 2026-11-26, em) — moved back so a digit stands in the middle of its answer cell.
+const PRIMO_DX = [0.167, 0.267, 0.117, 0.15, 0.117, 0.167, 0.167, 0.267, 0.167, 0.217];
+const AUDIO_ANSWER_CELLS = 2; // answers are 1…99 (dictation.js)
 
 function AudioOperationTask({ task, onCorrect, onIncorrect }) {
   const [digits, setDigits] = useState([]);
@@ -1227,17 +1339,17 @@ function AudioOperationTask({ task, onCorrect, onIncorrect }) {
   }, [playPrompt]);
 
   function addDigit(d) {
-    if (answered || digits.length >= AUDIO_MAX_DIGITS) return;
+    if (answered || wrong || digits.length >= AUDIO_ANSWER_CELLS) return;
     setDigits((prev) => [...prev, d]);
   }
 
   function removeDigit() {
-    if (answered) return;
+    if (answered || wrong) return;
     setDigits((prev) => prev.slice(0, -1));
   }
 
   function checkAnswer() {
-    if (answered || digits.length === 0) return;
+    if (answered || wrong || digits.length === 0) return;
     const value = Number(digits.join(""));
     if (value === task.result) {
       setAnswered(true);
@@ -1249,55 +1361,61 @@ function AudioOperationTask({ task, onCorrect, onIncorrect }) {
     }
   }
 
-  const displayValue = answered ? String(task.result) : digits.join("");
+  // typed left to right, as written: the tens first, then the units (owner, 2026-11-26) — a digit never jumps
+  // while typing; the right answer stands as a number, units in the last cell (a one-digit answer in the units)
+  const shown = answered ? String(task.result).split("").map(Number) : digits;
+  const cells = answered
+    ? Array.from({ length: AUDIO_ANSWER_CELLS }, (_, i) => shown[i - (AUDIO_ANSWER_CELLS - shown.length)])
+    : Array.from({ length: AUDIO_ANSWER_CELLS }, (_, i) => digits[i]);
 
   return (
-    <div className="operation-stage operation-stage--audio">
-      <div className="operation-audio">
-        <div className={`operation-audio-diktor-wrap${isPlaying ? " operation-audio-diktor-wrap--playing" : ""}`}>
-          <span className="operation-audio-ripple" />
-          <span className="operation-audio-ripple" />
-          <span className="operation-audio-ripple" />
-          <button
-            type="button"
-            className={`operation-audio-diktor${isPlaying ? " operation-audio-diktor--playing" : ""}`}
-            onClick={playPrompt}
-            disabled={isPlaying}
-            aria-label="Повторить пример"
-          >
-            <span className="operation-audio-bar" />
-            <span className="operation-audio-bar" />
-            <span className="operation-audio-bar" />
-            <span className="operation-audio-bar" />
-          </button>
+    <div className="aod-stage">
+      <div className="aod-frame">
+        <div className="aod-voice">
+          <div className={`aod-diktor-wrap${isPlaying ? " is-speaking" : ""}`}>
+            <span className="aod-ripple" />
+            <span className="aod-ripple" />
+            <span className="aod-ripple" />
+            <button type="button" className="aod-diktor" onClick={playPrompt} disabled={isPlaying} aria-label="Повторить пример">
+              <span className="aod-bar" />
+              <span className="aod-bar" />
+              <span className="aod-bar" />
+              <span className="aod-bar" />
+            </button>
+          </div>
         </div>
-        <div
-          className={[
-            "operation-audio-answer",
-            wrong ? "operation-audio-answer--wrong" : "",
-            answered ? "operation-audio-answer--correct" : "",
-          ].filter(Boolean).join(" ")}
-        >
-          {displayValue || "?"}
+
+        <div className="aod-answer">
+          <div className={`aod-cells${wrong ? " is-wrong" : ""}${answered ? " is-correct" : ""}${!answered && !wrong && digits.length === 0 ? " is-empty" : ""}`} aria-live="polite" aria-label={shown.join("") || "?"}>
+            {cells.map((d, i) => (
+              <span key={i} className="aod-cell">
+                {d != null && <span className="aod-digit" style={{ transform: `translate(${-PRIMO_DX[d]}em, 0.2em)` }}>{d}</span>}
+              </span>
+            ))}
+          </div>
         </div>
-        {answered && (
-          <div className="operation-audio-continue-hint">Нажми, чтобы продолжить</div>
-        )}
-        {!answered && (
-          <AudioAnswerPad
-            digits={digits}
-            disabled={wrong}
-            onDigit={addDigit}
-            onBackspace={removeDigit}
-            onCheck={checkAnswer}
-          />
+
+        {answered ? (
+          <div className="aod-continue">Нажми, чтобы продолжить</div>
+        ) : (
+          <div className="aod-pad">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => (
+              <button key={d} type="button" className="aod-key" disabled={wrong || digits.length >= AUDIO_ANSWER_CELLS} onClick={() => addDigit(d)}>{d}</button>
+            ))}
+            <button type="button" className="aod-key aod-key--erase" disabled={wrong || digits.length === 0} onClick={removeDigit} aria-label="Стереть">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5h11v14H9l-6-7z" /><path d="M12.5 9.5l5 5M17.5 9.5l-5 5" /></svg>
+            </button>
+            <button type="button" className="aod-key aod-key--check" disabled={wrong || digits.length === 0} onClick={checkAnswer} aria-label="Проверить">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            </button>
+          </div>
         )}
       </div>
     </div>
   );
 }
 
-function OperationTask({ task, onCorrect, onIncorrect, onMistake, streakCount, playFeedback, soundEnabled, student, accountKv }) {
+function OperationTask({ task, onCorrect, onIncorrect, onMistake, onStreakReset, streakCount, playFeedback, soundEnabled, student, accountKv }) {
   const type = task.type;
 
   if (type === "operation_worksheet") {
@@ -1324,7 +1442,7 @@ function OperationTask({ task, onCorrect, onIncorrect, onMistake, streakCount, p
     return <FindSignTask task={task} onCorrect={onCorrect} onIncorrect={onIncorrect} />;
   }
   if (type === "operation_result") {
-    return <ResultTask task={task} onCorrect={onCorrect} onIncorrect={onIncorrect} />;
+    return <ResultTask task={task} onCorrect={onCorrect} onIncorrect={onIncorrect} onStreakReset={onStreakReset} />;
   }
   if (type === "operation_audio") {
     return <AudioOperationTask task={task} onCorrect={onCorrect} onIncorrect={onIncorrect} />;
@@ -1338,13 +1456,13 @@ function OperationTask({ task, onCorrect, onIncorrect, onMistake, streakCount, p
   return null;
 }
 
-export default function AdditionSubtractionRenderer({ task, sessionParams, onCorrect, onPrevious, onIncorrect, onMistake, onFlashIncorrect, streakCount, playFeedback, soundEnabled, student, accountKv }) {
+export default function AdditionSubtractionRenderer({ task, sessionParams, onCorrect, onPrevious, onIncorrect, onMistake, onStreakReset, onFlashIncorrect, streakCount, playFeedback, soundEnabled, student, accountKv }) {
   if (!task) return null;
   if (task.type === "fingers_show") {
-    return <FingersShowTask task={task} sessionParams={sessionParams} onCorrect={onCorrect} onPrevious={onPrevious} />;
+    return <FingersShowTask task={task} sessionParams={sessionParams} onCorrect={onCorrect} onIncorrect={onIncorrect} onMistake={onStreakReset} onFlashIncorrect={onFlashIncorrect} onPrevious={onPrevious} playFeedback={playFeedback} />;
   }
   if (task.type === "fingers_count") {
-    return <FingersCountTask task={task} onCorrect={onCorrect} onMistake={sessionParams?.strictStars ? onMistake : undefined} onFlashIncorrect={onFlashIncorrect} />;
+    return <FingersCountTask task={task} onCorrect={onCorrect} onMistake={sessionParams?.strictStars ? onStreakReset : undefined} onFlashIncorrect={onFlashIncorrect} playFeedback={playFeedback} />;
   }
-  return <OperationTask key={`${task.cardId}:${task.start ?? task.C}:${task.delta ?? task.answer}:${task.type}:${task.missingPosition ?? task.associationDirection ?? ""}`} task={task} onCorrect={onCorrect} onIncorrect={onIncorrect} onMistake={onMistake} streakCount={streakCount} playFeedback={playFeedback} soundEnabled={soundEnabled} student={student} accountKv={accountKv} />;
+  return <OperationTask key={`${task.cardId}:${task.start ?? task.C}:${task.delta ?? task.answer}:${task.type}:${task.missingPosition ?? task.associationDirection ?? ""}`} task={task} onCorrect={onCorrect} onIncorrect={onIncorrect} onMistake={onMistake} onStreakReset={onStreakReset} streakCount={streakCount} playFeedback={playFeedback} soundEnabled={soundEnabled} student={student} accountKv={accountKv} />;
 }

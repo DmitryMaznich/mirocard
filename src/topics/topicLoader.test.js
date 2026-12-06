@@ -178,7 +178,7 @@ describe("importTopic — valid cases", () => {
     expect(record.cards[0].renderer).toBe("math_houses");
     expect(record.modes.filter((mode) => !mode.retired).map((mode) => mode.id))
       .toEqual(["math_houses_practice", "math_houses_grow", "number_path"]);
-    expect(Object.keys(record.modes[2].params)).toEqual(["minNumber", "maxNumber", "boardSize", "mistakeBehavior"]);
+    expect(Object.keys(record.modes[2].params)).toEqual(["minNumber", "maxNumber", "boardSize", "mistakeBehavior", "pairOrder", "distractors", "focusMoves", "moveArrows", "targetDots"]);
     expect(record.modes[2].ui).toMatchObject({ title: "Числовая дорожка", icon: "media/icons/number_path.svg" });
     expect(record.modes.every((m) => m.ui?.icon)).toBe(true);
   });
@@ -221,6 +221,7 @@ describe("importTopic — valid cases", () => {
       "operation_tests_link", // the check → «Контрольные по математике» (2026-11-16)
       "operation_worksheet", // retired
       "operation_missing_term",
+      "operation_audio", // a default since 2026-11-25 (its settings are code-owned)
     ]);
     expect(record.modes.map((m) => m.ui.title)).toEqual([
       "1. Покажи на пальцах",
@@ -235,6 +236,7 @@ describe("importTopic — valid cases", () => {
       "10. Контрольная работа", // the link
       "10. Контрольная работа", // retired: out of the mode lists
       "11. Найди неизвестное",
+      "12. Слушай и посчитай",
     ]);
     const observeMode = record.modes.find((mode) => mode.id === "operation_observe");
     expect(observeMode.params.maxNumber.default).toBe(3);
@@ -736,10 +738,17 @@ describe("getTopicRecord + listTopicRecords + deleteTopicRecord", () => {
     expect(mode.params).not.toHaveProperty("showCompare");
     expect(mode.params.compareMode.type).toBe("enum");
     expect(mode.params.compareMode.values).toEqual(["onBorrow", "always", "off"]);
-    expect(mode.params.operation.section).toBe("Что решаем");
+    // the sign is a cell of «Пример» (2026-11-26), «Перенос» and «Заём» are separate rows
+    expect(mode.params.operation.hidden).toBe(true);
+    expect(mode.params).not.toHaveProperty("carryMode");
+    expect(Object.keys(mode.params)).toEqual(["operation", "operands", "regroup", "carry", "borrow", "showHelper", "compareMode"]);
+    expect(mode.params.regroup.type).toBe("column_regroup");
+    expect(mode.params.carry.hidden).toBe(true);
+    expect(mode.params.borrow.hidden).toBe(true);
+    expect(mode.params.operands.section).toBe("Что решаем");
     expect(mode.params.showHelper.section).toBe("Отображение в занятии");
-    expect(mode.params.operation.info.ru.text).toEqual(expect.any(String));
-    expect(mode.params.operation.info.ru.tip).toEqual(expect.any(String));
+    expect(mode.params.operands.info.ru.text).toEqual(expect.any(String));
+    expect(mode.params.operands.info.ru.tip).toEqual(expect.any(String));
   });
 
   it("slots the finger modes into an installed addition_subtraction record's ladder", async () => {
@@ -768,7 +777,12 @@ describe("getTopicRecord + listTopicRecords + deleteTopicRecord", () => {
       "operation_chain", "operation_tests_link", "operation_worksheet", "operation_missing_term", "operation_audio",
     ]);
     const audio = record.modes.find((m) => m.id === "operation_audio");
-    expect(audio.ui).toMatchObject({ title: "12. Слушай и посчитай", instruction: "Послушай пример" });
+    expect(audio.ui).toMatchObject({ title: "12. Слушай и посчитай", instruction: "Слушай пример и вводи ответ" });
+    // an installed deck still lists maxNumber/changeMax — the cells replace them (2026-11-25)
+    expect(Object.keys(audio.params)).toEqual(["operation", "numbers", "crossTen"]);
+    expect(audio.params.operation.hidden).toBe(true);
+    expect(audio.params.numbers.type).toBe("dictation_numbers");
+    expect(audio.hideConceptPicker).toBe(true);
   });
 
   it("refreshes the rest of column_addition's modes to the reference screen shape", async () => {

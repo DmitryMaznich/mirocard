@@ -5,11 +5,15 @@ import SettingsScreen from "./SettingsScreen";
 import { useAppStore } from "@/core/store";
 import { readTopicUiPreview, writeTopicUiPreview, topicUiPreviewScope } from "@/core/topicUiPreview";
 
-describe("hidden topic UI opt-in", () => {
+// The new interface is the default since 2026-11-29; «Прежний интерфейс» is a
+// visible, device-local switch for the transition.
+describe("interface choice", () => {
   let root, host;
   const scope = "account:preview-owner";
+  const key = "mirocard.topic-ui-preview.v1:" + scope;
   beforeEach(() => {
-    writeTopicUiPreview(scope, false);
+    localStorage.removeItem(key);
+    writeTopicUiPreview(scope, true);
     useAppStore.setState({ account: { id: "preview-owner" }, token: "test", screen: "settings" });
     host = document.createElement("div");
     document.body.append(host);
@@ -18,57 +22,50 @@ describe("hidden topic UI opt-in", () => {
   afterEach(() => {
     act(() => root.unmount());
     host.remove();
-    writeTopicUiPreview(scope, false);
+    localStorage.removeItem(key);
     useAppStore.setState({ account: null, token: null });
   });
   const mount = () => act(async () => root.render(<SettingsScreen />));
+  const legacySwitch = () => host.querySelector('[data-testid="interface-choice"] [role="switch"]');
 
-  it("does not advertise the experiment to an ordinary settings visitor", async () => {
-    await mount();
-    expect(host.querySelector('[role="switch"]')).toBeNull();
-    expect(host.textContent).not.toContain("Экспериментальный интерфейс");
-    expect(readTopicUiPreview(scope)).toBe(false);
-    act(() => { for (let i = 0; i < 6; i++) host.querySelector(".settings-build-info").click(); });
-    expect(host.querySelector('[role="switch"]')).toBeNull();
-    act(() => host.querySelector(".settings-build-info").click());
-    expect(host.querySelector('[role="switch"]')?.checked).toBe(false);
+  it("starts everyone, new accounts and old opt-ins alike, in the new interface", () => {
+    expect(readTopicUiPreview("account:never-chose")).toBe(true);
+    localStorage.setItem("mirocard.topic-ui-preview.v1:account:old-opt-in", "enabled");
+    expect(readTopicUiPreview("account:old-opt-in")).toBe(true);
+    expect(topicUiPreviewScope(null, "still-hydrating")).toBeNull();
+    expect(readTopicUiPreview(null)).toBe(true);
   });
 
-  it("can enable and roll back without changing lesson data or synced settings", async () => {
+  it("shows «Прежний интерфейс» to everyone, off, without a secret gesture", async () => {
+    await mount();
+    expect(host.textContent).toContain("Прежний интерфейс");
+    expect(legacySwitch()?.checked).toBe(false);
+  });
+
+  it("goes back and forth without touching lesson data or synced settings", async () => {
     const before = useAppStore.getState();
     const snapshot = { context: { studentId: "child", topicId: "topic", modeId: "mode" }, sessionState: { tasks: [1] } };
     useAppStore.setState({ activeSessionSnapshot: snapshot });
     await mount();
-    act(() => { for (let i = 0; i < 7; i++) host.querySelector(".settings-build-info").click(); });
-    act(() => host.querySelector('[role="switch"]').click());
-    expect(readTopicUiPreview(scope)).toBe(true);
-    expect(localStorage.getItem("mirocard.topic-ui-preview.v1:" + scope)).toBe("enabled");
+    act(() => legacySwitch().click());
+    expect(readTopicUiPreview(scope)).toBe(false);
+    expect(localStorage.getItem(key)).toBe("legacy");
+    expect(legacySwitch()?.checked).toBe(true);
     expect(useAppStore.getState().settings).toBe(before.settings);
     expect(useAppStore.getState().topicRecords).toBe(before.topicRecords);
     expect(useAppStore.getState().sessions).toBe(before.sessions);
     expect(useAppStore.getState().activeSessionSnapshot).toBe(snapshot);
-    act(() => host.querySelector('[role="switch"]').click());
-    expect(readTopicUiPreview(scope)).toBe(false);
-    expect(localStorage.getItem("mirocard.topic-ui-preview.v1:" + scope)).toBeNull();
-    expect(useAppStore.getState().activeSessionSnapshot).toBe(snapshot);
+    act(() => legacySwitch().click());
+    expect(readTopicUiPreview(scope)).toBe(true);
+    expect(localStorage.getItem(key)).toBeNull();
   });
 
-  it("keeps rollback visible after reopening settings and isolates accounts", async () => {
-    writeTopicUiPreview(scope, true);
+  it("keeps the choice per account on this device", async () => {
+    writeTopicUiPreview(scope, false);
     await mount();
-    expect(host.querySelector('[role="switch"]')?.checked).toBe(true);
+    expect(legacySwitch()?.checked).toBe(true);
     act(() => useAppStore.setState({ account: { id: "different-account" } }));
-    expect(host.querySelector('[role="switch"]')).toBeNull();
-    expect(readTopicUiPreview("account:different-account")).toBe(false);
-    expect(topicUiPreviewScope(null, "still-hydrating")).toBeNull();
-    expect(readTopicUiPreview(null)).toBe(false);
-  });
-
-  it("keeps the switch mounted while disabling a saved opt-in", async () => {
-    writeTopicUiPreview(scope, true);
-    await mount();
-    act(() => host.querySelector('[role="switch"]').click());
-    expect(host.querySelector('[role="switch"]')?.checked).toBe(false);
-    expect(readTopicUiPreview(scope)).toBe(false);
+    expect(legacySwitch()?.checked).toBe(false);
+    expect(readTopicUiPreview("account:different-account")).toBe(true);
   });
 });

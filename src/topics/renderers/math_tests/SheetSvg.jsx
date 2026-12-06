@@ -26,6 +26,7 @@ function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, f
       {prims.map((p, i) => {
         if (p.k === "line") return <line key={i} x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} stroke={p.stroke} strokeWidth={p.w} strokeLinecap={p.cap ?? "butt"} />;
         if (p.k === "path") return <path key={i} d={p.d} stroke={p.stroke} strokeWidth={p.w} fill={p.fill} strokeLinecap="round" strokeLinejoin="round" />;
+        if (p.k === "glyph") return <path key={i} data-digit={p.ch} d={p.d} transform={`matrix(${p.m.join(" ")})`} fill={p.fill} stroke={p.fill} strokeWidth={p.sw} strokeLinejoin="round" />;
         if (p.k === "circle") return <circle key={i} cx={p.cx} cy={p.cy} r={p.r} stroke={p.stroke} strokeWidth={p.w2} fill={p.fill} />;
         if (p.k === "rect" && p.role === "cross") {
           // a digit of the top number in a column example: a tap crosses it out (a borrow) or back
