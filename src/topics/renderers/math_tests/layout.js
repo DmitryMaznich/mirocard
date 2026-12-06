@@ -277,7 +277,10 @@ export const COLORS = {
   markFill: "#e8f1f8",
   focusFill: "#ffe48a",
   gap: "#7f8e8b", // the frame of a gap inside an example, on paper
-  right: "#e3f5e9",
+  // a right answer: a green clearly apart from the blue of an empty cell (owner, 2026-12-06 — the old #e3f5e9 was
+  // hardly told from #d3e6f5), and a whole example right gets a green tick after it
+  right: "#bfe9cb",
+  tick: "#16a34a",
   wrong: "#fde8e8",
   fix: "#1f7a4f",
   teacher: "#e5121b", // the teacher's red pen: the dot by a wrong example
@@ -399,6 +402,9 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
       // a wrong answer: a bright red dot left of the example, as a teacher's pen does (owner, 2026-12-01) —
       // never the right answer: the child finds the mistake himself («Исправить ошибки»)
       let wrongRow = null;
+      let graded = 0;
+      let rights = 0;
+      let tickRow = null;
       for (const t of it.tokens) {
         const c = it.c0 + t.c;
         const r = it.r + (t.dr ?? 0);
@@ -484,11 +490,23 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             ds.forEach((d, k) => digitAt(d, c + shift + k, r, ink));
           }
           if (mark === "wrong" && wrongRow == null) wrongRow = r;
+          if (t.kind !== "mark") {
+            graded += 1;
+            if (mark === "right") rights += 1;
+            tickRow = r;
+          }
         }
       }
       if (wrongRow != null) {
         const left = it.c0 + Math.min(...it.tokens.map((t) => t.c));
         out.push({ k: "circle", cx: X(left) - cell * 0.45, cy: Y(wrongRow + 0.5), r: cell * 0.25, stroke: "none", w2: 0, fill: COLORS.teacher });
+      }
+      // every answer of the example right: a green tick in the cell after it, on the answer's row
+      if (graded && rights === graded) {
+        const right = it.c0 + Math.max(...it.tokens.map((t) => t.c + (t.w ?? 1)));
+        const x = X(right) + cell * 0.12;
+        const y = Y(tickRow);
+        out.push({ k: "path", d: `M ${x + cell * 0.14} ${y + cell * 0.52} L ${x + cell * 0.38} ${y + cell * 0.76} L ${x + cell * 0.82} ${y + cell * 0.22}`, stroke: COLORS.tick, w: cell * 0.12, fill: "none" });
       }
     }
   }
