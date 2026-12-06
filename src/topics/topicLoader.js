@@ -2630,8 +2630,9 @@ export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin,
     coreCache = { sha256: installed.coreSha256, manifest: JSON.parse(await coreZip.file("topic.json").async("string")), files: inventory };
   }
   stage("prepare");
-  await topics.replaceTopic(db, topicId, files, record, { keepFiles, extraValues: { [`topicCore:${topicId}`]: coreCache } });
+  await topics.replaceTopic(db, topicId, files, withoutImageUrlCopies(record), { keepFiles, extraValues: { [`topicCore:${topicId}`]: coreCache } });
   stage("dbWrite");
+  rememberTopicSummary(record);
   // Re-importing an updated copy must replace its cached IIFE on the next launch.
   clearRendererCache(topicId);
 
@@ -2651,8 +2652,60 @@ function normalizeNumberCompositionModes(modes) {
   return ensureModeIcons([...houses, NUMBER_PATH_MODE], "math_houses");
 }
 
+// A card's image is a base64 data URL kept as both `photo` and `imageUrl`. In memory
+// they are one string, but IndexedDB stores (and reads back) two separate copies —
+// tens of MB per big deck, all of it in memory on a 4 GB tablet (2026-12-06). So the
+// record is stored with `photo` only and `imageUrl` is re-pointed at the same string
+// when it is read; records stored before that get their second copy dropped here.
+function withoutImageUrlCopies(record) {
+  if (!Array.isArray(record?.cards)) return record;
+  return {
+    ...record,
+    cards: record.cards.map((card) => {
+      if (!card?.imageUrl || card.imageUrl !== card.photo) return card;
+      const { imageUrl: _copy, ...rest } = card;
+      return rest;
+    }),
+  };
+}
+
+function shareCardImageStrings(record) {
+  if (!Array.isArray(record?.cards)) return record;
+  let changed = false;
+  const cards = record.cards.map((card) => {
+    const photo = card?.photo;
+    if (!card?.image || typeof photo !== "string" || !photo.startsWith("data:")) return card;
+    if (card.imageUrl !== undefined && card.imageUrl !== photo) return card;
+    changed = true;
+    return { ...card, imageUrl: photo };
+  });
+  return changed ? { ...record, cards } : record;
+}
+
+// What the 20-second account sync needs from installed topics (migrateSettings reads only
+// meta.id and languageContract). Reading every full record from IndexedDB for it pulled all
+// installed decks' base64 images into memory again on each sync.
+const topicSummaries = new Map();
+
+function rememberTopicSummary(record) {
+  const id = record?.meta?.id;
+  if (!id) return;
+  topicSummaries.set(id, { meta: { id }, ...(record.languageContract ? { languageContract: record.languageContract } : {}) });
+}
+
+export async function listTopicSummaries(db) {
+  const ids = await getInstalledTopicIds(db);
+  const missing = ids.filter((id) => !topicSummaries.has(id));
+  if (missing.length) {
+    const records = await Promise.all(missing.map((id) => kv.get(db, `topic:${id}`)));
+    records.forEach(rememberTopicSummary);
+  }
+  return ids.map((id) => topicSummaries.get(id)).filter(Boolean);
+}
+
 function migrateRecord(record) {
   if (!record) return record;
+  record = shareCardImageStrings(record);
   if (record.meta?.renderer === "reading" || (record.meta?.renderer == null && Array.isArray(record.texts))) {
     return normalizeReading({
       ...record,
@@ -2779,6 +2832,7 @@ function migrateRecord(record) {
 export async function listTopicRecords(db) {
   const ids = await getInstalledTopicIds(db);
   const records = await Promise.all(ids.map((id) => kv.get(db, `topic:${id}`)));
+  records.forEach(rememberTopicSummary);
   return records.filter(Boolean).map((record) => applyReleaseTopicCopy(migrateRecord(record)));
 }
 
@@ -2790,6 +2844,7 @@ export async function installFirstPartyDeckIfNeeded(db, topicId) {
     if (!res.ok) return;
     const manifest = await res.json();
     await kv.set(db, `topic:${topicId}`, { ...manifest, installedAt: new Date().toISOString() });
+    topicSummaries.delete(topicId);
     await addToIndex(db, topicId);
   } catch {
     // Silently fail — builtin will be used as fallback
@@ -2800,6 +2855,7 @@ export async function deleteTopicRecord(db, topicId) {
   await topics.deleteTopic(db, topicId);
   await kv.del(db, `topic:${topicId}`);
   await kv.del(db, `topicCore:${topicId}`);
+  topicSummaries.delete(topicId);
   await removeFromIndex(db, topicId);
 }
 
@@ -2811,4 +2867,5 @@ export async function clearAllInstalledTopics(db) {
     ...ids.map((id) => kv.del(db, `topicCore:${id}`)),
     kv.set(db, "installedTopicIds", []),
   ]);
+  topicSummaries.clear();
 }

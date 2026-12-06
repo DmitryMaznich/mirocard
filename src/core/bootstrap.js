@@ -6,7 +6,7 @@ import { accountLanguages } from "./languageSync.js";
 import { migrateStudentPeople, mergePeopleRecords } from "../../shared/student-people.mjs";
 import { mergeRewardVideoViews } from "@/shared/utils/rewardVideoViews";
 import { useAppStore } from "@/core/store";
-import { listTopicRecords, installFirstPartyDeckIfNeeded } from "@/topics/topicLoader";
+import { listTopicRecords, listTopicSummaries, installFirstPartyDeckIfNeeded } from "@/topics/topicLoader";
 import { normalizeActiveSessionSnapshot } from "@/features/session/activeSession";
 import { recoverActiveSessionResult } from "@/features/session/recoverActiveSessionResult";
 import { FIRST_PARTY_DECK_IDS, applyBuiltinVisibility } from "@/topics/builtinTopics";
@@ -473,7 +473,7 @@ export async function clearUserIdbData(db) {
 
 export async function persistBootstrap(db, raw) {
   if ("students" in raw) {
-    const [localStudents, localSettings, records, localLinks, localAccount] = await Promise.all([kv.get(db, "students"), kv.get(db, "settings"), listTopicRecords(db), kv.get(db, "studentTopicLinks"), kv.get(db, "account")]);
+    const [localStudents, localSettings, records, localLinks, localAccount] = await Promise.all([kv.get(db, "students"), kv.get(db, "settings"), listTopicSummaries(db), kv.get(db, "studentTopicLinks"), kv.get(db, "account")]);
     const sameAccount = sameHistoryAccount(localAccount, raw.account);
     const migration = await migrateSettings(db, { students: mergeStudents(sameAccount ? localStudents ?? [] : [], raw.students ?? []), settings: { ...localSettings, ...raw.settings }, topicRecords: records,
       studentTopicLinks: { ...indexStudentTopicLinks(sameAccount ? localLinks : {}), ...indexStudentTopicLinks(raw.studentTopicLinks) } });
