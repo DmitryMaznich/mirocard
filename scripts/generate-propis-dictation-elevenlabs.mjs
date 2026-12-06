@@ -14,14 +14,14 @@
 // Resumable: existing files are skipped unless --force.
 //
 // Usage (in a cloud session Node's fetch needs NODE_USE_ENV_PROXY=1 to use the proxy):
-//   NODE_USE_ENV_PROXY=1 node scripts/generate-propis-dictation-elevenlabs.mjs [--only=words|texts|punct|chunks|syllables] [--topic=tools/propis2/topic.json]
+//   NODE_USE_ENV_PROXY=1 node scripts/generate-propis-dictation-elevenlabs.mjs [--only=words|texts|punct|cue|chunks|syllables] [--topic=tools/propis2/topic.json]
 //     [--ids=w001,w006] [--takes=2] [--out=public/audio/propis-elevenlabs-words-pilot]
 //     [--force] [--dry-run]
 // --takes=2 writes <key>.mp3 and <key>__2.mp3 (review playlists); default 1.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, textSentenceDictationKey, wordDictationKey, punctuationDictationKey, syllableDictationKey } from "../src/handwriting/dictationAudio.js";
+import { splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, textSentenceDictationKey, wordDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY } from "../src/handwriting/dictationAudio.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const VOICE_ID = "R2G2Gb9OjCtLhIBQErXd"; // «Дмитрий Мазниченко», cloned
@@ -64,6 +64,10 @@ function buildEntries() {
   }
   if (!args.only || args.only === "punct") {
     for (const [sign, text] of Object.entries(PUNCT_SPEECH)) entries.push({ key: punctuationDictationKey(sign), text });
+  }
+  if (!args.only || args.only === "cue") {
+    // propis2 «Говорить „с заглавной буквы“» (2026-12-06)
+    entries.push({ key: CAPITAL_CUE_KEY, text: "С заглавной буквы." });
   }
   if (!args.only || args.only === "chunks") {
     // a sentence with commas is dictated piece by piece when the signs are voiced (propis2)

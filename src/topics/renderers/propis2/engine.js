@@ -1,6 +1,6 @@
 import { shuffle } from "@/shared/utils/shuffle";
 import { generateLetterTasks } from "../../../handwriting/letters/lettersEngine.js";
-import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey } from "../../../handwriting/dictationAudio.js";
+import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY } from "../../../handwriting/dictationAudio.js";
 import { cardLetters, topicAlphabet } from "./alphabet.js";
 import { buildGlyphMap } from "./pageTask.js";
 import { deckLanguages, languageView, pickLanguage, pickStyle } from "./languages.js";
@@ -67,7 +67,12 @@ function dictationTask(topicRecord, sessionParams) {
   const itemCount = Math.max(1, Math.min(sessionParams?.itemCount ?? 10, pool.length || 1));
   const items = noAdjacentRepeats(shuffle(pool).slice(0, itemCount), (item) => (item.display ?? "").toLowerCase());
   if (punctuation) voiceSigns(items, level);
-  return { type: "dictation", level, items, repeatLimit, videoRewardEnabled, signsVoiced: punctuation, syllablesOn }; // not `punctuation`: the shared review screen reads that as a list of glyphs
+  // «Говорить „с заглавной буквы“» (param `capitalCue`, off by default, 2026-12-06): before a word that starts with a capital the voice
+  // says «С заглавной буквы.»; no cue means lowercase (owner: only the capital is announced, there is no «со строчной» clip). Words only:
+  // a letter's own clip already says «Заглавная Б», a text's sentence always starts with a capital. A repeat plays the cue again.
+  const capitalCue = level === "words" && Boolean(sessionParams?.capitalCue);
+  if (capitalCue) cueCapitals(items);
+  return { type: "dictation", level, items, repeatLimit, videoRewardEnabled, signsVoiced: punctuation, syllablesOn, capitalCue }; // not `punctuation`: the shared review screen reads that as a list of glyphs
 }
 
 // «По слогам» (2026-10-29): the second repeat button plays the word one syllable clip after another (owner's choice over one clip per
@@ -78,8 +83,11 @@ function syllableAudio(word) {
   return word.syllables.map((syl, i) => ({ key: syllableDictationKey(syl), pauseAfterMs: i < word.syllables.length - 1 ? SYLLABLE_PAUSE_MS : 0 }));
 }
 
-// Pauses of the dictation with the signs voiced (ms): the child writes the piece, then hears the sign.
+// Pauses of the dictation with the signs voiced (ms). A text: the child writes the piece, then hears the sign. A letter or word: the sign
+// follows its item at once, one unit «кот, запятая» (owner, 2026-12-06: after a 2.2 s pause the sign sounded as if it belonged to the
+// NEXT word, since «Дальше» starts that one right after it). The clips carry ~0.5 s of their own edge silence on top of SIGN_GAP_MS.
 const WRITE_PAUSE_MS = 2200;
+const SIGN_GAP_MS = 80;
 const COMMA_PAUSE_MS = 600;
 const SIGN_PAUSE_MS = 1500;
 
@@ -111,8 +119,17 @@ function voiceSigns(items, level) {
   items.forEach((item, i) => {
     const sign = i < items.length - 1 ? "," : ".";
     item.punct = sign;
-    item.audio = [{ key: item.key, pauseAfterMs: WRITE_PAUSE_MS }, { key: punctuationDictationKey(sign), pauseAfterMs: 0 }];
+    item.audio = [{ key: item.key, pauseAfterMs: SIGN_GAP_MS }, { key: punctuationDictationKey(sign), pauseAfterMs: 0 }];
   });
+}
+
+const CUE_GAP_MS = 250;
+function cueCapitals(items) {
+  for (const item of items) {
+    const first = item.display?.[0] ?? "";
+    if (first === first.toLowerCase()) continue; // lowercase or not a letter
+    item.audio = [{ key: CAPITAL_CUE_KEY, pauseAfterMs: CUE_GAP_MS }, ...(item.audio ?? [{ key: item.key, pauseAfterMs: 0 }])];
+  }
 }
 
 // the alphabet with the capitals the deck really has ink for (no empty card)
