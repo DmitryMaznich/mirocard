@@ -46,6 +46,21 @@ export function selectDistractorConceptIds(
 
   if (pool.length === 0) return [];
 
+  // Deck data that names the words a child really mixes up (card.confusableWith, e.g. clothes: шорты ↔ трусы)
+  // beats the semantic axes: in such a deck every card shares the same axes, so "closeness" says nothing.
+  // easy — none of them; medium — one of them among far ones; hard — as many of them as fit.
+  const confusable = new Set([target, ...pool].flatMap((c) => c === target
+    ? (c?.cards ?? [c?.primary]).flatMap((card) => card?.confusableWith ?? [])
+    : ((c.cards ?? [c.primary]).some((card) => card?.confusableWith?.includes(targetConceptId)) ? [c.conceptId] : [])));
+  if (confusable.size) {
+    const close = shuffle(pool.filter((c) => confusable.has(c.conceptId)));
+    const far = shuffle(pool.filter((c) => !confusable.has(c.conceptId)));
+    const ranked = difficulty === "easy" ? [...far, ...close]
+      : difficulty === "hard" ? [...close, ...far]
+        : [...close.slice(0, 1), ...far, ...close.slice(1)];
+    return ranked.slice(0, count).map((c) => c.conceptId);
+  }
+
   let ranked;
   if (difficulty === "easy") {
     const diff = pool.filter((c) => closeness(c, target) === 0);

@@ -107,3 +107,20 @@ describe("selectDistractorConceptIds — semantic object without group1/2/3 (peo
     }
   });
 });
+
+describe("selectDistractorConceptIds with confusableWith data", () => {
+  const c = (id, conf = []) => ({ conceptId: id, primary: { conceptId: id, confusableWith: conf, semantic: { group1: "clothing", group2: id, group3: "master" } } });
+  const concepts = [c("shorts", ["underwear", "skirt"]), c("underwear", ["shorts"]), c("skirt", ["shorts"]), c("hat"), c("boots"), c("jacket")];
+  it("hard puts the confusable words first", () => {
+    for (let i = 0; i < 20; i++) expect(new Set(selectDistractorConceptIds("shorts", concepts, 2, "hard"))).toEqual(new Set(["underwear", "skirt"]));
+  });
+  it("easy keeps them out while far words remain", () => {
+    for (let i = 0; i < 20; i++) expect(selectDistractorConceptIds("shorts", concepts, 3, "easy").some((id) => ["underwear", "skirt"].includes(id))).toBe(false);
+  });
+  it("medium gives exactly one of them", () => {
+    for (let i = 0; i < 20; i++) expect(selectDistractorConceptIds("shorts", concepts, 3, "medium").filter((id) => ["underwear", "skirt"].includes(id))).toHaveLength(1);
+  });
+  it("counts a word that names the target as confusable too", () => {
+    for (let i = 0; i < 20; i++) expect(selectDistractorConceptIds("underwear", concepts, 1, "hard")).toEqual(["shorts"]);
+  });
+});

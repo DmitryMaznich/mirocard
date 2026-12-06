@@ -46,6 +46,16 @@ describe("clothes sorting", () => {
     tasks.filter(task => task.photo.concept === "sneakers").forEach(task => expect(task.audio).toBeNull());
   });
 
+  it("names every sorting photo, with the sort-only words where the deck has no card", () => {
+    for (const sortVariant of ["wardrobe", "wardrobe_scarves", "tone", "cleanliness"]) {
+      for (let i = 0; i < 5; i++) generateClothesSortTasks([], { sortVariant }).forEach(task => expect(task.photo.concept, task.photo.label).toBeTruthy());
+    }
+    const tone = generateClothesSortTasks([], { sortVariant: "tone" });
+    const sweatshirt = tone.find(task => task.photo.label === "Светло-зелёный свитшот");
+    expect(sweatshirt.audio).toBe("audio/kofta.mp3");
+    expect(tone.find(task => task.photo.label === "Светло-розовое поло")?.photo.concept).toBe("shirt");
+  });
+
   it("uses the drawer for underwear and socks, including the underwear card in saved sessions", () => {
     const tasks = generateClothesSortTasks([], { sortVariant: "wardrobe" });
     const drawerCards = tasks.filter(task => task.photo.wardrobe === "drawer").map(task => task.photo.id);

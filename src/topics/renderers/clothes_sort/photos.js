@@ -8,15 +8,23 @@ const labelsByRow = [
   ["Светло-розовое поло", "Тёмно-серое поло", "Светло-голубые шорты", "Тёмные спортивные шорты"],
 ];
 
-// Deck concept whose recorded word names the photo (null: no word in the deck yet — свитшот, поло…).
+// The word that names the photo: a deck concept, or one of SORT_ONLY_WORDS. A child says «кофта», not «свитшот»,
+// «толстовка» or «лонгслив» — shop names are not vocabulary; a polo (collar, buttons) is called «рубашка».
 const conceptsByRow = [
   ["tshirt", "tshirt", "shorts", "shorts"],
-  [null, null, "pants", "pants"],
+  ["kofta", "kofta", "pants", "pants"],
   ["shirt", "shirt", "pants", "pants"],
-  [null, null, "shorts", "shorts"],
-  [null, null, "pants", "pants"],
-  [null, null, "shorts", "shorts"],
+  ["kofta", "kofta", "shorts", "shorts"],
+  ["kofta", "kofta", "pants", "pants"],
+  ["shirt", "shirt", "shorts", "shorts"],
 ];
+
+// Words the sorting needs that have no flash cards (yet): recorded in the deck's audio/ folder all the same.
+export const SORT_ONLY_WORDS = {
+  kofta: { word: "Кофта", audio: "audio/kofta.mp3" },
+  cap: { word: "Кепка", audio: "audio/cap.mp3" },
+  panama: { word: "Панама", audio: "audio/panama.mp3" },
+};
 
 export const CLOTHES_PHOTOS = labelsByRow.map((row, rowIndex) =>
   row.map((label, column) => ({
@@ -66,17 +74,17 @@ export const LAUNDRY_PAIRS = makeLaundryPairs([
   ["Тёмная толстовка без видимых пятен", "Тёмная толстовка с пятнами"],
   ["Светлые брюки без видимых пятен", "Светлые брюки с пятнами"],
   ["Тёмные шорты без видимых пятен", "Тёмные шорты с пятнами"],
-], "laundry", ["tshirt", null, "pants", "shorts"]);
+], "laundry", ["tshirt", "kofta", "pants", "shorts"]);
 
 export const LAUNDRY_PROBE_PAIRS = makeLaundryPairs([
   ["Светлый лонгслив без видимых пятен", "Светлый лонгслив с пятнами"],
   ["Тёмная рубашка без видимых пятен", "Тёмная рубашка с пятнами"],
   ["Светлые джинсовые шорты без видимых пятен", "Светлые джинсовые шорты с пятнами"],
   ["Тёмные джинсы без видимых пятен", "Тёмные джинсы с пятнами"],
-], "laundry-probe", [null, "shirt", "shorts", "pants"]);
+], "laundry-probe", ["kofta", "shirt", "shorts", "pants"]);
 
 const wardrobeProbeGroups = Object.entries({
-  hats: [["Бейсболка", null, "Кепка"], ["Сиреневая вязаная шапка", "hat"], ["Панама", null, "Панама"]],
+  hats: [["Бейсболка", "cap"], ["Сиреневая вязаная шапка", "hat"], ["Панама", "panama"]],
   shelves: [["Сложенные джинсы", "pants"], ["Сложенная светло-зелёная футболка", "tshirt"], ["Сложенный синий свитер", "sweater"]],
   rail: [["Чёрная парка", "jacket"], ["Зелёная стёганая куртка", "jacket"], ["Рыжая куртка-дождевик", "jacket"]],
   shoes: [["Коричневые ботинки", "boots"], ["Серые беговые кроссовки", "sneakers"], ["Серые кеды", "sneakers"]],

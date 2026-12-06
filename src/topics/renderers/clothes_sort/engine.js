@@ -1,6 +1,6 @@
 import { shuffle } from "@/shared/utils/shuffle";
 import { CLOTHES_SORT, getSortVariant, isWardrobeVariant, wardrobeZoneIds } from "./mode";
-import { CLOTHES_PHOTOS, getWardrobeLocation, LAUNDRY_PAIRS, LAUNDRY_PROBE_PAIRS, WARDROBE_GROUPS, WARDROBE_LOCAL_GROUPS } from "./photos";
+import { CLOTHES_PHOTOS, getWardrobeLocation, LAUNDRY_PAIRS, LAUNDRY_PROBE_PAIRS, SORT_ONLY_WORDS, WARDROBE_GROUPS, WARDROBE_LOCAL_GROUPS } from "./photos";
 
 const GARMENTS_PER_ZONE = 5;
 
@@ -14,8 +14,9 @@ function conceptWords(cards) {
   }
   const capital = text => text ? text[0].toUpperCase() + text.slice(1) : null;
   return {
-    audioOf: photo => (photo.concept && byConcept.get(photo.concept)?.audio) || null,
-    wordOf: photo => photo.word ?? capital(photo.concept && byConcept.get(photo.concept)?.label) ?? null,
+    audioOf: photo => (photo.concept && (byConcept.get(photo.concept)?.audio ?? SORT_ONLY_WORDS[photo.concept]?.audio)) || null,
+    wordOf: photo => photo.word ?? capital(photo.concept && byConcept.get(photo.concept)?.label)
+      ?? SORT_ONLY_WORDS[photo.concept]?.word ?? null,
   };
 }
 
