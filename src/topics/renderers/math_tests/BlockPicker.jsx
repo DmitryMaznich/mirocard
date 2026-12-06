@@ -57,6 +57,14 @@ export default function BlockPicker({ onPick, caption = "Блок" }) {
           <div className="mt-picker-head"><b>Добавить блок</b><span>в конец контрольной</span></div>
           {/* «Пример» (2026-11-30): one block, its ready masks by area are the menu — every one opens the same mask
               editor in the block's panel; the kinds it replaced are not offered */}
+          {/* «Свой пример» first (owner, 2026-12-06): an empty «Пример» — the adult builds the mask from scratch */}
+          <div className="mt-picker-group">
+            <span className="mt-picker-gtitle">Свой</span>
+            <button type="button" role="menuitem" className="mt-picker-item mt-picker-item--own" onClick={() => { setOpen(false); onPick("expr"); }}>
+              <span className="mt-picker-sample">▢ ± ▢ = ☐</span>
+              <span className="mt-picker-text"><b>Свой пример</b><span>собрать пример в конструкторе</span></span>
+            </button>
+          </div>
           {PRESET_GROUPS.map((g) => (
           <div key={g.id} className="mt-picker-group">
             <span className="mt-picker-gtitle">{g.title}</span>

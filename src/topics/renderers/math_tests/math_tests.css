@@ -399,3 +399,5 @@
 .mt-check-mode .mt-seg button.is-on { background: var(--mt-teal); color: #fff; }
 /* «Сброшено · Вернуть» (2026-12-06): the dropped sheet can be brought back until it is solved again */
 .mt-draft--dropped { background: #f4f2ec; border-style: dashed; border-color: #d3cab4; }
+/* «Свой пример» — the first item of the «Блок» menu: build the mask from scratch */
+.mt-picker-item--own { border-color: var(--mt-teal); background: var(--mt-teal-soft); }

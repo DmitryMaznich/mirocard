@@ -57,8 +57,10 @@ export function structureOf(test) {
   return JSON.stringify([test.format, test.blocks.map(({ id, seed, ...rest }) => rest)]);
 }
 
+// A new test is an empty sheet (owner, 2026-12-06: it opened with a block of an old kind, «Одно действие», that the
+// «Блок» menu no longer offers) — the adult adds the first block from the menu.
 export function newTest(patch = {}) {
-  return normalizeTest({ title: "Новая контрольная", blocks: [newBlock("one")], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
+  return normalizeTest({ title: "Новая контрольная", blocks: [], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
 }
 
 // The sheet one attempt is solved on: a locked test as it is; an open one with every block's seed mixed

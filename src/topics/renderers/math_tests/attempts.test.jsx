@@ -27,6 +27,9 @@ describe("math_tests: numbers per attempt", () => {
     expect(newTest().locked).toBe(false);
     expect(libraryTest(LIBRARY[0]).locked).toBe(false);
   });
+  it("a new test is an empty sheet — no block of an old kind", () => {
+    expect(newTest().blocks).toEqual([]);
+  });
 
   it("an open test: other numbers per attempt, the same for the same attempt; a locked one as it is", () => {
     const t = libraryTest(LIBRARY[1]);
