@@ -266,7 +266,21 @@ export function generate(maskIn, count, seed) {
     items.push({ nums, ops, cmp });
     since = 0;
   }
-  if (!items.length) return { items: [], why: "С такими клетками примеров нет — ослабьте какую-нибудь клетку." };
+  if (!items.length) {
+    // the cells are fine and «через десяток» is what rules every example out (owner, 2026-12-06: 47 + 3 = 50 under
+    // «без перехода» — a round answer is always a crossing): name the button, not «a cell»
+    const strict = m.rows.filter((row) => row.t === "sign" && ACT.has(row.s) && (row.rg ?? "any") !== "any");
+    if (strict.length) {
+      const loose = { ...m, rows: m.rows.map((row) => (row.t === "sign" && ACT.has(row.s) ? { ...row, rg: "any" } : row)) };
+      if (generate(loose, 1, seed).items.length) {
+        const none = strict.every((row) => row.rg === "none");
+        return { items: [], why: none
+          ? "Без перехода через десяток таких примеров нет. Нажмите ↷10 у знака — «с переходом» или «как выпадет»."
+          : "С переходом через десяток таких примеров нет. Нажмите ↷10 у знака — «как выпадет» или «без перехода»." };
+      }
+    }
+    return { items: [], why: "С такими клетками примеров нет — ослабьте какую-нибудь клетку." };
+  }
   return { items, why: "" };
 }
 

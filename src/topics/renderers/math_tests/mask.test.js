@@ -170,4 +170,11 @@ describe("math_tests copies and versions", () => {
     expect(structureOf({ ...t, blocks: [{ ...t.blocks[0], seed: 99 }] })).toBe(structureOf(t));
     expect(structureOf({ ...t, blocks: [{ ...t.blocks[0], count: 8 }] })).not.toBe(structureOf(t));
   });
+  it("no examples because of «через десяток»: the message names the ↷10 button, not a cell", () => {
+    const m = (rg) => ({ rows: [num(cAny(), cAny()), sign("+", rg), num(cAny()), sign("="), num(cOpt(), cDig(0))], seeks: [4] });
+    expect(generate(m("any"), 4, 7).items).toHaveLength(4); // 13 + 7 = 20
+    const r = generate(m("none"), 4, 7);
+    expect(r.items).toHaveLength(0);
+    expect(r.why).toMatch(/Без перехода через десяток/);
+  });
 });
