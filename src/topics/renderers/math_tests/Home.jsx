@@ -29,7 +29,7 @@ function summary(test) {
 // «Мои контрольные» and «Готовые листы»: the entry of the topic. `solving` — the mode «Решить
 // контрольную»: a tap opens a sheet for solving, no «Новая контрольная», no copy/delete menu, and a
 // ready sheet is solved as it is (not copied into «Мои контрольные»).
-export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft, checkMode = "now", onCheckMode }) {
+export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft, dropped = [], onRestoreDraft, checkMode = "now", onCheckMode }) {
   const [tab, setTab] = useState("mine");
   const [menuFor, setMenuFor] = useState(null);
   useEffect(() => { if (!loading && tests.length === 0) setTab(solving ? "library" : "mine"); }, [loading, tests.length, solving]);
@@ -57,6 +57,15 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
             </div>
           </div>
         )}
+        {solving && dropped.map((d) => (
+          <div key={`x${d.test.id}`} className="mt-draft mt-draft--dropped" role="status">
+            <div className="mt-draft-text">
+              <span className="mt-card-group">Сброшено</span>
+              <b>{tests.find((t) => t.id === d.test.id)?.title || d.test.title || "Контрольная"}</b>
+            </div>
+            <button type="button" className="mt-ghost-btn" onClick={() => onRestoreDraft?.(d)}>Вернуть</button>
+          </div>
+        ))}
         {solving && drafts.slice(0, 3).map((d) => (
           // a sheet left half-solved (Back, a reload, another test opened): it goes on from where it
           // stopped, with the same numbers (draft.js) — one per test

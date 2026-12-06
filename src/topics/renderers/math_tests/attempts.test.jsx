@@ -64,7 +64,7 @@ describe("math_tests: numbers per attempt", () => {
     const open = (title) => act(async () => el.querySelector(`[aria-label="Решать «${title}»"]`).click());
     const leave = async () => {
       await act(async () => { interceptBack(); });
-      const out = button(el, "Сохранить и выйти");
+      const out = button(el, "Выйти");
       if (out) await act(async () => out.click());
     };
 

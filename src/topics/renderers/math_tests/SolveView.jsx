@@ -80,7 +80,7 @@ function Numpad({ kind, kinds, onDigit, onSign, onErase, onNext }) {
 // `initial` — a saved draft to go on from (draft.js); `onProgress` — every change, to be kept;
 // `backRef.current` — what the system Back does here (index.jsx's back interceptor): it never leaves
 // a half-solved sheet at once, it asks first (and the work is kept either way).
-export default function SolveView({ test, onBack, onDiscard, onResult, initial = null, onProgress, backRef, checkMode = "end" }) {
+export default function SolveView({ test, onBack, onResult, initial = null, onProgress, backRef, checkMode = "end" }) {
   const narrow = useMediaQuery(NARROW_QUERY);
   const canvasRef = useRef(null);
   const [width, setWidth] = useState(() => (typeof window !== "undefined" ? Math.min(window.innerWidth, 1100) : 800));
@@ -479,10 +479,11 @@ export default function SolveView({ test, onBack, onDiscard, onResult, initial =
         <div className="mt-modal" role="dialog" aria-modal="true" aria-label="Выйти из контрольной?">
           <div className="mt-modal-card mt-exit-card">
             <h2>Выйти из контрольной?</h2>
-            <p>Сохранить — потом можно продолжить с этого места. Сбросить — написанное сотрётся, в следующий раз лист начнётся заново.</p>
+            <p>Всё, что написано, сохранится — потом можно продолжить с этого места.</p>
             <button type="button" className="mt-solve-btn mt-exit-stay" onClick={() => setAsking(false)}>Решать дальше</button>
-            <button type="button" className="mt-ghost-btn mt-exit-leave" onClick={() => { setAsking(false); onBack(); }}>Сохранить и выйти</button>
-            {onDiscard && <button type="button" className="mt-ghost-btn mt-exit-discard" onClick={() => { setAsking(false); onDiscard(); }}>Сбросить и выйти</button>}
+            <button type="button" className="mt-ghost-btn mt-exit-leave" onClick={() => { setAsking(false); onBack(); }}>Выйти</button>
+            {/* no «Сбросить» here (owner, 2026-12-06): the child pressed it by chance at the end of a sheet and lost it
+                all; a sheet is dropped only by the adult, on the list, and can be brought back */}
           </div>
         </div>
       )}

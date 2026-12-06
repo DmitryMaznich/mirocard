@@ -63,7 +63,7 @@ describe("math_tests: check at once", () => {
     expect(r.mistakes).toHaveLength(2);
     expect(fullScreenSessionRecord({ result: { ...r, attempt: null, startedAt: r.at }, studentId: "s1", record: { meta: { id: "math_tests", version: "1" } }, mode: { id: "solve" } }).statistics.mathTests.check).toBe("now");
     act(() => root.unmount());
-  });
+  }, 20000); // 42 boxes typed one key at a time
 
   it("«После блока»: nothing is checked inside a block until all its answers are written and the child leaves it", async () => {
     const { graded, state, root } = await solve("dailyA", "block");

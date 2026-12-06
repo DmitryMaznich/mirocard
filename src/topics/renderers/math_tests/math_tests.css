@@ -397,3 +397,5 @@
 .mt-check-mode { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
 .mt-check-mode .mt-seg { flex: 0 1 420px; background: #fff; border: 1.5px solid var(--mt-line); }
 .mt-check-mode .mt-seg button.is-on { background: var(--mt-teal); color: #fff; }
+/* «Сброшено · Вернуть» (2026-12-06): the dropped sheet can be brought back until it is solved again */
+.mt-draft--dropped { background: #f4f2ec; border-style: dashed; border-color: #d3cab4; }
