@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CHECK_MODES } from "./checkMode.js";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import SheetSvg from "./SheetSvg";
+import PaperDialog from "./PaperDialog";
 import { layoutTest, blanksOf } from "./layout.js";
 import { LIBRARY, libraryPreview, structureOf } from "./store.js";
 
@@ -29,9 +30,16 @@ function summary(test) {
 // «Мои контрольные» and «Готовые листы»: the entry of the topic. `solving` — the mode «Решить
 // контрольную»: a tap opens a sheet for solving, no «Новая контрольная», no copy/delete menu, and a
 // ready sheet is solved as it is (not copied into «Мои контрольные»).
-export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft, dropped = [], onRestoreDraft, checkMode = "now", onCheckMode }) {
+export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft, onPaperDone, dropped = [], onRestoreDraft, checkMode = "now", onCheckMode }) {
   const [tab, setTab] = useState("mine");
   const [menuFor, setMenuFor] = useState(null);
+  // «Решён на бумаге» (2026-12-06, from the constructor): the adult records a printed sheet the child solved
+  const [paperFor, setPaperFor] = useState(null);
+  const paperItem = (t) => (
+    <div className="mt-card-menu" role="menu">
+      <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setPaperFor(t); }}>Решён на бумаге</button>
+    </div>
+  );
   useEffect(() => { if (!loading && tests.length === 0) setTab(solving ? "library" : "mine"); }, [loading, tests.length, solving]);
   const previews = useMemo(() => LIBRARY.map((e) => ({ entry: e, test: libraryPreview(e) })), []);
 
@@ -108,7 +116,8 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
                       {t.lastResult?.structure && t.lastResult.structure !== structureOf(t) && <span className="mt-card-changed" title="Последний результат — по прежнему листу">изменена после решения</span>}
                     </span>
                   </button>
-                  {!solving && <button type="button" className="mt-card-more" aria-label="Ещё" onClick={() => setMenuFor(menuFor === t.id ? null : t.id)}>⋯</button>}
+                  <button type="button" className="mt-card-more" aria-label="Ещё" onClick={() => setMenuFor(menuFor === t.id ? null : t.id)}>⋯</button>
+                  {solving && menuFor === t.id && paperItem(t)}
                   {!solving && menuFor === t.id && (
                     <div className="mt-card-menu" role="menu">
                       <button type="button" role="menuitem" onClick={() => { setMenuFor(null); onDuplicate(t); }}>Копия</button>
@@ -134,6 +143,8 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
                       <span>{entry.note}</span>
                     </span>
                   </button>
+                  {solving && onPaperDone && <button type="button" className="mt-card-more" aria-label="Ещё" onClick={() => setMenuFor(menuFor === entry.id ? null : entry.id)}>⋯</button>}
+                  {solving && menuFor === entry.id && paperItem(test)}
                 </div>
               ))}
               {!solving && <div className="mt-card mt-card--soon">
@@ -145,6 +156,14 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
           </>
         )}
       </div>
+      {paperFor && (
+        <PaperDialog
+          test={paperFor}
+          total={blanksOf(layoutTest(paperFor)).filter((b) => !b.aux).length}
+          onClose={() => setPaperFor(null)}
+          onRecord={(mistakes) => onPaperDone?.(paperFor, blanksOf(layoutTest(paperFor)).filter((b) => !b.aux).length, mistakes)}
+        />
+      )}
     </div>
   );
 }

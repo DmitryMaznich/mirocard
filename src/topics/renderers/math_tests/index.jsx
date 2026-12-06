@@ -168,6 +168,19 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
     if (solving) { setScreen("home"); setTest(null); } else setScreen("edit");
   }
 
+  // «Решён на бумаге» (owner, 2026-12-01; moved from the constructor to «Решить контрольную» 2026-12-06 — the sheet is
+  // printed in the constructor, but done a day or two later, on the child's side): the lesson goes into the history
+  // (`paper: true`), the video prize as on the screen. A sheet of «Мои контрольные» gets its score on the card; a ready
+  // sheet stays a ready sheet. Mistakes not counted — no score.
+  function recordPaper(t, total, mistakes) {
+    const at = Date.now();
+    const counted = mistakes != null;
+    onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: t.id, testTitle: t.title, attempt: null, locked: t.locked, mistakes: [], sheet: sheetSnapshot(t) });
+    if (!counted || !tests.some((x) => x.id === t.id)) return;
+    const saved = saveTest({ ...t, lastResult: { right: total - mistakes, total, at, paper: true, structure: structureOf(t) } }, accountKv);
+    setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
+  }
+
   if (screen === "solve" && test && attempt) {
     // the attempt's numbers, the test's own name and switches
     const sheet = { ...attempt.test, title: test.title, videoPrize: test.videoPrize };
@@ -210,18 +223,6 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         onBack={() => { setScreen("home"); setTest(null); }}
         onSolve={() => startSolve(test)}
         draftNote={draftHasWork(drafts[test.id])}
-        onPaperDone={({ total, mistakes }) => {
-          // «Сделано на бумаге»: the printed sheet (the numbers the editor shows); mistakes not counted — no score
-          const at = Date.now();
-          const counted = mistakes != null;
-          onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: test.id, testTitle: test.title, attempt: null, locked: test.locked, mistakes: [], sheet: sheetSnapshot(test) });
-          if (!counted) return;
-          const next = { ...test, lastResult: { right: total - mistakes, total, at, paper: true, structure: structureOf(test) } };
-          if (!tests.some((x) => x.id === test.id)) next.title = firstSaveTitle(test, tests);
-          setTest(next);
-          const saved = saveTest(next, accountKv);
-          setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
-        }}
       />
     );
   }
@@ -230,6 +231,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
       tests={tests}
       loading={loading}
       solving={solving}
+      onPaperDone={recordPaper}
       onDropDraft={(d) => { dropDraft(d.test.id); setDroppedDrafts((m) => ({ ...m, [d.test.id]: d })); }}
       dropped={Object.values(droppedDrafts)}
       onRestoreDraft={(d) => {
