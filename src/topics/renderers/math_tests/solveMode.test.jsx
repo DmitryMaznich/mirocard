@@ -46,6 +46,25 @@ describe("math_tests modes", () => {
     expect(JSON.parse(window.localStorage.getItem("mirocard:math_tests:tests") ?? "[]")).toHaveLength(0);
   });
 
+  it("«Новая контрольная» opened and closed without a change is not saved; the first change saves it", async () => {
+    window.localStorage.clear();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const el = await mount(generateTasks({ type: "constructor" })[0], vi.fn());
+    const tab = (t) => [...el.querySelectorAll("[role=tab]")].find((b) => b.textContent.startsWith(t));
+    const create = () => act(async () => [...el.querySelectorAll("button")].find((b) => b.textContent.includes("Новая контрольная")).click());
+    const back = () => act(async () => el.querySelector('[aria-label="К списку контрольных"]').click());
+    await create();
+    await back();
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect(tab("Мои контрольные").textContent).toBe("Мои контрольные0");
+    await create();
+    await act(async () => el.querySelector('[aria-label="Строки «Имя» и «Дата» сверху листа"]').click());
+    await act(async () => vi.advanceTimersByTime(1000));
+    await back();
+    expect(tab("Мои контрольные").textContent).toBe("Мои контрольные1");
+    vi.useRealTimers();
+  });
+
   it("the constructor still opens on «Мои контрольные» with «Новая контрольная»", async () => {
     const el = await mount(generateTasks({ type: "constructor" })[0], vi.fn());
     expect(el.textContent).toContain("Новая контрольная");

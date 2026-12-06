@@ -98,10 +98,10 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
     setAttempt(d);
     setScreen("solve");
   }
+  // «Новая контрольная» is saved at its first change, like a ready sheet (owner, 2026-12-06: opened and closed at once,
+  // it stayed in «Мои контрольные» as an empty test) — persist() adds it to the list then
   function create(t) {
-    const saved = saveTest(t, accountKv);
-    setTests((list) => [saved, ...list]);
-    openTest(saved);
+    openTest(t);
   }
 
   const change = useCallback((updater, { typing = false } = {}) => {
