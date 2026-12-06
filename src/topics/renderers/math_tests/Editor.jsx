@@ -6,8 +6,9 @@ import BlockPicker from "./BlockPicker";
 import PdfDialog from "./PdfDialog";
 import PaperDialog from "./PaperDialog";
 import { isAutoTitle } from "./store.js";
-import { layoutTest, blanksOf, FORMATS } from "./layout.js";
-import { newBlock, newId, newSeed, normalizeBlock, blockTitle } from "./blocks.js";
+import { layoutTest, blanksOf, FORMATS, fillCount } from "./layout.js";
+import { newBlock, newId, newSeed, normalizeBlock, blockTitle, EXPR_COUNT_MAX } from "./blocks.js";
+import { COUNT_MIN } from "../addition_subtraction/worksheet/sections.js";
 import { NARROW_QUERY, useFitScale, useMediaQuery } from "./hooks.js";
 import {
   IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconVideo, IconDice, IconLock, IconUnlock, IconTrash, IconPdf, IconPaperDone, IconSolve, IconChevUp, IconChevDown,
@@ -95,6 +96,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
       index={index}
       count={test.blocks.length}
       onPatch={patchBlock}
+      onFill={() => { const n = fillCount(test, index, COUNT_MIN, EXPR_COUNT_MAX); if (n) patchBlock({ count: n }); }}
       onDuplicate={duplicate}
       onMove={move}
       onRemove={remove}

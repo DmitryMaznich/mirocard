@@ -401,3 +401,7 @@
 .mt-draft--dropped { background: #f4f2ec; border-style: dashed; border-color: #d3cab4; }
 /* «Свой пример» — the first item of the «Блок» menu: build the mask from scratch */
 .mt-picker-item--own { border-color: var(--mt-teal); background: var(--mt-teal-soft); }
+/* «До конца страницы» under the count stepper (2026-12-06) */
+.mt-field:has(.mt-fill-btn) { flex-wrap: wrap; }
+.mt-fill-btn { flex: 1 0 100%; min-height: 36px; border: 1.5px dashed var(--mt-teal); border-radius: 10px; background: #fff; color: var(--mt-teal-dark); font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.mt-fill-btn:hover { background: var(--mt-teal-soft); }

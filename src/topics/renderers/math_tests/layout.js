@@ -38,9 +38,11 @@ export function gridOf(test) {
 const tokenWidth = (t, bw) => (t.t === "num" ? String(t.v).length : t.t === "arrow" ? 3 : t.t === "blank" ? (t.kind === "num" || !t.kind ? bw : 1) : 1);
 
 // one block laid out from row r0 (relative cells); returns its height and items with cell positions
-function layoutBlock(block, built, grid, r0) {
+// `from`/`to` — a part of the block's examples (a block longer than a page goes on on the next one); the examples
+// keep their own numbers (`index`), so the answers' keys don't change with the paging
+function layoutBlock(block, built, grid, r0, { from = 0, to = built.items.length } = {}) {
   const bw = String(built.maxNumber ?? 20).length;
-  let items = built.items.map((item) => {
+  let items = built.items.slice(from, to).map((item) => {
     // an item with a grid of its own (a column example) has its tokens placed already
     if (item.grid) return { ...item, width: item.grid.w, height: item.grid.h };
     let c = 0;
@@ -104,7 +106,7 @@ function layoutBlock(block, built, grid, r0) {
   const placed = items.map((it, k) => {
     const col = Math.floor(k / perCol);
     const row = k % perCol;
-    return { ...it, index: k, c0: 2 + col * colStep, r: firstRow + row * pitch };
+    return { ...it, index: from + k, c0: 2 + col * colStep, r: firstRow + row * pitch };
   });
   const lastRow = firstRow + (perCol - 1) * pitch;
   const h = lastRow + itemH + 1 - r0;
@@ -127,22 +129,47 @@ export function layoutTest(test, { screenCols = null, maxScreenCols = null } = {
   };
   startPage();
   let no = 0;
+  const room = grid.rows - 1;
   for (const block of test.blocks ?? []) {
     const built = buildBlock(block);
+    const n = built.items.length;
     no += 1;
-    let laid = layoutBlock(block, built, grid, r);
     // «С новой страницы» (2026-12-01): a part starts on a clean page — unless the page it would leave is itself
     // only the spill of the part before (owner, 2026-12-03: page 1 grew by a block, it spilled onto page 2, and
     // the break pushed page 2's own part to page 3, leaving page 2 half-empty). Then the part goes on right
     // under the spill, and the pages re-flow as the sheet changes.
-    const fits = r + laid.h <= grid.rows - 1;
-    const breakHere = block.pageBreak && !page.spill;
-    if ((breakHere || !fits) && page.blocks.length > 0) {
-      startPage(!fits && !block.pageBreak);
-      laid = layoutBlock(block, built, grid, r);
+    if (block.pageBreak && !page.spill && page.blocks.length > 0) startPage(false);
+    // a block longer than what is left of the page (owner, 2026-12-06: up to 60 examples, a whole sheet of one kind):
+    // a block that fits a clean page moves there whole, as before; a longer one fills the rest of this page and goes
+    // on on the next one — the name again with «(продолжение)», the instruction only in the first part
+    let from = 0;
+    while (from < n || (n === 0 && from === 0)) {
+      const whole = layoutBlock(block, built, grid, r, { from });
+      if (r + whole.h <= room || n === 0) {
+        page.blocks.push({ block, built, no, r0: r, h: whole.h, items: whole.items, cont: from > 0 });
+        r += whole.h + 2;
+        break;
+      }
+      const freshTop = 2;
+      if (from === 0 && page.blocks.length > 0 && freshTop + whole.h <= room) { startPage(true); continue; }
+      // the most examples that fit here
+      let k = n;
+      let part = null;
+      while (k > from + 1) {
+        k -= 1;
+        part = layoutBlock(block, built, grid, r, { from, to: k });
+        if (r + part.h <= room) break;
+        part = null;
+      }
+      if (!part) {
+        if (page.blocks.length > 0) { startPage(true); continue; }
+        k = from + 1; // not even one example fits a clean page: put it anyway, the sheet shows the overflow
+        part = layoutBlock(block, built, grid, r, { from, to: k });
+      }
+      page.blocks.push({ block, built, no, r0: r, h: part.h, items: part.items, cont: from > 0 });
+      from = k;
+      startPage(true);
     }
-    page.blocks.push({ block, built, no, r0: r, h: laid.h, items: laid.items });
-    r += laid.h + 2;
   }
   return { grid, pages, overflow: pages.some((p) => p.blocks.some((b) => b.r0 + b.h > grid.rows)) };
 }
@@ -339,7 +366,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     // the number and the name on the frame's top line, the line broken under them (like a legend);
     // only the instruction stays inside
     let titleSize = cell * 0.72;
-    const title = blockTitle(block);
+    const title = blockTitle(block) + (b.cont ? " (продолжение)" : "");
     const fy = Y(r0);
     const tx = X(2) + cell * 0.7;
     // on a narrow screen a long name gets smaller instead of running over the frame
@@ -350,7 +377,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     out.push({ k: "circle", cx: X(2), cy: fy, r: cell * 0.42, stroke: COLORS.ink, w2: lw, fill: "#fff" });
     text(no, X(2), fy + cell * 0.22, cell * 0.6, { anchor: "middle", weight: 900 });
     text(title, tx, fy + titleSize * 0.36, titleSize, { weight: 900 });
-    text(blockInstruction(block), X(2), Y(r0 + 2) - cell * 0.3, cell * 0.62, { weight: 600, fill: COLORS.muted });
+    if (!b.cont) text(blockInstruction(block), X(2), Y(r0 + 2) - cell * 0.3, cell * 0.62, { weight: 600, fill: COLORS.muted });
 
     for (const it of b.items) {
       // a wrong answer: a bright red dot left of the example, as a teacher's pen does (owner, 2026-12-01) —
@@ -450,4 +477,25 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     }
   }
   return out;
+}
+
+// «До конца страницы» (owner, 2026-12-06): the number of examples that makes the block fill what is left of the page it
+// starts on — the most that still keep it in one part on that page (a narrow mask then repeats its examples; the
+// block's panel says so). Binary search: a block only grows with its count.
+export function fillCount(test, blockIndex, min, max) {
+  const block = test.blocks[blockIndex];
+  if (!block) return null;
+  const pagesOf = (t) => layoutTest(t).pages.filter((p) => p.blocks.some((b) => b.block.id === block.id)).map((p) => p.index);
+  const page0 = pagesOf(test)[0];
+  const ok = (n) => {
+    const ps = pagesOf({ ...test, blocks: test.blocks.map((b, i) => (i === blockIndex ? { ...b, count: n } : b)) });
+    return ps.length === 1 && ps[0] === page0;
+  };
+  if (!ok(min)) return null;
+  let lo = min, hi = max;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (ok(mid)) lo = mid; else hi = mid - 1;
+  }
+  return lo;
 }
