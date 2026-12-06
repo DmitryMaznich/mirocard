@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Диктант слов: кнопка «по слогам» — варианты</title>
+<style>
+  :root { --bg:#fdfcf9; --ink:#28323c; --muted:#8b93a1; --teal:#4a9b8f; --dark:#2a6b60; --soft:#e5f2ef; --line:#cfe3de; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 Nunito, system-ui, sans-serif; }
+  header { padding:20px 24px 8px; max-width:1200px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  header p { margin:4px 0; color:#4b5563; max-width:900px; }
+  .words { display:flex; gap:8px; margin:12px 0 0; flex-wrap:wrap; }
+  .words button { border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:6px 14px; font:inherit; cursor:pointer; }
+  .words button.on { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:20px; padding:16px 24px 40px; max-width:1200px; margin:auto; }
+  .card { background:#fff; border:1px solid #ece6d8; border-radius:20px; padding:18px; display:flex; flex-direction:column; align-items:center; }
+  .card h2 { font-size:18px; margin:0; align-self:flex-start; }
+  .card .why { align-self:flex-start; color:#4b5563; font-size:14px; margin:4px 0 14px; min-height:60px; }
+  .tag { display:inline-block; font-size:12px; background:var(--soft); color:var(--dark); border-radius:6px; padding:1px 7px; margin-left:6px; vertical-align:middle; }
+  .stage { position:relative; width:300px; height:330px; display:flex; flex-direction:column; align-items:center; }
+
+  /* the big circle, as in the app */
+  .diktor { --d:190px; width:var(--d); height:var(--d); border-radius:50%; border:none; cursor:pointer;
+    background:radial-gradient(circle at 35% 28%, #5fb3a6 0%, var(--teal) 45%, var(--dark) 100%);
+    box-shadow:0 11px 23px rgba(42,107,96,.3), inset 0 -6px 0 rgba(0,0,0,.12), 0 0 0 8px rgba(74,155,143,.1);
+    display:flex; align-items:center; justify-content:center; gap:10px; }
+  .bar { width:11px; height:28%; border-radius:999px; background:#f0fbf8; opacity:.85; }
+  .bar:nth-child(2), .bar:nth-child(3) { height:40%; }
+  .speaking .bar { animation:b 900ms ease-in-out infinite; }
+  .bar:nth-child(2){animation-delay:140ms}.bar:nth-child(3){animation-delay:280ms}.bar:nth-child(4){animation-delay:420ms}
+  @keyframes b { 0%,100%{transform:scaleY(.55)} 50%{transform:scaleY(1.3)} }
+
+  /* syllable tiles: width by letters, no letters shown (it is a dictation) */
+  .tiles { display:flex; align-items:center; }
+  .tile { height:var(--th,30px); border-radius:7px; background:var(--tc,var(--teal)); transition:background .15s, transform .15s; }
+  .hy { width:14px; height:4px; border-radius:2px; background:var(--hc,var(--teal)); margin:0 5px; flex:none; }
+  .tile.now { background:var(--tn,var(--dark)); transform:translateY(-4px) scale(1.08); }
+  .tile.done { background:var(--td,var(--teal)); }
+  .playing .tile:not(.now):not(.done) { background:var(--tw,#cfe0dc); }
+
+  /* A: pill with tiles and hyphens + small sound icon */
+  .a { margin-top:26px; display:flex; align-items:center; gap:12px; padding:12px 18px; border-radius:999px; border:2px solid var(--line);
+       background:#fff; box-shadow:0 3px 0 #dcebe7; cursor:pointer; }
+  .a .ico { display:flex; gap:3px; align-items:center; height:22px; }
+  .a .ico i { width:4px; height:60%; border-radius:2px; background:var(--teal); }
+  .a .ico i:nth-child(2){height:100%}
+
+  /* B: a small sibling circle with the tiles inside (recommended) */
+  .bwrap { position:relative; width:100%; height:100%; }
+  .bwrap .diktor { position:absolute; left:20px; top:0; }
+  .b { --s:118px; position:absolute; right:6px; top:170px; min-width:var(--s); height:var(--s); padding:0 18px; border-radius:calc(var(--s)/2); border:none; cursor:pointer;
+       background:radial-gradient(circle at 35% 28%, #5fb3a6 0%, var(--teal) 45%, var(--dark) 100%);
+       box-shadow:0 8px 16px rgba(42,107,96,.3), inset 0 -5px 0 rgba(0,0,0,.12), 0 0 0 6px rgba(74,155,143,.1);
+       display:flex; align-items:center; justify-content:center;
+       --tc:#f0fbf8; --hc:#f0fbf8; --tn:#fff; --td:#f0fbf8; --tw:rgba(255,255,255,.35); --th:26px; }
+  .b .tile.now { box-shadow:0 0 0 3px rgba(255,255,255,.5); }
+
+  /* C: the word laid out as tiles, a square bracket under each syllable */
+  .c { margin-top:26px; display:flex; align-items:flex-start; gap:0; padding:14px 18px 10px; border-radius:18px; border:2px solid var(--line); background:#fff; box-shadow:0 3px 0 #dcebe7; cursor:pointer; }
+  .c .syl { display:flex; flex-direction:column; align-items:center; }
+  .c .cells { display:flex; gap:3px; }
+  .c .cell { width:22px; height:28px; border:2px solid #b9d6cf; border-radius:5px; background:#fff; transition:background .15s, border-color .15s; }
+  .c .br { height:10px; margin-top:6px; border:3.5px solid var(--teal); border-top:none; border-radius:0 0 4px 4px; align-self:stretch; transition:border-color .15s, transform .15s; }
+  .c .dash { width:12px; height:4px; background:var(--teal); border-radius:2px; margin:12px 6px 0; }
+  .c .syl.now .cell { background:var(--soft); border-color:var(--dark); }
+  .c .syl.now .br { border-color:var(--dark); transform:translateY(3px); }
+  .c.playing .syl:not(.now):not(.done) .br { border-color:#cfe0dc; }
+
+  .note { font-size:13px; color:var(--muted); margin-top:10px; text-align:center; }
+  footer { max-width:1200px; margin:auto; padding:0 24px 40px; color:#4b5563; }
+  footer li { margin:4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Диктант слов: кнопка «по слогам» — три варианта</h1>
+  <p>Нажмите на элемент «по слогам» — слоги загорятся по очереди, как в приложении (звука в макете нет). Большой круг — как сейчас.
+     Буквы не показываем нигде: это диктант. Слог виден только как плашка, её ширина зависит от числа букв.</p>
+  <div class="words" id="words"></div>
+</header>
+<div class="grid">
+  <div class="card">
+    <h2>А. Плашки с дефисами</h2>
+    <div class="why">Белая пилюля под кругом: значок звука + плашки через дефис. Ближе всего к нынешней кнопке, меняется только рисунок.</div>
+    <div class="stage">
+      <button class="diktor" aria-label="слово"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+      <button class="a" data-v="a"><span class="ico"><i></i><i></i><i></i></span><span class="tiles"></span></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Б. Второй круг <span class="tag">предлагаю</span></h2>
+    <div class="why">Маленький «брат» большого круга: тот же цвет, объём, нажатие. Ребёнок уже знает, что бирюзовый круг — это «слушать». Внутри — слово, разрезанное на плашки.</div>
+    <div class="stage">
+      <div class="bwrap">
+        <button class="diktor" aria-label="слово"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+        <button class="b" data-v="b"><span class="tiles"></span></button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>В. Клетки и квадратные скобки</h2>
+    <div class="why">Слово как ряд пустых клеток (клетка = буква), под каждым слогом — квадратная скобка, между слогами дефис. Самая «школьная» схема, но подсказывает число букв.</div>
+    <div class="stage">
+      <button class="diktor" aria-label="слово"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+      <button class="c" data-v="c"></button>
+    </div>
+  </div>
+</div>
+<footer>
+  <b>Общее для любого варианта</b>
+  <ul>
+    <li>Сейчас кнопка бледнеет до 45 %, пока звучит слово и когда повторы кончились, — для ребёнка это «выключенная картинка». Предлагаю: всегда полный цвет, а «нельзя» показывать серым только когда повторы кончились (как у большого круга).</li>
+    <li>Опция «показать один раз»: после первого прослушивания слова в начале занятия слоги сами звучат один раз и загораются — ребёнок видит, что это за кнопка.</li>
+    <li>Вариант В выдаёт число букв (подсказка к написанию). Если это не годится — у А и Б длина плашки только «примерно», по ней буквы не посчитать.</li>
+  </ul>
+</footer>
+<script>
+  const WORDS = { "молоко":["мо","ло","ко"], "кошка":["кош","ка"], "футболка":["фут","бол","ка"], "Маша":["Ма","ша"], "сестра":["сес","тра"] };
+  let word = "молоко";
+  const wEl = document.getElementById("words");
+  for (const w of Object.keys(WORDS)) {
+    const b = document.createElement("button"); b.textContent = w; b.onclick = () => { word = w; render(); }; wEl.appendChild(b);
+  }
+  function render() {
+    [...wEl.children].forEach((b) => b.classList.toggle("on", b.textContent === word));
+    const syl = WORDS[word];
+    document.querySelectorAll(".a .tiles, .b .tiles").forEach((t) => {
+      const unit = t.closest(".b") ? 9 : 11;
+      t.innerHTML = syl.map((s, i) => `${i ? '<span class="hy"></span>' : ""}<span class="tile" style="width:${8 + s.length * unit}px"></span>`).join("");
+    });
+    document.querySelectorAll(".c").forEach((c) => {
+      c.innerHTML = syl.map((s, i) => `${i ? '<span class="dash"></span>' : ""}<span class="syl"><span class="cells">${'<span class="cell"></span>'.repeat(s.length)}</span><span class="br"></span></span>`).join("");
+    });
+  }
+  render();
+  document.querySelectorAll(".diktor").forEach((d) => d.onclick = () => { d.classList.add("speaking"); setTimeout(() => d.classList.remove("speaking"), 1200); });
+  document.querySelectorAll("[data-v]").forEach((btn) => btn.onclick = () => {
+    if (btn.classList.contains("playing")) return;
+    const parts = btn.querySelectorAll(btn.dataset.v === "c" ? ".syl" : ".tile");
+    btn.classList.add("playing");
+    parts.forEach((p, i) => {
+      setTimeout(() => { parts.forEach((q, j) => { q.classList.toggle("now", j === i); q.classList.toggle("done", j < i); }); }, i * 750);
+    });
+    setTimeout(() => { btn.classList.remove("playing"); parts.forEach((q) => q.classList.remove("now", "done")); }, parts.length * 750 + 300);
+  });
+</script>
+</body>
+</html>
