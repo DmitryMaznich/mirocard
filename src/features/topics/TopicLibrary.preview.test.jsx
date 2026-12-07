@@ -77,17 +77,25 @@ describe("preview library preserves selection and visibility rules", () => {
     expect(order.at(-1)).toBe("streak_tracker");
   });
 
-  it("makes «Добавить тему» breathe with a hint while only built-in topics are installed", async () => {
+  it("opens the «Добавить тему» hint once while only built-in topics are installed", async () => {
     writeTopicUiPreview(scope, true);
+    localStorage.removeItem("mirocard:hint:addTopic:seen");
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     useAppStore.setState({ topicRecords: [topic("streak_tracker", "comparison", { builtin: true })], ownedTopics: [] });
     await mount({ embedded: true });
     expect(host.querySelector(".topic-ui-add-tile--spotlight")).not.toBeNull();
-    expect(host.querySelector(".topic-ui-add-tile__hint").textContent).toBe("Добавьте нужную вам тему из каталога");
+    expect(document.querySelector(".screen-hints__card p").textContent).toBe("Добавьте нужную вам тему из каталога");
+    await act(async () => document.querySelector(".screen-hints__primary").click());
+    expect(document.querySelector(".screen-hints")).toBeNull();
+    act(() => root.unmount()); root = createRoot(host);
+    await mount({ embedded: true });
+    expect(document.querySelector(".screen-hints")).toBeNull();
     useAppStore.setState({ topicRecords: [topic("streak_tracker", "comparison", { builtin: true }), topic("ordinary")],
       ownedTopics: [{ topicId: "ordinary", source: "free" }] });
     await act(async () => {});
     expect(host.querySelector(".topic-ui-add-tile--spotlight")).toBeNull();
-    expect(host.querySelector(".topic-ui-add-tile__hint")).toBeNull();
+    localStorage.removeItem("mirocard:hint:addTopic:seen");
+    vi.unstubAllGlobals();
   });
 
   it("lists only topics not added yet in the catalog, the rest one tap away", async () => {

@@ -1,8 +1,15 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation";
 import { CATEGORY_ORDER, CATEGORY_LABEL_KEYS } from "./topicCategories";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import TopicImport from "./TopicImport";
+import ScreenHints from "@/shared/components/ScreenHints";
+
+// Shown once per device: after «Готово» or «×» the hint does not open again.
+const ADD_TOPIC_HINT_KEY = "mirocard:hint:addTopic:seen";
+function addTopicHintSeen() {
+  try { return localStorage.getItem(ADD_TOPIC_HINT_KEY) === "1"; } catch { return false; }
+}
 
 const TOOL_TOPIC_IDS = new Set(["streak_tracker"]);
 
@@ -19,6 +26,12 @@ export default function TopicLibraryPreview({ embedded, items, renderItem, query
   // A topic added on this visit stays in its row (now with «Открыть»), so its
   // sheet does not vanish mid-download and the list does not jump.
   const [offered, setOffered] = useState(() => new Set());
+  const addTileRef = useRef(null);
+  const [addHintSeen, setAddHintSeen] = useState(addTopicHintSeen);
+  const closeAddHint = useCallback(() => {
+    try { localStorage.setItem(ADD_TOPIC_HINT_KEY, "1"); } catch { /* private mode: hide for this visit only */ }
+    setAddHintSeen(true);
+  }, []);
   const unseen = items.filter((item) => !item.installedRecord && !offered.has(item.id));
   if (unseen.length) setOffered(new Set([...offered, ...unseen.map((item) => item.id)]));
   const isNew = (item) => !item.installedRecord || offered.has(item.id);
@@ -30,21 +43,21 @@ export default function TopicLibraryPreview({ embedded, items, renderItem, query
 
   if (embedded) {
     // A newcomer has only the topics built into the app: the «Добавить тему»
-    // tile breathes like the old Home's onboarding spotlight and says what it
-    // is for, until the first topic from the catalog is added.
+    // tile breathes like the old Home's onboarding spotlight until the first
+    // topic from the catalog is added, and the first time the screen's hint
+    // card (the 💡 hints) opens by itself next to it.
     const onlyBuiltin = installed.every((item) => item.installedRecord.meta.builtin);
+    const addHintSteps = [{ targetRef: addTileRef, title: t("preview.addTopic"), text: t("preview.addTopicHint") }];
     return <>
       <div className="topic-ui-section-title"><h2>{t("preview.myTopics")}</h2><span>{installed.length}</span></div>
       <div className="topic-ui-installed-grid">
         {installed.map(renderItem)}
-        <button className={`topic-ui-add-tile${onlyBuiltin ? " topic-ui-add-tile--spotlight" : ""}`} onClick={onCatalog}>
-          <span aria-hidden="true">+</span>
-          <span className="topic-ui-add-tile__text">
-            {t("preview.addTopic")}
-            {onlyBuiltin && <small className="topic-ui-add-tile__hint">{t("preview.addTopicHint")}</small>}
-          </span>
+        <button ref={addTileRef} className={`topic-ui-add-tile${onlyBuiltin ? " topic-ui-add-tile--spotlight" : ""}`}
+          onClick={() => { closeAddHint(); onCatalog(); }}>
+          <span aria-hidden="true">+</span>{t("preview.addTopic")}
         </button>
       </div>
+      {onlyBuiltin && !addHintSeen && <ScreenHints steps={addHintSteps} onClose={closeAddHint} />}
       {installed.length === 0 && <div className="topic-ui-empty"><h2>{t("preview.emptyTitle")}</h2><p>{t("preview.emptyHelp")}</p></div>}
     </>;
   }
