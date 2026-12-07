@@ -5,6 +5,7 @@ import Editor from "./Editor";
 import SolveView from "./SolveView";
 import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibrary, libraryTest, normalizeTest, variantOf, sheetSignature, firstSaveTitle, structureOf } from "./store.js";
 import { newId, newSeed } from "./blocks.js";
+import { saveTopicVisit } from "@/features/topics/topicUiPreviewModel";
 import { loadDrafts, saveDraft, clearDraft, syncDrafts, draftHasWork, draftSolved } from "./draft.js";
 import { setBackInterceptor } from "@/shared/navigation/backInterceptor";
 import { useAppStore } from "@/core/store";
@@ -32,6 +33,9 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   const solveBack = useRef(null); // SolveView's own answer to the system Back
   const [drafts, setDrafts] = useState(() => loadDrafts());
   const studentId = useAppStore((s) => s.activeStudentId) ?? null;
+  // the topic opened is the student's latest on «Продолжить» even when nothing is solved (a sheet built or printed is
+  // not a lesson) — like the «Прописи» constructor (owner, 2026-12-07: the topic did not stay in the recent ones)
+  useEffect(() => { saveTopicVisit(studentId, { topicId: "math_tests", modeId: solving ? "solve" : "constructor" }); }, [studentId, solving]);
   // «Проверка: сразу / после блока / в конце» — the student's, chosen by the adult over the list (checkMode.js)
   const [chosen, setChosen] = useState(null); // { sid, mode } — this session's choice or the account's, for that student
   const checkMode = chosen?.sid === studentId ? chosen.mode : loadCheckMode(studentId);
