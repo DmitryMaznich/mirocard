@@ -29,12 +29,20 @@ export default function TopicLibraryPreview({ embedded, items, renderItem, query
   const installed = items.filter((item) => item.installedRecord).sort((a, b) => toolLast(a, b) || byTitle(a, b));
 
   if (embedded) {
+    // A newcomer has only the topics built into the app: the «Добавить тему»
+    // tile breathes like the old Home's onboarding spotlight and says what it
+    // is for, until the first topic from the catalog is added.
+    const onlyBuiltin = installed.every((item) => item.installedRecord.meta.builtin);
     return <>
       <div className="topic-ui-section-title"><h2>{t("preview.myTopics")}</h2><span>{installed.length}</span></div>
       <div className="topic-ui-installed-grid">
         {installed.map(renderItem)}
-        <button className="topic-ui-add-tile" onClick={onCatalog}>
-          <span aria-hidden="true">+</span>{t("preview.addTopic")}
+        <button className={`topic-ui-add-tile${onlyBuiltin ? " topic-ui-add-tile--spotlight" : ""}`} onClick={onCatalog}>
+          <span aria-hidden="true">+</span>
+          <span className="topic-ui-add-tile__text">
+            {t("preview.addTopic")}
+            {onlyBuiltin && <small className="topic-ui-add-tile__hint">{t("preview.addTopicHint")}</small>}
+          </span>
         </button>
       </div>
       {installed.length === 0 && <div className="topic-ui-empty"><h2>{t("preview.emptyTitle")}</h2><p>{t("preview.emptyHelp")}</p></div>}

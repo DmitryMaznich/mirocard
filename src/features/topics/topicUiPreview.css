@@ -45,7 +45,13 @@
 .topic-ui-more { position: absolute; top: 0; right: 0; width: 40px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0 16px 0 12px; background: transparent; color: #7d927d; }
 .topic-ui-more:hover { background: #eef1e8; }
 .topic-ui-add-tile { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px; border: 2px dashed #bfd0bf; border-radius: 16px; background: transparent; color: #3d6c58; font-size: 14.5px; font-weight: 800; text-align: left; }
-.topic-ui-add-tile > span { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 11px; background: #e8eee2; font-size: 24px; font-weight: 600; line-height: 1; }
+.topic-ui-add-tile > span[aria-hidden] { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 11px; background: #e8eee2; font-size: 24px; font-weight: 600; line-height: 1; }
+
+.topic-ui-add-tile__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.topic-ui-add-tile__hint { font-size: 12.5px; font-weight: 600; line-height: 1.25; color: #2f7f73; }
+/* First visit, only built-in topics: same breathing glow as the old Home's onboarding spotlight (styles.css). */
+.topic-ui-add-tile--spotlight { border-style: solid; border-color: #4a9b8f; background: #f3faf8; animation: home-spotlight-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .topic-ui-add-tile--spotlight { animation: none; } }
 
 /* ── Catalog «Добавить тему» ── */
 .topic-ui-library--catalog { max-width: none; min-height: 100dvh; padding-bottom: calc(24px + var(--app-safe-bottom, 0px)); gap: 0; background: #f5f2eb; box-sizing: border-box; }
