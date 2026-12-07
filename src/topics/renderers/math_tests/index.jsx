@@ -222,7 +222,9 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         canRedo={history.current.future.length > 0}
         onBack={() => { setScreen("home"); setTest(null); }}
         onSolve={() => startSolve(test)}
-        draftNote={draftHasWork(drafts[test.id])}
+        // only while the half-solved sheet is still this test's: after an edit or «Новые числа» it is no longer
+        // continued (startSolve draws a new sheet), so there is nothing left to warn about (owner, 2026-12-07)
+        draftNote={draftHasWork(drafts[test.id]) && drafts[test.id].base === sheetSignature(test)}
       />
     );
   }

@@ -151,8 +151,13 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     </div>
   );
   // the student began solving this test and didn't finish (draft.js): what an edit does to it (owner, 2026-12-03)
-  const note = draftNote && (
-    <div className="mt-editor-note" role="note">Ученик начал решать эту контрольную и не закончил. Можно менять — тогда следующее решение начнётся заново, с новым листом.</div>
+  // It goes by itself once the test is changed, and can be closed (×) for as long as the test is open.
+  const [noteClosed, setNoteClosed] = useState(false);
+  const note = draftNote && !noteClosed && (
+    <div className="mt-editor-note" role="note">
+      <span>Ученик начал решать эту контрольную и не закончил. Можно менять — тогда следующее решение начнётся заново, с новым листом.</span>
+      <button type="button" className="mt-editor-note-close" aria-label="Закрыть" onClick={() => setNoteClosed(true)}>×</button>
+    </div>
   );
 
   // «Имя, дата»: the name and date lines at the top of the first page. On a phone it stands right after the
