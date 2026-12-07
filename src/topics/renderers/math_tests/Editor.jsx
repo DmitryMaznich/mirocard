@@ -16,6 +16,9 @@ import {
 const THUMB_W = 116;
 const ZOOMS = [1, 1.25, 1.5, 2];
 const DOCK_KEY = "math_tests:dock-open";
+const DOCK_H_KEY = "math_tests:dock-height";
+const DOCK_MIN = 140; // a panel let go lower than this folds
+const dockMax = () => Math.max(DOCK_MIN, window.innerHeight - 96); // the header stays in sight
 
 function Tool({ label, caption, onClick, disabled, on, danger, children }) {
   return (
@@ -86,6 +89,42 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   }
   const reseedAll = () => setBlocks((bs) => bs.map((b) => ({ ...b, seed: newSeed() })));
   const toggleDock = () => setDockOpen((o) => { try { window.localStorage.setItem(DOCK_KEY, o ? "0" : "1"); } catch { /* */ } return !o; });
+  // the phone's panel is pulled by its header to any height (owner, 2026-12-07); a tap still folds / unfolds it,
+  // let go below DOCK_MIN it folds; the height is kept on the device
+  const [dockH, setDockH] = useState(() => { try { return Number(window.localStorage.getItem(DOCK_H_KEY)) || null; } catch { return null; } });
+  const dockRef = useRef(null);
+  const drag = useRef(null);
+  const onDockDown = (e) => {
+    if (e.button != null && e.button !== 0) return;
+    drag.current = { y: e.clientY, h: dockOpen ? dockRef.current?.getBoundingClientRect().height ?? 0 : 48, moved: false, id: e.pointerId };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onDockMove = (e) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dy = d.y - e.clientY;
+    if (!d.moved && Math.abs(dy) < 6) return;
+    d.moved = true;
+    const h = Math.min(dockMax(), Math.max(48, d.h + dy));
+    d.last = h;
+    if (!dockOpen && h > 48) setDockOpen(true);
+    setDockH(h);
+  };
+  const onDockUp = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.moved) { toggleDock(); return; }
+    if ((d.last ?? 0) < DOCK_MIN) {
+      setDockOpen(false);
+      // opened again, it comes back to the last height it was left at, not to the sliver it was folded from
+      try { setDockH(Number(window.localStorage.getItem(DOCK_H_KEY)) || null); } catch { setDockH(null); }
+      try { window.localStorage.setItem(DOCK_KEY, "0"); } catch { /* */ }
+      return;
+    }
+    try { window.localStorage.setItem(DOCK_KEY, "1"); window.localStorage.setItem(DOCK_H_KEY, String(Math.round(d.last))); } catch { /* */ }
+  };
+  const dockStyle = dockOpen && dockH ? { height: Math.min(dockH, dockMax()), maxHeight: "none" } : undefined;
   const scrollToPage = (i) => pageRefs.current[i]?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const inspector = (
@@ -216,8 +255,9 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
         {pageTools}
       </div>
       {canvas}
-      <div className={`mt-dock${dockOpen ? "" : " is-folded"}`}>
-        <button type="button" className="mt-dock-toggle" onClick={toggleDock} aria-expanded={dockOpen}>
+      <div ref={dockRef} className={`mt-dock${dockOpen ? "" : " is-folded"}`} style={dockStyle}>
+        <button type="button" className="mt-dock-toggle" onPointerDown={onDockDown} onPointerMove={onDockMove} onPointerUp={onDockUp} onPointerCancel={() => { drag.current = null; }}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleDock(); } }} aria-expanded={dockOpen}>
           <span>{block ? <>Блок <b>{index + 1}</b> · {blockTitle(block)}</> : "Настройки блока"}</span>
           {dockOpen ? <IconChevDown /> : <IconChevUp />}
         </button>
