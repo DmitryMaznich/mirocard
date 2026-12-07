@@ -408,3 +408,7 @@
 .mt-field:has(.mt-fill-btn) { flex-wrap: wrap; }
 .mt-fill-btn { flex: 1 0 100%; min-height: 36px; border: 1.5px dashed var(--mt-teal); border-radius: 10px; background: #fff; color: var(--mt-teal-dark); font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
 .mt-fill-btn:hover { background: var(--mt-teal-soft); }
+
+/* «Сохранить PDF» / «Открыть PDF» side by side (2026-12-07) */
+.mt-pdf-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.mt-pdf-acts > button { flex: 1 1 140px; }

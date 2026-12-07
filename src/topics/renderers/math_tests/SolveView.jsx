@@ -424,8 +424,8 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
         </div>
         {!checked && <button type="button" className="mt-solve-btn" onClick={check} disabled={filled === 0}>Проверить</button>}
         {checked && !narrow && <>
-          <button type="button" className="mt-ghost-btn" disabled={childPdf.job?.status === "making"} onClick={() => (childPdf.job?.status === "ready" ? childPdf.save() : childPdf.make(pdfFileName(`${test.title} — решение`), () => makeTestPdf(test, { values, marks })))}>
-            {childPdf.job?.status === "making" ? "Готовлю PDF…" : childPdf.job?.status === "ready" ? "Сохранить PDF" : "PDF с решением"}
+          <button type="button" className="mt-ghost-btn" disabled={childPdf.job?.status === "making"} onClick={() => (childPdf.job?.status === "ready" ? childPdf.save() : childPdf.job?.status === "saved" && childPdf.canOpen ? childPdf.open() : childPdf.make(pdfFileName(`${test.title} — решение`), () => makeTestPdf(test, { values, marks })))}>
+            {childPdf.job?.status === "making" ? "Готовлю PDF…" : childPdf.job?.status === "ready" ? "Сохранить PDF" : childPdf.job?.status === "saved" && childPdf.canOpen ? "Открыть PDF" : "PDF с решением"}
           </button>
           <button type="button" className="mt-ghost-btn" onClick={restart}>Решать заново</button>
           {right < graded.length && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}

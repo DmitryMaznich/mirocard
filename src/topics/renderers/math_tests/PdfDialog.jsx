@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import SheetSvg from "./SheetSvg";
 import { makeTestPdf, pdfFileName } from "./pdf.js";
 import { layoutTest } from "./layout.js";
+import { openPdf, pdfSavesOnDevice } from "@/handwriting/printPdf.js";
 
 function download(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -16,7 +17,10 @@ function download(blob, name) {
 
 // Saves a PDF: a real «Save as» where the browser has one (showSaveFilePicker); elsewhere the PDF is
 // made first and «Сохранить» — its own tap — opens the share sheet (iPad refuses a share started
-// seconds after the first tap) or downloads it.
+// seconds after the first tap) or downloads it. On Android it is downloaded: the share sheet put it nowhere the
+// adult could find, «Загрузки» does, and the phone itself offers to open it (owner, 2026-12-07).
+// Saved, it is never opened by itself — «Открыть PDF» offers it (`open`, the device's viewer; `canOpen` — not on
+// Android, where a blob in a tab shows nothing and opening = downloading a second copy).
 export function usePdfSaver() {
   const [job, setJob] = useState(null);
   async function make(name, build) {
@@ -47,7 +51,8 @@ export function usePdfSaver() {
   async function save() {
     const file = new File([job.blob], job.name, { type: "application/pdf" });
     try {
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: job.name });
+      if (pdfSavesOnDevice()) download(job.blob, job.name);
+      else if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: job.name });
       else download(job.blob, job.name);
     } catch (e) {
       if (e?.name === "AbortError") return;
@@ -55,7 +60,8 @@ export function usePdfSaver() {
     }
     setJob({ ...job, status: "saved" });
   }
-  return { job, make, save, reset: () => setJob(null) };
+  const open = () => { openPdf(job.blob, job.name); setJob((j) => ({ ...j, opened: true })); };
+  return { job, make, save, open, canOpen: !pdfSavesOnDevice(), onDevice: pdfSavesOnDevice(), reset: () => setJob(null) };
 }
 
 // The PDF is the sheet the editor shows, locked or not (owner, 2026-11-30: a new variant per PDF confused —
@@ -85,10 +91,21 @@ export default function PdfDialog({ test, onClose }) {
           <input type="checkbox" checked={answers} onChange={(e) => { setAnswers(e.target.checked); pdf.reset(); }} />
         </label>
         {job?.status === "ready" ? (
-          <button type="button" className="mt-primary" onClick={pdf.save}>Сохранить PDF</button>
+          <div className="mt-pdf-acts">
+            <button type="button" className="mt-primary" onClick={pdf.save}>Сохранить PDF</button>
+            {pdf.canOpen && <button type="button" className="mt-ghost-btn" onClick={pdf.open}>Открыть PDF</button>}
+          </div>
+        ) : job?.status === "saved" ? (
+          <>
+            <p className="mt-paper-note">{pdf.onDevice ? "PDF сохранён в «Загрузки» — откройте его из уведомления о загрузке." : "PDF сохранён."}</p>
+            <div className="mt-pdf-acts">
+              {pdf.canOpen && <button type="button" className="mt-primary" onClick={pdf.open}>Открыть PDF</button>}
+              <button type="button" className="mt-ghost-btn" onClick={() => pdf.make(pdfFileName(test.title), () => makeTestPdf(test, { answers }))}>Сохранить ещё раз</button>
+            </div>
+          </>
         ) : (
           <button type="button" className="mt-primary" disabled={job?.status === "making"} onClick={() => pdf.make(pdfFileName(test.title), () => makeTestPdf(test, { answers }))}>
-            {job?.status === "making" ? "Готовлю PDF…" : job?.status === "saved" ? "PDF сохранён — ещё раз" : job?.status === "error" ? "Не получилось — ещё раз" : "Сохранить PDF"}
+            {job?.status === "making" ? "Готовлю PDF…" : job?.status === "error" ? "Не получилось — ещё раз" : "Сохранить PDF"}
           </button>
         )}
       </div>
