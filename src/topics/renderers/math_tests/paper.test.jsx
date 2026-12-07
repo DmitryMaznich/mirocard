@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 vi.mock("@/shared/components/RewardVideoModal", () => ({ default: () => <div data-testid="video" /> }));
+vi.mock("@/shared/components/PinGateModal", () => ({ default: ({ onSuccess }) => <button type="button" data-testid="pin" onClick={onSuccess}>PIN</button> }));
 import PaperDialog from "./PaperDialog.jsx";
 import MathTestsRenderer from "./index.jsx";
 import { generateTasks } from "./engine.js";
@@ -20,12 +21,14 @@ async function mount(props) {
 const button = (el, text) => [...el.querySelectorAll("button")].find((b) => b.textContent === text || b.getAttribute("aria-label") === text);
 
 describe("«Сделано на бумаге»", () => {
-  it("mistakes are optional; with videos the prize plays", async () => {
+  it("mistakes are optional; with videos the prize plays after the adult PIN", async () => {
     useAppStore.setState({ students: [{ id: "s1", rewardVideos: [{ id: "v" }] }], activeStudentId: "s1" });
     const onRecord = vi.fn();
     const el = await mount({ onRecord });
     await act(async () => button(el, "Смотреть видео").click());
     expect(onRecord).toHaveBeenCalledWith(null);
+    expect(el.querySelector("[data-testid=video]")).toBeNull();
+    await act(async () => el.querySelector("[data-testid=pin]").click());
     expect(el.querySelector("[data-testid=video]")).not.toBeNull();
   });
 

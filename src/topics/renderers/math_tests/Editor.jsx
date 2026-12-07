@@ -10,7 +10,7 @@ import { newBlock, newId, newSeed, normalizeBlock, blockTitle, EXPR_COUNT_MAX } 
 import { COUNT_MIN } from "../addition_subtraction/worksheet/sections.js";
 import { NARROW_QUERY, useFitScale, useMediaQuery } from "./hooks.js";
 import {
-  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconVideo, IconDice, IconLock, IconUnlock, IconTrash, IconPdf, IconSolve, IconChevUp, IconChevDown,
+  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconDice, IconLock, IconUnlock, IconTrash, IconPdf, IconSolve, IconChevUp, IconChevDown,
 } from "./icons";
 
 const THUMB_W = 116;
@@ -169,7 +169,6 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     <Tool label="Клетка 5 мм" caption="Клетка" on={test.paper === "cell"} onClick={() => set(() => ({ paper: "cell" }))}><IconGrid /></Tool>
     <Tool label="Крупная клетка" caption="Крупная" on={test.paper === "bigcell"} onClick={() => set(() => ({ paper: "bigcell" }))}><IconBigGrid /></Tool>
     {!narrow && nameTool}
-    <Tool label="Видеоприз после проверки на экране" caption="Видеоприз" on={test.videoPrize} onClick={() => set((t) => ({ videoPrize: !t.videoPrize }))}><IconVideo /></Tool>
   </>;
   const blockTools = <>
     <BlockPicker onPick={addBlock} />

@@ -1,7 +1,7 @@
 import { draftSolved } from "./draft.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppStore } from "@/core/store";
-import RewardVideoModal from "@/shared/components/RewardVideoModal";
+import { useAdultVideoBonus } from "@/features/rewards/useAdultVideoBonus";
 import SheetSvg from "./SheetSvg";
 import { layoutTest, blanksOf, itemText, answerText } from "./layout.js";
 import { blockTitle, isAnswerRight } from "./blocks.js";
@@ -76,7 +76,8 @@ function Numpad({ kind, kinds, onDigit, onSign, onErase, onNext }) {
 // digit per cell; + and − for a sign box, < = > for a comparison). «Проверить» marks everything at once: right boxes green,
 // a wrong one red and a red dot left of its example (never the right answer, 2026-12-01), the score and each block's result. From there:
 // «Исправить ошибки» (only the wrong boxes open again), «Решать заново», and — when the test has
-// «Видеоприз» on, every box was filled and the student has videos — «Смотреть видео».
+// «Смотреть видео» whenever the student has videos: behind the adult PIN (owner, 2026-12-07 — the adult is next to a
+// child solving on the screen and decides; no per-test switch, no «every box filled» rule).
 // `initial` — a saved draft to go on from (draft.js); `onProgress` — every change, to be kept;
 // `backRef.current` — what the system Back does here (index.jsx's back interceptor): it never leaves
 // a half-solved sheet at once, it asks first (and the work is kept either way).
@@ -114,6 +115,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   const activeStudentId = useAppStore((s) => s.activeStudentId);
   const student = students?.find((s) => s.id === activeStudentId) ?? null;
   const hasVideos = (student?.rewardVideos?.length ?? 0) > 0;
+  const videoBonus = useAdultVideoBonus({ student, enabled: true });
 
   useEffect(() => {
     const el = canvasRef.current;
@@ -139,7 +141,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     if (!backRef) return undefined;
     backRef.current = () => {
       if (asking) { setAsking(false); return true; } // Back on the question = go on solving
-      if (prize === "watching") { setPrize("used"); return true; }
+      if (prize === "watching") return true; // the PIN / the video is open: its own buttons close it
       requestExit();
       return true;
     };
@@ -355,7 +357,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     const mistakes = graded.filter(missed).slice(0, 40)
       .map((b) => ({ example: itemText(layout, b.item), answer: answerText(b.key in first ? first[b.key] : values[b.key]), right: answerText(b.answer) }));
     onResult?.({ right, total: graded.length, at: Date.now(), mistakes, check: checkMode });
-    if (test.videoPrize && hasVideos && filled === graded.length && prize === "none") setPrize("ready");
+    if (hasVideos && prize === "none") setPrize("ready");
     canvasRef.current?.scrollTo?.({ top: 0, left: 0, behavior: "smooth" });
   }
   function fixErrors() {
@@ -396,20 +398,11 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     ? { ...Object.fromEntries([...locked].map((k) => [k, "right"])), ...Object.fromEntries([...wrong].map((k) => [k, "wrong"])) }
     : null;
 
-  if (prize === "watching") {
-    return (
-      <RewardVideoModal
-        rewardVideos={student?.rewardVideos ?? []}
-        studentId={student?.id}
-        title="Контрольная решена — молодец!"
-        continueLabel="Вернуться к листу"
-        onDismiss={() => setPrize("used")}
-      />
-    );
-  }
 
   const prizeButton = prize === "ready" && (
-    <button type="button" className="mt-prize" onClick={() => setPrize("watching")}><IconVideo />Смотреть видео</button>
+    <button type="button" className="mt-prize" onClick={() => {
+      if (videoBonus.request({ title: "Контрольная решена — молодец!", onComplete: () => setPrize("used"), onCancel: () => setPrize("ready") })) setPrize("watching");
+    }}><IconVideo />Смотреть видео</button>
   );
   const scoreCard = checked && (
     <div className="mt-score">
@@ -494,6 +487,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
           {right < graded.length && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
         </div>
       )}
+      {videoBonus.modal}
     </div>
   );
 }
