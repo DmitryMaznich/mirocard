@@ -85,11 +85,21 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
   box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; touch-action: manipulation; }
 .key:active { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #dde5e3; }
 .key:disabled { opacity: .3; }
+/* «Стало [↗ больше] ━▶ [+]» — one line: the sign is the consequence of the arrow */
+.row.act .actline { display: flex; align-items: center; gap: 6px; }
+.dirf { width: auto !important; min-width: 124px; justify-content: center; padding: 0 10px; display: flex !important; gap: 6px; font-size: 1.05rem !important; color: #2a6b60; }
+.dirf b { font-weight: 900; }
+.dic { width: 30px; height: 21px; flex: 0 0 auto; }
+.conn { width: 46px; height: 22px; fill: #dfe5e3; transition: fill .3s; }
+.conn.on { fill: #3c897c; }
+.padq { text-align: center; font-weight: 900; color: #2f5b57; margin: 0 0 8px; font-size: 16px; }
+.key.dir { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.key.dir .dic { width: 34px; height: 24px; }
 .link { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -4px 0; padding-right: 20px; color: #c3ccc9; font-size: 13px; font-weight: 800; }
 .link svg { width: 16px; height: 26px; }
 .link.on { color: #2a8a6f; }
 .field.pop { animation: wp-pop .6s ease-out; }
-@keyframes wp-pop { 0% { transform: translateY(-26px) scale(.6); opacity: 0 } 60% { transform: translateY(3px) scale(1.15); opacity: 1 } 100% { transform: none } }
+@keyframes wp-pop { 0% { transform: translateX(-60px) scale(.6); opacity: 0 } 60% { transform: translateY(3px) scale(1.15); opacity: 1 } 100% { transform: none } }
 .key.dir { width: 150px; font-size: 22px; color: #2a6b60; }
 .key.sign { width: 92px; color: #2a6b60; font-size: 32px; }
 .key.sign.lit { background: #e5f2ef; box-shadow: inset 0 0 0 2px #4a9b8f, 0 3px 0 #a9cfc8; }
@@ -131,7 +141,7 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
       <li><b>Ошибка в знаке</b> (ступени 1–2) → подсвечивается верная клавиша.</li>
     </ul>
     <h3>Ступени</h3>
-    <p><b>1.</b> «Больше/меньше» → знак встаёт сам, по стрелке.<br><b>2.</b> «Больше/меньше» → знак ставит ребёнок.<br><b>3.</b> Вопроса нет, только знак; в тексте лишнее число.<br><b>4.</b> Подписей нет: ребёнок сам собирает пример.</p>
+    <p><b>1.</b> «Стало [↗ больше] ━▶ [+]»: знак встаёт сам, по стрелке.<br><b>2.</b> «Больше/меньше» → знак ставит ребёнок.<br><b>3.</b> Вопроса нет, только знак; в тексте лишнее число.<br><b>4.</b> Подписей нет: ребёнок сам собирает пример.</p>
     <h3>В макете условно</h3>
     <p>Фон и предметы нарисованы схематично. В теме фон — живопись, как сейчас, предмет — отдельный рисунок на прозрачном фоне с той же светотенью.</p>
   </div>
@@ -250,20 +260,27 @@ function solutionHTML() {
   const t = task, v = st.vals;
   const eq = `<div class="eq">${[0, 1, 2].map(i => `<span class="${step === 4 ? fieldCls(i) : ""}" data-field="${i}">${v[i] || `<span class="ph">…</span>`}</span>`).join("")}<span>=</span><span class="${fieldCls(3)}" data-field="3">${v[3] || `<span class="ph">?</span>`}</span></div>`;
   let rows = "";
-  const spec = step <= 2 ? [[0, "Было"], [4, "Стало больше или меньше?"], "link", [1, "Значит, знак"], [2, t.changeLabel]]
-    : [[0, "Было"], [1, "Какой знак?"], [2, t.changeLabel]];
-  if (step < 4) rows = spec.map(r => r === "link"
-    ? `<div class="link ${v[4] ? "on" : ""}"><span>${v[4] === "↑" ? "больше → плюс" : v[4] === "↓" ? "меньше → минус" : "больше → плюс, меньше → минус"}</span><svg viewBox="0 0 20 30"><path d="M10 2 V24 M3 17 L10 26 L17 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`
-    : `<div class="row ${st.active === r[0] && !st.solved ? "active" : ""}" data-field="${r[0]}"><span class="lbl">${r[1]}</span><span class="${fieldCls(r[0])} ${r[0] === 1 && st.popped ? "pop" : ""}">${v[r[0]]}</span></div>`).join("");
+  const actRow = `<div class="row act ${[4, 1].includes(st.active) && !st.solved ? "active" : ""}"><span class="lbl">Стало</span><span class="actline">
+      <span class="${fieldCls(4)} dirf" data-field="4">${v[4] ? DIR_ICON[v[4]] + `<b>${v[4] === "up" ? "больше" : "меньше"}</b>` : `<span class="ph">?</span>`}</span>
+      ${CONN(!!v[4])}
+      <span class="${fieldCls(1)} ${st.popped ? "pop" : ""}" data-field="1">${v[1]}</span></span></div>`;
+  const plain = (i, l) => `<div class="row ${st.active === i && !st.solved ? "active" : ""}" data-field="${i}"><span class="lbl">${l}</span><span class="${fieldCls(i)}">${v[i]}</span></div>`;
+  if (step <= 2) rows = plain(0, "Было") + actRow + plain(2, t.changeLabel);
+  else if (step === 3) rows = plain(0, "Было") + plain(1, "Какой знак?") + plain(2, t.changeLabel);
   const hint = "";
   const ans = st.solved ? `<div class="answer">Ответ: ${t.answer} ${plural(t.answer, t.unit)}.</div>` : "";
   return `<section class="card sol"><h2>Решение</h2>${rows}${hint}${eq}${ans}</section>`;
 }
 
+const DIR_ICON = {
+  up: `<svg class="dic" viewBox="0 0 40 28"><path d="M4 24 L14 15 L20 19 L33 6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 5 L34 5 L34 15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  down: `<svg class="dic" viewBox="0 0 40 28"><path d="M4 4 L14 13 L20 9 L33 22" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 23 L34 23 L34 13" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+const CONN = on => `<svg class="conn ${on ? "on" : ""}" viewBox="0 0 54 24"><rect x="1" y="9" width="36" height="6" rx="3"/><path d="M34 2 L53 12 L34 22 Z" stroke-linejoin="round"/></svg>`;
 function padHTML() {
   if (st.solved) return `<button class="go" data-act="next">Дальше</button>`;
   const a = st.active;
-  if (a === 4) return `<div class="signs"><button class="key dir" data-dir="up">↑ больше</button><button class="key dir" data-dir="down">↓ меньше</button></div>`;
+  if (a === 4) return `<div class="padq">Стало больше или меньше?</div><div class="signs"><button class="key dir" data-dir="up">${DIR_ICON.up}больше</button><button class="key dir" data-dir="down">${DIR_ICON.down}меньше</button></div>`;
   if (a === 1) return `<div class="signs"><button class="key sign ${st.lit === "+" ? "lit" : ""}" data-sign="+">+</button><button class="key sign ${st.lit === "−" ? "lit" : ""}" data-sign="−">−</button></div>`;
   if (a === 3) return `<div class="grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-digit="${d}">${d}</button>`).join("")}</div>
     <button class="go" data-act="check" ${st.vals[3] ? "" : "disabled"}>Проверить</button>`;
@@ -310,7 +327,7 @@ document.addEventListener("click", e => {
   }
   if (d.dir) {
     if ((task.op === "+") !== (d.dir === "up")) { st.bad = 4; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
-    st.vals[4] = d.dir === "up" ? "↑" : "↓";
+    st.vals[4] = d.dir;
     if (step === 1) { st.vals[1] = task.op; st.popped = true; setTimeout(() => { st.popped = false; }, 700); }
     nextActive(); return render();
   }
