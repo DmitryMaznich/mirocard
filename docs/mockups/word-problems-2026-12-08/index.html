@@ -85,6 +85,7 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
   box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; touch-action: manipulation; }
 .key:active { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #dde5e3; }
 .key:disabled { opacity: .3; }
+.key.dir { width: 150px; font-size: 22px; color: #2a6b60; }
 .key.sign { width: 92px; color: #2a6b60; font-size: 32px; }
 .key.sign.lit { background: #e5f2ef; box-shadow: inset 0 0 0 2px #4a9b8f, 0 3px 0 #a9cfc8; }
 .padmsg { text-align: center; font-weight: 800; color: #5f6f6b; padding: 14px 0 4px; font-size: 15px; }
@@ -100,7 +101,7 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
   <span class="seg" id="steps">
     <button data-step="1" class="on">1. Нахожу числа</button><button data-step="2">2. Лишнее число</button><button data-step="3">3. Без подсказок</button>
   </span>
-  <span>Действие</span>
+  <span>Настройка взрослого</span>
   <span class="seg" id="stories">
     <button data-story="more">Стало больше</button><button data-story="less">Стало меньше</button><button data-story="mixed" class="on">Вперемешку</button>
   </span>
@@ -118,10 +119,11 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
     <ul>
       <li><b>Числа не набираются, а находятся.</b> Нажми на число в тексте — оно встанет в выделенную строку. Не то число — оно вздрогнет, и подсветится нужное место.</li>
       <li><b>Клавиатура</b> только для знака и ответа.</li>
-      <li><b>Деление — по действию, не по сюжету:</b> «Стало больше» / «Стало меньше» / «Вперемешку». Сюжет (сцена) выбирается случайно из общего набора; каждая сцена умеет и прибавить, и убавить.</li>
+      <li><b>Шаг смысла перед знаком:</b> «Стало больше или меньше?» (↑ / ↓), потом «Какой знак?». На ступени 3 этих строк нет.</li>
+      <li><b>«Больше / меньше / вперемешку» сверху</b> — это настройка взрослого (какие задачи давать), как «Действия» сейчас. Сцена выбирается случайно; каждая умеет и прибавить, и убавить.</li>
       <li><b>Картинка из слоёв:</b> фон + одинаковые предметы на заранее размеченных местах. «↻ Другие числа» — тот же сюжет с новыми числами.</li>
       <li><b>Изменение видно:</b> после ответа улетевшие улетают, на их местах — пунктир; прилетевшие влетают; наклейки переезжают к подруге.</li>
-      <li><b>Ошибка в знаке</b> (ступени 1–2) → вопрос «Стало больше или меньше?».</li>
+      <li><b>Ошибка в знаке</b> (ступени 1–2) → подсвечивается верная клавиша.</li>
     </ul>
     <h3>Ступени</h3>
     <p><b>1.</b> Подписи шагов, проверка сразу на каждом шаге.<br><b>2.</b> В тексте лишнее число (возраст).<br><b>3.</b> Подписей нет: ребёнок сам собирает пример, проверка одна в конце.</p>
@@ -163,7 +165,7 @@ function newTask() {
   const s = STORIES[id], { a, b } = s.make();
   let x; do { x = rnd(5, 9); } while (x === a || x === b);
   task = { ...s, a, b, x, answer: s.op === "+" ? a + b : a - b };
-  st = { vals: ["", "", "", ""], active: 0, used: {}, wrongTok: null, bad: -1, clue: null, signHint: false, solved: false, played: false };
+  st = { vals: ["", "", "", "", ""], active: 0, used: {}, wrongTok: null, bad: -1, clue: null, signHint: false, solved: false, played: false };
   render();
 }
 
@@ -238,14 +240,14 @@ function storyHTML() {
 
 /* ---------- solution ---------- */
 const ROLE_AT = ["a", null, "b"];
-function fieldCls(i) { const c = ["field"]; if (st.active === i && !st.solved) c.push("active"); if (st.bad === i) c.push("bad"); if (st.solved || (step < 3 && st.vals[i] && i < 3)) c.push(st.vals[i] ? "ok" : ""); return c.join(" "); }
+function fieldCls(i) { const c = ["field"]; if (st.active === i && !st.solved) c.push("active"); if (st.bad === i) c.push("bad"); if (st.solved || (step < 3 && st.vals[i] && i !== 3)) c.push(st.vals[i] ? "ok" : ""); return c.join(" "); }
 function solutionHTML() {
   const t = task, v = st.vals;
   const eq = `<div class="eq">${[0, 1, 2].map(i => `<span class="${step === 3 ? fieldCls(i) : ""}" data-field="${i}">${v[i] || `<span class="ph">…</span>`}</span>`).join("")}<span>=</span><span class="${fieldCls(3)}" data-field="3">${v[3] || `<span class="ph">?</span>`}</span></div>`;
   let rows = "";
-  if (step < 3) rows = ["Было", "Что сделали?", t.changeLabel].map((l, i) =>
+  if (step < 3) rows = [[0, "Было"], [4, "Стало больше или меньше?"], [1, "Какой знак?"], [2, t.changeLabel]].map(([i, l]) =>
     `<div class="row ${st.active === i && !st.solved ? "active" : ""}" data-field="${i}"><span class="lbl">${l}</span><span class="${fieldCls(i)}">${v[i]}</span></div>`).join("");
-  const hint = st.signHint ? `<div class="signhint">Стало <button data-more="0">больше ↑</button> или <button data-more="1">меньше ↓</button>?</div>` : "";
+  const hint = "";
   const ans = st.solved ? `<div class="answer">Ответ: ${t.answer} ${plural(t.answer, t.unit)}.</div>` : "";
   return `<section class="card sol"><h2>Решение</h2>${rows}${hint}${eq}${ans}</section>`;
 }
@@ -253,6 +255,7 @@ function solutionHTML() {
 function padHTML() {
   if (st.solved) return `<button class="go" data-act="next">Дальше</button>`;
   const a = st.active;
+  if (a === 4) return `<div class="signs"><button class="key dir" data-dir="up">↑ больше</button><button class="key dir" data-dir="down">↓ меньше</button></div>`;
   if (a === 1) return `<div class="signs"><button class="key sign ${st.lit === "+" ? "lit" : ""}" data-sign="+">+</button><button class="key sign ${st.lit === "−" ? "lit" : ""}" data-sign="−">−</button></div>`;
   if (a === 3) return `<div class="grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-digit="${d}">${d}</button>`).join("")}</div>
     <button class="go" data-act="check" ${st.vals[3] ? "" : "disabled"}>Проверить</button>`;
@@ -275,7 +278,7 @@ function render() {
 }
 
 /* ---------- interaction ---------- */
-function nextActive() { const i = st.vals.findIndex(v => !v); st.active = i === -1 ? 3 : i; }
+function nextActive() { const order = step < 3 ? [0, 4, 1, 2, 3] : [0, 1, 2, 3]; const i = order.find(k => !st.vals[k]); st.active = i ?? 3; }
 function flash(role) { st.wrongTok = role; render(); setTimeout(() => { st.wrongTok = null; render(); }, 450); }
 
 document.addEventListener("click", e => {
@@ -295,8 +298,12 @@ document.addEventListener("click", e => {
     st.vals[i] = String(task[role]); st.used[role] = true; st.clue = null; nextActive(); return render();
   }
   if (d.sign) {
-    if (step < 3 && d.sign !== task.op) { st.bad = 1; st.signHint = true; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
-    st.vals[1] = d.sign; st.signHint = false; st.lit = null; nextActive(); return render();
+    if (step < 3 && d.sign !== task.op) { st.bad = 1; st.lit = task.op; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
+    st.vals[1] = d.sign; st.lit = null; nextActive(); return render();
+  }
+  if (d.dir) {
+    if ((task.op === "+") !== (d.dir === "up")) { st.bad = 4; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
+    st.vals[4] = d.dir === "up" ? "↑" : "↓"; nextActive(); return render();
   }
   if (d.more !== undefined) { const right = (task.op === "+") === (d.more === "0"); el.classList.toggle("ok", right); st.lit = right ? task.op : null; if (!right) el.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 300); else render(); return; }
   if (d.digit) { st.vals[3] = (st.vals[3].length < 2 ? st.vals[3] : "") + d.digit; if (st.vals[3].length > 2) st.vals[3] = d.digit; return render(); }
