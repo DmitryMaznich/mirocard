@@ -1,7 +1,7 @@
 import { getUsageReport } from "./lib/usage-repository.mjs";
 import { patchAccountLanguages } from "./lib/account-languages.mjs";
 import { isLessonLanguage } from "../shared/languages.mjs";
-import { applyCatalogOverrides, topicRegistry, updateTopicCatalog } from "./lib/topic-catalog.mjs";
+import { alignTopicSettingsOnce, applyCatalogOverrides, topicRegistry, updateTopicCatalog } from "./lib/topic-catalog.mjs";
 import { createServer } from "node:http";
 import { downloadParts, withoutDownloadUrls } from "../shared/topic-delivery.mjs";
 import { randomUUID, createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -121,6 +121,11 @@ function signupPaused() {
 
 migratePhotoData(db);
 migrateStudentPeopleData(db);
+// «Контрольные по математике» to everyone who has «Прописи» (owner, 2026-12-08): the same catalog flags as propis2.
+try {
+  const r = alignTopicSettingsOnce(db, { fromId: "propis2", toId: "math_tests", action: "align_with_propis2" });
+  console.log(`[catalog] math_tests ← propis2: ${r.done ? `applied (propis2 override: ${r.from ?? "none"}; math_tests had: ${r.before ?? "none"})` : "already done"}`);
+} catch (err) { console.error("[catalog] math_tests ← propis2 failed:", err); }
 
 if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
   configureWebPush(VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_SUBJECT);
