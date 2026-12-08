@@ -85,14 +85,15 @@ describe("individual reward policy", () => {
     expect(state.streakCount).toBe(3);
     expect(handleAnswer(state, true).streakCount).toBe(4);
   });
-  it("persists the blocked trial through recovery and refuses a snapshot after policy rollback", () => {
+  it("persists the blocked trial through recovery, refuses a snapshot after policy rollback, keeps it on a rule change", () => {
     const state = handleInPlaceIncorrect(start());
     const context = { studentId: "s", topicId: "t", modeId: "m", topicVersion: "1", rewardPolicy: state.rewardPolicy, strictStars: true };
     const snapshot = createActiveSessionSnapshot(context, state);
     const recovered = restoreActiveSessionState(snapshot, context);
     expect(handleAnswer(recovered, true).streakCount).toBe(2);
     expect(restoreActiveSessionState(snapshot, { ...context, rewardPolicy: undefined })).toBeNull();
-    expect(restoreActiveSessionState(snapshot, { ...context, strictStars: false })).toBeNull();
-    expect(restoreActiveSessionState(snapshot, { ...context, rewardPolicy: { version: 2, lossMode: "all" } })).toBeNull();
+    // «Строгий подсчёт» and the loss rule changed mid-lesson: the lesson goes on with its stars, under the new rule.
+    expect(restoreActiveSessionState(snapshot, { ...context, strictStars: false })).toMatchObject({ streakCount: state.streakCount, strictStars: false });
+    expect(restoreActiveSessionState(snapshot, { ...context, rewardPolicy: { version: 2, lossMode: "all" } })).toMatchObject({ streakCount: state.streakCount, rewardPolicy: { version: 2, lossMode: "all" } });
   });
 });
