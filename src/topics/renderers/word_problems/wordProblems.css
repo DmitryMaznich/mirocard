@@ -88,9 +88,9 @@
 }
 .wp-equation .wp-field:disabled { opacity: 1; color: inherit; }
 .wp-solution:has(.wp-answer) .wp-equation .wp-field { border-color: transparent; }
-.wp-controls { flex: 0 0 auto; padding: 0 0 max(8px, var(--app-safe-bottom, 0px)); background: #f4f2ec; text-align: center; }
-.wp-controls .mt-solve--phone .mt-pad { padding-bottom: 7px; grid-auto-rows: clamp(43px, 9dvh, 56px); }
-.wp-controls .mt-solve--phone .mt-pad-signs .mt-key { height: 100%; }
+.wp-controls { --wp-key-height: clamp(44px, 9dvh, 56px); flex: 0 0 auto; padding: 0 0 max(8px, var(--app-safe-bottom, 0px)); background: #f4f2ec; text-align: center; }
+.wp-controls .mt-solve--phone .mt-pad { padding-bottom: 7px; grid-auto-rows: var(--wp-key-height); }
+.wp-controls .mt-solve--phone .mt-pad-signs .mt-key { height: var(--wp-key-height); }
 .wp-check {
   min-height: 44px;
   min-width: 120px;

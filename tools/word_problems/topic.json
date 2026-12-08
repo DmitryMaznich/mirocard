@@ -2,7 +2,7 @@
   "meta": {
     "id": "word_problems",
     "renderer": "word_problems",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "title": "Задачи",
     "description": "Короткие задачи на сложение и вычитание в пределах 10.",
     "avatar": "media/bird-arrives-before.webp",

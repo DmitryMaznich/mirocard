@@ -815,14 +815,14 @@
     },
     {
       "id": "word_problems",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": {
         "ru": "Задачи"
       },
       "description": {
         "ru": "Первая ступень «Было — стало». 13 иллюстрированных задач на сложение и вычитание в пределах 10."
       },
-      "url": "./decks/word_problems_v0.1.0.zip",
+      "url": "./decks/word_problems_v0.1.1.zip",
       "renderer": "word_problems",
       "status": "individual",
       "assignedOnly": true,
