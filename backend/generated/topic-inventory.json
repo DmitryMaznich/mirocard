@@ -173,7 +173,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
+      "sourceUpdatedAt": "2026-12-08T10:09:58+00:00"
     },
     {
       "id": "comparison",
@@ -767,10 +767,22 @@
       "version": "0.2.1",
       "renderer": "math_tests",
       "sources": [
+        "public/decks/math_tests_v0.2.1.zip",
         "src/topics/renderers/math_tests",
         "tools/math_tests/topic.json"
       ],
-      "bundle": null,
+      "bundle": {
+        "version": "0.2.1",
+        "url": "./decks/math_tests_v0.2.1.zip",
+        "title": {
+          "ru": "Листы по математике",
+          "en": "Math Worksheets"
+        },
+        "description": "Листы по математике для тренировки, повторения слабых мест и проверки: взрослый собирает лист из блоков-заданий (плюс и минус, сравнение, примеры в столбик), у каждого блока свои настройки. Лист печатается в PDF или решается прямо на экране с цифровой клавиатурой и проверкой.",
+        "renderer": "math_tests",
+        "modes": 2,
+        "cards": 5
+      },
       "builtin": false,
       "catalogEntry": {
         "id": "math_tests",
@@ -790,7 +802,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-07T19:11:46+00:00"
+      "sourceUpdatedAt": "2026-12-08T10:09:58+00:00"
     },
     {
       "id": "morning_greeting",
@@ -2012,7 +2024,5 @@
       "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     }
   ],
-  "warnings": [
-    "public/decks/math_tests_v0.2.0.zip: ENOENT: no such file or directory, open '/home/user/mirocard/public/decks/math_tests_v0.2.0.zip'"
-  ]
+  "warnings": []
 }
