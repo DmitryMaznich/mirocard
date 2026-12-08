@@ -155,6 +155,16 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   // checked once all its answers are written and the child leaves it
   const leave = useCallback((from, to, vals) => {
     if (!live || !from || from === to) return;
+    // a column example is written in steps: the units, the carry / borrow mark above, then the tens (owner,
+    // 2026-12-08: «0» of 45 + 45 was judged — and the sheet ended — the moment the child went up to write the 1).
+    // Moves inside one example judge nothing; leaving it (from its answer or from a mark) judges its answer.
+    const itemOf = (k) => byKey[k]?.item ?? null;
+    if (to && itemOf(to) === itemOf(from) && (byKey[from]?.aux || byKey[to]?.aux)) return;
+    if (byKey[from]?.aux) {
+      const answer = graded.find((x) => x.item === itemOf(from) && !locked.has(x.key) && (vals[x.key] ?? "") !== "");
+      if (!answer) return;
+      from = answer.key;
+    }
     const b = byKey[from];
     if (!b || b.aux || locked.has(from)) return;
     if (checkMode === "block" && !opened.has(b.blockId)) {
@@ -327,6 +337,9 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   }
 
   const right = marks ? graded.filter((b) => marks[b.key] === "right" && !(live && b.key in first)).length : 0;
+  // «Исправить ошибки» only while a box is still wrong: with «Сразу» the score counts first tries, so a sheet put right
+  // box by box scores less than full, yet has nothing left to fix (owner, 2026-12-08)
+  const anyWrong = Boolean(marks) && graded.some((b) => marks[b.key] === "wrong");
   const perBlock = useMemo(() => {
     if (!marks) return [];
     const rows = [];
@@ -374,7 +387,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
             {childPdf.job?.status === "making" ? "Готовлю PDF…" : childPdf.job?.status === "ready" ? "Сохранить PDF" : childPdf.job?.status === "saved" && childPdf.canOpen ? "Открыть PDF" : "PDF с решением"}
           </button>
           <button type="button" className="mt-ghost-btn" onClick={restart}>Решать заново</button>
-          {right < graded.length && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
+          {anyWrong && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
         </>}
       </div>
 
@@ -430,7 +443,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
       {checked && narrow && (
         <div className="mt-phone-actions">
           <button type="button" className="mt-ghost-btn" onClick={restart}>Заново</button>
-          {right < graded.length && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
+          {anyWrong && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
         </div>
       )}
       {videoBonus.modal}
