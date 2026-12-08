@@ -108,12 +108,16 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
 .sld .track { position: absolute; inset: 5px 0; display: flex; border-radius: 18px; overflow: hidden; border: 2px solid #d5dad3; background: #fff; }
 .sld.active .track { border-color: #3c897c; box-shadow: 0 0 0 3px #d7ece6; }
 .sld .zone { flex: 1; transition: background .2s; }
-.sld .zone.l { background: #eef3fc; } .sld .zone.r { background: #fff5e6; border-left: 2px dashed #d5dad3; }
-.sld[data-sel="down"] .zone { background: #dbe7fa; border-color: transparent; } .sld[data-sel="up"] .zone { background: #ffe6bf; border-color: transparent; }
+/* palette: owner's variant — up = green, down = red/pink; alternative — up = orange, down = blue (toggle in the mock bar) */
+.sld { --up: #16a34a; --up-bg: #dcf5e3; --up-soft: #f1faf3; --down: #e04848; --down-bg: #fde4e4; --down-soft: #fdf3f3; }
+body.pal-bo .sld { --up: #d48a26; --up-bg: #ffe6bf; --up-soft: #fff5e6; --down: #3f75cf; --down-bg: #dbe7fa; --down-soft: #eef3fc; }
+.sld .zone.l { background: var(--down-soft); } .sld .zone.r { background: var(--up-soft); border-left: 2px dashed #d5dad3; }
+.sld[data-sel="down"] .zone { background: var(--down-bg); border-color: transparent; } .sld[data-sel="up"] .zone { background: var(--up-bg); border-color: transparent; }
+.sld .knob .tri { width: 20px; height: 18px; }
 .sld .knob { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%;
   background: #fff; border: 2.5px solid #3c897c; color: #2a6b60; box-shadow: 0 3px 0 #b9c9c5, 0 3px 10px rgba(0,0,0,.12); transform: translate(-50%, -50%); transition: left .28s cubic-bezier(.3,.7,.4,1); }
 .sld[data-pos="up"] .knob { left: calc(100% - 23px); } .sld[data-pos="down"] .knob { left: 23px; }
-.sld[data-pos="up"] .knob { color: #a7620c; border-color: #d48a26; } .sld[data-pos="down"] .knob { color: #2f62b5; border-color: #4a7fd4; }
+.sld[data-pos="up"] .knob { color: var(--up); border-color: var(--up); } .sld[data-pos="down"] .knob { color: var(--down); border-color: var(--down); }
 .sld .knob .dic { width: 26px; height: 18px; } .sld .knob .grip { width: 18px; height: 13px; }
 .sld.bad { animation: wp-shake .4s; }
 .sld.done { cursor: default; }
@@ -143,6 +147,7 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
     <button data-story="more">Стало больше</button><button data-story="less">Стало меньше</button><button data-story="mixed" class="on">Вперемешку</button>
   </span>
   <button class="solo" id="regen">↻ Другие числа</button>
+  <span>Цвета</span><span class="seg" id="pal"><button data-pal="rg" class="on">зелёный / красный</button><button data-pal="bo">оранжевый / синий</button></span>
 </div>
 
 <div class="stage">
@@ -301,7 +306,7 @@ const DIR_ICON = {
 const CONN = on => `<svg class="conn ${on ? "on" : ""}" viewBox="0 0 54 24"><rect x="1" y="9" width="36" height="6" rx="3"/><path d="M34 2 L53 12 L34 22 Z" stroke-linejoin="round"/></svg>`;
 function sliderHTML() {
   const v = st.vals[4], pos = v || st.tryDir || "", lit = v || st.tryDir;
-  const knobIcon = v ? DIR_ICON[v] : `<svg class="grip" viewBox="0 0 20 14"><path d="M6 2 L1 7 L6 12 M14 2 L19 7 L14 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const knobIcon = v ? (v === "up" ? `<svg class="tri" viewBox="0 0 20 18"><path d="M10 2 L19 16 L1 16 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>` : `<svg class="tri" viewBox="0 0 20 18"><path d="M10 16 L19 2 L1 2 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`) : `<svg class="grip" viewBox="0 0 20 14"><path d="M6 2 L1 7 L6 12 M14 2 L19 7 L14 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   return `<span class="sld ${st.active === 4 && !st.solved ? "active" : ""} ${st.bad === 4 ? "bad" : ""} ${v ? "done" : ""}" data-pos="${pos}" data-sel="${v || ""}">
     <span class="track"><span class="zone l ${lit === "down" ? "on" : ""}"></span><span class="zone r ${lit === "up" ? "on" : ""}"></span></span>
     <span class="word l">меньше</span><span class="word r">больше</span>
@@ -368,6 +373,7 @@ function flash(role) { st.wrongTok = role; render(); setTimeout(() => { st.wrong
 document.addEventListener("click", e => {
   const el = e.target.closest("button,[data-field]"); if (!el) return;
   const d = el.dataset;
+  if (d.pal) { document.body.classList.toggle("pal-bo", d.pal === "bo"); document.querySelectorAll("#pal button").forEach(b => b.classList.toggle("on", b === el)); return; }
   if (d.step) { step = +d.step; document.querySelectorAll("#steps button").forEach(b => b.classList.toggle("on", b === el)); return newTask(); }
   if (d.story) { group = d.story; document.querySelectorAll("#stories button").forEach(b => b.classList.toggle("on", b === el)); return newTask(); }
   if (el.id === "regen" || d.act === "next") return newTask();
