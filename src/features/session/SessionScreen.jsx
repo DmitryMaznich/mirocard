@@ -381,6 +381,7 @@ export default function SessionScreen() {
     // so it also covers propis's own "print_materials" mode (2026-09-15), which reuses the
     // "browse" task type but runs under the "propis" renderer, not "print_materials".
     || mode?.type === "browse"
+    || mode?.type === "word_problem_before_after"
   );
   // This topic is intended to remain open as a wall display. Its renderer
   // contains the complete navigation itself, so the standard session chrome

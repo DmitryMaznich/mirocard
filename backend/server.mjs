@@ -1,3 +1,4 @@
+import { assignWordProblemsPreview } from "./lib/word-problems-preview.mjs";
 import { getUsageReport } from "./lib/usage-repository.mjs";
 import { patchAccountLanguages } from "./lib/account-languages.mjs";
 import { isLessonLanguage } from "../shared/languages.mjs";
@@ -174,6 +175,15 @@ function getCatalogEntry(topicId) {
   return (catalog.decks ?? []).find((d) => d.id === topicId) ?? null;
 }
 
+if (process.env.RAILWAY_ENVIRONMENT_NAME === "production") {
+  const entry = getCatalogEntry("word_problems");
+  if (entry?.status === "individual" && entry.assignedOnly === true) {
+    const { status, accountId } = assignWordProblemsPreview(db);
+    const download = accountId ? (hasPaidAccess(accountId) ? "; download enabled" : "; entitlement required") : "";
+    console.info(`[word-problems-preview] ${status}${download}`);
+  }
+}
+
 function isGranted(source) {
   return ["free", "grant", "paid", "assigned"].includes(source);
 }
@@ -193,16 +203,18 @@ function accountHasFeatureFlag(account, flag) {
   }
 }
 
-function isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess = false) {
-  // Archived topics exist only in the administrator's registry.
-  if (getTopicPublication(entry) === "archived") return false;
-  // This is deliberately an owner/developer escape hatch, separate from
-  // `all_access` (the commercial entitlement). It makes every catalog entry
-  // inspectable, including internal hidden entries, without turning that
-  // broad visibility into the ordinary user model.
-  if (hasCatalogAllAccess) return true;
+function isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess = false, accountId = null) {
   const publication = getTopicPublication(entry);
-  if (publication === "release") return true;
+  if (publication === "archived") return false;
+  // Personal trials marked assignedOnly require a current administrator assignment.
+  if (publication === "individual" && entry.assignedOnly) {
+    return accountId !== null && Boolean(db.prepare(`
+      SELECT 1 FROM account_topic_assignments
+      WHERE account_id = ? AND topic_id = ? AND assigned_as = 'individual' AND revoked_at IS NULL
+    `).get(accountId, entry.id));
+  }
+  // The developer flag exposes the rest of the catalog, independently of billing.
+  if (hasCatalogAllAccess || publication === "release") return true;
   if (publication === "hidden") return false;
   return assignedTopicIds.has(entry.id);
 }
@@ -983,7 +995,9 @@ async function handleAcquireTopic(req, res) {
   if (!body?.topicId || !body?.topicVersion) {
     return writeJson(res, 400, { error: "topicId, topicVersion required" });
   }
-  if (getCatalogEntry(body.topicId)?.status === "archived") {
+  const entry = getCatalogEntry(body.topicId);
+  if (getTopicPublication(entry ?? {}) === "archived"
+    || (entry?.assignedOnly && !isCatalogEntryVisible(entry, new Set(), false, account.id))) {
     return writeJson(res, 404, { error: "Deck not available for this account" });
   }
   if (!FREE_TOPIC_IDS.includes(body.topicId) && !hasPaidAccess(account.id)) {
@@ -1015,10 +1029,12 @@ async function handleGetDecksCatalog(req, res) {
   // that URL is a direct, unauthenticated path to the ZIP (see
   // handleDownloadDeck / trySpaFallback), so paid downloads must always go
   // through the entitlement-checked /decks/:id/download endpoint instead.
+  let accountId = null;
   let assignedTopicIds = new Set();
   let hasCatalogAllAccess = false;
   try {
     const account = requireAuth(req);
+    accountId = account.id;
     assignedTopicIds = new Set(getAssignedAccountTopicIds(db, account.id));
     hasCatalogAllAccess = accountHasFeatureFlag(account, "catalog_all_access");
   } catch {
@@ -1027,7 +1043,7 @@ async function handleGetDecksCatalog(req, res) {
   const catalog = loadCatalog();
   const decks = (catalog.decks ?? [])
     .flatMap((d) => {
-      if (!isCatalogEntryVisible(d, assignedTopicIds, hasCatalogAllAccess)) {
+      if (!isCatalogEntryVisible(d, assignedTopicIds, hasCatalogAllAccess, accountId)) {
         // A beta topic the caller can't open is still listed, as a "coming soon"
         // teaser: no download URL, and claim/download keep refusing it (they
         // check isCatalogEntryVisible, not this listing).
@@ -1054,7 +1070,7 @@ async function handleClaimDeck(req, res) {
   if (!entry) return writeJson(res, 404, { error: "Deck not found in catalog" });
   const assignedTopicIds = new Set(getAssignedAccountTopicIds(db, account.id));
   const hasCatalogAllAccess = accountHasFeatureFlag(account, "catalog_all_access");
-  if (!isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess)) {
+  if (!isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess, account.id)) {
     return writeJson(res, 404, { error: "Deck not available for this account" });
   }
 
@@ -1101,7 +1117,7 @@ async function handleDownloadDeck(req, res) {
   if (!entry) return writeJson(res, 404, { error: "Deck not found" });
   const assignedTopicIds = new Set(getAssignedAccountTopicIds(db, account.id));
   const hasCatalogAllAccess = accountHasFeatureFlag(account, "catalog_all_access");
-  if (!isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess)) {
+  if (!isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess, account.id)) {
     return writeJson(res, 403, { error: "Deck not available for this account" });
   }
 
