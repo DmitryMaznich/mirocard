@@ -100,9 +100,9 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
   <span class="seg" id="steps">
     <button data-step="1" class="on">1. Нахожу числа</button><button data-step="2">2. Лишнее число</button><button data-step="3">3. Без подсказок</button>
   </span>
-  <span>Сюжет</span>
+  <span>Действие</span>
   <span class="seg" id="stories">
-    <button data-story="leave" class="on">Улетели</button><button data-story="arrive">Прилетели</button><button data-story="give">Дала подруге</button>
+    <button data-story="more">Стало больше</button><button data-story="less">Стало меньше</button><button data-story="mixed" class="on">Вперемешку</button>
   </span>
   <button class="solo" id="regen">↻ Другие числа</button>
 </div>
@@ -118,6 +118,7 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
     <ul>
       <li><b>Числа не набираются, а находятся.</b> Нажми на число в тексте — оно встанет в выделенную строку. Не то число — оно вздрогнет, и подсветится нужное место.</li>
       <li><b>Клавиатура</b> только для знака и ответа.</li>
+      <li><b>Деление — по действию, не по сюжету:</b> «Стало больше» / «Стало меньше» / «Вперемешку». Сюжет (сцена) выбирается случайно из общего набора; каждая сцена умеет и прибавить, и убавить.</li>
       <li><b>Картинка из слоёв:</b> фон + одинаковые предметы на заранее размеченных местах. «↻ Другие числа» — тот же сюжет с новыми числами.</li>
       <li><b>Изменение видно:</b> после ответа улетевшие улетают, на их местах — пунктир; прилетевшие влетают; наклейки переезжают к подруге.</li>
       <li><b>Ошибка в знаке</b> (ступени 1–2) → вопрос «Стало больше или меньше?».</li>
@@ -147,12 +148,18 @@ const STORIES = {
     extra: x => [`Ире ${"{x}"} ${plural(x, YEARS)}.`],
     lines: ({ a, b }) => [`У Иры было {a} ${plural(a, STICK)}.`, `Она дала подруге {b} ${plural(b, STICK)}.`],
     q: "Сколько наклеек осталось у Иры?", changeLabel: "Сколько дала подруге?", unit: STICK },
+  get: { scene: "mats", op: "+", make() { const a = rnd(2, 6), b = rnd(1, Math.min(5, 10 - a)); return { a, b }; },
+    extra: x => [`Ире ${"{x}"} ${plural(x, YEARS)}.`],
+    lines: ({ a, b }) => [`У Иры было {a} ${plural(a, STICK)}.`, `Подруга дала ей ещё {b} ${plural(b, STICK)}.`],
+    q: "Сколько наклеек стало у Иры?", changeLabel: "Сколько дала подруга?", unit: STICK },
 };
+const GROUPS = { more: ["arrive", "get"], less: ["leave", "give"], mixed: ["arrive", "get", "leave", "give"] };
 
-let step = 1, storyId = "leave", task, st;
+let step = 1, group = "mixed", lastStory = null, task, st;
 
 function newTask() {
-  const s = STORIES[storyId], { a, b } = s.make();
+  const pool = GROUPS[group].filter(id => id !== lastStory); const id = pool[rnd(0, pool.length - 1)]; lastStory = id;
+  const s = STORIES[id], { a, b } = s.make();
   let x; do { x = rnd(5, 9); } while (x === a || x === b);
   task = { ...s, a, b, x, answer: s.op === "+" ? a + b : a - b };
   st = { vals: ["", "", "", ""], active: 0, used: {}, wrongTok: null, bad: -1, clue: null, signHint: false, solved: false, played: false };
@@ -199,7 +206,13 @@ function sceneHTML() {
       <text x="78" y="62" font-family="Nunito" font-weight="900" font-size="15" fill="#8a6a45" text-anchor="middle">Ира</text><text x="222" y="62" font-family="Nunito" font-weight="900" font-size="15" fill="#5f7d5a" text-anchor="middle">подруга</text>
       <circle cx="78" cy="34" r="16" fill="#d9a27a"/><circle cx="222" cy="34" r="16" fill="#e5b58e"/></svg>`;
     const L = matSlots(0), R = matSlots(1);
-    for (let i = 0; i < a; i++) {
+    const GH = `<svg viewBox="0 0 50 50"><rect x="3" y="3" width="44" height="44" rx="8" fill="none" stroke="#8a7a62" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`;
+    if (op === "+") {
+      for (let i = 0; i < a; i++) items += `<div class="sprite sticker" style="left:${L[i].x}%;top:${L[i].y}%">${stickerSVG(i)}</div>`;
+      for (let j = 0; j < b; j++) { const s = R[j], t = L[a + j];
+        items += `<div class="sprite sticker ghost" style="left:${s.x}%;top:${s.y}%">${GH}</div>`;
+        items += `<div class="sprite sticker" data-left="${t.x}%" data-top="${t.y}%" style="left:${s.x}%;top:${s.y}%;transition:left 1.1s, top 1.1s">${stickerSVG(a + j)}</div>`; }
+    } else for (let i = 0; i < a; i++) {
       const moving = i >= a - b; const s = L[i]; let style = `left:${s.x}%;top:${s.y}%`;
       if (moving) items += `<div class="sprite sticker ghost" style="${style}">${`<svg viewBox="0 0 50 50"><rect x="3" y="3" width="44" height="44" rx="8" fill="none" stroke="#8a7a62" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`}</div>`;
       const t = moving ? R[i - (a - b)] : s;
@@ -268,7 +281,7 @@ document.addEventListener("click", e => {
   const el = e.target.closest("button,[data-field]"); if (!el) return;
   const d = el.dataset;
   if (d.step) { step = +d.step; document.querySelectorAll("#steps button").forEach(b => b.classList.toggle("on", b === el)); return newTask(); }
-  if (d.story) { storyId = d.story; document.querySelectorAll("#stories button").forEach(b => b.classList.toggle("on", b === el)); return newTask(); }
+  if (d.story) { group = d.story; document.querySelectorAll("#stories button").forEach(b => b.classList.toggle("on", b === el)); return newTask(); }
   if (el.id === "regen" || d.act === "next") return newTask();
   if (d.act === "replay") { render(); playScene(); return; }
   if (st.solved) return;
