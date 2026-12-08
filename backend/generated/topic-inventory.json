@@ -1979,6 +1979,46 @@
       "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
+      "id": "word_problems",
+      "title": "Задачи",
+      "version": "0.1.0",
+      "renderer": "word_problems",
+      "sources": [
+        "public/decks/word_problems_v0.1.0.zip",
+        "src/topics/renderers/word_problems",
+        "tools/word_problems/topic.json"
+      ],
+      "bundle": {
+        "version": "0.1.0",
+        "url": "./decks/word_problems_v0.1.0.zip",
+        "title": "Задачи",
+        "description": "Короткие задачи на сложение и вычитание в пределах 10.",
+        "renderer": "word_problems",
+        "modes": 1,
+        "cards": 13
+      },
+      "builtin": false,
+      "catalogEntry": {
+        "id": "word_problems",
+        "version": "0.1.0",
+        "title": {
+          "ru": "Задачи"
+        },
+        "description": {
+          "ru": "Первая ступень «Было — стало». 13 иллюстрированных задач на сложение и вычитание в пределах 10."
+        },
+        "url": "./decks/word_problems_v0.1.0.zip",
+        "renderer": "word_problems",
+        "status": "individual",
+        "assignedOnly": true,
+        "access": "paid",
+        "materialLanguages": [
+          "ru"
+        ]
+      },
+      "sourceUpdatedAt": "2026-12-08T10:40:08Z"
+    },
+    {
       "id": "written_letters",
       "title": {
         "ru": "Письменные буквы"
