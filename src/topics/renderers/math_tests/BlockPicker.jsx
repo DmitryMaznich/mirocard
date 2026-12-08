@@ -54,7 +54,7 @@ export default function BlockPicker({ onPick, caption = "Блок" }) {
       </button>
       {open && pos && host && createPortal((
         <div className="mt-picker-pop" role="menu" ref={popRef} style={pos}>
-          <div className="mt-picker-head"><b>Добавить блок</b><span>в конец контрольной</span></div>
+          <div className="mt-picker-head"><b>Добавить блок</b><span>в конец листа</span></div>
           {/* «Пример» (2026-11-30): one block, its ready masks by area are the menu — every one opens the same mask
               editor in the block's panel; the kinds it replaced are not offered */}
           {/* «Свой пример» first (owner, 2026-12-06): an empty «Пример» — the adult builds the mask from scratch */}

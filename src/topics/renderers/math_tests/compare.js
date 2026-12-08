@@ -1,4 +1,4 @@
-// «Контрольные по математике», area «Сравнение»: put < > or = between two sides.
+// «Листы по математике», area «Сравнение»: put < > or = between two sides.
 // A side is a number or a one-action example (a + b, a − b). Three kinds of task:
 //   nums — two numbers (7 ○ 5, 47 ○ 74);
 //   expr — an example and a number (3 + 2 ○ 6), the example on either side;

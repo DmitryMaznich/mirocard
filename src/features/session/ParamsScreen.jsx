@@ -2641,7 +2641,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const needsContentLanguage = Boolean(topicRecord?.languageContract) && !availableContentLanguages(topicRecord, mode?.id).includes(topicLanguageForStudent(topicRecord));
   const isStartDisabled = (isFigureGrid && !gridCard?.lesson?.availablePencils) || needsContentLanguage || sentenceListEmpty || textListEmpty || poolEmpty || !myPeopleReady || (storyQuizValidation && !storyQuizValidation.valid) || isManualFigureSetTooSmall || Boolean(unmetStartRequirement);
 
-  // a mode that moved to another topic (the checks → «Контрольные по математике»); here, after every hook
+  // a mode that moved to another topic (the checks → «Листы по математике»); here, after every hook
   if (mode?.type === "topic_link") return <TopicLinkScreen mode={mode} onBack={() => setScreen("modes")} />;
 
   return (

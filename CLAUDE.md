@@ -268,7 +268,9 @@ ignored in some sandboxes, use Playwright instead when a screenshot's exact widt
 сортировка без речи, с ответами-словами и красной ошибкой; предложена лестница раскладки из 7 ступеней на общем с кухней
 экране. **Read `docs/clothes-review-2026-12-03.md` first.**
 
-## Контрольные по математике (math_tests) — new topic (started 2026-11-11)
+## Листы по математике (math_tests) — new topic (started 2026-11-11)
+
+Renamed from «Контрольные по математике» on 2026-12-08 (owner: a trainer first, tests too) — deck 0.2.1, modes «Конструктор листов» / «Решить лист»; the id `math_tests` and file names keep «tests».
 
 Test-sheet constructor like `print_letters` (canvas, blocks, block panel, PDF) plus «Решать на экране»
 (keypad, check all at once, «Исправить ошибки», video prize). Renderer is bundled with the app (the deck ZIP

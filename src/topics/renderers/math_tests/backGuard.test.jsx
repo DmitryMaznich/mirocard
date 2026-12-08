@@ -33,12 +33,12 @@ describe("math_tests: the system Back while solving", () => {
     await act(async () => { handled = interceptBack(); });
     expect(handled).toBe(true);
     expect(el.querySelector('[data-testid="math-tests-solve"]')).not.toBeNull();
-    expect(el.textContent).toContain("Выйти из контрольной?");
+    expect(el.textContent).toContain("Выйти из листа?");
     expect(onBack).not.toHaveBeenCalled();
 
     // Back again = go on solving
     await act(async () => { interceptBack(); });
-    expect(el.textContent).not.toContain("Выйти из контрольной?");
+    expect(el.textContent).not.toContain("Выйти из листа?");
     expect(el.querySelector('[data-testid="math-tests-solve"]')).not.toBeNull();
 
     // the work is already kept
@@ -74,7 +74,7 @@ describe("math_tests: the system Back while solving", () => {
     await act(async () => el.querySelector('[aria-label="Решать «Разминка до 5»"]').click());
     await act(async () => key(el, "4").click());
     await act(async () => { interceptBack(); });
-    expect(el.textContent).toContain("Выйти из контрольной?");
+    expect(el.textContent).toContain("Выйти из листа?");
     expect([...el.querySelectorAll("button")].some((b) => /Сбросить/.test(b.textContent))).toBe(false);
     await act(async () => button(el, "Выйти").click());
     expect(el.textContent).toContain("Не дорешано");

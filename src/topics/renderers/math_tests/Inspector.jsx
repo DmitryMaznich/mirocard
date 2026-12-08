@@ -99,7 +99,7 @@ export default function Inspector({ block, index, count, onPatch, onDuplicate, o
     return (
       <div className="mt-insp mt-insp--empty">
         <p><b>Нажмите на блок на листе</b> — здесь появятся его настройки.</p>
-        <p>«Блок» в панели сверху добавляет новое задание в конец контрольной.</p>
+        <p>«Блок» в панели сверху добавляет новое задание в конец листа.</p>
       </div>
     );
   }

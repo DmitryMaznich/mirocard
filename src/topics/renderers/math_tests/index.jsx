@@ -14,7 +14,7 @@ import { loadCheckMode, saveCheckMode, syncCheckMode } from "./checkMode.js";
 const HISTORY_MAX = 80;
 const TYPING_MERGE_MS = 1200;
 
-// «Контрольные по математике» (math_tests): a full screen of its own, like «Печатные буквы»
+// «Листы по математике» (math_tests): a full screen of its own, like «Печатные буквы»
 // (App's ParamsRoute → PrintLettersScreen, which passes accountKv). Home («Мои контрольные» and
 // «Готовые листы») → the editor (blocks on a notebook sheet) → «Решать на экране» (keypad, check
 // all at once, video prize). Every change is saved at once (device + account); undo/redo live in

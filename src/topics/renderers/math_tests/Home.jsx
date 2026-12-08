@@ -47,10 +47,10 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
     <div className="screen mt-root mt-home" data-testid="math-tests-home">
       <div className="screen-header mt-header">
         <button className="back-btn" onClick={onBack} aria-label="Назад"><BackArrowIcon /></button>
-        <h1 className="mt-header-title">{solving ? "Решить контрольную" : "Контрольные по математике"}</h1>
+        <h1 className="mt-header-title">{solving ? "Решить лист" : "Листы по математике"}</h1>
       </div>
       <div className="mt-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "mine"} className={tab === "mine" ? "is-on" : ""} onClick={() => setTab("mine")}>Мои контрольные<span className="mt-tab-n">{tests.length}</span></button>
+        <button type="button" role="tab" aria-selected={tab === "mine"} className={tab === "mine" ? "is-on" : ""} onClick={() => setTab("mine")}>Мои листы<span className="mt-tab-n">{tests.length}</span></button>
         <button type="button" role="tab" aria-selected={tab === "library"} className={tab === "library" ? "is-on" : ""} onClick={() => setTab("library")}>Готовые листы<span className="mt-tab-n">{LIBRARY.length}</span></button>
       </div>
       <div className="mt-home-body">
@@ -91,11 +91,11 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
             {!solving && (
               <button type="button" className="mt-card mt-card--new" onClick={onNew}>
                 <span className="mt-new-plus" aria-hidden="true">+</span>
-                Новая контрольная
+                Новый лист
               </button>
             )}
             {solving && !loading && tests.length === 0 && (
-              <p className="mt-muted mt-lib-hint">Своих листов пока нет — соберите лист в «Конструкторе контрольных» или откройте готовый.</p>
+              <p className="mt-muted mt-lib-hint">Своих листов пока нет — соберите лист в «Конструкторе листов» или откройте готовый.</p>
             )}
             {tests.map((t) => {
               const draft = !solving && drafts.find((d) => d.test.id === t.id);
@@ -131,7 +131,7 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
           </div>
         ) : (
           <>
-            <p className="mt-muted mt-lib-hint">{solving ? "Нажмите на лист — он откроется для решения." : "Откройте готовый лист, чтобы посмотреть, напечатать или решить. В «Мои контрольные» он попадёт, только если вы что-то в нём измените."}</p>
+            <p className="mt-muted mt-lib-hint">{solving ? "Нажмите на лист — он откроется для решения." : "Откройте готовый лист, чтобы посмотреть, напечатать или решить. В «Мои листы» он попадёт, только если вы что-то в нём измените."}</p>
             <div className="mt-cards">
               {previews.map(({ entry, test }) => (
                 <div key={entry.id} className="mt-card">

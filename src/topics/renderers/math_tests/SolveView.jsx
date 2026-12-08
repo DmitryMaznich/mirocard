@@ -401,7 +401,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
 
   const prizeButton = prize === "ready" && (
     <button type="button" className="mt-prize" onClick={() => {
-      if (videoBonus.request({ title: "Контрольная решена — молодец!", onComplete: () => setPrize("used"), onCancel: () => setPrize("ready") })) setPrize("watching");
+      if (videoBonus.request({ title: "Лист решён — молодец!", onComplete: () => setPrize("used"), onCancel: () => setPrize("ready") })) setPrize("watching");
     }}><IconVideo />Смотреть видео</button>
   );
   const scoreCard = checked && (
@@ -416,9 +416,9 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   return (
     <div className={`screen mt-root mt-solve${narrow ? " mt-solve--phone" : ""}${checked ? " is-checked" : ""}`} data-testid="math-tests-solve">
       <div className="screen-header mt-header">
-        <button className="back-btn" onClick={requestExit} aria-label="Выйти из контрольной"><IconBack /></button>
+        <button className="back-btn" onClick={requestExit} aria-label="Выйти из листа"><IconBack /></button>
         <div className="mt-solve-title">
-          <b>{test.title || "Контрольная"}</b>
+          <b>{test.title || "Лист"}</b>
           {!checked && <span className="mt-progress"><span className="mt-progress-bar"><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? "" : "заполнено "}{filled} из {graded.length}{!narrow && live ? ` · проверка ${checkMode === "now" ? "сразу" : "после блока"}` : ""}</span>}
           {checked && <span className="mt-progress">{live ? "с первого раза" : "верно"} {right} из {graded.length}</span>}
         </div>
@@ -469,9 +469,9 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
       </div>
 
       {asking && (
-        <div className="mt-modal" role="dialog" aria-modal="true" aria-label="Выйти из контрольной?">
+        <div className="mt-modal" role="dialog" aria-modal="true" aria-label="Выйти из листа?">
           <div className="mt-modal-card mt-exit-card">
-            <h2>Выйти из контрольной?</h2>
+            <h2>Выйти из листа?</h2>
             <p>Всё, что написано, сохранится — потом можно продолжить с этого места.</p>
             <button type="button" className="mt-solve-btn mt-exit-stay" onClick={() => setAsking(false)}>Решать дальше</button>
             <button type="button" className="mt-ghost-btn mt-exit-leave" onClick={() => { setAsking(false); onBack(); }}>Выйти</button>

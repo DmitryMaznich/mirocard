@@ -52,7 +52,7 @@ describe("«Сделано на бумаге»", () => {
     expect(rec.correctCount).toBeNull();
   });
 
-  it("is in «Решить контрольную» (⋯ on a sheet), not in the constructor", async () => {
+  it("is in «Решить лист» (⋯ on a sheet), not in the constructor", async () => {
     window.localStorage.clear();
     useAppStore.setState({ students: [{ id: "s1", rewardVideos: [] }], activeStudentId: "s1" });
     globalThis.ResizeObserver ??= class { observe() {} disconnect() {} };

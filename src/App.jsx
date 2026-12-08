@@ -99,7 +99,7 @@ function ParamsRoute() {
   // «Печатные буквы»: its notebook constructor is a full screen too (owner, 2026-11-03); «Пишу на
   // экране» (screen_write) and «Почини букву» (fix_letter) are ordinary sessions with the generic settings screen
   if (record?.meta.renderer === "print_letters" && !["screen_write", "fix_letter"].includes(mode?.type)) return <PrintLettersScreen />;
-  // «Контрольные по математике»: the test constructor and its «Решать на экране» are one full screen too
+  // «Листы по математике»: the test constructor and its «Решать на экране» are one full screen too
   // (PrintLettersScreen hosts any such renderer: it passes accountKv and onBack)
   if (record?.meta.renderer === "math_tests") return <PrintLettersScreen />;
   if (record?.meta.renderer === "drawing" && mode?.type === "drawing_steps") return <DrawingLaunchScreen key={`${activeStudentId}:${activeTopicId}:${activeModeId}`} />;

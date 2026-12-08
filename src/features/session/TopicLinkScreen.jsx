@@ -4,7 +4,7 @@ import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import "./topicLinkScreen.css";
 
 // A mode that lives in another topic (`type: "topic_link"`, `link: { topicId, title, heading, text }`):
-// the checks of «Столбик», «Плюс и минус», «Сравнение» moved to «Контрольные по математике»
+// the checks of «Столбик», «Плюс и минус», «Сравнение» moved to «Листы по математике»
 // (owner, 2026-11-16). Whatever opened the mode (the mode list, the home screen, a plan) lands
 // here instead of a session: the other topic opens if it is installed, otherwise the catalog opens
 // on it, with its «установить» button.
