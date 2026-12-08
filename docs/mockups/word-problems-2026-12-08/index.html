@@ -132,6 +132,7 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
 
 <script>
 const plural = (n, f) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? f[0] : m >= 2 && m <= 4 && (h < 12 || h > 14) ? f[1] : f[2]; };
+const STICK_ACC = ["наклейку", "наклейки", "наклеек"];
 const BIRD = ["птичка", "птички", "птичек"], STICK = ["наклейка", "наклейки", "наклеек"], YEARS = ["год", "года", "лет"];
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
@@ -146,11 +147,11 @@ const STORIES = {
     q: "Сколько птичек стало на ветке?", changeLabel: "Сколько прилетело?", unit: BIRD },
   give: { scene: "mats", op: "−", make() { const a = rnd(4, 10), b = rnd(1, Math.min(5, a - 1)); return { a, b }; },
     extra: x => [`Ире ${"{x}"} ${plural(x, YEARS)}.`],
-    lines: ({ a, b }) => [`У Иры было {a} ${plural(a, STICK)}.`, `Она дала подруге {b} ${plural(b, STICK)}.`],
+    lines: ({ a, b }) => [`У Иры было {a} ${plural(a, STICK)}.`, `Она дала подруге {b} ${plural(b, STICK_ACC)}.`],
     q: "Сколько наклеек осталось у Иры?", changeLabel: "Сколько дала подруге?", unit: STICK },
   get: { scene: "mats", op: "+", make() { const a = rnd(2, 6), b = rnd(1, Math.min(5, 10 - a)); return { a, b }; },
     extra: x => [`Ире ${"{x}"} ${plural(x, YEARS)}.`],
-    lines: ({ a, b }) => [`У Иры было {a} ${plural(a, STICK)}.`, `Подруга дала ей ещё {b} ${plural(b, STICK)}.`],
+    lines: ({ a, b }) => [`У Иры было {a} ${plural(a, STICK)}.`, `Подруга дала ей ещё {b} ${plural(b, STICK_ACC)}.`],
     q: "Сколько наклеек стало у Иры?", changeLabel: "Сколько дала подруга?", unit: STICK },
 };
 const GROUPS = { more: ["arrive", "get"], less: ["leave", "give"], mixed: ["arrive", "get", "leave", "give"] };
