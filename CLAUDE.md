@@ -268,6 +268,13 @@ ignored in some sandboxes, use Playwright instead when a screenshot's exact widt
 сортировка без речи, с ответами-словами и красной ошибкой; предложена лестница раскладки из 7 ступеней на общем с кухней
 экране. **Read `docs/clothes-review-2026-12-03.md` first.**
 
+## Задачи (word_problems) — разбор и механика (2026-12-08)
+
+Текстовые задачи «было → изменилось → стало» для детей с РАС, которые уже читают и считают. Согласовано с владельцем:
+числа нажимают в тексте, «Стало (больше/меньше)» — слайдер в одной строке со знаком (оранжевый/синий, не зелёный/красный),
+4 ступени, сцены-слои с подстановкой чисел. **Read `docs/word-problems-review.md` first**; макет
+`docs/mockups/word-problems-2026-12-08/index.html`.
+
 ## Листы по математике (math_tests) — new topic (started 2026-11-11)
 
 Renamed from «Контрольные по математике» on 2026-12-08 (owner: a trainer first, tests too) — deck 0.2.1, modes «Конструктор листов» / «Решить лист»; the id `math_tests` and file names keep «tests».

@@ -108,9 +108,8 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
 .sld .track { position: absolute; inset: 5px 0; display: flex; border-radius: 18px; overflow: hidden; border: 2px solid #d5dad3; background: #fff; }
 .sld.active .track { border-color: #3c897c; box-shadow: 0 0 0 3px #d7ece6; }
 .sld .zone { flex: 1; transition: background .2s; }
-/* palette: owner's variant — up = green, down = red/pink; alternative — up = orange, down = blue (toggle in the mock bar) */
-.sld { --up: #16a34a; --up-bg: #dcf5e3; --up-soft: #f1faf3; --down: #e04848; --down-bg: #fde4e4; --down-soft: #fdf3f3; }
-body.pal-bo .sld { --up: #d48a26; --up-bg: #ffe6bf; --up-soft: #fff5e6; --down: #3f75cf; --down-bg: #dbe7fa; --down-soft: #eef3fc; }
+/* palette (owner, 2026-12-08): up = warm orange, down = cool blue — never green/red, those mean right/wrong in the app */
+.sld { --up: #d48a26; --up-bg: #ffe6bf; --up-soft: #fff5e6; --down: #3f75cf; --down-bg: #dbe7fa; --down-soft: #eef3fc; }
 .sld .zone.l { background: var(--down-soft); } .sld .zone.r { background: var(--up-soft); border-left: 2px dashed #d5dad3; }
 .sld[data-sel="down"] .zone { background: var(--down-bg); border-color: transparent; } .sld[data-sel="up"] .zone { background: var(--up-bg); border-color: transparent; }
 .sld .knob .tri { width: 20px; height: 18px; }
@@ -147,7 +146,6 @@ body.pal-bo .sld { --up: #d48a26; --up-bg: #ffe6bf; --up-soft: #fff5e6; --down: 
     <button data-story="more">Стало больше</button><button data-story="less">Стало меньше</button><button data-story="mixed" class="on">Вперемешку</button>
   </span>
   <button class="solo" id="regen">↻ Другие числа</button>
-  <span>Цвета</span><span class="seg" id="pal"><button data-pal="rg" class="on">зелёный / красный</button><button data-pal="bo">оранжевый / синий</button></span>
 </div>
 
 <div class="stage">
@@ -373,7 +371,6 @@ function flash(role) { st.wrongTok = role; render(); setTimeout(() => { st.wrong
 document.addEventListener("click", e => {
   const el = e.target.closest("button,[data-field]"); if (!el) return;
   const d = el.dataset;
-  if (d.pal) { document.body.classList.toggle("pal-bo", d.pal === "bo"); document.querySelectorAll("#pal button").forEach(b => b.classList.toggle("on", b === el)); return; }
   if (d.step) { step = +d.step; document.querySelectorAll("#steps button").forEach(b => b.classList.toggle("on", b === el)); return newTask(); }
   if (d.story) { group = d.story; document.querySelectorAll("#stories button").forEach(b => b.classList.toggle("on", b === el)); return newTask(); }
   if (el.id === "regen" || d.act === "next") return newTask();
