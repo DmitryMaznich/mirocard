@@ -95,6 +95,24 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
 .padq { text-align: center; font-weight: 900; color: #2f5b57; margin: 0 0 8px; font-size: 16px; }
 .key.dir { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .key.dir .dic { width: 34px; height: 24px; }
+/* slider «меньше ← ● → больше» (number-line direction): drag the knob or tap a half */
+.row.act { padding-top: 16px; }
+.sld { position: relative; display: block; width: 158px; height: 46px; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sld-lbl { position: absolute; top: -16px; font-size: 12px; font-weight: 900; color: #94a3a0; transition: color .2s; }
+.sld-lbl.l { left: 4px; } .sld-lbl.r { right: 4px; }
+.sld-lbl.l.on { color: #2f62b5; } .sld-lbl.r.on { color: #a7620c; }
+.sld .track { position: absolute; inset: 5px 0; display: flex; border-radius: 18px; overflow: hidden; border: 2px solid #d5dad3; background: #fff; }
+.sld.active .track { border-color: #3c897c; box-shadow: 0 0 0 3px #d7ece6; }
+.sld .zone { flex: 1; transition: background .2s; }
+.sld .zone.l { background: #eef3fc; } .sld .zone.r { background: #fff5e6; border-left: 2px dashed #d5dad3; }
+.sld .zone.l.on { background: #c9dbf7; } .sld .zone.r.on { background: #ffdca6; }
+.sld .knob { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%;
+  background: #fff; border: 2.5px solid #3c897c; color: #2a6b60; box-shadow: 0 3px 0 #b9c9c5, 0 3px 10px rgba(0,0,0,.12); transform: translate(-50%, -50%); transition: left .28s cubic-bezier(.3,.7,.4,1); }
+.sld[data-pos="up"] .knob { left: calc(100% - 23px); } .sld[data-pos="down"] .knob { left: 23px; }
+.sld[data-pos="up"] .knob { color: #a7620c; border-color: #d48a26; } .sld[data-pos="down"] .knob { color: #2f62b5; border-color: #4a7fd4; }
+.sld .knob .dic { width: 26px; height: 18px; } .sld .knob .grip { width: 18px; height: 13px; }
+.sld.bad { animation: wp-shake .4s; }
+.sld.done { cursor: default; }
 .link { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -4px 0; padding-right: 20px; color: #c3ccc9; font-size: 13px; font-weight: 800; }
 .link svg { width: 16px; height: 26px; }
 .link.on { color: #2a8a6f; }
@@ -261,7 +279,7 @@ function solutionHTML() {
   const eq = `<div class="eq">${[0, 1, 2].map(i => `<span class="${step === 4 ? fieldCls(i) : ""}" data-field="${i}">${v[i] || `<span class="ph">…</span>`}</span>`).join("")}<span>=</span><span class="${fieldCls(3)}" data-field="3">${v[3] || `<span class="ph">?</span>`}</span></div>`;
   let rows = "";
   const actRow = `<div class="row act ${[4, 1].includes(st.active) && !st.solved ? "active" : ""}"><span class="lbl">Стало</span><span class="actline">
-      <span class="${fieldCls(4)} dirf" data-field="4">${v[4] ? DIR_ICON[v[4]] + `<b>${v[4] === "up" ? "больше" : "меньше"}</b>` : `<span class="ph">?</span>`}</span>
+      ${sliderHTML()}
       ${CONN(!!v[4])}
       <span class="${fieldCls(1)} ${st.popped ? "pop" : ""}" data-field="1">${v[1]}</span></span></div>`;
   const plain = (i, l) => `<div class="row ${st.active === i && !st.solved ? "active" : ""}" data-field="${i}"><span class="lbl">${l}</span><span class="${fieldCls(i)}">${v[i]}</span></div>`;
@@ -277,10 +295,47 @@ const DIR_ICON = {
   down: `<svg class="dic" viewBox="0 0 40 28"><path d="M4 4 L14 13 L20 9 L33 22" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 23 L34 23 L34 13" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 const CONN = on => `<svg class="conn ${on ? "on" : ""}" viewBox="0 0 54 24"><rect x="1" y="9" width="36" height="6" rx="3"/><path d="M34 2 L53 12 L34 22 Z" stroke-linejoin="round"/></svg>`;
+function sliderHTML() {
+  const v = st.vals[4], pos = v || st.tryDir || "", lit = v || st.tryDir;
+  const knobIcon = v ? DIR_ICON[v] : `<svg class="grip" viewBox="0 0 20 14"><path d="M6 2 L1 7 L6 12 M14 2 L19 7 L14 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<span class="sld ${st.active === 4 && !st.solved ? "active" : ""} ${st.bad === 4 ? "bad" : ""} ${v ? "done" : ""}" data-pos="${pos}">
+    <span class="sld-lbl l ${lit === "down" ? "on" : ""}">меньше</span><span class="sld-lbl r ${lit === "up" ? "on" : ""}">больше</span>
+    <span class="track"><span class="zone l ${lit === "down" ? "on" : ""}"></span><span class="zone r ${lit === "up" ? "on" : ""}"></span></span>
+    <span class="knob">${knobIcon}</span></span>`;
+}
+function chooseDir(dir) {
+  if (st.solved || st.vals[4]) return;
+  if ((task.op === "+") !== (dir === "up")) {
+    st.tryDir = dir; render();
+    setTimeout(() => { st.tryDir = null; st.bad = 4; render(); setTimeout(() => { st.bad = -1; render(); }, 450); }, 350);
+    return;
+  }
+  st.vals[4] = dir;
+  if (step === 1) { st.vals[1] = task.op; st.popped = true; setTimeout(() => { st.popped = false; }, 700); }
+  nextActive(); render();
+}
+/* slider: drag the knob or tap a half */
+let drag = null;
+document.addEventListener("pointerdown", e => {
+  const sl = e.target.closest(".sld"); if (!sl || st.vals[4] || st.solved) return;
+  const r = sl.getBoundingClientRect(); drag = { sl, x0: e.clientX, r, knob: sl.querySelector(".knob"), moved: false };
+  sl.setPointerCapture(e.pointerId); drag.knob.style.transition = "none"; e.preventDefault();
+});
+document.addEventListener("pointermove", e => {
+  if (!drag) return; const lim = drag.r.width / 2 - 22; const dx = Math.max(-lim, Math.min(lim, e.clientX - drag.x0));
+  if (Math.abs(dx) > 4) drag.moved = true; drag.knob.style.left = `calc(50% + ${dx}px)`;
+});
+document.addEventListener("pointerup", e => {
+  if (!drag) return; const { r, moved, x0, knob } = drag; drag = null; knob.style.transition = ""; knob.style.left = "";
+  const dx = e.clientX - x0, off = e.clientX - (r.left + r.width / 2);
+  if (moved && Math.abs(dx) > r.width * 0.18) return chooseDir(dx > 0 ? "up" : "down");
+  if (!moved && Math.abs(off) > 10) return chooseDir(off > 0 ? "up" : "down");
+  render();
+});
 function padHTML() {
   if (st.solved) return `<button class="go" data-act="next">Дальше</button>`;
   const a = st.active;
-  if (a === 4) return `<div class="padq">Стало больше или меньше?</div><div class="signs"><button class="key dir" data-dir="up">${DIR_ICON.up}больше</button><button class="key dir" data-dir="down">${DIR_ICON.down}меньше</button></div>`;
+  if (a === 4) return `<div class="padmsg">Стало больше или меньше?<br><span style="font-weight:700">Сдвинь ползунок</span></div>`;
   if (a === 1) return `<div class="signs"><button class="key sign ${st.lit === "+" ? "lit" : ""}" data-sign="+">+</button><button class="key sign ${st.lit === "−" ? "lit" : ""}" data-sign="−">−</button></div>`;
   if (a === 3) return `<div class="grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-digit="${d}">${d}</button>`).join("")}</div>
     <button class="go" data-act="check" ${st.vals[3] ? "" : "disabled"}>Проверить</button>`;
@@ -325,12 +380,7 @@ document.addEventListener("click", e => {
     if (step < 4 && d.sign !== task.op) { st.bad = 1; st.lit = task.op; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
     st.vals[1] = d.sign; st.lit = null; nextActive(); return render();
   }
-  if (d.dir) {
-    if ((task.op === "+") !== (d.dir === "up")) { st.bad = 4; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
-    st.vals[4] = d.dir;
-    if (step === 1) { st.vals[1] = task.op; st.popped = true; setTimeout(() => { st.popped = false; }, 700); }
-    nextActive(); return render();
-  }
+  if (d.dir) return chooseDir(d.dir);
   if (d.more !== undefined) { const right = (task.op === "+") === (d.more === "0"); el.classList.toggle("ok", right); st.lit = right ? task.op : null; if (!right) el.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 300); else render(); return; }
   if (d.digit) { st.vals[3] = (st.vals[3].length < 2 ? st.vals[3] : "") + d.digit; if (st.vals[3].length > 2) st.vals[3] = d.digit; return render(); }
   if (d.act === "check") {
