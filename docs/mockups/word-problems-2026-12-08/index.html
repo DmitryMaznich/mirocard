@@ -85,6 +85,11 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
   box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; touch-action: manipulation; }
 .key:active { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #dde5e3; }
 .key:disabled { opacity: .3; }
+.link { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -4px 0; padding-right: 20px; color: #c3ccc9; font-size: 13px; font-weight: 800; }
+.link svg { width: 16px; height: 26px; }
+.link.on { color: #2a8a6f; }
+.field.pop { animation: wp-pop .6s ease-out; }
+@keyframes wp-pop { 0% { transform: translateY(-26px) scale(.6); opacity: 0 } 60% { transform: translateY(3px) scale(1.15); opacity: 1 } 100% { transform: none } }
 .key.dir { width: 150px; font-size: 22px; color: #2a6b60; }
 .key.sign { width: 92px; color: #2a6b60; font-size: 32px; }
 .key.sign.lit { background: #e5f2ef; box-shadow: inset 0 0 0 2px #4a9b8f, 0 3px 0 #a9cfc8; }
@@ -99,7 +104,7 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
   <b>Макет</b>
   <span>Ступень</span>
   <span class="seg" id="steps">
-    <button data-step="1" class="on">1. Нахожу числа</button><button data-step="2">2. Лишнее число</button><button data-step="3">3. Без подсказок</button>
+    <button data-step="1" class="on">1. Знак сам</button><button data-step="2">2. Знак ставлю я</button><button data-step="3">3. Только знак + лишнее число</button><button data-step="4">4. Без подсказок</button>
   </span>
   <span>Настройка взрослого</span>
   <span class="seg" id="stories">
@@ -126,7 +131,7 @@ body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #
       <li><b>Ошибка в знаке</b> (ступени 1–2) → подсвечивается верная клавиша.</li>
     </ul>
     <h3>Ступени</h3>
-    <p><b>1.</b> Подписи шагов, проверка сразу на каждом шаге.<br><b>2.</b> В тексте лишнее число (возраст).<br><b>3.</b> Подписей нет: ребёнок сам собирает пример, проверка одна в конце.</p>
+    <p><b>1.</b> «Больше/меньше» → знак встаёт сам, по стрелке.<br><b>2.</b> «Больше/меньше» → знак ставит ребёнок.<br><b>3.</b> Вопроса нет, только знак; в тексте лишнее число.<br><b>4.</b> Подписей нет: ребёнок сам собирает пример.</p>
     <h3>В макете условно</h3>
     <p>Фон и предметы нарисованы схематично. В теме фон — живопись, как сейчас, предмет — отдельный рисунок на прозрачном фоне с той же светотенью.</p>
   </div>
@@ -233,20 +238,23 @@ function tok(role, val) {
 }
 function storyHTML() {
   const t = task, lines = [];
-  if (step >= 2) lines.push(t.extra(t.x)[0].replace("{x}", tok("x", t.x)));
+  if (step >= 3) lines.push(t.extra(t.x)[0].replace("{x}", tok("x", t.x)));
   t.lines(t).forEach(l => lines.push(l.replace("{a}", tok("a", t.a)).replace("{b}", tok("b", t.b))));
   return `<div class="card story">${lines.map(l => `<p>${l}</p>`).join("")}${sceneHTML()}<p class="q">${t.q}</p></div>`;
 }
 
 /* ---------- solution ---------- */
 const ROLE_AT = ["a", null, "b"];
-function fieldCls(i) { const c = ["field"]; if (st.active === i && !st.solved) c.push("active"); if (st.bad === i) c.push("bad"); if (st.solved || (step < 3 && st.vals[i] && i !== 3)) c.push(st.vals[i] ? "ok" : ""); return c.join(" "); }
+function fieldCls(i) { const c = ["field"]; if (st.active === i && !st.solved) c.push("active"); if (st.bad === i) c.push("bad"); if (st.solved || (step < 4 && st.vals[i] && i !== 3)) c.push(st.vals[i] ? "ok" : ""); return c.join(" "); }
 function solutionHTML() {
   const t = task, v = st.vals;
-  const eq = `<div class="eq">${[0, 1, 2].map(i => `<span class="${step === 3 ? fieldCls(i) : ""}" data-field="${i}">${v[i] || `<span class="ph">…</span>`}</span>`).join("")}<span>=</span><span class="${fieldCls(3)}" data-field="3">${v[3] || `<span class="ph">?</span>`}</span></div>`;
+  const eq = `<div class="eq">${[0, 1, 2].map(i => `<span class="${step === 4 ? fieldCls(i) : ""}" data-field="${i}">${v[i] || `<span class="ph">…</span>`}</span>`).join("")}<span>=</span><span class="${fieldCls(3)}" data-field="3">${v[3] || `<span class="ph">?</span>`}</span></div>`;
   let rows = "";
-  if (step < 3) rows = [[0, "Было"], [4, "Стало больше или меньше?"], [1, "Какой знак?"], [2, t.changeLabel]].map(([i, l]) =>
-    `<div class="row ${st.active === i && !st.solved ? "active" : ""}" data-field="${i}"><span class="lbl">${l}</span><span class="${fieldCls(i)}">${v[i]}</span></div>`).join("");
+  const spec = step <= 2 ? [[0, "Было"], [4, "Стало больше или меньше?"], "link", [1, "Значит, знак"], [2, t.changeLabel]]
+    : [[0, "Было"], [1, "Какой знак?"], [2, t.changeLabel]];
+  if (step < 4) rows = spec.map(r => r === "link"
+    ? `<div class="link ${v[4] ? "on" : ""}"><span>${v[4] === "↑" ? "больше → плюс" : v[4] === "↓" ? "меньше → минус" : "больше → плюс, меньше → минус"}</span><svg viewBox="0 0 20 30"><path d="M10 2 V24 M3 17 L10 26 L17 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`
+    : `<div class="row ${st.active === r[0] && !st.solved ? "active" : ""}" data-field="${r[0]}"><span class="lbl">${r[1]}</span><span class="${fieldCls(r[0])} ${r[0] === 1 && st.popped ? "pop" : ""}">${v[r[0]]}</span></div>`).join("");
   const hint = "";
   const ans = st.solved ? `<div class="answer">Ответ: ${t.answer} ${plural(t.answer, t.unit)}.</div>` : "";
   return `<section class="card sol"><h2>Решение</h2>${rows}${hint}${eq}${ans}</section>`;
@@ -278,7 +286,7 @@ function render() {
 }
 
 /* ---------- interaction ---------- */
-function nextActive() { const order = step < 3 ? [0, 4, 1, 2, 3] : [0, 1, 2, 3]; const i = order.find(k => !st.vals[k]); st.active = i ?? 3; }
+function nextActive() { const order = step <= 2 ? [0, 4, 1, 2, 3] : [0, 1, 2, 3]; const i = order.find(k => !st.vals[k]); st.active = i ?? 3; }
 function flash(role) { st.wrongTok = role; render(); setTimeout(() => { st.wrongTok = null; render(); }, 450); }
 
 document.addEventListener("click", e => {
@@ -293,17 +301,18 @@ document.addEventListener("click", e => {
   if (d.tok) {
     const role = d.tok, i = st.active;
     if (i === 1 || i === 3) return flash(role);
-    if (step < 3 && ROLE_AT[i] !== role) { st.clue = step === 1 ? ROLE_AT[i] : null; return flash(role); }
-    if (role === "x" && step === 3) { /* step 3: wrong numbers are accepted and caught at the final check */ }
+    if (step < 4 && ROLE_AT[i] !== role) { st.clue = step === 1 ? ROLE_AT[i] : null; return flash(role); }
     st.vals[i] = String(task[role]); st.used[role] = true; st.clue = null; nextActive(); return render();
   }
   if (d.sign) {
-    if (step < 3 && d.sign !== task.op) { st.bad = 1; st.lit = task.op; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
+    if (step < 4 && d.sign !== task.op) { st.bad = 1; st.lit = task.op; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
     st.vals[1] = d.sign; st.lit = null; nextActive(); return render();
   }
   if (d.dir) {
     if ((task.op === "+") !== (d.dir === "up")) { st.bad = 4; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
-    st.vals[4] = d.dir === "up" ? "↑" : "↓"; nextActive(); return render();
+    st.vals[4] = d.dir === "up" ? "↑" : "↓";
+    if (step === 1) { st.vals[1] = task.op; st.popped = true; setTimeout(() => { st.popped = false; }, 700); }
+    nextActive(); return render();
   }
   if (d.more !== undefined) { const right = (task.op === "+") === (d.more === "0"); el.classList.toggle("ok", right); st.lit = right ? task.op : null; if (!right) el.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 300); else render(); return; }
   if (d.digit) { st.vals[3] = (st.vals[3].length < 2 ? st.vals[3] : "") + d.digit; if (st.vals[3].length > 2) st.vals[3] = d.digit; return render(); }
