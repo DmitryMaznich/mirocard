@@ -1656,6 +1656,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const isGraphicDictation   = activeTopicId === "symmetry_draw" && mode?.type === "graphic_dictation";
   const modeHasCategoryParam  = !!mode?.params?.category;
   const hideVideoReward       = mode?.hideVideoReward === true;
+  const fixedRewardStreak     = mode?.fixedRewardStreak === true;
 
   const storyQuizStories = (topicRecord?.texts ?? [])
     .filter((text) => text.kind === "story")
@@ -2641,7 +2642,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const needsContentLanguage = Boolean(topicRecord?.languageContract) && !availableContentLanguages(topicRecord, mode?.id).includes(topicLanguageForStudent(topicRecord));
   const isStartDisabled = (isFigureGrid && !gridCard?.lesson?.availablePencils) || needsContentLanguage || sentenceListEmpty || textListEmpty || poolEmpty || !myPeopleReady || (storyQuizValidation && !storyQuizValidation.valid) || isManualFigureSetTooSmall || Boolean(unmetStartRequirement);
 
-  // a mode that moved to another topic (the checks → «Контрольные по математике»); here, after every hook
+  // a mode that moved to another topic (the checks → «Листы по математике»); here, after every hook
   if (mode?.type === "topic_link") return <TopicLinkScreen mode={mode} onBack={() => setScreen("modes")} />;
 
   return (
@@ -2728,18 +2729,18 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
               <VideoPrizeCard
                 enabled={videoReward}
                 onEnabled={setVideoReward}
-                showSeries={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
+                showSeries={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
                 answersPerStar={answersPerStar}
                 onAnswersPerStar={setAnswersPerStar}
                 showAtEnd={!isWardrobe && !isKitchen && !isGridDrawingMode(mode.type) && mode.evaluation !== "none" && endsOnItsOwn}
                 atEnd={params.videoAtEnd === true}
                 onAtEnd={(on) => setParams((p) => ({ ...p, videoAtEnd: on }))}
-                showStrict={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath}
+                showStrict={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath}
                 strict={strictStars}
                 onStrict={setStrictStars}
                 strictInfo={rewardPerMatrix ? tr("setup.matrixStrictInfo") : undefined}
-                rules={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
-                note={rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : null}
+                rules={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
+                note={fixedRewardStreak ? tr("setup.fixedVideoStreak") : rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : null}
                 onShowInfo={setActiveInfo}
               />
             </div>

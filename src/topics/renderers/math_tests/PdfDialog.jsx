@@ -44,7 +44,7 @@ export function usePdfSaver() {
         setJob({ status: "ready", name, blob });
       }
     } catch (e) {
-      console.error("Контрольная PDF", e);
+      console.error("Лист PDF", e);
       setJob({ status: "error", name });
     }
   }
@@ -75,10 +75,10 @@ export default function PdfDialog({ test, onClose }) {
   const totalPages = pages * (answers ? 2 : 1);
   const thumbW = 110;
   return (
-    <div className="mt-modal" role="dialog" aria-modal="true" aria-label="Контрольная в PDF" onClick={onClose}>
+    <div className="mt-modal" role="dialog" aria-modal="true" aria-label="Лист в PDF" onClick={onClose}>
       <div className="mt-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="mt-modal-head">
-          <h2>Контрольная в PDF</h2>
+          <h2>Лист в PDF</h2>
           <button type="button" className="mt-modal-x" onClick={onClose} aria-label="Закрыть">✕</button>
         </div>
         <div className="mt-pdf-previews">

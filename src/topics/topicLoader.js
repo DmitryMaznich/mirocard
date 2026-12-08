@@ -927,7 +927,7 @@ function buildFlashcardModes(meta, existingModes) {
   return [...sorted, withAdultRating(qaMode)];
 }
 
-// The checks moved to «Контрольные по математике» (owner, 2026-11-16): in a topic's mode list a
+// The checks moved to «Листы по математике» (owner, 2026-11-16): in a topic's mode list a
 // link (`type: "topic_link"`, ParamsScreen → TopicLinkScreen) stands where the old check stood
 // (`replaces`, see placeTopicLinks); the old mode stays `retired` so saved plans and history resolve.
 function testsLinkMode({ id, replaces, title, icon, heading, text, about }) {
@@ -937,11 +937,11 @@ function testsLinkMode({ id, replaces, title, icon, heading, text, about }) {
     evaluation: "none",
     hideConceptPicker: true,
     replaces,
-    ui: { title, instruction: "В теме «Контрольные по математике»", icon },
-    link: { topicId: "math_tests", title: "Контрольные по математике", heading, text },
+    ui: { title, instruction: "В теме «Листы по математике»", icon },
+    link: { topicId: "math_tests", title: "Листы по математике", heading, text },
     methodology: {
-      summary: `Переход в тему «Контрольные по математике» — ${about}.`,
-      text: `${heading}: в теме «Контрольные по математике» готовые листы и конструктор, решение на экране или на распечатанном листе. Если тема не установлена, откроется каталог с ней.`,
+      summary: `Переход в тему «Листы по математике» — ${about}.`,
+      text: `${heading}: в теме «Листы по математике» готовые листы и конструктор, решение на экране или на распечатанном листе. Если тема не установлена, откроется каталог с ней.`,
       goal: "Взрослый проверяет, решает ли ребёнок задания сам, без подсказок режимов темы.",
     },
     params: {},
@@ -1044,7 +1044,7 @@ const DEFAULT_MODES = {
     testsLinkMode({
       id: "compare_tests_link", replaces: "compare_test", title: "7. Контрольная работа", icon: "media/icons/comparison_test.svg",
       about: "контрольные по сравнению", heading: "Контрольные по сравнению — в отдельной теме",
-      text: "В теме «Контрольные по математике» — готовые листы «Сравни до 10», «до 20», «до 100», «до 1000» (с ловушками 47 и 74, 305 и 350, 99 и 100) и конструктор: сравни числа, пример и число, два примера. Лист решают на экране или распечатывают.",
+      text: "В теме «Листы по математике» — готовые листы «Сравни до 10», «до 20», «до 100», «до 1000» (с ловушками 47 и 74, 305 и 350, 99 и 100) и конструктор: сравни числа, пример и число, два примера. Лист решают на экране или распечатывают.",
     }),
     { id: "compare_test",         type: "compare_evaluate",     evaluation: "auto", retired: true, ui: { title: "7. Контрольная работа",      instruction: "Реши примеры один за другим",                icon: "media/icons/comparison_test.svg" } },
     { id: "compare_real_life",    type: "compare_real_life",    evaluation: "auto", ui: { title: "8. Сравни в жизни",          instruction: "У кого больше?",                             icon: "media/icons/comparison_real_life.svg" } },
@@ -1268,7 +1268,7 @@ const DEFAULT_MODES = {
     testsLinkMode({
       id: "operation_tests_link", replaces: "operation_worksheet", title: "10. Контрольная работа", icon: "media/icons/ops_worksheet.svg",
       about: "контрольные по сложению и вычитанию", heading: "Контрольные по сложению и вычитанию — в отдельной теме",
-      text: "В теме «Контрольные по математике» — готовые листы («Разминка до 5», «Проверочная до 10», «Цепочки до 20», «Неизвестное и знак») и конструктор из тех же разделов: пример в одно и в несколько действий, найди неизвестное, поставь знак, числовая цепочка. Лист решают на экране или распечатывают.",
+      text: "В теме «Листы по математике» — готовые листы («Разминка до 5», «Проверочная до 10», «Цепочки до 20», «Неизвестное и знак») и конструктор из тех же разделов: пример в одно и в несколько действий, найди неизвестное, поставь знак, числовая цепочка. Лист решают на экране или распечатывают.",
     }),
     {
       id: "operation_worksheet",
@@ -1443,7 +1443,7 @@ const DEFAULT_MODES = {
         },
       },
     },
-    // The check moved to «Контрольные по математике» (owner, 2026-11-16): the old mode stays as
+    // The check moved to «Листы по математике» (owner, 2026-11-16): the old mode stays as
     // `retired` (out of the mode lists; saved plans and history still resolve), the list shows a link.
     {
       id: "column_tests_link",
@@ -1451,16 +1451,16 @@ const DEFAULT_MODES = {
       type: "topic_link",
       evaluation: "none",
       hideConceptPicker: true,
-      ui: { title: "Контрольная работа", instruction: "В теме «Контрольные по математике»", icon: "media/icons/column_copy_mode.svg" },
+      ui: { title: "Контрольная работа", instruction: "В теме «Листы по математике»", icon: "media/icons/column_copy_mode.svg" },
       link: {
         topicId: "math_tests",
-        title: "Контрольные по математике",
+        title: "Листы по математике",
         heading: "Контрольные по столбику — в отдельной теме",
-        text: "В теме «Контрольные по математике» — готовые листы («Столбик до 100», «Запиши в столбик», «Круглые и с нулём») и конструктор, где числа задаются клетками, как в тренажёре. Лист решают на экране или распечатывают.",
+        text: "В теме «Листы по математике» — готовые листы («Столбик до 100», «Запиши в столбик», «Круглые и с нулём») и конструктор, где числа задаются клетками, как в тренажёре. Лист решают на экране или распечатывают.",
       },
       methodology: {
-        summary: "Переход в тему «Контрольные по математике» — контрольные по столбику.",
-        text: "Контрольные по столбику — в отдельной теме «Контрольные по математике»: готовые листы и конструктор, решение на экране или на распечатанном листе. Если тема не установлена, откроется каталог с ней.",
+        summary: "Переход в тему «Листы по математике» — контрольные по столбику.",
+        text: "Контрольные по столбику — в отдельной теме «Листы по математике»: готовые листы и конструктор, решение на экране или на распечатанном листе. Если тема не установлена, откроется каталог с ней.",
         goal: "Взрослый проверяет, решает ли ребёнок примеры в столбик сам, без пошаговых подсказок тренажёра.",
       },
       params: {},
@@ -2323,7 +2323,7 @@ function orderAdditionSubtractionModes(modes) {
 }
 
 // Preserves manifest mode order; only appends default modes absent from manifest
-// A link to «Контрольные по математике» stands where the check it replaces stood, even when the
+// A link to «Листы по математике» stands where the check it replaces stood, even when the
 // deck's own manifest lists its modes (a default the manifest lacks would go last otherwise).
 function placeTopicLinks(modes) {
   const links = modes.filter((m) => m.type === "topic_link" && m.replaces && modes.some((x) => x.id === m.replaces));

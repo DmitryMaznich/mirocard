@@ -59,7 +59,8 @@ export function reshuffleLoopTasks(tasks) {
 const ADVANCE_ONLY_TYPES = new Set(["pair_intro", "season_overview"]);
 
 export function createSessionState(tasks, mode, studentId, topicId, topicVersion, conceptIds, textId = null, isDeckMode = false, answersPerStar = 1, strictStars = true, rewardPolicy = undefined) {
-  const rawAps = Math.max(1, Math.min(3, Math.round(answersPerStar ?? 1)));
+  const fixedRewardStreak = mode.fixedRewardStreak === true;
+  const rawAps = fixedRewardStreak ? 1 : Math.max(1, Math.min(3, Math.round(answersPerStar ?? 1)));
   const evaluableCount = tasks.filter(t => !ADVANCE_ONLY_TYPES.has(t.type)).length;
   // Cap so 5 stars can always be earned within the available evaluable tasks.
   // Math.floor(evaluableCount / 5) = 0 when there are fewer than 5 tasks → cap to 1.
@@ -77,8 +78,8 @@ export function createSessionState(tasks, mode, studentId, topicId, topicVersion
     conceptIds,
     isDeckMode,
     answersPerStar: effectiveAps,
-    strictStars: !!strictStars,
-    ...(rewardPolicy ? { rewardPolicy } : {}),
+    strictStars: fixedRewardStreak || !!strictStars,
+    ...(rewardPolicy ? { rewardPolicy: fixedRewardStreak ? { ...rewardPolicy, lossMode: "all" } : rewardPolicy } : {}),
     correctCount: 0,
     incorrectCount: 0,
     streakCount: 0,

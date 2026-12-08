@@ -1,0 +1,575 @@
+{
+  "meta": {
+    "id": "word_problems",
+    "renderer": "word_problems",
+    "version": "0.1.1",
+    "title": "Задачи",
+    "description": "Короткие задачи на сложение и вычитание в пределах 10.",
+    "avatar": "media/bird-arrives-before.webp",
+    "about": {
+      "summary": "Ребёнок читает задачу, определяет, что изменилось, и записывает решение."
+    }
+  },
+  "modes": [
+    {
+      "id": "before_after",
+      "type": "word_problem_before_after",
+      "evaluation": "auto",
+      "defaultCardId": "bird-arrives",
+      "allCards": true,
+      "hideConceptPicker": true,
+      "loop": true,
+      "reshuffleOnLoop": true,
+      "fixedRewardStreak": true,
+      "ui": {
+        "title": "1. Было — стало"
+      },
+      "params": {
+        "actions": {
+          "type": "enum",
+          "values": [
+            "add",
+            "subtract",
+            "mixed"
+          ],
+          "default": "mixed",
+          "label": {
+            "ru": "Действия"
+          },
+          "labels": {
+            "ru": {
+              "add": "Сложение",
+              "subtract": "Вычитание",
+              "mixed": "Смешанные"
+            }
+          }
+        }
+      },
+      "methodology": {
+        "text": "Ребёнок находит начальное число, выбирает знак действия, вводит изменение и вычисляет ответ.",
+        "tips": [
+          "Нажмите на название шага, чтобы подсветить подсказку в тексте задачи."
+        ]
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "bird-arrives",
+      "conceptId": "bird-arrives",
+      "before": [
+        "На ветке сидела ",
+        {
+          "field": 0,
+          "text": "1"
+        },
+        " птичка."
+      ],
+      "change": [
+        "К ней ",
+        {
+          "field": 1,
+          "text": "прилетела"
+        },
+        " ещё ",
+        {
+          "field": 2,
+          "text": "1 птичка"
+        },
+        "."
+      ],
+      "question": "Сколько птичек стало на ветке?",
+      "changeLabel": "Сколько прилетело?",
+      "a": 1,
+      "operator": "+",
+      "b": 1,
+      "answer": 2,
+      "result": "2 птички.",
+      "illustration": {
+        "before": "1 птичка на ветке.",
+        "after": "2 птички.",
+        "images": [
+          "media/bird-arrives-before.webp",
+          "media/bird-arrives-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "bird-leaves",
+      "conceptId": "bird-leaves",
+      "before": [
+        "На ветке сидели ",
+        {
+          "field": 0,
+          "text": "4"
+        },
+        " птички."
+      ],
+      "change": [
+        {
+          "field": 2,
+          "text": "Одна"
+        },
+        " ",
+        {
+          "field": 1,
+          "text": "улетела"
+        },
+        "."
+      ],
+      "question": "Сколько птичек осталось на ветке?",
+      "changeLabel": "Сколько улетело?",
+      "a": 4,
+      "operator": "−",
+      "b": 1,
+      "answer": 3,
+      "result": "3 птички.",
+      "illustration": {
+        "before": "4 птички на ветке.",
+        "after": "3 птички.",
+        "images": [
+          "media/bird-leaves-before.webp",
+          "media/bird-leaves-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "pears",
+      "conceptId": "pears",
+      "before": [
+        "В корзине было ",
+        {
+          "field": 0,
+          "text": "7"
+        },
+        " груш."
+      ],
+      "change": [
+        "Маша ",
+        {
+          "field": 1,
+          "text": "взяла"
+        },
+        " ",
+        {
+          "field": 2,
+          "text": "1 грушу"
+        },
+        "."
+      ],
+      "question": "Сколько груш осталось в корзине?",
+      "changeLabel": "Сколько взяли?",
+      "a": 7,
+      "operator": "−",
+      "b": 1,
+      "answer": 6,
+      "result": "6 груш.",
+      "illustration": {
+        "before": "7 груш в корзине.",
+        "after": "6 груш.",
+        "images": [
+          "media/pears-before.webp",
+          "media/pears-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "pencils",
+      "conceptId": "pencils",
+      "before": [
+        "В пенале было ",
+        {
+          "field": 0,
+          "text": "8"
+        },
+        " карандашей."
+      ],
+      "change": [
+        "Лена ",
+        {
+          "field": 1,
+          "text": "положила ещё"
+        },
+        " ",
+        {
+          "field": 2,
+          "text": "1 карандаш"
+        },
+        "."
+      ],
+      "question": "Сколько карандашей стало в пенале?",
+      "changeLabel": "Сколько положили?",
+      "a": 8,
+      "operator": "+",
+      "b": 1,
+      "answer": 9,
+      "result": "9 карандашей.",
+      "illustration": {
+        "before": "8 карандашей в пенале.",
+        "after": "9 карандашей.",
+        "images": [
+          "media/pencils-before.webp",
+          "media/pencils-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "blocks",
+      "conceptId": "blocks",
+      "before": [
+        "На ковре лежало ",
+        {
+          "field": 0,
+          "text": "6"
+        },
+        " кубиков."
+      ],
+      "change": [
+        "Миша ",
+        {
+          "field": 1,
+          "text": "положил ещё"
+        },
+        " ",
+        {
+          "field": 2,
+          "text": "1 кубик"
+        },
+        "."
+      ],
+      "question": "Сколько кубиков стало на ковре?",
+      "changeLabel": "Сколько положили?",
+      "a": 6,
+      "operator": "+",
+      "b": 1,
+      "answer": 7,
+      "result": "7 кубиков.",
+      "illustration": {
+        "before": "6 кубиков на ковре.",
+        "after": "7 кубиков.",
+        "images": [
+          "media/blocks-before.webp",
+          "media/blocks-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "books",
+      "conceptId": "books",
+      "before": [
+        "На столе лежало ",
+        {
+          "field": 0,
+          "text": "8"
+        },
+        " книг."
+      ],
+      "change": [
+        "Митя ",
+        {
+          "field": 1,
+          "text": "взял"
+        },
+        " ",
+        {
+          "field": 2,
+          "text": "2 книги"
+        },
+        "."
+      ],
+      "question": "Сколько книг осталось на столе?",
+      "changeLabel": "Сколько взяли?",
+      "a": 8,
+      "operator": "−",
+      "b": 2,
+      "answer": 6,
+      "result": "6 книг.",
+      "illustration": {
+        "before": "8 книг на столе.",
+        "after": "6 книг.",
+        "images": [
+          "media/books-before.webp",
+          "media/books-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "cookies",
+      "conceptId": "cookies",
+      "before": [
+        "На тарелке было ",
+        {
+          "field": 0,
+          "text": "9"
+        },
+        " печений."
+      ],
+      "change": [
+        "Маша ",
+        {
+          "field": 1,
+          "text": "взяла"
+        },
+        " ",
+        {
+          "field": 2,
+          "text": "2 печенья"
+        },
+        "."
+      ],
+      "question": "Сколько печений осталось на тарелке?",
+      "changeLabel": "Сколько взяли?",
+      "a": 9,
+      "operator": "−",
+      "b": 2,
+      "answer": 7,
+      "result": "7 печений.",
+      "illustration": {
+        "before": "9 печений на тарелке.",
+        "after": "7 печений.",
+        "images": [
+          "media/cookies-before.webp",
+          "media/cookies-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "stickers",
+      "conceptId": "stickers",
+      "before": [
+        "У Иры было ",
+        {
+          "field": 0,
+          "text": "8"
+        },
+        " наклеек."
+      ],
+      "change": [
+        "Она ",
+        {
+          "field": 1,
+          "text": "дала подруге"
+        },
+        " ",
+        {
+          "field": 2,
+          "text": "2 наклейки"
+        },
+        "."
+      ],
+      "question": "Сколько наклеек осталось у Иры?",
+      "changeLabel": "Сколько дала подруге?",
+      "a": 8,
+      "operator": "−",
+      "b": 2,
+      "answer": 6,
+      "result": "6 наклеек.",
+      "illustration": {
+        "before": "Все 8 наклеек лежат перед Ирой. Перед подругой пусто.",
+        "after": "Перед Ирой 6 наклеек. Перед подругой лежат 2 наклейки, которые дала Ира.",
+        "images": [
+          "media/stickers-before.webp",
+          "media/stickers-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "boys-leave",
+      "conceptId": "boys-leave",
+      "before": [
+        "На площадке играли ",
+        {
+          "field": 0,
+          "text": "8"
+        },
+        " мальчиков."
+      ],
+      "change": [
+        {
+          "field": 2,
+          "text": "Два мальчика"
+        },
+        " ",
+        {
+          "field": 1,
+          "text": "ушли"
+        },
+        " домой."
+      ],
+      "question": "Сколько мальчиков осталось на площадке?",
+      "changeLabel": "Сколько ушло?",
+      "a": 8,
+      "operator": "−",
+      "b": 2,
+      "answer": 6,
+      "result": "6 мальчиков.",
+      "illustration": {
+        "before": "8 мальчиков на площадке.",
+        "after": "6 мальчиков.",
+        "images": [
+          "media/boys-leave-before.webp",
+          "media/boys-leave-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "boys-arrive",
+      "conceptId": "boys-arrive",
+      "before": [
+        "На площадке играли ",
+        {
+          "field": 0,
+          "text": "4"
+        },
+        " мальчика."
+      ],
+      "change": [
+        {
+          "field": 1,
+          "text": "Пришли"
+        },
+        " ещё ",
+        {
+          "field": 2,
+          "text": "3 мальчика"
+        },
+        "."
+      ],
+      "question": "Сколько мальчиков стало на площадке?",
+      "changeLabel": "Сколько пришло?",
+      "a": 4,
+      "operator": "+",
+      "b": 3,
+      "answer": 7,
+      "result": "7 мальчиков.",
+      "illustration": {
+        "before": "4 мальчика на площадке.",
+        "after": "7 мальчиков.",
+        "images": [
+          "media/boys-arrive-before.webp",
+          "media/boys-arrive-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "nuts",
+      "conceptId": "nuts",
+      "before": [
+        "У белки было ",
+        {
+          "field": 0,
+          "text": "7"
+        },
+        " орехов."
+      ],
+      "change": [
+        "Она ",
+        {
+          "field": 1,
+          "text": "съела"
+        },
+        " ",
+        {
+          "field": 2,
+          "text": "6 орехов"
+        },
+        "."
+      ],
+      "question": "Сколько орехов осталось у белки?",
+      "changeLabel": "Сколько съела?",
+      "a": 7,
+      "operator": "−",
+      "b": 6,
+      "answer": 1,
+      "result": "1 орех.",
+      "illustration": {
+        "before": "7 орехов рядом с белкой.",
+        "after": "1 орех.",
+        "images": [
+          "media/nuts-before.webp",
+          "media/nuts-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "balls",
+      "conceptId": "balls",
+      "before": [
+        "На поле лежало ",
+        {
+          "field": 0,
+          "text": "8"
+        },
+        " мячей."
+      ],
+      "change": [
+        "Дети ",
+        {
+          "field": 1,
+          "text": "убрали"
+        },
+        " ",
+        {
+          "field": 2,
+          "text": "7 мячей"
+        },
+        "."
+      ],
+      "question": "Сколько мячей осталось на поле?",
+      "changeLabel": "Сколько убрали?",
+      "a": 8,
+      "operator": "−",
+      "b": 7,
+      "answer": 1,
+      "result": "1 мяч.",
+      "illustration": {
+        "before": "8 мячей на поле.",
+        "after": "1 мяч.",
+        "images": [
+          "media/balls-before.webp",
+          "media/balls-after.webp"
+        ]
+      }
+    },
+    {
+      "id": "cars",
+      "conceptId": "cars",
+      "before": [
+        "У Сени было ",
+        {
+          "field": 0,
+          "text": "7"
+        },
+        " машинок."
+      ],
+      "change": [
+        "Он ",
+        {
+          "field": 1,
+          "text": "дал сестре"
+        },
+        " ",
+        {
+          "field": 2,
+          "text": "3 машинки"
+        },
+        "."
+      ],
+      "question": "Сколько машинок осталось у Сени?",
+      "changeLabel": "Сколько дал сестре?",
+      "a": 7,
+      "operator": "−",
+      "b": 3,
+      "answer": 4,
+      "result": "4 машинки.",
+      "illustration": {
+        "before": "7 игрушечных машинок.",
+        "after": "4 машинки.",
+        "images": [
+          "media/cars-before.webp",
+          "media/cars-after.webp"
+        ]
+      }
+    }
+  ]
+}

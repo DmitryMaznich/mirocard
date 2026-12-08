@@ -1,4 +1,4 @@
-// «Контрольные по математике» (math_tests): the catalogue of blocks.
+// «Листы по математике» (math_tests): the catalogue of blocks.
 // A block is one kind of task with its own settings and its own seed, so changing one block never
 // changes the examples of another. Each kind says how its examples are made (`build`) and which
 // settings its panel shows (`fields`). New areas (comparison, word problems, multiplication…) are

@@ -11,6 +11,7 @@ export const CATALOG_CATEGORIES = {
   vowel_consonant_ru:       "Чтение",
   magnetic_alphabet:        "Чтение",
   learn_slovene:            "Чтение",
+  word_problems:            "Математика",
   comparison:               "Математика",
   comparison_language_pilot: "Математика",
   math_houses:              "Математика",

@@ -26,6 +26,7 @@ writeFileSync(path.join(decksDir, "free_deck_v1.zip"), "FREE-ZIP-BYTES");
 writeFileSync(path.join(decksDir, "paid_deck_v1.zip"), "PAID-ZIP-BYTES");
 writeFileSync(path.join(decksDir, "beta_deck_v1.zip"), "BETA-ZIP-BYTES");
 writeFileSync(path.join(decksDir, "personal_deck_v1.zip"), "PERSONAL-ZIP-BYTES");
+writeFileSync(path.join(decksDir, "owner_trial_v1.zip"), "OWNER-TRIAL-ZIP-BYTES");
 writeFileSync(path.join(decksDir, "hidden_deck_v1.zip"), "HIDDEN-ZIP-BYTES");
 writeFileSync(path.join(decksDir, "archived_deck_v1.zip"), "ARCHIVED-ZIP-BYTES");
 
@@ -50,6 +51,10 @@ const catalog = {
     {
       id: "personal_deck", version: "1", status: "individual", access: "paid",
       url: "./decks/personal_deck_v1.zip", title: { ru: "Личная" },
+    },
+    {
+      id: "owner_trial", version: "1", status: "individual", access: "paid", assignedOnly: true,
+      url: "./decks/owner_trial_v1.zip", title: { ru: "Личная проба" },
     },
     {
       id: "hidden_deck", version: "1", status: "hidden", access: "paid",
@@ -97,7 +102,7 @@ async function registerAndLogin({ allAccess = false, catalogAllAccess = false } 
 
   const registerRes = await fetch(`${base}/api/auth/register`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": `192.0.2.${registerSeq}` },
     body: JSON.stringify({
       email, password, firstName: "Test", role: "parent",
       referralSource: "other", consentPersonalData: true,
@@ -371,6 +376,25 @@ test("catalog_all_access lets a developer inspect and use every catalog publicat
   }
 });
 
+
+test("an assigned-only trial requires a live individual assignment to be seen or downloaded", async () => {
+  const { assignAccountTopic, grantAccountTopic, revokeAccountTopicAssignment } = await import("../lib/account-repository.mjs");
+  const { accountId, token } = await registerAndLogin({ allAccess: true, catalogAllAccess: true });
+  const headers = { Authorization: `Bearer ${token}` };
+  const id = "owner_trial";
+  grantAccountTopic(db, accountId, { topicId: id, topicVersion: "1" });
+  const listing = async () => (await (await fetch(`${base}/api/decks/catalog`, { headers })).json()).decks.some(d => d.id === id);
+  const download = () => fetch(`${base}/api/decks/${id}/download`, { headers });
+  assert.equal(await listing(), false);
+  assert.equal((await download()).status, 403);
+  assert.equal((await fetch(`${base}/decks/owner_trial_v1.zip`)).status, 404);
+  assignAccountTopic(db, accountId, { topicId: id, assignedAs: "individual" });
+  assert.equal(await listing(), true);
+  assert.equal(await (await download()).text(), "OWNER-TRIAL-ZIP-BYTES");
+  revokeAccountTopicAssignment(db, accountId, id);
+  assert.equal(await listing(), false);
+  assert.equal((await download()).status, 403);
+});
 
 test("archive is admin-only despite free access, assignment, ownership and catalog_all_access", async () => {
   const staticRes = await fetch(base + "/decks/archived_deck_v1.zip");

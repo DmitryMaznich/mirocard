@@ -2,6 +2,7 @@ import { draftSolved } from "./draft.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppStore } from "@/core/store";
 import { useAdultVideoBonus } from "@/features/rewards/useAdultVideoBonus";
+import MathNumpad from "@/shared/components/math-numpad/MathNumpad.jsx";
 import SheetSvg from "./SheetSvg";
 import { layoutTest, blanksOf, itemText, answerText } from "./layout.js";
 import { blockTitle, isAnswerRight } from "./blocks.js";
@@ -15,62 +16,7 @@ import { IconBack, IconVideo } from "./icons";
 const CELL_PX = { wide: 46, narrow: 40 }; // +20 % (owner, 2026-12-06: was 38 / 34; 2026-12-03: 32 / 28; 2026-11-30: 27 / 24)
 const MIN_CELL_PX = 22; // a slightly wider example gets cells this small before it is broken into lines
 
-const SIGN_KEYS = [{ v: "add", label: "+", aria: "Плюс" }, { v: "subtract", label: "−", aria: "Минус" }];
-const CMP_KEYS = [{ v: "<", label: "<", aria: "Меньше" }, { v: "=", label: "=", aria: "Равно" }, { v: ">", label: ">", aria: "Больше" }];
 const SIGN_VALUES = { sign: ["add", "subtract"], cmp: ["<", ">", "="] };
-
-// The keypad (owner, 2026-12-01: modern keys, pictograms instead of words, no «↑ сверху» — a mark over a column
-// is reached by a tap on its cell). Fixed places: the digits as a ten-frame, 1 2 3 4 5 / 6 7 8 9 0 (Nunito,
-// upright — Primo is the sheet's); then the sign block if the sheet has signs (+ − / < = >); then the two
-// service keys — «Дальше» (teal, a solid arrow) on top, «Стереть» (light, the delete-left pictogram) under it.
-// Keys that don't fit the focused box stay in place, dimmed. The pad stands clear of the bottom edge: the
-// system Back of some Android tablets is right under it.
-// the same key again within this time is ignored: perseverative double taps, tremor, the edge of a palm
-const REPEAT_MS = 250;
-const IconNext = () => (
-  <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
-    <path fill="currentColor" d="M4.5 10.4h10.3l-3.7-3.7a1.6 1.6 0 0 1 2.26-2.26l6.43 6.43a1.6 1.6 0 0 1 0 2.26l-6.43 6.43a1.6 1.6 0 0 1-2.26-2.26l3.7-3.7H4.5a1.6 1.6 0 0 1 0-3.2z" />
-  </svg>
-);
-const IconErase = () => (
-  <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9.6 5h9.9A2.5 2.5 0 0 1 22 7.5v9a2.5 2.5 0 0 1-2.5 2.5H9.6a2 2 0 0 1-1.48-.66L2.6 12.67a1 1 0 0 1 0-1.34l5.52-6.67A2 2 0 0 1 9.6 5z" fill="currentColor" fillOpacity=".08" />
-    <path d="m12.5 9.5 5 5m0-5-5 5" />
-  </svg>
-);
-function Numpad({ kind, kinds, onDigit, onSign, onErase, onNext }) {
-  const last = useRef({ id: null, at: -Infinity });
-  // called from a click only; the time is the event's own
-  function press(e, id, fn, arg) {
-    const now = e.timeStamp;
-    if (last.current.id === id && now - last.current.at < REPEAT_MS) return;
-    last.current = { id, at: now };
-    fn(arg);
-  }
-  const showCmp = kinds.has("cmp");
-  const showSign = kinds.has("sign");
-  const signs = [...(showSign ? SIGN_KEYS.map((k) => ({ ...k, kind: "sign" })) : []), ...(showCmp ? CMP_KEYS.map((k) => ({ ...k, kind: "cmp" })) : [])];
-  return (
-    <div className={`mt-pad${kind !== "num" ? " is-sign" : ""}`} role="group" aria-label="Клавиатура">
-      <div className="mt-pad-digits">
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => (
-          <button key={d} type="button" className="mt-key mt-key--digit" disabled={kind !== "num"} onClick={(e) => press(e, `d${d}`, onDigit, String(d))}>{d}</button>
-        ))}
-      </div>
-      {signs.length > 0 && (
-        <div className="mt-pad-signs" style={{ "--mt-sign-cols": Math.min(signs.length, 3) }}>
-          {signs.map((k) => (
-            <button key={k.v} type="button" className={`mt-key mt-key--sign${kind === k.kind ? " is-active" : ""}`} disabled={kind !== k.kind} onClick={(e) => press(e, `s${k.v}`, onSign, k.v)} aria-label={k.aria}>{k.label}</button>
-          ))}
-        </div>
-      )}
-      <div className="mt-pad-side">
-        <button type="button" className="mt-key mt-key--erase" onClick={(e) => press(e, "erase", onErase)} aria-label="Стереть" title="Стереть"><IconErase /></button>
-        <button type="button" className="mt-key mt-key--next" onClick={(e) => press(e, "next", onNext)} aria-label="Дальше" title="Дальше"><IconNext /></button>
-      </div>
-    </div>
-  );
-}
 
 // «Решать на экране»: the same sheet, the child fills the boxes with the keypad at the bottom (one
 // digit per cell; + and − for a sign box, < = > for a comparison). «Проверить» marks everything at once: right boxes green,
@@ -401,7 +347,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
 
   const prizeButton = prize === "ready" && (
     <button type="button" className="mt-prize" onClick={() => {
-      if (videoBonus.request({ title: "Контрольная решена — молодец!", onComplete: () => setPrize("used"), onCancel: () => setPrize("ready") })) setPrize("watching");
+      if (videoBonus.request({ title: "Лист решён — молодец!", onComplete: () => setPrize("used"), onCancel: () => setPrize("ready") })) setPrize("watching");
     }}><IconVideo />Смотреть видео</button>
   );
   const scoreCard = checked && (
@@ -416,9 +362,9 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   return (
     <div className={`screen mt-root mt-solve${narrow ? " mt-solve--phone" : ""}${checked ? " is-checked" : ""}`} data-testid="math-tests-solve">
       <div className="screen-header mt-header">
-        <button className="back-btn" onClick={requestExit} aria-label="Выйти из контрольной"><IconBack /></button>
+        <button className="back-btn" onClick={requestExit} aria-label="Выйти из листа"><IconBack /></button>
         <div className="mt-solve-title">
-          <b>{test.title || "Контрольная"}</b>
+          <b>{test.title || "Лист"}</b>
           {!checked && <span className="mt-progress"><span className="mt-progress-bar"><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? "" : "заполнено "}{filled} из {graded.length}{!narrow && live ? ` · проверка ${checkMode === "now" ? "сразу" : "после блока"}` : ""}</span>}
           {checked && <span className="mt-progress">{live ? "с первого раза" : "верно"} {right} из {graded.length}</span>}
         </div>
@@ -469,9 +415,9 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
       </div>
 
       {asking && (
-        <div className="mt-modal" role="dialog" aria-modal="true" aria-label="Выйти из контрольной?">
+        <div className="mt-modal" role="dialog" aria-modal="true" aria-label="Выйти из листа?">
           <div className="mt-modal-card mt-exit-card">
-            <h2>Выйти из контрольной?</h2>
+            <h2>Выйти из листа?</h2>
             <p>Всё, что написано, сохранится — потом можно продолжить с этого места.</p>
             <button type="button" className="mt-solve-btn mt-exit-stay" onClick={() => setAsking(false)}>Решать дальше</button>
             <button type="button" className="mt-ghost-btn mt-exit-leave" onClick={() => { setAsking(false); onBack(); }}>Выйти</button>
@@ -480,7 +426,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
           </div>
         </div>
       )}
-      {!checked && <Numpad kind={focusKind} kinds={kinds} onDigit={typeDigit} onSign={typeSign} onErase={erase} onNext={goNext} />}
+      {!checked && <MathNumpad kind={focusKind} kinds={kinds} onDigit={typeDigit} onSign={typeSign} onErase={erase} onNext={goNext} />}
       {checked && narrow && (
         <div className="mt-phone-actions">
           <button type="button" className="mt-ghost-btn" onClick={restart}>Заново</button>

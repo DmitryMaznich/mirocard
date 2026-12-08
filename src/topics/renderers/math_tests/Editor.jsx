@@ -143,8 +143,8 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
 
   const header = (
     <div className="screen-header mt-header">
-      <button className="back-btn" onClick={onBack} aria-label="К списку контрольных"><BackArrowIcon /></button>
-      <input className={`mt-title-input${isAutoTitle(test.title) ? " mt-title-input--suggest" : ""}`} title={isAutoTitle(test.title) ? "Название дано само — можно заменить своим" : undefined} value={test.title} onChange={(e) => set(() => ({ title: e.target.value }), { typing: true })} placeholder="Без названия" aria-label="Название контрольной" />
+      <button className="back-btn" onClick={onBack} aria-label="К списку листов"><BackArrowIcon /></button>
+      <input className={`mt-title-input${isAutoTitle(test.title) ? " mt-title-input--suggest" : ""}`} title={isAutoTitle(test.title) ? "Название дано само — можно заменить своим" : undefined} value={test.title} onChange={(e) => set(() => ({ title: e.target.value }), { typing: true })} placeholder="Без названия" aria-label="Название листа" />
       <button type="button" className="mt-hist" onClick={onUndo} disabled={!canUndo} aria-label="Отменить" title="Отменить"><IconUndo /></button>
       <button type="button" className="mt-hist" onClick={onRedo} disabled={!canRedo} aria-label="Вернуть" title="Вернуть"><IconRedo /></button>
       {narrow && <button type="button" className="mt-solve-btn mt-solve-btn--sm" onClick={onSolve} disabled={total === 0}>Решать</button>}
@@ -155,7 +155,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   const [noteClosed, setNoteClosed] = useState(false);
   const note = draftNote && !noteClosed && (
     <div className="mt-editor-note" role="note">
-      <span>Ученик начал решать эту контрольную и не закончил. Можно менять — тогда следующее решение начнётся заново, с новым листом.</span>
+      <span>Ученик начал решать этот лист и не закончил. Можно менять — тогда следующее решение начнётся заново, с новым листом.</span>
       <button type="button" className="mt-editor-note-close" aria-label="Закрыть" onClick={() => setNoteClosed(true)}>×</button>
     </div>
   );
@@ -175,7 +175,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     {/* one button for other numbers, the whole sheet (2026-11-30; was «Другие» per block and «Перемешать») */}
     <Tool label="Новые числа во всех заданиях — те же настройки" caption="Новые числа" onClick={reseedAll} disabled={!test.blocks.length}><IconDice /></Tool>
     <Tool
-      label={test.locked ? "Числа закреплены: контрольная решается ровно такой. Нажмите — при каждом решении будут новые числа" : "При каждом решении новые числа. Нажмите — закрепить эти"}
+      label={test.locked ? "Числа закреплены: лист решается ровно таким. Нажмите — при каждом решении будут новые числа" : "При каждом решении новые числа. Нажмите — закрепить эти"}
       caption={test.locked ? "Закреплено" : "Закрепить"}
       on={test.locked}
       onClick={() => set((t) => ({ locked: !t.locked }))}

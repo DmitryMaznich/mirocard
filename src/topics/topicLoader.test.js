@@ -249,7 +249,7 @@ describe("importTopic — valid cases", () => {
       "fingers_count",
       "operation_result",
       "operation_chain",
-      "operation_tests_link", // the check → «Контрольные по математике» (2026-11-16)
+      "operation_tests_link", // the check → «Листы по математике» (2026-11-16)
       "operation_worksheet", // retired
       "operation_missing_term",
       "operation_audio", // a default since 2026-11-25 (its settings are code-owned)
@@ -892,7 +892,7 @@ describe("getTopicRecord + listTopicRecords + deleteTopicRecord", () => {
     // as leftover "custom" modes.
     expect(record.modes.map((m) => m.id)).toEqual([
       "column_arithmetic",
-      "column_tests_link", // the check moved to «Контрольные по математике» (2026-11-16)
+      "column_tests_link", // the check moved to «Листы по математике» (2026-11-16)
       "column_copy", // retired: out of the mode lists, old plans still resolve
     ]);
 

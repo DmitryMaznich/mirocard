@@ -17,7 +17,7 @@ export default function PaperDialog({ total, onClose, onRecord }) {
   if (videoBonus.modal) return videoBonus.modal;
   const done = () => {
     onRecord(mistakes);
-    if (!video || !videoBonus.request({ title: "Контрольная решена — молодец!", onComplete: onClose, onCancel: onClose })) onClose();
+    if (!video || !videoBonus.request({ title: "Лист решён — молодец!", onComplete: onClose, onCancel: onClose })) onClose();
   };
   const step = (d) => setMistakes((m) => Math.max(0, Math.min(total, (m ?? 0) + d)));
   return (

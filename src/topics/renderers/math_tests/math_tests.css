@@ -1,4 +1,4 @@
-/* «Контрольные по математике» (math_tests). Looks like the «Печатные буквы» constructor (cream
+/* «Листы по математике» (math_tests). Looks like the «Печатные буквы» constructor (cream
    strips, teal accent, the block tier in blue), its own `mt-` classes. Screen-edge bars reserve the
    iOS safe areas (--app-safe-*). */
 .mt-root {
@@ -227,40 +227,6 @@
 /* keypad */
 .mt-phone-actions { flex: 0 0 auto; display: flex; gap: 10px; justify-content: center; padding: 10px calc(12px + var(--app-safe-right, 0px)) calc(12px + var(--app-safe-bottom, 0px)) calc(12px + var(--app-safe-left, 0px)); background: #fff; border-top: 1px solid var(--mt-line); }
 .mt-phone-actions > * { flex: 1 1 0; }
-
-/* ---------- keypad (interim; brief: docs/math-tests-keypad-brief.md) ----------
-   Stands clear of the bottom edge (28px + the safe area): on some Android tablets the system Back and
-   menu buttons sit right under it. «Стереть» on top of the right column, «Дальше» under it (owner, 2026-12-01). */
-/* the keypad (2026-12-01): white keys with a soft 3D edge that sinks when pressed, upright Nunito digits,
-   pictograms for the service keys; teal only for «Дальше» and the active sign group */
-.mt-pad { flex: 0 0 auto; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 14px calc(14px + var(--app-safe-right, 0px)) calc(30px + var(--app-safe-bottom, 0px)) calc(14px + var(--app-safe-left, 0px)); background: #f4f2ec; border-top: 1px solid var(--mt-line); }
-.mt-pad-digits { display: grid; grid-template-columns: repeat(5, 64px); grid-auto-rows: 64px; gap: 10px; }
-.mt-pad-signs { display: grid; grid-template-columns: repeat(var(--mt-sign-cols, 2), 64px); grid-auto-rows: 64px; gap: 10px; }
-.mt-pad-side { display: grid; grid-template-columns: 92px; grid-auto-rows: 64px; gap: 10px; }
-.mt-key { display: grid; place-items: center; height: 100%; padding: 0; border: 0; border-radius: 16px; background: #fff; color: var(--mt-ink); font: 900 30px/1 Nunito, system-ui, sans-serif; box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6, 0 4px 10px rgba(30,40,38,.06); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .06s, box-shadow .06s, background .12s; }
-.mt-key:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #dde5e3, 0 0 0 #cfd9d6; }
-.mt-key:disabled { opacity: .3; cursor: default; box-shadow: inset 0 0 0 1.5px #dde5e3; }
-.mt-key--sign { color: var(--mt-teal-dark); font-size: 32px; }
-.mt-key--sign.is-active { background: var(--mt-teal-soft); box-shadow: inset 0 0 0 2px var(--mt-teal), 0 3px 0 #a9cfc8; }
-.mt-key--next { background: var(--mt-teal); color: #fff; box-shadow: 0 3px 0 var(--mt-teal-dark), 0 4px 10px rgba(42,107,96,.25); }
-.mt-key--next:active:not(:disabled) { box-shadow: 0 0 0 var(--mt-teal-dark); }
-.mt-key--erase { color: #45524f; background: #fbfbf9; }
-.mt-key svg { width: 34px; height: 34px; }
-/* phone and a tablet held upright: one grid — 1 2 3 4 5 «Стереть» / 6 7 8 9 0 «Дальше» (swapped by the owner, 2026-12-01) / the signs, if the sheet
-   has them, as a row of their own (five signs beside ten digits came out 30 px wide — no finger hits that) */
-.mt-solve--phone .mt-pad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr); grid-auto-rows: 56px; gap: 7px; box-sizing: border-box;
-  /* the strip is full width; the keys stay within 540 px in the middle (an upright tablet) */
-  padding: 10px max(calc(10px + var(--app-safe-right, 0px)), calc((100% - 540px) / 2)) calc(26px + var(--app-safe-bottom, 0px)) max(calc(10px + var(--app-safe-left, 0px)), calc((100% - 540px) / 2)); }
-.mt-solve--phone .mt-pad-digits, .mt-solve--phone .mt-pad-side { display: contents; }
-.mt-solve--phone .mt-key--digit:nth-child(-n+5) { grid-row: 1; }
-.mt-solve--phone .mt-key--digit:nth-child(n+6) { grid-row: 2; }
-.mt-solve--phone .mt-key--erase { grid-row: 1; grid-column: 6; }
-.mt-solve--phone .mt-key--next { grid-row: 2; grid-column: 6; }
-.mt-solve--phone .mt-pad-signs { grid-row: 3; grid-column: 1 / -1; display: flex; justify-content: center; gap: 7px; }
-.mt-solve--phone .mt-pad-signs .mt-key { flex: 0 1 64px; height: 56px; }
-.mt-solve--phone .mt-key { font-size: 27px; border-radius: 14px; }
-.mt-solve--phone .mt-key--sign { font-size: 30px; }
-.mt-solve--phone .mt-key svg { width: 30px; height: 30px; }
 
 /* «Выйти из контрольной?» — «Решать дальше» is the big default, «Выйти» the quiet one */
 .mt-exit-card { text-align: center; gap: 12px; }

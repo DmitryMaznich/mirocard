@@ -1,4 +1,4 @@
-// «Контрольные по математике», block «Пример» (`expr`): the example drawn as a mask, top to bottom, like a
+// «Листы по математике», block «Пример» (`expr`): the example drawn as a mask, top to bottom, like a
 // column in a notebook (owner, 2026-11-30; the prototype is docs/mockups/math-tests-constructor-2026-11-30/).
 // It replaces the separate kinds «Пример в одно действие», «Найди неизвестное», «Поставь знак», «Цепочка»
 // and «Сравни…»: they are ready masks (MASK_PRESETS).

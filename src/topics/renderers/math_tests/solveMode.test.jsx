@@ -23,12 +23,12 @@ describe("math_tests modes", () => {
     expect(generateTasks({ type: "constructor" })[0].type).toBe("math_tests_constructor");
   });
 
-  it("«Решить контрольную»: a ready sheet opens straight for solving, «Проверить» reports a lesson", async () => {
+  it("«Решить лист»: a ready sheet opens straight for solving, «Проверить» reports a lesson", async () => {
     window.localStorage.clear();
     const onSessionResult = vi.fn();
     const el = await mount(generateTasks({ type: "solve" })[0], onSessionResult);
-    expect(el.textContent).toContain("Решить контрольную");
-    expect(el.textContent).not.toContain("Новая контрольная");
+    expect(el.textContent).toContain("Решить лист");
+    expect(el.textContent).not.toContain("Новый лист");
     const open = el.querySelector('[aria-label="Решать «Разминка до 5»"]');
     await act(async () => open.click());
     expect(el.querySelector('[data-testid="math-tests-solve"]')).not.toBeNull();
@@ -42,32 +42,32 @@ describe("math_tests modes", () => {
     expect(r.total).toBeGreaterThan(0);
     expect(r.testTitle).toBe("Разминка до 5");
     expect(r.startedAt).toBeLessThanOrEqual(r.at);
-    // not copied into «Мои контрольные»
+    // not copied into «Мои листы»
     expect(JSON.parse(window.localStorage.getItem("mirocard:math_tests:tests") ?? "[]")).toHaveLength(0);
   });
 
-  it("«Новая контрольная» opened and closed without a change is not saved; the first change saves it", async () => {
+  it("«Новый лист» opened and closed without a change is not saved; the first change saves it", async () => {
     window.localStorage.clear();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const el = await mount(generateTasks({ type: "constructor" })[0], vi.fn());
     const tab = (t) => [...el.querySelectorAll("[role=tab]")].find((b) => b.textContent.startsWith(t));
-    const create = () => act(async () => [...el.querySelectorAll("button")].find((b) => b.textContent.includes("Новая контрольная")).click());
-    const back = () => act(async () => el.querySelector('[aria-label="К списку контрольных"]').click());
+    const create = () => act(async () => [...el.querySelectorAll("button")].find((b) => b.textContent.includes("Новый лист")).click());
+    const back = () => act(async () => el.querySelector('[aria-label="К списку листов"]').click());
     await create();
     await back();
     await act(async () => vi.advanceTimersByTime(1000));
-    expect(tab("Мои контрольные").textContent).toBe("Мои контрольные0");
+    expect(tab("Мои листы").textContent).toBe("Мои листы0");
     await create();
     await act(async () => el.querySelector('[aria-label="Строки «Имя» и «Дата» сверху листа"]').click());
     await act(async () => vi.advanceTimersByTime(1000));
     await back();
-    expect(tab("Мои контрольные").textContent).toBe("Мои контрольные1");
+    expect(tab("Мои листы").textContent).toBe("Мои листы1");
     vi.useRealTimers();
   });
 
-  it("the constructor still opens on «Мои контрольные» with «Новая контрольная»", async () => {
+  it("the constructor still opens on «Мои листы» with «Новый лист»", async () => {
     const el = await mount(generateTasks({ type: "constructor" })[0], vi.fn());
-    expect(el.textContent).toContain("Новая контрольная");
+    expect(el.textContent).toContain("Новый лист");
   });
 
   it("a ready sheet opened in the constructor is not saved until changed; then as «… — мой вариант»", async () => {
@@ -79,18 +79,18 @@ describe("math_tests modes", () => {
       await act(async () => tab("Готовые листы").click());
       await act(async () => el.querySelector('[aria-label="Открыть «Каждый день А»"]').click());
     };
-    const back = () => act(async () => el.querySelector('[aria-label="К списку контрольных"]').click());
+    const back = () => act(async () => el.querySelector('[aria-label="К списку листов"]').click());
     await openDaily();
     await back();
     await act(async () => vi.advanceTimersByTime(1000));
-    expect(tab("Мои контрольные").textContent).toBe("Мои контрольные0");
+    expect(tab("Мои листы").textContent).toBe("Мои листы0");
     for (let k = 0; k < 2; k++) {
       await openDaily();
       await act(async () => el.querySelector('[aria-label="Строки «Имя» и «Дата» сверху листа"]').click());
       await act(async () => vi.advanceTimersByTime(1000));
       await back();
     }
-    await act(async () => tab("Мои контрольные").click());
+    await act(async () => tab("Мои листы").click());
     // never under the ready sheet's own name
     expect(el.querySelector('[aria-label="Открыть «Каждый день А — мой вариант»"]')).not.toBeNull();
     expect(el.querySelector('[aria-label="Открыть «Каждый день А — мой вариант 2»"]')).not.toBeNull();

@@ -1,4 +1,4 @@
-// «Контрольные по математике»: a test document, where it is kept, and the ready sheets.
+// «Листы по математике»: a test document, where it is kept, and the ready sheets.
 // A test is { id, title, format, paper, nameLine, videoPrize, blocks, updatedAt, lastResult, basedOn }.
 // It is kept on this device (localStorage) and in the account (`math_tests:t:<id>` kv documents via
 // the `accountKv` prop); the newer copy wins. A deleted test stays as { id, deleted: true } so the
@@ -14,7 +14,7 @@ const LOCAL_KEY = "mirocard:math_tests:tests";
 export function normalizeTest(t) {
   return {
     id: t?.id ?? newId("t"),
-    title: typeof t?.title === "string" ? t.title.slice(0, 60) : "Контрольная работа",
+    title: typeof t?.title === "string" ? t.title.slice(0, 60) : "Лист по математике",
     format: FORMATS[t?.format] ? t.format : "a4",
     paper: PAPERS[t?.paper] ? t.paper : "cell",
     nameLine: t?.nameLine !== false,
@@ -60,7 +60,7 @@ export function structureOf(test) {
 // A new test is an empty sheet (owner, 2026-12-06: it opened with a block of an old kind, «Одно действие», that the
 // «Блок» menu no longer offers) — the adult adds the first block from the menu.
 export function newTest(patch = {}) {
-  return normalizeTest({ title: "Новая контрольная", blocks: [], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
+  return normalizeTest({ title: "Новый лист", blocks: [], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
 }
 
 // The sheet one attempt is solved on: a locked test as it is; an open one with every block's seed mixed

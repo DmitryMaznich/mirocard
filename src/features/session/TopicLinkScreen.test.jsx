@@ -9,7 +9,7 @@ import { openDb } from "@/core/db";
 import { importTopic, getTopicRecord } from "@/topics/topicLoader";
 import { isPickableMode } from "@/shared/utils/topicUtils";
 
-// «Контрольная работа» of «Столбик» moved to «Контрольные по математике» (2026-11-16): the mode list
+// «Контрольная работа» of «Столбик» moved to «Листы по математике» (2026-11-16): the mode list
 // shows a link instead of the old check; opening it lands on the link screen, not a session.
 vi.mock("@/core/linkUtils", () => ({ persistStudentTopicLink: vi.fn() }));
 vi.mock("@/features/timer/TimerContext", () => ({ useTimer: () => ({ markSessionStart: vi.fn() }) }));
@@ -58,11 +58,11 @@ it("not installed: the catalog opens on the topic", async () => {
   const button = [...host.querySelectorAll("button")].find((b) => b.textContent === "Установить тему");
   await act(async () => button.click());
   expect(useAppStore.getState().screen).toBe("topics");
-  expect(useAppStore.getState().topicLibraryQuery).toBe("Контрольные по математике");
+  expect(useAppStore.getState().topicLibraryQuery).toBe("Листы по математике");
 });
 
 it("installed: the topic opens", async () => {
-  mountWith([structuredClone(column), { meta: { id: "math_tests", title: { ru: "Контрольные по математике" } }, modes: [] }]);
+  mountWith([structuredClone(column), { meta: { id: "math_tests", title: { ru: "Листы по математике" } }, modes: [] }]);
   await act(async () => root.render(<ParamsScreen />));
   const button = [...host.querySelectorAll("button")].find((b) => b.textContent.startsWith("Открыть"));
   await act(async () => button.click());

@@ -28,7 +28,7 @@
           "en": "Addition and Subtraction"
         },
         "description": {
-          "ru": "Режимы сложения и вычитания: ребёнок показывает числа на пальцах, наблюдает добавление и убирание предметов, сам действует с фишками, связывает действие со знаком, выбирает знак в примере, считает примеры на пальцах, вычисляет результат примера в одно и в несколько действий, ищет неизвестное число и считает пример на слух. Контрольные по сложению и вычитанию — в теме «Контрольные по математике».",
+          "ru": "Режимы сложения и вычитания: ребёнок показывает числа на пальцах, наблюдает добавление и убирание предметов, сам действует с фишками, связывает действие со знаком, выбирает знак в примере, считает примеры на пальцах, вычисляет результат примера в одно и в несколько действий, ищет неизвестное число и считает пример на слух. Контрольные по сложению и вычитанию — в теме «Листы по математике».",
           "en": "Ten addition and subtraction modes: object actions, signs, single and chained expressions, missing numbers, written practice, and mental calculation from audio."
         },
         "url": "./decks/addition_subtraction_v1.9.5.zip",
@@ -38,7 +38,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "can_i_watch_tv",
@@ -59,7 +59,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "chat_with_mom",
@@ -86,7 +86,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "clothes_basic",
@@ -166,14 +166,14 @@
         "status": "release",
         "access": "paid",
         "description": {
-          "ru": "Пошаговый тренажёр сложения и вычитания в столбик: ребёнок сам ставит пример в столбик и решает его по разрядам — с переносом, займом и через ноль. Контрольные по столбику — в теме «Контрольные по математике». Десятки и единицы на монетах — в теме «Разряды числа», счёт на пальцах — в теме «Плюс и минус».",
+          "ru": "Пошаговый тренажёр сложения и вычитания в столбик: ребёнок сам ставит пример в столбик и решает его по разрядам — с переносом, займом и через ноль. Контрольные по столбику — в теме «Листы по математике». Десятки и единицы на монетах — в теме «Разряды числа», счёт на пальцах — в теме «Плюс и минус».",
           "en": "Seven modes progress from finger counting and tens-and-ones models to regrouping, column arithmetic, and independent written examples."
         },
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-08T10:09:58+00:00"
     },
     {
       "id": "comparison",
@@ -203,7 +203,7 @@
           "en": "Comparison"
         },
         "description": {
-          "ru": "Режимы сравнения количеств и чисел: зрительный выбор большей стороны, знакомство со знаками <, > и =, рисование и постановка знака, сравнение чисел в заданном порядке, подбор числа по условию и задачи с персонажами и предметами, включая «Всем хватает?» — сопоставление один к одному в жизни. Контрольные по сравнению — в теме «Контрольные по математике».",
+          "ru": "Режимы сравнения количеств и чисел: зрительный выбор большей стороны, знакомство со знаками <, > и =, рисование и постановка знака, сравнение чисел в заданном порядке, подбор числа по условию и задачи с персонажами и предметами, включая «Всем хватает?» — сопоставление один к одному в жизни. Контрольные по сравнению — в теме «Листы по математике».",
           "en": "Eight modes: compare quantities and numbers, choose or draw <, >, and =, order numbers, and compare objects in short stories, and match one to one in everyday scenes."
         },
         "url": "./decks/comparison_v2.57.1.zip",
@@ -213,7 +213,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "comparison_language_pilot",
@@ -301,7 +301,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "daily_orientation",
@@ -314,7 +314,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-06T09:11:42+00:00"
     },
     {
       "id": "drawing",
@@ -405,7 +405,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
+      "sourceUpdatedAt": "2026-12-04T08:14:11+00:00"
     },
     {
       "id": "feel_sick",
@@ -426,7 +426,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "first_then",
@@ -464,7 +464,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "games",
@@ -476,7 +476,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "good_night",
@@ -497,7 +497,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "help_me",
@@ -518,7 +518,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "im_hungry",
@@ -539,7 +539,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "latin_letters",
@@ -583,7 +583,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "learn_slovene",
@@ -630,7 +630,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "letter_writing",
@@ -671,7 +671,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "magnetic_alphabet",
@@ -711,7 +711,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "math_houses",
@@ -761,24 +761,24 @@
     {
       "id": "math_tests",
       "title": {
-        "ru": "Контрольные по математике",
-        "en": "Math Tests"
+        "ru": "Листы по математике",
+        "en": "Math Worksheets"
       },
-      "version": "0.2.0",
+      "version": "0.2.1",
       "renderer": "math_tests",
       "sources": [
-        "public/decks/math_tests_v0.2.0.zip",
+        "public/decks/math_tests_v0.2.1.zip",
         "src/topics/renderers/math_tests",
         "tools/math_tests/topic.json"
       ],
       "bundle": {
-        "version": "0.2.0",
-        "url": "./decks/math_tests_v0.2.0.zip",
+        "version": "0.2.1",
+        "url": "./decks/math_tests_v0.2.1.zip",
         "title": {
-          "ru": "Контрольные по математике",
-          "en": "Math Tests"
+          "ru": "Листы по математике",
+          "en": "Math Worksheets"
         },
-        "description": "Контрольные листы по математике: взрослый собирает лист из блоков-заданий (плюс и минус, сравнение, примеры в столбик), у каждого блока свои настройки. Лист печатается в PDF или решается прямо на экране с цифровой клавиатурой и проверкой.",
+        "description": "Листы по математике для тренировки, повторения слабых мест и проверки: взрослый собирает лист из блоков-заданий (плюс и минус, сравнение, примеры в столбик), у каждого блока свои настройки. Лист печатается в PDF или решается прямо на экране с цифровой клавиатурой и проверкой.",
         "renderer": "math_tests",
         "modes": 2,
         "cards": 5
@@ -786,15 +786,15 @@
       "builtin": false,
       "catalogEntry": {
         "id": "math_tests",
-        "version": "0.2.0",
-        "url": "./decks/math_tests_v0.2.0.zip",
+        "version": "0.2.1",
+        "url": "./decks/math_tests_v0.2.1.zip",
         "title": {
-          "ru": "Контрольные по математике",
-          "en": "Math Tests"
+          "ru": "Листы по математике",
+          "en": "Math Worksheets"
         },
         "description": {
-          "ru": "Контрольные листы по математике: конструктор из блоков (плюс и минус, сравнение, примеры в столбик) со своими настройками, цифры по клеткам как в тетради, и режим «Решить контрольную» — ребёнок решает лист на экране с клавиатурой, проверкой и видеопризом. Лист печатается в PDF с ответами.",
-          "en": "Math test builder: blocks of addition and subtraction tasks, digits in notebook cells; print to PDF or solve on screen with a keypad and a check."
+          "ru": "Листы по математике для тренировки, повторения слабых мест и проверки: конструктор из блоков (плюс и минус, сравнение, примеры в столбик) со своими настройками, цифры по клеткам как в тетради, и режим «Решить лист» — ребёнок решает лист на экране с клавиатурой, проверкой и видеопризом. Лист печатается в PDF с ответами.",
+          "en": "Math worksheet builder for practice, review and tests: blocks of addition and subtraction tasks, digits in notebook cells; print to PDF or solve on screen with a keypad and a check."
         },
         "status": "release",
         "access": "paid",
@@ -802,7 +802,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T15:00:15+00:00"
+      "sourceUpdatedAt": "2026-12-08T10:09:58+00:00"
     },
     {
       "id": "morning_greeting",
@@ -823,7 +823,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "multiplication",
@@ -931,7 +931,7 @@
           }
         }
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "my_people",
@@ -944,7 +944,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "opposites",
@@ -981,7 +981,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "people_names",
@@ -1027,7 +1027,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
+      "sourceUpdatedAt": "2026-12-04T08:14:11+00:00"
     },
     {
       "id": "phonetic_analysis",
@@ -1071,7 +1071,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "place_value",
@@ -1116,7 +1116,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "print_letters",
@@ -1162,7 +1162,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "print_materials",
@@ -1207,7 +1207,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "products_basic",
@@ -1264,7 +1264,7 @@
         "status": "release",
         "access": "paid"
       },
-      "sourceUpdatedAt": "2026-12-04T07:32:17+00:00"
+      "sourceUpdatedAt": "2026-12-04T08:14:11+00:00"
     },
     {
       "id": "propis",
@@ -1303,10 +1303,19 @@
       "version": "0.8.2",
       "renderer": "propis2",
       "sources": [
+        "public/decks/propis2_v0.8.2.zip",
         "src/topics/renderers/propis2",
         "tools/propis2/topic.json"
       ],
-      "bundle": null,
+      "bundle": {
+        "version": "0.8.2",
+        "url": "./decks/propis2_v0.8.2.zip",
+        "title": "Прописи",
+        "description": "Конструктор тетрадей по письму и тренажёры букв на нескольких языках: русский, болгарский, казахский, английский и словенский. Вы отмечаете свои языки («Языки» на экране тетрадей), и тема показывает только их — готовые тетради, язык новой тетради, карточки; тетради других языков не удаляются, они собраны под «Другие». У русского — прописные, печатные и книжные буквы, у английского — печатные и британские по схеме Nelson Handwriting (раздельные, соединённые, соединённые наклонные), у словенского — ступени словенской школы; стиль выбирается для страницы и для строки. Взрослый собирает страницы прописей из элементов, букв, слогов, слов, цифр и текстов или берёт готовую тетрадь по методике; ребёнок пишет ручкой на бумаге, а на экране смотрит, как пишется любой образец. Тетради печатаются с обложкой и номерами страниц. Кроме конструктора в теме три режима с заданиями на экране: «Узнай букву», «Строчная и заглавная» и «Диктант» (для тех, у кого среди языков есть русский). Nelson Handwriting — товарный знак Oxford University Press; приложение с издательством не связано.",
+        "renderer": "propis2",
+        "modes": 4,
+        "cards": 1
+      },
       "builtin": false,
       "catalogEntry": {
         "id": "propis2",
@@ -1330,7 +1339,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-12-06T07:30:25+00:00"
+      "sourceUpdatedAt": "2026-12-06T08:50:00+00:00"
     },
     {
       "id": "propis2_bg",
@@ -1456,7 +1465,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "reading_dad_poems",
@@ -1504,7 +1513,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "reading_dad_texts",
@@ -1516,7 +1525,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "reading_short_stories",
@@ -1561,7 +1570,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "sentence_puzzle",
@@ -1601,7 +1610,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "spatial_prepositions_ru",
@@ -1646,7 +1655,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "streak_tracker",
@@ -1659,7 +1668,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "symmetry_draw",
@@ -1700,7 +1709,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
+      "sourceUpdatedAt": "2026-12-04T08:14:11+00:00"
     },
     {
       "id": "tools_functions",
@@ -1745,7 +1754,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "transport_photo",
@@ -1790,7 +1799,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
+      "sourceUpdatedAt": "2026-12-04T08:14:11+00:00"
     },
     {
       "id": "verbs_v2",
@@ -1835,7 +1844,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
+      "sourceUpdatedAt": "2026-12-04T08:14:11+00:00"
     },
     {
       "id": "vowel_consonant_ru",
@@ -1878,7 +1887,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "word_agreement_ru",
@@ -1922,7 +1931,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     },
     {
       "id": "word_formation_soup",
@@ -1967,7 +1976,47 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
+    },
+    {
+      "id": "word_problems",
+      "title": "Задачи",
+      "version": "0.1.1",
+      "renderer": "word_problems",
+      "sources": [
+        "public/decks/word_problems_v0.1.1.zip",
+        "src/topics/renderers/word_problems",
+        "tools/word_problems/topic.json"
+      ],
+      "bundle": {
+        "version": "0.1.1",
+        "url": "./decks/word_problems_v0.1.1.zip",
+        "title": "Задачи",
+        "description": "Короткие задачи на сложение и вычитание в пределах 10.",
+        "renderer": "word_problems",
+        "modes": 1,
+        "cards": 13
+      },
+      "builtin": false,
+      "catalogEntry": {
+        "id": "word_problems",
+        "version": "0.1.1",
+        "title": {
+          "ru": "Задачи"
+        },
+        "description": {
+          "ru": "Первая ступень «Было — стало». 13 иллюстрированных задач на сложение и вычитание в пределах 10."
+        },
+        "url": "./decks/word_problems_v0.1.1.zip",
+        "renderer": "word_problems",
+        "status": "individual",
+        "assignedOnly": true,
+        "access": "paid",
+        "materialLanguages": [
+          "ru"
+        ]
+      },
+      "sourceUpdatedAt": "2026-12-08T10:41:25Z"
     },
     {
       "id": "written_letters",
@@ -2012,7 +2061,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-01T06:53:46+00:00"
+      "sourceUpdatedAt": "2026-12-01T14:19:19+00:00"
     }
   ],
   "warnings": []

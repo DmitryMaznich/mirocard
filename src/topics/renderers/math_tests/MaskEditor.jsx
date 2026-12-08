@@ -5,7 +5,7 @@ import {
 } from "./mask.js";
 import { buildBlock } from "./blocks.js";
 
-// «Пример» of «Контрольные по математике»: the mask editor (owner, 2026-11-30; the live prototype is
+// «Пример» of «Листы по математике»: the mask editor (owner, 2026-11-30; the live prototype is
 // docs/mockups/math-tests-constructor-2026-11-30/index.html). The example is written on a notebook page
 // like a column: numbers by units, the sign on the line between them, a «?» on the right — the child writes
 // this number; the button left of an action sign — «через десяток» (no / yes / as it comes).

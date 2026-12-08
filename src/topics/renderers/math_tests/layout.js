@@ -1,4 +1,4 @@
-// «Контрольные по математике»: the sheet as a school notebook page. Everything stands on the
+// «Листы по математике»: the sheet as a school notebook page. Everything stands on the
 // grid: one digit or sign per cell, an answer box is as many cells as the biggest answer has
 // digits, a sign box is one cell. A block is a frame with its number and name, its examples in
 // columns (top to bottom, like in a notebook). Pages follow from the blocks: a block that does not
@@ -367,7 +367,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
 
   // the header of the first page
   if (pageIndex === 0 && !grid.screen) {
-    const title = (answerTitle ? "Ответы · " : "") + (test.title || "Контрольная работа");
+    const title = (answerTitle ? "Ответы · " : "") + (test.title || "Лист по математике");
     text(title, X(1), Y(2) - cell * 0.22, cell * 1.05, { weight: 900 });
     if (test.nameLine !== false && !answerTitle) {
       const y = Y(4) - cell * 0.22;
