@@ -205,7 +205,7 @@
 .mt-progress-bar { width: 140px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.3); overflow: hidden; display: block; }
 .mt-progress-bar span { display: block; height: 100%; background: #fff; border-radius: 4px; transition: width .2s; }
 .mt-solve-body { flex: 1 1 auto; min-height: 0; display: flex; }
-.mt-canvas--solve { align-items: center; padding: 8px; } /* the sheet is laid out for this width (SolveView: width − 16) */
+.mt-canvas--solve { align-items: center; padding: 8px; touch-action: manipulation; } /* iOS takes a quick second tap for zooming: a double tap empties a box (SolveView tapBlank) */ /* the sheet is laid out for this width (SolveView: width − 16) */
 .mt-solve--phone .mt-canvas--solve { padding: 8px; }
 .mt-solve--phone .mt-progress-bar { width: 90px; }
 .mt-blank { cursor: pointer; }
@@ -215,6 +215,7 @@
 .mt-score-num { font-size: 44px; line-height: 1; color: #1f7a6f; }
 .mt-score-num span { font-size: 22px; color: var(--mt-muted); }
 .mt-score-sub { font-size: 14px; font-weight: 700; color: var(--mt-muted); }
+.mt-prize-need { display: block; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--mt-muted); }
 .mt-prize { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 22px; border-radius: 16px; border: 2px solid #b5651d; background: #f4a340; color: #fff; font-weight: 900; font-size: 16px; box-shadow: 0 3px 0 #b5651d; cursor: pointer; animation: mt-prize-in .35s ease-out; }
 .mt-prize svg { width: 24px; height: 24px; }
 @keyframes mt-prize-in { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }

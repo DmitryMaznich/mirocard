@@ -57,3 +57,24 @@ describe("math_tests: fixing one digit of a column answer", () => {
     act(() => root.unmount());
   });
 });
+
+describe("math_tests: a double tap on a one-cell box", () => {
+  it("empties it (a digit or a sign)", async () => {
+    const test = libraryTest(LIBRARY.find((e) => e.id === "dailyA"));
+    const graded = blanksOf(layoutTest(test)).filter((b) => !b.aux);
+    const one = graded.find((b) => b.w === 1);
+    expect(one).toBeTruthy();
+    const value = typeof one.answer === "number" ? String(one.answer) : one.answer;
+    const onProgress = vi.fn();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const root = createRoot(el);
+    await act(async () => root.render(<SolveView test={test} checkMode="end" initial={{ values: { [one.key]: value } }} onBack={() => {}} onProgress={onProgress} onResult={() => {}} />));
+    const rect = () => el.querySelector(`[data-blank="${one.key}"]`);
+    await act(async () => rect().dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    expect(onProgress.mock.calls.at(-1)[0].values[one.key]).toBe(value); // one tap: only picked
+    await act(async () => rect().dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    expect(onProgress.mock.calls.at(-1)[0].values[one.key]).toBe("");
+    act(() => root.unmount());
+  });
+});
