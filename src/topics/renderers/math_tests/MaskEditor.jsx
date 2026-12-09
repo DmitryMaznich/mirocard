@@ -60,35 +60,37 @@ function CellInner({ c }) {
   return null;
 }
 
-// the first rows of this block's examples as they stand on the sheet, small, right under the mask: a parent sees at
-// once what a change of the mask does, without looking for the sheet up or to the left (owner, 2026-12-09)
-function SheetPeek({ preview, blockId, width }) {
+// how an example of this block looks: a few of them, large, right under the mask — a parent sees at once what a
+// change of the mask does (owner, 2026-12-09: the look of the example, not a piece of the sheet; the sheet is there)
+function ExampleSamples({ preview, blockId, width }) {
   const { layout, test } = preview;
   let found = null;
   layout.pages.some((pg, pageIndex) => pg.blocks.some((b) => (b.block.id === blockId && b.items.length ? (found = { pageIndex, b }) : false)));
   if (!found) return null;
   const { cell, ox, oy } = layout.grid;
-  const rows = [...new Set(found.b.items.map((it) => it.r))].sort((x, y) => x - y).slice(0, 2);
-  // as many columns of examples as stay readable (≥ 2.6 px per mm) in the panel's width
-  const colsAt = [...new Set(found.b.items.map((it) => it.c0))].sort((x, y) => x - y);
-  let crop = null;
+  const cropOf = (it) => {
+    const arrows = it.tokens?.some((t) => t.t === "arrow");
+    const top = it.r - (arrows ? 1.4 : 0.35);
+    const h = (it.height ?? 1) + (arrows ? 1.4 : 0.35) + 0.35;
+    return { x: ox + (it.c0 - 0.35) * cell, y: oy + top * cell, w: (it.width + 0.7) * cell, h: h * cell };
+  };
+  const GAP = 18;
+  let shown = [];
   let scale = 1;
-
-  for (let k = colsAt.length; k >= 1; k -= 1) {
-    const shown = found.b.items.filter((it) => rows.includes(it.r) && it.c0 <= colsAt[k - 1]);
-    const arrows = shown.some((it) => it.tokens?.some((t) => t.t === "arrow"));
-    const top = rows[0] - (arrows ? 1.6 : 0.6);
-    const bottom = Math.max(...shown.map((it) => it.r + (it.height ?? 1))) + 0.6;
-    const left = Math.min(...shown.map((it) => it.c0)) - 0.6;
-    const right = Math.max(...shown.map((it) => it.c0 + it.width)) + 0.6;
-    crop = { x: ox + left * cell, y: oy + top * cell, w: (right - left) * cell, h: (bottom - top) * cell };
-    scale = Math.min(6, Math.max(1, (width - 20) / crop.w));
-    if (scale >= 2.6) break;
+  for (let n = Math.min(3, found.b.items.length); n >= 1; n -= 1) {
+    shown = found.b.items.slice(0, n).map((it) => ({ it, crop: cropOf(it) }));
+    const sum = shown.reduce((a, x) => a + x.crop.w, 0);
+    scale = Math.min(7, (width - 24 - GAP * (n - 1)) / sum);
+    if (scale >= 4) break;
   }
   return (
-    <div className="mx-peekSheet">
-      <span className="mx-peekSheet-t">На листе</span>
-      <SheetSvg layout={layout} pageIndex={found.pageIndex} test={test} crop={crop} scale={scale} className="mx-peekSheet-svg" />
+    <div className="mx-sample">
+      <span className="mx-sample-t">Например</span>
+      <div className="mx-sample-row">
+        {shown.map(({ it, crop }) => (
+          <SheetSvg key={it.index} layout={layout} pageIndex={found.pageIndex} test={test} crop={crop} scale={Math.max(1, scale)} bare className="mx-sample-svg" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -292,7 +294,7 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
         <div className="mx-page" style={{ height: (k + 3) * R, "--mx-r": `${R}px`, backgroundPosition: `${padX}px 0` }}>
           <div className="mx-page-in" style={{ left: padX + padCols * R, width: used * R }}>{items}</div>
         </div>
-        {preview && <SheetPeek preview={preview} blockId={block.id} width={avail} />}
+        {preview && <ExampleSamples preview={preview} blockId={block.id} width={avail} />}
         <details className="mx-legend" ref={legendRef}>
           <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win" /></span></summary>
           <div className="mx-lgd">
