@@ -267,6 +267,7 @@
   background-color: #fff; box-shadow: inset 0 0 0 1px var(--mt-line);
   background-image: linear-gradient(#c9dcee 1px, transparent 1px), linear-gradient(90deg, #c9dcee 1px, transparent 1px);
   background-size: var(--mx-r) var(--mx-r); }
+.mx-page-in { position: absolute; top: 0; bottom: 0; }
 .mx-page button { font: inherit; -webkit-tap-highlight-color: transparent; }
 .mx-cell { position: absolute; width: calc(var(--mx-r) - 6px); height: calc(var(--mx-r) - 6px); margin: 3px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: Primo, cursive !important; font-size: calc(var(--mx-r) * .64); color: var(--mt-ink); }
 .mx-cell small { font-family: Nunito, system-ui, sans-serif; font-size: calc(var(--mx-r) * .3); font-weight: 900; margin-right: 1px; }

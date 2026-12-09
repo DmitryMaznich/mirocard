@@ -89,6 +89,10 @@ export default function MaskEditor({ block, onPatch }) {
   const togCol = units + 1;
   const cols = Math.max(5, togCol + 1);
   const R = avail ? Math.max(R_MIN, Math.min(R_MAX, Math.floor(avail / cols))) : R_MAX;
+  // the paper spans the whole width and the example stands in its middle, on whole cells (owner, 2026-12-09)
+  const fullCols = avail ? Math.max(cols, Math.floor(avail / R)) : cols;
+  const padCols = Math.floor((fullCols - cols) / 2);
+  const padX = avail ? Math.max(0, Math.floor((avail - fullCols * R) / 2)) : 0;
   const rel = relSign(m);
   const can = new Set(seekable(m));
 
@@ -243,7 +247,9 @@ export default function MaskEditor({ block, onPatch }) {
 
       {/* the legend is the constructor's own key: right under the paper, joined to it (owner, 2026-12-02) */}
       <div className="mx-sheet">
-        <div className="mx-page" style={{ width: cols * R, height: (k + 3) * R, "--mx-r": `${R}px` }}>{items}</div>
+        <div className="mx-page" style={{ height: (k + 3) * R, "--mx-r": `${R}px`, backgroundPosition: `${padX}px 0` }}>
+          <div className="mx-page-in" style={{ left: padX + padCols * R, width: cols * R }}>{items}</div>
+        </div>
         <details className="mx-legend" ref={legendRef}>
           <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win">?</i></span></summary>
           <div className="mx-lgd">
