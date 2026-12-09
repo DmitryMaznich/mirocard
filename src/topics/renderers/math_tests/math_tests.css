@@ -249,7 +249,13 @@
 .mx-sheet { display: flex; flex-direction: column; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--mt-line); overflow: hidden; }
 .mx-sheet > .mx-page { border-radius: 0; }
 .mx-sample { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; border-top: 1px solid var(--mt-line); }
-.mx-sample-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mx-sample-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+.mx-sample-ctl { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.mx-pick { position: relative; display: inline-flex; flex: none; margin: 0; }
+.mx-pick select { width: auto; max-width: 100%; margin: 0; box-shadow: none; appearance: none; -webkit-appearance: none; min-height: 34px; padding: 0 28px 0 12px; border: 0; border-radius: 999px; background: var(--mt-teal-soft); color: var(--mt-teal-dark); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.mx-pick--cols select { padding-left: 34px; }
+.mx-pick--cols::before { content: ""; position: absolute; left: 12px; top: 50%; width: 3px; height: 14px; margin-top: -7px; border-radius: 1px; background: var(--mt-teal-dark); box-shadow: 6px 0 0 var(--mt-teal-dark), 12px 0 0 var(--mt-teal-dark); opacity: .6; pointer-events: none; }
+.mx-pick::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid var(--mt-teal-dark); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
 .mx-sample-more { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: var(--mt-teal-soft); color: var(--mt-teal-dark); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .mx-sample-more svg { width: 20px; height: 20px; }
 .mx-sample-more:active svg { transform: rotate(90deg); }

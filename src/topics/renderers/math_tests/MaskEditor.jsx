@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, MAX_PLACES, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
-  formWhyNot, formOf, cAny, cAll, cOpt, cDig, num, sign,
+  MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
+  formWhyNot, formOf, cAny, cAll, cOpt, cDig, num, sign, growRows,
 } from "./mask.js";
 import { buildBlock } from "./blocks.js";
 import SheetSvg from "./SheetSvg.jsx";
@@ -66,7 +66,10 @@ function CellInner({ c }) {
 // change of the mask does (owner, 2026-12-09: the look of the example, not a piece of the sheet; the sheet is there)
 // «Другой пример» rolls other numbers for the sample only — the sheet keeps its own (a look at the kind, not a
 // change of the sheet)
-function ExampleSamples({ preview, blockId, width }) {
+const FORM_OPTIONS = [["line", "строкой"], ["chain", "цепочкой"], ["column", "столбиком"]];
+const FORM_NO = { chain: "только для нескольких действий", column: "только для одного действия с ответом" };
+const COLS_OPTIONS = [["auto", "авто"], [1, "1"], [2, "2"], [3, "3"]]; // the chip draws a «columns» icon before it
+function ExampleSamples({ preview, blockId, width, form, why, cols, onPatch }) {
   const [salt, setSalt] = useState(0);
   const { test } = preview;
   const layout = useMemo(() => {
@@ -97,7 +100,19 @@ function ExampleSamples({ preview, blockId, width }) {
     <div className="mx-sample">
       <div className="mx-sample-h">
         <span className="mx-sample-t">Вид примера</span>
+        <div className="mx-sample-ctl">
+          <label className="mx-pick" title={["Запись на листе", ...Object.entries(FORM_NO).filter(([v]) => why[v]).map(([v, t]) => `${FORM_OPTIONS.find((o) => o[0] === v)[1]} — ${t}`)].join(". ")}>
+            <select aria-label="Запись на листе" value={form} onChange={(e) => onPatch({ form: e.target.value })}>
+              {FORM_OPTIONS.map(([v, t]) => <option key={v} value={v} disabled={Boolean(why[v])} title={why[v] || undefined}>{t}</option>)}
+            </select>
+          </label>
+          <label className="mx-pick mx-pick--cols" title="Сколько столбцов примеров на листе">
+            <select aria-label="Столбцы" value={String(cols)} onChange={(e) => onPatch({ cols: e.target.value === "auto" ? "auto" : Number(e.target.value) })}>
+              {COLS_OPTIONS.map(([v, t]) => <option key={v} value={String(v)}>{t}</option>)}
+            </select>
+          </label>
         <button type="button" className="mx-sample-more" onClick={() => setSalt((x) => x + 1)} title="Другой пример — только здесь, лист не меняется" aria-label="Другой пример"><IconRefresh /></button>
+        </div>
       </div>
       <div className="mx-sample-row">
         {shown.map(({ it, crop }) => (
@@ -137,7 +152,7 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
   const rowsCopy = () => m.rows.map((r) => (r.t === "num" ? { ...r, cells: r.cells.map((c) => ({ ...c })) } : { ...r }));
 
   // layout: column 0 — «через десяток», 1 — signs, then the places (with an «add» cell), then the «?» column
-  const widest = Math.max(1, ...m.rows.map((r, i) => (r.t !== "num" ? 0 : r.cells.length + (r.cells.length < MAX_PLACES && r.cells.length < maxPlaces(lim, i) ? 1 : 0))));
+  const widest = Math.max(1, ...m.rows.map((r, i) => (r.t !== "num" ? 0 : r.cells.length + (growRows(m, i) ? 1 : 0))));
   const units = 1 + widest;
   const togCol = units + 1;
   const cols = Math.max(5, togCol + 1);
@@ -184,10 +199,11 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
     const n = row.cells.length;
     const maxLen = maxPlaces(lim, i);
     const win = isSeek(m, i);
-    if (n < MAX_PLACES && n < maxLen) {
+    const grown = growRows(m, i);
+    if (grown) {
       items.push(
         <button key={`a${i}`} type="button" className="mx-cell mx-cell--add" style={{ left: (units - n) * R, top }} title="Добавить разряд" aria-label="Добавить разряд"
-          onClick={() => { const rows = rowsCopy(); rows[i].cells.unshift(cAny()); set(rows); setSel({ kind: "cell", row: i, cell: 0 }); }} />,
+          onClick={() => { set(grown); setSel({ kind: "cell", row: i, cell: 0 }); }} />,
       );
     }
     row.cells.forEach((c, j) => {
@@ -307,7 +323,7 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
         <div className="mx-page" style={{ height: (k + 3) * R, "--mx-r": `${R}px`, backgroundPosition: `${padX}px 0` }}>
           <div className="mx-page-in" style={{ left: padX + padCols * R, width: used * R }}>{items}</div>
         </div>
-        {preview && <ExampleSamples preview={preview} blockId={block.id} width={avail} />}
+        {preview && <ExampleSamples preview={preview} blockId={block.id} width={avail} form={form} why={why} cols={block.cols ?? "auto"} onPatch={onPatch} />}
         <details className="mx-legend" ref={legendRef}>
           <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win" /></span></summary>
           <div className="mx-lgd">
@@ -342,14 +358,6 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
       {picker}
       {[...new Set(warns)].map((w) => <p key={w} className="mx-warn">{w}</p>)}
       {built.why ? <p className="mx-warn">{built.why}</p> : fresh < block.count ? <p className="mx-note">Разных примеров нашлось только {fresh} — на листе они повторяются.</p> : null}
-
-      <span className="mt-field-label">Запись на листе</span>
-      <div className="mt-seg" role="radiogroup" aria-label="Запись на листе">
-        {[["line", "строкой"], ["chain", "цепочкой"], ["column", "столбиком"]].map(([v, t]) => (
-          <button key={v} type="button" role="radio" aria-checked={form === v} className={form === v ? "is-on" : ""} disabled={Boolean(why[v])} title={why[v] || undefined} onClick={() => onPatch({ form: v })}>{t}</button>
-        ))}
-      </div>
-      {rel && (why.chain || why.column) && <p className="mx-why">{[why.chain, why.column].filter(Boolean).join(". ")}.</p>}
 
     </div>
   );

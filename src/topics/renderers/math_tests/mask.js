@@ -165,6 +165,38 @@ export function limits(m) {
 }
 export const maxPlaces = (lim, i) => (lim[i] ? digitsOf(lim[i][1]) : MAX_PLACES);
 
+// «добавить разряд» at number `i` (owner, 2026-12-09): the rows with one more place in front, or null when it can't be.
+// A place the other numbers leave no room for (two-digit + two-digit = a two-place answer: no three-digit first
+// number) makes another number grow with it — the answer first — by one place, then two; that number's new lead
+// place is «или нет», so the example may stay as small as before. Null when nothing makes it fit.
+export function growRows(m, i) {
+  const copy = (rows) => rows.map((r) => (r.t === "num" ? { ...r, cells: r.cells.map((c) => ({ ...c })) } : { ...r }));
+  const fits = (rows) => {
+    const next = fixSeeks(normalizeMask({ rows, seeks: m.seeks }));
+    const lim = limits(next);
+    return next.rows.every((r, k) => r.t !== "num" || r.cells.length <= maxPlaces(lim, k));
+  };
+  if (m.rows[i]?.t !== "num" || m.rows[i].cells.length >= MAX_PLACES) return null;
+  const base = copy(m.rows);
+  base[i].cells.unshift(cAny());
+  if (fits(base)) return base;
+  const rel = relIndex(m);
+  const others = m.rows.map((r, k) => k).filter((k) => k !== i && m.rows[k].t === "num")
+    .sort((a, b) => (b > rel) - (a > rel)); // the numbers after «=» first: the answer
+  for (const j of others) {
+    let rows = base;
+    for (let step = 0; step < 2; step += 1) {
+      if (rows[j].cells.length >= MAX_PLACES) break;
+      rows = copy(rows);
+      const cells = rows[j].cells;
+      if (cells[0]?.k === "opt") cells[0] = cAny();
+      cells.unshift(cOpt());
+      if (fits(rows)) return rows;
+    }
+  }
+  return null;
+}
+
 // ───────────── forms of writing ─────────────
 export function columnOk(m) {
   return relSign(m) === "=" && m.rows.length === 5 && ACT.has(m.rows[1].s) && m.rows[3].s === "=" && m.seeks.length === 1 && m.seeks[0] === 4;
