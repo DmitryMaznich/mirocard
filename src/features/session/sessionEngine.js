@@ -3,6 +3,14 @@ import { numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPa
 import { applyRewardMistake, rewardAttemptComplete } from "../../../shared/reward-policy.mjs";
 import { createSessionMetrics, recordResponse, recordAdvance, recordQuality, recordWrongAnswer, summarizeMetrics } from "../analytics/sessionMetrics";
 import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
+import { LINE_OPERATIONS_MODE } from "./lineOperations/model.js";
+
+// A task the child builds out of many steps («Рисуем по клеткам»: a dictation of 20–50 lines, a
+// figure to repeat or mirror, «Графическая арифметика»). A slip on one step is not guessing the
+// answer: with «Строгий подсчёт» off, the finished task still earns its star (owner, 2026-12-09 —
+// one stray line used to cost the whole dictation its star). With it on, a slip burns stars and
+// the task earns none, as everywhere.
+const MULTI_STEP_MODES = new Set(["graphic_dictation", "repeat_draw", "mirror_draw", LINE_OPERATIONS_MODE]);
 
 function generateId() {
   return "session_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
@@ -113,8 +121,9 @@ export function handleAnswer(state, isCorrect, conceptId, cardId, options = {}) 
     const rewardPerMatrix = state.mode.type === GRAPHIC_MATRIX_MODE;
     const rewardPerPath = state.mode.type === "number_path" && numberPathRewardPerCard(state.tasks?.[state.taskIndex]?.size);
     const streakTarget = rewardPerPath ? 1 : 5 * (state.answersPerStar ?? 1);
+    const slipForgiven = rewardPerMatrix || (!state.strictStars && MULTI_STEP_MODES.has(state.mode.type));
     const blocked = state.rewardPolicy?.version === 2 &&
-      (state.rewardAttemptCredited || (state.rewardAttemptBlocked && !rewardPerMatrix));
+      (state.rewardAttemptCredited || (state.rewardAttemptBlocked && !slipForgiven));
     const rewardScore = blocked ? 0 : rewardPerPath || rewardPerMatrix ? 1 : scoreCount;
     const streakCount = (rewardPerPath ? 0 : (state.streakCount ?? 0)) + rewardScore;
     const earnedNow = Math.floor(streakCount / streakTarget);

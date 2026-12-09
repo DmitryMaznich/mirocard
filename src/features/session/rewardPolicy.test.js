@@ -73,6 +73,24 @@ describe("individual reward policy", () => {
     expect(state.streakCount).toBe(1);
     expect(handleInstantCorrect(state).streakCount).toBe(2);
   });
+  // «Рисуем по клеткам» (owner, 2026-12-09): a slip on one line of a dictation is not guessing.
+  for (const type of ["graphic_dictation", "repeat_draw", "mirror_draw", "line_operations"]) {
+    it(`${type}: with strict counting off a finished task earns its star despite a slip; on — none`, () => {
+      const begin = (strict) => ({ ...createSessionState(tasks, { id: type, type, evaluation: "auto", loop: true }, "s", "t", "1", ["c"], null, false, 1, strict,
+        { version: 2, lossMode: "all" }), streakCount: 2 });
+      let soft = handleInPlaceIncorrect(begin(false), "c", "0");
+      soft = handleInPlaceIncorrect(soft, "c", "0");
+      expect(soft.streakCount).toBe(2);
+      expect(handleAnswer(soft, true).streakCount).toBe(3);
+      const strict = handleInPlaceIncorrect(begin(true), "c", "0");
+      expect(strict.streakCount).toBe(0);
+      expect(handleAnswer(strict, true).streakCount).toBe(0);
+    });
+  }
+  it("a one-answer task still earns no star after a mistake with strict counting off (no guessing)", () => {
+    const state = handleInPlaceIncorrect(start({ strict: false }), "c", "0");
+    expect(handleAnswer(state, true).streakCount).toBe(3);
+  });
   it("marks prize exchange separately from a loss", () => {
     const state = handleAnswer(start({ progress: 4 }), true);
     expect(state.rewardEarnedCount).toBe(1);
