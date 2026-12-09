@@ -12,6 +12,10 @@ import { buildBlock } from "./blocks.js";
 // one notebook cell of the editor: as large as the panel lets (2026-11-30: a fixed 44 px ran a wide mask off
 // the right edge of the 340-px side panel)
 const R_MAX = 44;
+// «поле ввода» is on: a tick, not a «?» — the empty dashed circle is «off» (owner, 2026-12-09)
+const TickIcon = () => (
+  <svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+);
 const R_MIN = 30;
 
 const REGROUP_NEXT = { none: "with", with: "any", any: "none" };
@@ -152,20 +156,20 @@ export default function MaskEditor({ block, onPatch }) {
     if ((rel === "=" || INEQ.has(rel)) && can.has(i)) {
       items.push(
         <button key={`t${i}`} type="button" className={`mx-tog${win ? " is-on" : ""}`} style={{ left: togCol * R + R / 2, top: top + R / 2 }}
-          title="Это число пишет ребёнок" aria-pressed={win} aria-label="Это число пишет ребёнок"
+          title="Поле ввода: это число пишет ребёнок" aria-pressed={win} aria-label="Поле ввода: это число пишет ребёнок"
           onClick={() => {
             let seeks;
             if (m.seeks.some((s) => m.rows[s].t === "sign")) seeks = [i];
             else if (win) seeks = m.seeks.length > 1 ? m.seeks.filter((s) => s !== i) : m.seeks;
             else seeks = [...m.seeks, i];
             set(m.rows, seeks);
-          }}>?</button>,
+          }}>{win && <TickIcon />}</button>,
       );
     }
   });
   const endY = (k + 2) * R;
   items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title="Добавить знак и число" aria-label="Добавить знак и число" onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
-  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R + R / 2 - R * 0.9, width: R * 1.8, top: R * 0.25 }}>пишет<br />ребёнок</span>);
+  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R + R / 2 - R * 0.9, width: R * 1.8, top: R * 0.25 }}>поле<br />ввода</span>);
 
   // ── the picker under the page ──
   let picker = null;
@@ -196,7 +200,7 @@ export default function MaskEditor({ block, onPatch }) {
               onClick={() => { const rows = rowsCopy(); const on = isSeek(m, sel.row); if (!on) rows[sel.row].s = "±"; set(rows, on ? [] : [sel.row]); }}>
               ? ставит ребёнок
             </button>
-            <span>{isSeek(m, sel.row) ? "знак — окошко: + или − выпадает по очереди" : "знак пишет ребёнок"}</span>
+            <span>{isSeek(m, sel.row) ? "знак — поле ввода: + или − выпадает по очереди" : "знак пишет ребёнок"}</span>
           </div>
         )}
       </div>
@@ -255,7 +259,7 @@ export default function MaskEditor({ block, onPatch }) {
           <div className="mx-page-in" style={{ left: padX + padCols * R, width: used * R }}>{items}</div>
         </div>
         <details className="mx-legend" ref={legendRef}>
-          <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win">?</i></span></summary>
+          <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win" /></span></summary>
           <div className="mx-lgd">
             <h4>Клетка — цифра в разряде</h4>
             <div className="mx-lgd-grid">
@@ -277,10 +281,10 @@ export default function MaskEditor({ block, onPatch }) {
               <div><i className="mx-m mx-rg mx-rg--any"><TenIcon mode="any" /></i><span>как выпадет</span></div>
               <div><i className="mx-m mx-rg mx-rg--with"><TenIcon dir="l" /></i><span>дуга по знаку<small>«+» вправо, «−» влево, «±» в обе</small></span></div>
             </div>
-            <h4>Пишет ребёнок</h4>
+            <h4>Поле ввода — пишет ребёнок</h4>
             <div className="mx-lgd-grid">
-              <div><i className="mx-m mx-m--tog">?</i><span>включить окошко<small>у числа; можно несколько</small></span></div>
-              <div><i className="mx-m mx-m--win">?</i><span>окошко<small>клетки — форма ответа, ребёнок её не видит</small></span></div>
+              <div><i className="mx-m mx-m--tog"><TickIcon /></i><span>поле ввода<small>у числа; можно несколько</small></span></div>
+              <div><i className="mx-m mx-m--win" /><span>клетки поля ввода<small>форма ответа, ребёнок её не видит</small></span></div>
             </div>
           </div>
         </details>
