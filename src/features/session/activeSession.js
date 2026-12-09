@@ -54,10 +54,7 @@ export function restoreActiveSessionState(snapshot, context) {
   if (Object.hasOwn(context, "rewardPolicy")) {
     const saved = normalized.sessionState.rewardPolicy;
     if ((saved?.version ?? 1) !== (context.rewardPolicy?.version ?? 1)) return null;
-    if (saved?.version === 2 && saved.lossMode !== context.rewardPolicy.lossMode) return null;
   }
-  if (context.strictStars !== undefined && normalized.sessionState.strictStars !== context.strictStars) return null;
-  if (context.rewardSettings && JSON.stringify(effectiveRewardSettings(normalized.sessionState.rewardSettings)) !== JSON.stringify(context.rewardSettings)) return null;
   if (context.languageContext) {
     const saved = normalized.sessionState.languageContext;
     if (!saved || Object.entries(context.languageContext).some(([key, value]) => saved[key] !== value)) return null;
@@ -70,9 +67,13 @@ export function restoreActiveSessionState(snapshot, context) {
   // («Найди лицо» resumed on «Одинаковое фото» while «Другое фото» was
   // chosen). Snapshots from before conditions were recorded still resume.
   const savedParams = normalized.sessionState.statistics?.conditions?.params;
-  if (context.params && savedParams && !sameParams(savedParams, context.params)) return null;
+  if (context.params && savedParams && !sameParams(savedParams, context.params, REWARD_RULE_PARAMS)) return null;
 
-  const state = normalized.sessionState;
+  // «Строгий подсчёт» and the student's reward rules (how many stars a mistake burns, video
+  // length…) change no task: the lesson goes on, and the new rule counts from the next answer.
+  // Before 2026-12-08 a mismatch discarded the snapshot, so switching «Строгий подсчёт» off in
+  // the middle of a lesson started it over — the stars already earned were gone.
+  const state = withCurrentRewardRules(normalized.sessionState, context);
   if (state.mode?.type === GRAPHIC_MATRIX_MODE && state.answersPerStar > 1) {
     // Keep the stars already displayed when resuming under the new rule.
     return { ...state, topicVersion: context.topicVersion, answersPerStar: 1, streakCount: Math.floor((state.streakCount ?? 0) / state.answersPerStar) };
@@ -80,8 +81,32 @@ export function restoreActiveSessionState(snapshot, context) {
   return versionChanged ? { ...state, topicVersion: context.topicVersion } : state;
 }
 
-function sameParams(saved, expected) {
-  const keys = new Set([...Object.keys(saved), ...Object.keys(expected)]);
+// Written into the lesson's conditions with the mode params (useSessionEngine), but they are
+// reward rules, not task settings: a change in them must not discard the lesson.
+const REWARD_RULE_PARAMS = new Set(["strictStars", "rewardPolicyVersion", "rewardLossMode"]);
+
+function withCurrentRewardRules(state, context) {
+  let next = state;
+  const savedParams = next.statistics?.conditions?.params;
+  if (savedParams && context.params && [...REWARD_RULE_PARAMS].some((key) => key in context.params && savedParams[key] !== context.params[key])) {
+    const rules = Object.fromEntries([...REWARD_RULE_PARAMS].filter((key) => key in context.params).map((key) => [key, context.params[key]]));
+    next = { ...next, statistics: { ...next.statistics, conditions: { ...next.statistics.conditions, params: { ...savedParams, ...rules } } } };
+  }
+  if (context.strictStars !== undefined && next.strictStars !== context.strictStars) {
+    next = { ...next, strictStars: context.strictStars };
+  }
+  if (next.rewardPolicy?.version === 2 && context.rewardPolicy?.version === 2
+      && next.rewardPolicy.lossMode !== context.rewardPolicy.lossMode) {
+    next = { ...next, rewardPolicy: { ...next.rewardPolicy, lossMode: context.rewardPolicy.lossMode } };
+  }
+  if (context.rewardSettings && JSON.stringify(effectiveRewardSettings(next.rewardSettings)) !== JSON.stringify(context.rewardSettings)) {
+    next = { ...next, rewardSettings: context.rewardSettings };
+  }
+  return next;
+}
+
+function sameParams(saved, expected, ignored = new Set()) {
+  const keys = new Set([...Object.keys(saved), ...Object.keys(expected)].filter((key) => !ignored.has(key)));
   return [...keys].every((key) => JSON.stringify(saved[key]) === JSON.stringify(expected[key]));
 }
 
@@ -101,8 +126,8 @@ export function sessionSettingsChanged(current, baseline) {
   if (!current || !baseline) return true;
   if (current.videoRewardEnabled !== baseline.videoRewardEnabled) return true;
   if (current.answersPerStar !== baseline.answersPerStar) return true;
-  if (current.strictStars !== baseline.strictStars) return true;
-  if (current.rewardLossMode !== baseline.rewardLossMode) return true;
+  // strictStars and rewardLossMode are not here: they change no task, and restoreActiveSessionState
+  // carries them into the running lesson instead of starting it over.
 
   const currentParams = current.params ?? {};
   const baselineParams = baseline.params ?? {};
