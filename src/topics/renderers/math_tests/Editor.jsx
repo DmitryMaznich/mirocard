@@ -133,6 +133,7 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
       index={index}
       count={test.blocks.length}
       onPatch={patchBlock}
+      preview={block ? { layout, test } : null}
       onFill={() => { const n = fillCount(test, index, COUNT_MIN, EXPR_COUNT_MAX); if (n) patchBlock({ count: n }); }}
       onDuplicate={duplicate}
       onMove={move}

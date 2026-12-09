@@ -6,7 +6,7 @@ const PX_PER_MM = 96 / 25.4;
 // One page of the test on screen, drawn from the same shapes as the PDF (layout.js pagePrimitives).
 // `scale` = screen px per mm of paper. In the editor a click on a block selects it; when solving a
 // tap on an answer box focuses it.
-function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, focus, showAnswers, selectedBlockId, onSelectBlock, onFocusBlank, onToggleCross, className = "" }) {
+function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, focus, showAnswers, selectedBlockId, onSelectBlock, onFocusBlank, onToggleCross, crop = null, className = "" }) {
   const { grid } = layout;
   const page = layout.pages[pageIndex];
   if (!page) return null;
@@ -16,9 +16,9 @@ function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, f
   return (
     <svg
       className={`mt-sheet ${className}`}
-      viewBox={`0 0 ${grid.w} ${grid.h}`}
-      width={grid.w * scale}
-      height={grid.h * scale}
+      viewBox={crop ? `${crop.x} ${crop.y} ${crop.w} ${crop.h}` : `0 0 ${grid.w} ${grid.h}`}
+      width={(crop ? crop.w : grid.w) * scale}
+      height={(crop ? crop.h : grid.h) * scale}
       role="img"
       aria-label={`Страница ${pageIndex + 1}`}
     >

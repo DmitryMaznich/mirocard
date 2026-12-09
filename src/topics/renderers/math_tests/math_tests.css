@@ -248,6 +248,9 @@
 /* the paper and its legend are one piece: the legend hangs right under the paper, as wide as it (owner, 2026-12-02) */
 .mx-sheet { display: flex; flex-direction: column; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--mt-line); overflow: hidden; }
 .mx-sheet > .mx-page { border-radius: 0; }
+.mx-peekSheet { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px 10px; border-top: 1px solid var(--mt-line); background: #fbfaf7; }
+.mx-peekSheet-t { align-self: flex-start; font-size: 11.5px; font-weight: 800; color: var(--mt-muted); }
+.mx-peekSheet-svg { display: block; max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 1px var(--mt-line); }
 .mx-sheet > .mx-legend { border-radius: 0; box-shadow: none; border-top: 1px solid var(--mt-line); }
 .mx-typical, .mx-legend { border-radius: 12px; background: var(--mt-strip); }
 .mx-legend { background: #fff; box-shadow: 0 0 0 1px var(--mt-line); }
