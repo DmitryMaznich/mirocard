@@ -6,12 +6,12 @@ const PX_PER_MM = 96 / 25.4;
 // One page of the test on screen, drawn from the same shapes as the PDF (layout.js pagePrimitives).
 // `scale` = screen px per mm of paper. In the editor a click on a block selects it; when solving a
 // tap on an answer box focuses it.
-function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, focus, showAnswers, selectedBlockId, onSelectBlock, onFocusBlank, onToggleCross, crop = null, bare = false, className = "" }) {
+function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, focus, focusCell = null, showAnswers, selectedBlockId, onSelectBlock, onFocusBlank, onToggleCross, crop = null, bare = false, className = "" }) {
   const { grid } = layout;
   const page = layout.pages[pageIndex];
   if (!page) return null;
   // `bare`: one example on its own (the mask editor's sample) — no notebook lines, the input cells tinted as on the screen
-  let prims = pagePrimitives(layout, pageIndex, { test, values, marks, focus, showAnswers, screen: Boolean(onFocusBlank) || bare });
+  let prims = pagePrimitives(layout, pageIndex, { test, values, marks, focus, focusCell, showAnswers, screen: Boolean(onFocusBlank) || bare });
   if (bare) prims = prims.filter((p) => !(p.k === "line" && p.stroke === COLORS.grid));
   const sel = selectedBlockId ? page.blocks.find((b) => b.block.id === selectedBlockId) : null;
   const { cell, ox, oy } = grid;
@@ -39,6 +39,19 @@ function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, f
         }
         if (p.k === "rect") {
           const blank = p.role === "blank" && onFocusBlank;
+          // a many-digit answer: each cell its own target (cells.js) — the box rect stays for scrolling it into view
+          if (blank && p.cells > 1) {
+            const cw = p.w / p.cells;
+            return (
+              <g key={i}>
+                <rect x={p.x} y={p.y} width={p.w} height={p.h} fill="none" data-blank={p.blankKey} pointerEvents="none" />
+                {Array.from({ length: p.cells }, (_, k) => (
+                  <rect key={k} x={p.x + k * cw} y={p.y} width={cw} height={p.h} fill="rgba(255,255,255,0.001)" className="mt-blank" data-cell={k}
+                    onClick={(e) => { e.stopPropagation(); onFocusBlank(p.blankKey, k); }} />
+                ))}
+              </g>
+            );
+          }
           return (
             <rect
               key={i}
