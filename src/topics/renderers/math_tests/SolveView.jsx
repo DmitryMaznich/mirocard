@@ -21,7 +21,8 @@ const SIGN_VALUES = { sign: ["add", "subtract"], cmp: ["<", ">", "="] };
 // «Решать на экране»: the same sheet, the child fills the boxes with the keypad at the bottom (one
 // digit per cell; + and − for a sign box, < = > for a comparison). «Проверить» marks everything at once: right boxes green,
 // a wrong one red and a red dot left of its example (never the right answer, 2026-12-01), the score and each block's result. From there:
-// «Исправить ошибки» (only the wrong boxes open again), «Решать заново», and — when the test has
+// «Исправить ошибки» (only the wrong boxes open again; no «Заново» there since 2026-12-09 — right next to it a child
+// wiped the sheet by chance; solving again is the adult's «Сбросить» on the list), and — when the test has
 // «Смотреть видео» whenever the student has videos: behind the adult PIN (owner, 2026-12-07 — the adult is next to a
 // child solving on the screen and decides; no per-test switch, no «every box filled» rule).
 // `initial` — a saved draft to go on from (draft.js); `onProgress` — every change, to be kept;
@@ -325,16 +326,6 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     setWrong(new Set());
     setFocus(graded.find((b) => !keepRight.has(b.key))?.key ?? null);
   }
-  function restart() {
-    setLocked(new Set());
-    setValues({});
-    setMarks(null);
-    setWrong(new Set());
-    setTries({});
-    setFirst({});
-    setOpened(new Set());
-    setFocus(graded[0]?.key ?? null);
-  }
 
   const right = marks ? graded.filter((b) => marks[b.key] === "right" && !(live && b.key in first)).length : 0;
   // «Исправить ошибки» only while a box is still wrong: with «Сразу» the score counts first tries, so a sheet put right
@@ -386,7 +377,6 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
           <button type="button" className="mt-ghost-btn" disabled={childPdf.job?.status === "making"} onClick={() => (childPdf.job?.status === "ready" ? childPdf.save() : childPdf.job?.status === "saved" && childPdf.canOpen ? childPdf.open() : childPdf.make(pdfFileName(`${test.title} — решение`), () => makeTestPdf(test, { values, marks })))}>
             {childPdf.job?.status === "making" ? "Готовлю PDF…" : childPdf.job?.status === "ready" ? "Сохранить PDF" : childPdf.job?.status === "saved" && childPdf.canOpen ? "Открыть PDF" : "PDF с решением"}
           </button>
-          <button type="button" className="mt-ghost-btn" onClick={restart}>Решать заново</button>
           {anyWrong && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
         </>}
       </div>
@@ -440,10 +430,9 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
         </div>
       )}
       {!checked && <MathNumpad kind={focusKind} kinds={kinds} onDigit={typeDigit} onSign={typeSign} onErase={erase} onNext={goNext} />}
-      {checked && narrow && (
+      {checked && narrow && anyWrong && (
         <div className="mt-phone-actions">
-          <button type="button" className="mt-ghost-btn" onClick={restart}>Заново</button>
-          {anyWrong && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
+          <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>
         </div>
       )}
       {videoBonus.modal}

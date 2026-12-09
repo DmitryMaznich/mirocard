@@ -51,6 +51,7 @@ describe("math_tests: «Сразу» in a column", () => {
     for (const b of graded) await write(b, b.answer);
     expect(el.textContent).toContain("Ошибок: 1"); // the first try counts
     expect(button(el, "Исправить ошибки")).toBeUndefined();
+    expect(button(el, "Заново") ?? button(el, "Решать заново")).toBeUndefined(); // solving again — the adult, on the list
     act(() => root.unmount());
   }, 20000);
 });
