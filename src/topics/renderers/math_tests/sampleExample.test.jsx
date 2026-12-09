@@ -26,7 +26,7 @@ describe("math_tests: the look of the example under the mask", () => {
     expect(first).not.toBe("");
     let changed = false;
     for (let i = 0; i < 5 && !changed; i += 1) {
-      await act(async () => [...el.querySelectorAll("button")].find((b) => b.textContent.includes("Другой пример")).click());
+      await act(async () => el.querySelector('[aria-label="Другой пример"]').click());
       changed = digits(el) !== first;
     }
     expect(changed).toBe(true);

@@ -6,7 +6,7 @@ import {
 import { buildBlock } from "./blocks.js";
 import SheetSvg from "./SheetSvg.jsx";
 import { layoutTest } from "./layout.js";
-import { IconDice } from "./icons";
+import { IconRefresh } from "./icons";
 
 // «Пример» of «Листы по математике»: the mask editor (owner, 2026-11-30; the live prototype is
 // docs/mockups/math-tests-constructor-2026-11-30/index.html). The example is written on a notebook page
@@ -97,7 +97,7 @@ function ExampleSamples({ preview, blockId, width }) {
     <div className="mx-sample">
       <div className="mx-sample-h">
         <span className="mx-sample-t">Вид примера</span>
-        <button type="button" className="mx-sample-more" onClick={() => setSalt((x) => x + 1)} title="Другие числа — только здесь, лист не меняется"><IconDice /> Другой пример</button>
+        <button type="button" className="mx-sample-more" onClick={() => setSalt((x) => x + 1)} title="Другой пример — только здесь, лист не меняется" aria-label="Другой пример"><IconRefresh /></button>
       </div>
       <div className="mx-sample-row">
         {shown.map(({ it, crop }) => (
