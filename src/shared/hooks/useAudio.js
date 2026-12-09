@@ -14,6 +14,24 @@ function createAudio(src) {
   return audio;
 }
 
+const FADE_OUT_MS = 180;
+
+function fadeOutAndPause(audio) {
+  const startVolume = audio.volume;
+  const stopNow = () => { audio.pause(); audio.volume = startVolume; };
+  if (audio.paused || audio.ended) return stopNow();
+  audio.volume = startVolume / 2;
+  if (Math.abs(audio.volume - startVolume / 2) > 0.01) return stopNow();
+  const startedAt = performance.now();
+  const step = (now) => {
+    const left = 1 - (now - startedAt) / FADE_OUT_MS;
+    if (left <= 0 || audio.paused) return stopNow();
+    audio.volume = startVolume * left;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 export function useAudio(initiallyEnabled = true) {
   const [soundEnabled, setSoundEnabled] = useState(initiallyEnabled);
   const [isTopicAudioPlaying, setIsTopicAudioPlaying] = useState(false);
@@ -77,10 +95,15 @@ export function useAudio(initiallyEnabled = true) {
     };
   }, [soundEnabled, unlockFeedbackAudio]);
 
-  const stop = useCallback(() => {
+  // `fade`: the next recording starts at once, the one still speaking dies away (~180 ms) instead of
+  // being cut mid-word — a graphic dictation moves on as soon as the child draws the line, often
+  // before the command ends (owner, 2026-12-09). Where a page cannot set the volume (iPhone/iPad
+  // Safari) it stops at once, as before: no overlap at full volume.
+  const stop = useCallback((options = {}) => {
     genRef.current++;
     if (currentRef.current) {
-      currentRef.current.pause();
+      if (options.fade) fadeOutAndPause(currentRef.current);
+      else currentRef.current.pause();
       currentRef.current = null;
     }
     currentCleanupRef.current?.();
@@ -110,7 +133,7 @@ export function useAudio(initiallyEnabled = true) {
   const playTopicFiles = useCallback(async (topicId, filePaths) => {
     const paths = (Array.isArray(filePaths) ? filePaths : [filePaths]).filter(Boolean);
     if (!soundEnabled || !topicId || !paths.length) return false;
-    stop();
+    stop({ fade: true });
     const myGen = genRef.current;
     try {
       const db = await getDb();

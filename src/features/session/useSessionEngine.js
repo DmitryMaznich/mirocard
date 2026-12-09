@@ -27,6 +27,7 @@ import { persistSessionRecord } from "./sessionPersistence";
 import { captureConditions, recordResponse } from "@/features/analytics/sessionMetrics";
 import { useActiveSessionTimer } from "./useActiveSessionTimer";
 import { isGridDrawingMode } from "./gridDrawingModes";
+import { normalizeDictationParams } from "./dictationCommandChannel";
 import { getDefaultModeSettings } from "@/topics/topicLoader";
 import { applyParamLimits } from "@/topics/paramLimits";
 import { persistStudentTopicLink } from "@/core/linkUtils";
@@ -65,6 +66,8 @@ export function resolveModeSelection(topicRecord, mode, link, isReading, activeT
   // ZIP renderers forward intermediate mistakes; the engine applies strictness.
   let sessionParams = { ...applyParamLimits(mode?.params, readModeParams(link.params, mode)), strictStars: true,
     rewardPolicyVersion: 2, rewardLossMode: settings.lossMode };
+  // Old saved settings could give voice and caption together; the lesson takes one channel.
+  if (topicRecord?.meta?.id === "symmetry_draw" && mode?.type === "graphic_dictation") sessionParams = normalizeDictationParams(sessionParams);
   if (isProductsMode(mode?.type)) return { sessionParams, selectedConceptIds: [] };
   if (mode?.type === CLOTHES_SORT) {
     return { sessionParams: { ...sessionParams, sortVariant: getSortVariant(sessionParams) }, selectedConceptIds: [] };

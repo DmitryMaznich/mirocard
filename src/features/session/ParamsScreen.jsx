@@ -31,6 +31,7 @@ import ConceptDot from "@/shared/components/ConceptDot";
 import { isGridDrawingMode } from "./gridDrawingModes";
 import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
 import { isFingerDrawingMode } from "./sessionEngine";
+import { DICTATION_CHANNELS, dictationChannel, withDictationChannel } from "./dictationCommandChannel";
 import { deriveConcepts, getConceptCards, getFigureFilter, readModeParams, readModeSelectedConceptIds, sessionEndsOnItsOwn, withFigureFilter, writeModeParams } from "@/shared/utils/topicUtils";
 import { getTopicTitle, getInitials } from "@/shared/utils/format";
 import { computeConceptLevel } from "@/features/session/useConceptProgress";
@@ -2209,31 +2210,18 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
         info={setupInfo(mode?.params?.dictationCommand?.info)}
         onShowInfo={setActiveInfo}
       />
-      <div className="param-plate">
-        <BooleanParam
-          label={tr("setup.commandText")}
-          value={params.showCommandText ?? true}
-          onChange={(v) => setParams((p) => ({ ...p, showCommandText: v }))}
-          info={setupInfo(mode?.params?.showCommandText?.info)}
-          onShowInfo={setActiveInfo}
-        />
-        {(params.dictationCommand ?? "directions") === "directions" && (
-          <BooleanParam
-            label={tr("setup.directionArrow")}
-            value={params.showArrow ?? true}
-            onChange={(v) => setParams((p) => ({ ...p, showArrow: v }))}
-            info={setupInfo(mode?.params?.showArrow?.info)}
-            onShowInfo={setActiveInfo}
-          />
-        )}
-        <BooleanParam
-          label={tr("setup.voiceCommand")}
-          value={params.playCommandVoice ?? true}
-          onChange={(v) => setParams((p) => ({ ...p, playCommandVoice: v }))}
-          info={setupInfo(mode?.params?.playCommandVoice?.info)}
-          onShowInfo={setActiveInfo}
-        />
-      </div>
+      <EnumParam
+        label={tr("setup.commandChannel")}
+        options={DICTATION_CHANNELS[params.dictationCommand === "coordinates" ? "coordinates" : "directions"]}
+        labels={{
+          text_arrow: tr("setup.channelTextArrow"), voice_arrow: tr("setup.channelVoiceArrow"),
+          voice: tr("setup.channelVoice"), text: tr("setup.channelText"),
+        }}
+        value={dictationChannel(params)}
+        onChange={(v) => setParams((p) => withDictationChannel(p, v))}
+        info={{ text: tr("setup.commandChannelInfo"), tip: tr("setup.commandChannelTip") }}
+        onShowInfo={setActiveInfo}
+      />
       {(params.dictationCommand ?? "directions") === "directions" && (
         <SymmetryDrawPrintParams topicRecord={topicRecord} mode={mode} params={params} />
       )}
