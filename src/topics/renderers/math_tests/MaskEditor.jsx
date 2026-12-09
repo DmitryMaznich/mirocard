@@ -5,6 +5,8 @@ import {
 } from "./mask.js";
 import { buildBlock } from "./blocks.js";
 import SheetSvg from "./SheetSvg.jsx";
+import { layoutTest } from "./layout.js";
+import { IconDice } from "./icons";
 
 // «Пример» of «Листы по математике»: the mask editor (owner, 2026-11-30; the live prototype is
 // docs/mockups/math-tests-constructor-2026-11-30/index.html). The example is written on a notebook page
@@ -62,8 +64,16 @@ function CellInner({ c }) {
 
 // how an example of this block looks: a few of them, large, right under the mask — a parent sees at once what a
 // change of the mask does (owner, 2026-12-09: the look of the example, not a piece of the sheet; the sheet is there)
+// «Другой пример» rolls other numbers for the sample only — the sheet keeps its own (a look at the kind, not a
+// change of the sheet)
 function ExampleSamples({ preview, blockId, width }) {
-  const { layout, test } = preview;
+  const [salt, setSalt] = useState(0);
+  const { test } = preview;
+  const layout = useMemo(() => {
+    if (!salt) return preview.layout;
+    const b = test.blocks.find((x) => x.id === blockId);
+    return b ? layoutTest({ ...test, blocks: [{ ...b, seed: ((b.seed + salt * 7919) % 2 ** 30) || 1 }] }) : preview.layout;
+  }, [salt, preview.layout, test, blockId]);
   let found = null;
   layout.pages.some((pg, pageIndex) => pg.blocks.some((b) => (b.block.id === blockId && b.items.length ? (found = { pageIndex, b }) : false)));
   if (!found) return null;
@@ -85,7 +95,10 @@ function ExampleSamples({ preview, blockId, width }) {
   }
   return (
     <div className="mx-sample">
-      <span className="mx-sample-t">Например</span>
+      <div className="mx-sample-h">
+        <span className="mx-sample-t">Вид примера</span>
+        <button type="button" className="mx-sample-more" onClick={() => setSalt((x) => x + 1)} title="Другие числа — только здесь, лист не меняется"><IconDice /> Другой пример</button>
+      </div>
       <div className="mx-sample-row">
         {shown.map(({ it, crop }) => (
           <SheetSvg key={it.index} layout={layout} pageIndex={found.pageIndex} test={test} crop={crop} scale={Math.max(1, scale)} bare className="mx-sample-svg" />
