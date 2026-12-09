@@ -5,12 +5,15 @@ import { createSessionMetrics, recordResponse, recordAdvance, recordQuality, rec
 import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
 import { LINE_OPERATIONS_MODE } from "./lineOperations/model.js";
 
-// A task the child builds out of many steps («Рисуем по клеткам»: a dictation of 20–50 lines, a
-// figure to repeat or mirror, «Графическая арифметика»). A slip on one step is not guessing the
-// answer: with «Строгий подсчёт» off, the finished task still earns its star (owner, 2026-12-09 —
-// one stray line used to cost the whole dictation its star). With it on, a slip burns stars and
-// the task earns none, as everywhere.
-const MULTI_STEP_MODES = new Set(["graphic_dictation", "repeat_draw", "mirror_draw", LINE_OPERATIONS_MODE]);
+// «Рисуем по клеткам»: tasks drawn with a finger on the screen (a dictation of 20–50 lines, a figure
+// to repeat or mirror, the graphic matrix, «Графическая арифметика»). A finger cannot be exact, so
+// the star is for the finished drawing (owner, 2026-12-09): a mistake on the way burns no stars and
+// does not cost the drawing its star, whatever «Строгий подсчёт» says — the switch is hidden for
+// these modes (ParamsScreen). Mistakes still go to the lesson's statistics.
+const FINGER_DRAWING_MODES = new Set(["graphic_dictation", "repeat_draw", "mirror_draw", LINE_OPERATIONS_MODE, GRAPHIC_MATRIX_MODE]);
+export function isFingerDrawingMode(type) {
+  return FINGER_DRAWING_MODES.has(type);
+}
 
 function generateId() {
   return "session_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
@@ -86,7 +89,7 @@ export function createSessionState(tasks, mode, studentId, topicId, topicVersion
     conceptIds,
     isDeckMode,
     answersPerStar: effectiveAps,
-    strictStars: fixedRewardStreak || !!strictStars,
+    strictStars: fixedRewardStreak || (!FINGER_DRAWING_MODES.has(mode.type) && !!strictStars),
     ...(rewardPolicy ? { rewardPolicy: fixedRewardStreak ? { ...rewardPolicy, lossMode: "all" } : rewardPolicy } : {}),
     correctCount: 0,
     incorrectCount: 0,
@@ -121,7 +124,7 @@ export function handleAnswer(state, isCorrect, conceptId, cardId, options = {}) 
     const rewardPerMatrix = state.mode.type === GRAPHIC_MATRIX_MODE;
     const rewardPerPath = state.mode.type === "number_path" && numberPathRewardPerCard(state.tasks?.[state.taskIndex]?.size);
     const streakTarget = rewardPerPath ? 1 : 5 * (state.answersPerStar ?? 1);
-    const slipForgiven = rewardPerMatrix || (!state.strictStars && MULTI_STEP_MODES.has(state.mode.type));
+    const slipForgiven = FINGER_DRAWING_MODES.has(state.mode.type);
     const blocked = state.rewardPolicy?.version === 2 &&
       (state.rewardAttemptCredited || (state.rewardAttemptBlocked && !slipForgiven));
     const rewardScore = blocked ? 0 : rewardPerPath || rewardPerMatrix ? 1 : scoreCount;
