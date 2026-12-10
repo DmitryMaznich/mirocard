@@ -159,7 +159,7 @@ if (ART) {
   const rimArc = x => 111 + 16 * Math.sqrt(Math.max(0, 1 - ((x - 199) / 138) ** 2));
   Object.assign(SCENES.branch, { k: 1.15, bg: img("bg_branch"), slots: [...on(range(5, 34, 58), branchUp), ...on(range(5, 40, 58), branchLo)] });
   Object.assign(SCENES.basket, { k: 1.1, bg: img("bg_basket"), front: img("bg_basket_front"), slots: on(range(10, 75, 27.6), x => rimArc(x) + 4) });
-  Object.assign(SCENES.shelf, { k: 1, bg: img("bg_shelf"), slots: row(range(10, 34, 37), 147) });
+  Object.assign(SCENES.shelf, { k: 0.9, bg: img("bg_shelf"), slots: row(range(10, 48, 34), 147) });
   Object.assign(SCENES.plate, { k: 1, bg: img("bg_plate"), slots: [...row(range(5, 120, 40), 80), ...row(range(5, 120, 40), 114)] });
   Object.assign(SCENES.pond, { k: 1.15, bg: img("bg_pond"), slots: [...row(range(5, 64, 68), 100), ...row(range(5, 64, 68), 162)] });
   Object.assign(SCENES.stickers, { k: 1.1, bg: img("bg_stickers") + card(118, 28, "Ира") + card(282, 28, "подруга"),

@@ -28,9 +28,9 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "docs", "mockups"
 SPRITE_H = 180
 BG_W = 1200
 # item -> draft
-SPRITES = {"bird": "bird_1", "pear": "pear_1", "cookie": "cookie_1", "duck": "duck_1", "cube": "cube_2", "sticker": "sticker_2"}
+SPRITES = {"bird": "bird_1", "pear": "pear_1", "cookie": "cookie_1", "duck": "duck_1", "cube": "cube_r3", "sticker": "sticker_r1"}
 # scene -> (draft, top of the 2:1 crop as a fraction of the spare height: 0 = top, 1 = bottom)
-BGS = {"branch": ("bg_branch_1", 0.5), "basket": ("bg_basket_1", 0.6), "shelf": ("bg_shelf_2", 0.5),
+BGS = {"branch": ("bg_branch_1", 0.5), "basket": ("bg_basket_1", 0.6), "shelf": ("bg_shelf_r1", 0.5),
        "plate": ("bg_plate_2", 0.7), "pond": ("bg_pond_1", 0.6), "stickers": ("bg_table2_2", 0.5)}
 over = {}
 for a in sys.argv[2:]:
