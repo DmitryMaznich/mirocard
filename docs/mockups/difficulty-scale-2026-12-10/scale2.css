@@ -42,3 +42,14 @@
 .mx-i { vertical-align: 1px; margin-left: 4px; }
 .mx-t th:not(:first-child), .mx-t td:not(:first-child) { width: 42px; }
 @media (max-width: 560px) { .mx-t th:not(:first-child), .mx-t td:not(:first-child) { width: 40px; } .mx-col { height: 66px; } }
+/* свёрнутый вид (аккордеон) */
+.mx-sum { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mx-mini { display: flex; align-items: flex-end; gap: 4px; height: 40px; flex: none; }
+.mx-col--mini { width: 22px; height: 40px; padding: 0 0 2px; }
+.mx-col--mini i { border-radius: 4px; }
+.mx-list { flex: 1; min-width: 140px; font-size: .84rem; font-weight: 700; color: #3d5c58; line-height: 1.35; }
+.mx-more { border: 0; background: none; font: inherit; font-weight: 800; font-size: .88rem; color: #1c7a6e; cursor: pointer; padding: 6px 0; }
+.mx-more::after { content: " ▾"; } .mx-more[aria-expanded="true"]::after { content: " ▴"; }
+.mx-body[hidden] { display: none; }
+.mx.open .mx-mini, .mx.open .mx-list { display: none; }
+.mx.open .mx-sum { justify-content: flex-end; margin: -6px 0 -4px; }

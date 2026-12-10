@@ -17,6 +17,9 @@ let level = +new URLSearchParams(location.search).get("level") || 3, v = preset(
 for (let n = 1; n <= 5; n++) { const th = document.createElement("th"); th.innerHTML = `<button type="button" class="mx-col" data-n="${n}"><i style="height:${14 + (n - 1) * 12}px"></i><b>${n}</b></button>`; head.append(th); }
 let open = null;
 ROWS.forEach(r => { const tr = document.createElement("tr"); tr.innerHTML = `<td><button type="button" class="mx-name" data-info="${r.k}">${r.t}<span class="mx-i">i</span></button></td>` + [1, 2, 3, 4, 5].map(n => `<td data-n="${n}"><button type="button" class="mx-cell" data-k="${r.k}" data-n="${n}">✓</button></td>`).join(""); body.append(tr); });
+const mini = root.querySelector(".mx-mini");
+for (let n = 1; n <= 5; n++) { const b = document.createElement("button"); b.type = "button"; b.className = "mx-col mx-col--mini"; b.dataset.n = n; b.innerHTML = `<i style="height:${8 + (n - 1) * 6}px"></i>`; mini.append(b); }
+root.querySelector(".mx-more").onclick = e => { const body = root.querySelector(".mx-body"); body.hidden = !body.hidden; e.currentTarget.setAttribute("aria-expanded", !body.hidden); root.classList.toggle("open", !body.hidden); };
 root.addEventListener("click", e => {
   const col = e.target.closest(".mx-col"); if (col) { level = +col.dataset.n; v = preset(level); return draw(); }
   const inf = e.target.closest("[data-info]"); if (inf) { open = open === inf.dataset.info ? null : inf.dataset.info; return draw(); }
@@ -31,7 +34,7 @@ root.addEventListener("click", e => {
 document.querySelectorAll("[data-enum] .enum-btn").forEach(b => b.onclick = () => b.parentNode.querySelectorAll(".enum-btn").forEach(x => x.classList.toggle("enum-btn--active", x === b)));
 function draw() {
   const p = preset(level), diffs = ROWS.filter(r => v[r.k] !== p[r.k]);
-  root.querySelectorAll(".mx-col").forEach(b => { const n = +b.dataset.n; b.classList.toggle("on", n <= level); b.classList.toggle("cur", n === level); b.parentNode.classList.toggle("cur", n === level); });
+  root.querySelectorAll(".mx-col").forEach(b => { const n = +b.dataset.n; b.classList.toggle("on", n <= level); b.classList.toggle("cur", n === level); if (!b.classList.contains("mx-col--mini")) b.parentNode.classList.toggle("cur", n === level); });
   root.querySelectorAll("tbody td[data-n]").forEach(td => td.classList.toggle("cur", +td.dataset.n === level));
   root.querySelectorAll(".mx-cell").forEach(c => { const n = +c.dataset.n, r = ROWS.find(x => x.k === c.dataset.k), mine = n === level;
     c.classList.toggle("box", mine); c.classList.toggle("has", mine ? v[r.k] : inLevel(r, n)); c.classList.toggle("radio", !!r.pair); c.classList.toggle("diff", mine && v[r.k] !== p[r.k]);
@@ -41,6 +44,7 @@ function draw() {
   if (open) { const r = ROWS.find(x => x.k === open), tr = body.querySelector(`[data-info="${open}"]`).closest("tr"), info = document.createElement("tr");
     info.className = "mx-info"; info.innerHTML = `<td colspan="6"><div>${r.i}</div></td>`; tr.after(info); }
   window.dispatchEvent(new CustomEvent("mx-change", { detail: { ...v } }));
+  const list = root.querySelector(".mx-list"); if (list) list.textContent = ROWS.filter(r => v[r.k]).map(r => r.pair ? r.t : r.t.toLowerCase()).join(" · ") || "без усложнений";
   const now = root.querySelector(".mx-now"); now.classList.toggle("custom", diffs.length > 0);
   now.textContent = `Уровень ${level} · ${NAMES[level - 1]}${diffs.length ? " · изменён" : ""}`;
   root.querySelector(".mx-note").innerHTML = diffs.length
