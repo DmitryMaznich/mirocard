@@ -29,7 +29,7 @@
 /* ---------- the problem ---------- */
 .wp-story { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
 .wp.tab .wp-story { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 18px; padding: 24px 26px; }
-.wp.ph .wp-story { padding: 12px 14px; }
+.wp.ph .wp-story { padding: 8px 14px 12px; }
 .wp-text p { margin: 0; }
 .wp.tab .wp-text { font-size: 31px; line-height: 1.5; }
 .wp.ph .wp-text { font-size: 19px; line-height: 1.5; }
@@ -58,7 +58,7 @@
 .wp-scene.after .gh { opacity: 1; }
 .bd { opacity: 0; transition: opacity .3s; }
 .wp-scene.count .bd { opacity: 1; }
-.static .it, .static .gh, .static .bd, .static .knob, .static .sw, .static .fld, .static .wp-sol { transition: none !important; animation: none !important; }
+.static .it, .static .gh, .static .bd, .static .knob, .static .sw, .static .fld, .static .wp-sol, .static .ans-v, .static .ans-v > span { transition: none !important; animation: none !important; }
 
 /* ---------- the solution ---------- */
 .wp-sol { background: var(--card); border: 1px solid var(--line); border-radius: 18px; transition: background .5s, border-color .5s; }
@@ -122,9 +122,20 @@
 .wp .eq .fld { width: 1.3em; height: 1.15em; }
 .wp .eq .fld.on { background: var(--teal-soft); border-color: var(--teal); }
 .wp .eq .fld.ok { background: transparent; border-color: transparent; }
-.ans { text-align: center; font-weight: 900; color: var(--ok-ink); visibility: hidden; }
-.wp.tab .ans { font-size: 28px; } .wp.ph .ans { font-size: 20px; }
-.wp-sol.win .ans { visibility: visible; }
+/* Задача / Решение / Ответ — school terms, same place on every screen (owner 2026-12-10) */
+.wp-h { font-weight: 900; color: var(--teal-dark); letter-spacing: .01em; }
+.wp.tab .wp-h { font-size: 28px; margin: 0 0 8px; } .wp.ph .wp-h { font-size: 16px; line-height: 1.15; margin: 0 0 2px; }
+.wp-story > .wp-h, .wp-sol > .wp-h { text-align: center; } /* as a heading in a school notebook */
+/* the answer line is there from the start (empty), filled in only when the example is right */
+.ans { display: flex; align-items: baseline; gap: 14px; border-top: 2px dashed var(--line); }
+.wp.tab .ans { margin-top: 14px; padding: 14px 14px 2px; } .wp.ph .ans { margin-top: 8px; padding: 8px 10px 0; gap: 10px; }
+.ans .wp-h { margin: 0; }
+.wp.tab .ans .wp-h { font-size: 30px; } .wp.ph .ans .wp-h { font-size: 20px; }
+.ans-v { flex: 1; min-width: 0; font-weight: 900; color: var(--ink); border-bottom: 2.5px solid #d9ddd6; min-height: 1.3em; transition: border-color .6s ease .3s; }
+.ans-v > span { opacity: 0; transition: opacity .6s ease .3s; }
+.ans-v b { display: inline-block; min-width: 1.2em; padding: 0 .18em; margin-right: .1em; border-radius: 8px; background: var(--ok-soft); color: var(--ok-ink); text-align: center; }
+.wp.tab .ans-v { font-size: 34px; } .wp.ph .ans-v { font-size: 22px; }
+.wp-sol.win .ans-v { border-bottom-color: transparent; } .wp-sol.win .ans-v > span { opacity: 1; }
 
 /* ---------- keypad (shape of the shared MathNumpad) ---------- */
 .wp-pad { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }

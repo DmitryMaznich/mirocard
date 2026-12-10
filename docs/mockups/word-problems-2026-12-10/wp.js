@@ -235,11 +235,11 @@ class Problem {
          <div class="row" data-row="sign"><span class="lbl">Какой знак?</span>${fld("sign")}</div>
          <div class="row" data-row="b"><span class="lbl">${S.lbl(op)}</span>${fld("b")}</div>` : "";
     const eqCell = k => step === 4 ? `<span class="fld" data-k="${k}"></span>` : `<span class="v" data-v="${k}"></span>`;
-    const story = `<div class="wp-story"><div class="wp-text">${lines.map(l => `<p>${l}</p>`).join("")}</div>
+    const story = `<div class="wp-story"><div class="wp-h">Задача</div><div class="wp-text">${lines.map(l => `<p>${l}</p>`).join("")}</div>
       <div class="wp-scene"><span class="chip">Было</span><button class="again" data-act="again">↻ ещё раз</button>${sceneSVG(scene, op, a, b)}</div>
       <div class="wp-q">${S.q(op)}</div></div>`;
-    const sol = `<div class="wp-sol">${rowsHTML}<div class="eq">${eqCell("a")}${eqCell("sign")}${eqCell("b")}<span>=</span><span class="fld" data-k="ans"></span></div>
-      <div class="ans">Ответ: ${this.answer} ${plural(this.answer, I.unit)}.</div></div>`;
+    const sol = `<div class="wp-sol"><div class="wp-h">Решение</div>${rowsHTML}<div class="eq">${eqCell("a")}${eqCell("sign")}${eqCell("b")}<span>=</span><span class="fld" data-k="ans"></span></div>
+      <div class="ans"><span class="wp-h">Ответ:</span><span class="ans-v"><span><b>${this.answer}</b> ${plural(this.answer, I.unit)}.</span></span></div></div>`;
     const top = `<div class="wp-top"><span class="cells">${[1, 1, 1, 0, 0, 0, 0, 0].map(f => `<i class="${f ? "f" : ""}"></i>`).join("")}</span><span class="x">✕</span></div>`;
     this.host.innerHTML = `<div class="wp ${device} ${this.o.freeze ? "static" : ""}">${top}<div class="wp-body">${device === "tab"
       ? `<div class="wp-left">${story}</div><div class="wp-right">${sol}<div class="wp-pad"></div></div>`
@@ -350,5 +350,14 @@ class Problem {
       : a === "sign" ? `<div class="signs">${["+", "−"].map(s => `<button class="key sign ${st.signHint === s ? "hint" : ""}" data-sign="${s}">${s}</button>`).join("")}</div>`
       : `<div class="digits">${[1, 2, 3, 4, 5].map(d => `<button class="key" data-digit="${d}">${d}</button>`).join("")}<button class="key erase" data-erase>${ERASE}</button>${[6, 7, 8, 9, 0].map(d => `<button class="key" data-digit="${d}">${d}</button>`).join("")}</div>
          <button class="go" data-act="check" ${st.v.ans ? "" : "disabled"}>Проверить</button>`;
+    // phone: the solution is below the story — keep the current step (or the answer) in view, without moving the page
+    const sc = R.querySelector(".wp-scroll");
+    const t = sc && (st.solved ? R.querySelector(".ans") : R.querySelector(".row.on") || R.querySelector(".eq .fld.on"));
+    if (t) {
+      const sr = sc.getBoundingClientRect(), tr = t.getBoundingClientRect(), k = sr.height / sc.clientHeight || 1;
+      const below = (tr.bottom - sr.bottom) / k + 8, above = (sr.top - tr.top) / k + 8;
+      const dy = below > 0 ? below : above > 0 ? -above : 0;
+      if (dy) sc.scrollBy({ top: dy, behavior: this.o.freeze ? "auto" : "smooth" });
+    }
   }
 }
