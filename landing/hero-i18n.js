@@ -1,0 +1,57 @@
+// Мини-переключатель языков для прототипов первого экрана.
+// Страница задаёт window.HERO_I18N = { ru: {...}, en: {...}, sl: {...} } до подключения этого файла.
+(function () {
+  var dict = window.HERO_I18N || {};
+  var KEY = 'mironium-hero-lang';
+  var listeners = [];
+
+  function read() {
+    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+  function write(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) { /* приватный режим — не страшно */ }
+  }
+
+  function apply(lang) {
+    var t = dict[lang] || dict.ru;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var v = t[el.getAttribute('data-i18n')];
+      if (v != null) el.innerHTML = v;
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var v = t[el.getAttribute('data-i18n-aria')];
+      if (v != null) el.setAttribute('aria-label', v);
+    });
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    });
+    // блоки только для части языков, например data-lang-only="ru"
+    document.querySelectorAll('[data-lang-only]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-lang-only').split(',').indexOf(lang) < 0;
+    });
+    // ссылки, у которых есть версия на языке страницы (юридические документы: ru и sl,
+    // остальные языки открывают русскую версию, как в самом приложении)
+    document.querySelectorAll('[data-href-ru]').forEach(function (el) {
+      el.setAttribute('href', el.getAttribute('data-href-' + lang) || el.getAttribute('data-href-ru'));
+    });
+    if (t._title) document.title = t._title;
+    if (t._desc) { var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', t._desc); }
+    window.HERO_LANG = lang;
+    listeners.forEach(function (fn) { fn(lang, t); });
+  }
+
+  window.heroT = function (key) {
+    var t = dict[window.HERO_LANG] || dict.ru;
+    return t[key] != null ? t[key] : key;
+  };
+  window.onHeroLang = function (fn) { listeners.push(fn); };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.addEventListener('click', function () { write(b.dataset.lang); apply(b.dataset.lang); });
+    });
+    var saved = read();
+    apply(dict[saved] ? saved : 'ru');
+  });
+})();

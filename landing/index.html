@@ -2,697 +2,380 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Mironium — готовые занятия на русском для регулярной домашней практики с ребёнком.">
-<title>Mironium — регулярные занятия дома без подготовки</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="proposal-v3.css">
-<style>
-/* Temporary "test version" notice — remove this block once the page is finished. */
-.wip-banner{position:relative;z-index:20;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 44px;background:#dc2626;color:#fff;font:700 14px/1.4 Nunito,Arial,sans-serif;text-align:center}
-.wip-banner button{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:inherit;font-size:16px;line-height:1;cursor:pointer}
-.wip-banner button:hover{background:rgba(255,255,255,.32)}
-.wip-banner.is-hidden{display:none}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mironium - занятия, адаптированные для детей с особенностями развития</title>
+<meta name="description" content="Короткие занятия дома для детей с особенностями развития: счёт, письмо, чтение, речь. Ребёнок занимается сам, а любимое видео - награда за серию заданий. 15 дней бесплатно.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="hero-common.css">
+<link rel="stylesheet" href="page-a.css">
+<link rel="stylesheet" href="app-column.css">
+<link rel="stylesheet" href="app-theme.css">
+<link rel="stylesheet" href="cards.css">
 </head>
-<body class="v3">
-<div class="wip-banner" id="wip-banner">
-  <span>⚠️ Тестовая версия сайта — контент и функциональность ещё дорабатываются</span>
-  <button type="button" aria-label="Скрыть уведомление" onclick="document.getElementById('wip-banner').classList.add('is-hidden')">×</button>
-</div>
-<header class="wrap site-header">
-  <a class="brand" href="#top" aria-label="Mironium — на главную"><img src="mironium-logo.svg" alt="Mironium"></a>
-  <nav id="site-navigation">
-    <a href="#how">Как это работает</a>
-    <a href="#topics">Темы</a>
-    <a href="#materials">Материалы</a>
-    <a href="#specialists">Специалистам</a>
-    <a href="#pricing">Цены</a>
-    <a href="#about">О нас</a>
-  </nav>
-  <button class="menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false"><span class="sr-only">Открыть меню</span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
-</header>
-<main>
-<section class="hero" id="top">
-  <div class="wrap hero__inner">
-    <div class="hero__copy">
-      <p class="eyebrow">Готовые занятия для детей с особыми потребностями<sup>*</sup></p>
-      <h1>Регулярные занятия с ребёнком — без поиска материалов и долгой подготовки.</h1>
-      <p class="lead">Откройте готовую тему и позанимайтесь вместе 10–15 минут.</p>
-      <div class="hero__actions">
-        <a class="button button--coral" href="#topics">Посмотреть готовые темы</a>
-        <a class="quiet-link" href="#how">Как это работает</a>
-      </div>
-      <p class="hero__footnote">* Подходит для детей с задержкой речи, РАС и другими особенностями развития — а также для обычных регулярных занятий дома.</p>
-    </div>
-    <div class="hero__visual">
-      <div class="tablet-wrap hero__tablet">
-        <div class="tablet" id="hero-tablet-frame" aria-label="Пример темы — нажмите, чтобы посмотреть другую">
-          <span class="tablet-cam" aria-hidden="true"></span>
-          <div class="tablet-screen" id="hero-tablet-screen"></div>
-        </div>
-        <p class="tablet-caption" id="hero-tablet-caption" aria-live="polite"></p>
-        <span class="tap-hint" id="hero-tap-hint"><span class="tap-hint__dot" aria-hidden="true"></span>Нажмите на планшет — другие темы</span>
-      </div>
-    </div>
-  </div>
-</section>
+<body>
 
-<section class="about" id="about">
-  <div class="wrap about__grid reveal">
-    <div class="about__intro">
-      <p class="eyebrow">Кто мы</p>
-      <h2>Привет, я Дмитрий — <em>папа Мирона</em>.</h2>
-      <p class="about__lead">У Мирона РАС. За годы занятий с сыном я не нашёл готового набора, который работал бы для нас. Поэтому собрал Mironium сам. Я не профессиональный логопед и не обещаю идеальную методику. Но каждое задание сначала проходит проверку Мироном — не заходит ему, его нет в приложении. О наших ежедневных занятиях я пишу в <a href="https://www.instagram.com/mironium_com/" target="_blank" rel="noopener noreferrer">блоге в Instagram</a>. Я уверен, что наши занятия будут полезны не только нам.</p>
-    </div>
-    <div class="about__photo-wrap">
-      <div class="about__polaroid">
-        <div class="about__tape"></div>
-        <div class="about__polaroid-photo">
-          <img src="about-dmitry-miron-v1.webp" alt="Дмитрий с сыном Мироном" width="960" height="1220" loading="lazy">
-        </div>
-        <p class="about__polaroid-caption">Димон и Мирон</p>
-      </div>
-    </div>
-  </div>
-</section>
+<div class="proto-bar">Прототип полной страницы · основа - вариант A «Живое задание» · словенский перевод - черновик</div>
 
-  <div class="quote-band">
-  <svg class="quote-band__wave quote-band__wave--desktop" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,55 C240,10 480,65 720,35 C960,5 1200,60 1440,30 L1440,70 L0,70 Z" fill="#2f5b57"></path></svg>
-  <svg class="quote-band__wave quote-band__wave--mobile" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,50 Q200,4 400,40 L400,70 L0,70 Z" fill="#2f5b57"></path></svg>
-  <div class="wrap quote-band__grid reveal">
-    <p class="quote-band__eyebrow">Как мы используем экран</p>
-    <p class="quote-band__quote">Планшет — помощник, а не замена реального опыта.</p>
-  </div>
-  <svg class="quote-band__wave quote-band__wave--bottom quote-band__wave--desktop" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C240,58 480,7 720,38 C960,67 1200,12 1440,42 L1440,70 L0,70 Z" fill="#f7f1e7"></path></svg>
-  <svg class="quote-band__wave quote-band__wave--bottom quote-band__wave--mobile" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,20 Q200,58 400,16 L400,70 L0,70 Z" fill="#f7f1e7"></path></svg>
-  </div>
-
-<section class="ready">
-  <div class="wrap ready__intro reveal">
-    <p class="eyebrow">Минимум подготовки</p>
-    <h2>Достаточно быть рядом — где бы вы ни были.</h2>
-  </div>
-  <div class="wrap ready__pass reveal">
-    <div class="ready__pass-card">
-      <div class="ready__pass-item">
-        <div class="ready__pass-photo"><img src="ready-home-v1.0.0.webp" alt="Планшет на подставке рядом с открытой тетрадью на кухонном столе, тёплый дневной свет"></div>
-        <div class="ready__pass-scrim"></div>
-        <div class="ready__pass-copy">
-          <h3>За столом дома</h3>
-          <p>Обычное занятие после школы или перед сном.</p>
-        </div>
-      </div>
-      <div class="ready__pass-item">
-        <div class="ready__pass-photo"><img src="ready-car-v1.0.0.webp" alt="Ребёнок держит планшет на заднем сиденье машины, за окном размыто уходит дорога"></div>
-        <div class="ready__pass-scrim"></div>
-        <div class="ready__pass-copy">
-          <h3>В дороге</h3>
-          <p>Долгая поездка превращается в 15 минут пользы.</p>
-        </div>
-      </div>
-      <div class="ready__pass-item">
-        <div class="ready__pass-photo"><img src="ready-waiting-v1.0.0.webp" alt="Ребёнок с планшетом на коленях сидит на стуле в спокойной комнате ожидания"></div>
-        <div class="ready__pass-scrim"></div>
-        <div class="ready__pass-copy">
-          <h3>В очереди или ожидании</h3>
-          <p>Пока ждёте приёма — можно позаниматься, а не просто листать телефон.</p>
-        </div>
-        <span class="ready__pass-notch ready__pass-notch--a" aria-hidden="true"></span>
-        <span class="ready__pass-notch ready__pass-notch--b" aria-hidden="true"></span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="how-tour" id="how" aria-label="Как это работает">
-  <div class="tour-carousel">
-
-  <div class="tour-section">
-    <div class="wrap tour-section__intro">
-      <p class="eyebrow">Как это работает</p>
-      <h2>Заполните профиль ребёнка.</h2>
-      <p class="tour-section__lead">Данных немного, но это важно, так как эти данные используются в темах. Имя, фото, кто рядом — и какое видео станет наградой за занятие.</p>
-    </div>
-
-    <div class="wrap">
-    <div class="tourblk tourblk--setup">
-      <div class="tourblk__phone">
-        <div class="tourblk__phone__notch"></div>
-        <div class="tourblk__phone__screen">
-          <img loading="lazy" decoding="async" src="tour-setup-header-v1.webp" alt="" width="390" height="64">
-          <div class="tourblk__scroll-window">
-            <img loading="lazy" decoding="async" class="tourblk__scroll-body" src="tour-setup-body-v1.webp" alt="Экран настройки ученика: имя и фото, пол, близкие взрослые, видео-награды — один непрерывный экран, который прокручивается" width="390" height="1231">
-          </div>
-        </div>
-      </div>
-
-      <svg class="tourblk__arrows tourblk__arrows--desktop" viewBox="0 0 780 500" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M336,204 C220,160 100,150 41.6,95.3"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M41.6,95.3 L51.9,97.4" stroke="var(--mint)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M41.6,95.3 L44.4,105.5" stroke="var(--mint)" stroke-width="2.5"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--2" d="M336,204 C220,210 100,290 41.6,280.7"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M41.6,280.7 L51.4,276.7" stroke="var(--coral)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M41.6,280.7 L49.6,287.5" stroke="var(--coral)" stroke-width="2.5"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--3" d="M336,204 C260,240 140,360 63.4,378.5"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--3">
-          <path class="tourblk__wing" d="M63.4,378.5 L70.9,371.0" stroke="var(--deep)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M63.4,378.5 L73.4,381.7" stroke="var(--deep)" stroke-width="2.5"/>
-        </g>
-      </svg>
-
-      <svg class="tourblk__arrows tourblk__arrows--mobile" viewBox="0 0 300 340" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M144,108 C100,60 50,80 24.2,42.9"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M24.2,42.9 L30.6,45.8" stroke="var(--mint)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M24.2,42.9 L24.7,49.9" stroke="var(--mint)" stroke-width="2.2"/>
-        </g>
-        <path class="tourblk__arrow tourblk__arrow--2" d="M144,108 C100,95 50,160 24.2,146.1"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M24.2,146.1 L31.2,145.8" stroke="var(--coral)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M24.2,146.1 L27.8,152.1" stroke="var(--coral)" stroke-width="2.2"/>
-        </g>
-        <path class="tourblk__arrow tourblk__arrow--3" d="M144,108 C110,115 55,198 36.3,200.6"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--3">
-          <path class="tourblk__wing" d="M36.3,200.6 L41.7,196.2" stroke="var(--deep)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M36.3,200.6 L42.7,203.3" stroke="var(--deep)" stroke-width="2.2"/>
-        </g>
-      </svg>
-
-      <div class="tourblk__callout tourblk__callout--1">
-        <h3>Имя, фото и пол</h3>
-        <p>Персонализирует обращения в приложении — как назвать ребёнка и как к нему обращаться в заданиях.</p>
-      </div>
-      <div class="tourblk__callout tourblk__callout--2">
-        <h3>Близкие взрослые</h3>
-        <p>Мама, папа, бабушка — эти люди появятся в теме «Мои люди», ребёнок учится узнавать своих.</p>
-      </div>
-      <div class="tourblk__callout tourblk__callout--3">
-        <h3>Видео-награда</h3>
-        <p>Ссылка на любимое видео ребёнка — то самое, которое станет наградой за пройденное занятие.</p>
-      </div>
-    </div>
-    </div>
-  </div>
-
-  <div class="tour-section">
-    <div class="wrap tour-section__intro">
-      <p class="eyebrow">Как это работает</p>
-      <h2>Выберите тему и тип упражнения (режим).</h2>
-    </div>
-
-    <div class="wrap">
-    <div class="tourblk tourblk--picker">
-      <div class="tourblk__phone">
-        <div class="tourblk__phone__notch"></div>
-        <div class="tourblk__phone__screen">
-          <img loading="lazy" decoding="async" src="tour-picker-v1.webp" alt="Главный экран приложения Mironium: выбрана тема «Сложение и вычитание в столбик» и режим «Столбик — Тренажёр»" width="390" height="844">
-        </div>
-      </div>
-
-      <svg class="tourblk__arrows tourblk__arrows--desktop" viewBox="0 0 780 520" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M336,128 C270,108 225,116.8 190.5,132.5"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M190.5,132.5 L196.7,122.0" stroke="var(--mint)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M190.5,132.5 L202.5,134.7" stroke="var(--mint)" stroke-width="2.5"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--2" d="M336,245 C264,262 215,309.6 190.5,179.9"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M190.5,179.9 L199.2,188.4" stroke="var(--coral)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M190.5,179.9 L185.5,191.0" stroke="var(--coral)" stroke-width="2.5"/>
-        </g>
-      </svg>
-
-      <svg class="tourblk__arrows tourblk__arrows--mobile" viewBox="0 0 300 364" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M144,22 C126,30 114.5,49.3 107.0,63.6"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M107.0,63.6 L105.8,54.0" stroke="var(--mint)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M107.0,63.6 L115.6,59.1" stroke="var(--mint)" stroke-width="2.2"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--2" d="M144,164 C110,143 90.5,146.5 107.0,90.0"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M107.0,90.0 L110.0,99.2" stroke="var(--coral)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M107.0,90.0 L99.5,96.1" stroke="var(--coral)" stroke-width="2.2"/>
-        </g>
-      </svg>
-
-      <div class="tourblk__callout tourblk__callout--1">
-        <h3>Тема</h3>
-        <p>Тема — это не одно упражнение, а подборка разных заданий и режимов, объединённых одной целью: развить конкретный навык.</p>
-      </div>
-      <div class="tourblk__callout tourblk__callout--2">
-        <h3>Режим</h3>
-        <p>У этой темы 7 режимов — от знакомства с числом на пальцах до решения примера в столбик со всеми правилами переноса через разряд.</p>
-      </div>
-    </div>
-    </div>
-  </div>
-
-  <div class="tour-section">
-    <div class="wrap tour-section__intro">
-      <p class="eyebrow">Как это работает</p>
-      <h2>Настройте параметры и уровень сложности упражнения и запустите занятие.</h2>
-    </div>
-
-    <div class="wrap">
-    <div class="tourblk tourblk--params">
-      <div class="tourblk__phone">
-        <div class="tourblk__phone__notch"></div>
-        <div class="tourblk__phone__screen">
-          <img loading="lazy" decoding="async" src="tour-params-v1.webp" alt="Экран настройки режима «Столбик — Тренажёр»: операция, перенос через разряд, разрядность и видео-награда" width="390" height="844">
-        </div>
-      </div>
-
-      <svg class="tourblk__arrows tourblk__arrows--desktop" viewBox="0 0 780 520" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M336,100 C240,100 150,150 78.7,206.7"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M78.7,206.7 L82.2,195.0" stroke="var(--mint)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M78.7,206.7 L90.9,206.0" stroke="var(--mint)" stroke-width="2.5"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--2" d="M336,190 C260,220 230,320 192.3,392.4"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M192.3,392.4 L190.7,380.3" stroke="var(--coral)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M192.3,392.4 L203.1,386.8" stroke="var(--coral)" stroke-width="2.5"/>
-        </g>
-      </svg>
-
-      <svg class="tourblk__arrows tourblk__arrows--mobile" viewBox="0 0 300 364" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M144,22 C100,30 65,70 44.8,104.9"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M44.8,104.9 L44.0,95.2" stroke="var(--mint)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M44.8,104.9 L53.6,100.7" stroke="var(--mint)" stroke-width="2.2"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--2" d="M144,164 C120,180 115,210 108.0,208.3"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M108.0,208.3 L117.1,204.8" stroke="var(--coral)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M108.0,208.3 L114.5,215.5" stroke="var(--coral)" stroke-width="2.2"/>
-        </g>
-      </svg>
-
-      <div class="tourblk__callout tourblk__callout--1">
-        <h3>Сложность</h3>
-        <p>Выбираете, что именно тренировать — например, только двузначные числа или сразу с переносом через разряд.</p>
-      </div>
-      <div class="tourblk__callout tourblk__callout--2">
-        <h3>Видео-награда</h3>
-        <p>За серию правильных ответов подряд ребёнок получает бонусное видео — реальная механика поощрения, встроенная прямо в занятие.</p>
-      </div>
-    </div>
-    </div>
-  </div>
-
-  <div class="tour-section">
-    <div class="wrap tour-section__intro">
-      <p class="eyebrow">Как это работает</p>
-      <h2>Дальше — ребёнок решает сам.</h2>
-      <p class="tour-section__lead">Не готовый ответ, а настоящий пример — тот самый, что вы только что настроили. Каждую цифру нужно ввести самому, по порядку действий.</p>
-    </div>
-
-    <div class="wrap">
-    <div class="tourblk tourblk--session">
-      <div class="tourblk__phone">
-        <div class="tourblk__phone__notch"></div>
-        <div class="tourblk__phone__screen">
-          <img loading="lazy" decoding="async" src="tour-session-v1.webp" alt="Экран занятия: пример «27 + 52», ребёнок вводит цифры по разрядам на клавиатуре" width="390" height="844">
-        </div>
-      </div>
-
-      <svg class="tourblk__arrows tourblk__arrows--desktop" viewBox="0 0 780 520" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M336,100 C250,90 170,120 115.1,168.9"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M115.1,168.9 L117.9,157.0" stroke="var(--mint)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M115.1,168.9 L127.2,167.5" stroke="var(--mint)" stroke-width="2.5"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--2" d="M336,190 C260,230 180,320 115.0,379.6"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M115.0,379.6 L117.6,367.7" stroke="var(--coral)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M115.0,379.6 L127.1,378.0" stroke="var(--coral)" stroke-width="2.5"/>
-        </g>
-      </svg>
-
-      <svg class="tourblk__arrows tourblk__arrows--mobile" viewBox="0 0 300 364" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M144,22 C100,20 80,55 65.1,83.9"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M65.1,83.9 L63.9,74.3" stroke="var(--mint)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M65.1,83.9 L73.7,79.3" stroke="var(--mint)" stroke-width="2.2"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--2" d="M144,164 C110,180 85,195 65.0,201.2"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M65.0,201.2 L71.0,193.6" stroke="var(--coral)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M65.0,201.2 L74.3,204.1" stroke="var(--coral)" stroke-width="2.2"/>
-        </g>
-      </svg>
-
-      <div class="tourblk__callout tourblk__callout--1">
-        <h3>Настоящий пример</h3>
-        <p>Пример подобран автоматически под выбранные настройки — с той сложностью и переносом через разряд, что вы указали.</p>
-      </div>
-      <div class="tourblk__callout tourblk__callout--2">
-        <h3>Решает сам</h3>
-        <p>Ребёнок вводит цифры по разрядам, а приложение проверяет каждый шаг — ошибка в порядке действий тоже будет замечена.</p>
-      </div>
-    </div>
-    </div>
-  </div>
-
-  <div class="tour-section">
-    <div class="wrap tour-section__intro">
-      <p class="eyebrow">Как это работает</p>
-      <h2>А в конце — любимое видео.</h2>
-      <p class="tour-section__lead">Короткое занятие, серия правильных ответов — и ребёнок сам доходит до экрана «Смотреть видео».</p>
-    </div>
-
-    <div class="wrap">
-    <div class="tourblk tourblk--reward">
-      <div class="tourblk__phone">
-        <div class="tourblk__phone__notch"></div>
-        <div class="tourblk__phone__screen">
-          <img loading="lazy" decoding="async" src="tour-reward-v1.webp" alt="Настоящий экран награды после занятия: 5 звёзд, «Молодец! 5 правильных подряд!» и кнопка «Смотреть видео»" width="390" height="844">
-        </div>
-      </div>
-
-      <svg class="tourblk__arrows tourblk__arrows--desktop" viewBox="0 0 780 520" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M336,100 C260,130 160,160 115.0,205.1"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M115.0,205.1 L122.1,197.3" stroke="var(--mint)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M115.0,205.1 L125.2,207.8" stroke="var(--mint)" stroke-width="2.5"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--2" d="M336,190 C280,170 180,290 115.0,276.4"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M115.0,276.4 L124.6,272.0" stroke="var(--coral)" stroke-width="2.5"/>
-          <path class="tourblk__wing" d="M115.0,276.4 L123.3,282.9" stroke="var(--coral)" stroke-width="2.5"/>
-        </g>
-      </svg>
-
-      <svg class="tourblk__arrows tourblk__arrows--mobile" viewBox="0 0 300 364" aria-hidden="true">
-        <path class="tourblk__arrow tourblk__arrow--1" d="M144,22 C120,45 90,75 65.0,104.0"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--1">
-          <path class="tourblk__wing" d="M65.0,104.0 L69.9,99.0" stroke="var(--mint)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M65.0,104.0 L71.7,106.0" stroke="var(--mint)" stroke-width="2.2"/>
-        </g>
-
-        <path class="tourblk__arrow tourblk__arrow--2" d="M144,164 C120,148 90,165 65.0,143.7"/>
-        <g class="tourblk__arrowhead tourblk__arrowhead--2">
-          <path class="tourblk__wing" d="M65.0,143.7 L71.9,142.4" stroke="var(--coral)" stroke-width="2.2"/>
-          <path class="tourblk__wing" d="M65.0,143.7 L69.4,149.1" stroke="var(--coral)" stroke-width="2.2"/>
-        </g>
-      </svg>
-
-      <div class="tourblk__callout tourblk__callout--1">
-        <h3>Серия набрана</h3>
-        <p>5 правильных ответов подряд — и приложение засчитывает награду. Полоска звёзд видна прямо по ходу занятия.</p>
-      </div>
-      <div class="tourblk__callout tourblk__callout--2">
-        <h3>Смотреть видео</h3>
-        <p>Ребёнок нажимает сам — и получает то самое видео, которое вы указали в настройках ученика в самом начале.</p>
-      </div>
-    </div>
-    </div>
-  </div>
-
-  </div>
-
-  <div class="tour-dots">
-    <button type="button" class="tour-dot tour-dot--1" aria-label="Шаг 1: профиль ребёнка"></button>
-    <button type="button" class="tour-dot tour-dot--2" aria-label="Шаг 2: тема и режим"></button>
-    <button type="button" class="tour-dot tour-dot--3" aria-label="Шаг 3: настройки занятия"></button>
-    <button type="button" class="tour-dot tour-dot--4" aria-label="Шаг 4: ребёнок решает сам"></button>
-    <button type="button" class="tour-dot tour-dot--5" aria-label="Шаг 5: видео-награда"></button>
-  </div>
-
-  <div class="tour-cta">
-    <a class="button" href="https://app.mironium.com">Открыть приложение</a>
-  </div>
-</section>
-
-<section class="custom-topics" id="personal">
-  <div class="wrap custom-topics__intro reveal">
-    <p class="eyebrow">Тема для вашей семьи</p>
-    <h2>Знакомая жизнь помогает ребёнку включиться.</h2>
-  </div>
-  <div class="wrap custom-topics__grid reveal">
-    <article class="custom-topics__card">
-      <span class="custom-topics__badge">Персонализация</span>
-      <h3>Тема, в которой ребёнок узнаёт себя</h3>
-      <p>Фото семьи, знакомые имена и места — вместо абстрактных примеров.</p>
-      <p class="custom-topics__price">Стоимость — индивидуально</p>
-      <a class="button" href="mailto:hello@mironium.com?subject=Индивидуальная%20тема">Обсудить свою тему</a>
-    </article>
-    <article class="custom-topics__card custom-topics__card--pro" id="specialists">
-      <span class="custom-topics__badge">Для логопедов и педагогов</span>
-      <h3>Превратим вашу методику в интерактивную тему</h3>
-      <p>Упражнения и тренажёры под вашу практику — с нужной логикой и сценариями.</p>
-      <p class="custom-topics__price">Стоимость — индивидуально</p>
-      <a class="button button--coral" href="mailto:hello@mironium.com?subject=Тема%20для%20практики">Обсудить проект для практики</a>
-    </article>
-  </div>
-</section>
-
-<section class="topics" id="topics">
-  <div class="wrap topics__intro reveal">
-    <p class="eyebrow">Темы</p>
-    <h2>Темы, которые пригодятся каждый день.</h2>
-  </div>
+<header class="top" id="top">
   <div class="wrap">
-    <div class="topics-tabs" id="topics-tabs"></div>
-    <div class="screens-stage">
-      <div class="screens-sticky">
-        <div class="tablet-wrap">
-          <div class="tablet" id="topics-tablet-frame" aria-label="Экран темы — нажмите, чтобы посмотреть следующую">
-            <span class="tablet-cam" aria-hidden="true"></span>
-            <div class="tablet-screen" id="topics-tablet-screen"></div>
+    <a class="top__logo" href="#top"><img src="mironium-logo.svg" alt="Mironium" width="1083" height="186"></a>
+    <nav>
+      <a href="#why" data-i18n="navWhy">Почему Mironium</a>
+      <a href="#how" data-i18n="navHow">Сложность</a>
+      <a href="#topics" data-i18n="navTopics">Темы</a>
+      <a href="#price" data-i18n="navPrice">Цены</a>
+      <a href="#about" data-i18n="navAbout">Команда</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="sl" aria-pressed="false">SL</button>
+    </div>
+    <a class="top__login" href="https://app.mironium.com" data-i18n="login">Войти</a>
+  </div>
+</header>
+
+<main>
+
+<!-- 1. ПЕРВЫЙ ЭКРАН: большая карточка с живым заданием + две карточки-фишки -->
+<section class="wrap hero-cards">
+  <div class="hcard hcard--main hero">
+    <div class="hcard__text">
+      <h1 data-i18n="h1">Не&nbsp;«обучалки» и&nbsp;не&nbsp;«развивашки».<span class="h1__line2">Занятия, адаптированные для детей <em>с&nbsp;особенностями развития</em>.</span></h1>
+      <p class="sub" data-i18n="sub">Тренировка конкретных навыков: счёт, письмо, чтение, речь.</p>
+      <ul class="facts facts--list">
+        <li data-i18n="f1">Сложность под вашего ребёнка: от заданий с подсказками до самостоятельных</li>
+        <li data-i18n="f2">После серии верных ответов - любимое видео ребёнка</li>
+        <li data-i18n="f3">Готовые темы: материалы не нужно искать и готовить</li>
+      </ul>
+      <div class="cta">
+        <a class="pill pill--sun" href="https://app.mironium.com"><span class="pill__ic" aria-hidden="true">▶</span><span><small data-i18n="pillTop">Mironium</small><b data-i18n="ctaMain">Попробовать 15 дней бесплатно</b></span></a>
+      </div>
+      <p class="cta__price" data-i18n="ctaPriceLine">Потом от 7,49 € в месяц · <a href="#price">все цены</a></p>
+      <p class="facts__note hero__tech" data-i18n="fNote">Телефон, планшет или компьютер. Ставится прямо с сайта.</p>
+    </div>
+    <div class="stage">
+    <div class="device device--tablet">
+      <p class="try-sticker" id="trySticker"><b data-i18n="stkA">Это не картинка.</b><span data-i18n="stkB">Решите пример сами</span></p>
+      <div class="device__screen" id="screen">
+
+        <!-- верхняя полоса сессии (SessionHeader + StarBar), звёзд 3 вместо 5 -->
+        <div class="app-topbar">
+          <div class="app-topbar__row">
+            <div class="app-stars" id="appStars"><span class="app-star">★</span><span class="app-star">★</span><span class="app-star">★</span></div>
+            <div class="app-topbar__right"><span class="app-counter" id="appCounter">1 / 3</span><span class="app-close" aria-hidden="true">✕</span></div>
+          </div>
+          <div class="app-topbar__sub" data-i18n="tbSub">Сложение в столбик</div>
+        </div>
+
+        <!-- Тема «Сложение в столбик» (column_addition): порт экрана приложения 1:1 -->
+        <div class="col-screen" id="colScreen">
+          <div class="col-notebook" id="colNotebook" aria-label="38 + 45"></div>
+          <div class="col-controls-area"><div class="col-tap-kb" id="colKb"></div></div>
+          <button type="button" class="col-hint-toggle" id="colHintToggle" data-i18n-aria="hintShow" aria-label="Показать подсказку" hidden>💡</button>
+          <div class="col-hint-dimmer" id="colDimmer" aria-hidden="true" hidden></div>
+          <aside class="col-hint" id="colHint" aria-live="polite" hidden>
+            <button type="button" class="col-hint__close" id="colHintClose" data-i18n-aria="hintHide" aria-label="Скрыть подсказку">×</button>
+            <span class="col-hint__eyebrow" id="colHintEyebrow"></span><strong id="colHintTitle"></strong><p id="colHintText"></p>
+            <span class="col-hint__reassurance" data-i18n="hReassure">Подсказки не влияют на звёзды</span>
+          </aside>
+        </div>
+
+        <div class="big-star" id="bigStar" aria-hidden="true" hidden>
+          <span class="big-star__rays"></span>
+          <span class="big-star__body">
+            <svg viewBox="0 0 100 100"><defs><linearGradient id="bsGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
+              <path d="M50 6 L62.6 35.4 L94.5 38.2 L70.4 59.2 L77.6 90.5 L50 74 L22.4 90.5 L29.6 59.2 L5.5 38.2 L37.4 35.4 Z" fill="url(#bsGold)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M50 18 L58 37 L40 38 Z" fill="#fff" opacity=".55"/></svg>
+          </span>
+          <b class="big-star__label" data-i18n="correct">Верно!</b>
+          <span class="big-star__sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+
+        <div class="reward reward--vr" id="reward" aria-live="polite" data-phase="intro">
+          <div class="vr-intro">
+            <div class="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+            <p class="reward__title" data-i18n="rewardTitle">Серия набрана!</p>
+            <p class="reward__text" data-i18n="rewardText">А теперь - любимое видео ребёнка</p>
+          </div>
+          <div class="vr-pick">
+            <div class="vr-pick__card">
+              <p class="vr-pick__label" data-i18n="vrList">Видео-награды</p>
+              <p class="vr-pick__hint" data-i18n="vrPick">Случайное видео из вашего списка</p>
+              <div class="vr-reel"><ul class="vr-reel__strip" id="vrStrip"></ul><span class="vr-reel__frame"></span></div>
+              <p class="vr-pick__count" id="vrCount"></p>
+            </div>
+          </div>
+          <div class="vr-watch">
+            <div class="vr-watch__card">
+              <div class="vr-watch__stars" aria-hidden="true">⭐⭐⭐</div>
+              <p class="vr-watch__title" id="vrWatchTitle"></p>
+              <button class="vr-watch__btn" type="button" id="vrWatchBtn" data-i18n="vrWatch">🎬 Смотреть видео</button>
+              <span class="vr-watch__tap" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="vr-play" id="vrPlay">
+            <div class="vr-video" id="vrVideo"><video class="vr-video__clip" id="vrClip" muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+              <ul class="vr-chips"><li data-i18n="vrChip1">🔀 Случайное из списка</li><li data-i18n="vrChip2">🚫 Без паузы и повторов</li></ul>
+              <span class="vr-toast" id="vrToast" data-i18n="vrToast">⏸ Паузы нет - видео идёт до конца</span>
+            </div>
+            <div class="vr-footer">
+              <div class="vr-progress"><i id="vrBar"></i></div>
+              <div class="vr-bottom"><span class="vr-time" id="vrTime">2:00</span><span class="vr-set" data-i18n="vrSet">⏱ 2 мин - из настроек</span></div>
+            </div>
+          </div>
+          <div class="vr-end">
+            <p class="reward__title" data-i18n="vrEndT">Видео закончилось</p>
+            <p class="reward__text" data-i18n="vrEnd">Видео выбирается случайно из списка, который вы задаёте в настройках. Управлять им нельзя: ни паузы, ни перемотки, ни повтора. Идёт столько минут, сколько вы задали.</p>
+            <button class="btn btn--ghost again" type="button" id="again" data-i18n="again">Ещё раз</button>
           </div>
         </div>
       </div>
-      <div class="screen-steps" id="screen-steps">
-        <div class="screen-step is-active" data-step="0" data-img="screen-comparison-v1.webp" data-alt="Экран приложения: «Какое число больше?», 10 и 3" data-caption="⚖️ Сравнение чисел">
-          <div class="step-num">01 — Сравнение чисел</div>
-          <h3>Сравнение чисел</h3>
-          <ul class="bullets">
-            <li>Одно касание — и число выбрано</li>
-            <li>От простых примеров к крупным числам</li>
-          </ul>
-        </div>
-        <div class="screen-step" data-step="1" data-img="screen-word-formation-v1.webp" data-alt="Экран приложения: тема «Время года — осень», словообразование" data-caption="📖 Словообразование">
-          <div class="step-num">02 — Словообразование</div>
-          <h3>Словообразование</h3>
-          <ul class="bullets">
-            <li>«Дом из камня» → «каменный»</li>
-            <li>Ребёнок сам подбирает окончание</li>
-          </ul>
-        </div>
-        <div class="screen-step" data-step="2" data-img="screen-column-addition-v1.webp" data-alt="Экран приложения: сложение в столбик, пример 75 + 21" data-caption="🔢 Сложение в столбик">
-          <div class="step-num">03 — Сложение в столбик</div>
-          <h3>Сложение в столбик</h3>
-          <ul class="bullets">
-            <li>Разряды разложены по клеточкам</li>
-            <li>Перенос через десяток — наглядно</li>
-          </ul>
-        </div>
-        <div class="screen-step" data-step="3" data-img="screen-emotions-v1.webp" data-alt="Экран приложения: карточка эмоции «Чувствует усталость»" data-caption="🎭 Эмоции">
-          <div class="step-num">04 — Эмоции</div>
-          <h3>Эмоции</h3>
-          <ul class="bullets">
-            <li>Карточка эмоции — повод для разговора</li>
-            <li>Стыд, обида, радость — по одной за раз</li>
-          </ul>
-        </div>
-        <div class="screen-step" data-step="4" data-img="screen-poem-v1.webp" data-alt="Экран приложения: стихотворение «Непослушный Ваня»" data-caption="📚 Чтение — стихи">
-          <div class="step-num">05 — Чтение — стихи</div>
-          <h3>Чтение — стихи</h3>
-          <ul class="bullets">
-            <li>Подсказки для трудных слов</li>
-            <li>Читаем вместе, по строчке за раз</li>
-          </ul>
-        </div>
-        <div class="screen-step" data-step="5" data-img="screen-plus-minus-v1.webp" data-alt="Экран приложения: «4 − 1 = ?», счёт на числовой палочке" data-caption="🧮 Плюс и минус">
-          <div class="step-num">06 — Плюс и минус</div>
-          <h3>Плюс и минус</h3>
-          <ul class="bullets">
-            <li>Счёт на числовой палочке</li>
-            <li>14 + 1 — считаем и проверяем сами</li>
-          </ul>
-        </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="hcard-row">
+    <a class="hcard hcard--deep" href="#how">
+      <div class="hcard__text">
+        <h2 data-i18n="c3T">Каждый правильный ответ - звезда!</h2>
+        <p data-i18n="c3D">Видео - за серию подряд. Ошибка сжигает звезду или все сразу: строгость задаёте вы.</p>
+        <span class="pill pill--white" data-i18n="c3Btn">Как настроить строгость</span>
       </div>
-    </div>
+      <div class="mini-stars" id="miniStars" aria-hidden="true">
+        <div class="mini-stars__bar"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <div class="mini-stars__foot"><span class="mini-stars__count"><b id="msCount">0</b> / 5 <span data-i18n="msRow">подряд</span></span><span class="mini-stars__tag" id="msTag"></span></div>
+      </div>
+    </a>
+    <a class="hcard hcard--sun" href="#how">
+      <div class="hcard__text">
+        <h2 data-i18n="c2T">Любимое видео можно только смотреть.</h2>
+        <p data-i18n="c2D">Серия собрана, и включается видео из вашего списка. Ни паузы, ни перемотки, ни увеличения. Через заданное время ролик закончится сам.</p>
+        <span class="pill pill--white" data-i18n="c2Btn">Как работает награда</span>
+      </div>
+      <div class="mini-player" aria-hidden="true">
+        <div class="mini-player__video"><video class="mini-player__clip" src="video/reward-2.mp4" poster="video/reward-2-poster.webp" muted loop autoplay playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video>
+          <ul class="mp-locks"><li><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></li><li><svg viewBox="0 0 24 24"><path d="M11 6 3 12l8 6zM21 6l-8 6 8 6z"/></svg></li><li><svg viewBox="0 0 24 24"><path d="M13 6l8 6-8 6zM3 6l8 6-8 6z"/></svg></li><li><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 15l5 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></li></ul>
+        </div>
+        <div class="mini-player__bar"><i></i></div>
+        <div class="mini-player__row"><span>1:42</span><span data-i18n="mpMin">⏱ 2 мин</span></div>
+      </div>
+    </a>
   </div>
-  <div class="wrap topics__more reveal">
-    <div class="topics__video" id="videos">
-      <p class="eyebrow">Обзоры тем</p>
-      <h3>Посмотрите тему целиком, прежде чем начинать.</h3>
-      <a class="button topics__video-link" href="#socials" data-social-target="youtube">Смотреть обзоры на YouTube</a>
-    </div>
-    <a class="quiet-link" href="https://app.mironium.com">Все готовые темы в приложении</a>
-  </div>
+
 </section>
 
-<section class="materials" id="materials">
-  <div class="wrap materials__intro reveal">
-    <p class="eyebrow">Бесплатные материалы</p>
-    <h2>Скачайте и попробуйте прямо сегодня.</h2>
-  </div>
-  <div class="wrap materials__grid reveal" id="materials-teaser-grid" aria-live="polite"></div>
-  <div class="wrap materials__cta reveal">
-    <button type="button" class="button" id="materials-open-catalog">Все материалы</button>
-  </div>
-</section>
 
-<div class="materials-overlay" id="materials-overlay" role="dialog" aria-modal="true" aria-labelledby="materials-overlay-title" hidden>
-  <div class="materials-overlay__scrim" id="materials-overlay-scrim"></div>
-  <div class="materials-overlay__panel">
-    <button type="button" class="materials-overlay__close" id="materials-overlay-close" aria-label="Закрыть">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <h3 id="materials-overlay-title">Все материалы</h3>
-    <div class="materials-overlay__email">
-      <label for="materials-email">Email — чтобы получать файлы</label>
-      <div class="materials-overlay__email-row">
-        <input type="email" id="materials-email" placeholder="your@email.com" autocomplete="email">
-        <button type="button" class="button materials-overlay__email-confirm" id="materials-email-confirm">Подтвердить</button>
-      </div>
-      <p class="materials-overlay__email-msg" id="materials-email-msg" aria-live="polite"></p>
-    </div>
-    <div class="materials-overlay__tabs topics-tabs" id="materials-cat-tabs"></div>
-    <div class="materials-overlay__grid materials__grid" id="materials-catalog-grid"></div>
-  </div>
-</div>
-
-<section class="pricing" id="pricing">
-  <div class="wrap pricing__intro reveal">
-    <p class="eyebrow">Подписка Mironium</p>
-    <h2>Все занятия — в одной подписке.</h2>
-  </div>
-  <div class="wrap pricing__grid reveal">
-    <article class="pricing-card">
-      <div class="pricing-card__top">
-        <span class="pricing-card__icon pricing-card__icon--month" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="6" y="7" width="20" height="19" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M10 5v5M22 5v5M6 13h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="19.5" r="2.5" fill="currentColor"/></svg></span>
-        <h3>Месяц</h3><p class="pricing-card__price">€ 9,90 <span>/ месяц</span></p><p class="pricing-card__hint">Без долгих обязательств</p>
-      </div>
-      <ul class="pricing-card__features"><li>Все темы и тренажёры</li><li>Настройки ученика и видеомотивация</li><li>Занятия дома, в дороге и в ожидании</li></ul>
-      <a class="button pricing-card__button" href="https://app.mironium.com/?plan=monthly">Начать на месяц</a>
+<!-- 2. ПОЧЕМУ MIRONIUM -->
+<section class="wrap section why" id="why">
+  <h2 class="center-h" data-i18n="whyH2">Почему Mironium?</h2>
+  <div class="aud">
+    <article class="aud__card aud__card--home">
+      <p class="aud__tag" data-i18n="audPTag">Родителям</p>
+      <h3 data-i18n="audPH">Занятия дома без поиска и подготовки</h3>
+      <ul class="aud__list">
+        <li data-i18n="audP1"><b>Проверено на ребёнке.</b> Каждое задание прошло через многие занятия с нашим сыном Мироном. Мы оставили то, что сработало у нас.</li>
+        <li data-i18n="audP2"><b>Всё в одном месте.</b> Счёт, письмо, чтение, речь и бытовые навыки: больше 20 тем в одном приложении. Не нужно искать задания по сайтам и подгонять их под ребёнка.</li>
+        <li data-i18n="audP3"><b>Удобно.</b> Открыли тему, и можно заниматься: на телефоне, планшете или компьютере. Прописи и листы с заданиями можно распечатать.</li>
+      </ul>
     </article>
-    <article class="pricing-card pricing-card--featured">
-      <span class="pricing-card__badge">Оптимальный выбор</span>
-      <div class="pricing-card__top">
-        <span class="pricing-card__icon pricing-card__icon--half" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="1.8"/><path d="M16 6v10l6 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m10 23 2.4 2.4L22 15.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <h3>Полгода</h3><p class="pricing-card__price">€ 49,90 <span>/ 6 месяцев</span></p><p class="pricing-card__hint">€ 8,32 в месяц · выгода 16%</p>
-      </div>
-      <ul class="pricing-card__features"><li>Все темы и тренажёры</li><li>Настройки ученика и видеомотивация</li><li>Занятия дома, в дороге и в ожидании</li></ul>
-      <a class="button pricing-card__button" href="https://app.mironium.com/?plan=half_year">Выбрать полгода</a>
-    </article>
-    <article class="pricing-card">
-      <div class="pricing-card__top">
-        <span class="pricing-card__icon pricing-card__icon--year" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 26c-6.2-2.2-9.6-6.2-9.6-11.7 0-3.8 2.5-6.2 5.7-6.2 1.9 0 3.2.9 3.9 2.2.8-1.3 2-2.2 3.9-2.2 3.2 0 5.7 2.4 5.7 6.2C25.6 19.8 22.2 23.8 16 26Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 12v7M12.5 15.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-        <h3>Год</h3><p class="pricing-card__price">€ 89,90 <span>/ год</span></p><p class="pricing-card__hint">€ 7,49 в месяц · максимальная выгода</p>
-      </div>
-      <ul class="pricing-card__features"><li>Все темы и тренажёры</li><li>Настройки ученика и видеомотивация</li><li>Занятия дома, в дороге и в ожидании</li></ul>
-      <a class="button pricing-card__button" href="https://app.mironium.com/?plan=annual">Выбрать год</a>
+    <article class="aud__card aud__card--pro">
+      <p class="aud__tag" data-i18n="audSTag">Специалистам</p>
+      <h3 data-i18n="audSH">Все ученики и материалы в одном месте</h3>
+      <p class="aud__who" data-i18n="audSWho">Логопедам, дефектологам и другим специалистам</p>
+      <ul class="aud__list">
+        <li data-i18n="audS1"><b>У каждого ученика свой профиль.</b> Свои темы, своя сложность и свой план занятий.</li>
+        <li data-i18n="audS2"><b>Статистика по каждому ученику.</b> Видно, как идут занятия по каждой теме, и есть что показать родителям.</li>
+        <li data-i18n="audS3"><b>Всё в одном месте.</b> Задания для занятия на экране, печатные прописи и листы на дом. Сколько угодно учеников в одной подписке.</li>
+      </ul>
     </article>
   </div>
-  <div class="wrap payment-methods">
-    <span class="payment-methods__label">Принимаем к оплате</span>
-    <span class="pm-chip">
-      <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M2 9.5h20" stroke="currentColor" stroke-width="1.6"/><path d="M5 14.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      Visa
-    </span>
-    <span class="pm-chip">
-      <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M2 9.5h20" stroke="currentColor" stroke-width="1.6"/><path d="M5 14.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      Mastercard
-    </span>
-    <span class="pm-chip">
-      <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M2 9.5h20" stroke="currentColor" stroke-width="1.6"/><path d="M5 14.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      МИР
-    </span>
-    <span class="pm-chip">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      СБП
-    </span>
-  </div>
-  <div class="wrap pricing__footer reveal"><p><span aria-hidden="true">✦</span> В любой подписке доступен весь Mironium — без разделения на уровни.</p><a href="#personal">Нужна тема именно для вашей семьи? Обсудить индивидуальную тему →</a></div>
+  <p class="why__sub" data-i18n="whySub">Что важно на любом занятии</p>
+  <ul class="why__grid why__grid--3">
+    <li><svg class="why__art why__art--sun" viewBox="0 0 160 120" aria-hidden="true"><rect x="22" y="16" width="116" height="86" rx="13" fill="#1c2b29"/><rect x="28" y="22" width="104" height="74" rx="8" fill="#fff"/><g transform="translate(44 46)"><path d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#e7e5df"/><path class="wa1-star" style="--d:0.00s" d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#fbbf24"/></g><g transform="translate(62 46)"><path d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#e7e5df"/><path class="wa1-star" style="--d:0.45s" d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#fbbf24"/></g><g transform="translate(80 46)"><path d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#e7e5df"/><path class="wa1-star" style="--d:0.90s" d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#fbbf24"/></g><g transform="translate(98 46)"><path d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#e7e5df"/><path class="wa1-star" style="--d:1.35s" d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#fbbf24"/></g><g transform="translate(116 46)"><path d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#e7e5df"/><path class="wa1-star" style="--d:1.80s" d="M0,-7.5L2.2,-2.4 7.4,-2.3 3.4,1 4.6,6.2 0,3.3 -4.6,6.2 -3.4,1 -7.4,-2.3 -2.2,-2.4Z" fill="#fbbf24"/></g><g class="wa1-play"><circle cx="80" cy="75" r="11" fill="#4a9b8f"/><path d="M76.5 69.5v11l9-5.5z" fill="#fff"/></g></svg><h3 data-i18n="w1t">Мотивация, которая работает сама</h3><p data-i18n="w1d">Любимое видео включается само за серию верных ответов и само заканчивается. Без «ещё пять минут», споров и слёз.</p></li>
+    <li><svg class="why__art why__art--mint" viewBox="0 0 160 120" aria-hidden="true"><rect x="22" y="16" width="116" height="86" rx="13" fill="#1c2b29"/><rect x="28" y="22" width="104" height="74" rx="8" fill="#fff"/><text x="80" y="66" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="21" fill="#263131">7 + 5</text><rect x="66" y="74" width="28" height="4" rx="2" fill="#e2f1ee"/><g class="wa2-junk" style="--dx:-16px;--dy:-12px;--r:-25deg"><ellipse cx="18" cy="26" rx="9" ry="11" fill="#f472b6"/><path d="M18 37q-3 8 2 16" stroke="#f472b6" stroke-width="1.5" fill="none"/></g><g class="wa2-junk" style="--dx:16px;--dy:-12px;--r:40deg"><circle cx="146" cy="22" r="8" fill="#facc15"/><path d="M146 8v5M146 31v5M132 22h5M155 22h5M136 12l3.5 3.5M152.5 28.5l3.5 3.5M156 12l-3.5 3.5M139.5 28.5l-3.5 3.5" stroke="#facc15" stroke-width="2" stroke-linecap="round"/></g><g class="wa2-junk" style="--dx:-16px;--dy:12px;--r:30deg"><path d="M14 92l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#a78bfa"/></g><g class="wa2-junk" style="--dx:16px;--dy:12px;--r:-30deg"><rect x="138" y="88" width="16" height="13" rx="2" fill="#fb923c"/><rect x="136" y="84" width="20" height="6" rx="2" fill="#f97316"/><path d="M146 84v17" stroke="#fde68a" stroke-width="3"/></g><g class="wa2-junk" style="--dx:0px;--dy:-14px;--r:15deg"><path d="M60 4l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z M104 3l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#38bdf8"/></g><g class="wa2-junk" style="--dx:0px;--dy:14px;--r:-15deg"><circle cx="58" cy="111" r="3" fill="#f472b6"/><circle cx="96" cy="112" r="3.5" fill="#a3e635"/><circle cx="110" cy="109" r="2.5" fill="#fb923c"/></g></svg><h3 data-i18n="w2t">Ничего лишнего на экране</h3><p data-i18n="w2d">Спокойный простой интерфейс: без мультяшной мишуры, мигающих анимаций и рекламы. Внимание остаётся на задании.</p></li>
+    <li><svg class="why__art why__art--blue" viewBox="0 0 160 120" aria-hidden="true"><g transform="rotate(-9 46 56)"><rect x="16" y="20" width="58" height="70" rx="3" fill="#fff"/><rect x="21" y="25" width="48" height="44" rx="1" fill="#cfe3f6"/><circle cx="45" cy="42" r="6.9" fill="#e8b796"/><path d="M32.35 65 a12.65 12.65 0 0 1 25.3 0z" fill="#4a9b8f"/><path d="M26 79q6-4 12 0t12 0" stroke="#7a8c88" stroke-width="2" fill="none" stroke-linecap="round"/></g><g class="wa3-p2"><g transform="rotate(7 98 58)"><rect x="68" y="24" width="58" height="70" rx="3" fill="#fff"/><rect x="73" y="29" width="48" height="44" rx="1" fill="#fbe3d4"/><circle cx="89" cy="48" r="6" fill="#c98d6a"/><path d="M78 68 a11 11 0 0 1 22 0z" fill="#c18b22"/><circle cx="106" cy="54" r="4.32" fill="#f0c4a4"/><path d="M98.08 68.4 a7.92 7.92 0 0 1 15.84 0z" fill="#60a5fa"/><path d="M78 83q5-4 10 0t10 0t10 0" stroke="#7a8c88" stroke-width="2" fill="none" stroke-linecap="round"/></g></g><g class="wa3-cal"><rect x="112" y="62" width="38" height="44" rx="7" fill="#fff"/><path d="M112 69a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v6h-38z" fill="#ef4444"/><text x="131" y="98" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="18" fill="#263131">14</text><path class="wa3-heart" d="M143 79c1.6-2.6 5-1.4 4.4 1.2-.4 1.8-4.4 4.6-4.4 4.6s-4-2.8-4.4-4.6c-.6-2.6 2.8-3.8 4.4-1.2z" fill="#ef4444"/></g></svg><h3 data-i18n="w3t">Занятия на знакомом материале</h3><p data-i18n="w3d">В отдельных темах можно загрузить фото близких, имя ребёнка и важные для него даты. Он учится на том, что видит каждый день.</p></li>
+  </ul>
 </section>
-<section class="about" id="about">
-  <div class="wrap about__grid reveal">
-    <div class="about__intro">
-      <p class="eyebrow">О Mironium</p>
-      <h2>Идея выросла из одной семьи.</h2>
-      <p class="about__lead">Mironium создал папа ребёнка с РАС. Всё началось с попытки сделать ежедневные занятия с сыном понятнее, спокойнее и регулярнее — без постоянного поиска материалов.</p>
-      <p class="about__story">Каждая тема сначала появлялась для конкретной семейной задачи, проходила через занятия, разговоры и бытовые ситуации, а затем становилась частью приложения. Это не теория и не обещание одного результата для всех детей — это опыт, которым можно поделиться.</p>
+
+<!-- 3. ПЛАВНАЯ НАСТРОЙКА СЛОЖНОСТИ: четыре типа заданий, роль взрослого в каждом -->
+<section class="wrap block" id="how">
+  <div class="bigcard bigcard--mint">
+    <div class="sechead sechead--split">
+      <h2 data-i18n="stH2">Плавная настройка сложности</h2>
+      <p class="lead" data-i18n="stLead">Режимы каждой темы идут от знакомства с понятиями к самостоятельной работе. Когда переходить дальше, решаете вы с помощью тонких настроек каждого режима.</p>
     </div>
-    <div class="about__people">
-      <div class="about__person">
-        <span class="about__avatar about__avatar--mint">Р</span>
-        <b>Папа-создатель</b>
-        <span>Создаёт темы из реальных задач, с которыми семья сталкивается каждый день.</span>
-      </div>
-      <div class="about__person">
-        <span class="about__avatar about__avatar--coral">М</span>
-        <b>Мирон</b>
-        <span>Сын создателя и главный участник занятий, из которых вырос Mironium.</span>
-      </div>
+    <p class="stages__ex" data-i18n="stEx">На примере темы «Глаголы»</p>
+    <ol class="stages">
+    <li class="lvl" style="--i:0">
+            <svg class="lvl__art" viewBox="0 0 200 136" aria-hidden="true"><rect x="4" y="4" width="192" height="128" rx="14" fill="#1c2b29"/><rect x="10" y="10" width="180" height="116" rx="8" fill="#fff"/><path d="M10 30h180" stroke="#e4e7e5"/><text x="100" y="43" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.5" fill="#7a8c88" data-i18n="lv1i">Посмотри и послушай</text><g><clipPath id="lvc7"><rect x="38" y="50" width="70" height="70" rx="7"/></clipPath><rect x="38" y="50" width="70" height="70" rx="7" fill="#f0ece8"/><image href="verbs-eats-v1.webp" x="38" y="50" width="70" height="70" clip-path="url(#lvc7)"/><rect x="38" y="50" width="70" height="70" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g><g transform="translate(146 72) scale(1.15)"><circle r="9" fill="#e2f1ee"/><path d="M-4.5 -2.2h2.4l3.2 -2.8v10l-3.2 -2.8h-2.4z" fill="#2a6b60"/><path d="M2.8 -2.6a3.6 3.6 0 0 1 0 5.2" fill="none" stroke="#2a6b60" stroke-width="1.3" stroke-linecap="round"/></g><text x="146" y="103" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="17" fill="#263131" data-i18n="lv1w">ест</text></svg>
+      <h3 data-i18n="st1t">Знакомство</h3>
+      <p class="lvl__role" data-i18n="st1a">Вы показываете и объясняете</p>
+    </li>
+    <li class="lvl" style="--i:1">
+            <svg class="lvl__art" viewBox="0 0 200 136" aria-hidden="true"><rect x="4" y="4" width="192" height="128" rx="14" fill="#1c2b29"/><rect x="10" y="10" width="180" height="116" rx="8" fill="#fff"/><path d="M10 30h180" stroke="#e4e7e5"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(22 20)" fill="#fbbf24"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(35 20)" fill="#fbbf24"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(48 20)" fill="#e2e5e3"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(61 20)" fill="#e2e5e3"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(74 20)" fill="#e2e5e3"/><g transform="translate(172 20)"><rect x="-12" y="-7" width="24" height="14" rx="7" fill="#eef1f0"/><path d="M-2.5 -3.5v7l6-3.5z" fill="#9aa7a4"/></g><text x="100" y="43" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.5" fill="#7a8c88" data-i18n="lv3i">Послушай и нажми на картинку</text><g transform="translate(100 58) scale(1)"><circle r="9" fill="#e2f1ee"/><path d="M-4.5 -2.2h2.4l3.2 -2.8v10l-3.2 -2.8h-2.4z" fill="#2a6b60"/><path d="M2.8 -2.6a3.6 3.6 0 0 1 0 5.2" fill="none" stroke="#2a6b60" stroke-width="1.3" stroke-linecap="round"/></g><g opacity=".28"><clipPath id="lvc8"><rect x="46" y="72" width="48" height="48" rx="7"/></clipPath><rect x="46" y="72" width="48" height="48" rx="7" fill="#f0ece8"/><image href="verbs-jumps-v1.webp" x="46" y="72" width="48" height="48" clip-path="url(#lvc8)"/><rect x="46" y="72" width="48" height="48" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g><rect x="103" y="69" width="54" height="54" rx="10" fill="none" stroke="#bfdbfe" stroke-width="5"/><g><clipPath id="lvc9"><rect x="106" y="72" width="48" height="48" rx="7"/></clipPath><rect x="106" y="72" width="48" height="48" rx="7" fill="#f0ece8"/><image href="verbs-eats-v1.webp" x="106" y="72" width="48" height="48" clip-path="url(#lvc9)"/><rect x="106" y="72" width="48" height="48" rx="7" fill="none" stroke="#60a5fa" stroke-width="2.4"/></g></svg>
+      <h3 data-i18n="st2t">С опорой</h3>
+      <p class="lvl__role" data-i18n="st2a">Вы включаете ребёнка в работу</p>
+    </li>
+    <li class="lvl" style="--i:2">
+            <svg class="lvl__art" viewBox="0 0 200 136" aria-hidden="true"><rect x="4" y="4" width="192" height="128" rx="14" fill="#1c2b29"/><rect x="10" y="10" width="180" height="116" rx="8" fill="#fff"/><path d="M10 30h180" stroke="#e4e7e5"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(22 20)" fill="#fbbf24"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(35 20)" fill="#fbbf24"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(48 20)" fill="#fbbf24"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(61 20)" fill="#e2e5e3"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(74 20)" fill="#e2e5e3"/><g transform="translate(172 20)"><rect x="-12" y="-7" width="24" height="14" rx="7" fill="#eef1f0"/><path d="M-2.5 -3.5v7l6-3.5z" fill="#9aa7a4"/></g><text x="100" y="43" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#7a8c88" data-i18n="lv4i">Найди все картинки с этим действием</text><g transform="translate(30 86) scale(1)"><circle r="9" fill="#e2f1ee"/><path d="M-4.5 -2.2h2.4l3.2 -2.8v10l-3.2 -2.8h-2.4z" fill="#2a6b60"/><path d="M2.8 -2.6a3.6 3.6 0 0 1 0 5.2" fill="none" stroke="#2a6b60" stroke-width="1.3" stroke-linecap="round"/></g><g><clipPath id="lvc1"><rect x="54.5" y="50" width="33" height="33" rx="7"/></clipPath><rect x="54.5" y="50" width="33" height="33" rx="7" fill="#f0ece8"/><image href="verbs-eats-mom-v1.webp" x="54.5" y="50" width="33" height="33" clip-path="url(#lvc1)"/><rect x="54.5" y="50" width="33" height="33" rx="7" fill="none" stroke="#16a34a" stroke-width="2.4"/><circle cx="84.5" cy="53" r="5.5" fill="#16a34a"/><path d="M81.7 53.2 l1.8 1.8 3.6 -4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g><g><clipPath id="lvc2"><rect x="93.5" y="50" width="33" height="33" rx="7"/></clipPath><rect x="93.5" y="50" width="33" height="33" rx="7" fill="#f0ece8"/><image href="verbs-runs-v1.webp" x="93.5" y="50" width="33" height="33" clip-path="url(#lvc2)"/><rect x="93.5" y="50" width="33" height="33" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g><g><clipPath id="lvc3"><rect x="132.5" y="50" width="33" height="33" rx="7"/></clipPath><rect x="132.5" y="50" width="33" height="33" rx="7" fill="#f0ece8"/><image href="verbs-eats-bear-v1.webp" x="132.5" y="50" width="33" height="33" clip-path="url(#lvc3)"/><rect x="132.5" y="50" width="33" height="33" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g><g><clipPath id="lvc4"><rect x="54.5" y="87" width="33" height="33" rx="7"/></clipPath><rect x="54.5" y="87" width="33" height="33" rx="7" fill="#f0ece8"/><image href="verbs-drinks-mom-v1.webp" x="54.5" y="87" width="33" height="33" clip-path="url(#lvc4)"/><rect x="54.5" y="87" width="33" height="33" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g><g><clipPath id="lvc5"><rect x="93.5" y="87" width="33" height="33" rx="7"/></clipPath><rect x="93.5" y="87" width="33" height="33" rx="7" fill="#f0ece8"/><image href="verbs-eats-paint-v1.webp" x="93.5" y="87" width="33" height="33" clip-path="url(#lvc5)"/><rect x="93.5" y="87" width="33" height="33" rx="7" fill="none" stroke="#16a34a" stroke-width="2.4"/><circle cx="123.5" cy="90" r="5.5" fill="#16a34a"/><path d="M120.7 90.2 l1.8 1.8 3.6 -4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g><g><clipPath id="lvc6"><rect x="132.5" y="87" width="33" height="33" rx="7"/></clipPath><rect x="132.5" y="87" width="33" height="33" rx="7" fill="#f0ece8"/><image href="verbs-sleeps-v1.webp" x="132.5" y="87" width="33" height="33" clip-path="url(#lvc6)"/><rect x="132.5" y="87" width="33" height="33" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g></svg>
+      <h3 data-i18n="st3t">Тренировка</h3>
+      <p class="lvl__role" data-i18n="st3a">Вы рядом, если понадобится</p>
+    </li>
+    <li class="lvl" style="--i:3">
+            <svg class="lvl__art" viewBox="0 0 200 136" aria-hidden="true"><rect x="4" y="4" width="192" height="128" rx="14" fill="#1c2b29"/><rect x="10" y="10" width="180" height="116" rx="8" fill="#fff"/><path d="M10 30h180" stroke="#e4e7e5"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(22 20)" fill="#fbbf24"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(35 20)" fill="#fbbf24"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(48 20)" fill="#fbbf24"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(61 20)" fill="#fbbf24"/><path d="M0,-5L1.5,-1.6 4.9,-1.5 2.3,.7 3.1,4.1 0,2.2 -3.1,4.1 -2.3,.7 -4.9,-1.5 -1.5,-1.6Z" transform="translate(74 20)" fill="#fbbf24"/><g transform="translate(172 20)"><rect x="-12" y="-7" width="24" height="14" rx="7" fill="#4a9b8f"/><path d="M-2.5 -3.5v7l6-3.5z" fill="#fff"/></g><text x="100" y="43" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.5" fill="#7a8c88" data-i18n="lv3i">Послушай и нажми на картинку</text><g transform="translate(100 58) scale(1)"><circle r="9" fill="#e2f1ee"/><path d="M-4.5 -2.2h2.4l3.2 -2.8v10l-3.2 -2.8h-2.4z" fill="#2a6b60"/><path d="M2.8 -2.6a3.6 3.6 0 0 1 0 5.2" fill="none" stroke="#2a6b60" stroke-width="1.3" stroke-linecap="round"/></g><g><clipPath id="lvc10"><rect x="19" y="74" width="36" height="36" rx="7"/></clipPath><rect x="19" y="74" width="36" height="36" rx="7" fill="#f0ece8"/><image href="verbs-drinks-v1.webp" x="19" y="74" width="36" height="36" clip-path="url(#lvc10)"/><rect x="19" y="74" width="36" height="36" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g><g><clipPath id="lvc11"><rect x="61" y="74" width="36" height="36" rx="7"/></clipPath><rect x="61" y="74" width="36" height="36" rx="7" fill="#f0ece8"/><image href="verbs-jumps-v1.webp" x="61" y="74" width="36" height="36" clip-path="url(#lvc11)"/><rect x="61" y="74" width="36" height="36" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g><g><clipPath id="lvc12"><rect x="103" y="74" width="36" height="36" rx="7"/></clipPath><rect x="103" y="74" width="36" height="36" rx="7" fill="#f0ece8"/><image href="verbs-eats-v1.webp" x="103" y="74" width="36" height="36" clip-path="url(#lvc12)"/><rect x="103" y="74" width="36" height="36" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g><g><clipPath id="lvc13"><rect x="145" y="74" width="36" height="36" rx="7"/></clipPath><rect x="145" y="74" width="36" height="36" rx="7" fill="#f0ece8"/><image href="verbs-sleeps-v1.webp" x="145" y="74" width="36" height="36" clip-path="url(#lvc13)"/><rect x="145" y="74" width="36" height="36" rx="7" fill="none" stroke="#d9dedb" stroke-width="1"/></g></svg>
+      <h3 data-i18n="st4t">Самостоятельно</h3>
+      <p class="lvl__role" data-i18n="st4a">Вы наблюдаете со стороны</p>
+    </li>
+    </ol>
+  </div>
+</section>
+
+<!-- 5. ТЕМЫ: баннер -->
+<section class="wrap block" id="topics">
+  <div class="banner">
+    <div class="banner__art" aria-hidden="true">
+      <img class="banner__shot banner__shot--1" src="screen-compare-dots-v1.webp" alt="" loading="lazy">
+      <img class="banner__shot banner__shot--2" src="screen-column-addition-v1.webp" alt="" loading="lazy">
+      <img class="banner__shot banner__shot--3" src="screen-print-letters-v1.webp" alt="" loading="lazy">
     </div>
-    <div class="about__practice" id="practice">
-      <p class="eyebrow">Как мы занимаемся</p>
-      <h3>Планшет — только часть занятия.</h3>
-      <p>В Instagram я показываю, как задания продолжаются в разговоре, игре и обычных делах — с планшетом и без него.</p>
-      <a class="quiet-link" href="https://www.instagram.com/mironium_com/" target="_blank" rel="noopener noreferrer">Смотреть наши занятия в Instagram</a>
+    <div class="banner__text">
+      <h2 data-i18n="tbH2">Больше 20 тем - от счёта до бытовых навыков.</h2>
+      <ul class="dirs dirs--in"><li class="dir dir--count"><svg class="dir__ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="18" rx="2" fill="var(--a)"/><path d="M3 6.6h6M3 10.2h6M3 13.8h6M3 17.4h6"/><rect x="3" y="3" width="6" height="18" rx="2"/><circle cx="15" cy="17.5" r="2.6" fill="var(--a)"/><circle cx="20" cy="17.5" r="2.6" fill="var(--a)"/></svg><b data-i18n="dCount">Счёт</b></li><li class="dir dir--write"><svg class="dir__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.5h20" stroke-opacity=".35"/><path d="M2 8h20" stroke-opacity=".35" stroke-dasharray="2 2.4"/><path d="M3 17.5c3 0 4-6.5 6.5-6.5 1.6 0 1.3 2.6-.7 3.2-1.8.5-1.5 3.3.9 3.3 2.6 0 3.3-6.5 5.9-6.5 1.6 0 1.3 2.6-.7 3.2-1.8.5-1.5 3.3.9 3.3 1.6 0 2.4-1 3.2-2" stroke="var(--a)" stroke-width="2.3"/></svg><b data-i18n="dWrite">Письмо</b></li><li class="dir dir--read"><svg class="dir__ic" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="14" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="11.5" fill="currentColor" stroke="none">МА</text><path d="M4 17.5q8 5.5 16 0" stroke="var(--a)" stroke-width="2.4"/></svg><b data-i18n="dRead">Чтение</b></li><li class="dir dir--speech"><svg class="dir__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="var(--a)"/><path d="M8 8.5v4M11 7v7M14 9v3M17 8v5" stroke-width="1.8"/></svg><b data-i18n="dSpeech">Речь</b></li><li class="dir dir--emo"><svg class="dir__ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="5" fill="var(--a)"/><rect x="3" y="2.5" width="18" height="19" rx="5"/><path d="M7.5 9l2.5-1.2M16.5 9l-2.5-1.2"/><circle cx="9" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M8.5 16q3.5 2.8 7 0"/></svg><b data-i18n="dEmo">Эмоции</b></li><li class="dir dir--time"><svg class="dir__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 0 18z" fill="var(--a)"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><b data-i18n="dTime">Время</b></li><li class="dir dir--life"><svg class="dir__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="var(--a)"/><path d="M4 11h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2 11h2M20 11h2"/><path d="M9 7.5c-1-1.5 1-2.5 0-4M15 7.5c-1-1.5 1-2.5 0-4" stroke-width="1.8"/></svg><b data-i18n="dLife">Бытовые навыки</b></li></ul>
+      <a class="pill pill--teal" href="https://app.mironium.com" data-i18n="allTopics">Все темы в приложении</a>
     </div>
   </div>
 </section>
 
-<section class="faq" id="faq">
-  <div class="wrap faq__intro reveal">
-    <p class="eyebrow">Вопросы</p>
-    <h2>Первое, что обычно спрашивают.</h2>
-  </div>
-  <div class="wrap faq__list reveal">
-    <details class="faq__item">
-      <summary class="faq__question"><span>Как установить приложение?</span><span class="faq__icon" aria-hidden="true"></span></summary>
-      <p>Откройте app.mironium.com в браузере — ничего скачивать из магазина приложений не нужно.</p>
-    </details>
-    <details class="faq__item">
-      <summary class="faq__question"><span>На каких устройствах работает?</span><span class="faq__icon" aria-hidden="true"></span></summary>
-      <p>На любом планшете, телефоне или компьютере с современным браузером — iOS, Android, Windows, macOS.</p>
-    </details>
-    <details class="faq__item">
-      <summary class="faq__question"><span>Работает ли на компьютере?</span><span class="faq__icon" aria-hidden="true"></span></summary>
-      <p>Да, полностью — хотя для занятий с ребёнком удобнее планшет.</p>
-    </details>
-    <details class="faq__item">
-      <summary class="faq__question"><span>Нужно ли отдельно скачивать темы?</span><span class="faq__icon" aria-hidden="true"></span></summary>
-      <p>Нет, тема загружается автоматически, когда вы её открываете.</p>
-    </details>
+<!-- 9. ИСТОРИЯ АВТОРА: записка от автора -->
+<section class="wrap block" id="about">
+  <div class="bigcard bigcard--paper about">
+    <img class="about__photo" src="about-dmitry-miron-v1.webp" alt="" loading="lazy" width="960" height="1220">
+    <div class="about__text">
+      <h2 data-i18n="tmH2">Наша команда</h2>
+      <ul class="team">
+        <li class="team__card team__card--dev">
+          <p class="team__name"><span data-i18n="tmDName">Дмитрий</span> <small data-i18n="tmDMeta">папа Мирона</small></p>
+          <p class="team__role" data-i18n="tmDRole">Разработчик и технический директор</p>
+          <p class="team__text" data-i18n="tmDText">Придумывает темы и пишет код. За плечами годы ежедневных занятий с Мироном: каждое задание собрано из того, что сработало на практике.</p>
+        </li>
+        <li class="team__card team__card--qa">
+          <p class="team__name"><span data-i18n="tmMName">Мирон</span> <small data-i18n="tmMMeta">сын, 11 лет, РАС</small></p>
+          <p class="team__role" data-i18n="tmMRole">Главный тестировщик</p>
+          <p class="team__text" data-i18n="tmMText">Каждый день занимается по несколько часов. Тема выходит в релиз, только когда Мирон её понял и освоил.</p>
+        </li>
+      </ul>
+      <a class="ig" href="https://www.instagram.com/mironium_com/" target="_blank" rel="noopener">
+        <span class="ig__ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="#fff" stroke="none"/></svg></span>
+        <span class="ig__txt"><b data-i18n="igT">Мы в Instagram</b><span class="ig__handle">@mironium_com</span><small data-i18n="igD">Показываем, как идут наши занятия, и рассказываем о новых темах.</small></span>
+        <span class="ig__btn" data-i18n="igBtn">Подписаться</span>
+      </a>
+    </div>
   </div>
 </section>
 
-<section class="wrap final reveal" id="final">
-  <h2>Время заниматься — не искать материалы.</h2>
-  <a class="button button--coral" href="https://app.mironium.com">Открыть приложение</a>
+<!-- 10. ЦЕНЫ -->
+<section class="wrap section" id="price">
+  <div class="sechead">
+    <h2 data-i18n="priH2">Все темы и все ученики&nbsp;- в одной подписке.</h2>
+    <p class="lead" data-i18n="priLead">15 дней бесплатно, потом оплата по выбранному тарифу.</p>
+  </div>
+  <div class="plans">
+    <div class="plan">
+      <h3 data-i18n="pMonth">Месяц</h3>
+      <p class="price"><span data-i18n="prMonth">9,90 €</span> <small data-i18n="perMonth">/ мес.</small></p>
+      <p class="per" data-i18n="hMonth">Без долгих обязательств</p>
+    </div>
+    <div class="plan">
+      <h3 data-i18n="pHalf">Полгода</h3>
+      <p class="price"><span data-i18n="prHalf">49,90 €</span> <small data-i18n="perHalf">/ 6 мес.</small></p>
+      <p class="per" data-i18n="hHalf">8,32 € в месяц · −16%</p>
+    </div>
+    <div class="plan plan--pick">
+      <span class="plan__pick" data-i18n="pick">Выгоднее всего</span>
+      <h3 data-i18n="pYear">Год</h3>
+      <p class="price"><span data-i18n="prYear">89,90 €</span> <small data-i18n="perYear">/ год</small></p>
+      <p class="per" data-i18n="hYear">7,49 € в месяц · −24%</p>
+    </div>
+  </div>
+  <div class="plans__cta">
+    <a class="pill pill--sun" href="https://app.mironium.com"><span class="pill__ic" aria-hidden="true">▶</span><span><small data-i18n="pillTop">Mironium</small><b data-i18n="ctaMain">Попробовать 15 дней бесплатно</b></span></a>
+    <p class="plans__note" data-i18n="priNote">Тариф выбираете при регистрации, первое списание через 15 дней.</p>
+  </div>
+  <div class="receipt">
+    <div>
+      <h3 data-i18n="incH">В любую подписку входит</h3>
+      <ul class="ticks">
+        <li data-i18n="inc1">Все темы и режимы, включая новые</li>
+        <li data-i18n="inc2">Сколько угодно учеников, у каждого свой профиль и статистика</li>
+        <li data-i18n="inc3">Видео-награда после серии верных ответов</li>
+        <li data-i18n="inc4">Печатные прописи и листы для занятий</li>
+        <li data-i18n="inc5">Один аккаунт на всех ваших устройствах</li>
+      </ul>
+    </div>
+    <div>
+      <h3 data-i18n="termsH">Условия</h3>
+      <ul class="dashes">
+        <li data-i18n="t1">Карта нужна сразу, первое списание через 15 дней</li>
+        <li data-i18n="t2">Перед первым списанием пришлём письмо-напоминание. Дальше подписка продлевается автоматически</li>
+        <li data-i18n="t3">Отменить можно в любой момент в настройках. До конца пробного периода ничего не спишется</li>
+      </ul>
+      <p class="paddle" data-i18n="paddle">Оплату обрабатывает Paddle - продавец и платёжный агент (Merchant of Record).</p>
+    </div>
+  </div>
 </section>
+
+<!-- 11. ВОПРОСЫ -->
+<section class="wrap section faq">
+  <div class="sechead"><h2 data-i18n="faqH2">Что обычно спрашивают.</h2></div>
+  <details><summary data-i18n="q1">Это замена логопеду или терапии?</summary><p data-i18n="a1">Нет. Mironium - материалы для домашних занятий. Он не ставит диагнозов, не лечит и не заменяет специалиста. Если вы занимаетесь со специалистом, покажите ему темы - многие подходят как домашнее задание.</p></details>
+  <details><summary data-i18n="q2">Как установить приложение?</summary><div data-i18n="a2"><p>Mironium ставится прямо с сайта, магазин приложений не нужен. На телефоне и планшете лучше именно установить его, а не заниматься во вкладке браузера: у приложения свой значок на главном экране, оно открывается на весь экран, без адресной строки и вкладок, которые отвлекают ребёнка.</p><p><b>Android.</b> Откройте app.mironium.com в Chrome. Появится плашка «Установить приложение»: нажмите «Установить», и браузер сам поставит Mironium. Если плашки нет, откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран».</p><p><b>iPhone и iPad.</b> Откройте app.mironium.com в Safari: Apple разрешает установку только через него. Нажмите «Установить» на плашке, и приложение покажет, что делать: «Поделиться», затем «На экран „Домой“», затем «Добавить».</p><p><b>Компьютер.</b> Устанавливать ничего не нужно, просто откройте app.mironium.com в браузере.</p></div></details>
+  <details><summary data-i18n="q3">На каких устройствах работает?</summary><p data-i18n="a3">На любом планшете, телефоне или компьютере с современным браузером. Для занятий с ребёнком удобнее планшет.</p></details>
+  <details><summary data-i18n="q4">На каких языках работает приложение?</summary><p data-i18n="a4">Интерфейс сейчас на русском и словенском, английский готовим. Mironium развивается как многоязычное приложение, но задания для каждого языка мы делаем отдельно, со своими словами, буквами и озвучкой, а не простым переводом. Поэтому большинство тем пока на русском, а версии на других языках появляются постепенно. Конструктор прописей уже работает с русским, английским, словенским и казахским алфавитами.</p></details>
+  <details><summary data-i18n="q6">После регистрации я не вижу нужную тему</summary><p data-i18n="a6">На главном экране нажмите «Добавить тему»: откроется каталог всех тем, которые вы ещё не добавили.</p></details>
+  <details><summary data-i18n="q5">Как отменить подписку?</summary><p data-i18n="a5">В настройках аккаунта, в любой момент. Если отменить в пробный период, ничего не спишется. Если после оплаты, доступ сохранится до конца оплаченного срока.</p></details>
+</section>
+
+<!-- 12. ФИНАЛ -->
+<section class="wrap block">
+  <div class="hcard hcard--main final-card">
+    <h2 data-i18n="finH2">Попробуйте первое занятие сегодня.</h2>
+    <p data-i18n="finLead">15 дней бесплатно. Если не подойдёт, отмените до конца пробного периода, и ничего не спишется.</p>
+    <a class="pill pill--sun" href="https://app.mironium.com"><span class="pill__ic" aria-hidden="true">▶</span><span><small data-i18n="pillTop">Mironium</small><b data-i18n="ctaMain">Попробовать 15 дней бесплатно</b></span></a>
+  </div>
+</section>
+
 </main>
-<footer class="site-footer-wrap">
-  <div class="wrap site-footer">
-    <a class="brand" href="#top"><img src="mironium-logo.svg" alt="Mironium"></a>
-    <span>Занятия со смыслом, дома.</span>
-    <a class="site-footer__link" href="https://app.mironium.com">Открыть приложение</a>
-    <a class="site-footer__link" href="/terms.html">Условия использования</a>
-    <a class="site-footer__link" href="/refund-policy.html">Политика возврата</a>
-  </footer>
-</div>
-<script src="proposal-v3.js"></script>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <img class="foot__logo" src="mironium-logo-white.svg" alt="Mironium" width="1083" height="186">
+        <p class="foot__co">SMART SOLUTIONS, storitve in razvoj, d.o.o.</p>
+        <p class="foot__ids" data-i18n="coIds">Словения · рег. номер 7067844000 · НДС SI98748092</p>
+        <p><a href="mailto:hello@mironium.com">hello@mironium.com</a></p>
+      </div>
+      <div>
+        <h4 data-i18n="docsH">Документы</h4>
+        <p><a href="https://app.mironium.com/terms" data-href-ru="https://app.mironium.com/terms" data-href-sl="https://app.mironium.com/sl/terms" data-i18n="docTerms">Условия использования</a></p>
+        <p><a href="https://app.mironium.com/privacy" data-href-ru="https://app.mironium.com/privacy" data-href-sl="https://app.mironium.com/sl/privacy" data-i18n="docPrivacy">Политика конфиденциальности</a></p>
+        <p><a href="https://app.mironium.com/refunds" data-href-ru="https://app.mironium.com/refunds" data-href-sl="https://app.mironium.com/sl/refunds" data-i18n="docRefund">Политика возврата</a></p>
+      </div>
+      <div>
+        <h4 data-i18n="linksH">Ссылки</h4>
+        <p><a href="https://app.mironium.com" data-i18n="lnApp">Приложение</a></p>
+        <p><a href="https://www.instagram.com/mironium_com/">Instagram</a></p>
+        <p><a href="#price" data-i18n="navPrice">Цены</a></p>
+      </div>
+    </div>
+    <p class="foot__paddle" data-i18n="footPaddle">Платежи обрабатывает Paddle.com - продавец (Merchant of Record) для всех заказов. © 2026 Mironium.</p>
+    <p class="foot__cookies" data-i18n="footCookies">Сайт не использует кукис и не собирает статистику посещений. В браузере сохраняется только выбранный язык.</p>
+  </div>
+</footer>
+
+<script src="page-a.i18n.js"></script>
+<script src="hero-i18n.js"></script>
+<script src="page-a.js"></script>
 </body>
 </html>

@@ -1,0 +1,410 @@
+/* Mironium — раскладка «крупные цветные карточки» (по образцу otsimo.com,
+   цвета приложения). Подключается последним, поверх app-theme.css. */
+
+:root{
+  --r-card:clamp(26px,3.4vw,44px);
+  --sun:#fbbf24; --sun-2:#f59e0b; --sun-ink:#2b1d00;
+  --teal:#4a9b8f; --teal-2:#2f7d70; --teal-3:#2a6b60;
+}
+
+/* ---------- общие кнопки-«таблетки» ---------- */
+.pill{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:10px 24px;border-radius:999px;box-sizing:border-box;
+  font:900 16px/1.15 var(--sans);text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s;border:0}
+.pill:active{transform:translateY(3px)}
+.pill small{display:block;font:700 12px/1.1 var(--sans);opacity:.7}
+.pill b{display:block;font-weight:900}
+.pill__ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;color:var(--teal-2);font-size:15px;padding-left:2px;box-sizing:border-box}
+.pill--sun{padding:8px 26px 8px 8px;background:var(--sun);color:var(--sun-ink);box-shadow:0 5px 0 #c98a0a}
+.pill--sun:active{box-shadow:0 2px 0 #c98a0a}
+.pill--ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.pill--white{min-height:46px;padding:10px 22px;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.14);font-size:15px}
+.pill--teal{background:var(--teal);color:#fff;box-shadow:0 5px 0 var(--teal-3)}
+.pill--teal:active{box-shadow:0 2px 0 var(--teal-3)}
+
+.center-h{text-align:center;margin:0 auto clamp(28px,4vw,52px);color:var(--teal-2);font:900 clamp(30px,3.4vw,46px)/1.1 var(--sans)}
+.block{padding-block:clamp(14px,2.2vw,28px)}
+
+/* ---------- 1. первый экран ---------- */
+.hero-cards{display:grid;gap:clamp(14px,1.8vw,22px);padding-top:clamp(12px,2vw,24px);padding-bottom:clamp(8px,1.5vw,16px)}
+.hcard{position:relative;overflow:hidden;border-radius:var(--r-card);padding:clamp(24px,4vw,60px);color:#fff;text-decoration:none;isolation:isolate}
+.hcard h2{margin:0 0 12px;font:900 clamp(24px,2.5vw,34px)/1.12 var(--sans);color:inherit}
+.hcard-row .hcard h2{font-size:clamp(23px,2.15vw,31px);text-wrap:balance}
+.hcard p{margin:0 0 22px;font:600 clamp(15px,1.2vw,17px)/1.5 var(--sans);color:inherit;opacity:.9}
+
+.hcard.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(28px,4vw,64px);align-items:center;padding:clamp(28px,4.4vw,64px)}
+.hcard--main{background:radial-gradient(45% 60% at 92% 8%,rgba(253,230,138,.28),transparent 70%),radial-gradient(50% 70% at 0% 100%,rgba(255,255,255,.12),transparent 70%),linear-gradient(135deg,#55a99c 0%,var(--teal-2) 55%,var(--teal-3) 100%)}
+.hcard--main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(circle,rgba(255,255,255,.35) 1.5px,transparent 2px);background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(115deg,transparent 35%,#000 75%);mask-image:linear-gradient(115deg,transparent 35%,#000 75%)}
+.hcard--main .eyebrow{color:#d8f1ec}
+.hcard--main .eyebrow::before{background:#d8f1ec}
+.hcard--main h1{color:#fff}
+.hcard--main h1 em{color:#fde68a}
+.hcard--main .sub{color:rgba(255,255,255,.9);max-width:34em}
+.hcard--main .cta{margin-top:28px}
+.hcard .cta__price{margin:14px 0 0;opacity:1;font:700 14px/1.4 var(--sans);color:rgba(255,255,255,.85)}
+.hcard .cta__price a{color:#fde68a;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(253,230,138,.5)}
+.hcard--main .facts{color:rgba(255,255,255,.85)}
+.hcard--main .facts li::before{background:var(--sun)}
+.facts--list{flex-direction:column;gap:10px;margin:24px 0 0}
+.hcard--main .facts--list{color:#fff;font:700 clamp(15px,1.15vw,17px)/1.35 var(--sans)}
+.hcard--main .facts--list li{align-items:flex-start;gap:10px}
+.hcard--main .facts--list li::before{content:"✓";flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:-1px;border-radius:50%;
+  background:var(--sun);color:var(--sun-ink);font:900 12px/1 var(--sans)}
+.hcard .facts__note{margin:16px 0 0;opacity:1;max-width:36em;font:600 12.5px/1.45 var(--sans);color:rgba(255,255,255,.62)}
+
+.hcard .stage{padding-top:0;isolation:auto}
+.hcard.hero > *{min-width:0}
+.hcard .stage::before,.hcard .stage::after{display:none}
+/* наклейка на рамке планшета вместо подписи со стрелкой: высечной стикер,
+   после первого нажатия на клавиатуру «отклеивается» (page-a.js) */
+.try-sticker{position:absolute;z-index:30;left:-38px;top:55%;margin:0;padding:11px 16px 12px;box-sizing:border-box;max-width:172px;
+  display:flex;flex-direction:column;gap:3px;border-radius:18px;background:var(--sun);color:var(--sun-ink);
+  box-shadow:0 0 0 4px #fff,0 14px 22px -10px rgba(0,0,0,.45);transform:rotate(-7deg);transform-origin:20% 50%;
+  pointer-events:none;transition:transform .45s cubic-bezier(.5,-0.4,.7,.2),opacity .35s .1s;animation:stk-in .6s cubic-bezier(.3,1.5,.5,1) .5s both}
+.try-sticker b{font:900 16px/1.15 var(--sans)}
+.try-sticker span{font:700 13px/1.25 var(--sans);opacity:.85}
+.try-sticker::after{content:"";position:absolute;right:0;bottom:0;width:18px;height:18px;border-radius:0 0 18px 0;
+  background:linear-gradient(135deg,transparent 50%,#fde68a 50%,#fff3c4);box-shadow:-2px -2px 4px rgba(0,0,0,.12)}
+.try-sticker.is-off{transform:rotate(-24deg) translate(-30px,-26px) scale(.85);opacity:0}
+@keyframes stk-in{from{transform:rotate(-16deg) scale(.6);opacity:0}}
+.hcard .device--tablet{max-width:440px;margin:0 auto;background:#1c3633;box-shadow:0 0 0 6px rgba(255,255,255,.12),0 34px 60px -24px rgba(0,0,0,.55)}
+
+.hcard-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.8vw,22px)}
+.hcard-row .hcard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(16px,2.4vw,32px);align-items:center;padding:clamp(24px,3vw,42px);transition:transform .2s}
+.hcard-row .hcard:hover{transform:translateY(-4px)}
+.hcard--sun{background:radial-gradient(60% 80% at 100% 0%,rgba(255,255,255,.35),transparent 70%),linear-gradient(135deg,#fcd34d,var(--sun-2));color:var(--sun-ink)}
+.hcard--deep{background:radial-gradient(60% 80% at 100% 0%,rgba(74,155,143,.55),transparent 70%),linear-gradient(135deg,#2f5b57,#1b3d39)}
+.hero-cards .caption{margin:4px 0 0;color:var(--ink-soft)}
+
+/* мини-плеер видео-награды */
+.mini-player{border-radius:16px;overflow:hidden;background:#111;box-shadow:0 18px 30px -14px rgba(0,0,0,.45);transform:rotate(2deg)}
+.mini-player__video{position:relative;aspect-ratio:4/3;overflow:hidden;background:#f3c38f;container-type:inline-size}
+.mini-player__clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;display:block}
+.mini-player__bar{height:4px;background:rgba(255,255,255,.15)}
+.mini-player__bar i{display:block;height:100%;width:72%;background:#ff9800;animation:mp-bar 9s linear infinite}
+@keyframes mp-bar{from{width:100%}to{width:0}}
+.mini-player__row{display:flex;justify-content:space-between;padding:7px 10px;font:700 12px/1 var(--sans);color:#aaa}
+.mini-player__row span+span{color:#ffb74d}
+
+/* «можно только смотреть»: поверх ролика по очереди всплывают кнопки управления и тут же
+   перечёркиваются — паузы, перемотки, увеличения нет */
+.mp-locks{position:absolute;left:0;right:0;bottom:8%;display:flex;justify-content:center;gap:5%;margin:0;padding:0;list-style:none}
+.mp-locks li{position:relative;display:grid;place-items:center;width:18cqi;height:18cqi;border-radius:50%;background:rgba(0,0,0,.6);opacity:0;transform:scale(.6);animation:mp-lock 6s ease-in-out infinite}
+.mp-locks li svg{width:52%;height:52%;fill:#fff}
+.mp-locks li::after{content:"";position:absolute;left:10%;right:10%;top:50%;height:2.5px;border-radius:2px;background:#ef4444;transform:rotate(-45deg) scaleX(0);animation:mp-cross 6s ease-in-out infinite}
+.mp-locks li:nth-child(2),.mp-locks li:nth-child(2)::after{animation-delay:.5s}
+.mp-locks li:nth-child(3),.mp-locks li:nth-child(3)::after{animation-delay:1s}
+.mp-locks li:nth-child(4),.mp-locks li:nth-child(4)::after{animation-delay:1.5s}
+@keyframes mp-lock{0%,8%{opacity:0;transform:scale(.6)}14%,62%{opacity:1;transform:scale(1)}72%,100%{opacity:0;transform:scale(.8)}}
+@keyframes mp-cross{0%,18%{transform:rotate(-45deg) scaleX(0)}26%,100%{transform:rotate(-45deg) scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.mp-locks li,.mp-locks li::after{animation:none;opacity:1;transform:none}.mp-locks li::after{transform:rotate(-45deg)}}
+
+/* мини-подсказка */
+.mini-hint{display:grid;gap:10px;padding:16px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 18px 30px -14px rgba(0,0,0,.5);transform:rotate(-2deg)}
+.mini-hint__sum{display:flex;align-items:baseline;justify-content:center;gap:8px;font:900 clamp(26px,2.6vw,34px)/1 var(--sans)}
+.mini-hint__sum i{font-style:normal;color:#2563eb}
+.mini-hint__sum .q{color:#ea7a1a}
+.mini-hint__bubble{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#eff6ff;border:2px solid #93c5fd;font:700 13px/1.35 var(--sans);color:#1e3a8a}
+
+/* мини-полоска звёзд: как StarBar в приложении — звёзды загораются за верные ответы,
+   ошибка сжигает одну, полная серия даёт видео (анимация — page-a.js, раздел 4) */
+.mini-stars{display:grid;gap:12px;padding:18px 18px 16px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 18px 30px -14px rgba(0,0,0,.5);transform:rotate(-2deg)}
+.mini-stars__bar{display:flex;justify-content:space-between;gap:4px}
+.mini-stars__bar span{display:grid;place-items:center;font-size:clamp(28px,2.6vw,36px);line-height:1;color:#fbbf24;filter:grayscale(1);opacity:.22;transition:opacity .25s,filter .25s}
+.mini-stars__bar span.is-lit{filter:drop-shadow(0 0 4px rgba(251,191,36,.7));opacity:1}
+.mini-stars__bar span.is-gain{animation:ms-gain .42s ease-out}
+.mini-stars__bar span.is-burn{animation:ms-burn .7s ease-in forwards}
+.mini-stars__bar.is-full span{animation:ms-full .6s ease-out}
+@keyframes ms-gain{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(-8deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes ms-burn{0%{transform:none;filter:drop-shadow(0 0 6px #f97316);color:#f97316;opacity:1}30%{transform:translateX(-4px) rotate(-10deg)}55%{transform:translateX(4px) rotate(8deg);color:#ef4444}100%{transform:scale(.7) translateY(6px);filter:grayscale(1);opacity:.22}}
+@keyframes ms-full{50%{transform:translateY(-6px) scale(1.15)}}
+.mini-stars__foot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
+.mini-stars__count{font:700 13px/1 var(--sans);color:var(--ink-soft);white-space:nowrap}
+.mini-stars__count b{font-weight:900;color:var(--ink)}
+.mini-stars__tag{padding:5px 10px;border-radius:999px;font:900 13px/1 var(--sans);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.mini-stars__tag.is-on{opacity:1;transform:none}
+.mini-stars__tag--gain{background:#fef3c7;color:#92400e}
+.mini-stars__tag--loss{background:#fee2e2;color:#b91c1c}
+.mini-stars__tag--prize{background:var(--pen-soft);color:var(--pen-deep)}
+@media (max-width:1100px){.mini-stars{max-width:300px}}
+@media (max-width:620px){.mini-stars{max-width:none}}
+
+/* полоса направлений */
+.dirs{margin:clamp(10px,1.6vw,18px) 0 0;justify-content:center;box-shadow:none}
+
+/* ---------- 2. почему Mironium ---------- */
+.why__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.why__grid li{text-align:center}
+/* «Почему Mironium?»: вместо эмодзи нарисованные сценки (SVG прямо в page-a.html).
+   Анимация стартует, когда секция видна (page-a.js добавляет .is-in на #why). */
+.why__art{display:block;width:100%;max-width:210px;height:auto;aspect-ratio:4/3;margin:0 auto 18px;border-radius:24px;overflow:hidden}
+.why__art--sun{background:#fdf0c8}.why__art--mint{background:#d7efe9}.why__art--blue{background:#dbe7f8}.why__art--rose{background:#f8dcd6}
+.why__art .wa1-star,.why__art .wa1-play,.why__art .wa2-junk,.why__art .wa3-heart,.why__art .wa3-p2,.why__art .wa3-cal{transform-box:fill-box;transform-origin:center}
+.wa1-star{opacity:0}
+.wa1-play{opacity:0;transform:scale(0)}
+.wa4-s{stroke-dasharray:1;stroke-dashoffset:1}
+.why.is-in .wa1-star{animation:wa1-star 6s var(--d) infinite}
+.why.is-in .wa1-play{animation:wa1-play 6s 2.4s infinite}
+.why.is-in .wa2-junk{animation:wa2-junk 5s ease-in-out infinite}
+.why.is-in .wa3-heart{animation:wa3-heart 1.6s ease-in-out infinite}
+.why.is-in .wa3-p2{animation:wa3-in .8s cubic-bezier(.2,.8,.2,1.2) both .2s}
+.why.is-in .wa3-cal{animation:wa3-in .8s cubic-bezier(.2,.8,.2,1.2) both .5s}
+.why.is-in .wa4-s{animation:wa4-draw .22s ease-out forwards calc(var(--i) * 70ms + .2s)}
+@keyframes wa1-star{0%{opacity:0;transform:scale(.4)}5%{opacity:1;transform:scale(1.35)}9%,78%{opacity:1;transform:scale(1)}85%,100%{opacity:0;transform:scale(1)}}
+@keyframes wa1-play{0%{opacity:0;transform:scale(0)}8%{opacity:1;transform:scale(1.2)}12%,52%{opacity:1;transform:scale(1)}60%,100%{opacity:0;transform:scale(.6)}}
+@keyframes wa2-junk{0%,15%{opacity:1;transform:none}55%,85%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes wa3-heart{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+@keyframes wa3-in{from{opacity:0;transform:translateY(14px) scale(.9)}}
+@keyframes wa4-draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){
+  .why .wa1-star,.why .wa1-play{animation:none!important;opacity:1;transform:none}
+  .why .wa2-junk{animation:none!important;opacity:.35}
+  .why .wa3-heart,.why .wa3-p2,.why .wa3-cal{animation:none!important}
+  .why .wa4-s{animation:none!important;stroke-dashoffset:0}
+}
+.why h3{margin:0 0 8px;font:900 18px/1.2 var(--sans);color:var(--ink)}
+.why p{margin:0 auto;max-width:24ch;font:600 15px/1.45 var(--sans);color:var(--ink-soft)}
+
+/* ---------- большие карточки-секции ---------- */
+.bigcard{border-radius:var(--r-card);padding:clamp(26px,4.4vw,64px)}
+.bigcard--deep{padding:clamp(26px,4.4vw,64px)}
+.bigcard--mint{background:#e2f1ee}
+.bigcard--paper{background:#fdf3d8}
+.bigcard .sechead{margin-bottom:clamp(22px,3vw,36px)}
+.bigcard--mint .panel{box-shadow:0 20px 50px -34px rgba(28,54,52,.45)}
+
+/* ---------- 5. баннер тем ---------- */
+.banner{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center;
+  padding:clamp(26px,4vw,56px);border-radius:var(--r-card);background:radial-gradient(60% 80% at 0% 100%,rgba(255,255,255,.7),transparent 70%),#dfeaf8}
+.banner__art{position:relative;aspect-ratio:5/4}
+.banner__shot{position:absolute;width:46%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:18px;border:6px solid #fff;box-shadow:0 22px 40px -20px rgba(28,54,52,.5);background:#fff}
+.banner__shot--1{left:2%;top:12%;transform:rotate(-7deg)}
+.banner__shot--2{left:27%;top:0;z-index:2;transform:rotate(1deg)}
+.banner__shot--3{left:52%;top:14%;transform:rotate(8deg)}
+.banner h2{margin:0 0 14px;font:900 clamp(26px,2.8vw,40px)/1.12 var(--sans);color:#24456b}
+.banner p{margin:0 0 26px;font:600 clamp(15px,1.25vw,18px)/1.5 var(--sans);color:#3d5876}
+
+/* ---------- 6. цифры ---------- */
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:clamp(28px,4vw,56px)}
+.nums > div{padding:0 clamp(16px,2.6vw,36px)}
+.nums > div + div{border-left:1.5px solid #e2d9c9}
+.nums__n{margin:0 0 8px;font:900 clamp(40px,4.6vw,64px)/1 var(--sans);color:var(--teal-2)}
+.nums p:not(.nums__n){margin:0;font:600 15px/1.45 var(--sans);color:var(--ink-soft)}
+
+/* ---------- 8. отзывы ---------- */
+.voices .comments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.8vw,22px)}
+.voices .comment{position:relative;margin:0;padding:clamp(22px,2.4vw,30px);border-radius:28px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px -30px rgba(28,54,52,.45)}
+.voices .comment::before{content:"“";display:block;margin-bottom:4px;font:900 54px/.8 var(--sans);color:var(--sun)}
+.voices .comment p{margin:10px 0 0;font:600 16px/1.5 var(--sans);color:var(--ink)}
+.voices__ig{margin:22px auto 0;max-width:46em;text-align:center;font:600 14px/1.5 var(--sans);color:var(--ink-soft)}
+
+/* ---------- 9. история автора ---------- */
+.story{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(24px,4vw,64px);align-items:center;
+  padding:clamp(24px,4vw,56px);border-radius:var(--r-card);background:#fff;border:1px solid var(--line)}
+.story__photo{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;border-radius:calc(var(--r-card) - 10px)}
+.story__quote{margin:0 0 22px;padding:0;font:900 clamp(22px,2.3vw,32px)/1.25 var(--sans);color:var(--teal-2)}
+.story h2{margin:0 0 14px;font:900 clamp(20px,1.8vw,24px)/1.2 var(--sans);color:var(--ink)}
+.story .letter__body p{font-size:16px}
+
+/* ---------- 12. финал ---------- */
+.final-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:clamp(36px,6vw,80px) clamp(22px,4vw,60px)}
+.final-card h2{font-size:clamp(28px,3.4vw,46px)}
+.final-card p{max-width:34em}
+
+/* ---------- логотип ----------
+   Файлы mironium-logo.svg / mironium-logo-white.svg — буквы в кривых, собираются
+   scripts/build-brand-logo.py (знак высотой с «M», слово Nunito 800, «u» — курсив
+   DM Serif Display). Задаём только высоту. */
+.top .wrap{height:84px}
+.top__logo{display:inline-flex}
+.top__logo img{display:block;height:38px;width:auto}
+.foot__logo{display:block;height:34px;width:auto;margin:0 0 16px;filter:none}
+@media (max-width:900px){
+  .top .wrap{height:72px}
+  .top__logo img{height:31px}
+}
+@media (max-width:420px){
+  .top__logo img{height:25px}
+}
+
+/* ---------- адаптив ---------- */
+@media (max-width:1100px){
+  .hcard-row .hcard{grid-template-columns:1fr}
+  .mini-player,.mini-hint{max-width:300px}
+}
+@media (max-width:900px){
+  .hcard.hero{grid-template-columns:1fr}
+  .hcard-row{grid-template-columns:1fr}
+  .hcard-row .hcard{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+  .why__grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:34px}
+  .banner,.story{grid-template-columns:1fr}
+  .banner__art{max-width:460px;width:100%;margin:0 auto}
+  .story__photo{max-width:320px}
+  .voices .comments{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .hcard-row .hcard{grid-template-columns:1fr}
+  .mini-player,.mini-hint{max-width:none}
+  .nums{grid-template-columns:1fr;gap:22px}
+  .nums > div + div{border-left:0;border-top:1.5px solid #e2d9c9;padding-top:22px}
+  .hcard.hero{padding:26px 16px 18px}
+  .hcard .stage{margin-inline:-8px}
+  .hcard .stage{padding-top:62px}
+  .try-sticker{left:50%;top:-58px;max-width:none;width:max-content;align-items:center;text-align:center;gap:1px;padding:8px 18px 9px;transform:translateX(-50%) rotate(-4deg);transform-origin:50% 50%}
+  .try-sticker b{font-size:15px}
+  .try-sticker span{font-size:12.5px}
+  .try-sticker.is-off{transform:translateX(-50%) rotate(-14deg) translateY(-24px) scale(.85)}
+  @keyframes stk-in{from{transform:translateX(-50%) rotate(-12deg) scale(.6);opacity:0}}
+  .hcard .device--tablet{padding:7px;box-shadow:0 0 0 4px rgba(255,255,255,.12),0 24px 40px -20px rgba(0,0,0,.55)}
+  .hcard-row .hcard{padding:26px 20px}
+  .hcard--main .cta .pill{width:100%;justify-content:flex-start}
+  .hcard--main .cta .pill--ghost{justify-content:center}
+}
+@media (max-width:480px){
+  .why__grid{column-gap:14px;row-gap:28px}
+  .why__art{border-radius:18px;margin-bottom:12px}
+  .why h3{font-size:16px}
+  .why p{font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mini-player__bar i{animation:none}
+}
+
+/* ---------- этапы сложности (#how): карточки поднимаются слева направо, взрослый на сценках
+   с каждым этапом отходит дальше ---------- */
+.stages__rail{display:flex;align-items:center;gap:12px;margin:0 0 18px;font:800 13px/1.2 var(--sans);color:var(--pen-deep)}
+.stages__rail i{flex:1;height:6px;border-radius:6px;background:linear-gradient(90deg,#4a9b8f,#f2c45a);position:relative}
+.stages__rail i::after{content:"";position:absolute;right:-2px;top:50%;width:10px;height:10px;border-top:3px solid #f2c45a;border-right:3px solid #f2c45a;transform:translateY(-50%) rotate(45deg)}
+.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end}
+.lvl{margin-bottom:calc(var(--i) * 26px);padding:16px 16px 18px;border-radius:22px;background:#fff;box-shadow:0 16px 30px -22px rgba(28,54,52,.45)}
+.lvl__n{margin:0 0 2px;font:900 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--pen)}
+.lvl h3{margin:0 0 10px;font:900 20px/1.15 var(--sans);color:var(--ink)}
+.lvl__art{display:block;width:100%;height:auto;margin:0 0 12px;border-radius:14px;background:#f3f8f6}
+.lvl__rows{display:grid;gap:3px;margin:0;font:600 14px/1.4 var(--sans);color:var(--ink-soft)}
+.lvl__rows dt{font:900 11px/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--pencil);margin-top:6px}
+.lvl__rows dt:first-child{margin-top:0}
+.lvl__rows dd{margin:0}
+#how .lvl{opacity:0;transform:translateY(18px)}
+#how.is-in .lvl{animation:stage-in .55s cubic-bezier(.2,.8,.2,1) forwards calc(var(--i) * 140ms)}
+@keyframes stage-in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#how .lvl{opacity:1;transform:none;animation:none!important}}
+@media (max-width:1100px){
+  .stages{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .lvl{margin-bottom:0}
+}
+@media (max-width:620px){
+  .stages{grid-template-columns:1fr;gap:12px}
+  .stages__rail{font-size:12px}
+  .lvl h3{font-size:18px}
+}
+
+/* этапы: мини-экран сверху, под ним номер, название и одна строка о роли взрослого */
+.lvl{padding:12px 12px 16px}
+.lvl__art{background:none;border-radius:0;margin:0 0 12px}
+.lvl__n{padding:0 4px}
+.lvl h3{margin:0 0 4px;padding:0 4px}
+.lvl__role{margin:0;padding:0 4px;font:700 14.5px/1.35 var(--sans);color:var(--ink-soft)}
+
+.stages__ex{margin:0 0 12px;font:900 13px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--pen-deep)}
+
+/* «Больше 20 тем»: экраны в цветных рамках, за ними цветные пятна */
+.banner__art::before,.banner__art::after{content:"";position:absolute;border-radius:50%;z-index:0}
+.banner__art::before{width:44%;aspect-ratio:1;left:-4%;bottom:-6%;background:#f6cf6a;opacity:.55}
+.banner__art::after{width:34%;aspect-ratio:1;right:-2%;top:-6%;background:#f4a99b;opacity:.5}
+.banner__shot{z-index:1;border-width:7px;box-shadow:0 24px 40px -18px rgba(28,54,52,.45)}
+.banner__shot--1{border-color:#f2c45a}
+.banner__shot--2{border-color:#7aa2e3;z-index:3}
+.banner__shot--3{border-color:#4a9b8f;z-index:2}
+.banner__shot{width:39%}
+.banner__shot--1{left:0;top:14%}
+.banner__shot--2{left:30.5%;top:2%}
+.banner__shot--3{left:61%;top:15%}
+.banner{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.banner__art{aspect-ratio:16/11}
+@media (max-width:900px){.banner{grid-template-columns:1fr}}
+.banner__shot{width:37%}
+.banner__shot--1{left:0}
+.banner__shot--2{left:34.5%}
+.banner__shot--3{left:64%}
+/* теги направлений внутри баннера «Больше 20 тем» */
+.dirs--in{list-style:none;margin:0 0 26px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;justify-content:flex-start;gap:8px}
+.dirs--in .dir{font-size:14.5px;cursor:default;box-shadow:0 1px 0 rgba(36,69,107,.08)}
+.dirs--in .dir:hover{transform:none}
+.dirs--in .dir b{font-weight:800}
+
+
+/* хиро: заголовок стал длиннее (две фразы), чуть меньше кегль, чтобы кнопка оставалась на первом экране */
+.hero h1{font-size:clamp(32px,3.2vw,46px)}
+/* хиро: техническая строка под ценой вместо трёх «технических» пунктов */
+.hcard .hero__tech{margin-top:6px}
+/* хиро: первая фраза заголовка крупно, пояснение «для кого» вторым, мельче */
+.hero h1 .h1__line2{display:block;margin-top:.35em;font-size:.6em;line-height:1.2}
+/* цены: одна кнопка под тарифами вместо трёх «Выбрать» (тариф выбирается в приложении) */
+.plan .price{margin-bottom:6px}
+.plans__cta{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:30px;text-align:center}
+.plans__note{margin:0;font:600 14px/1.4 var(--sans);color:var(--ink-soft)}
+@media (max-width:900px){
+  /* на телефоне: год (рекомендованный) первым, дальше полгода, месяц; карточки компактнее */
+  .plans .plan:first-child{order:1}
+  .plans{gap:14px}
+  .plan{padding:18px 20px}
+}
+.plan .per{margin-bottom:0}
+/* записка автора: в карточке с фото два абзаца (кто Мирон, кто я) */
+/* футер: реквизиты компании */
+.foot__co{font-weight:700;color:#fff}
+.foot__ids{font-size:13px;color:#9cc9c0}
+
+/* «Почему Mironium?»: две карточки, родителям и специалистам */
+.aud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin:0 0 clamp(40px,5vw,64px)}
+.aud__card{border-radius:var(--r-card);padding:clamp(24px,3.2vw,40px);text-align:left}
+.aud__card--home{background:#fdf0c8}
+.aud__card--pro{background:#e2f1ee}
+.why .aud__tag{display:inline-block;max-width:none;margin:0 0 14px;padding:6px 14px;border-radius:999px;font:900 13px/1 var(--sans);letter-spacing:.02em}
+.aud__card--home .aud__tag{background:var(--sun);color:var(--sun-ink)}
+.aud__card--pro .aud__tag{background:var(--teal);color:#fff}
+.why .aud__card h3{margin:0 0 6px;font:900 clamp(20px,2vw,26px)/1.2 var(--sans);color:var(--ink)}
+.why .aud__who{max-width:none;margin:0;font:700 14px/1.4 var(--sans);color:var(--teal-2)}
+.aud__list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px}
+.aud__list li{position:relative;padding-left:34px;font:600 15.5px/1.5 var(--sans);color:var(--ink-soft)}
+.aud__list li b{color:var(--ink);font-weight:900}
+.aud__list li::before{content:"✓";position:absolute;left:0;top:1px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:900 12px/1 var(--sans)}
+.aud__card--home .aud__list li::before{background:var(--sun);color:var(--sun-ink)}
+.aud__card--pro .aud__list li::before{background:var(--teal);color:#fff}
+.why .why__sub{max-width:none;margin:0 0 clamp(20px,3vw,32px);text-align:center;font:900 clamp(20px,2vw,26px)/1.2 var(--sans);color:var(--teal-2)}
+.why__grid--3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px;margin-left:auto;margin-right:auto}
+@media (max-width:900px){.aud{grid-template-columns:1fr}}
+@media (max-width:620px){.why__grid--3{grid-template-columns:1fr;max-width:300px}}
+
+/* «Наша команда»: фото + две карточки (Дмитрий, Мирон) */
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.about__photo{display:block;width:100%;height:100%;max-height:520px;object-fit:cover;object-position:50% 30%;border-radius:calc(var(--r-card) - 8px)}
+.about__text h2{margin:0 0 clamp(18px,2.4vw,26px);font:900 clamp(28px,3vw,42px)/1.1 var(--sans);color:var(--teal-2)}
+.about__lead{margin:0 0 clamp(22px,3vw,32px);font:600 clamp(16px,1.4vw,18px)/1.55 var(--sans);color:var(--ink-soft)}
+@media (max-width:900px){
+  .about{grid-template-columns:1fr}
+  .about__photo{aspect-ratio:4/3;height:auto;max-height:none}
+}
+.team{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.team__card{padding:18px 22px;border-radius:20px;background:#fff;box-shadow:0 14px 30px -24px rgba(43,29,0,.45)}
+.about .team__name{margin:0;font:900 clamp(22px,2.2vw,28px)/1.1 var(--sans);color:var(--ink)}
+.about .team__role{display:inline-block;margin:8px 0 10px;padding:5px 12px;border-radius:999px;font:900 13px/1.2 var(--sans)}
+.team__card--dev .team__role{background:#e2f1ee;color:var(--teal-3)}
+.team__card--qa .team__role{background:var(--sun);color:var(--sun-ink)}
+.about .team__text{margin:0;font:600 15px/1.5 var(--sans);color:var(--ink-soft)}
+.about .team__name small{font:700 15px/1.2 var(--sans);color:var(--ink-soft);white-space:nowrap}
+
+/* Instagram в блоке «Наша команда» */
+.ig{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:16px;padding:16px 18px;border-radius:20px;text-decoration:none;color:#fff;
+  background:linear-gradient(115deg,#f9a825 0%,#ee2a7b 45%,#8a3ab9 100%);box-shadow:0 16px 30px -18px rgba(138,58,185,.7);transition:transform .15s}
+.ig:hover{transform:translateY(-2px)}
+.ig__ic{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18)}
+.ig__txt{display:grid;gap:2px}
+.about .ig,.about .ig b,.about .ig__handle,.about .ig small{color:#fff}
+.ig__txt b{font:900 18px/1.2 var(--sans)}
+.ig__handle{font:800 15px/1.2 var(--sans);opacity:.95}
+.ig__txt small{font:600 13.5px/1.4 var(--sans);opacity:.92}
+.ig__btn{padding:11px 18px;border-radius:999px;background:#fff;color:#c1246b;font:900 15px/1 var(--sans);white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.14)}
+@media (max-width:520px){.ig{grid-template-columns:auto minmax(0,1fr)}.ig__btn{grid-column:1/-1;text-align:center;padding:13px}}
+.foot__cookies{margin:8px 0 0;font-size:13px;color:#93a0bf}
