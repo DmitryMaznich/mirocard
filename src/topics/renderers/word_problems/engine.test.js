@@ -36,6 +36,16 @@ describe("word_problems engine", () => {
     expect(storyLines(generateTasks(change, cards, 1, { support: "s4" })[0]).length).toBe(2);
   });
 
+  it("reads the «Сложность» table (deck 0.4.0)", async () => {
+    const topic = (await import("../../../../tools/word_problems/topic.json", { with: { type: "json" } })).default;
+    const m = topic.modes[0];
+    expect(settingsOf(m, {})).toEqual({ step: 1, word: false, extra: false, max: 5 });
+    expect(settingsOf(m, { difficulty: { level: 3 } })).toEqual({ step: 2, word: false, extra: false, max: 10 });
+    expect(settingsOf(m, { difficulty: { level: 5 } })).toEqual({ step: 4, word: true, extra: true, max: 10 });
+    expect(settingsOf(m, { difficulty: { level: 2, on: ["ten", "word"] } })).toEqual({ step: 1, word: true, extra: false, max: 10 });
+    generateTasks(m, cards, 200, { difficulty: { level: 1 } }).forEach(t => expect(Math.max(t.a, t.answer)).toBeLessThanOrEqual(5));
+  });
+
   it("follows «Действия» and never repeats a scene in a row", () => {
     const add = generateTasks(mode(2), cards, 50, { actions: "add" });
     expect(add.every(t => t.op === "+")).toBe(true);

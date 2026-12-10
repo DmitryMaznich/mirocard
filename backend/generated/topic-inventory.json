@@ -1981,16 +1981,16 @@
     {
       "id": "word_problems",
       "title": "Задачи",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "renderer": "word_problems",
       "sources": [
-        "public/decks/word_problems_v0.3.0.zip",
+        "public/decks/word_problems_v0.4.0.zip",
         "src/topics/renderers/word_problems",
         "tools/word_problems/topic.json"
       ],
       "bundle": {
-        "version": "0.3.0",
-        "url": "./decks/word_problems_v0.3.0.zip",
+        "version": "0.4.0",
+        "url": "./decks/word_problems_v0.4.0.zip",
         "title": "Задачи",
         "description": "Текстовые задачи «было — изменилось — стало» в пределах 10: числа нажимают в тексте, «больше или меньше» — на ползунке.",
         "renderer": "word_problems",
@@ -2000,14 +2000,14 @@
       "builtin": false,
       "catalogEntry": {
         "id": "word_problems",
-        "version": "0.3.0",
+        "version": "0.4.0",
         "title": {
           "ru": "Задачи"
         },
         "description": {
           "ru": "Текстовые задачи «было — изменилось — стало» в пределах 5 или 10: один режим с настройкой сложности — подсказки, действия, лишнее число, ответ словом; шесть сцен."
         },
-        "url": "./decks/word_problems_v0.3.0.zip",
+        "url": "./decks/word_problems_v0.4.0.zip",
         "renderer": "word_problems",
         "status": "individual",
         "assignedOnly": true,
