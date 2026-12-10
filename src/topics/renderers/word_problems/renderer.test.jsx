@@ -1,0 +1,76 @@
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import WordProblems from "./index.jsx";
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+let host, root;
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal("requestAnimationFrame", fn => setTimeout(fn, 0));
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+});
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+const task = (step, extra = {}) => ({ type: `word_problem_step${step}`, step, scene: "basket", op: "−", a: 7, b: 2, x: 6, conceptId: "basket", cardId: "basket", ...extra });
+const $ = sel => host.querySelector(sel);
+const click = el => act(() => { el.click(); });
+const later = ms => act(() => { vi.advanceTimersByTime(ms); });
+async function show(t, props = {}) {
+  const cb = { onCorrect: vi.fn(), onStreakReset: vi.fn(), onAdvance: vi.fn() };
+  await act(async () => { root.render(<WordProblems task={t} topicId="word_problems" loadTopicFileUrl={async (_id, p) => `x:${p}`} {...cb} {...props} />); });
+  await act(async () => { await Promise.resolve(); });
+  return cb;
+}
+const tok = r => $(`[data-tok="${r}"]`);
+const chooseLess = () => {
+  const s = $(".wq-sld");
+  s.getBoundingClientRect = () => ({ left: 0, width: 200, top: 0, height: 40 });
+  act(() => { s.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: 30 })); s.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: 30 })); });
+};
+const type = n => String(n).split("").forEach(d => click($(`[data-digit="${d}"]`)));
+const go = () => click([...host.querySelectorAll(".wq-go")].pop());
+
+describe("word_problems renderer", () => {
+  it("step 1: numbers from the text, the slider brings the sign, the answer ends the task", async () => {
+    const cb = await show(task(1));
+    expect($(".wq-wp-h").textContent).toBe("Задача");
+    expect($(".wq-wp-scene svg image")).not.toBeNull();
+    click(tok("b")); // not «было»: greys for a moment, nothing is written
+    expect(tok("b").className).toContain("wq-nope");
+    later(800);
+    click(tok("a"));
+    chooseLess();
+    expect($('[data-k="sign"]').textContent).toBe("−");
+    click(tok("b"));
+    type(6); go(); // wrong answer: cleared, counted on the scene, the streak resets
+    expect(cb.onStreakReset).toHaveBeenCalled();
+    expect($(".wq-wp-scene").className).toContain("wq-count");
+    expect(cb.onCorrect).not.toHaveBeenCalled();
+    type(5); go();
+    expect(cb.onCorrect).toHaveBeenCalledWith("basket", "basket");
+    expect($(".wq-ans").textContent).toContain("5 груш.");
+    go();
+    expect(cb.onAdvance).toHaveBeenCalled();
+  });
+
+  it("step 5: after the right example the child picks the word of the answer", async () => {
+    const cb = await show(task(5, { op: "+", a: 2, b: 1 }));
+    click(tok("a")); click($('[data-sign="+"]')); click(tok("b")); type(3); go();
+    expect(cb.onCorrect).not.toHaveBeenCalled();
+    expect([...host.querySelectorAll("[data-word]")].map(b => b.textContent)).toEqual(["груша", "груши", "груш"]);
+    click($('[data-word="груш"]')); later(800);
+    click($('[data-word="груша"]')); later(800);
+    expect($('[data-word="груши"]').className).toContain("wq-hint");
+    click($('[data-word="груши"]'));
+    expect(cb.onCorrect).toHaveBeenCalledTimes(1);
+    expect($(".wq-ans").textContent).toContain("3 груши.");
+  });
+
+  it("step 4: no row labels, the example is filled directly", async () => {
+    await show(task(4));
+    expect(host.querySelector(".wq-row")).toBeNull();
+    click(tok("a"));
+    expect($('.wq-eq [data-k="a"]').textContent).toBe("7");
+  });
+});

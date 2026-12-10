@@ -1,181 +1,300 @@
-import { Fragment, useEffect, useRef, useState } from "react";
-import MathNumpad from "@/shared/components/math-numpad/MathNumpad.jsx";
+// «Задачи» (word_problems) 0.2.0: the solving screen. Mechanics agreed with the owner — docs/word-problems-review.md;
+// design and prototype — docs/mockups/word-problems-2026-12-10/ (this file is its React port).
+// Numbers are taken by tapping them in the text; «Стало» is a slider (меньше ◉ больше) joined by an arrow to the sign;
+// steps 1–5 (mode type word_problem_step<N>). No red, no shaking: a wrong tap greys for a moment, a wrong direction
+// slides back, a wrong answer plays «стало» and numbers the items one by one.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { stepOf } from "./engine.js";
+import { ITEMS, SCENES, plural, storyLines } from "./scenes.js";
+import { playScene, scenePictures, sceneSVG } from "./sceneSvg.js";
 import "./wordProblems.css";
 
-const signKinds = new Set(["sign"]);
-const signs = { add: "+", subtract: "−" };
-const errors = [
-  "Проверь, сколько было сначала.",
-  "Посмотри, что произошло, и проверь знак.",
-  "Проверь, сколько добавили или убрали.",
-  "Проверь вычисление.",
-];
+const cx = (...names) => names.filter(Boolean).map(n => `wq-${n}`).join(" ");
+const TRI = {
+  up: <svg viewBox="0 0 20 18"><path d="M10 2 L19 16 L1 16Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>,
+  down: <svg viewBox="0 0 20 18"><path d="M10 16 L19 2 L1 2Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>,
+};
+const GRIP = <svg viewBox="0 0 20 14"><path d="M6 2 L1 7 L6 12 M14 2 L19 7 L14 12" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const ERASE = <svg viewBox="0 0 32 32"><path d="M11 7 H27 a2 2 0 0 1 2 2 V23 a2 2 0 0 1 -2 2 H11 L3 16Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" /><path d="M15 12 L22 20 M22 12 L15 20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>;
+const Conn = ({ on }) => <svg className={cx("conn", on && "on")} viewBox="0 0 54 24"><rect x="1" y="9" width="36" height="6" rx="3" /><path d="M33 1.5 L53 12 L33 22.5Z" strokeLinejoin="round" /></svg>;
+const KEYS = ["1", "2", "3", "4", "5", "erase", "6", "7", "8", "9", "0"];
+const WIDE = 820; // px of the renderer's own width: two columns (tablet) from here
 
-function StoryLine({ parts, hint, clueRef }) {
-  return parts.map((part, index) => typeof part === "string"
-    ? <Fragment key={index}>{part}</Fragment>
-    : hint === part.field
-      ? <mark key={index} ref={clueRef} className="wp-clue">{part.text}</mark>
-      : <Fragment key={index}>{part.text}</Fragment>);
+/* Pictures of the task's scene as URLs (blob: from the installed deck). */
+function useScenePictures(scene, topicId, loadTopicFileUrl) {
+  const [urls, setUrls] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const owned = [];
+    const names = scenePictures(scene);
+    Promise.all(names.map(async name => {
+      const url = await loadTopicFileUrl?.(topicId, `media/scenes/${name}.webp`).catch(() => null);
+      if (url?.startsWith("blob:")) { if (live) owned.push(url); else URL.revokeObjectURL(url); }
+      return [name, url];
+    })).then(pairs => { if (live) setUrls(Object.fromEntries(pairs)); });
+    return () => { live = false; owned.forEach(url => URL.revokeObjectURL(url)); };
+  }, [scene, topicId, loadTopicFileUrl]);
+  return urls;
 }
 
-function StoryScene({ illustration, solved, topicId, loadTopicFileUrl }) {
-  const { images } = illustration;
-  const [urls, setUrls] = useState([]);
-  useEffect(() => {
-    let current = true;
-    const ownedUrls = [];
-    Promise.all(images.map(async path => {
-      const url = await loadTopicFileUrl(topicId, path);
-      if (url?.startsWith("blob:")) {
-        if (current) ownedUrls.push(url);
-        else URL.revokeObjectURL(url);
-      }
-      return url;
-    })).then(
-      result => { if (current) setUrls(result); },
-      () => { if (current) setUrls([]); },
-    );
-    return () => {
-      current = false;
-      ownedUrls.forEach(url => URL.revokeObjectURL(url));
-    };
-  }, [images, topicId, loadTopicFileUrl]);
+function Slider({ value, pos, hint, active, onChoose }) {
+  const ref = useRef(null), knob = useRef(null), drag = useRef(null);
+  const sel = value || undefined;
+  function down(e) {
+    if (value) return;
+    const r = ref.current.getBoundingClientRect();
+    drag.current = { x0: e.clientX, r, moved: false, scale: r.width / ref.current.offsetWidth };
+    ref.current.setPointerCapture?.(e.pointerId);
+    knob.current.style.transition = "none";
+    e.preventDefault();
+  }
+  function move(e) {
+    const d = drag.current; if (!d) return;
+    const lim = ref.current.offsetWidth / 2 - knob.current.offsetWidth / 2;
+    const dx = Math.max(-lim, Math.min(lim, (e.clientX - d.x0) / d.scale));
+    if (Math.abs(dx) > 4) d.moved = true;
+    knob.current.style.left = `calc(50% + ${dx}px)`;
+  }
+  function up(e) {
+    const d = drag.current; if (!d) return;
+    drag.current = null;
+    knob.current.style.transition = ""; knob.current.style.left = "";
+    const dx = e.clientX - d.x0, off = e.clientX - (d.r.left + d.r.width / 2);
+    if (d.moved && Math.abs(dx) > d.r.width * 0.16) onChoose(dx > 0 ? "up" : "down");
+    else if (!d.moved && Math.abs(off) > 8) onChoose(off > 0 ? "up" : "down");
+  }
   return (
-    <figure className="wp-figure">
-      <div className="wp-scene">
-        {urls.map((url, index) => url && (
-          <img key={url} src={url} alt={index === 0 ? illustration.before : illustration.after}
-            hidden={index !== Number(solved)} />
-        ))}
-      </div>
-      <figcaption>{solved ? "Стало" : "Было"}</figcaption>
-    </figure>
+    <span ref={ref} className={cx("sld")} data-pos={value || pos || ""} data-sel={sel} data-hint={!value && hint ? hint : undefined}
+      data-active={active || undefined} role="group" aria-label="Стало больше или меньше?"
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <span className={cx("bar")}><span className={cx("z", "l")} /><span className={cx("z", "r")} /></span>
+      <span className={cx("w", "l")}>меньше</span><span className={cx("w", "r")}>больше</span>
+      <span ref={knob} className={cx("knob")}>{value ? TRI[value] : GRIP}</span>
+    </span>
   );
 }
 
-export default function WordProblemsRenderer({
-  task, topicId, loadTopicFileUrl, sessionStatus, interactionDisabled, onCorrect, onStreakReset, onAdvance,
-}) {
-  const [values, setValues] = useState(["", "", "", ""]);
-  const [active, setActive] = useState(0);
-  const [hint, setHint] = useState(null);
-  const [wrong, setWrong] = useState(-1);
-  const fields = useRef([]);
-  const submitted = useRef(false);
-  const answerLine = useRef(null);
-  const clueRef = useRef(null);
-  const solved = sessionStatus === "answer_correct";
-  const locked = solved || interactionDisabled;
-  const exampleReady = values.slice(0, 3).every(Boolean);
-  const [start, sign, change, answer] = values;
-  useEffect(() => {
-    if (active === 3 && exampleReady && !locked) fields.current[3]?.focus();
-  }, [active, exampleReady, locked]);
-  useEffect(() => {
-    if (hint !== null) clueRef.current?.scrollIntoView?.({ block: "nearest" });
-  }, [hint]);
-  useEffect(() => {
-    if (solved) answerLine.current?.scrollIntoView?.({ block: "nearest" });
-  }, [solved]);
+const fresh = () => ({ v: {}, active: "a", used: {}, here: null, nope: null, hint: null, pos: null, signHint: null, arrive: false,
+  solved: false, wordStage: false, wordMiss: 0, nopeWord: null, wordHint: null });
 
-  function focusField(index, showClue = false) {
-    setActive(index);
-    fields.current[index]?.focus();
-    setHint(showClue ? index : null);
-  }
+export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, interactionDisabled, onCorrect, onStreakReset, onAdvance }) {
+  const step = task.step ?? stepOf(task.type);
+  const S = SCENES[task.scene], I = ITEMS[S.item];
+  const answer = task.op === "+" ? task.a + task.b : task.a - task.b;
+  const order = step <= 2 ? ["a", "dir", "sign", "b", "ans"] : ["a", "sign", "b", "ans"];
+  const [st, setSt] = useState(fresh);
+  const [phase, setPhase] = useState("before");
+  const [counting, setCounting] = useState(false);
+  const [wide, setWide] = useState(false);
+  const root = useRef(null), sceneBox = useRef(null), timers = useRef([]);
+  const urls = useScenePictures(task.scene, topicId, loadTopicFileUrl);
+  const lines = useMemo(() => storyLines({ ...task, step }), [task, step]);
+  const svg = useMemo(() => urls ? sceneSVG(task, urls) : "", [task, urls]);
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  function writeValue(value) {
-    if (locked || submitted.current || (active === 3 && !exampleReady)) return;
-    const updated = [...values];
-    if (active < 3 && updated[active] !== value) updated[3] = "";
-    updated[active] = value;
-    setValues(updated);
-    setWrong(-1);
-    setHint(null);
-    if (active !== 3) {
-      const firstEmpty = updated.slice(0, 3).indexOf("");
-      const next = firstEmpty === -1 ? 3 : firstEmpty;
-      // The result field becomes enabled in the same render as the last operand.
-      if (next === 3 && !exampleReady) setActive(next);
-      else focusField(next);
-    }
-  }
+  useLayoutEffect(() => {
+    const el = root.current; if (!el) return undefined;
+    const measure = () => setWide(el.clientWidth >= WIDE);
+    measure();
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+  // items follow the phase; «ещё раз» goes back to «было» and plays again
+  useEffect(() => { playScene(sceneBox.current, phase); }, [phase, svg]);
+  // phone: keep the current step (or the answer) in view inside the scroll area, without moving the page
+  useEffect(() => {
+    const R = root.current, sc = R?.querySelector(".wq-wp-scroll");
+    if (!sc) return;
+    const t = st.solved || st.wordStage ? R.querySelector(".wq-ans") : R.querySelector(".wq-row.wq-on") || R.querySelector(".wq-eq .wq-fld.wq-on");
+    if (!t) return;
+    const sr = sc.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    const below = tr.bottom - sr.bottom + 8, above = sr.top - tr.top + 8;
+    const dy = below > 0 ? below : above > 0 ? -above : 0;
+    if (dy) sc.scrollBy?.({ top: dy, behavior: "smooth" });
+  }, [st, wide]);
 
-  function check(event) {
-    event.stopPropagation();
-    if (interactionDisabled) return;
-    if (solved) {
-      onAdvance();
+  const set = patch => setSt(prev => ({ ...prev, ...(typeof patch === "function" ? patch(prev) : patch) }));
+  const nextOf = v => order.find(k => !v[k]) || "ans";
+  const playAfter = () => requestAnimationFrame(() => requestAnimationFrame(() => setPhase("after")));
+  const locked = interactionDisabled || st.solved;
+
+  function tapToken(role) {
+    if (locked) return;
+    const k = st.active;
+    if (k !== "a" && k !== "b") return;
+    if (step <= 3 && role !== k) {
+      set({ nope: role, here: step === 1 ? k : st.here });
+      later(() => set({ nope: null }), 700);
       return;
     }
-    if (!exampleReady || !answer || submitted.current) return;
-    const expected = [String(task.a), task.operator, String(task.b), String(task.answer)];
-    const incorrect = expected.findIndex((value, index) => value !== values[index]);
-    if (incorrect !== -1) {
-      setWrong(incorrect);
-      onStreakReset(task.conceptId, task.cardId);
-      focusField(incorrect);
+    const v = { ...st.v, [k]: String(task[role]) };
+    set({ v, used: { ...st.used, [role]: true }, active: nextOf(v), here: null });
+  }
+  function chooseDir(dir) {
+    if (locked || st.v.dir) return;
+    if ((task.op === "+") !== (dir === "up")) { // slides back; on step 1 the right half is outlined
+      set({ pos: dir });
+      later(() => set({ pos: null, hint: step === 1 ? (task.op === "+" ? "up" : "down") : null }), 520);
       return;
     }
-    submitted.current = true;
-    setHint(null);
-    onCorrect(task.conceptId, task.cardId);
+    const v = { ...st.v, dir };
+    if (step === 1) { v.sign = task.op; later(() => set({ arrive: false }), 800); }
+    set({ v, hint: null, pos: null, arrive: step === 1, active: nextOf(v) });
   }
-
-  function handleKey(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || locked) return;
-    const key = event.key === "-" ? "−" : event.key;
-    if (active === 1 ? ["+", "−"].includes(key) : /^[0-9]$/.test(key)) {
-      event.preventDefault();
-      writeValue(key);
+  function pressSign(s) {
+    if (locked || st.active !== "sign") return;
+    if (step <= 3 && s !== task.op) { set({ signHint: task.op }); return; }
+    const v = { ...st.v, sign: s };
+    set({ v, signHint: null, active: nextOf(v) });
+  }
+  function digit(d) {
+    if (locked || st.active !== "ans") return;
+    const cur = st.v.ans || "";
+    set({ v: { ...st.v, ans: d === "erase" ? "" : (cur.length >= 2 ? "" : cur) + d } });
+  }
+  function focusField(k) {
+    if (locked || st.wordStage || k === "dir" || (k === "sign" && step === 1)) return;
+    set({ active: k, here: null });
+  }
+  function solve() {
+    set({ solved: true });
+    setCounting(false);
+    if (phase !== "after") playAfter();
+    onCorrect?.(task.conceptId, task.cardId);
+  }
+  function check() {
+    if (locked || st.wordStage || !st.v.ans) return;
+    const want = { a: String(task.a), sign: task.op, b: String(task.b), ans: String(answer) };
+    const wrong = ["a", "sign", "b", "ans"].filter(k => st.v[k] !== want[k]);
+    if (!wrong.length) {
+      if (step === 5) { // the example is right — now the word of the answer
+        set({ wordStage: true, active: "word" });
+        setCounting(false);
+        if (phase !== "after") playAfter();
+        return;
+      }
+      solve();
+      return;
+    }
+    onStreakReset?.(task.conceptId, task.cardId);
+    const v = { ...st.v }, used = { ...st.used };
+    wrong.forEach(k => { v[k] = ""; if (k === "a" || k === "b") delete used[k]; });
+    set({ v, used, active: wrong[0] });
+    if (wrong.length === 1 && wrong[0] === "ans") { // the screen shows how: the change plays and the result is counted
+      setCounting(true);
+      if (phase !== "after") playAfter();
     }
   }
-
-  function input(index, name, extra = {}) {
-    return <input type="text" readOnly inputMode="none" aria-label={name}
-      value={values[index]} disabled={locked || (index === 3 && !exampleReady)}
-      aria-invalid={wrong === index} data-active={!solved && active === index}
-      className="wp-field" ref={element => { fields.current[index] = element; }}
-      onFocus={() => { setActive(index); setHint(null); }} {...extra} />;
+  const words = [...new Set(I.unit)];
+  const rightWord = plural(answer, I.unit);
+  function pickWord(w) {
+    if (interactionDisabled || st.solved || st.active !== "word") return;
+    if (w !== rightWord) {
+      const miss = st.wordMiss + 1;
+      set({ wordMiss: miss, nopeWord: w, wordHint: miss >= 2 ? rightWord : st.wordHint });
+      later(() => set({ nopeWord: null }), 700);
+      return;
+    }
+    set({ v: { ...st.v, word: w } });
+    solve();
+  }
+  function again() {
+    setCounting(false);
+    setPhase("before");
+    playAfter();
   }
 
+  const fld = k => {
+    const v = st.v[k] || "";
+    const ok = !!v && (st.solved || st.wordStage || (step < 4 && k !== "ans"));
+    return (
+      <button type="button" key={k} data-k={k} aria-label={k}
+        className={cx("fld", st.active === k && !st.solved && !st.wordStage && "on", ok && "ok",
+          !!v && step >= 4 && !st.solved && !st.wordStage && "set", k === "sign" && st.arrive && "arrive")}
+        onClick={() => focusField(k)}>{v}</button>
+    );
+  };
+  const rowOn = r => !st.solved && !st.wordStage && (r === st.active || (r === "dir" && (st.active === "dir" || (st.active === "sign" && step <= 2))));
+  const rows = step <= 2 ? (
+    <>
+      <div className={cx("row", rowOn("a") && "on")}><span className={cx("lbl")}>Было</span>{fld("a")}</div>
+      <div className={cx("row", "st", rowOn("dir") && "on")}><span className={cx("lbl")}>Стало</span>
+        <span className={cx("ctl")}>
+          <Slider value={st.v.dir} pos={st.pos} hint={st.hint} active={rowOn("dir")} onChoose={chooseDir} />
+          <Conn on={!!st.v.dir} />{fld("sign")}
+        </span>
+      </div>
+      <div className={cx("row", rowOn("b") && "on")}><span className={cx("lbl")}>{S.lbl(task.op)}</span>{fld("b")}</div>
+    </>
+  ) : step === 3 ? (
+    <>
+      <div className={cx("row", rowOn("a") && "on")}><span className={cx("lbl")}>Было</span>{fld("a")}</div>
+      <div className={cx("row", rowOn("sign") && "on")}><span className={cx("lbl")}>Какой знак?</span>{fld("sign")}</div>
+      <div className={cx("row", rowOn("b") && "on")}><span className={cx("lbl")}>{S.lbl(task.op)}</span>{fld("b")}</div>
+    </>
+  ) : null;
+  const eqCell = k => step >= 4 ? fld(k) : <span className={cx("v")}>{st.v[k] || <span className={cx("ph")}>…</span>}</span>;
+
+  const story = (
+    <div className={cx("wp-story")}>
+      <div className={cx("wp-h")}>Задача</div>
+      <div className={cx("wp-text")}>
+        {lines.map((parts, i) => (
+          <p key={i}>{parts.map((part, j) => typeof part === "string" ? part : (
+            <button type="button" key={j} data-tok={part.tok} onClick={() => tapToken(part.tok)}
+              className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</button>
+          ))}</p>
+        ))}
+      </div>
+      <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
+        <div ref={sceneBox} dangerouslySetInnerHTML={{ __html: svg }} />
+        <span className={cx("chip")}>{phase === "after" ? "Стало" : "Было"}</span>
+        <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
+      </div>
+      <div className={cx("wp-q")}>{S.q(task.op)}</div>
+    </div>
+  );
+  const sol = (
+    <div className={cx("wp-sol", st.solved && "win", st.wordStage && !st.solved && "word")}>
+      <div className={cx("wp-h")}>Решение</div>
+      {rows}
+      <div className={cx("eq")}>{eqCell("a")}{eqCell("sign")}{eqCell("b")}<span>=</span>{fld("ans")}</div>
+      <div className={cx("ans")}>
+        <span className={cx("wp-h")}>Ответ:</span>
+        <span className={cx("ans-v")}><span><b>{answer}</b> {step === 5
+          ? <span className={cx("wslot", st.active === "word" && !st.solved && "on")}>{st.v.word ? `${st.v.word}.` : ""}</span>
+          : `${rightWord}.`}</span></span>
+      </div>
+    </div>
+  );
+  const a = st.active;
+  const pad = (
+    <div className={cx("wp-pad")} onClick={e => e.stopPropagation()}>
+      {st.solved ? <button type="button" className={cx("go")} disabled={interactionDisabled} onClick={() => onAdvance?.()}>Дальше</button>
+        : a === "word" ? <div className={cx("words")}>{words.map(w => (
+          <button type="button" key={w} data-word={w} onClick={() => pickWord(w)}
+            className={cx("key", "word", st.nopeWord === w && "nope", st.wordHint === w && "hint")}>{w}</button>))}</div>
+        : a === "a" || a === "b" ? <div className={cx("pad-say")}>Нажми на число в задаче</div>
+        : a === "dir" ? <div className={cx("pad-say")}>Стало больше или меньше?<small>Сдвинь кружок</small></div>
+        : a === "sign" ? <div className={cx("signs")}>{["+", "−"].map(s => (
+          <button type="button" key={s} data-sign={s} onClick={() => pressSign(s)} className={cx("key", "sign", st.signHint === s && "hint")}>{s}</button>))}</div>
+        : <>
+          <div className={cx("digits")}>{KEYS.map(d => d === "erase"
+            ? <button type="button" key={d} aria-label="Стереть" className={cx("key", "erase")} onClick={() => digit("erase")}>{ERASE}</button>
+            : <button type="button" key={d} data-digit={d} className={cx("key")} onClick={() => digit(d)}>{d}</button>)}</div>
+          <button type="button" className={cx("go")} disabled={!st.v.ans || interactionDisabled} onClick={check}>Проверить</button>
+        </>}
+    </div>
+  );
   return (
-    <div className="wp-lesson" onKeyDown={handleKey}>
-      <div className="wp-scroll">
-        <div className="wp-content">
-          <div className="wp-story">
-            <p><StoryLine parts={task.before} hint={hint} clueRef={clueRef} /></p>
-            <p><StoryLine parts={task.change} hint={hint} clueRef={clueRef} /></p>
-            <StoryScene illustration={task.illustration} solved={solved} topicId={topicId} loadTopicFileUrl={loadTopicFileUrl} />
-            <p className="wp-question">{task.question}</p>
-          </div>
-          <section className="wp-solution" aria-label="Решение">
-            <h2>Решение</h2>
-            {["Было", "Что сделали?", task.changeLabel].map((label, index) => (
-              <div className="wp-row" key={label} data-active={!solved && active === index}>
-                <button type="button" className="wp-label" disabled={locked} onClick={() => focusField(index, true)}>{label}</button>
-                {input(index, label)}
-              </div>
-            ))}
-            <div className="wp-equation" role="group" aria-label="Пример">
-              <span>{start || "…"}</span><span>{sign || "…"}</span><span>{change || "…"}</span><span>=</span>
-              {input(3, "Ответ", { placeholder: "?" })}
-            </div>
-            {solved && <p className="wp-answer" ref={answerLine}>Ответ: {task.result}</p>}
-          </section>
-        </div>
+    <div ref={root} className={cx("wp", wide ? "tab" : "ph")} data-step={step}>
+      <div className={cx("wp-body")}>
+        {wide
+          ? <><div className={cx("wp-left")}>{story}</div><div className={cx("wp-right")}>{sol}{pad}</div></>
+          : <><div className={cx("wp-scroll")}>{story}{sol}</div>{pad}</>}
       </div>
-      <div className="wp-controls" onClick={event => event.stopPropagation()}>
-        <div className="mt-solve--phone">
-          <MathNumpad entryKey={active} kind={locked ? null : active === 1 ? "sign" : "num"} kinds={signKinds}
-            onDigit={writeValue} onSign={value => writeValue(signs[value])} />
-        </div>
-        <button type="button" className="wp-check" onClick={check} disabled={interactionDisabled || (!solved && (!exampleReady || !answer))}>
-          {solved ? "Дальше" : "Проверить"}
-        </button>
-      </div>
-      <div className="wp-status" role="status">{wrong === -1 ? "" : errors[wrong]}</div>
     </div>
   );
 }

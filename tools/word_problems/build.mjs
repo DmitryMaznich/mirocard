@@ -1,3 +1,5 @@
+// Builds public/decks/word_problems_v<version>.zip: topic.json, the renderer bundle and the scene pictures
+// (tools/word_problems/media/scenes — made by build-scene-art.py from the Gemini drafts).
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -15,7 +17,7 @@ const zip = new JSZip();
 zip.file("topic.json", manifest);
 zip.file("renderer", read("dist/renderer"));
 zip.file("mirocard2.css", read("dist/mirocard2.css"));
-for (const path of new Set([topic.meta.avatar, ...topic.cards.flatMap(card => card.illustration.images)])) {
+for (const path of new Set([topic.meta.avatar, ...topic.cards.flatMap(card => card.images)])) {
   zip.file(path, read(path));
 }
 const filename = `${topic.meta.id}_v${topic.meta.version}.zip`;

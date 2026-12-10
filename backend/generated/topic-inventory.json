@@ -1981,33 +1981,33 @@
     {
       "id": "word_problems",
       "title": "Задачи",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "renderer": "word_problems",
       "sources": [
-        "public/decks/word_problems_v0.1.1.zip",
+        "public/decks/word_problems_v0.2.0.zip",
         "src/topics/renderers/word_problems",
         "tools/word_problems/topic.json"
       ],
       "bundle": {
-        "version": "0.1.1",
-        "url": "./decks/word_problems_v0.1.1.zip",
+        "version": "0.2.0",
+        "url": "./decks/word_problems_v0.2.0.zip",
         "title": "Задачи",
-        "description": "Короткие задачи на сложение и вычитание в пределах 10.",
+        "description": "Текстовые задачи «было — изменилось — стало» в пределах 10: числа нажимают в тексте, «больше или меньше» — на ползунке.",
         "renderer": "word_problems",
-        "modes": 1,
-        "cards": 13
+        "modes": 5,
+        "cards": 6
       },
       "builtin": false,
       "catalogEntry": {
         "id": "word_problems",
-        "version": "0.1.1",
+        "version": "0.2.0",
         "title": {
           "ru": "Задачи"
         },
         "description": {
-          "ru": "Первая ступень «Было — стало». 13 иллюстрированных задач на сложение и вычитание в пределах 10."
+          "ru": "Текстовые задачи «было — изменилось — стало» в пределах 10: пять ступеней от «знак сам» до «ответ словом», шесть сцен."
         },
-        "url": "./decks/word_problems_v0.1.1.zip",
+        "url": "./decks/word_problems_v0.2.0.zip",
         "renderer": "word_problems",
         "status": "individual",
         "assignedOnly": true,
@@ -2016,7 +2016,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-08T10:41:25Z"
+      "sourceUpdatedAt": "2026-12-08T10:41:25+00:00"
     },
     {
       "id": "written_letters",
