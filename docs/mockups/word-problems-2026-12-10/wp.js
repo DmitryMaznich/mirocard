@@ -133,6 +133,39 @@ const SCENES = {
   },
 };
 
+/* ---------- raster layers (art/, built by tools/word_problems/build-scene-art.py) ----------
+   Background = one painted picture 400×200; item = one cut-out sprite; the shadow, the dashed
+   silhouette of a gone item, the count badges and every control stay vector. Without art/art.js
+   the vector drawings above are used. */
+const ART = window.WP_ART;
+const SHADOW = { cube: [0.62, 0.09, "rgba(70,45,20,.22)"], cookie: [0.52, 0.08, "rgba(80,60,40,.16)"], duck: [0.62, 0.1, "rgba(30,80,110,.20)"],
+  sticker: [0.5, 0.06, "rgba(90,70,30,.12)"] };
+if (ART) {
+  ITEMS.cookie.h = 34; // seen from above in the painted plate, not edge-on
+  ITEMS.pear.h = 34;  // ten pears must fit the basket without touching
+  for (const [id, a] of Object.entries(ART.sprites)) {
+    const I = ITEMS[id]; if (!I) continue;
+    const h = I.h, w = h * a.aspect, sh = SHADOW[id];
+    I.draw = (sh ? `<ellipse cx="0" cy="-1" rx="${(w * sh[0]).toFixed(1)}" ry="${(h * sh[1]).toFixed(1)}" fill="${sh[2]}"/>` : "")
+      + `<image href="art/${id}.webp" x="${(-w / 2).toFixed(1)}" y="${-h}" width="${w.toFixed(1)}" height="${h}"/>`;
+    I.sil = a.sil.replace(/-?\d*\.?\d+/g, n => (n * h).toFixed(1));
+  }
+  const img = (f, extra = "") => `<image href="art/${f}.webp" width="400" height="200" preserveAspectRatio="none"${extra}/>`;
+  // the painted name cards are too small to read: a vector plate with the name goes over each
+  const card = (x, y, t) => `<rect x="${x - 34}" y="${y - 13}" width="68" height="20" rx="5" fill="#fffdf8" stroke="#d8c8ae" stroke-width="1.2"/>`
+    + `<text x="${x}" y="${y + 2}" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#3b3024">${t}</text>`;
+  const on = (xs, f) => xs.map(x => [x, f(x)]);
+  const branchUp = x => x < 200 ? 46 : 46 - (x - 200) * 0.045, branchLo = x => x < 120 ? 165 : 168;
+  const rimArc = x => 111 + 16 * Math.sqrt(Math.max(0, 1 - ((x - 199) / 138) ** 2));
+  Object.assign(SCENES.branch, { k: 1.15, bg: img("bg_branch"), slots: [...on(range(5, 34, 58), branchUp), ...on(range(5, 40, 58), branchLo)] });
+  Object.assign(SCENES.basket, { k: 1.1, bg: img("bg_basket"), front: img("bg_basket_front"), slots: on(range(10, 75, 27.6), x => rimArc(x) + 4) });
+  Object.assign(SCENES.shelf, { k: 1, bg: img("bg_shelf"), slots: row(range(10, 34, 37), 147) });
+  Object.assign(SCENES.plate, { k: 1, bg: img("bg_plate"), slots: [...row(range(5, 120, 40), 80), ...row(range(5, 120, 40), 114)] });
+  Object.assign(SCENES.pond, { k: 1.15, bg: img("bg_pond"), slots: [...row(range(5, 64, 68), 100), ...row(range(5, 64, 68), 162)] });
+  Object.assign(SCENES.stickers, { k: 1.1, bg: img("bg_stickers") + card(118, 28, "Ира") + card(282, 28, "подруга"),
+    slots: [...row(range(5, 30, 35), 88), ...row(range(5, 30, 35), 140)], slotsR: [...row(range(5, 232, 35), 88), ...row(range(5, 232, 35), 140)] });
+}
+
 const T = (x, y, r = 0) => `transform:translate(${x}px,${y}px)${r ? ` rotate(${r}deg)` : ""}`;
 
 /* Scene with items in their "before" places; data-after holds where they go. phase "after" applies it now. */
