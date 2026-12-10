@@ -248,6 +248,20 @@
 /* the paper and its legend are one piece: the legend hangs right under the paper, as wide as it (owner, 2026-12-02) */
 .mx-sheet { display: flex; flex-direction: column; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--mt-line); overflow: hidden; }
 .mx-sheet > .mx-page { border-radius: 0; }
+.mx-sample { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; border-top: 1px solid var(--mt-line); }
+.mx-sample-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+.mx-sample-ctl { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.mx-pick { position: relative; display: inline-flex; flex: none; margin: 0; }
+.mx-pick select { width: auto; max-width: 100%; margin: 0; box-shadow: none; appearance: none; -webkit-appearance: none; min-height: 34px; padding: 0 28px 0 12px; border: 0; border-radius: 999px; background: var(--mt-teal-soft); color: var(--mt-teal-dark); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.mx-pick--cols select { padding-left: 34px; }
+.mx-pick--cols::before { content: ""; position: absolute; left: 12px; top: 50%; width: 3px; height: 14px; margin-top: -7px; border-radius: 1px; background: var(--mt-teal-dark); box-shadow: 6px 0 0 var(--mt-teal-dark), 12px 0 0 var(--mt-teal-dark); opacity: .6; pointer-events: none; }
+.mx-pick::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid var(--mt-teal-dark); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+.mx-sample-more { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: var(--mt-teal-soft); color: var(--mt-teal-dark); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.mx-sample-more svg { width: 20px; height: 20px; }
+.mx-sample-more:active svg { transform: rotate(90deg); }
+.mx-sample-t { font-size: 11.5px; font-weight: 800; color: var(--mt-muted); }
+.mx-sample-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; }
+.mx-sample-svg { display: block; max-width: 100%; height: auto; }
 .mx-sheet > .mx-legend { border-radius: 0; box-shadow: none; border-top: 1px solid var(--mt-line); }
 .mx-typical, .mx-legend { border-radius: 12px; background: var(--mt-strip); }
 .mx-legend { background: #fff; box-shadow: 0 0 0 1px var(--mt-line); }
@@ -267,6 +281,7 @@
   background-color: #fff; box-shadow: inset 0 0 0 1px var(--mt-line);
   background-image: linear-gradient(#c9dcee 1px, transparent 1px), linear-gradient(90deg, #c9dcee 1px, transparent 1px);
   background-size: var(--mx-r) var(--mx-r); }
+.mx-page-in { position: absolute; top: 0; bottom: 0; }
 .mx-page button { font: inherit; -webkit-tap-highlight-color: transparent; }
 .mx-cell { position: absolute; width: calc(var(--mx-r) - 6px); height: calc(var(--mx-r) - 6px); margin: 3px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: Primo, cursive !important; font-size: calc(var(--mx-r) * .64); color: var(--mt-ink); }
 .mx-cell small { font-family: Nunito, system-ui, sans-serif; font-size: calc(var(--mx-r) * .3); font-weight: 900; margin-right: 1px; }
@@ -276,6 +291,14 @@
 .mx-cell--opt { background: repeating-linear-gradient(135deg, var(--mt-teal-soft) 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 2px #bfe0d9; }
 .mx-cell--add { background: transparent; border: 2px dashed #cdd8e2; }
 .mx-cell--add:hover { border-color: var(--mt-teal); }
+/* «добавить разряд» / «добавить знак и число»: the dashed blank with a light chevron the way it grows — left / down (owner, 2026-12-09) */
+.mx-cell--add::after, .mx-chip--add::after, .mx-m--add::after, .mx-m--addchip::after { content: ""; width: 26%; height: 26%; border: solid #8cc3b9; border-width: 0 0 2.5px 2.5px; border-radius: 1px; }
+.mx-cell--add::after { transform: translateX(15%) rotate(45deg); }
+.mx-chip--add::after { width: 30%; height: 30%; transform: translateY(-18%) rotate(-45deg); }
+.mx-m--add::after { transform: translateX(15%) rotate(45deg); border-width: 0 0 2px 2px; }
+.mx-m--addchip::after { width: 30%; height: 30%; transform: translateY(-18%) rotate(-45deg); border-width: 0 0 2px 2px; }
+.mx-cell--add:hover::after, .mx-chip--add:hover::after { border-color: var(--mt-teal); }
+.mx-m--add, .mx-m--addchip { display: inline-grid; place-items: center; }
 .mx-cell--win { background: #dbe8ff; color: #1d4ed8; }
 .mx-cell--win.mx-cell--any::after, .mx-cell--win.mx-cell--opt::after { background: #1d4ed8; }
 .mx-cell--win.mx-cell--opt { background: repeating-linear-gradient(135deg, #dbe8ff 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 2px #b9cdf5; }
@@ -290,6 +313,8 @@
 .mx-rg--with { background: var(--mt-teal); color: #fff; box-shadow: 0 2px 5px rgba(42,107,96,.3); }
 .mx-rg--any { background: transparent; color: var(--mt-teal-dark); }
 .mx-tog { position: absolute; width: calc(var(--mx-r) * .78); height: calc(var(--mx-r) * .78); margin: calc(var(--mx-r) * -.39) 0 0 calc(var(--mx-r) * -.39); padding: 0; border-radius: 50%; border: 2px dashed #9db4f5; background: #fff; color: #9db4f5; display: grid; place-items: center; font-weight: 900; font-size: calc(var(--mx-r) * .42); cursor: pointer; z-index: 2; }
+.mx-tog:not(.is-on) { border-color: #b9c8ea; }
+.mx-tog:not(.is-on):hover { border-color: #1d4ed8; }
 .mx-tog.is-on { border: 2px solid #1d4ed8; background: #1d4ed8; color: #fff; box-shadow: 0 2px 6px rgba(29,78,216,.35); }
 .mx-toghead { position: absolute; text-align: center; font-size: calc(var(--mx-r) * .23); font-weight: 800; line-height: 1.15; color: #1d4ed8; }
 
@@ -327,6 +352,7 @@
 .mx-m--opt { background: repeating-linear-gradient(135deg, var(--mt-teal-soft) 0 4px, #fff 4px 8px); box-shadow: inset 0 0 0 1.5px #bfe0d9; }
 .mx-m--add { border: 2px dashed #cdd8e2; }
 .mx-m--win { background: #dbe8ff; color: #1d4ed8; }
+.mx-m--win::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #1d4ed8; opacity: .7; }
 .mx-m--chip { border-radius: 50%; box-shadow: inset 0 0 0 2px var(--mt-teal); color: var(--mt-teal-dark); font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 15px; }
 .mx-m--rel { border-radius: 50%; background: var(--mt-teal-dark); color: #fff; font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 14px; }
 .mx-m--addchip { border-radius: 50%; border: 2px dashed #cdd8e2; }

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppStore } from "@/core/store";
 import { useAdultVideoBonus } from "@/features/rewards/useAdultVideoBonus";
 import MathNumpad from "@/shared/components/math-numpad/MathNumpad.jsx";
+import { cellsOf, valueOfCells, nextCell } from "./cells.js";
 import SheetSvg from "./SheetSvg";
 import { layoutTest, blanksOf, itemText, answerText } from "./layout.js";
 import { blockTitle, isAnswerRight } from "./blocks.js";
@@ -21,7 +22,8 @@ const SIGN_VALUES = { sign: ["add", "subtract"], cmp: ["<", ">", "="] };
 // «Решать на экране»: the same sheet, the child fills the boxes with the keypad at the bottom (one
 // digit per cell; + and − for a sign box, < = > for a comparison). «Проверить» marks everything at once: right boxes green,
 // a wrong one red and a red dot left of its example (never the right answer, 2026-12-01), the score and each block's result. From there:
-// «Исправить ошибки» (only the wrong boxes open again), «Решать заново», and — when the test has
+// «Исправить ошибки» (only the wrong boxes open again; no «Заново» there since 2026-12-09 — right next to it a child
+// wiped the sheet by chance; solving again is the adult's «Сбросить» on the list), and — when the test has
 // «Смотреть видео» whenever the student has videos: behind the adult PIN (owner, 2026-12-07 — the adult is next to a
 // child solving on the screen and decides; no per-test switch, no «every box filled» rule).
 // `initial` — a saved draft to go on from (draft.js); `onProgress` — every change, to be kept;
@@ -46,6 +48,9 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   const [marks, setMarks] = useState(() => initial?.marks ?? null);
   const [asking, setAsking] = useState(false); // «Выйти из контрольной?»
   const [focus, setFocus] = useState(() => graded.find((b) => !(initial?.locked ?? []).includes(b.key) && !(initial?.values?.[b.key]))?.key ?? graded[0]?.key ?? null);
+  // one picked cell of a many-digit answer (cells.js): { key, k }; it counts only while its box has the focus
+  const [cellPick, setCellPick] = useState(null);
+  const lastTap = useRef(null);
   const [prize, setPrize] = useState("none"); // none | ready | watching | used
   // «Проверка сразу / после блока» (checkMode.js): a right answer is kept (`locked`, green, can't be changed), a wrong
   // one turns red and can be written again; `tries` — wrong answers per box (after the second the child may go on, the
@@ -155,6 +160,16 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   // checked once all its answers are written and the child leaves it
   const leave = useCallback((from, to, vals) => {
     if (!live || !from || from === to) return;
+    // a column example is written in steps: the units, the carry / borrow mark above, then the tens (owner,
+    // 2026-12-08: «0» of 45 + 45 was judged — and the sheet ended — the moment the child went up to write the 1).
+    // Moves inside one example judge nothing; leaving it (from its answer or from a mark) judges its answer.
+    const itemOf = (k) => byKey[k]?.item ?? null;
+    if (to && itemOf(to) === itemOf(from) && (byKey[from]?.aux || byKey[to]?.aux)) return;
+    if (byKey[from]?.aux) {
+      const answer = graded.find((x) => x.item === itemOf(from) && !locked.has(x.key) && (vals[x.key] ?? "") !== "");
+      if (!answer) return;
+      from = answer.key;
+    }
     const b = byKey[from];
     if (!b || b.aux || locked.has(from)) return;
     if (checkMode === "block" && !opened.has(b.blockId)) {
@@ -173,6 +188,8 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     const from = prevFocus.current;
     prevFocus.current = focus;
     if (from !== focus) leave(from, focus, values);
+    // a picked cell belongs to its box: another box focused — the pick is gone (coming back starts afresh)
+    if (from !== focus && cellPick && cellPick.key !== focus) setCellPick(null);
   }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
   // every answer is green, or red after its second wrong answer: the sheet is done — the score, as after «Проверить»
   useEffect(() => {
@@ -197,6 +214,22 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
       return;
     }
     if (b.kind !== "num") return;
+    const k = cellPick?.key === focus ? cellPick.k : null;
+    if (k != null) {
+      // a picked cell: the digit goes over what is there, the rest of the number stays — even in a red box
+      const cells = cellsOf(values[focus], b.w, b.rtl);
+      cells[k] = d;
+      const v = valueOfCells(cells, b.rtl);
+      if (wrong.has(focus)) setWrong((s) => { const n = new Set(s); n.delete(focus); return n; });
+      setValues((x) => ({ ...x, [focus]: v }));
+      const n = nextCell(k, b.w, b.rtl);
+      if (n != null) { setCellPick({ key: focus, k: n }); return; }
+      setCellPick(null);
+      const nx = nextOpen(focus);
+      if (nx) setFocus(nx);
+      else leave(focus, null, { ...values, [focus]: v });
+      return;
+    }
     const cur = wrong.has(focus) ? "" : values[focus] ?? ""; // a red box is written afresh
     if (wrong.has(focus)) setWrong((s) => { const n = new Set(s); n.delete(focus); return n; });
     // a column answer is written from the right: each new digit goes in front
@@ -207,7 +240,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
       if (n) setFocus(n);
       else leave(focus, null, { ...values, [focus]: next }); // the last box: checked where it is
     }
-  }, [focus, checked, byKey, locked, values, nextOpen, answerOf, wrong, leave]);
+  }, [focus, checked, byKey, locked, values, nextOpen, answerOf, wrong, leave, cellPick]);
   // «↑ сверху»: from a column answer to the mark over the next place (where the carry goes, or the
   // digit borrowed from)
   const goUp = useCallback(() => {
@@ -246,6 +279,17 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   const erase = useCallback(() => {
     if (!focus || checked || locked.has(focus)) return;
     const cur = values[focus] ?? "";
+    const pb = byKey[focus];
+    const pk = cellPick?.key === focus && pb?.kind === "num" ? cellPick.k : null;
+    if (pk != null) {
+      // a picked cell: «Стереть» empties it; an empty one — the cell written before it
+      const cells = cellsOf(cur, pb.w, pb.rtl);
+      if (cells[pk] === "") { const p = nextCell(pk, pb.w, pb.rtl, -1); if (p != null) setCellPick({ key: focus, k: p }); return; }
+      cells[pk] = "";
+      if (wrong.has(focus)) setWrong((s) => { const n = new Set(s); n.delete(focus); return n; });
+      setValues((v) => ({ ...v, [focus]: valueOfCells(cells, pb.rtl) }));
+      return;
+    }
     if (cur === "") {
       const p = nextOpen(focus, -1);
       if (p) setFocus(p);
@@ -258,7 +302,28 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
       return;
     }
     setValues((v) => ({ ...v, [focus]: b?.kind === "num" ? (b.rtl ? cur.slice(1) : cur.slice(0, -1)) : b?.kind === "mark" && b.op === "subtract" ? cur.slice(1) : "" }));
-  }, [focus, checked, locked, values, nextOpen, byKey, wrong]);
+  }, [focus, checked, locked, values, nextOpen, byKey, wrong, cellPick]);
+  // a tap on a box; on a many-digit answer — on one of its cells: picks it, a quick second tap there empties it
+  const tapBlank = useCallback((key, k = null) => {
+    if (locked.has(key)) return;
+    const now = Date.now();
+    const b = byKey[key];
+    if (k != null && b?.kind === "num") {
+      const last = lastTap.current;
+      lastTap.current = { key, k, t: now };
+      if (last && last.key === key && last.k === k && now - last.t < 450 && focus === key) {
+        const cells = cellsOf(values[key], b.w, b.rtl);
+        if (cells[k] !== "") {
+          cells[k] = "";
+          setValues((v) => ({ ...v, [key]: valueOfCells(cells, b.rtl) }));
+          if (wrong.has(key)) setWrong((s) => { const n = new Set(s); n.delete(key); return n; });
+        }
+        lastTap.current = null;
+      }
+      setCellPick({ key, k });
+    } else setCellPick(null);
+    setFocus(key);
+  }, [locked, byKey, focus, values, wrong]);
   const goNext = useCallback(() => {
     const n = nextOpen(focus) ?? open[0]?.key ?? null;
     if (n === focus) leave(focus, null, values); // nowhere else to go: check it here
@@ -315,18 +380,11 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     setWrong(new Set());
     setFocus(graded.find((b) => !keepRight.has(b.key))?.key ?? null);
   }
-  function restart() {
-    setLocked(new Set());
-    setValues({});
-    setMarks(null);
-    setWrong(new Set());
-    setTries({});
-    setFirst({});
-    setOpened(new Set());
-    setFocus(graded[0]?.key ?? null);
-  }
 
   const right = marks ? graded.filter((b) => marks[b.key] === "right" && !(live && b.key in first)).length : 0;
+  // «Исправить ошибки» only while a box is still wrong: with «Сразу» the score counts first tries, so a sheet put right
+  // box by box scores less than full, yet has nothing left to fix (owner, 2026-12-08)
+  const anyWrong = Boolean(marks) && graded.some((b) => marks[b.key] === "wrong");
   const perBlock = useMemo(() => {
     if (!marks) return [];
     const rows = [];
@@ -373,8 +431,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
           <button type="button" className="mt-ghost-btn" disabled={childPdf.job?.status === "making"} onClick={() => (childPdf.job?.status === "ready" ? childPdf.save() : childPdf.job?.status === "saved" && childPdf.canOpen ? childPdf.open() : childPdf.make(pdfFileName(`${test.title} — решение`), () => makeTestPdf(test, { values, marks })))}>
             {childPdf.job?.status === "making" ? "Готовлю PDF…" : childPdf.job?.status === "ready" ? "Сохранить PDF" : childPdf.job?.status === "saved" && childPdf.canOpen ? "Открыть PDF" : "PDF с решением"}
           </button>
-          <button type="button" className="mt-ghost-btn" onClick={restart}>Решать заново</button>
-          {right < graded.length && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
+          {anyWrong && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
         </>}
       </div>
 
@@ -391,7 +448,8 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
                 values={values}
                 marks={marks ?? lockedMarks}
                 focus={checked ? null : focus}
-                onFocusBlank={checked ? undefined : (k) => { if (!locked.has(k)) setFocus(k); }}
+                focusCell={cellPick?.key === focus ? cellPick.k : null}
+                onFocusBlank={checked ? undefined : tapBlank}
                 onToggleCross={checked ? undefined : toggleCross}
               />
             </div>
@@ -427,10 +485,9 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
         </div>
       )}
       {!checked && <MathNumpad kind={focusKind} kinds={kinds} onDigit={typeDigit} onSign={typeSign} onErase={erase} onNext={goNext} />}
-      {checked && narrow && (
+      {checked && narrow && anyWrong && (
         <div className="mt-phone-actions">
-          <button type="button" className="mt-ghost-btn" onClick={restart}>Заново</button>
-          {right < graded.length && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
+          <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>
         </div>
       )}
       {videoBonus.modal}

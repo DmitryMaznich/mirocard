@@ -1,28 +1,30 @@
 import { memo } from "react";
-import { pagePrimitives } from "./layout.js";
+import { pagePrimitives, COLORS } from "./layout.js";
 
 const PX_PER_MM = 96 / 25.4;
 
 // One page of the test on screen, drawn from the same shapes as the PDF (layout.js pagePrimitives).
 // `scale` = screen px per mm of paper. In the editor a click on a block selects it; when solving a
 // tap on an answer box focuses it.
-function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, focus, showAnswers, selectedBlockId, onSelectBlock, onFocusBlank, onToggleCross, className = "" }) {
+function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, focus, focusCell = null, showAnswers, selectedBlockId, onSelectBlock, onFocusBlank, onToggleCross, crop = null, bare = false, className = "" }) {
   const { grid } = layout;
   const page = layout.pages[pageIndex];
   if (!page) return null;
-  const prims = pagePrimitives(layout, pageIndex, { test, values, marks, focus, showAnswers, screen: Boolean(onFocusBlank) });
+  // `bare`: one example on its own (the mask editor's sample) — no notebook lines, the input cells tinted as on the screen
+  let prims = pagePrimitives(layout, pageIndex, { test, values, marks, focus, focusCell, showAnswers, screen: Boolean(onFocusBlank) || bare });
+  if (bare) prims = prims.filter((p) => !(p.k === "line" && p.stroke === COLORS.grid));
   const sel = selectedBlockId ? page.blocks.find((b) => b.block.id === selectedBlockId) : null;
   const { cell, ox, oy } = grid;
   return (
     <svg
       className={`mt-sheet ${className}`}
-      viewBox={`0 0 ${grid.w} ${grid.h}`}
-      width={grid.w * scale}
-      height={grid.h * scale}
+      viewBox={crop ? `${crop.x} ${crop.y} ${crop.w} ${crop.h}` : `0 0 ${grid.w} ${grid.h}`}
+      width={(crop ? crop.w : grid.w) * scale}
+      height={(crop ? crop.h : grid.h) * scale}
       role="img"
       aria-label={`Страница ${pageIndex + 1}`}
     >
-      <rect x="0" y="0" width={grid.w} height={grid.h} fill="#fff" />
+      {!bare && <rect x="0" y="0" width={grid.w} height={grid.h} fill="#fff" />}
       {prims.map((p, i) => {
         if (p.k === "line") return <line key={i} x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} stroke={p.stroke} strokeWidth={p.w} strokeLinecap={p.cap ?? "butt"} />;
         if (p.k === "path") return <path key={i} d={p.d} stroke={p.stroke} strokeWidth={p.w} fill={p.fill} strokeLinecap="round" strokeLinejoin="round" />;
@@ -37,6 +39,19 @@ function SheetSvg({ layout, pageIndex, test, scale = PX_PER_MM, values, marks, f
         }
         if (p.k === "rect") {
           const blank = p.role === "blank" && onFocusBlank;
+          // a many-digit answer: each cell its own target (cells.js) — the box rect stays for scrolling it into view
+          if (blank && p.cells > 1) {
+            const cw = p.w / p.cells;
+            return (
+              <g key={i}>
+                <rect x={p.x} y={p.y} width={p.w} height={p.h} fill="none" data-blank={p.blankKey} pointerEvents="none" />
+                {Array.from({ length: p.cells }, (_, k) => (
+                  <rect key={k} x={p.x + k * cw} y={p.y} width={cw} height={p.h} fill="rgba(255,255,255,0.001)" className="mt-blank" data-cell={k}
+                    onClick={(e) => { e.stopPropagation(); onFocusBlank(p.blankKey, k); }} />
+                ))}
+              </g>
+            );
+          }
           return (
             <rect
               key={i}

@@ -1,9 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, MAX_PLACES, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
-  formWhyNot, formOf, cAny, cAll, cOpt, cDig, num, sign,
+  MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
+  formWhyNot, formOf, cAny, cAll, cOpt, cDig, num, sign, growRows,
 } from "./mask.js";
 import { buildBlock } from "./blocks.js";
+import SheetSvg from "./SheetSvg.jsx";
+import { layoutTest } from "./layout.js";
+import { IconRefresh } from "./icons";
 
 // «Пример» of «Листы по математике»: the mask editor (owner, 2026-11-30; the live prototype is
 // docs/mockups/math-tests-constructor-2026-11-30/index.html). The example is written on a notebook page
@@ -12,6 +15,10 @@ import { buildBlock } from "./blocks.js";
 // one notebook cell of the editor: as large as the panel lets (2026-11-30: a fixed 44 px ran a wide mask off
 // the right edge of the 340-px side panel)
 const R_MAX = 44;
+// «поле ввода» is on: a tick, not a «?» — the empty dashed circle is «off» (owner, 2026-12-09)
+const TickIcon = () => (
+  <svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+);
 const R_MIN = 30;
 
 const REGROUP_NEXT = { none: "with", with: "any", any: "none" };
@@ -55,7 +62,68 @@ function CellInner({ c }) {
   return null;
 }
 
-export default function MaskEditor({ block, onPatch }) {
+// how an example of this block looks: a few of them, large, right under the mask — a parent sees at once what a
+// change of the mask does (owner, 2026-12-09: the look of the example, not a piece of the sheet; the sheet is there)
+// «Другой пример» rolls other numbers for the sample only — the sheet keeps its own (a look at the kind, not a
+// change of the sheet)
+const FORM_OPTIONS = [["line", "строкой"], ["chain", "цепочкой"], ["column", "столбиком"]];
+const FORM_NO = { chain: "только для нескольких действий", column: "только для одного действия с ответом" };
+const COLS_OPTIONS = [["auto", "авто"], [1, "1"], [2, "2"], [3, "3"]]; // the chip draws a «columns» icon before it
+function ExampleSamples({ preview, blockId, width, form, why, cols, onPatch }) {
+  const [salt, setSalt] = useState(0);
+  const { test } = preview;
+  const layout = useMemo(() => {
+    if (!salt) return preview.layout;
+    const b = test.blocks.find((x) => x.id === blockId);
+    return b ? layoutTest({ ...test, blocks: [{ ...b, seed: ((b.seed + salt * 7919) % 2 ** 30) || 1 }] }) : preview.layout;
+  }, [salt, preview.layout, test, blockId]);
+  let found = null;
+  layout.pages.some((pg, pageIndex) => pg.blocks.some((b) => (b.block.id === blockId && b.items.length ? (found = { pageIndex, b }) : false)));
+  if (!found) return null;
+  const { cell, ox, oy } = layout.grid;
+  const cropOf = (it) => {
+    const arrows = it.tokens?.some((t) => t.t === "arrow");
+    const top = it.r - (arrows ? 1.4 : 0.35);
+    const h = (it.height ?? 1) + (arrows ? 1.4 : 0.35) + 0.35;
+    return { x: ox + (it.c0 - 0.35) * cell, y: oy + top * cell, w: (it.width + 0.7) * cell, h: h * cell };
+  };
+  const GAP = 18;
+  let shown = [];
+  let scale = 1;
+  for (let n = Math.min(3, found.b.items.length); n >= 1; n -= 1) {
+    shown = found.b.items.slice(0, n).map((it) => ({ it, crop: cropOf(it) }));
+    const sum = shown.reduce((a, x) => a + x.crop.w, 0);
+    scale = Math.min(7, (width - 24 - GAP * (n - 1)) / sum);
+    if (scale >= 4) break;
+  }
+  return (
+    <div className="mx-sample">
+      <div className="mx-sample-h">
+        <span className="mx-sample-t">Вид примера</span>
+        <div className="mx-sample-ctl">
+          <label className="mx-pick" title={["Запись на листе", ...Object.entries(FORM_NO).filter(([v]) => why[v]).map(([v, t]) => `${FORM_OPTIONS.find((o) => o[0] === v)[1]} — ${t}`)].join(". ")}>
+            <select aria-label="Запись на листе" value={form} onChange={(e) => onPatch({ form: e.target.value })}>
+              {FORM_OPTIONS.map(([v, t]) => <option key={v} value={v} disabled={Boolean(why[v])} title={why[v] || undefined}>{t}</option>)}
+            </select>
+          </label>
+          <label className="mx-pick mx-pick--cols" title="Сколько столбцов примеров на листе">
+            <select aria-label="Столбцы" value={String(cols)} onChange={(e) => onPatch({ cols: e.target.value === "auto" ? "auto" : Number(e.target.value) })}>
+              {COLS_OPTIONS.map(([v, t]) => <option key={v} value={String(v)}>{t}</option>)}
+            </select>
+          </label>
+        <button type="button" className="mx-sample-more" onClick={() => setSalt((x) => x + 1)} title="Другой пример — только здесь, лист не меняется" aria-label="Другой пример"><IconRefresh /></button>
+        </div>
+      </div>
+      <div className="mx-sample-row">
+        {shown.map(({ it, crop }) => (
+          <SheetSvg key={it.index} layout={layout} pageIndex={found.pageIndex} test={test} crop={crop} scale={Math.max(1, scale)} bare className="mx-sample-svg" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function MaskEditor({ block, onPatch, preview = null }) {
   const boxRef = useRef(null);
   const [avail, setAvail] = useState(0);
   useLayoutEffect(() => {
@@ -84,11 +152,19 @@ export default function MaskEditor({ block, onPatch }) {
   const rowsCopy = () => m.rows.map((r) => (r.t === "num" ? { ...r, cells: r.cells.map((c) => ({ ...c })) } : { ...r }));
 
   // layout: column 0 — «через десяток», 1 — signs, then the places (with an «add» cell), then the «?» column
-  const widest = Math.max(1, ...m.rows.map((r, i) => (r.t !== "num" ? 0 : r.cells.length + (r.cells.length < MAX_PLACES && r.cells.length < maxPlaces(lim, i) ? 1 : 0))));
+  const widest = Math.max(1, ...m.rows.map((r, i) => (r.t !== "num" ? 0 : r.cells.length + (growRows(m, i) ? 1 : 0))));
   const units = 1 + widest;
   const togCol = units + 1;
   const cols = Math.max(5, togCol + 1);
   const R = avail ? Math.max(R_MIN, Math.min(R_MAX, Math.floor(avail / cols))) : R_MAX;
+  // the paper spans the whole width and the example stands in its middle, on whole cells (owner, 2026-12-09)
+  const fullCols = avail ? Math.max(cols, Math.floor(avail / R)) : cols;
+  // a number grows to the left: the example's right edge is pinned near the middle (as if it were 6 cells
+  // wide), so a new place appears right under the finger that tapped «добавить разряд» and the digits never
+  // jump a cell; only on a narrow panel does the example slide to fit
+  const used = widest + 3;
+  const padCols = Math.max(0, Math.min(fullCols - used, Math.floor((fullCols + 6) / 2) - used));
+  const padX = avail ? Math.max(0, Math.floor((avail - fullCols * R) / 2)) : 0;
   const rel = relSign(m);
   const can = new Set(seekable(m));
 
@@ -123,10 +199,11 @@ export default function MaskEditor({ block, onPatch }) {
     const n = row.cells.length;
     const maxLen = maxPlaces(lim, i);
     const win = isSeek(m, i);
-    if (n < MAX_PLACES && n < maxLen) {
+    const grown = growRows(m, i);
+    if (grown) {
       items.push(
         <button key={`a${i}`} type="button" className="mx-cell mx-cell--add" style={{ left: (units - n) * R, top }} title="Добавить разряд" aria-label="Добавить разряд"
-          onClick={() => { const rows = rowsCopy(); rows[i].cells.unshift(cAny()); set(rows); setSel({ kind: "cell", row: i, cell: 0 }); }} />,
+          onClick={() => { set(grown); setSel({ kind: "cell", row: i, cell: 0 }); }} />,
       );
     }
     row.cells.forEach((c, j) => {
@@ -144,20 +221,20 @@ export default function MaskEditor({ block, onPatch }) {
     if ((rel === "=" || INEQ.has(rel)) && can.has(i)) {
       items.push(
         <button key={`t${i}`} type="button" className={`mx-tog${win ? " is-on" : ""}`} style={{ left: togCol * R + R / 2, top: top + R / 2 }}
-          title="Это число пишет ребёнок" aria-pressed={win} aria-label="Это число пишет ребёнок"
+          title="Поле ввода: это число пишет ребёнок" aria-pressed={win} aria-label="Поле ввода: это число пишет ребёнок"
           onClick={() => {
             let seeks;
             if (m.seeks.some((s) => m.rows[s].t === "sign")) seeks = [i];
             else if (win) seeks = m.seeks.length > 1 ? m.seeks.filter((s) => s !== i) : m.seeks;
             else seeks = [...m.seeks, i];
             set(m.rows, seeks);
-          }}>?</button>,
+          }}>{win && <TickIcon />}</button>,
       );
     }
   });
   const endY = (k + 2) * R;
   items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title="Добавить знак и число" aria-label="Добавить знак и число" onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
-  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R + R / 2 - R * 0.9, width: R * 1.8, top: R * 0.25 }}>пишет<br />ребёнок</span>);
+  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R + R / 2 - R * 0.9, width: R * 1.8, top: R * 0.25 }}>поле<br />ввода</span>);
 
   // ── the picker under the page ──
   let picker = null;
@@ -188,7 +265,7 @@ export default function MaskEditor({ block, onPatch }) {
               onClick={() => { const rows = rowsCopy(); const on = isSeek(m, sel.row); if (!on) rows[sel.row].s = "±"; set(rows, on ? [] : [sel.row]); }}>
               ? ставит ребёнок
             </button>
-            <span>{isSeek(m, sel.row) ? "знак — окошко: + или − выпадает по очереди" : "знак пишет ребёнок"}</span>
+            <span>{isSeek(m, sel.row) ? "знак — поле ввода: + или − выпадает по очереди" : "знак пишет ребёнок"}</span>
           </div>
         )}
       </div>
@@ -243,9 +320,12 @@ export default function MaskEditor({ block, onPatch }) {
 
       {/* the legend is the constructor's own key: right under the paper, joined to it (owner, 2026-12-02) */}
       <div className="mx-sheet">
-        <div className="mx-page" style={{ width: cols * R, height: (k + 3) * R, "--mx-r": `${R}px` }}>{items}</div>
+        <div className="mx-page" style={{ height: (k + 3) * R, "--mx-r": `${R}px`, backgroundPosition: `${padX}px 0` }}>
+          <div className="mx-page-in" style={{ left: padX + padCols * R, width: used * R }}>{items}</div>
+        </div>
+        {preview && <ExampleSamples preview={preview} blockId={block.id} width={avail} form={form} why={why} cols={block.cols ?? "auto"} onPatch={onPatch} />}
         <details className="mx-legend" ref={legendRef}>
-          <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win">?</i></span></summary>
+          <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win" /></span></summary>
           <div className="mx-lgd">
             <h4>Клетка — цифра в разряде</h4>
             <div className="mx-lgd-grid">
@@ -267,10 +347,10 @@ export default function MaskEditor({ block, onPatch }) {
               <div><i className="mx-m mx-rg mx-rg--any"><TenIcon mode="any" /></i><span>как выпадет</span></div>
               <div><i className="mx-m mx-rg mx-rg--with"><TenIcon dir="l" /></i><span>дуга по знаку<small>«+» вправо, «−» влево, «±» в обе</small></span></div>
             </div>
-            <h4>Пишет ребёнок</h4>
+            <h4>Поле ввода — пишет ребёнок</h4>
             <div className="mx-lgd-grid">
-              <div><i className="mx-m mx-m--tog">?</i><span>включить окошко<small>у числа; можно несколько</small></span></div>
-              <div><i className="mx-m mx-m--win">?</i><span>окошко<small>клетки — форма ответа, ребёнок её не видит</small></span></div>
+              <div><i className="mx-m mx-m--tog"><TickIcon /></i><span>поле ввода<small>у числа; можно несколько</small></span></div>
+              <div><i className="mx-m mx-m--win" /><span>клетки поля ввода<small>форма ответа, ребёнок её не видит</small></span></div>
             </div>
           </div>
         </details>
@@ -278,14 +358,6 @@ export default function MaskEditor({ block, onPatch }) {
       {picker}
       {[...new Set(warns)].map((w) => <p key={w} className="mx-warn">{w}</p>)}
       {built.why ? <p className="mx-warn">{built.why}</p> : fresh < block.count ? <p className="mx-note">Разных примеров нашлось только {fresh} — на листе они повторяются.</p> : null}
-
-      <span className="mt-field-label">Запись на листе</span>
-      <div className="mt-seg" role="radiogroup" aria-label="Запись на листе">
-        {[["line", "строкой"], ["chain", "цепочкой"], ["column", "столбиком"]].map(([v, t]) => (
-          <button key={v} type="button" role="radio" aria-checked={form === v} className={form === v ? "is-on" : ""} disabled={Boolean(why[v])} title={why[v] || undefined} onClick={() => onPatch({ form: v })}>{t}</button>
-        ))}
-      </div>
-      {rel && (why.chain || why.column) && <p className="mx-why">{[why.chain, why.column].filter(Boolean).join(". ")}.</p>}
 
     </div>
   );

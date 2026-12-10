@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt,
+  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES,
 } from "./mask.js";
 import { normalizeBlock, buildBlock } from "./blocks.js";
 import { layoutTest, blanksOf } from "./layout.js";
@@ -176,5 +176,23 @@ describe("math_tests copies and versions", () => {
     const r = generate(m("none"), 4, 7);
     expect(r.items).toHaveLength(0);
     expect(r.why).toMatch(/Без перехода через десяток/);
+  });
+});
+
+describe("«добавить разряд»: another number grows with it (owner, 2026-12-09)", () => {
+  const kinds = (rows) => rows.filter((r) => r.t === "num").map((r) => r.cells.map((c) => c.k).join(","));
+  it("a third place of the first addend grows the answer, its new lead «или нет»", () => {
+    const m = normalizeMask({ rows: [num(cAny(), cAny()), sign("+"), num(cAny(), cAny()), sign("="), num(cAny(), cAny())], seeks: [4] });
+    expect(kinds(growRows(m, 0))).toEqual(["any,any,any", "any,any", "opt,any,any"]);
+  });
+  it("needs no other change when the number has room", () => {
+    const m = normalizeMask({ rows: [num(cAny()), sign("+"), num(cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] });
+    expect(kinds(growRows(m, 0))).toEqual(["any,any", "any", "opt,any"]);
+  });
+  it("every ready mask offers a place at every number", () => {
+    for (const p of MASK_PRESETS) {
+      const m = normalizeMask(p.mask);
+      m.rows.forEach((r, i) => { if (r.t === "num" && r.cells.length < MAX_PLACES) expect(growRows(m, i), `${p.title} #${i}`).not.toBeNull(); });
+    }
   });
 });

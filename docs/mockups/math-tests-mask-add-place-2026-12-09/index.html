@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маска примера: как добавить разряд — макет</title>
+<style>
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: #f6f3ec; color: #1f3a33; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 32px 0 10px; }
+  p.lead { margin: 0 0 18px; color: #4a6159; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+  figure { margin: 0; background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 1px 3px #0001; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 8px; }
+  figcaption { font-weight: 700; margin-bottom: 8px; }
+  figcaption.was { color: #9a5a2a; }
+  figcaption.now { color: #1f7a6a; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  .note { background: #fff; border-left: 4px solid #2f9c8a; padding: 10px 14px; border-radius: 8px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Маска примера: как добавить разряд</h1>
+  <p class="lead">Сейчас разряд добавляют пунктирной клеткой слева от числа, и догадаться об этом трудно. «+» не годится: его легко принять за знак примера.</p>
+
+  <h2>Что меняется</h2>
+  <ul>
+    <li><b>Ручка «‹»</b> вплотную к левому краю числа означает «ещё разряд», число растёт влево. Нажимать можно по всей клетке, а не только по ручке.</li>
+    <li><b>Ручка «⌄»</b> того же цвета под примером означает «ещё знак и число». Пунктирного кружка больше нет.</li>
+    <li><b>Подсказка</b> «‹ — ещё разряд» над первым числом показывается один раз, пока ручку ни разу не нажимали.</li>
+    <li><b>«Обозначения»</b> рисуют те же значки, что и на поле.</li>
+    <li>Разряд, как и раньше, убирают плиткой «убрать разряд» в выборе клетки.</li>
+  </ul>
+
+  <h2>Телефон</h2>
+  <div class="pair">
+    <figure><figcaption class="was">Было</figcaption><img src="before-phone.png" alt="Было, телефон"></figure>
+    <figure><figcaption class="now">Стало (первый раз, с подсказкой)</figcaption><img src="after-phone.png" alt="Стало, телефон"></figure>
+  </div>
+
+  <h2>Планшет</h2>
+  <div class="pair">
+    <figure><figcaption class="was">Было</figcaption><img src="before-tablet.png" alt="Было, планшет"></figure>
+    <figure><figcaption class="now">Стало (первый раз, с подсказкой)</figcaption><img src="after-tablet.png" alt="Стало, планшет"></figure>
+  </div>
+
+  <h2>После нажатия на «‹»</h2>
+  <p>Слева у числа появляется новая клетка, она сразу выбрана (жёлтая рамка). Ручка переезжает левее, а подсказка больше не показывается.</p>
+  <div class="pair">
+    <figure><figcaption class="now">Телефон</figcaption><img src="after-tap-phone.png" alt="После нажатия, телефон"></figure>
+    <figure><figcaption class="now">Планшет</figcaption><img src="after-tap-tablet.png" alt="После нажатия, планшет"></figure>
+  </div>
+
+  <h2>Обозначения</h2>
+  <figure style="max-width:620px"><img src="after-legend.png" alt="Обозначения с новыми значками"></figure>
+
+  <div class="note">Открытый вопрос: ручка «‹» стоит у каждого числа, в том числе у ответа. Можно оставить её только у чисел, где разряд действительно можно добавить: в «Столбике до 100/1000» без нового разряда её не будет.</div>
+</main>
+</body>
+</html>

@@ -109,8 +109,7 @@ BLOCK_KINDS.expr = {
   sample: "▢ ± ▢ = ☐",
   fields: [
     { ...COMMON[0], label: "Примеров", max: EXPR_COUNT_MAX, fill: true },
-    { key: "mask", label: "Пример", kind: "mask" },
-    COLS,
+    { key: "mask", label: "Пример", kind: "mask" }, // «Запись» and «Столбцы» are in the mask's «Вид примера»
   ],
   normalize: (b) => {
     const count = Math.max(COUNT_MIN, Math.min(EXPR_COUNT_MAX, Math.round(Number(b.count) || 8)));

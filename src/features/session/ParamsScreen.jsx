@@ -30,6 +30,7 @@ import { getModeGoal } from "@/shared/utils/methodology";
 import ConceptDot from "@/shared/components/ConceptDot";
 import { isGridDrawingMode } from "./gridDrawingModes";
 import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
+import { isFingerDrawingMode } from "./sessionEngine";
 import { deriveConcepts, getConceptCards, getFigureFilter, readModeParams, readModeSelectedConceptIds, sessionEndsOnItsOwn, withFigureFilter, writeModeParams } from "@/shared/utils/topicUtils";
 import { getTopicTitle, getInitials } from "@/shared/utils/format";
 import { computeConceptLevel } from "@/features/session/useConceptProgress";
@@ -1846,6 +1847,8 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const [params,         setParams]        = useState(getInitialParams);
   const rewardPerPath = mode?.type === "number_path" && numberPathRewardPerCard(params.boardSize);
   const rewardPerMatrix = mode?.type === GRAPHIC_MATRIX_MODE;
+  // Finger drawings earn a star when finished, so their strict switch is hidden (sessionEngine.js)
+  const fingerDrawing = isFingerDrawingMode(mode?.type);
   // Mutually dependent settings (limitBy): a value that no longer fits the
   // other setting — «изменение до 10» with numbers up to 5 — becomes the
   // largest one that fits, and is saved that way.
@@ -2735,12 +2738,11 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 showAtEnd={!isWardrobe && !isKitchen && !isGridDrawingMode(mode.type) && mode.evaluation !== "none" && endsOnItsOwn}
                 atEnd={params.videoAtEnd === true}
                 onAtEnd={(on) => setParams((p) => ({ ...p, videoAtEnd: on }))}
-                showStrict={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath}
+                showStrict={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !fingerDrawing}
                 strict={strictStars}
                 onStrict={setStrictStars}
-                strictInfo={rewardPerMatrix ? tr("setup.matrixStrictInfo") : undefined}
-                rules={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
-                note={fixedRewardStreak ? tr("setup.fixedVideoStreak") : rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : null}
+                rules={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !fingerDrawing ? studentRewardSettings : null}
+                note={fixedRewardStreak ? tr("setup.fixedVideoStreak") : rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : fingerDrawing ? tr("setup.drawingRewardNote") : null}
                 onShowInfo={setActiveInfo}
               />
             </div>

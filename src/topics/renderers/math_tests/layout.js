@@ -276,6 +276,7 @@ export const COLORS = {
   cellFill: "#d3e6f5",
   markFill: "#e8f1f8",
   focusFill: "#ffe48a",
+  replace: "#93a9e6", // a digit in a picked cell: a new one goes over it
   gap: "#7f8e8b", // the frame of a gap inside an example, on paper
   // a right answer: a green clearly apart from the blue of an empty cell (owner, 2026-12-06 — the old #e3f5e9 was
   // hardly told from #d3e6f5), and a whole example right gets a green tick after it
@@ -291,7 +292,7 @@ export const COLORS = {
 // `showAnswers` decide what the boxes show.
 // `screen` (solving on the screen): the empty mark boxes over a column example are shown dashed, and
 // the top digits get a tap target to cross them out.
-export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = null, focus = null, showAnswers = false, answerTitle = false, screen = false } = {}) {
+export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = null, focus = null, focusCell = null, showAnswers = false, answerTitle = false, screen = false } = {}) {
   const { grid } = layout;
   const page = layout.pages[pageIndex];
   const { cell, ox, oy } = grid;
@@ -464,8 +465,11 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           const isFocus = focus === key;
           // on the screen every input cell is tinted; on paper (the PDF of a solved test too) only a
           // checked one is — green or red, still without a frame
-          const fill = isFocus ? COLORS.focusFill : mark === "right" ? COLORS.right : mark === "wrong" ? COLORS.wrong : screen ? COLORS.cellFill : null;
+          // one cell of a many-digit answer picked (cells.js): the box keeps its own colour, that cell is yellow
+          const oneCell = isFocus && focusCell != null && t.kind !== "sign" && t.kind !== "cmp" && t.w > 1 ? focusCell : null;
+          const fill = isFocus && oneCell == null ? COLORS.focusFill : mark === "right" ? COLORS.right : mark === "wrong" ? COLORS.wrong : screen ? COLORS.cellFill : null;
           if (fill) tint(c, r, t.w, fill);
+          if (oneCell != null) tint(c + oneCell, r, 1, COLORS.focusFill);
           // on paper an example with a gap (3 + ☐ = 5, 7 ○ 5, a chain) keeps thin frames on all its boxes —
           // an empty notebook cell inside an example reads as a space (owner, 2026-11-29); an example
           // whose only box is its answer at the end (and a column) has none
@@ -476,7 +480,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             const g = sw / 2 + 0.12;
             out.push({ k: "rect", x: X(c) - g, y: Y(r) - g, w: t.w * cell + 2 * g, h: cell + 2 * g, rx: cell * 0.08, stroke: COLORS.gap, w2: sw, fill: "none" });
           }
-          out.push({ k: "rect", x: X(c), y: Y(r), w: t.w * cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank" });
+          out.push({ k: "rect", x: X(c), y: Y(r), w: t.w * cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank", cells: t.kind !== "sign" && t.kind !== "cmp" && t.w > 1 ? t.w : 1, rtl: Boolean(t.rtl) });
           const shown = showAnswers ? (typeof answer === "number" ? String(answer) : answer) : values[key] ?? "";
           const ink = showAnswers ? COLORS.fix : COLORS.child;
           if (t.kind === "sign") {
@@ -487,7 +491,8 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             const ds = String(shown).split("").slice(0, t.w);
             // a column answer is written from the right: its digits stand under their places
             const shift = t.rtl ? t.w - ds.length : 0;
-            ds.forEach((d, k) => digitAt(d, c + shift + k, r, ink));
+            // the digit in the picked cell is pale: what is typed next goes over it
+            ds.forEach((d, k) => { if (d !== " ") digitAt(d, c + shift + k, r, oneCell === shift + k ? COLORS.replace : ink); });
           }
           if (mark === "wrong" && wrongRow == null) wrongRow = r;
           if (t.kind !== "mark") {
