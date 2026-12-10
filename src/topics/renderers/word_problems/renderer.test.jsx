@@ -36,13 +36,16 @@ describe("word_problems renderer", () => {
     const cb = await show(task(1));
     expect($(".wq-wp-h").textContent).toBe("Задача");
     expect($(".wq-wp-scene svg image")).not.toBeNull();
-    click(tok("b")); // not «было»: greys for a moment, nothing is written
-    expect(tok("b").className).toContain("wq-nope");
+    expect($('[data-tok="a"]').tagName).toBe("B"); // numbers in the text are not buttons (0.4.1): typed on the keypad
+    type(2); // not «было»: the field greys for a moment, the right number lights up in the text, then it empties
+    expect($('[data-k="a"]').className).toContain("wq-nope");
+    expect(tok("a").className).toContain("wq-here");
     later(800);
-    click(tok("a"));
+    expect($('[data-k="a"]').textContent).toBe("");
+    type(7);
     chooseLess();
     expect($('[data-k="sign"]').textContent).toBe("−");
-    click(tok("b"));
+    type(2);
     type(6); go(); // wrong answer: cleared, counted on the scene, the streak resets
     expect(cb.onStreakReset).toHaveBeenCalled();
     expect($(".wq-wp-scene").className).toContain("wq-count");
@@ -56,7 +59,7 @@ describe("word_problems renderer", () => {
 
   it("step 5: after the right example the child picks the word of the answer", async () => {
     const cb = await show(task(5, { op: "+", a: 2, b: 1 }));
-    click(tok("a")); click($('[data-sign="+"]')); click(tok("b")); type(3); go();
+    type(2); click($('[data-sign="+"]')); type(1); type(3); go();
     expect(cb.onCorrect).not.toHaveBeenCalled();
     expect([...host.querySelectorAll("[data-word]")].map(b => b.textContent)).toEqual(["груша", "груши", "груш"]);
     click($('[data-word="груш"]')); later(800);
@@ -70,7 +73,7 @@ describe("word_problems renderer", () => {
   it("one mode: «Только знак» with the word answer and the extra number", async () => {
     const cb = await show({ type: "word_problem_change", step: 3, word: true, extra: true, scene: "basket", op: "+", a: 2, b: 1, x: 6, conceptId: "basket", cardId: "basket" });
     expect(host.querySelectorAll(".wq-wp-text p")).toHaveLength(3);
-    click(tok("a")); click($('[data-sign="+"]')); click(tok("b")); type(3); go();
+    type(2); click($('[data-sign="+"]')); type(1); type(3); go();
     expect(cb.onCorrect).not.toHaveBeenCalled();
     click($('[data-word="груши"]'));
     expect(cb.onCorrect).toHaveBeenCalledTimes(1);
@@ -79,7 +82,8 @@ describe("word_problems renderer", () => {
   it("step 4: no row labels, the example is filled directly", async () => {
     await show(task(4));
     expect(host.querySelector(".wq-row")).toBeNull();
-    click(tok("a"));
+    type(7);
     expect($('.wq-eq [data-k="a"]').textContent).toBe("7");
+    expect($('.wq-eq [data-k="sign"]').className).toContain("wq-on"); // moved on by itself
   });
 });

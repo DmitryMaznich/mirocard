@@ -76,7 +76,7 @@ function Slider({ value, pos, hint, active, onChoose }) {
 }
 
 const fresh = () => ({ v: {}, active: "a", used: {}, here: null, nope: null, hint: null, pos: null, signHint: null, arrive: false,
-  solved: false, wordStage: false, wordMiss: 0, nopeWord: null, wordHint: null });
+  solved: false, wrongK: null, wordStage: false, wordMiss: 0, nopeWord: null, wordHint: null });
 
 // `demo`: a still frame for the setup screen's preview — the text without the picture, the solution, the keys row.
 // The frame is the moment the settings differ most: «было» taken from the text; with the circle it is already moved,
@@ -147,18 +147,6 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const playAfter = () => requestAnimationFrame(() => requestAnimationFrame(() => setPhase("after")));
   const locked = demo || interactionDisabled || st.solved;
 
-  function tapToken(role) {
-    if (locked) return;
-    const k = st.active;
-    if (k !== "a" && k !== "b") return;
-    if (step <= 3 && role !== k) {
-      set({ nope: role, here: step === 1 ? k : st.here });
-      later(() => set({ nope: null }), 700);
-      return;
-    }
-    const v = { ...st.v, [k]: String(task[role]) };
-    set({ v, used: { ...st.used, [role]: true }, active: nextOf(v), here: null });
-  }
   function chooseDir(dir) {
     if (locked || st.v.dir) return;
     if ((task.op === "+") !== (dir === "up")) { // slides back; on step 1 the right half is outlined
@@ -176,10 +164,32 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     const v = { ...st.v, sign: s };
     set({ v, signHint: null, active: nextOf(v) });
   }
+  // The numbers of the problem are typed on the keypad, as the answer is (owner 2026-12-10: tapping them in the text
+  // confused the child). Steps 1–3 check each digit at once: right — next field; a wrong number greys for a moment,
+  // empties, and the right number lights up in the text. Step 4 checks everything on «Проверить».
+  const textNums = useMemo(() => lines.flat().filter(part => typeof part !== "string"), [lines]);
   function digit(d) {
-    if (locked || st.active !== "ans") return;
-    const cur = st.v.ans || "";
-    set({ v: { ...st.v, ans: d === "erase" ? "" : (cur.length >= 2 ? "" : cur) + d } });
+    const k = st.active;
+    if (locked || st.wrongK || !["a", "b", "ans"].includes(k)) return;
+    const cur = st.v[k] || "";
+    const val = d === "erase" ? "" : (cur.length >= 2 ? "" : cur) + d;
+    if (k === "ans" || d === "erase") { set({ v: { ...st.v, [k]: val } }); return; }
+    if (step >= 4) { // advance unless a longer number of the text starts with what is typed («1» → «10»)
+      const v = { ...st.v, [k]: val };
+      const longer = textNums.some(n => String(n.value).length > val.length && String(n.value).startsWith(val));
+      set({ v, active: longer ? k : nextOf(v) });
+      return;
+    }
+    const want = String(task[k]);
+    if (val === want) {
+      const v = { ...st.v, [k]: val };
+      set({ v, used: { ...st.used, [k]: true }, active: nextOf(v), here: null, nope: null });
+      return;
+    }
+    if (want.startsWith(val)) { set({ v: { ...st.v, [k]: val } }); return; }
+    const hit = textNums.find(n => String(n.value) === val);
+    set({ v: { ...st.v, [k]: val }, wrongK: k, nope: hit ? hit.tok : null, here: k });
+    later(() => set(prev => ({ v: { ...prev.v, [k]: "" }, wrongK: null, nope: null })), 700);
   }
   function focusField(k) {
     if (locked || st.wordStage || k === "dir" || (k === "sign" && step === 1)) return;
@@ -235,11 +245,11 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
 
   const fld = k => {
     const v = st.v[k] || "";
-    const ok = !!v && (st.solved || st.wordStage || (step < 4 && k !== "ans"));
+    const ok = !!v && (st.solved || st.wordStage || (step < 4 && (k === "sign" || (k !== "ans" && st.used[k]))));
     return (
       <button type="button" key={k} data-k={k} aria-label={k}
         className={cx("fld", st.active === k && !st.solved && !st.wordStage && "on", ok && "ok",
-          !!v && step >= 4 && !st.solved && !st.wordStage && "set", k === "sign" && st.arrive && "arrive")}
+          !!v && step >= 4 && !st.solved && !st.wordStage && "set", k === "sign" && st.arrive && "arrive", st.wrongK === k && "nope")}
         onClick={() => focusField(k)}>{v}</button>
     );
   };
@@ -262,7 +272,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
       <div className={cx("row", rowOn("b") && "on")}><span className={cx("lbl")}>{S.lbl(task.op)}</span>{fld("b")}</div>
     </>
   ) : null;
-  const eqCell = k => step >= 4 ? fld(k) : <span className={cx("v")}>{st.v[k] || <span className={cx("ph")}>…</span>}</span>;
+  const eqCell = k => step >= 4 ? fld(k) : <span className={cx("v")}>{(st.wrongK !== k && st.v[k]) || <span className={cx("ph")}>…</span>}</span>;
 
   const story = (
     <div className={cx("wp-story")}>
@@ -271,8 +281,8 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
       <div className={cx("wp-text")}>
         {lines.map((parts, i) => (
           <p key={i}>{glue(parts).map((part, j) => typeof part === "string" ? part : (
-            <span key={j} className={cx("nw")}><button type="button" data-tok={part.tok} onClick={() => tapToken(part.tok)}
-              className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</button>{part.after}</span>
+            <span key={j} className={cx("nw")}><b data-tok={part.tok}
+              className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</b>{part.after}</span>
           ))}</p>
         ))}
       </div>
@@ -300,12 +310,11 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   );
   const a = st.active;
   const pad = (
-    <div className={cx("wp-pad", !st.solved && (a === "a" || a === "b" || a === "dir") && "say")} onClick={e => e.stopPropagation()}>
+    <div className={cx("wp-pad", !st.solved && a === "dir" && "say")} onClick={e => e.stopPropagation()}>
       {st.solved ? <button type="button" className={cx("go")} disabled={interactionDisabled} onClick={() => onAdvance?.()}>Дальше</button>
         : a === "word" ? <div className={cx("words")}>{words.map(w => (
           <button type="button" key={w} data-word={w} onClick={() => pickWord(w)}
             className={cx("key", "word", st.nopeWord === w && "nope", st.wordHint === w && "hint")}>{w}</button>))}</div>
-        : a === "a" || a === "b" ? <div className={cx("pad-say")}>Нажми на число в задаче</div>
         : a === "dir" ? <div className={cx("pad-say")}>Стало больше или меньше?<small>Сдвинь кружок</small></div>
         : a === "sign" ? <div className={cx("signs")}>{["+", "−"].map(s => (
           <button type="button" key={s} data-sign={s} onClick={() => pressSign(s)} className={cx("key", "sign", st.signHint === s && "hint")}>{s}</button>))}</div>
@@ -313,7 +322,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
           <div className={cx("digits")}>{KEYS.map(d => d === "erase"
             ? <button type="button" key={d} aria-label="Стереть" className={cx("key", "erase")} onClick={() => digit("erase")}>{ERASE}</button>
             : <button type="button" key={d} data-digit={d} className={cx("key")} onClick={() => digit(d)}>{d}</button>)}</div>
-          <button type="button" className={cx("go")} disabled={!st.v.ans || interactionDisabled} onClick={check}>Проверить</button>
+          {(a === "ans" || step >= 4) && <button type="button" className={cx("go")} disabled={!st.v.ans || interactionDisabled} onClick={check}>Проверить</button>}
         </>}
     </div>
   );

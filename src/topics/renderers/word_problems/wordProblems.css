@@ -232,3 +232,8 @@
 .wq-wp.wq-tab:not(.wq-port) .wq-wp-q { margin-top: 10px; }
 .wq-wp.wq-ph .wq-wp-q { margin: 4px 0 0; }
 .wq-nw { white-space: nowrap; }
+/* numbers are typed on the keypad (0.4.1): in the text they are plain bold numbers, not buttons;
+   one lights up only after a wrong number, a wrong number typed greys for a moment */
+.wq-tok { display: inline; min-width: 0; padding: 0 .12em; margin: 0; background: transparent; box-shadow: none; color: var(--ink); cursor: default; line-height: inherit; }
+.wq-tok.wq-used { background: transparent; box-shadow: none; color: var(--ink); }
+.wq-fld.wq-nope { border-color: #c9cfcc; background: #eceeed; color: #7d8886; }
