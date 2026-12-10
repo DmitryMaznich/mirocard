@@ -78,7 +78,9 @@ const fresh = () => ({ v: {}, active: "a", used: {}, here: null, nope: null, hin
   solved: false, wordStage: false, wordMiss: 0, nopeWord: null, wordHint: null });
 
 export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, interactionDisabled, onCorrect, onStreakReset, onAdvance }) {
-  const step = task.step ?? stepOf(task.type);
+  const legacy = stepOf(task.type);
+  const step = Math.min(4, task.step ?? legacy);
+  const word = task.word ?? legacy === 5;
   const S = SCENES[task.scene], I = ITEMS[S.item];
   const answer = task.op === "+" ? task.a + task.b : task.a - task.b;
   const order = step <= 2 ? ["a", "dir", "sign", "b", "ans"] : ["a", "sign", "b", "ans"];
@@ -88,7 +90,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const [wide, setWide] = useState(false);
   const root = useRef(null), sceneBox = useRef(null), timers = useRef([]);
   const urls = useScenePictures(task.scene, topicId, loadTopicFileUrl);
-  const lines = useMemo(() => storyLines({ ...task, step }), [task, step]);
+  const lines = useMemo(() => storyLines({ ...task, step, extra: task.extra ?? legacy >= 3 }), [task, step, legacy]);
   const svg = useMemo(() => urls ? sceneSVG(task, urls) : "", [task, urls]);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -173,7 +175,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     const want = { a: String(task.a), sign: task.op, b: String(task.b), ans: String(answer) };
     const wrong = ["a", "sign", "b", "ans"].filter(k => st.v[k] !== want[k]);
     if (!wrong.length) {
-      if (step === 5) { // the example is right — now the word of the answer
+      if (word) { // the example is right — now the word of the answer
         set({ wordStage: true, active: "word" });
         setCounting(false);
         if (phase !== "after") playAfter();
@@ -267,7 +269,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
       <div className={cx("eq")}>{eqCell("a")}{eqCell("sign")}{eqCell("b")}<span>=</span>{fld("ans")}</div>
       <div className={cx("ans")}>
         <span className={cx("wp-h")}>Ответ:</span>
-        <span className={cx("ans-v")}><span><b>{answer}</b> {step === 5
+        <span className={cx("ans-v")}><span><b>{answer}</b> {word
           ? <span className={cx("wslot", st.active === "word" && !st.solved && "on")}>{st.v.word ? `${st.v.word}.` : ""}</span>
           : `${rightWord}.`}</span></span>
       </div>

@@ -84,7 +84,7 @@ export const sceneImages = () => [...new Set(Object.values(SCENES).flatMap(s => 
   .map(name => `media/scenes/${name}.webp`);
 
 /* The story as lines of parts: strings and {tok: "a" | "b" | "x", value} for the tappable numbers. */
-export function storyLines({ scene, op, a, b, x, step }) {
+export function storyLines({ scene, op, a, b, x, step, extra }) {
   const S = SCENES[scene], I = ITEMS[S.item];
   const N = n => plural(n, I.unit), A = n => plural(n, I.acc || I.unit);
   const split = (line, marks) => {
@@ -101,6 +101,6 @@ export function storyLines({ scene, op, a, b, x, step }) {
     return parts;
   };
   const lines = S.text(a, b, op, N, A).map(line => split(line, [["{a}", "a", a], ["{b}", "b", b]]));
-  if (step >= 3) lines.unshift(split(S.extra(x), [[String(x), "x", x]]));
+  if (extra ?? step >= 3) lines.unshift(split(S.extra(x), [[String(x), "x", x]]));
   return lines;
 }

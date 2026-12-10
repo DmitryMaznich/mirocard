@@ -28,14 +28,16 @@ import { makeProblem } from "@/topics/renderers/word_problems/engine.js";
 import { SCENE_IDS } from "@/topics/renderers/word_problems/scenes.js";
 const pics = import.meta.glob("../tools/word_problems/media/scenes/*.webp", { eager: true, query: "?url", import: "default" });
 const url = p => Object.entries(pics).find(([k]) => k.endsWith("/" + p.split("/").pop()))?.[1];
-const TITLES = ["1. Знак сам", "2. Знак ставлю я", "3. Только знак", "4. Без подсказок", "5. Ответ словом"];
+// ?support=s1..s4&answer=word&extra=on&numbers=5 (the mode's settings); ?step=1..5 still works (5 = s4 + word)
 function task(n, q) {
-  const step = Number(q.get("step") ?? 1);
+  const step = Number(q.get("step") ?? 0);
+  const opts = step ? { step: Math.min(step, 4), word: step === 5, extra: step >= 3 }
+    : { step: Number((q.get("support") ?? "s1").slice(1)), word: q.get("answer") === "word", extra: q.get("extra") === "on", max: Number(q.get("numbers") ?? 10) };
   const scene = q.get("scene") ?? SCENE_IDS[n % SCENE_IDS.length], op = q.get("op") ?? (n % 2 ? "+" : "−");
-  const t = makeProblem(scene, op, step);
+  const t = makeProblem(scene, op, opts);
   for (const k of ["a", "b", "x"]) if (q.get(k)) t[k] = Number(q.get(k));
   t.answer = t.op === "+" ? t.a + t.b : t.a - t.b;
-  return { ...t, type: "word_problem_step" + step, conceptId: scene, cardId: scene };
+  return { ...t, type: "word_problem_change", conceptId: scene, cardId: scene };
 }
 function Preview() {
   const q = new URLSearchParams(location.search);
@@ -43,7 +45,7 @@ function Preview() {
   const t = useMemo(() => task(n, q), [n]);
   window.__wq = { task: t, done };
   return <div className="session-screen"><div className="session-header-wrap session-header-wrap--compact">
-    <SessionHeader topicTitle="Задачи" modeTitle={TITLES[t.step - 1]} showProgress={false} evaluation="auto" answerStatus={undefined} onClose={() => {}} onOpenModeSettings={() => {}} />
+    <SessionHeader topicTitle="Задачи" modeTitle="Было — изменилось — стало" showProgress={false} evaluation="auto" answerStatus={undefined} onClose={() => {}} onOpenModeSettings={() => {}} />
   </div><div className="session-renderer-wrap">
     <WordProblems key={n} task={t} topicId="word_problems" loadTopicFileUrl={async (_id, p) => url(p)}
       sessionStatus={done ? "answer_correct" : "idle"} onCorrect={() => setDone(true)} onStreakReset={() => {}}

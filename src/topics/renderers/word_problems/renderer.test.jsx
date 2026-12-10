@@ -67,6 +67,15 @@ describe("word_problems renderer", () => {
     expect($(".wq-ans").textContent).toContain("3 груши.");
   });
 
+  it("one mode: «Только знак» with the word answer and the extra number", async () => {
+    const cb = await show({ type: "word_problem_change", step: 3, word: true, extra: true, scene: "basket", op: "+", a: 2, b: 1, x: 6, conceptId: "basket", cardId: "basket" });
+    expect(host.querySelectorAll(".wq-wp-text p")).toHaveLength(3);
+    click(tok("a")); click($('[data-sign="+"]')); click(tok("b")); type(3); go();
+    expect(cb.onCorrect).not.toHaveBeenCalled();
+    click($('[data-word="груши"]'));
+    expect(cb.onCorrect).toHaveBeenCalledTimes(1);
+  });
+
   it("step 4: no row labels, the example is filled directly", async () => {
     await show(task(4));
     expect(host.querySelector(".wq-row")).toBeNull();

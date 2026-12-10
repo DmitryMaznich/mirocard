@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { generateTasks, makeProblem, stepOf } from "./engine.js";
+import { generateTasks, makeProblem, settingsOf, stepOf } from "./engine.js";
 import { SCENES, SCENE_IDS, plural, storyLines, ITEMS } from "./scenes.js";
 
 const cards = SCENE_IDS.map(id => ({ id, conceptId: id }));
 const mode = n => ({ type: `word_problem_step${n}`, params: { actions: { default: "mixed" } } });
+const change = { type: "word_problem_change", params: { support: { default: "s1" }, actions: { default: "mixed" }, numbers: { default: "10" }, extra: { default: "off" }, answer: { default: "number" } } };
 
 describe("word_problems engine", () => {
   it("reads the step from the mode type", () => {
@@ -20,9 +21,19 @@ describe("word_problems engine", () => {
         expect(Math.max(t.a, t.answer)).toBeLessThanOrEqual(S.slots.length);
         if (S.transfer) expect(t.b).toBeLessThanOrEqual(S.slotsR.length);
         expect([t.a, t.b]).not.toContain(t.x);
-        expect(t.step).toBe(n);
+        expect(t.step).toBe(Math.min(n, 4));
+        expect(t.word).toBe(n === 5);
       }
     }
+  });
+
+  it("one mode: difficulty comes from the settings", () => {
+    expect(settingsOf(change, {})).toEqual({ step: 1, word: false, extra: false, max: 10 });
+    expect(settingsOf(change, { support: "s4", answer: "word", extra: "on", numbers: "5" })).toEqual({ step: 4, word: true, extra: true, max: 5 });
+    const five = generateTasks(change, cards, 400, { numbers: "5", support: "s3", extra: "on" });
+    five.forEach(t => { expect(Math.max(t.a, t.answer)).toBeLessThanOrEqual(5); expect(t.answer).toBeGreaterThanOrEqual(1); expect(t.step).toBe(3); expect(t.extra).toBe(true); expect([t.a, t.b]).not.toContain(t.x); });
+    expect(storyLines(five[0]).length).toBe(3);
+    expect(storyLines(generateTasks(change, cards, 1, { support: "s4" })[0]).length).toBe(2);
   });
 
   it("follows «Действия» and never repeats a scene in a row", () => {
