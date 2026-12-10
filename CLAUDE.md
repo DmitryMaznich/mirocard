@@ -279,6 +279,8 @@ ignored in some sandboxes, use Playwright instead when a screenshot's exact widt
 числа нажимают в тексте, «Стало (больше/меньше)» — слайдер в одной строке со знаком (оранжевый/синий, не зелёный/красный),
 4 ступени, сцены-слои с подстановкой чисел. **Read `docs/word-problems-review.md` first**; задание дизайнеру `docs/word-problems-design-brief.md`; дизайн (прототип + доска)
 `docs/mockups/word-problems-2026-12-10/index.html`; ранний макет механики `docs/mockups/word-problems-2026-12-08/`.
+**Колода 0.2.0** (5 ступеней-режимов, 6 нарисованных сцен Gemini, ступень 5 «Ответ словом») — раздел «Реализация» в том же разборе;
+просмотр без аккаунта — `node scripts/preview-word-problems.mjs`.
 
 ## Листы по математике (math_tests) — new topic (started 2026-11-11)
 

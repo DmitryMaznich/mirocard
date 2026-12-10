@@ -168,3 +168,20 @@
 @media (prefers-reduced-motion: reduce) {
   .wq-it, .wq-gh, .wq-knob, .wq-sld .wq-w, .wq-fld { transition: none !important; } .wq-fld.wq-arrive { animation: none; }
 }
+
+/* ---------- in the app (2026-12-10): the session header takes ~110px; the tablet column must fit ~700px ---------- */
+.wq-wp.wq-tab .wq-wp-body { gap: 14px; padding: 14px; }
+.wq-wp.wq-tab .wq-wp-right { min-height: 0; overflow: auto; gap: 12px; }
+.wq-wp.wq-tab .wq-wp-sol { flex: 0 0 auto; padding: 14px 16px 14px; }
+.wq-wp.wq-tab .wq-wp-h { font-size: 24px; margin: 0 0 4px; }
+.wq-wp.wq-tab .wq-row { min-height: 72px; }
+.wq-wp.wq-tab .wq-eq { font-size: 60px; margin: 10px 0 2px; }
+.wq-wp.wq-tab .wq-ans { margin-top: 8px; padding: 10px 14px 0; }
+.wq-wp.wq-tab .wq-ans .wq-wp-h { font-size: 28px; }
+.wq-wp.wq-tab .wq-wp-pad { flex: 1 0 auto; padding: 14px; }
+.wq-wp.wq-tab .wq-wp-pad .wq-key { height: 58px; }
+.wq-wp.wq-tab .wq-wp-story { gap: 14px; padding: 18px 22px; }
+/* three forms of the word always in one row, in the same order */
+.wq-words { flex-wrap: nowrap; }
+.wq-wp .wq-key.wq-word { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+.wq-wp.wq-tab .wq-key.wq-word { font-size: 25px; }

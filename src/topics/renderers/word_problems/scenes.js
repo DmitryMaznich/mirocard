@@ -34,7 +34,7 @@ const rimArc = x => 111 + 16 * Math.sqrt(Math.max(0, 1 - ((x - 199) / 138) ** 2)
 export const SCENES = {
   branch: {
     item: "bird", k: 1.15, bg: "bg_branch", exit: [250, -170, -12], enter: [250, -150, 0],
-    slots: [...on(range(5, 34, 58), branchUp), ...on(range(5, 40, 58), branchLo)],
+    slots: [...on(range(5, 60, 55), branchUp), ...on(range(5, 40, 58), branchLo)],
     extra: x => `Мише ${x} ${plural(x, YEARS)}. Он смотрит в окно.`,
     text: (a, b, op, N) => [`На ветках ${V(a, ["сидела", "сидели", "сидели"])} {a} ${N(a)}.`,
       op === "+" ? `${V(b, ["Прилетела", "Прилетели", "Прилетели"])} ещё {b} ${N(b)}.` : `${V(b, ["Улетела", "Улетели", "Улетели"])} {b} ${N(b)}.`],
