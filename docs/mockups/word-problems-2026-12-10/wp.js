@@ -234,12 +234,12 @@ class Problem {
       ? `<div class="row" data-row="a"><span class="lbl">Было</span>${fld("a")}</div>
          <div class="row" data-row="sign"><span class="lbl">Какой знак?</span>${fld("sign")}</div>
          <div class="row" data-row="b"><span class="lbl">${S.lbl(op)}</span>${fld("b")}</div>` : "";
-    const eqCell = k => step === 4 ? `<span class="fld" data-k="${k}"></span>` : `<span class="v" data-v="${k}"></span>`;
+    const eqCell = k => step >= 4 ? `<span class="fld" data-k="${k}"></span>` : `<span class="v" data-v="${k}"></span>`;
     const story = `<div class="wp-story"><div class="wp-h">Задача</div><div class="wp-text">${lines.map(l => `<p>${l}</p>`).join("")}</div>
       <div class="wp-scene"><span class="chip">Было</span><button class="again" data-act="again">↻ ещё раз</button>${sceneSVG(scene, op, a, b)}</div>
       <div class="wp-q">${S.q(op)}</div></div>`;
     const sol = `<div class="wp-sol"><div class="wp-h">Решение</div>${rowsHTML}<div class="eq">${eqCell("a")}${eqCell("sign")}${eqCell("b")}<span>=</span><span class="fld" data-k="ans"></span></div>
-      <div class="ans"><span class="wp-h">Ответ:</span><span class="ans-v"><span><b>${this.answer}</b> ${plural(this.answer, I.unit)}.</span></span></div></div>`;
+      <div class="ans"><span class="wp-h">Ответ:</span><span class="ans-v"><span><b>${this.answer}</b> ${step === 5 ? `<span class="wslot"></span>` : `${plural(this.answer, I.unit)}.`}</span></span></div></div>`;
     const top = `<div class="wp-top"><span class="cells">${[1, 1, 1, 0, 0, 0, 0, 0].map(f => `<i class="${f ? "f" : ""}"></i>`).join("")}</span><span class="x">✕</span></div>`;
     this.host.innerHTML = `<div class="wp ${device} ${this.o.freeze ? "static" : ""}">${top}<div class="wp-body">${device === "tab"
       ? `<div class="wp-left">${story}</div><div class="wp-right">${sol}<div class="wp-pad"></div></div>`
@@ -251,7 +251,7 @@ class Problem {
 
   bind() {
     this.host.addEventListener("click", e => {
-      const el = e.target.closest("[data-tok],[data-k],[data-sign],[data-digit],[data-erase],[data-act]"); if (!el) return;
+      const el = e.target.closest("[data-tok],[data-k],[data-sign],[data-digit],[data-erase],[data-act],[data-word]"); if (!el) return;
       const d = el.dataset;
       if (d.act === "again") { playScene(this.scene, "before"); requestAnimationFrame(() => requestAnimationFrame(() => playScene(this.scene, "after"))); return; }
       if (d.act === "next") return this.o.onNext ? this.o.onNext() : this.build();
@@ -260,6 +260,7 @@ class Problem {
       if (d.tok) return this.tapToken(d.tok);
       if (d.sign) return this.pressSign(d.sign);
       if (d.digit) return this.digit(d.digit);
+      if (d.word) return this.pickWord(d.word);
       if (d.erase !== undefined) { this.st.v.ans = ""; return this.update(); }
       if (d.k && d.k !== "dir") { if (d.k === "sign" && this.o.step === 1) return; this.st.active = d.k; this.st.here = null; this.update(); }
     });
@@ -309,10 +310,26 @@ class Problem {
     st.v.sign = s; st.signHint = null; this.next(); this.update();
   }
   digit(d) { const st = this.st; if (st.active !== "ans") return; st.v.ans = ((st.v.ans || "").length >= 2 ? "" : st.v.ans || "") + d; this.update(); }
+  /* Step 5: the three forms of the noun (1 / 2–4 / 5+) in that fixed order; the right one ends the task.
+     A wrong form greys for a moment and stays; after two, the right one is outlined (as the sign hint). */
+  get words() { return [...new Set(ITEMS[SCENES[this.o.scene].item].unit)]; }
+  pickWord(w) {
+    const st = this.st, right = plural(this.answer, ITEMS[SCENES[this.o.scene].item].unit);
+    if (st.active !== "word") return;
+    if (w !== right) {
+      st.wordMiss = (st.wordMiss || 0) + 1; st.nopeWord = w; if (st.wordMiss >= 2) st.wordHint = right;
+      this.update(); this.later(() => { st.nopeWord = null; this.update(); }, 700); return;
+    }
+    st.v.word = w; st.solved = true; this.update();
+  }
   check() {
     const st = this.st, o = this.o;
     const want = { a: String(o.a), sign: o.op, b: String(o.b), ans: String(this.answer) };
     const wrong = ["a", "sign", "b", "ans"].filter(k => st.v[k] !== want[k]);
+    if (!wrong.length && o.step === 5 && !st.wordStage) { // step 5: the example is right — now the word of the answer
+      st.wordStage = true; st.active = "word"; this.scene.classList.remove("count"); this.update();
+      if (!this.scene.classList.contains("after")) this.afterFrame(() => playScene(this.scene, "after")); return;
+    }
     if (!wrong.length) { st.solved = true; this.scene.classList.remove("count"); this.update(); if (!this.scene.classList.contains("after")) this.afterFrame(() => playScene(this.scene, "after")); return; }
     wrong.forEach(k => { st.v[k] = ""; if (k === "a" || k === "b") st.used = Object.fromEntries(Object.entries(st.used).filter(([r]) => String(o[r]) !== want[k] || r !== k)); });
     st.active = wrong[0];
@@ -329,8 +346,8 @@ class Problem {
     R.querySelectorAll(".fld").forEach(f => {
       const k = f.dataset.k, v = st.v[k] || "";
       f.textContent = v; f.classList.toggle("on", st.active === k && !st.solved);
-      f.classList.toggle("ok", !!v && (st.solved || (step < 4 && k !== "ans")));
-      f.classList.toggle("set", !!v && step === 4 && !st.solved);
+      f.classList.toggle("ok", !!v && (st.solved || st.wordStage || (step < 4 && k !== "ans")));
+      f.classList.toggle("set", !!v && step >= 4 && !st.solved && !st.wordStage);
       if (k === "sign") f.classList.toggle("arrive", !!st.arrive);
     });
     R.querySelectorAll(".row").forEach(r => r.classList.toggle("on", !st.solved && (r.dataset.row === st.active || (r.dataset.row === "dir" && (st.active === "dir" || (st.active === "sign" && step <= 2))))));
@@ -343,8 +360,11 @@ class Problem {
       R.querySelector(".conn").classList.toggle("on", !!st.v.dir);
     }
     R.querySelector(".wp-sol").classList.toggle("win", st.solved);
+    R.querySelector(".wp-sol").classList.toggle("word", !!st.wordStage && !st.solved);
+    const ws = R.querySelector(".wslot"); if (ws) { ws.textContent = st.v.word ? `${st.v.word}.` : ""; ws.classList.toggle("on", st.active === "word" && !st.solved); }
     const pad = R.querySelector(".wp-pad"), a = st.active;
     pad.innerHTML = st.solved ? `<button class="go" data-act="next">Дальше</button>`
+      : a === "word" ? `<div class="words">${this.words.map(w => `<button class="key word${st.nopeWord === w ? " nope" : ""}${st.wordHint === w ? " hint" : ""}" data-word="${w}">${w}</button>`).join("")}</div>`
       : a === "a" || a === "b" ? `<div class="pad-say">Нажми на число в задаче</div>`
       : a === "dir" ? `<div class="pad-say">Стало больше или меньше?<small>Сдвинь кружок</small></div>`
       : a === "sign" ? `<div class="signs">${["+", "−"].map(s => `<button class="key sign ${st.signHint === s ? "hint" : ""}" data-sign="${s}">${s}</button>`).join("")}</div>`

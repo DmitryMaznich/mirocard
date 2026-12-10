@@ -136,6 +136,10 @@
 .ans-v b { display: inline-block; min-width: 1.2em; padding: 0 .18em; margin-right: .1em; border-radius: 8px; background: var(--ok-soft); color: var(--ok-ink); text-align: center; }
 .wp.tab .ans-v { font-size: 34px; } .wp.ph .ans-v { font-size: 22px; }
 .wp-sol.win .ans-v { border-bottom-color: transparent; } .wp-sol.win .ans-v > span { opacity: 1; }
+/* step 5: after the right example the number is in the answer, the word is chosen on the pad */
+.wp-sol.word .ans-v { border-bottom-color: transparent; } .wp-sol.word .ans-v > span { opacity: 1; }
+.wslot:empty { display: inline-block; vertical-align: -.12em; width: 3.4em; height: 1.05em; border-radius: 9px; border: 2px solid #d9ddd6; background: #fff; }
+.wslot.on:empty { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 0 0 3px #d4ebe4; }
 
 /* ---------- keypad (shape of the shared MathNumpad) ---------- */
 .wp-pad { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
@@ -152,6 +156,11 @@
 .wp .key.erase { grid-row: span 2; height: auto; color: #5d6b69; }
 .wp .key.erase svg { width: 30px; height: 30px; }
 .signs { display: flex; justify-content: center; gap: 14px; }
+.words { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.wp .key.word { padding: 0 22px; min-width: 130px; height: 70px; font-size: 27px; color: var(--ink); transition: opacity .25s, background .25s; }
+.wp.ph .key.word { min-width: 0; flex: 1; padding: 0 8px; height: 60px; font-size: 21px; }
+.wp .key.word.nope { opacity: .35; }
+.wp .key.word.hint { box-shadow: inset 0 0 0 3px var(--teal), 0 3px 0 #a9cfc8; background: var(--teal-soft); }
 .wp .key.sign { width: 120px; height: 76px; font-size: 44px; color: var(--teal-dark); }
 .wp .key.sign.hint { box-shadow: inset 0 0 0 3px var(--teal), 0 3px 0 #a9cfc8; background: var(--teal-soft); }
 .wp .go { align-self: center; min-width: 220px; height: 56px; border: 0; border-radius: 16px; background: var(--teal); color: #fff !important; font-weight: 900; font-size: 21px; cursor: pointer; box-shadow: 0 3px 0 var(--teal-dark); }

@@ -46,7 +46,7 @@
   <p class="lead">Решите задачу: нажмите числа в тексте, сдвиньте кружок (или нажмите на половину полосы), введите ответ. Попробуйте ошибиться — в числе, в направлении, в ответе.</p>
   <div class="ctrl">
     <span>Устройство</span><span class="seg" id="c-dev"><button data-v="tab" class="on">Планшет</button><button data-v="ph">Телефон</button></span>
-    <span>Ступень</span><span class="seg" id="c-step"><button data-v="1" class="on">1 Знак сам</button><button data-v="2">2 Знак ставлю я</button><button data-v="3">3 Только знак</button><button data-v="4">4 Без подсказок</button></span>
+    <span>Ступень</span><span class="seg" id="c-step"><button data-v="1" class="on">1 Знак сам</button><button data-v="2">2 Знак ставлю я</button><button data-v="3">3 Только знак</button><button data-v="4">4 Без подсказок</button><button data-v="5">5 Ответ словом</button></span>
     <span>Сцена</span><span class="seg" id="c-scene"></span>
     <span>Действие</span><span class="seg" id="c-op"><button data-v="mix" class="on">вперемешку</button><button data-v="+">стало больше</button><button data-v="−">стало меньше</button></span>
     <button class="solo" id="c-new">↻ Новая задача</button>
@@ -149,6 +149,14 @@ frame(TB, "tab", .5, { step: 4, scene: "stickers", op: "−", a: 8, b: 3, x: 6 }
   "<b>Ступень 4 — без подсказок.</b> Подписей нет: числа из текста встают прямо в пример, знак — с клавиатуры. Проверка одна, в конце.");
 frame(TB, "tab", .5, { step: 2, scene: "branch", op: "−", a: 7, b: 3, x: 7 }, p => { solve(p); p.st.active = "ans"; p.st.v.ans = "4"; p.check(); },
   "<b>Успех.</b> Карточка решения мягко зеленеет, появляется «Ответ: 4 птички.», сцена показывает «Стало»: улетевшие оставили пунктирные силуэты. «Дальше» — на месте «Проверить».");
+const solve5 = (p, miss) => { const o = p.o; p.tapToken("a"); p.pressSign(o.op); p.tapToken("b"); String(p.answer).split("").forEach(d => p.digit(d)); p.check();
+  miss.forEach(w => { p.pickWord(w); p.st.nopeWord = null; }); };
+frame(TB, "tab", .5, { step: 5, scene: "basket", op: "+", a: 3, b: 2, x: 6 }, p => solve5(p, []),
+  "<b>Ступень 5 — ответ словом.</b> Пример верный: число встало в «Ответ:», рядом пустое место под слово. Внизу три формы одного слова, всегда в одном порядке (1 · 2–4 · 5 и больше).");
+frame(TB, "tab", .5, { step: 5, scene: "basket", op: "+", a: 3, b: 2, x: 6 }, p => solve5(p, ["груши", "груша"]),
+  "<b>Ступень 5 — две ошибки.</b> Неверное слово на миг бледнеет и остаётся; после второй ошибки нужное слово обведено, как подсказка знака. Красного нет.");
+frame(TB, "tab", .5, { step: 5, scene: "basket", op: "+", a: 3, b: 2, x: 6 }, p => { solve5(p, []); p.pickWord("груш"); },
+  "<b>Ступень 5 — готово.</b> «Ответ: 5 груш.» — полная фраза, как в тетради.");
 
 const Ph = document.getElementById("phones"), B = { step: 1, scene: "basket", op: "−", a: 7, b: 2, x: 6 };
 frame(Ph, "ph", .6, B, () => {}, "<b>Начало.</b> Выделена строка «Было», внизу — «Нажми на число в задаче».");
