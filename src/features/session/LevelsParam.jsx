@@ -1,5 +1,5 @@
-// «Сложность» — the "levels" mode param (src/shared/utils/levelsParam.js): one folded line (mini bars to tap,
-// the level's name, what is on); «Подробно» opens the table — levels × difficulties with ticks, the chosen
+// «Сложность» — the "levels" mode param (src/shared/utils/levelsParam.js). The scale is the table's header and never
+// changes size or place; folded, the names column holds what is on; «Подробно» opens the table's rows — levels × difficulties with ticks, the chosen
 // column editable, rows changed by hand marked. Folded by default every time (owner, 2026-12-10).
 import { useState } from "react";
 import { changedRows, chooseLevel, levelCount, levelRows, normalizeLevels, toggleRow } from "@/shared/utils/levelsParam.js";
@@ -28,24 +28,19 @@ export default function LevelsParam({ def, value, onChange }) {
           {tr("setup.levels.level", { n: v.level })}{name ? ` · ${name}` : ""}{changed.length ? ` · ${tr("setup.levels.changed")}` : ""}
         </span>
       </div>
-      <div className="lvp-sum">
-        {!open && <div className="lvp-mini" role="radiogroup" aria-label={setupText(def.label)}>
+      <table className="lvp-t">
+        <thead><tr>
+          <th className="lvp-corner">
+            {!open && <div className="lvp-list">{list}</div>}
+            <button type="button" className="lvp-more" aria-expanded={open} onClick={() => setOpen(o => !o)}>{tr("setup.levels.more")}</button>
+          </th>
           {levels.map(k => (
-            <button key={k} type="button" role="radio" aria-checked={k === v.level} aria-label={tr("setup.levels.level", { n: k })}
-              className={`lvp-col lvp-col--mini${k <= v.level ? " on" : ""}`} onClick={() => pick(k)}>{bar(k, { base: 8, step: 6 })}</button>
-          ))}
-        </div>}
-        {!open && <div className="lvp-list">{list}</div>}
-        <button type="button" className="lvp-more" aria-expanded={open} onClick={() => setOpen(o => !o)}>{tr("setup.levels.more")}</button>
-      </div>
-      {open && <>
-        <table className="lvp-t">
-          <thead><tr><th />{levels.map(k => (
             <th key={k} className={k === v.level ? "cur" : ""}>
-              <button type="button" className={`lvp-col${k <= v.level ? " on" : ""}${k === v.level ? " cur" : ""}`} onClick={() => pick(k)}
-                aria-label={tr("setup.levels.level", { n: k })}>{bar(k, { base: 14, step: 12 })}<b>{k}</b></button>
-            </th>))}</tr></thead>
-          <tbody>{rows.flatMap((row, ri) => {
+              <button type="button" role="radio" aria-checked={k === v.level} className={`lvp-col${k <= v.level ? " on" : ""}${k === v.level ? " cur" : ""}`}
+                onClick={() => pick(k)} aria-label={tr("setup.levels.level", { n: k })}>{bar(k, { base: 14, step: 12 })}<b>{k}</b></button>
+            </th>))}
+        </tr></thead>
+        {open && <tbody>{rows.flatMap((row, ri) => {
             const hint = setupText(row.hint);
             const tr0 = (
               <tr key={row.id} className={row.group && rows[ri + 1]?.group === row.group ? "lvp-pair" : ""}>
@@ -64,12 +59,11 @@ export default function LevelsParam({ def, value, onChange }) {
             return info === row.id && hint
               ? [tr0, <tr key={`${row.id}-i`} className="lvp-info"><td colSpan={n + 1}><div>{hint}</div></td></tr>]
               : [tr0];
-          })}</tbody>
-        </table>
-        <div className="param-hint lvp-note">{changed.length
+          })}</tbody>}
+      </table>
+      {open && <div className="param-hint lvp-note">{changed.length
           ? tr("setup.levels.changedNote", { list: rows.filter(row => changed.includes(row.id)).map(row => `${on.has(row.id) ? "+" : "−"} ${row.group ? label(row) : lower(label(row))}`).join(", ") })
-          : tr("setup.levels.note")}</div>
-      </>}
+          : tr("setup.levels.note")}</div>}
     </div>
   );
 }
