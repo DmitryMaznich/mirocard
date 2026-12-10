@@ -29,3 +29,14 @@ All backgrounds keep the requested empty area free: no extra objects, animals or
 - sticker — **_2** / _1: yellow-orange star with a cream die-cut border. The border is close to white, so check the alpha cut-out. Both are equal; _2's colour is a little more saturated.
 
 Note: in every sprite the object is about 70–80 % of the frame, there's no shadow and only one colour.
+
+## Round 2 (2026-12-10): cube, sticker, bg_shelf with prompts from c15f768
+
+Model `gemini-3.1-flash-image`, `--tries=3`. Cube and sticker used style reference `pear_1` (`--ref`); shelf had none.
+Originals are kept this time as `raw/<id>_r<k>.jpg` (JPEG as returned), with WebP q88 copies here.
+
+- bg_shelf — **_r1**: level, thick shelf at ~75 % of the height, empty; window with curtain only in the far-left ~10 %, rest of the wall plain. _r2: thinner shelf, otherwise the same. _r3: window wider (~16 %), shelf higher (~65 %) and thin.
+- cube — **_r3**: calm teal-green, matte, top face clearly visible, only a faint brush texture. _r1: same colour, but visible wood-grain scratches (busier when small). _r2: almost straight-on front view, top face barely shows.
+- sticker — **_r1**: lemon yellow with no orange, light grey die-cut border (easier to cut out than round 1's cream border). _r2: lower points drift to orange. _r3: pale, greyish, a little dull.
+
+The pear reference carried the style over well: same gouache texture and soft light as round 1.
