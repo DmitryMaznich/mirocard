@@ -53,8 +53,10 @@ A wooden kitchen table seen from the front, a plain warm cream wall behind. On t
 wide, low, empty wicker basket that spans almost the whole width of the picture; its rim is at about 65%
 of the height. The basket is EMPTY.` },
   bg_shelf: { aspect: "16:9", text: `${BG}
-A plain light wall of a children's room. One long empty light-wood shelf crosses the whole picture
-horizontally; its top surface is at about 78% of the height. Nothing stands on the shelf.` },
+A calm children's room wall in a soft warm beige. At the far left edge a part of a window with a light
+curtain is visible (only in the left 15% of the picture, above the shelf). One long, thick, empty light-wood
+shelf crosses the whole picture horizontally, perfectly level, its top surface at about 72% of the height,
+with a soft shadow under it. Nothing stands on the shelf; the wall above the shelf in the middle stays plain.` },
   bg_plate: { aspect: "16:9", text: `${BG}
 A table with a plain linen tablecloth seen slightly from above. In the middle lies one very large, wide,
 oval, plain white-cream plate, filling about 80% of the width. The plate is EMPTY.` },
@@ -72,8 +74,9 @@ lighter belly, small dark eye, tiny beak, feet visible as if perched.` },
   pear:    { aspect: "1:1", text: `${SPRITE}
 One ripe yellow-green pear standing upright with a short brown stem and no leaf.` },
   cube:    { aspect: "1:1", text: `${SPRITE}
-One wooden toy building cube, painted soft orange-red, seen slightly from above so the top face shows,
-rounded edges, no letters or pictures on it.` },
+One wooden toy building cube, painted a calm muted teal-green (like #4f9a8a), matte paint, painted in the
+same soft gouache picture-book manner (not glossy, not 3D-rendered), seen slightly from above so the top
+face shows clearly, slightly rounded edges, no letters or pictures on it.` },
   cookie:  { aspect: "1:1", text: `${SPRITE}
 One round golden-brown shortbread cookie seen from above, a few tiny holes from a fork, no chocolate,
 no icing.` },
@@ -81,8 +84,9 @@ no icing.` },
 A small yellow duckling floating, in profile facing right, simple rounded shape, orange beak, the lower
 edge flat as if it sits on water (no water drawn).` },
   sticker: { aspect: "1:1", text: `${SPRITE}
-One sticker in the shape of a five-pointed star, warm yellow-orange, with a thin light border like a
-die-cut sticker, very slightly glossy.` },
+One flat paper sticker in the shape of a five-pointed star, clear lemon yellow (no orange at all), matte,
+painted in the same soft gouache picture-book manner (not glossy, not 3D), with a thin light-grey die-cut
+border.` },
 };
 
 function refPart(file) {
