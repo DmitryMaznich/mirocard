@@ -30,3 +30,15 @@
 .mx-cell.box.diff.has { background: #d97706; }
 .mx-note { font-size: .8rem; color: #537b75; line-height: 1.4; }
 .mx-note b { color: #b45309; }
+.mx-name { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #1a2e2b; text-align: left; cursor: pointer; }
+.mx-i { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #9fb7b2; color: #537b75; font-size: 12px; font-weight: 800; font-style: italic;
+  display: inline-flex; align-items: center; justify-content: center; font-family: Georgia, serif; }
+.mx-name.open .mx-i { background: #1c7a6e; border-color: #1c7a6e; color: #fff; }
+.mx-t tr.mx-info td { border-top: 0; height: auto; padding: 0 0 10px; }
+.mx-t tr.mx-info div { background: #f0f5f4; border-radius: 10px; padding: 10px 12px; font-size: .82rem; font-weight: 600; color: #3d5c58; line-height: 1.4; }
+.mx-cell.radio { border-radius: 50%; }
+.mx-t tbody tr:nth-child(2) td { border-top-style: dashed; }
+.mx-name { display: inline; line-height: 1.5; }
+.mx-i { vertical-align: 1px; margin-left: 4px; }
+.mx-t th:not(:first-child), .mx-t td:not(:first-child) { width: 42px; }
+@media (max-width: 560px) { .mx-t th:not(:first-child), .mx-t td:not(:first-child) { width: 40px; } .mx-col { height: 66px; } }

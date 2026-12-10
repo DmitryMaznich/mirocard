@@ -22869,6 +22869,18 @@ body { background: #eef0ef; }
 .mx-cell.box.diff.has { background: #d97706; }
 .mx-note { font-size: .8rem; color: #537b75; line-height: 1.4; }
 .mx-note b { color: #b45309; }
+.mx-name { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #1a2e2b; text-align: left; cursor: pointer; }
+.mx-i { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #9fb7b2; color: #537b75; font-size: 12px; font-weight: 800; font-style: italic;
+  display: inline-flex; align-items: center; justify-content: center; font-family: Georgia, serif; }
+.mx-name.open .mx-i { background: #1c7a6e; border-color: #1c7a6e; color: #fff; }
+.mx-t tr.mx-info td { border-top: 0; height: auto; padding: 0 0 10px; }
+.mx-t tr.mx-info div { background: #f0f5f4; border-radius: 10px; padding: 10px 12px; font-size: .82rem; font-weight: 600; color: #3d5c58; line-height: 1.4; }
+.mx-cell.radio { border-radius: 50%; }
+.mx-t tbody tr:nth-child(2) td { border-top-style: dashed; }
+.mx-name { display: inline; line-height: 1.5; }
+.mx-i { vertical-align: 1px; margin-left: 4px; }
+.mx-t th:not(:first-child), .mx-t td:not(:first-child) { width: 42px; }
+@media (max-width: 560px) { .mx-t th:not(:first-child), .mx-t td:not(:first-child) { width: 40px; } .mx-col { height: 66px; } }
 </style><body><div class="screen">
   <div class="screen-header">
     <button class="back-btn">‹</button>
@@ -22905,24 +22917,31 @@ body { background: #eef0ef; }
   </div>
 </div>
 <script>// rows: difficulties, each switched on from a level; the hint chain: «без кружка» ⇒ «знак ставит ребёнок», «без подписей» ⇒ both
+// «до 5» / «до 10»: one of the two, always (a radio pair, owner 2026-12-10)
 const ROWS = [
-  { k: "ten", t: "Числа до 10", off: "иначе до 5", from: 2 },
-  { k: "sign", t: "Знак ставит ребёнок", off: "иначе встаёт сам", from: 3 },
-  { k: "nocircle", t: "Без кружка «больше — меньше»", from: 4, needs: ["sign"] },
-  { k: "extra", t: "Лишнее число в тексте", from: 4 },
-  { k: "bare", t: "Без подписей в решении", from: 5, needs: ["sign", "nocircle"] },
-  { k: "word", t: "Ответ словом", off: "груша · груши · груш", from: 5 },
+  { k: "five", t: "до 5", from: 1, to: 1, pair: "ten", i: "Все числа задачи и ответ — не больше 5." },
+  { k: "ten", t: "до 10", from: 2, pair: "five", i: "Числа задачи и ответ — до 10." },
+  { k: "sign", t: "Знак ставит ребёнок", from: 3, i: "Без галочки знак «+» или «−» встаёт в пример сам, как только ребёнок сдвинул кружок «меньше — больше». С галочкой — ребёнок ставит его на клавишах." },
+  { k: "nocircle", t: "Без кружка", from: 4, needs: ["sign"], i: "Строки «Стало больше / меньше» с кружком нет: ребёнок сразу выбирает знак. Включает «Знак ставит ребёнок»." },
+  { k: "extra", t: "Лишнее число", from: 4, i: "Первой строкой в задаче — число, которое для решения не нужно (например, возраст героя). Нажатое, оно на миг сереет и не уходит в решение." },
+  { k: "bare", t: "Без подписей", from: 5, needs: ["sign", "nocircle"], i: "В решении нет строк «Было», «Сколько взяла?»: числа встают прямо в пример. Проверка одна, в конце. Включает две строки выше." },
+  { k: "word", t: "Ответ словом", from: 5, i: "После верного примера ребёнок выбирает слово ответа: «груша · груши · груш» — согласует слово с числом. Чаще ответы 1–4, где слово отличается от слова в вопросе. Это речевая задача, не математическая." },
 ];
 const NAMES = ["самый лёгкий", "лёгкий", "средний", "трудный", "самый трудный"];
 const root = document.getElementById("mx"), head = root.querySelector("thead tr"), body = root.querySelector("tbody");
-const preset = n => Object.fromEntries(ROWS.map(r => [r.k, r.from <= n]));
+const inLevel = (r, n) => r.from <= n && (r.to ?? 9) >= n;
+const preset = n => Object.fromEntries(ROWS.map(r => [r.k, inLevel(r, n)]));
 let level = +new URLSearchParams(location.search).get("level") || 3, v = preset(level);
 for (let n = 1; n <= 5; n++) { const th = document.createElement("th"); th.innerHTML = `<button type="button" class="mx-col" data-n="${n}"><i style="height:${14 + (n - 1) * 12}px"></i><b>${n}</b></button>`; head.append(th); }
-ROWS.forEach(r => { const tr = document.createElement("tr"); tr.innerHTML = `<td>${r.t}${r.off ? `<small>${r.off}</small>` : ""}</td>` + [1, 2, 3, 4, 5].map(n => `<td data-n="${n}"><button type="button" class="mx-cell" data-k="${r.k}" data-n="${n}">✓</button></td>`).join(""); body.append(tr); });
+let open = null;
+ROWS.forEach(r => { const tr = document.createElement("tr"); tr.innerHTML = `<td><button type="button" class="mx-name" data-info="${r.k}">${r.t}<span class="mx-i">i</span></button></td>` + [1, 2, 3, 4, 5].map(n => `<td data-n="${n}"><button type="button" class="mx-cell" data-k="${r.k}" data-n="${n}">✓</button></td>`).join(""); body.append(tr); });
 root.addEventListener("click", e => {
   const col = e.target.closest(".mx-col"); if (col) { level = +col.dataset.n; v = preset(level); return draw(); }
+  const inf = e.target.closest("[data-info]"); if (inf) { open = open === inf.dataset.info ? null : inf.dataset.info; return draw(); }
   const c = e.target.closest(".mx-cell"); if (!c || +c.dataset.n !== level) return;
-  const k = c.dataset.k, on = !v[k]; v[k] = on;
+  const k = c.dataset.k, row = ROWS.find(r => r.k === k);
+  if (row.pair) { if (v[k]) return; v[k] = true; v[row.pair] = false; return draw(); }
+  const on = !v[k]; v[k] = on;
   if (on) (ROWS.find(r => r.k === k).needs ?? []).forEach(x => v[x] = true);
   else ROWS.filter(r => r.needs?.includes(k)).forEach(r => v[r.k] = false);
   draw();
@@ -22933,12 +22952,16 @@ function draw() {
   root.querySelectorAll(".mx-col").forEach(b => { const n = +b.dataset.n; b.classList.toggle("on", n <= level); b.classList.toggle("cur", n === level); b.parentNode.classList.toggle("cur", n === level); });
   root.querySelectorAll("tbody td[data-n]").forEach(td => td.classList.toggle("cur", +td.dataset.n === level));
   root.querySelectorAll(".mx-cell").forEach(c => { const n = +c.dataset.n, r = ROWS.find(x => x.k === c.dataset.k), mine = n === level;
-    c.classList.toggle("box", mine); c.classList.toggle("has", mine ? v[r.k] : r.from <= n); c.classList.toggle("diff", mine && v[r.k] !== p[r.k]);
+    c.classList.toggle("box", mine); c.classList.toggle("has", mine ? v[r.k] : inLevel(r, n)); c.classList.toggle("radio", !!r.pair); c.classList.toggle("diff", mine && v[r.k] !== p[r.k]);
     c.setAttribute("aria-pressed", mine ? v[r.k] : ""); });
+  body.querySelectorAll(".mx-info").forEach(x => x.remove());
+  root.querySelectorAll(".mx-name").forEach(b => b.classList.toggle("open", b.dataset.info === open));
+  if (open) { const r = ROWS.find(x => x.k === open), tr = body.querySelector(`[data-info="${open}"]`).closest("tr"), info = document.createElement("tr");
+    info.className = "mx-info"; info.innerHTML = `<td colspan="6"><div>${r.i}</div></td>`; tr.after(info); }
   const now = root.querySelector(".mx-now"); now.classList.toggle("custom", diffs.length > 0);
   now.textContent = `Уровень ${level} · ${NAMES[level - 1]}${diffs.length ? " · изменён" : ""}`;
   root.querySelector(".mx-note").innerHTML = diffs.length
-    ? `Изменено вручную: <b>${diffs.map(r => (v[r.k] ? "+ " : "− ") + r.t.toLowerCase()).join(", ")}</b>. Нажмите на столбик, чтобы вернуть уровень.`
+    ? `Изменено вручную: <b>${diffs.map(r => (v[r.k] ? "+ " : "− ") + (r.pair ? r.t : r.t.toLowerCase())).join(", ")}</b>. Нажмите на столбик, чтобы вернуть уровень.`
     : "Нажмите на столбик — галочки выставятся по уровню. Галочки в выбранном столбике можно снять или поставить.";
 }
 draw();
