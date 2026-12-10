@@ -1,5 +1,5 @@
 // «Сложность» — the "levels" mode param (src/shared/utils/levelsParam.js). The scale is the table's header and never
-// changes size or place; folded, the names column holds what is on; «Подробно» opens the table's rows — levels × difficulties with ticks, the chosen
+// changes size or place; no level name or summary (owner: the bars are numbered, the preview below shows the task); «Подробно» opens the table's rows — levels × difficulties with ticks, the chosen
 // column editable, rows changed by hand marked. Folded by default every time (owner, 2026-12-10).
 import { useState } from "react";
 import { changedRows, chooseLevel, levelCount, levelRows, normalizeLevels, toggleRow } from "@/shared/utils/levelsParam.js";
@@ -14,24 +14,19 @@ export default function LevelsParam({ def, value, onChange }) {
   const v = normalizeLevels(def, value), n = levelCount(def), rows = def.rows ?? [];
   const on = new Set(v.on), own = new Set(levelRows(def, v.level)), changed = changedRows(def, v);
   const label = row => setupText(row.label) || row.id;
-  const name = n === 5 ? tr(`setup.levels.name${v.level}`) : "";
   const levels = Array.from({ length: n }, (_, i) => i + 1);
   const bar = (k, size) => <i style={{ height: `${size.base + (k - 1) * size.step}px` }} />;
   const pick = k => onChange(chooseLevel(def, k));
-  const list = rows.filter(row => on.has(row.id)).map(row => row.group ? label(row) : lower(label(row))).join(" · ") || tr("setup.levels.none");
 
   return (
     <div className={`param-row param-row--block lvp${open ? " lvp--open" : ""}`}>
       <div className="lvp-head">
         <span className="param-label">{setupText(def.label)}</span>
-        <span className={`lvp-now${changed.length ? " lvp-now--changed" : ""}`}>
-          {tr("setup.levels.level", { n: v.level })}{name ? ` · ${name}` : ""}{changed.length ? ` · ${tr("setup.levels.changed")}` : ""}
-        </span>
+        {changed.length ? <span className="lvp-now lvp-now--changed">{tr("setup.levels.changed")}</span> : null}
       </div>
       <table className="lvp-t">
         <thead><tr>
           <th className="lvp-corner">
-            {!open && <div className="lvp-list">{list}</div>}
             <button type="button" className="lvp-more" aria-expanded={open} onClick={() => setOpen(o => !o)}>{tr("setup.levels.more")}</button>
           </th>
           {levels.map(k => (
