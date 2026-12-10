@@ -200,3 +200,7 @@
 .wq-wp.wq-ph .wq-key { height: 52px; }
 .wq-wp.wq-ph .wq-key.wq-sign { height: 60px; }
 .wq-wp.wq-ph .wq-go { height: 50px; }
+
+/* setup-screen preview (demo): a still frame, nothing reacts */
+.wq-wp.wq-demo { pointer-events: none; user-select: none; }
+.wq-wp.wq-demo .wq-again { display: none; }

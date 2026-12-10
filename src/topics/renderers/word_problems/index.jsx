@@ -77,14 +77,18 @@ function Slider({ value, pos, hint, active, onChoose }) {
 const fresh = () => ({ v: {}, active: "a", used: {}, here: null, nope: null, hint: null, pos: null, signHint: null, arrive: false,
   solved: false, wordStage: false, wordMiss: 0, nopeWord: null, wordHint: null });
 
-export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, interactionDisabled, onCorrect, onStreakReset, onAdvance }) {
+// `demo`: a still frame for the setup screen's preview — «было» already taken from the text, the next step waiting,
+// nothing reacts to taps (remount with a new key when the settings change)
+const demoState = (task, step) => ({ ...fresh(), v: { a: String(task.a) }, used: { a: true }, active: step <= 2 ? "dir" : "sign" });
+
+export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, interactionDisabled, onCorrect, onStreakReset, onAdvance, demo = false }) {
   const legacy = stepOf(task.type);
   const step = Math.min(4, task.step ?? legacy);
   const word = task.word ?? legacy === 5;
   const S = SCENES[task.scene], I = ITEMS[S.item];
   const answer = task.op === "+" ? task.a + task.b : task.a - task.b;
   const order = step <= 2 ? ["a", "dir", "sign", "b", "ans"] : ["a", "sign", "b", "ans"];
-  const [st, setSt] = useState(fresh);
+  const [st, setSt] = useState(() => demo ? demoState(task, step) : fresh());
   const [phase, setPhase] = useState("before");
   const [counting, setCounting] = useState(false);
   const [wide, setWide] = useState(false);
@@ -124,7 +128,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const set = patch => setSt(prev => ({ ...prev, ...(typeof patch === "function" ? patch(prev) : patch) }));
   const nextOf = v => order.find(k => !v[k]) || "ans";
   const playAfter = () => requestAnimationFrame(() => requestAnimationFrame(() => setPhase("after")));
-  const locked = interactionDisabled || st.solved;
+  const locked = demo || interactionDisabled || st.solved;
 
   function tapToken(role) {
     if (locked) return;
@@ -295,7 +299,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     </div>
   );
   return (
-    <div ref={root} className={cx("wp", wide ? "tab" : "ph")} data-step={step}>
+    <div ref={root} className={cx("wp", wide ? "tab" : "ph", demo && "demo")} data-step={step} aria-hidden={demo || undefined}>
       <div className={cx("wp-body")}>
         {wide
           ? <><div className={cx("wp-left")}>{story}</div><div className={cx("wp-right")}>{sol}{pad}</div></>

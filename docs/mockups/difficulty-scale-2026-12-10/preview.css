@@ -1,0 +1,11 @@
+/* предпросмотр задачи под настройками (макет) */
+.pv-cap { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #7a9e9a; margin: 4px 0 6px; }
+.pv-frame { position: relative; width: 100%; overflow: hidden; border-radius: 14px; border: 1px solid #dfe8e6; background: #f6f3ec; }
+.pv-inner { position: absolute; left: 0; top: 0; width: 390px; height: 640px; transform-origin: 0 0; display: flex; flex-direction: column; }
+.pv-inner > * { flex: 1; min-height: 0; }
+.pv-phone { border-top: 1px dashed #d6e2df; padding-top: 8px; }
+.pv-phone summary { font-weight: 800; color: #1c7a6e; font-size: .9rem; cursor: pointer; padding: 6px 0; list-style: none; }
+.pv-phone summary::after { content: " ▾"; }
+.pv-phone[open] summary::after { content: " ▴"; }
+.pv-phone .pv-box { margin-top: 6px; }
+@media (min-width: 768px) { .pv-phone { display: none; } }

@@ -40,6 +40,7 @@ function draw() {
   root.querySelectorAll(".mx-name").forEach(b => b.classList.toggle("open", b.dataset.info === open));
   if (open) { const r = ROWS.find(x => x.k === open), tr = body.querySelector(`[data-info="${open}"]`).closest("tr"), info = document.createElement("tr");
     info.className = "mx-info"; info.innerHTML = `<td colspan="6"><div>${r.i}</div></td>`; tr.after(info); }
+  window.dispatchEvent(new CustomEvent("mx-change", { detail: { ...v } }));
   const now = root.querySelector(".mx-now"); now.classList.toggle("custom", diffs.length > 0);
   now.textContent = `Уровень ${level} · ${NAMES[level - 1]}${diffs.length ? " · изменён" : ""}`;
   root.querySelector(".mx-note").innerHTML = diffs.length
