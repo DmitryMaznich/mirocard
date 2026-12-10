@@ -1,0 +1,25 @@
+/* Шкала «Сложность» — общий элемент экрана настройки (макет) */
+.lvl { gap: 10px; }
+.lvl-bars { display: flex; align-items: flex-end; gap: 8px; width: 100%; height: 86px; }
+.lvl-bar { flex: 1; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px;
+  height: 100%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lvl-bar i { display: block; border-radius: 7px; background: #e3ebe9; border: 1.5px solid #c8d4d2; transition: background .2s, border-color .2s; }
+.lvl-bar b { font-size: .8rem; color: #7a9e9a; font-weight: 800; text-align: center; }
+.lvl-bar.on i { background: #1c7a6e; border-color: #1c7a6e; }
+.lvl-bar.cur b { color: #1c7a6e; }
+.lvl.custom .lvl-bar.on i { background: #fff; border: 2px dashed #1c7a6e; }
+.lvl-now { font-weight: 800; color: #1a2e2b; font-size: 1rem; }
+.lvl-now small { display: block; font-weight: 600; color: #537b75; font-size: .82rem; margin-top: 2px; }
+.lvl-has { display: flex; flex-wrap: wrap; gap: 6px; }
+.lvl-has span { padding: 4px 10px; border-radius: 999px; background: #f0f5f4; color: #3d5c58; font-size: .82rem; font-weight: 700; }
+.lvl-has span.new { background: #dff0ec; color: #145c53; box-shadow: inset 0 0 0 1.5px #1c7a6e; }
+.lvl-fine-toggle { align-self: flex-start; border: 0; background: none; color: #1c7a6e; font: inherit; font-weight: 800; font-size: .9rem; padding: 6px 0; cursor: pointer; }
+.lvl-fine-toggle[aria-expanded="true"] span { display: inline-block; transform: rotate(180deg); }
+.lvl-fine { display: flex; flex-direction: column; gap: 12px; width: 100%; padding-top: 10px; border-top: 1px dashed #d6e2df; }
+.lvl-fine .lvl-f-label { font-weight: 700; font-size: .88rem; color: #1a2e2b; margin-bottom: 6px; }
+.lvl-fine .lvl-f-label em { font-style: normal; color: #1c7a6e; font-size: .75rem; margin-left: 6px; }
+.lvl-fine .param-enum-group { flex-wrap: wrap; }
+.lvl { flex-direction: column; align-items: stretch; }
+.lvl-fine[hidden] { display: none; }
+.lvl-bars { max-width: 520px; }
+.lvl-fine-toggle { align-self: flex-start; }
