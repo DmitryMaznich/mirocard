@@ -77,9 +77,14 @@ function Slider({ value, pos, hint, active, onChoose }) {
 const fresh = () => ({ v: {}, active: "a", used: {}, here: null, nope: null, hint: null, pos: null, signHint: null, arrive: false,
   solved: false, wordStage: false, wordMiss: 0, nopeWord: null, wordHint: null });
 
-// `demo`: a still frame for the setup screen's preview — «было» already taken from the text, the next step waiting,
-// nothing reacts to taps (remount with a new key when the settings change)
-const demoState = (task, step) => ({ ...fresh(), v: { a: String(task.a) }, used: { a: true }, active: step <= 2 ? "dir" : "sign" });
+// `demo`: a still frame for the setup screen's preview — the text without the picture, the solution, the keys row.
+// The frame is the moment the settings differ most: «было» taken from the text; with the circle it is already moved,
+// and the sign has either come by itself (s1, «сколько взяла?» next) or waits for the «+ −» keys (s2–s4).
+// Nothing reacts to taps; remount with a new key when the settings change.
+const dirOf = op => op === "+" ? "up" : "down";
+const demoState = (task, step) => step === 1
+  ? { ...fresh(), v: { a: String(task.a), dir: dirOf(task.op), sign: task.op }, used: { a: true }, active: "b" }
+  : { ...fresh(), v: { a: String(task.a), ...(step === 2 && { dir: dirOf(task.op) }) }, used: { a: true }, active: "sign" };
 
 export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, interactionDisabled, onCorrect, onStreakReset, onAdvance, demo = false }) {
   const legacy = stepOf(task.type);

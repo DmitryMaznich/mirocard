@@ -203,4 +203,7 @@
 
 /* setup-screen preview (demo): a still frame, nothing reacts */
 .wq-wp.wq-demo { pointer-events: none; user-select: none; }
-.wq-wp.wq-demo .wq-again { display: none; }
+.wq-wp.wq-demo .wq-again, .wq-wp.wq-demo .wq-wp-scene { display: none; }
+/* the frame takes its content's height (the setup screen scales it to fit) */
+.wq-wp.wq-demo, .wq-wp.wq-demo .wq-wp-body { height: auto; flex: none; }
+.wq-wp.wq-demo .wq-wp-scroll { overflow: visible; flex: none; }

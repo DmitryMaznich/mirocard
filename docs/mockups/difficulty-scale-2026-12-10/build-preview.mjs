@@ -17,13 +17,13 @@ const pics = import.meta.glob("../tools/word_problems/media/scenes/*.webp", { ea
 const url = p => Object.entries(pics).find(([k]) => k.endsWith("/" + p.split("/").pop()))?.[1];
 const load = async (_id, p) => url(p);
 const roots = [...document.querySelectorAll("[data-pv]")].map(box => ({ box, root: createRoot(box.querySelector(".pv-inner")) }));
-function fit() { roots.forEach(({ box }) => { const f = box.querySelector(".pv-frame"), k = f.clientWidth / 390; box.querySelector(".pv-inner").style.transform = "scale(" + k + ")"; f.style.height = Math.round(640 * k) + "px"; }); }
+function fit() { roots.forEach(({ box }) => { const f = box.querySelector(".pv-frame"), k = f.clientWidth / 390; box.querySelector(".pv-inner").style.transform = "scale(" + k + ")"; f.style.height = Math.ceil(box.querySelector(".pv-inner").offsetHeight * k) + "px"; }); }
 function show(v) {
   const step = v.bare ? 4 : v.nocircle ? 3 : v.sign ? 2 : 1;
   const task = { type: "word_problem_change", step, word: !!v.word, extra: !!v.extra, scene: "basket", op: "−", a: v.five ? 5 : 7, b: 2, x: 6, conceptId: "basket", cardId: "basket" };
   const key = JSON.stringify(task);
   roots.forEach(({ root }) => root.render(<WordProblems key={key} task={task} topicId="word_problems" loadTopicFileUrl={load} demo />));
-  requestAnimationFrame(fit);
+  requestAnimationFrame(fit); setTimeout(fit, 300);
 }
 addEventListener("mx-change", e => show(e.detail)); addEventListener("resize", fit);
 document.querySelector(".pv-phone")?.addEventListener("toggle", () => requestAnimationFrame(fit));
