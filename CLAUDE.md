@@ -272,7 +272,7 @@ ignored in some sandboxes, use Playwright instead when a screenshot's exact widt
 
 Текстовые задачи «было → изменилось → стало» для детей с РАС, которые уже читают и считают. Согласовано с владельцем:
 числа нажимают в тексте, «Стало (больше/меньше)» — слайдер в одной строке со знаком (оранжевый/синий, не зелёный/красный),
-4 ступени, сцены-слои с подстановкой чисел. **Read `docs/word-problems-review.md` first**; макет
+4 ступени, сцены-слои с подстановкой чисел. **Read `docs/word-problems-review.md` first**; задание дизайнеру `docs/word-problems-design-brief.md`; макет
 `docs/mockups/word-problems-2026-12-08/index.html`.
 
 ## Листы по математике (math_tests) — new topic (started 2026-11-11)
