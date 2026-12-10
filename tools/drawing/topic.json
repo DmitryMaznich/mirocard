@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.60.0",
+    "version": "0.61.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -888,6 +888,14 @@
       "label": "Домик в горах",
       "image": "media/mountain_cabin.svg",
       "lessonFile": "lessons/mountain_cabin.json"
+    },
+    {
+      "id": "baby_elephant_hill",
+      "conceptId": "baby_elephant_hill",
+      "primary": true,
+      "label": "Слонёнок на горке",
+      "image": "media/baby_elephant_hill.svg",
+      "lessonFile": "lessons/baby_elephant_hill.json"
     },
     {
       "id": "first_lines:short_line",
