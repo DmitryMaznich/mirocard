@@ -37,7 +37,7 @@
 
   /* решение в одну строку: столбцы «было | стало (переключатель → знак) | изменилось | = | ответ» */
   .sol { display: grid; justify-content: center; align-items: end; column-gap: var(--cg); }
-  .sol .lbl { align-self: end; text-align: center; font-weight: 900; line-height: 1.15; color: #34504c; padding-bottom: 8px; }
+  .sol .lbl { align-self: center; text-align: center; font-weight: 900; line-height: 1.15; color: #34504c; padding-bottom: 8px; }
   .sol .lbl.on { color: var(--teal-dark); }
   .sol .col-on { background: #eef7f3; border-radius: 14px; }
   .cell { width: var(--cw); height: var(--ch); display: grid; place-items: center; border: 2px solid #d9ddd6; border-radius: 13px; background: #fff; font-weight: 900; font-size: var(--cf); justify-self: center; }
@@ -59,6 +59,17 @@
   .vs.down .z.up { color: transparent; }
   .vs.down .knob { top: calc(100% - var(--kn) / 2 - 3px); border-color: var(--less); color: var(--less); }
   .vs.down .z.dn { top: 0; bottom: auto; height: calc(100% - var(--kn) - 4px); }
+  /* горизонтальный переключатель в строке подписей: слева «меньше» (синий), справа «больше» (оранжевый) */
+  .hs { justify-self: center; align-self: center; position: relative; width: var(--hw); height: var(--hh); border-radius: 999px; border: 2px solid #d6dcd8;
+    background: linear-gradient(90deg, var(--less-soft) 50%, var(--more-soft) 50%); }
+  .hs .w { position: absolute; top: 50%; transform: translate(-50%, -50%); font-weight: 800; font-size: var(--vf); color: #8c9896; white-space: nowrap; }
+  .hs .w.l { left: calc((var(--hw) - var(--hh)) / 4 + 1px); } .hs .w.r { left: calc(var(--hw) - (var(--hw) - var(--hh)) / 4 - 1px); }
+  .hs .knob { position: absolute; top: 50%; left: 50%; width: calc(var(--hh) - 6px); aspect-ratio: 1; border-radius: 50%; background: #fff; border: 2.5px solid var(--teal); color: var(--teal);
+    transform: translate(-50%, -50%); display: grid; place-items: center; font-size: calc(var(--hh) * .28); letter-spacing: -2px; box-shadow: 0 2px 0 #c3cfcb; }
+  .hs.active { border-color: var(--teal); box-shadow: 0 0 0 3px #d4ebe4; }
+  .hs.down { background: var(--less-bg); } .hs.down .w.r { opacity: 0; }
+  .hs.down .w.l { left: calc(var(--hh) + (var(--hw) - var(--hh)) / 2 - 4px); color: var(--ink); font-weight: 900; }
+  .hs.down .knob { left: calc(var(--hh) / 2); border-color: var(--less); color: var(--less); letter-spacing: 0; }
   .arrow { justify-self: center; width: 4px; height: 14px; background: var(--teal); position: relative; margin: 2px 0 4px; }
   .arrow::after { content: ""; position: absolute; left: -6px; bottom: -8px; border: 8px solid transparent; border-top-color: var(--teal); border-bottom: 0; }
   .arrow.off { background: #dfe4e1; } .arrow.off::after { border-top-color: #dfe4e1; }
@@ -78,12 +89,12 @@
   .go.dis { opacity: .4; }
 
   /* устройства */
-  .ph { --cw: 54px; --ch: 50px; --cf: 28px; --cg: 8px; --colw: 74px; --vw: 70px; --vh: 100px; --kn: 38px; --vf: 13px; --kh: 50px; }
+  .ph { --cw: 54px; --ch: 50px; --cf: 28px; --cg: 6px; --colw: 56px; --hw: 142px; --hh: 40px; --vf: 12.5px; --kh: 50px; }
   .ph .body { flex-direction: column; } .ph .scroll { flex: 1; min-height: 0; overflow: hidden; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
   .ph .story { padding: 6px 12px 10px; } .ph .h { font-size: 16px; } .ph .text { font-size: 18px; line-height: 1.45; } .ph .q { font-size: 17px; margin: 4px 0 6px; }
   .ph .solc { padding: 8px 8px 10px; } .ph .sol .lbl { font-size: 13px; } .ph .ansline { margin-top: 10px; padding: 8px 6px 0; font-size: 21px; }
 
-  .pt { --cw: 82px; --ch: 74px; --cf: 40px; --cg: 18px; --colw: 130px; --vw: 104px; --vh: 150px; --kn: 56px; --vf: 19px; --kh: 58px; }
+  .pt { --cw: 82px; --ch: 74px; --cf: 40px; --cg: 18px; --colw: 130px; --hw: 220px; --hh: 56px; --vf: 19px; --kh: 58px; }
   .pt .body { flex-direction: column; } .pt .scroll { flex: 1; min-height: 0; overflow: hidden; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
   .pt .story { display: grid; grid-template-columns: 1fr 55%; grid-template-areas: "h h" "tq sc"; gap: 6px 18px; align-items: center; padding: 14px 18px 18px; }
   .pt .story > .h { grid-area: h; } .pt .tq { grid-area: tq; } .pt .scene { grid-area: sc; }
@@ -91,7 +102,7 @@
   .pt .solc { padding: 14px 18px 18px; } .pt .sol .lbl { font-size: 20px; } .pt .ansline { margin-top: 16px; padding: 12px 10px 0; font-size: 32px; }
   .pt .pad { margin: 0 14px 14px; border-radius: 18px; padding: 14px 18px; }
 
-  .ls { --cw: 78px; --ch: 70px; --cf: 40px; --cg: 14px; --colw: 120px; --vw: 100px; --vh: 140px; --kn: 52px; --vf: 18px; --kh: 58px; }
+  .ls { --cw: 78px; --ch: 70px; --cf: 40px; --cg: 14px; --colw: 110px; --hw: 200px; --hh: 52px; --vf: 18px; --kh: 58px; }
   .ls .body { gap: 14px; padding: 14px; } .ls .left { width: 50%; display: flex; } .ls .right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
   .ls .story { flex: 1; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; }
   .ls .h { font-size: 24px; } .ls .text { font-size: 29px; line-height: 1.45; } .ls .q { font-size: 25px; margin-top: 10px; }
@@ -111,7 +122,7 @@
 <script>
 const IMG = "../../../tools/word_problems/media/scenes/";
 const STEPS = {
-  1: "Ступень 1 — с переключателем: ребёнок двигает «больше/меньше», знак приходит под ним сам.",
+  1: "Ступень 1 — с переключателем: ребёнок двигает «меньше / больше» (он в одной строке с подписями), знак приходит под ним сам.",
   2: "Ступень 2 — с переключателем, знак ставит ребёнок (клавиши + −).",
   3: "Ступень 3 — без переключателя: над знаком подпись «Знак», знак ставит ребёнок.",
   4: "Ступень 4 — без подписей: та же строка, подписи над клетками убраны; всё проверяется кнопкой «Проверить».",
@@ -143,15 +154,15 @@ function solHTML(s) {
   // the labels of «было» and «изменилось» sit right above their cells; «Стало» above the switch (steps 1–2)
   const L = (k, t, extra = "") => lab ? `<div class="lbl${on(k) || (k === "sign" && on("dir")) ? " on" : ""}"${extra}>${t}</div>` : "<div></div>";
   const E = "<div></div>";
+  // one row of labels at one height; on steps 1–2 the «больше / меньше» switch stands in that row over the sign
   const top = step <= 2
-    ? [E, L("sign", "Стало"), E, E, E,
-       L("a", "Было"), `<div class="vs${s.dir ? " down" : ""}${on("dir") ? " active" : ""}"><div class="z up">больше</div><div class="z dn">меньше</div><div class="knob">${s.dir ? "▼" : "↕"}</div></div>`, L("b", "Сколько<br>взяла?"), E, E,
+    ? [L("a", "Было"), `<div class="hs${s.dir ? " down" : ""}${on("dir") ? " active" : ""}"><span class="w l">меньше</span><span class="w r">больше</span><span class="knob">${s.dir ? "◀" : "◀▶"}</span></div>`, L("b", "Сколько<br>взяла?"), E, E,
        E, `<div class="arrow${s.sign ? "" : " off"}"></div>`, E, E, E]
     : [L("a", "Было"), L("sign", "Знак"), L("b", "Сколько<br>взяла?"), E, E];
   const cells = [cell("a", s.a), cell("sign", s.sign), cell("b", s.b), `<div class="eqs">=</div>`,
     `<div class="cell ans${on("ans") ? " on" : ""}${s.done ? " ok" : ""}">${s.ans}</div>`];
   const labels = top, sw = [];
-  const grid = `<div class="sol" style="grid-template-columns:repeat(3,minmax(var(--colw),auto)) auto auto">${labels.join("")}${sw.join("")}${cells.join("")}</div>`;
+  const grid = `<div class="sol" style="grid-template-columns:minmax(var(--colw),auto) minmax(var(--colw),auto) minmax(var(--colw),auto) auto auto">${labels.join("")}${sw.join("")}${cells.join("")}</div>`;
   return `<div class="card solc${s.done ? " win" : ""}"><div class="h">Решение</div><div class="gap"></div>${grid}
     <div class="ansline"><span class="h">Ответ:</span><span class="v">${s.done ? "<b>5</b> груш." : ""}</span></div></div>`;
 }
