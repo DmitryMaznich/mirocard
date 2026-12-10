@@ -19,6 +19,7 @@ const ERASE = <svg viewBox="0 0 32 32"><path d="M11 7 H27 a2 2 0 0 1 2 2 V23 a2 
 const Conn = ({ on }) => <svg className={cx("conn", on && "on")} viewBox="0 0 54 24"><rect x="1" y="9" width="36" height="6" rx="3" /><path d="M33 1.5 L53 12 L33 22.5Z" strokeLinejoin="round" /></svg>;
 const KEYS = ["1", "2", "3", "4", "5", "erase", "6", "7", "8", "9", "0"];
 const WIDE = 820; // px of the renderer's own width: two columns (tablet) from here
+const PORT = 600; // narrower than WIDE but from here: a portrait tablet — tablet sizes, one column, text beside the picture
 
 /* Pictures of the task's scene as URLs (blob: from the installed deck). */
 function useScenePictures(scene, topicId, loadTopicFileUrl) {
@@ -81,6 +82,16 @@ const fresh = () => ({ v: {}, active: "a", used: {}, here: null, nope: null, hin
 // The frame is the moment the settings differ most: «было» taken from the text; with the circle it is already moved,
 // and the sign has either come by itself (s1, «сколько взяла?» next) or waits for the «+ −» keys (s2–s4).
 // Nothing reacts to taps; remount with a new key when the settings change.
+// a number never stands alone at the start of a line: it is glued to the word after it («2 печенья»)
+const glue = parts => parts.reduce((out, part) => {
+  const prev = out[out.length - 1];
+  if (typeof part === "string" && prev && typeof prev !== "string" && prev.after === undefined) {
+    const m = part.match(/^(\s*\S+)([\s\S]*)$/);
+    out[out.length - 1] = { ...prev, after: m ? m[1] : part };
+    if (m && m[2]) out.push(m[2]);
+  } else out.push(part);
+  return out;
+}, []);
 const dirOf = op => op === "+" ? "up" : "down";
 const demoState = (task, step) => step === 1
   ? { ...fresh(), v: { a: String(task.a), dir: dirOf(task.op), sign: task.op }, used: { a: true }, active: "b" }
@@ -96,7 +107,8 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const [st, setSt] = useState(() => demo ? demoState(task, step) : fresh());
   const [phase, setPhase] = useState("before");
   const [counting, setCounting] = useState(false);
-  const [wide, setWide] = useState(false);
+  const [layout, setLayout] = useState("ph"); // "tab" | "port" | "ph"
+  const wide = layout === "tab";
   const root = useRef(null), sceneBox = useRef(null), timers = useRef([]);
   const urls = useScenePictures(task.scene, topicId, loadTopicFileUrl);
   const lines = useMemo(() => storyLines({ ...task, step, extra: task.extra ?? legacy >= 3 }), [task, step, legacy]);
@@ -106,7 +118,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
 
   useLayoutEffect(() => {
     const el = root.current; if (!el) return undefined;
-    const measure = () => setWide(el.clientWidth >= WIDE);
+    const measure = () => setLayout(el.clientWidth >= WIDE ? "tab" : el.clientWidth >= PORT ? "port" : "ph");
     measure();
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
     ro?.observe(el);
@@ -128,7 +140,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     const below = tr.bottom - sr.bottom + 8, above = sr.top - tr.top + 8;
     const dy = below > 0 ? below : above > 0 ? -above : 0;
     if (dy) sc.scrollBy?.({ top: dy, behavior: "smooth" });
-  }, [st, wide]);
+  }, [st, layout]);
 
   const set = patch => setSt(prev => ({ ...prev, ...(typeof patch === "function" ? patch(prev) : patch) }));
   const nextOf = v => order.find(k => !v[k]) || "ans";
@@ -255,20 +267,22 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const story = (
     <div className={cx("wp-story")}>
       <div className={cx("wp-h")}>Задача</div>
+      <div className={cx("wp-tq")}>
       <div className={cx("wp-text")}>
         {lines.map((parts, i) => (
-          <p key={i}>{parts.map((part, j) => typeof part === "string" ? part : (
-            <button type="button" key={j} data-tok={part.tok} onClick={() => tapToken(part.tok)}
-              className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</button>
+          <p key={i}>{glue(parts).map((part, j) => typeof part === "string" ? part : (
+            <span key={j} className={cx("nw")}><button type="button" data-tok={part.tok} onClick={() => tapToken(part.tok)}
+              className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</button>{part.after}</span>
           ))}</p>
         ))}
+      </div>
+      <div className={cx("wp-q")}>{S.q(task.op)}</div>
       </div>
       <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
         <div ref={sceneRef} dangerouslySetInnerHTML={{ __html: svg }} />
         <span className={cx("chip")}>{phase === "after" ? "Стало" : "Было"}</span>
         <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
       </div>
-      <div className={cx("wp-q")}>{S.q(task.op)}</div>
     </div>
   );
   const sol = (
@@ -304,7 +318,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     </div>
   );
   return (
-    <div ref={root} className={cx("wp", wide ? "tab" : "ph", demo && "demo")} data-step={step} aria-hidden={demo || undefined}>
+    <div ref={root} className={cx("wp", layout === "ph" ? "ph" : "tab", layout === "port" && "port", demo && "demo")} data-step={step} aria-hidden={demo || undefined}>
       <div className={cx("wp-body")}>
         {wide
           ? <><div className={cx("wp-left")}>{story}</div><div className={cx("wp-right")}>{sol}{pad}</div></>

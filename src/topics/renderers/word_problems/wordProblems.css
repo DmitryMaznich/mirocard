@@ -1,5 +1,6 @@
 /* «Задачи» (word_problems) 0.2.0 — ported from the design prototype docs/mockups/word-problems-2026-12-10/wp.css.
-   Every class is prefixed wq- (the deck CSS is global). Layout: .wq-tab (two columns) / .wq-ph (one column + pad below),
+   Every class is prefixed wq- (the deck CSS is global). Layout: .wq-tab (two columns) / .wq-tab.wq-port (portrait tablet:
+   tablet sizes, text beside the picture, solution and pad below) / .wq-ph (one column + pad below),
    chosen by the renderer from its own width. Owner's rules: no red, no shaking, slow predictable motion; green only for
    "right"; orange/blue only for «больше/меньше». */
 
@@ -212,3 +213,22 @@
 .wq-wp.wq-demo .wq-ans-v > span { opacity: .55; transition: none; }
 .wq-wp.wq-demo .wq-ans-v b { background: #eef0ec; color: var(--ink); }
 .wq-wp.wq-demo .wq-wslot:empty { border-style: dashed; }
+
+/* ---------- portrait tablet (owner 2026-12-10, photo of a ~800px portrait tablet: «всё очень мелко») ----------
+   Tablet sizes (.wq-tab) in one column: the text and its question on the left, the picture on the right;
+   the solution below at full width, the pad at the bottom. */
+.wq-wp.wq-port .wq-wp-body { flex-direction: column; gap: 0; padding: 0; }
+.wq-wp.wq-port .wq-wp-scroll { flex: 1; min-height: 0; overflow: auto; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 12px; }
+.wq-wp.wq-port .wq-wp-story { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 55%); grid-template-areas: "h h" "tq sc"; gap: 6px 18px; align-items: center; padding: 14px 18px 18px; }
+.wq-wp.wq-port .wq-wp-story > .wq-wp-h { grid-area: h; }
+.wq-wp.wq-port .wq-wp-tq { grid-area: tq; }
+.wq-wp.wq-port .wq-wp-scene { grid-area: sc; }
+.wq-wp.wq-port .wq-wp-text { font-size: 27px; line-height: 1.45; }
+.wq-wp.wq-port .wq-wp-q { font-size: 23px; margin-top: 12px; line-height: 1.25; }
+.wq-wp.wq-port .wq-wp-sol { padding: 14px 18px 16px; }
+.wq-wp.wq-port .wq-wp-pad { flex: none; margin: 0 14px 14px; padding: 14px 18px; }
+.wq-wp.wq-port .wq-digits { max-width: 640px; width: 100%; align-self: center; }
+/* the question right under the text, before the picture (owner 2026-12-10) */
+.wq-wp.wq-tab:not(.wq-port) .wq-wp-q { margin-top: 10px; }
+.wq-wp.wq-ph .wq-wp-q { margin: 4px 0 0; }
+.wq-nw { white-space: nowrap; }
