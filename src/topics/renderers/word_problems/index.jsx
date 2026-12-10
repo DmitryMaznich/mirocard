@@ -103,6 +103,10 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   }, []);
   // items follow the phase; «ещё раз» goes back to «было» and plays again
   useEffect(() => { playScene(sceneBox.current, phase); }, [phase, svg]);
+  // the scene node can be re-created (phone ↔ tablet layout, a re-render of the session):
+  // a new node starts drawn as «было», so put it straight into the current phase, before paint
+  const phaseNow = useRef(phase); phaseNow.current = phase;
+  const sceneRef = node => { if (node && node !== sceneBox.current) playScene(node, phaseNow.current); sceneBox.current = node; };
   // phone: keep the current step (or the answer) in view inside the scroll area, without moving the page
   useEffect(() => {
     const R = root.current, sc = R?.querySelector(".wq-wp-scroll");
@@ -249,7 +253,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
         ))}
       </div>
       <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
-        <div ref={sceneBox} dangerouslySetInnerHTML={{ __html: svg }} />
+        <div ref={sceneRef} dangerouslySetInnerHTML={{ __html: svg }} />
         <span className={cx("chip")}>{phase === "after" ? "Стало" : "Было"}</span>
         <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
       </div>
