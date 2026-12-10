@@ -207,3 +207,8 @@
 /* the frame takes its content's height (the setup screen scales it to fit) */
 .wq-wp.wq-demo, .wq-wp.wq-demo .wq-wp-body { height: auto; flex: none; }
 .wq-wp.wq-demo .wq-wp-scroll { overflow: visible; flex: none; }
+/* Preview: the answer line is shown so the parent sees «Ответ: 7 яблок.» vs «Ответ: 7 ___» (answer in a word). */
+.wq-wp.wq-demo .wq-ans-v { border-bottom-color: transparent; }
+.wq-wp.wq-demo .wq-ans-v > span { opacity: .55; transition: none; }
+.wq-wp.wq-demo .wq-ans-v b { background: #eef0ec; color: var(--ink); }
+.wq-wp.wq-demo .wq-wslot:empty { border-style: dashed; }
