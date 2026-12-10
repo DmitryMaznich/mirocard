@@ -185,3 +185,18 @@
 .wq-words { flex-wrap: nowrap; }
 .wq-wp .wq-key.wq-word { flex: 1 1 0; min-width: 0; padding: 0 8px; }
 .wq-wp.wq-tab .wq-key.wq-word { font-size: 25px; }
+
+/* ---------- phone (owner 2026-12-10: «экран не занимается полностью») ----------
+   The pad is only as tall as what it holds: one line of prompt, two sign keys, the keypad, the words or «Дальше».
+   No safe-area padding here: .session-screen already reserves the home indicator. */
+.wq-wp.wq-ph .wq-wp-pad { min-height: 0; padding: 10px 12px 12px; gap: 8px; }
+.wq-wp.wq-ph .wq-wp-pad.wq-say { padding: 9px 12px 10px; }
+.wq-wp.wq-ph .wq-pad-say { font-size: 17px; }
+.wq-wp.wq-ph .wq-pad-say small { display: inline; margin: 0 0 0 .4em; font-size: .85em; }
+.wq-wp.wq-ph .wq-wp-scroll { padding: 8px 10px 10px; gap: 8px; }
+.wq-wp.wq-ph .wq-wp-story { padding: 6px 12px 10px; }
+.wq-wp.wq-ph .wq-wp-scene { margin-top: 6px; }
+.wq-wp.wq-ph .wq-wp-q { margin-top: 6px; }
+.wq-wp.wq-ph .wq-key { height: 52px; }
+.wq-wp.wq-ph .wq-key.wq-sign { height: 60px; }
+.wq-wp.wq-ph .wq-go { height: 50px; }

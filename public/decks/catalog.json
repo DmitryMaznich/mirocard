@@ -815,14 +815,14 @@
     },
     {
       "id": "word_problems",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": {
         "ru": "Задачи"
       },
       "description": {
         "ru": "Текстовые задачи «было — изменилось — стало» в пределах 10: пять ступеней от «знак сам» до «ответ словом», шесть сцен."
       },
-      "url": "./decks/word_problems_v0.2.0.zip",
+      "url": "./decks/word_problems_v0.2.1.zip",
       "renderer": "word_problems",
       "status": "individual",
       "assignedOnly": true,

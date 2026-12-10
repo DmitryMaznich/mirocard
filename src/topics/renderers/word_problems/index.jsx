@@ -271,7 +271,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   );
   const a = st.active;
   const pad = (
-    <div className={cx("wp-pad")} onClick={e => e.stopPropagation()}>
+    <div className={cx("wp-pad", !st.solved && (a === "a" || a === "b" || a === "dir") && "say")} onClick={e => e.stopPropagation()}>
       {st.solved ? <button type="button" className={cx("go")} disabled={interactionDisabled} onClick={() => onAdvance?.()}>Дальше</button>
         : a === "word" ? <div className={cx("words")}>{words.map(w => (
           <button type="button" key={w} data-word={w} onClick={() => pickWord(w)}

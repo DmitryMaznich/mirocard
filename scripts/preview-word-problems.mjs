@@ -42,8 +42,8 @@ function Preview() {
   const [n, setN] = useState(0), [done, setDone] = useState(false);
   const t = useMemo(() => task(n, q), [n]);
   window.__wq = { task: t, done };
-  return <div className="session-screen"><div className="session-header-wrap">
-    <SessionHeader topicTitle="Задачи" modeTitle={TITLES[t.step - 1]} showProgress={false} evaluation="auto" onClose={() => {}} onOpenModeSettings={() => {}} />
+  return <div className="session-screen"><div className="session-header-wrap session-header-wrap--compact">
+    <SessionHeader topicTitle="Задачи" modeTitle={TITLES[t.step - 1]} showProgress={false} evaluation="auto" answerStatus={undefined} onClose={() => {}} onOpenModeSettings={() => {}} />
   </div><div className="session-renderer-wrap">
     <WordProblems key={n} task={t} topicId="word_problems" loadTopicFileUrl={async (_id, p) => url(p)}
       sessionStatus={done ? "answer_correct" : "idle"} onCorrect={() => setDone(true)} onStreakReset={() => {}}
