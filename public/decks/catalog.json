@@ -815,14 +815,14 @@
     },
     {
       "id": "word_problems",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "title": {
         "ru": "Задачи"
       },
       "description": {
         "ru": "Текстовые задачи «было — изменилось — стало» в пределах 5 или 10: один режим с настройкой сложности — подсказки, действия, лишнее число, ответ словом; шесть сцен."
       },
-      "url": "./decks/word_problems_v0.4.1.zip",
+      "url": "./decks/word_problems_v0.5.0.zip",
       "renderer": "word_problems",
       "status": "individual",
       "assignedOnly": true,

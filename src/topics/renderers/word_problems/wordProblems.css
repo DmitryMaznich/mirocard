@@ -237,3 +237,37 @@
 .wq-tok { display: inline; min-width: 0; padding: 0 .12em; margin: 0; background: transparent; box-shadow: none; color: var(--ink); cursor: default; line-height: inherit; }
 .wq-tok.wq-used { background: transparent; box-shadow: none; color: var(--ink); }
 .wq-fld.wq-nope { border-color: #c9cfcc; background: #eceeed; color: #7d8886; }
+
+/* ---------- the solution in one line (deck 0.5.0, owner 2026-12-11) ----------
+   Labels over their cells, the example builds in the same line: Было | Стало (pill → sign) | Сколько взяла? | = | answer.
+   Steps 1–2: the sign column keeps the pill's width so nothing jumps when the pill turns into the sign. */
+.wq-wp { --colw: 54px; --pw: 138px; --pf: 15px; --lf: 13px; --lg: 6px; }
+.wq-wp.wq-tab { --colw: 110px; --pw: 220px; --pf: 21px; --lf: 19px; --lg: 16px; }
+.wq-wp.wq-tab:not(.wq-port) { --colw: 82px; --pw: 180px; --pf: 19px; --lf: 17px; --lg: 10px; }
+.wq-line { display: grid; justify-content: center; align-items: center; column-gap: var(--lg); margin: 8px 0 2px;
+  grid-template-columns: minmax(var(--colw), auto) minmax(var(--colw), auto) minmax(var(--colw), auto) auto minmax(var(--colw), auto); }
+.wq-wp.wq-tab .wq-line { margin: 12px 0 4px; }
+.wq-line.wq-wide-sign { grid-template-columns: minmax(var(--colw), auto) minmax(var(--pw), auto) minmax(var(--colw), auto) auto minmax(var(--colw), auto); }
+.wq-line .wq-lbl { grid-row: 1; align-self: center; text-align: center; font-weight: 900; font-size: var(--lf); line-height: 1.15; color: #34504c; padding-bottom: 8px; }
+.wq-line .wq-lbl.wq-on { color: var(--teal-dark); }
+.wq-line .wq-c-a { grid-column: 1; } .wq-line .wq-c-sign { grid-column: 2; } .wq-line .wq-c-b { grid-column: 3; } .wq-line .wq-c-ans { grid-column: 5; }
+.wq-line .wq-cell, .wq-line .wq-eqs { grid-row: 2; justify-self: center; }
+.wq-line .wq-eqs { grid-column: 4; font-weight: 900; font-size: 30px; }
+.wq-wp.wq-tab .wq-line .wq-eqs { font-size: 44px; }
+.wq-wp.wq-ph .wq-line .wq-fld { width: 52px; height: 50px; font-size: 28px; }
+.wq-wp .wq-line .wq-fld { font-weight: 900; }
+.wq-wp.wq-tab .wq-line .wq-fld { width: 78px; height: 70px; font-size: 40px; }
+.wq-line .wq-c-ans .wq-fld { border-width: 0 0 3px; border-radius: 4px 4px 0 0; background: transparent; box-shadow: none; }
+.wq-line .wq-c-ans .wq-fld.wq-on { background: var(--teal-soft); border-color: var(--teal); }
+.wq-line .wq-c-ans .wq-fld.wq-ok { border-color: #8fd3a6; }
+/* the pill: two halves, tapped */
+.wq-pill { display: flex; width: var(--pw); height: 50px; border-radius: 999px; overflow: hidden; border: 2px solid #d6dcd8; background: #fff; }
+.wq-wp.wq-tab .wq-pill { height: 70px; }
+.wq-pill.wq-on { border-color: var(--teal); box-shadow: 0 0 0 3px #d4ebe4; }
+.wq-wp .wq-pill .wq-half { flex: 1; border: 0; padding: 0; font-weight: 900; font-size: var(--pf); cursor: pointer; touch-action: manipulation; transition: background .25s, color .25s, opacity .25s; }
+.wq-wp .wq-pill .wq-half.wq-dn { background: var(--less-soft); color: var(--less); }
+.wq-wp .wq-pill .wq-half.wq-up { background: var(--more-soft); color: var(--more); border-left: 2px solid #e3e6e3; }
+.wq-wp .wq-pill .wq-half:active { filter: brightness(.95); }
+.wq-wp .wq-pill .wq-half.wq-nope { background: #eceeed; color: #9aa4a2; }
+.wq-wp .wq-pill .wq-half.wq-dn.wq-hint { background: var(--less-bg); box-shadow: inset 0 0 0 3px #a8c2ee; }
+.wq-wp .wq-pill .wq-half.wq-up.wq-hint { background: var(--more-bg); box-shadow: inset 0 0 0 3px #f1c48d; }

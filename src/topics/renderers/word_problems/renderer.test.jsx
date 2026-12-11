@@ -23,16 +23,12 @@ async function show(t, props = {}) {
   return cb;
 }
 const tok = r => $(`[data-tok="${r}"]`);
-const chooseLess = () => {
-  const s = $(".wq-sld");
-  s.getBoundingClientRect = () => ({ left: 0, width: 200, top: 0, height: 40 });
-  act(() => { s.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: 30 })); s.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: 30 })); });
-};
+const chooseLess = () => click($('.wq-pill [data-dir="down"]'));
 const type = n => String(n).split("").forEach(d => click($(`[data-digit="${d}"]`)));
 const go = () => click([...host.querySelectorAll(".wq-go")].pop());
 
 describe("word_problems renderer", () => {
-  it("step 1: numbers from the text, the slider brings the sign, the answer ends the task", async () => {
+  it("step 1: numbers from the text, the pill brings the sign, the answer ends the task", async () => {
     const cb = await show(task(1));
     expect($(".wq-wp-h").textContent).toBe("Задача");
     expect($(".wq-wp-scene svg image")).not.toBeNull();
@@ -43,7 +39,13 @@ describe("word_problems renderer", () => {
     later(800);
     expect($('[data-k="a"]').textContent).toBe("");
     type(7);
+    click($('.wq-pill [data-dir="up"]')); // wrong half: greys, then «меньше» is outlined
+    expect($('.wq-pill [data-dir="up"]').className).toContain("wq-nope");
+    later(800);
+    expect($('.wq-pill [data-dir="down"]').className).toContain("wq-hint");
     chooseLess();
+    expect($('.wq-pill')).toBeNull(); // the pill turned into the sign, the label reads «Стало меньше»
+    expect($('.wq-lbl.wq-c-sign').textContent).toBe("Сталоменьше");
     expect($('[data-k="sign"]').textContent).toBe("−");
     type(2);
     type(6); go(); // wrong answer: cleared, counted on the scene, the streak resets
@@ -81,9 +83,9 @@ describe("word_problems renderer", () => {
 
   it("step 4: no row labels, the example is filled directly", async () => {
     await show(task(4));
-    expect(host.querySelector(".wq-row")).toBeNull();
+    expect(host.querySelector(".wq-lbl")).toBeNull();
     type(7);
-    expect($('.wq-eq [data-k="a"]').textContent).toBe("7");
-    expect($('.wq-eq [data-k="sign"]').className).toContain("wq-on"); // moved on by itself
+    expect($('.wq-line [data-k="a"]').textContent).toBe("7");
+    expect($('.wq-line [data-k="sign"]').className).toContain("wq-on"); // moved on by itself
   });
 });

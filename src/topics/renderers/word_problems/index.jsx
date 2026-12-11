@@ -10,13 +10,7 @@ import { playScene, scenePictures, sceneSVG } from "./sceneSvg.js";
 import "./wordProblems.css";
 
 const cx = (...names) => names.filter(Boolean).map(n => `wq-${n}`).join(" ");
-const TRI = {
-  up: <svg viewBox="0 0 20 18"><path d="M10 2 L19 16 L1 16Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>,
-  down: <svg viewBox="0 0 20 18"><path d="M10 16 L19 2 L1 2Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>,
-};
-const GRIP = <svg viewBox="0 0 20 14"><path d="M6 2 L1 7 L6 12 M14 2 L19 7 L14 12" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const ERASE = <svg viewBox="0 0 32 32"><path d="M11 7 H27 a2 2 0 0 1 2 2 V23 a2 2 0 0 1 -2 2 H11 L3 16Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" /><path d="M15 12 L22 20 M22 12 L15 20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>;
-const Conn = ({ on }) => <svg className={cx("conn", on && "on")} viewBox="0 0 54 24"><rect x="1" y="9" width="36" height="6" rx="3" /><path d="M33 1.5 L53 12 L33 22.5Z" strokeLinejoin="round" /></svg>;
 const KEYS = ["1", "2", "3", "4", "5", "erase", "6", "7", "8", "9", "0"];
 const WIDE = 820; // px of the renderer's own width: two columns (tablet) from here
 const PORT = 600; // narrower than WIDE but from here: a portrait tablet — tablet sizes, one column, text beside the picture
@@ -38,39 +32,15 @@ function useScenePictures(scene, topicId, loadTopicFileUrl) {
   return urls;
 }
 
-function Slider({ value, pos, hint, active, onChoose }) {
-  const ref = useRef(null), knob = useRef(null), drag = useRef(null);
-  const sel = value || undefined;
-  function down(e) {
-    if (value) return;
-    const r = ref.current.getBoundingClientRect();
-    drag.current = { x0: e.clientX, r, moved: false, scale: r.width / ref.current.offsetWidth };
-    ref.current.setPointerCapture?.(e.pointerId);
-    knob.current.style.transition = "none";
-    e.preventDefault();
-  }
-  function move(e) {
-    const d = drag.current; if (!d) return;
-    const lim = ref.current.offsetWidth / 2 - knob.current.offsetWidth / 2;
-    const dx = Math.max(-lim, Math.min(lim, (e.clientX - d.x0) / d.scale));
-    if (Math.abs(dx) > 4) d.moved = true;
-    knob.current.style.left = `calc(50% + ${dx}px)`;
-  }
-  function up(e) {
-    const d = drag.current; if (!d) return;
-    drag.current = null;
-    knob.current.style.transition = ""; knob.current.style.left = "";
-    const dx = e.clientX - d.x0, off = e.clientX - (d.r.left + d.r.width / 2);
-    if (d.moved && Math.abs(dx) > d.r.width * 0.16) onChoose(dx > 0 ? "up" : "down");
-    else if (!d.moved && Math.abs(off) > 8) onChoose(off > 0 ? "up" : "down");
-  }
+// «меньше | больше» — a pill of two halves in the sign's place, tapped (owner 2026-12-11: no slider). A wrong half
+// greys for a moment; on step 1 the right one is outlined after that.
+function Pill({ pos, hint, active, onChoose }) {
   return (
-    <span ref={ref} className={cx("sld")} data-pos={value || pos || ""} data-sel={sel} data-hint={!value && hint ? hint : undefined}
-      data-active={active || undefined} role="group" aria-label="Стало больше или меньше?"
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      <span className={cx("bar")}><span className={cx("z", "l")} /><span className={cx("z", "r")} /></span>
-      <span className={cx("w", "l")}>меньше</span><span className={cx("w", "r")}>больше</span>
-      <span ref={knob} className={cx("knob")}>{value ? TRI[value] : GRIP}</span>
+    <span className={cx("pill", active && "on")} role="group" aria-label="Стало больше или меньше?">
+      {[["down", "меньше"], ["up", "больше"]].map(([dir, word]) => (
+        <button type="button" key={dir} data-dir={dir} onClick={() => onChoose(dir)}
+          className={cx("half", dir === "down" ? "dn" : "up", pos === dir && "nope", hint === dir && "hint")}>{word}</button>
+      ))}
     </span>
   );
 }
@@ -134,7 +104,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   useEffect(() => {
     const R = root.current, sc = R?.querySelector(".wq-wp-scroll");
     if (!sc) return;
-    const t = st.solved || st.wordStage ? R.querySelector(".wq-ans") : R.querySelector(".wq-row.wq-on") || R.querySelector(".wq-eq .wq-fld.wq-on");
+    const t = st.solved || st.wordStage ? R.querySelector(".wq-ans") : R.querySelector(".wq-line .wq-fld.wq-on, .wq-pill");
     if (!t) return;
     const sr = sc.getBoundingClientRect(), tr = t.getBoundingClientRect();
     const below = tr.bottom - sr.bottom + 8, above = sr.top - tr.top + 8;
@@ -149,9 +119,9 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
 
   function chooseDir(dir) {
     if (locked || st.v.dir) return;
-    if ((task.op === "+") !== (dir === "up")) { // slides back; on step 1 the right half is outlined
+    if ((task.op === "+") !== (dir === "up")) { // the half greys for a moment; on step 1 the right half is outlined
       set({ pos: dir });
-      later(() => set({ pos: null, hint: step === 1 ? (task.op === "+" ? "up" : "down") : null }), 520);
+      later(() => set({ pos: null, hint: step === 1 ? (task.op === "+" ? "up" : "down") : null }), 700);
       return;
     }
     const v = { ...st.v, dir };
@@ -253,26 +223,29 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
         onClick={() => focusField(k)}>{v}</button>
     );
   };
-  const rowOn = r => !st.solved && !st.wordStage && (r === st.active || (r === "dir" && (st.active === "dir" || (st.active === "sign" && step <= 2))));
-  const rows = step <= 2 ? (
-    <>
-      <div className={cx("row", rowOn("a") && "on")}><span className={cx("lbl")}>Было</span>{fld("a")}</div>
-      <div className={cx("row", "st", rowOn("dir") && "on")}><span className={cx("lbl")}>Стало</span>
-        <span className={cx("ctl")}>
-          <Slider value={st.v.dir} pos={st.pos} hint={st.hint} active={rowOn("dir")} onChoose={chooseDir} />
-          <Conn on={!!st.v.dir} />{fld("sign")}
-        </span>
-      </div>
-      <div className={cx("row", rowOn("b") && "on")}><span className={cx("lbl")}>{S.lbl(task.op)}</span>{fld("b")}</div>
-    </>
-  ) : step === 3 ? (
-    <>
-      <div className={cx("row", rowOn("a") && "on")}><span className={cx("lbl")}>Было</span>{fld("a")}</div>
-      <div className={cx("row", rowOn("sign") && "on")}><span className={cx("lbl")}>Какой знак?</span>{fld("sign")}</div>
-      <div className={cx("row", rowOn("b") && "on")}><span className={cx("lbl")}>{S.lbl(task.op)}</span>{fld("b")}</div>
-    </>
-  ) : null;
-  const eqCell = k => step >= 4 ? fld(k) : <span className={cx("v")}>{(st.wrongK !== k && st.v[k]) || <span className={cx("ph")}>…</span>}</span>;
+  // The solution is one line (owner 2026-12-11): labels over their cells, the example builds itself in the same line.
+  // Steps 1–2: the sign's place first holds the pill; once chosen the label reads «Стало меньше» and the sign is there.
+  // Step 3: «Знак» over the sign. Step 4: the same line without labels.
+  const lblOn = k => !st.solved && !st.wordStage && (st.active === k || (k === "sign" && st.active === "dir"));
+  const dirWord = st.v.dir === "up" ? "больше" : "меньше";
+  const labels = step <= 3 ? [
+    ["a", "Было"],
+    ["sign", step <= 2 ? (st.v.dir ? <>Стало<br />{dirWord}</> : "Стало") : "Знак"],
+    ["b", S.lbl(task.op)],
+  ] : null;
+  const signCell = step <= 2 && !st.v.dir
+    ? <Pill pos={st.pos} hint={st.hint} active={lblOn("sign")} onChoose={chooseDir} />
+    : fld("sign");
+  const line = (
+    <div className={cx("line", step <= 2 && "wide-sign")}>
+      {labels && labels.map(([k, t]) => <span key={k} className={cx("lbl", `c-${k}`, lblOn(k) && "on")}>{t}</span>)}
+      <span className={cx("cell", "c-a")}>{fld("a")}</span>
+      <span className={cx("cell", "c-sign")}>{signCell}</span>
+      <span className={cx("cell", "c-b")}>{fld("b")}</span>
+      <span className={cx("eqs")}>=</span>
+      <span className={cx("cell", "c-ans")}>{fld("ans")}</span>
+    </div>
+  );
 
   const story = (
     <div className={cx("wp-story")}>
@@ -298,8 +271,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const sol = (
     <div className={cx("wp-sol", st.solved && "win", st.wordStage && !st.solved && "word")}>
       <div className={cx("wp-h")}>Решение</div>
-      {rows}
-      <div className={cx("eq")}>{eqCell("a")}{eqCell("sign")}{eqCell("b")}<span>=</span>{fld("ans")}</div>
+      {line}
       <div className={cx("ans")}>
         <span className={cx("wp-h")}>Ответ:</span>
         <span className={cx("ans-v")}><span><b>{answer}</b> {word
@@ -315,7 +287,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
         : a === "word" ? <div className={cx("words")}>{words.map(w => (
           <button type="button" key={w} data-word={w} onClick={() => pickWord(w)}
             className={cx("key", "word", st.nopeWord === w && "nope", st.wordHint === w && "hint")}>{w}</button>))}</div>
-        : a === "dir" ? <div className={cx("pad-say")}>Стало больше или меньше?<small>Сдвинь кружок</small></div>
+        : a === "dir" ? <div className={cx("pad-say")}>Стало больше или меньше?</div>
         : a === "sign" ? <div className={cx("signs")}>{["+", "−"].map(s => (
           <button type="button" key={s} data-sign={s} onClick={() => pressSign(s)} className={cx("key", "sign", st.signHint === s && "hint")}>{s}</button>))}</div>
         : <>
