@@ -35,7 +35,7 @@ const NUDGE_MS = 600;
 // station for the car and home for the others — never a chequered flag.
 export const WALKERS = { car: null, bunny: "🐰", boy: "👦", girl: "👧", cat: "🐱" };
 const FINISH_PICTURE = { car: "⛽", other: "🏠" };
-const HEADINGS = { up: "up", down: "down", left: "left", right: "right" };
+const HEADING_DEGREES = { up: 0, right: 90, down: 180, left: 270 };
 
 // Seen from above, so it can turn to where it is driving (an emoji car only
 // drives sideways).
@@ -89,9 +89,15 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
   const step = route.length - 1;
   const previous = route.at(-2);
   // The car faces where it came from; at the start it faces into the field.
+  // On a move it first turns from its old heading to the new one (the short
+  // way round), then drives over — it only ever turns toward the cell the child
+  // has already chosen, never toward the next right one.
   const heading = previous === undefined
     ? directionTo(start, task.route[1], columns)
     : directionTo(previous, current, columns);
+  const oldHeading = route.length > 2 ? directionTo(route.at(-3), previous, columns) : directionTo(start, task.route[1], columns);
+  const toDegrees = HEADING_DEGREES[heading] ?? 0;
+  const turn = ((toDegrees - (HEADING_DEGREES[oldHeading] ?? toDegrees) + 540) % 360) - 180;
   const advance = useEffectEvent(() => onAdvance());
 
   useEffect(() => {
@@ -210,7 +216,9 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
                       key={step}
                       className="number-path__walker"
                       data-from={previous === undefined ? undefined : directionTo(index, previous, columns)}
-                      data-heading={HEADINGS[heading]}
+                      data-heading={heading}
+                      data-kind={walkerKind}
+                      style={{ "--np-car-from": `${toDegrees - turn}deg`, "--np-car-to": `${toDegrees}deg` }}
                       aria-hidden="true"
                     >
                       <span key={nudge} className="number-path__walker-figure" data-kind={walkerKind} data-nudge={nudge ? "" : undefined}>

@@ -225,17 +225,34 @@
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
 }
 
-/* The car seen from above turns to where it drives. */
+/* The car seen from above turns to where it drives: on a move it first turns
+   on the old cell (short way round), then drives over without a hop. */
+.number-path__walker {
+  --np-car-a0: var(--np-car-from, 0deg);
+  --np-car-a1: var(--np-car-to, 0deg);
+}
+
 .number-path__car {
   display: block;
   width: calc(var(--np-cell-height) * .46);
   height: calc(var(--np-cell-height) * .72);
-  transform: rotate(var(--np-heading, 0deg));
+  transform: rotate(var(--np-car-a1));
 }
 
-.number-path__walker[data-heading="right"] { --np-heading: 90deg; }
-.number-path__walker[data-heading="down"] { --np-heading: 180deg; }
-.number-path__walker[data-heading="left"] { --np-heading: 270deg; }
+.number-path__walker[data-from][data-kind="car"] { animation: np-drive .65s ease-in-out; }
+.number-path__walker[data-from][data-kind="car"] .number-path__car { animation: np-turn .65s ease-in-out; }
+
+@keyframes np-turn {
+  0% { transform: rotate(var(--np-car-a0)); }
+  40%, 100% { transform: rotate(var(--np-car-a1)); }
+}
+
+@keyframes np-drive {
+  0%, 40% {
+    transform: translate(calc(var(--hx) * (var(--np-cell-width) + var(--np-gap))),
+      calc(var(--hy) * (var(--np-cell-height) + var(--np-gap))));
+  }
+}
 
 /* A far cell: the figure wobbles — "I can't get there". */
 .number-path__walker-figure[data-nudge] { animation: np-wobble .5s ease; }
@@ -429,6 +446,7 @@
   .number-path__tile,
   .number-path__walker,
   .number-path__walker-figure,
+  .number-path__car,
   .number-path__celebrate svg { animation: none !important; }
 }
 
@@ -473,11 +491,12 @@
   .number-path[data-rectangular] .number-path__walker[data-from="up"] { --hx: -1; --hy: 0; }
   .number-path[data-rectangular] .number-path__walker[data-from="down"] { --hx: 1; --hy: 0; }
 
-  /* …and for the car's heading: logical up is drawn to the left, and so on. */
-  .number-path[data-rectangular] .number-path__walker[data-heading="up"] { --np-heading: 270deg; }
-  .number-path[data-rectangular] .number-path__walker[data-heading="right"] { --np-heading: 180deg; }
-  .number-path[data-rectangular] .number-path__walker[data-heading="down"] { --np-heading: 90deg; }
-  .number-path[data-rectangular] .number-path__walker[data-heading="left"] { --np-heading: 0deg; }
+  /* …and for the car's heading: the transposed grid mirrors it (logical up is
+     drawn to the left, right downwards…), so the angle becomes 270° − angle. */
+  .number-path[data-rectangular] .number-path__walker {
+    --np-car-a0: calc(270deg - var(--np-car-from, 0deg));
+    --np-car-a1: calc(270deg - var(--np-car-to, 0deg));
+  }
 
   .number-path__goal { align-items: flex-start; padding-top: 4px; }
   .number-path__target { font-size: clamp(42px, 11vh, 84px); }
