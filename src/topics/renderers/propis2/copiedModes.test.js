@@ -11,6 +11,8 @@ const topic = JSON.parse(readFileSync("tools/propis2/topic.json", "utf-8"));
 const rec = { ...topic, wide: wide.glyphs, elements: JSON.parse(readFileSync("tools/handwriting/cyrillic/elements.json", "utf-8")).elements };
 const map = buildGlyphMap(rec);
 const mode = (type) => topic.modes.find((m) => m.type === type);
+// «Тексты» is switched off in the deck (0.8.3, words first); its code stays and is tested with the level switched on again
+const dictWithTexts = (() => { const m = structuredClone(mode("dictation")); delete m.params.level.disabledValues; return m; })();
 
 describe("modes copied from `propis` («Прописи старые») (2026-10-10)", () => {
   it("capitals Ё and Й exist (Е / И with the marks of ё / й above them) and lay out", () => {
@@ -42,14 +44,15 @@ describe("modes copied from `propis` («Прописи старые») (2026-10-
     expect(letters.items.every((it) => /^(up|lo)_/.test(it.key))).toBe(true);
     const [words] = generateTasks(mode("dictation"), rec, 500, { level: "words", itemCount: 5 });
     expect(words.items.every((it) => it.key && it.display)).toBe(true);
-    const [texts] = generateTasks(mode("dictation"), rec, 500, { level: "texts", itemCount: 2 });
+    const [texts] = generateTasks(dictWithTexts, rec, 500, { level: "texts", itemCount: 2 });
+    expect(generateTasks(mode("dictation"), rec, 500, { level: "texts", itemCount: 2 })[0].level).toBe("letters"); // switched off: the default
     expect(texts.items[0].sentences.length).toBeGreaterThan(0);
     expect(generateTasks(mode("builder"), rec, 500, { lines: ["а"] })[0].type).toBe("page");
   });
 });
 
 describe("«Диктовать знаки препинания» (2026-10-15)", () => {
-  const dict = (params) => generateTasks(mode("dictation"), rec, 500, params)[0];
+  const dict = (params) => generateTasks(params.level === "texts" ? dictWithTexts : mode("dictation"), rec, 500, params)[0];
   it("is off by default: no signs, the old audio path", () => {
     const t = dict({ level: "words", itemCount: 5 });
     expect(t.signsVoiced).toBe(false);

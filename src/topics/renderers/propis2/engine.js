@@ -33,7 +33,7 @@ function generateTasksOf(mode, topicRecord, sessionSize, sessionParams) {
       ? generateLetterTasks("match_pair", letters, sessionSize, sessionParams ?? {})
       : generateLetterTasks("sort_case", letters);
   }
-  if (mode?.type === "dictation") return [dictationTask(topicRecord, sessionParams)];
+  if (mode?.type === "dictation") return [dictationTask(topicRecord, sessionParams, mode)];
   return [{
     id: "propis2_page",
     type: "page",
@@ -45,8 +45,12 @@ function generateTasksOf(mode, topicRecord, sessionSize, sessionParams) {
 
 // As `propis` builds it (propis/engine.js): a random set of items, letters / words / texts (a text dictated sentence by sentence),
 // never the same letter twice in a row (А then а); the audio keys are the same recordings.
-function dictationTask(topicRecord, sessionParams) {
-  const level = sessionParams?.level ?? "letters";
+function dictationTask(topicRecord, sessionParams, mode) {
+  // a level the deck switched off (`disabledValues`: «Тексты» since deck 0.8.3, 2026-12-11 — words first) falls back to the default,
+  // as the settings screen shows it, even when it was saved before
+  const levelDef = mode?.params?.level;
+  const asked = sessionParams?.level ?? levelDef?.default ?? "letters";
+  const level = levelDef?.disabledValues?.includes(asked) ? (levelDef.default ?? "letters") : asked;
   const repeatLimit = sessionParams?.unlimitedRepeats ? null : (sessionParams?.repeatLimit ?? 3);
   const videoRewardEnabled = Boolean(sessionParams?.videoRewardEnabled);
   const punctuation = Boolean(sessionParams?.punctuation);

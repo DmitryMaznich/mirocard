@@ -2390,8 +2390,8 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                   ? numberPathBoardSizes(params.maxNumber)
                   : allowedEnumValues(def, params, mode.params)}
                 labels={setupLabels(def.labels)}
-                // (a saved value no longer offered — a propis2 style of another language, «Мои языки» changed — shows the default)
-                value={Array.isArray(def.values) && params[key] !== undefined && !def.values.includes(params[key]) ? def.default : (params[key] ?? def.default)}
+                // (a saved value no longer offered — a propis2 style of another language, «Мои языки» changed, a value switched off by `disabledValues` — shows the default)
+                value={Array.isArray(def.values) && params[key] !== undefined && (!def.values.includes(params[key]) || def.disabledValues?.includes(params[key])) ? def.default : (params[key] ?? def.default)}
                 onChange={(v) => setParams((p) => {
                   const updated = { ...p, [key]: v };
                   return isNumberPath && key === "boardSize" ? normalizeNumberPathParams(updated) : updated;
