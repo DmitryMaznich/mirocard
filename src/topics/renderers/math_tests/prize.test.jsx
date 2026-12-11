@@ -24,7 +24,8 @@ async function mount(props, values) {
   const el = document.createElement("div");
   document.body.appendChild(el);
   const root = createRoot(el);
-  await act(async () => root.render(<SolveView test={test} checkMode="end" initial={values ? { values: values(right, graded) } : null} onBack={() => {}} onProgress={() => {}} onResult={() => {}} {...props} />));
+  const init = typeof values === "function" ? { values: values(right, graded) } : values;
+  await act(async () => root.render(<SolveView test={test} checkMode="end" initial={init} onBack={() => {}} onProgress={() => {}} onResult={() => {}} {...props} />));
   return { el, root, graded, right };
 }
 
@@ -63,5 +64,23 @@ describe("math_tests: the video at the end", () => {
     expect(el.textContent).toContain("Ошибок: 1");
     expect(button(el, "Смотреть видео")).toBeUndefined();
     act(() => root.unmount());
+  });
+
+  it("the progress bar: room for a mistake → ok, one more loses the video → edge, lost → lost", async () => {
+    const zoneWith = async (videoBar, misses) => {
+      const { root, graded } = await mount({ videoBar }, null);
+      act(() => root.unmount());
+      const first = Object.fromEntries(graded.slice(0, misses).map((b) => [b.key, "0"]));
+      const m = await mount({ videoBar, checkMode: "now" }, { values: {}, first, wrong: [] });
+      const zone = m.el.querySelector(".mt-progress-bar").dataset.zone;
+      act(() => m.root.unmount());
+      return { zone, total: graded.length };
+    };
+    const { total } = await zoneWith(90, 0);
+    const spare = total - Math.ceil(0.9 * total); // mistakes allowed at 90 %
+    expect((await zoneWith(90, 0)).zone).toBe(spare > 0 ? "ok" : "edge");
+    expect((await zoneWith(90, spare)).zone).toBe("edge");
+    expect((await zoneWith(90, spare + 1)).zone).toBe("lost");
+    expect((await zoneWith(100, 0)).zone).toBe("edge");
   });
 });

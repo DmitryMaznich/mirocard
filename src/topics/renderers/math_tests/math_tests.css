@@ -204,6 +204,10 @@
 .mt-progress { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; opacity: .9; }
 .mt-progress-bar { width: 140px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.3); overflow: hidden; display: block; }
 .mt-progress-bar span { display: block; height: 100%; background: #fff; border-radius: 4px; transition: width .2s; }
+/* video prize zone (SolveView `zone`): room for a mistake / one more loses it / lost on this sheet — muted, not alarm red */
+.mt-progress-bar.is-ok span { background: #9be6a4; }
+.mt-progress-bar.is-edge span { background: #ffbe55; }
+.mt-progress-bar.is-lost span { background: #d9a0a0; }
 .mt-solve-body { flex: 1 1 auto; min-height: 0; display: flex; }
 .mt-canvas--solve { align-items: center; padding: 8px; touch-action: manipulation; } /* iOS takes a quick second tap for zooming: a double tap empties a box (SolveView tapBlank) */ /* the sheet is laid out for this width (SolveView: width − 16) */
 .mt-solve--phone .mt-canvas--solve { padding: 8px; }

@@ -102,6 +102,13 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   const open = useMemo(() => graded.filter((b) => !locked.has(b.key)), [graded, locked]);
   const filled = graded.filter((b) => (values[b.key] ?? "") !== "").length;
   const checked = marks !== null;
+  // the progress bar tells how the video prize stands (owner, 2026-12-11): by what can still be reached, not by the share
+  // right so far (one early slip would turn it red while the prize is still well in reach) — «ok» while there is room
+  // for a mistake, «edge» when one more first-try mistake loses the video, «lost» when it can't be got on this sheet
+  const missed = graded.filter((b) => b.key in first || wrong.has(b.key)).length;
+  const need = Math.ceil((videoBar * graded.length) / 100);
+  const spare = graded.length - missed - need;
+  const zone = !hasVideos ? null : spare < 0 ? "lost" : spare === 0 ? "edge" : "ok";
 
   // the focused box stays in view — the sheet moves only when the box is out of sight (owner, 2026-12-06: it was
   // centred on every move, so the canvas jumped even when the next box was right there on the screen)
@@ -430,7 +437,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
         <button className="back-btn" onClick={requestExit} aria-label="Выйти из листа"><IconBack /></button>
         <div className="mt-solve-title">
           <b>{test.title || "Лист"}</b>
-          {!checked && <span className="mt-progress"><span className="mt-progress-bar"><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? "" : "заполнено "}{filled} из {graded.length}{!narrow && live ? ` · проверка ${checkMode === "now" ? "сразу" : "после блока"}` : ""}</span>}
+          {!checked && <span className="mt-progress"><span className={`mt-progress-bar${zone ? ` is-${zone}` : ""}`} data-zone={zone ?? undefined} title={zone === "lost" ? "Видео на этом листе уже не получится" : zone === "edge" ? "Ещё одна ошибка — и видео не будет" : undefined}><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? "" : "заполнено "}{filled} из {graded.length}{!narrow && live ? ` · проверка ${checkMode === "now" ? "сразу" : "после блока"}` : ""}</span>}
           {checked && <span className="mt-progress">{live ? "с первого раза" : "верно"} {right} из {graded.length}</span>}
         </div>
         {!checked && <button type="button" className="mt-solve-btn" onClick={check} disabled={filled === 0}>Проверить</button>}
