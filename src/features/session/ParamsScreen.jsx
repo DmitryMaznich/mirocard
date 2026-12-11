@@ -2338,10 +2338,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
             return <DrawingColoringSlider key={key} kind={key} definition={def} params={params} onChange={value=>setParams(previous=>({...previous,[key]:value}))}/>;
           }
           if (def.type === "concept_selector" || def.type === "content_language") return null;
-          if (def.showWhen) {
-            const [condKey, condVal] = Object.entries(def.showWhen)[0];
-            if (!showWhenMatches(params[condKey] ?? mode.params?.[condKey]?.default, condVal)) return null;
-          }
+          if (def.showWhen && !Object.entries(def.showWhen).every(([condKey, condVal]) => showWhenMatches(params[condKey] ?? mode.params?.[condKey]?.default, condVal))) return null;
           const isDisabled = def.disabledWhen
             ? Object.entries(def.disabledWhen).some(([condKey, condValue]) => (params[condKey] ?? mode.params?.[condKey]?.default) === condValue)
             : false;
@@ -2389,7 +2386,9 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 options={isNumberPath && key === "boardSize"
                   ? numberPathBoardSizes(params.maxNumber)
                   : allowedEnumValues(def, params, mode.params)}
-                labels={setupLabels(def.labels)}
+                // `labelsBy: { param, labels: { <its value>: { ru: {…} } } }` — the labels follow another setting (propis2 dictation «Какие
+                // слова»: «Только С» / «Только Ш» for «С — Ш»); a value with no labels of its own keeps `labels`
+                labels={{ ...setupLabels(def.labels), ...(def.labelsBy ? setupLabels(def.labelsBy.labels?.[params[def.labelsBy.param] ?? mode.params?.[def.labelsBy.param]?.default]) : {}) }}
                 // (a saved value no longer offered — a propis2 style of another language, «Мои языки» changed, a value switched off by `disabledValues` — shows the default)
                 value={Array.isArray(def.values) && params[key] !== undefined && (!def.values.includes(params[key]) || def.disabledValues?.includes(params[key])) ? def.default : (params[key] ?? def.default)}
                 onChange={(v) => setParams((p) => {

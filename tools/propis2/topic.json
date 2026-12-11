@@ -274,6 +274,137 @@
             }
           }
         },
+        "soundSet": {
+          "type": "enum",
+          "label": {
+            "ru": "Звуки"
+          },
+          "values": [
+            "all",
+            "s_sh",
+            "b_p",
+            "d_t",
+            "g_k",
+            "l_soft",
+            "soft_sign",
+            "z_zh",
+            "r_l"
+          ],
+          "labels": {
+            "ru": {
+              "all": "Все слова",
+              "s_sh": "С — Ш",
+              "b_p": "Б — П",
+              "d_t": "Д — Т",
+              "g_k": "Г — К",
+              "l_soft": "ла — ля",
+              "soft_sign": "ь на конце",
+              "z_zh": "З — Ж",
+              "r_l": "Р — Л"
+            }
+          },
+          "default": "all",
+          "showWhen": {
+            "level": "words"
+          },
+          "info": {
+            "ru": {
+              "text": "Слова на различение двух звуков на письме. В набор попадают только слова, где спорный звук пишется так, как слышится (не на конце и не перед глухим или звонким, как в «зуб», «ложка»), и где нет второго звука пары. «ла — ля»: твёрдая или мягкая Л перед гласной. «ь на конце»: слова с мягким знаком на конце и без него.",
+              "tip": "Сначала по одному звуку («Какие слова»: только первый, потом только второй), потом вперемешку. Набор выбирайте по ошибкам ребёнка."
+            }
+          }
+        },
+        "soundSide": {
+          "type": "enum",
+          "label": {
+            "ru": "Какие слова"
+          },
+          "values": [
+            "first",
+            "second",
+            "mixed"
+          ],
+          "labels": {
+            "ru": {
+              "first": "Только первый",
+              "second": "Только второй",
+              "mixed": "Вперемешку"
+            }
+          },
+          "default": "mixed",
+          "showWhen": {
+            "level": "words",
+            "soundSet": [
+              "s_sh",
+              "b_p",
+              "d_t",
+              "g_k",
+              "l_soft",
+              "soft_sign",
+              "z_zh",
+              "r_l"
+            ]
+          },
+          "info": {
+            "ru": {
+              "text": "Только слова с одним звуком набора (для «С — Ш»: только со «С» или только с «Ш») или поровну обоих — «Вперемешку». Если слов одного звука мало, остальное добирается словами другого.",
+              "tip": "Пока ребёнок пишет слова одного звука, ему не из чего выбирать — ошибок почти нет. Выбор появляется вперемешку."
+            }
+          },
+          "labelsBy": {
+            "param": "soundSet",
+            "labels": {
+              "s_sh": {
+                "ru": {
+                  "first": "Только С",
+                  "second": "Только Ш"
+                }
+              },
+              "b_p": {
+                "ru": {
+                  "first": "Только Б",
+                  "second": "Только П"
+                }
+              },
+              "d_t": {
+                "ru": {
+                  "first": "Только Д",
+                  "second": "Только Т"
+                }
+              },
+              "g_k": {
+                "ru": {
+                  "first": "Только Г",
+                  "second": "Только К"
+                }
+              },
+              "l_soft": {
+                "ru": {
+                  "first": "Только «ла»",
+                  "second": "Только «ля»"
+                }
+              },
+              "soft_sign": {
+                "ru": {
+                  "first": "Без ь",
+                  "second": "С ь"
+                }
+              },
+              "z_zh": {
+                "ru": {
+                  "first": "Только З",
+                  "second": "Только Ж"
+                }
+              },
+              "r_l": {
+                "ru": {
+                  "first": "Только Р",
+                  "second": "Только Л"
+                }
+              }
+            }
+          }
+        },
         "punctuation": {
           "type": "boolean",
           "block": {
@@ -329,9 +460,6 @@
           "min": 1,
           "max": 10,
           "default": 3,
-          "showWhen": {
-            "unlimitedRepeats": false
-          },
           "info": {
             "ru": {
               "text": "Сколько раз можно переслушать каждый элемент после первого прослушивания. Когда лимит исчерпан, круг-диктор перестаёт реагировать.",
@@ -408,253 +536,295 @@
       "id": "w002",
       "word": "папа",
       "block": "A",
-      "syllables": ["па", "па"]
+      "syllables": ["па", "па"],
+      "soundSets": {"b_p": "п"}
     },
     {
       "id": "w003",
       "word": "лапа",
       "block": "A",
-      "syllables": ["ла", "па"]
+      "syllables": ["ла", "па"],
+      "soundSets": {"b_p": "п", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w004",
       "word": "липа",
       "block": "A",
-      "syllables": ["ли", "па"]
+      "syllables": ["ли", "па"],
+      "soundSets": {"b_p": "п", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w005",
       "word": "лето",
       "block": "A",
-      "syllables": ["ле", "то"]
+      "syllables": ["ле", "то"],
+      "soundSets": {"d_t": "т", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w006",
       "word": "лес",
       "block": "A",
-      "syllables": ["лес"]
+      "syllables": ["лес"],
+      "soundSets": {"s_sh": "с", "l_soft": "soft", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w007",
       "word": "сом",
       "block": "A",
-      "syllables": ["сом"]
+      "syllables": ["сом"],
+      "soundSets": {"s_sh": "с", "soft_sign": "hard"}
     },
     {
       "id": "w008",
       "word": "стол",
       "block": "A",
-      "syllables": ["стол"]
+      "syllables": ["стол"],
+      "soundSets": {"s_sh": "с", "d_t": "т", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w009",
       "word": "мост",
       "block": "A",
-      "syllables": ["мост"]
+      "syllables": ["мост"],
+      "soundSets": {"s_sh": "с", "d_t": "т", "soft_sign": "hard"}
     },
     {
       "id": "w010",
       "word": "масло",
       "block": "A",
-      "syllables": ["мас", "ло"]
+      "syllables": ["мас", "ло"],
+      "soundSets": {"s_sh": "с", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w011",
       "word": "тесто",
       "block": "A",
-      "syllables": ["тес", "то"]
+      "syllables": ["тес", "то"],
+      "soundSets": {"s_sh": "с", "d_t": "т"}
     },
     {
       "id": "w012",
       "word": "оса",
       "block": "A",
-      "syllables": ["о", "са"]
+      "syllables": ["о", "са"],
+      "soundSets": {"s_sh": "с"}
     },
     {
       "id": "w013",
       "word": "пила",
       "block": "A",
-      "syllables": ["пи", "ла"]
+      "syllables": ["пи", "ла"],
+      "soundSets": {"b_p": "п", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w014",
       "word": "сито",
       "block": "A",
-      "syllables": ["си", "то"]
+      "syllables": ["си", "то"],
+      "soundSets": {"s_sh": "с", "d_t": "т"}
     },
     {
       "id": "w015",
       "word": "салат",
       "block": "A",
-      "syllables": ["са", "лат"]
+      "syllables": ["са", "лат"],
+      "soundSets": {"s_sh": "с", "d_t": "т", "l_soft": "hard", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w016",
       "word": "лист",
       "block": "A",
-      "syllables": ["лист"]
+      "syllables": ["лист"],
+      "soundSets": {"s_sh": "с", "d_t": "т", "l_soft": "soft", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w017",
       "word": "плита",
       "block": "A",
-      "syllables": ["пли", "та"]
+      "syllables": ["пли", "та"],
+      "soundSets": {"b_p": "п", "d_t": "т", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w018",
       "word": "лампа",
       "block": "A",
-      "syllables": ["лам", "па"]
+      "syllables": ["лам", "па"],
+      "soundSets": {"b_p": "п", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w019",
       "word": "солома",
       "block": "A",
-      "syllables": ["со", "ло", "ма"]
+      "syllables": ["со", "ло", "ма"],
+      "soundSets": {"s_sh": "с", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w020",
       "word": "полёт",
       "block": "A",
-      "syllables": ["по", "лёт"]
+      "syllables": ["по", "лёт"],
+      "soundSets": {"b_p": "п", "d_t": "т", "l_soft": "soft", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w021",
       "word": "полоса",
       "block": "A",
-      "syllables": ["по", "ло", "са"]
+      "syllables": ["по", "ло", "са"],
+      "soundSets": {"s_sh": "с", "b_p": "п", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w022",
       "word": "поле",
       "block": "A",
-      "syllables": ["по", "ле"]
+      "syllables": ["по", "ле"],
+      "soundSets": {"b_p": "п", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w023",
       "word": "метла",
       "block": "A",
-      "syllables": ["мет", "ла"]
+      "syllables": ["мет", "ла"],
+      "soundSets": {"d_t": "т", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w024",
       "word": "место",
       "block": "A",
-      "syllables": ["мес", "то"]
+      "syllables": ["мес", "то"],
+      "soundSets": {"s_sh": "с", "d_t": "т"}
     },
     {
       "id": "w025",
       "word": "лапша",
       "block": "A",
-      "syllables": ["лап", "ша"]
+      "syllables": ["лап", "ша"],
+      "soundSets": {"s_sh": "ш", "b_p": "п", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w026",
       "word": "лицо",
       "block": "A",
-      "syllables": ["ли", "цо"]
+      "syllables": ["ли", "цо"],
+      "soundSets": {"l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w027",
       "word": "плащ",
       "block": "A",
-      "syllables": ["плащ"]
+      "syllables": ["плащ"],
+      "soundSets": {"b_p": "п", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w028",
       "word": "поэт",
       "block": "A",
-      "syllables": ["по", "эт"]
+      "syllables": ["по", "эт"],
+      "soundSets": {"b_p": "п", "d_t": "т", "soft_sign": "hard"}
     },
     {
       "id": "w029",
       "word": "лапти",
       "block": "A",
-      "syllables": ["лап", "ти"]
+      "syllables": ["лап", "ти"],
+      "soundSets": {"b_p": "п", "d_t": "т", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w030",
       "word": "спица",
       "block": "A",
-      "syllables": ["спи", "ца"]
+      "syllables": ["спи", "ца"],
+      "soundSets": {"b_p": "п"}
     },
     {
       "id": "w031",
       "word": "паста",
       "block": "A",
-      "syllables": ["пас", "та"]
+      "syllables": ["пас", "та"],
+      "soundSets": {"s_sh": "с", "b_p": "п", "d_t": "т"}
     },
     {
       "id": "w032",
       "word": "лиса",
       "block": "A",
-      "syllables": ["ли", "са"]
+      "syllables": ["ли", "са"],
+      "soundSets": {"s_sh": "с", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w033",
       "word": "пилот",
       "block": "A",
-      "syllables": ["пи", "лот"]
+      "syllables": ["пи", "лот"],
+      "soundSets": {"b_p": "п", "d_t": "т", "l_soft": "hard", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w034",
       "word": "самолёт",
       "block": "A",
-      "syllables": ["са", "мо", "лёт"]
+      "syllables": ["са", "мо", "лёт"],
+      "soundSets": {"s_sh": "с", "d_t": "т", "l_soft": "soft", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w035",
       "word": "мел",
       "block": "A",
-      "syllables": ["мел"]
+      "syllables": ["мел"],
+      "soundSets": {"soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w036",
       "word": "Маша",
       "block": "A",
-      "syllables": ["Ма", "ша"]
+      "syllables": ["Ма", "ша"],
+      "soundSets": {"s_sh": "ш"}
     },
     {
       "id": "w037",
       "word": "Мила",
       "block": "A",
-      "syllables": ["Ми", "ла"]
+      "syllables": ["Ми", "ла"],
+      "soundSets": {"l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w038",
       "word": "Тёма",
       "block": "A",
-      "syllables": ["Тё", "ма"]
+      "syllables": ["Тё", "ма"],
+      "soundSets": {"d_t": "т"}
     },
     {
       "id": "w039",
       "word": "Сёма",
       "block": "A",
-      "syllables": ["Сё", "ма"]
+      "syllables": ["Сё", "ма"],
+      "soundSets": {"s_sh": "с"}
     },
     {
       "id": "w040",
       "word": "Тоша",
       "block": "A",
-      "syllables": ["То", "ша"]
+      "syllables": ["То", "ша"],
+      "soundSets": {"s_sh": "ш", "d_t": "т"}
     },
     {
       "id": "w041",
       "word": "Стёпа",
       "block": "A",
-      "syllables": ["Стё", "па"]
+      "syllables": ["Стё", "па"],
+      "soundSets": {"s_sh": "с", "b_p": "п", "d_t": "т"}
     },
     {
       "id": "w042",
       "word": "Лёша",
       "block": "A",
-      "syllables": ["Лё", "ша"]
+      "syllables": ["Лё", "ша"],
+      "soundSets": {"s_sh": "ш", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w043",
       "word": "Тимоша",
       "block": "A",
-      "syllables": ["Ти", "мо", "ша"]
+      "syllables": ["Ти", "мо", "ша"],
+      "soundSets": {"s_sh": "ш", "d_t": "т"}
     },
     {
       "id": "w044",
@@ -666,25 +836,29 @@
       "id": "w045",
       "word": "Миша",
       "block": "A",
-      "syllables": ["Ми", "ша"]
+      "syllables": ["Ми", "ша"],
+      "soundSets": {"s_sh": "ш"}
     },
     {
       "id": "w046",
       "word": "дом",
       "block": "B",
-      "syllables": ["дом"]
+      "syllables": ["дом"],
+      "soundSets": {"d_t": "д", "soft_sign": "hard"}
     },
     {
       "id": "w047",
       "word": "кот",
       "block": "B",
-      "syllables": ["кот"]
+      "syllables": ["кот"],
+      "soundSets": {"d_t": "т", "g_k": "к", "soft_sign": "hard"}
     },
     {
       "id": "w048",
       "word": "жук",
       "block": "B",
-      "syllables": ["жук"]
+      "syllables": ["жук"],
+      "soundSets": {"g_k": "к", "soft_sign": "hard", "z_zh": "ж"}
     },
     {
       "id": "w049",
@@ -702,79 +876,92 @@
       "id": "w051",
       "word": "груша",
       "block": "B",
-      "syllables": ["гру", "ша"]
+      "syllables": ["гру", "ша"],
+      "soundSets": {"s_sh": "ш", "g_k": "г", "r_l": "р"}
     },
     {
       "id": "w052",
       "word": "банан",
       "block": "B",
-      "syllables": ["ба", "нан"]
+      "syllables": ["ба", "нан"],
+      "soundSets": {"b_p": "б", "soft_sign": "hard"}
     },
     {
       "id": "w053",
       "word": "ведро",
       "block": "B",
-      "syllables": ["вед", "ро"]
+      "syllables": ["вед", "ро"],
+      "soundSets": {"d_t": "д", "r_l": "р"}
     },
     {
       "id": "w054",
       "word": "ключ",
       "block": "B",
-      "syllables": ["ключ"]
+      "syllables": ["ключ"],
+      "soundSets": {"g_k": "к", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w055",
       "word": "замок",
       "block": "B",
-      "syllables": ["за", "мок"]
+      "syllables": ["за", "мок"],
+      "soundSets": {"g_k": "к", "soft_sign": "hard", "z_zh": "з"}
     },
     {
       "id": "w056",
       "word": "зима",
       "block": "B",
-      "syllables": ["зи", "ма"]
+      "syllables": ["зи", "ма"],
+      "soundSets": {"z_zh": "з"}
     },
     {
       "id": "w057",
       "word": "весна",
       "block": "B",
-      "syllables": ["вес", "на"]
+      "syllables": ["вес", "на"],
+      "soundSets": {"s_sh": "с"}
     },
     {
       "id": "w058",
       "word": "ветер",
       "block": "B",
-      "syllables": ["ве", "тер"]
+      "syllables": ["ве", "тер"],
+      "soundSets": {"d_t": "т", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w059",
       "word": "рыба",
       "block": "B",
-      "syllables": ["ры", "ба"]
+      "syllables": ["ры", "ба"],
+      "soundSets": {"b_p": "б", "r_l": "р"}
     },
     {
       "id": "w060",
       "word": "крыша",
       "block": "B",
-      "syllables": ["кры", "ша"]
+      "syllables": ["кры", "ша"],
+      "soundSets": {"s_sh": "ш", "g_k": "к", "r_l": "р"}
     },
     {
       "id": "w061",
       "word": "крыло",
       "block": "B",
-      "syllables": ["кры", "ло"]
+      "syllables": ["кры", "ло"],
+      "soundSets": {"g_k": "к", "l_soft": "hard"}
     },
     {
       "id": "w062",
       "word": "гнездо",
       "block": "B",
-      "syllables": ["гнез", "до"]
+      "syllables": ["гнез", "до"],
+      "soundSets": {"d_t": "д", "g_k": "г", "z_zh": "з"}
     },
     {
       "id": "w063",
       "word": "ковёр",
       "block": "B",
-      "syllables": ["ко", "вёр"]
+      "syllables": ["ко", "вёр"],
+      "soundSets": {"g_k": "к", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w064",
@@ -786,13 +973,15 @@
       "id": "w065",
       "word": "вилка",
       "block": "B",
-      "syllables": ["вил", "ка"]
+      "syllables": ["вил", "ка"],
+      "soundSets": {"g_k": "к", "r_l": "л"}
     },
     {
       "id": "w066",
       "word": "чашка",
       "block": "B",
-      "syllables": ["чаш", "ка"]
+      "syllables": ["чаш", "ка"],
+      "soundSets": {"g_k": "к"}
     },
     {
       "id": "w067",
@@ -804,49 +993,57 @@
       "id": "w068",
       "word": "окно",
       "block": "B",
-      "syllables": ["ок", "но"]
+      "syllables": ["ок", "но"],
+      "soundSets": {"g_k": "к"}
     },
     {
       "id": "w069",
       "word": "дверь",
       "block": "B",
-      "syllables": ["дверь"]
+      "syllables": ["дверь"],
+      "soundSets": {"d_t": "д", "soft_sign": "soft", "r_l": "р"}
     },
     {
       "id": "w070",
       "word": "забор",
       "block": "B",
-      "syllables": ["за", "бор"]
+      "syllables": ["за", "бор"],
+      "soundSets": {"b_p": "б", "soft_sign": "hard", "z_zh": "з", "r_l": "р"}
     },
     {
       "id": "w071",
       "word": "огонь",
       "block": "B",
-      "syllables": ["о", "гонь"]
+      "syllables": ["о", "гонь"],
+      "soundSets": {"g_k": "г", "soft_sign": "soft"}
     },
     {
       "id": "w072",
       "word": "вода",
       "block": "B",
-      "syllables": ["во", "да"]
+      "syllables": ["во", "да"],
+      "soundSets": {"d_t": "д"}
     },
     {
       "id": "w073",
       "word": "звезда",
       "block": "B",
-      "syllables": ["звез", "да"]
+      "syllables": ["звез", "да"],
+      "soundSets": {"d_t": "д", "z_zh": "з"}
     },
     {
       "id": "w074",
       "word": "луна",
       "block": "B",
-      "syllables": ["лу", "на"]
+      "syllables": ["лу", "на"],
+      "soundSets": {"l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w075",
       "word": "туча",
       "block": "B",
-      "syllables": ["ту", "ча"]
+      "syllables": ["ту", "ча"],
+      "soundSets": {"d_t": "т"}
     },
     {
       "id": "w076",
@@ -870,13 +1067,15 @@
       "id": "w079",
       "word": "санки",
       "block": "B",
-      "syllables": ["сан", "ки"]
+      "syllables": ["сан", "ки"],
+      "soundSets": {"s_sh": "с", "g_k": "к"}
     },
     {
       "id": "w080",
       "word": "коньки",
       "block": "B",
-      "syllables": ["конь", "ки"]
+      "syllables": ["конь", "ки"],
+      "soundSets": {"g_k": "к"}
     },
     {
       "id": "w081",
@@ -906,7 +1105,8 @@
       "id": "w085",
       "word": "кролик",
       "block": "B",
-      "syllables": ["кро", "лик"]
+      "syllables": ["кро", "лик"],
+      "soundSets": {"g_k": "к", "l_soft": "soft", "soft_sign": "hard"}
     },
     {
       "id": "w086",
@@ -918,7 +1118,8 @@
       "id": "w087",
       "word": "волк",
       "block": "B",
-      "syllables": ["волк"]
+      "syllables": ["волк"],
+      "soundSets": {"g_k": "к", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w088",
@@ -936,19 +1137,22 @@
       "id": "w090",
       "word": "белка",
       "block": "B",
-      "syllables": ["бел", "ка"]
+      "syllables": ["бел", "ка"],
+      "soundSets": {"b_p": "б", "g_k": "к", "r_l": "л"}
     },
     {
       "id": "w091",
       "word": "олень",
       "block": "B",
-      "syllables": ["о", "лень"]
+      "syllables": ["о", "лень"],
+      "soundSets": {"l_soft": "soft", "soft_sign": "soft", "r_l": "л"}
     },
     {
       "id": "w092",
       "word": "тигр",
       "block": "B",
-      "syllables": ["тигр"]
+      "syllables": ["тигр"],
+      "soundSets": {"d_t": "т", "g_k": "г", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w093",
@@ -960,73 +1164,85 @@
       "id": "w094",
       "word": "слон",
       "block": "B",
-      "syllables": ["слон"]
+      "syllables": ["слон"],
+      "soundSets": {"s_sh": "с", "l_soft": "hard", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w095",
       "word": "жираф",
       "block": "B",
-      "syllables": ["жи", "раф"]
+      "syllables": ["жи", "раф"],
+      "soundSets": {"soft_sign": "hard", "z_zh": "ж", "r_l": "р"}
     },
     {
       "id": "w096",
       "word": "зебра",
       "block": "B",
-      "syllables": ["зеб", "ра"]
+      "syllables": ["зеб", "ра"],
+      "soundSets": {"b_p": "б", "z_zh": "з", "r_l": "р"}
     },
     {
       "id": "w097",
       "word": "змея",
       "block": "B",
-      "syllables": ["зме", "я"]
+      "syllables": ["зме", "я"],
+      "soundSets": {"z_zh": "з"}
     },
     {
       "id": "w098",
       "word": "лягушка",
       "block": "B",
-      "syllables": ["ля", "гуш", "ка"]
+      "syllables": ["ля", "гуш", "ка"],
+      "soundSets": {"s_sh": "ш", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w099",
       "word": "бабочка",
       "block": "B",
-      "syllables": ["ба", "боч", "ка"]
+      "syllables": ["ба", "боч", "ка"],
+      "soundSets": {"b_p": "б", "g_k": "к"}
     },
     {
       "id": "w100",
       "word": "пчела",
       "block": "B",
-      "syllables": ["пче", "ла"]
+      "syllables": ["пче", "ла"],
+      "soundSets": {"b_p": "п", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w101",
       "word": "муравей",
       "block": "B",
-      "syllables": ["му", "ра", "вей"]
+      "syllables": ["му", "ра", "вей"],
+      "soundSets": {"r_l": "р"}
     },
     {
       "id": "w102",
       "word": "улитка",
       "block": "B",
-      "syllables": ["у", "лит", "ка"]
+      "syllables": ["у", "лит", "ка"],
+      "soundSets": {"d_t": "т", "g_k": "к", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w103",
       "word": "курица",
       "block": "B",
-      "syllables": ["ку", "ри", "ца"]
+      "syllables": ["ку", "ри", "ца"],
+      "soundSets": {"g_k": "к", "r_l": "р"}
     },
     {
       "id": "w104",
       "word": "петух",
       "block": "B",
-      "syllables": ["пе", "тух"]
+      "syllables": ["пе", "тух"],
+      "soundSets": {"b_p": "п", "d_t": "т", "soft_sign": "hard"}
     },
     {
       "id": "w105",
       "word": "корова",
       "block": "B",
-      "syllables": ["ко", "ро", "ва"]
+      "syllables": ["ко", "ро", "ва"],
+      "soundSets": {"g_k": "к", "r_l": "р"}
     },
     {
       "id": "w106",
@@ -1038,79 +1254,92 @@
       "id": "w107",
       "word": "свинья",
       "block": "B",
-      "syllables": ["сви", "нья"]
+      "syllables": ["сви", "нья"],
+      "soundSets": {"s_sh": "с"}
     },
     {
       "id": "w108",
       "word": "собака",
       "block": "B",
-      "syllables": ["со", "ба", "ка"]
+      "syllables": ["со", "ба", "ка"],
+      "soundSets": {"s_sh": "с", "b_p": "б", "g_k": "к"}
     },
     {
       "id": "w109",
       "word": "кошка",
       "block": "B",
-      "syllables": ["кош", "ка"]
+      "syllables": ["кош", "ка"],
+      "soundSets": {"s_sh": "ш", "g_k": "к"}
     },
     {
       "id": "w110",
       "word": "котёнок",
       "block": "B",
-      "syllables": ["ко", "тё", "нок"]
+      "syllables": ["ко", "тё", "нок"],
+      "soundSets": {"d_t": "т", "g_k": "к", "soft_sign": "hard"}
     },
     {
       "id": "w111",
       "word": "гусь",
       "block": "B",
-      "syllables": ["гусь"]
+      "syllables": ["гусь"],
+      "soundSets": {"s_sh": "с", "g_k": "г", "soft_sign": "soft"}
     },
     {
       "id": "w112",
       "word": "утка",
       "block": "B",
-      "syllables": ["ут", "ка"]
+      "syllables": ["ут", "ка"],
+      "soundSets": {"d_t": "т", "g_k": "к"}
     },
     {
       "id": "w113",
       "word": "брат",
       "block": "B",
-      "syllables": ["брат"]
+      "syllables": ["брат"],
+      "soundSets": {"b_p": "б", "d_t": "т", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w114",
       "word": "сестра",
       "block": "B",
-      "syllables": ["сес", "тра"]
+      "syllables": ["сес", "тра"],
+      "soundSets": {"s_sh": "с", "d_t": "т", "r_l": "р"}
     },
     {
       "id": "w115",
       "word": "бабушка",
       "block": "B",
-      "syllables": ["ба", "буш", "ка"]
+      "syllables": ["ба", "буш", "ка"],
+      "soundSets": {"s_sh": "ш", "b_p": "б", "g_k": "к"}
     },
     {
       "id": "w116",
       "word": "дедушка",
       "block": "B",
-      "syllables": ["де", "душ", "ка"]
+      "syllables": ["де", "душ", "ка"],
+      "soundSets": {"s_sh": "ш", "d_t": "д", "g_k": "к"}
     },
     {
       "id": "w117",
       "word": "тётя",
       "block": "B",
-      "syllables": ["тё", "тя"]
+      "syllables": ["тё", "тя"],
+      "soundSets": {"d_t": "т"}
     },
     {
       "id": "w118",
       "word": "дядя",
       "block": "B",
-      "syllables": ["дя", "дя"]
+      "syllables": ["дя", "дя"],
+      "soundSets": {"d_t": "д"}
     },
     {
       "id": "w119",
       "word": "семья",
       "block": "B",
-      "syllables": ["се", "мья"]
+      "syllables": ["се", "мья"],
+      "soundSets": {"s_sh": "с"}
     },
     {
       "id": "w120",
@@ -1122,25 +1351,29 @@
       "id": "w121",
       "word": "мальчик",
       "block": "B",
-      "syllables": ["маль", "чик"]
+      "syllables": ["маль", "чик"],
+      "soundSets": {"g_k": "к", "r_l": "л"}
     },
     {
       "id": "w122",
       "word": "девочка",
       "block": "B",
-      "syllables": ["де", "воч", "ка"]
+      "syllables": ["де", "воч", "ка"],
+      "soundSets": {"d_t": "д", "g_k": "к"}
     },
     {
       "id": "w123",
       "word": "ребёнок",
       "block": "B",
-      "syllables": ["ре", "бё", "нок"]
+      "syllables": ["ре", "бё", "нок"],
+      "soundSets": {"b_p": "б", "g_k": "к", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w124",
       "word": "учитель",
       "block": "B",
-      "syllables": ["у", "чи", "тель"]
+      "syllables": ["у", "чи", "тель"],
+      "soundSets": {"d_t": "т", "soft_sign": "soft", "r_l": "л"}
     },
     {
       "id": "w125",
@@ -1152,7 +1385,8 @@
       "id": "w126",
       "word": "Катя",
       "block": "B",
-      "syllables": ["Ка", "тя"]
+      "syllables": ["Ка", "тя"],
+      "soundSets": {"d_t": "т", "g_k": "к"}
     },
     {
       "id": "w127",
@@ -1164,79 +1398,92 @@
       "id": "w128",
       "word": "Настя",
       "block": "B",
-      "syllables": ["Нас", "тя"]
+      "syllables": ["Нас", "тя"],
+      "soundSets": {"s_sh": "с", "d_t": "т"}
     },
     {
       "id": "w129",
       "word": "Женя",
       "block": "B",
-      "syllables": ["Же", "ня"]
+      "syllables": ["Же", "ня"],
+      "soundSets": {"z_zh": "ж"}
     },
     {
       "id": "w130",
       "word": "Витя",
       "block": "B",
-      "syllables": ["Ви", "тя"]
+      "syllables": ["Ви", "тя"],
+      "soundSets": {"d_t": "т"}
     },
     {
       "id": "w131",
       "word": "Коля",
       "block": "B",
-      "syllables": ["Ко", "ля"]
+      "syllables": ["Ко", "ля"],
+      "soundSets": {"g_k": "к", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w132",
       "word": "Юра",
       "block": "B",
-      "syllables": ["Ю", "ра"]
+      "syllables": ["Ю", "ра"],
+      "soundSets": {"r_l": "р"}
     },
     {
       "id": "w133",
       "word": "Дима",
       "block": "B",
-      "syllables": ["Ди", "ма"]
+      "syllables": ["Ди", "ма"],
+      "soundSets": {"d_t": "д"}
     },
     {
       "id": "w134",
       "word": "Гриша",
       "block": "B",
-      "syllables": ["Гри", "ша"]
+      "syllables": ["Гри", "ша"],
+      "soundSets": {"s_sh": "ш", "g_k": "г", "r_l": "р"}
     },
     {
       "id": "w135",
       "word": "Боря",
       "block": "B",
-      "syllables": ["Бо", "ря"]
+      "syllables": ["Бо", "ря"],
+      "soundSets": {"b_p": "б", "r_l": "р"}
     },
     {
       "id": "w136",
       "word": "Вася",
       "block": "B",
-      "syllables": ["Ва", "ся"]
+      "syllables": ["Ва", "ся"],
+      "soundSets": {"s_sh": "с"}
     },
     {
       "id": "w137",
       "word": "Лена",
       "block": "B",
-      "syllables": ["Ле", "на"]
+      "syllables": ["Ле", "на"],
+      "soundSets": {"l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w138",
       "word": "Вера",
       "block": "B",
-      "syllables": ["Ве", "ра"]
+      "syllables": ["Ве", "ра"],
+      "soundSets": {"r_l": "р"}
     },
     {
       "id": "w139",
       "word": "Надя",
       "block": "B",
-      "syllables": ["На", "дя"]
+      "syllables": ["На", "дя"],
+      "soundSets": {"d_t": "д"}
     },
     {
       "id": "w140",
       "word": "Люда",
       "block": "B",
-      "syllables": ["Лю", "да"]
+      "syllables": ["Лю", "да"],
+      "soundSets": {"d_t": "д", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w141",
@@ -1248,37 +1495,43 @@
       "id": "w142",
       "word": "Ира",
       "block": "B",
-      "syllables": ["И", "ра"]
+      "syllables": ["И", "ра"],
+      "soundSets": {"r_l": "р"}
     },
     {
       "id": "w143",
       "word": "Юля",
       "block": "B",
-      "syllables": ["Ю", "ля"]
+      "syllables": ["Ю", "ля"],
+      "soundSets": {"l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w144",
       "word": "Оля",
       "block": "B",
-      "syllables": ["О", "ля"]
+      "syllables": ["О", "ля"],
+      "soundSets": {"l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w145",
       "word": "Соня",
       "block": "B",
-      "syllables": ["Со", "ня"]
+      "syllables": ["Со", "ня"],
+      "soundSets": {"s_sh": "с"}
     },
     {
       "id": "w146",
       "word": "Полина",
       "block": "B",
-      "syllables": ["По", "ли", "на"]
+      "syllables": ["По", "ли", "на"],
+      "soundSets": {"b_p": "п", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w147",
       "word": "Даша",
       "block": "B",
-      "syllables": ["Да", "ша"]
+      "syllables": ["Да", "ша"],
+      "soundSets": {"s_sh": "ш", "d_t": "д"}
     },
     {
       "id": "w148",
@@ -1290,13 +1543,15 @@
       "id": "w149",
       "word": "молоко",
       "block": "B",
-      "syllables": ["мо", "ло", "ко"]
+      "syllables": ["мо", "ло", "ко"],
+      "soundSets": {"g_k": "к", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w150",
       "word": "сыр",
       "block": "B",
-      "syllables": ["сыр"]
+      "syllables": ["сыр"],
+      "soundSets": {"s_sh": "с", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w151",
@@ -1308,13 +1563,15 @@
       "id": "w152",
       "word": "мясо",
       "block": "B",
-      "syllables": ["мя", "со"]
+      "syllables": ["мя", "со"],
+      "soundSets": {"s_sh": "с"}
     },
     {
       "id": "w153",
       "word": "картошка",
       "block": "B",
-      "syllables": ["кар", "тош", "ка"]
+      "syllables": ["кар", "тош", "ка"],
+      "soundSets": {"s_sh": "ш", "d_t": "т", "g_k": "к", "r_l": "р"}
     },
     {
       "id": "w154",
@@ -1326,31 +1583,36 @@
       "id": "w155",
       "word": "капуста",
       "block": "B",
-      "syllables": ["ка", "пус", "та"]
+      "syllables": ["ка", "пус", "та"],
+      "soundSets": {"s_sh": "с", "b_p": "п", "d_t": "т", "g_k": "к"}
     },
     {
       "id": "w156",
       "word": "огурец",
       "block": "B",
-      "syllables": ["о", "гу", "рец"]
+      "syllables": ["о", "гу", "рец"],
+      "soundSets": {"g_k": "г", "r_l": "р"}
     },
     {
       "id": "w157",
       "word": "помидор",
       "block": "B",
-      "syllables": ["по", "ми", "дор"]
+      "syllables": ["по", "ми", "дор"],
+      "soundSets": {"b_p": "п", "d_t": "д", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w158",
       "word": "лук",
       "block": "B",
-      "syllables": ["лук"]
+      "syllables": ["лук"],
+      "soundSets": {"g_k": "к", "l_soft": "hard", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w159",
       "word": "яблоко",
       "block": "B",
-      "syllables": ["яб", "ло", "ко"]
+      "syllables": ["яб", "ло", "ко"],
+      "soundSets": {"b_p": "б", "g_k": "к", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w160",
@@ -1362,7 +1624,8 @@
       "id": "w161",
       "word": "вишня",
       "block": "B",
-      "syllables": ["виш", "ня"]
+      "syllables": ["виш", "ня"],
+      "soundSets": {"s_sh": "ш"}
     },
     {
       "id": "w162",
@@ -1374,13 +1637,15 @@
       "id": "w163",
       "word": "суп",
       "block": "B",
-      "syllables": ["суп"]
+      "syllables": ["суп"],
+      "soundSets": {"s_sh": "с", "b_p": "п", "soft_sign": "hard"}
     },
     {
       "id": "w164",
       "word": "блины",
       "block": "B",
-      "syllables": ["бли", "ны"]
+      "syllables": ["бли", "ны"],
+      "soundSets": {"b_p": "б", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w165",
@@ -1392,43 +1657,50 @@
       "id": "w166",
       "word": "стул",
       "block": "B",
-      "syllables": ["стул"]
+      "syllables": ["стул"],
+      "soundSets": {"s_sh": "с", "d_t": "т", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w167",
       "word": "диван",
       "block": "B",
-      "syllables": ["ди", "ван"]
+      "syllables": ["ди", "ван"],
+      "soundSets": {"d_t": "д", "soft_sign": "hard"}
     },
     {
       "id": "w168",
       "word": "кресло",
       "block": "B",
-      "syllables": ["крес", "ло"]
+      "syllables": ["крес", "ло"],
+      "soundSets": {"s_sh": "с", "g_k": "к", "l_soft": "hard"}
     },
     {
       "id": "w169",
       "word": "шкаф",
       "block": "B",
-      "syllables": ["шкаф"]
+      "syllables": ["шкаф"],
+      "soundSets": {"s_sh": "ш", "g_k": "к", "soft_sign": "hard"}
     },
     {
       "id": "w170",
       "word": "полка",
       "block": "B",
-      "syllables": ["пол", "ка"]
+      "syllables": ["пол", "ка"],
+      "soundSets": {"b_p": "п", "g_k": "к", "r_l": "л"}
     },
     {
       "id": "w171",
       "word": "кровать",
       "block": "B",
-      "syllables": ["кро", "вать"]
+      "syllables": ["кро", "вать"],
+      "soundSets": {"d_t": "т", "g_k": "к", "soft_sign": "soft", "r_l": "р"}
     },
     {
       "id": "w172",
       "word": "подушка",
       "block": "B",
-      "syllables": ["по", "душ", "ка"]
+      "syllables": ["по", "душ", "ка"],
+      "soundSets": {"s_sh": "ш", "b_p": "п", "d_t": "д", "g_k": "к"}
     },
     {
       "id": "w173",
@@ -1440,7 +1712,8 @@
       "id": "w174",
       "word": "телефон",
       "block": "B",
-      "syllables": ["те", "ле", "фон"]
+      "syllables": ["те", "ле", "фон"],
+      "soundSets": {"d_t": "т", "l_soft": "soft", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w175",
@@ -1458,13 +1731,15 @@
       "id": "w177",
       "word": "ручка",
       "block": "B",
-      "syllables": ["руч", "ка"]
+      "syllables": ["руч", "ка"],
+      "soundSets": {"g_k": "к", "r_l": "р"}
     },
     {
       "id": "w178",
       "word": "очки",
       "block": "B",
-      "syllables": ["оч", "ки"]
+      "syllables": ["оч", "ки"],
+      "soundSets": {"g_k": "к"}
     },
     {
       "id": "w179",
@@ -1476,7 +1751,8 @@
       "id": "w180",
       "word": "платье",
       "block": "B",
-      "syllables": ["пла", "тье"]
+      "syllables": ["пла", "тье"],
+      "soundSets": {"b_p": "п", "d_t": "т", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w181",
@@ -1488,55 +1764,64 @@
       "id": "w182",
       "word": "куртка",
       "block": "B",
-      "syllables": ["кур", "тка"]
+      "syllables": ["кур", "тка"],
+      "soundSets": {"d_t": "т", "g_k": "к", "r_l": "р"}
     },
     {
       "id": "w183",
       "word": "пальто",
       "block": "B",
-      "syllables": ["паль", "то"]
+      "syllables": ["паль", "то"],
+      "soundSets": {"b_p": "п", "d_t": "т", "r_l": "л"}
     },
     {
       "id": "w184",
       "word": "шапка",
       "block": "B",
-      "syllables": ["шап", "ка"]
+      "syllables": ["шап", "ка"],
+      "soundSets": {"s_sh": "ш", "b_p": "п", "g_k": "к"}
     },
     {
       "id": "w185",
       "word": "ботинки",
       "block": "B",
-      "syllables": ["бо", "тин", "ки"]
+      "syllables": ["бо", "тин", "ки"],
+      "soundSets": {"b_p": "б", "d_t": "т", "g_k": "к"}
     },
     {
       "id": "w187",
       "word": "небо",
       "block": "B",
-      "syllables": ["не", "бо"]
+      "syllables": ["не", "бо"],
+      "soundSets": {"b_p": "б"}
     },
     {
       "id": "w188",
       "word": "облако",
       "block": "B",
-      "syllables": ["об", "ла", "ко"]
+      "syllables": ["об", "ла", "ко"],
+      "soundSets": {"b_p": "б", "g_k": "к", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w189",
       "word": "гроза",
       "block": "B",
-      "syllables": ["гро", "за"]
+      "syllables": ["гро", "за"],
+      "soundSets": {"g_k": "г", "z_zh": "з", "r_l": "р"}
     },
     {
       "id": "w190",
       "word": "молния",
       "block": "B",
-      "syllables": ["мол", "ни", "я"]
+      "syllables": ["мол", "ни", "я"],
+      "soundSets": {"r_l": "л"}
     },
     {
       "id": "w191",
       "word": "радуга",
       "block": "B",
-      "syllables": ["ра", "ду", "га"]
+      "syllables": ["ра", "ду", "га"],
+      "soundSets": {"d_t": "д", "g_k": "г", "r_l": "р"}
     },
     {
       "id": "w192",
@@ -1548,37 +1833,43 @@
       "id": "w193",
       "word": "река",
       "block": "B",
-      "syllables": ["ре", "ка"]
+      "syllables": ["ре", "ка"],
+      "soundSets": {"g_k": "к", "r_l": "р"}
     },
     {
       "id": "w194",
       "word": "озеро",
       "block": "B",
-      "syllables": ["о", "зе", "ро"]
+      "syllables": ["о", "зе", "ро"],
+      "soundSets": {"z_zh": "з", "r_l": "р"}
     },
     {
       "id": "w195",
       "word": "море",
       "block": "B",
-      "syllables": ["мо", "ре"]
+      "syllables": ["мо", "ре"],
+      "soundSets": {"r_l": "р"}
     },
     {
       "id": "w196",
       "word": "гора",
       "block": "B",
-      "syllables": ["го", "ра"]
+      "syllables": ["го", "ра"],
+      "soundSets": {"g_k": "г", "r_l": "р"}
     },
     {
       "id": "w197",
       "word": "дорога",
       "block": "B",
-      "syllables": ["до", "ро", "га"]
+      "syllables": ["до", "ро", "га"],
+      "soundSets": {"d_t": "д", "g_k": "г", "r_l": "р"}
     },
     {
       "id": "w198",
       "word": "машина",
       "block": "B",
-      "syllables": ["ма", "ши", "на"]
+      "syllables": ["ма", "ши", "на"],
+      "soundSets": {"s_sh": "ш"}
     },
     {
       "id": "w199",
@@ -1596,13 +1887,15 @@
       "id": "w201",
       "word": "вертолёт",
       "block": "B",
-      "syllables": ["вер", "то", "лёт"]
+      "syllables": ["вер", "то", "лёт"],
+      "soundSets": {"d_t": "т", "l_soft": "soft", "soft_sign": "hard"}
     },
     {
       "id": "w202",
       "word": "корабль",
       "block": "B",
-      "syllables": ["ко", "рабль"]
+      "syllables": ["ко", "рабль"],
+      "soundSets": {"b_p": "б", "g_k": "к", "soft_sign": "soft"}
     },
     {
       "id": "w203",
@@ -1620,223 +1913,260 @@
       "id": "w205",
       "word": "мишка",
       "block": "B",
-      "syllables": ["миш", "ка"]
+      "syllables": ["миш", "ка"],
+      "soundSets": {"s_sh": "ш", "g_k": "к"}
     },
     {
       "id": "w206",
       "word": "робот",
       "block": "B",
-      "syllables": ["ро", "бот"]
+      "syllables": ["ро", "бот"],
+      "soundSets": {"b_p": "б", "d_t": "т", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w207",
       "word": "машинка",
       "block": "B",
-      "syllables": ["ма", "шин", "ка"]
+      "syllables": ["ма", "шин", "ка"],
+      "soundSets": {"s_sh": "ш", "g_k": "к"}
     },
     {
       "id": "w208",
       "word": "кубики",
       "block": "B",
-      "syllables": ["ку", "би", "ки"]
+      "syllables": ["ку", "би", "ки"],
+      "soundSets": {"b_p": "б", "g_k": "к"}
     },
     {
       "id": "w209",
       "word": "юла",
       "block": "B",
-      "syllables": ["ю", "ла"]
+      "syllables": ["ю", "ла"],
+      "soundSets": {"l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w210",
       "word": "качели",
       "block": "B",
-      "syllables": ["ка", "че", "ли"]
+      "syllables": ["ка", "че", "ли"],
+      "soundSets": {"g_k": "к", "l_soft": "soft", "r_l": "л"}
     },
     {
       "id": "w211",
       "word": "горка",
       "block": "B",
-      "syllables": ["гор", "ка"]
+      "syllables": ["гор", "ка"],
+      "soundSets": {"r_l": "р"}
     },
     {
       "id": "w212",
       "word": "самокат",
       "block": "B",
-      "syllables": ["са", "мо", "кат"]
+      "syllables": ["са", "мо", "кат"],
+      "soundSets": {"s_sh": "с", "d_t": "т", "g_k": "к", "soft_sign": "hard"}
     },
     {
       "id": "w213",
       "word": "скакалка",
       "block": "B",
-      "syllables": ["ска", "кал", "ка"]
+      "syllables": ["ска", "кал", "ка"],
+      "soundSets": {"s_sh": "с", "g_k": "к", "r_l": "л"}
     },
     {
       "id": "w214",
       "word": "голова",
       "block": "B",
-      "syllables": ["го", "ло", "ва"]
+      "syllables": ["го", "ло", "ва"],
+      "soundSets": {"g_k": "г", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w215",
       "word": "волосы",
       "block": "B",
-      "syllables": ["во", "ло", "сы"]
+      "syllables": ["во", "ло", "сы"],
+      "soundSets": {"s_sh": "с", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w216",
       "word": "глаза",
       "block": "B",
-      "syllables": ["гла", "за"]
+      "syllables": ["гла", "за"],
+      "soundSets": {"g_k": "г", "l_soft": "hard", "z_zh": "з", "r_l": "л"}
     },
     {
       "id": "w217",
       "word": "нос",
       "block": "B",
-      "syllables": ["нос"]
+      "syllables": ["нос"],
+      "soundSets": {"s_sh": "с", "soft_sign": "hard"}
     },
     {
       "id": "w218",
       "word": "рот",
       "block": "B",
-      "syllables": ["рот"]
+      "syllables": ["рот"],
+      "soundSets": {"d_t": "т", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w219",
       "word": "зубы",
       "block": "B",
-      "syllables": ["зу", "бы"]
+      "syllables": ["зу", "бы"],
+      "soundSets": {"b_p": "б", "z_zh": "з"}
     },
     {
       "id": "w220",
       "word": "язык",
       "block": "B",
-      "syllables": ["я", "зык"]
+      "syllables": ["я", "зык"],
+      "soundSets": {"g_k": "к", "soft_sign": "hard", "z_zh": "з"}
     },
     {
       "id": "w221",
       "word": "руки",
       "block": "B",
-      "syllables": ["ру", "ки"]
+      "syllables": ["ру", "ки"],
+      "soundSets": {"g_k": "к", "r_l": "р"}
     },
     {
       "id": "w222",
       "word": "ноги",
       "block": "B",
-      "syllables": ["но", "ги"]
+      "syllables": ["но", "ги"],
+      "soundSets": {"g_k": "г"}
     },
     {
       "id": "w224",
       "word": "школа",
       "block": "B",
-      "syllables": ["шко", "ла"]
+      "syllables": ["шко", "ла"],
+      "soundSets": {"s_sh": "ш", "g_k": "к", "l_soft": "hard", "r_l": "л"}
     },
     {
       "id": "w225",
       "word": "урок",
       "block": "B",
-      "syllables": ["у", "рок"]
+      "syllables": ["у", "рок"],
+      "soundSets": {"g_k": "к", "soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w226",
       "word": "парта",
       "block": "B",
-      "syllables": ["пар", "та"]
+      "syllables": ["пар", "та"],
+      "soundSets": {"b_p": "п", "d_t": "т", "r_l": "р"}
     },
     {
       "id": "w227",
       "word": "доска",
       "block": "B",
-      "syllables": ["дос", "ка"]
+      "syllables": ["дос", "ка"],
+      "soundSets": {"s_sh": "с", "d_t": "д", "g_k": "к"}
     },
     {
       "id": "w228",
       "word": "дневник",
       "block": "B",
-      "syllables": ["днев", "ник"]
+      "syllables": ["днев", "ник"],
+      "soundSets": {"d_t": "д", "g_k": "к", "soft_sign": "hard"}
     },
     {
       "id": "w229",
       "word": "класс",
       "block": "B",
-      "syllables": ["класс"]
+      "syllables": ["класс"],
+      "soundSets": {"s_sh": "с", "g_k": "к", "l_soft": "hard", "soft_sign": "hard", "r_l": "л"}
     },
     {
       "id": "w230",
       "word": "один",
       "block": "B",
-      "syllables": ["о", "дин"]
+      "syllables": ["о", "дин"],
+      "soundSets": {"d_t": "д", "soft_sign": "hard"}
     },
     {
       "id": "w231",
       "word": "два",
       "block": "B",
-      "syllables": ["два"]
+      "syllables": ["два"],
+      "soundSets": {"d_t": "д"}
     },
     {
       "id": "w232",
       "word": "три",
       "block": "B",
-      "syllables": ["три"]
+      "syllables": ["три"],
+      "soundSets": {"d_t": "т", "r_l": "р"}
     },
     {
       "id": "w233",
       "word": "четыре",
       "block": "B",
-      "syllables": ["че", "ты", "ре"]
+      "syllables": ["че", "ты", "ре"],
+      "soundSets": {"d_t": "т", "r_l": "р"}
     },
     {
       "id": "w234",
       "word": "пять",
       "block": "B",
-      "syllables": ["пять"]
+      "syllables": ["пять"],
+      "soundSets": {"b_p": "п", "d_t": "т", "soft_sign": "soft"}
     },
     {
       "id": "w235",
       "word": "шесть",
       "block": "B",
-      "syllables": ["шесть"]
+      "syllables": ["шесть"],
+      "soundSets": {"d_t": "т", "soft_sign": "soft"}
     },
     {
       "id": "w236",
       "word": "семь",
       "block": "B",
-      "syllables": ["семь"]
+      "syllables": ["семь"],
+      "soundSets": {"s_sh": "с", "soft_sign": "soft"}
     },
     {
       "id": "w237",
       "word": "восемь",
       "block": "B",
-      "syllables": ["во", "семь"]
+      "syllables": ["во", "семь"],
+      "soundSets": {"s_sh": "с", "soft_sign": "soft"}
     },
     {
       "id": "w238",
       "word": "девять",
       "block": "B",
-      "syllables": ["де", "вять"]
+      "syllables": ["де", "вять"],
+      "soundSets": {"soft_sign": "soft"}
     },
     {
       "id": "w239",
       "word": "десять",
       "block": "B",
-      "syllables": ["де", "сять"]
+      "syllables": ["де", "сять"],
+      "soundSets": {"s_sh": "с", "soft_sign": "soft"}
     },
     {
       "id": "w240",
       "word": "утро",
       "block": "B",
-      "syllables": ["ут", "ро"]
+      "syllables": ["ут", "ро"],
+      "soundSets": {"d_t": "т", "r_l": "р"}
     },
     {
       "id": "w241",
       "word": "день",
       "block": "B",
-      "syllables": ["день"]
+      "syllables": ["день"],
+      "soundSets": {"d_t": "д", "soft_sign": "soft"}
     },
     {
       "id": "w242",
       "word": "вечер",
       "block": "B",
-      "syllables": ["ве", "чер"]
+      "syllables": ["ве", "чер"],
+      "soundSets": {"soft_sign": "hard", "r_l": "р"}
     },
     {
       "id": "w243",
@@ -1860,7 +2190,8 @@
       "id": "w246",
       "word": "час",
       "block": "B",
-      "syllables": ["час"]
+      "syllables": ["час"],
+      "soundSets": {"soft_sign": "hard"}
     },
     {
       "id": "w247",
@@ -1878,7 +2209,8 @@
       "id": "w249",
       "word": "осень",
       "block": "B",
-      "syllables": ["о", "сень"]
+      "syllables": ["о", "сень"],
+      "soundSets": {"s_sh": "с", "soft_sign": "soft"}
     }
   ],
   "texts": [

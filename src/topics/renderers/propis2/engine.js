@@ -58,7 +58,7 @@ function dictationTask(topicRecord, sessionParams, mode) {
   // «Повтор по слогам» (param `syllables`, on by default): only for words
   const syllablesOn = level === "words" && sessionParams?.syllables !== false;
   if (level === "words") {
-    pool = (topicRecord?.words ?? []).map((w) => ({ key: wordDictationKey(w), display: w.word, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
+    pool = (topicRecord?.words ?? []).map((w) => ({ key: wordDictationKey(w), display: w.word, soundSets: w.soundSets, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
   } else if (level === "texts") {
     pool = (topicRecord?.texts ?? []).map((t) => ({
       key: textDictationKey(t),
@@ -68,8 +68,22 @@ function dictationTask(topicRecord, sessionParams, mode) {
   } else {
     pool = cardLetters(deckLetters(topicRecord)).map((label) => ({ key: letterDictationKey({ label }), display: label }));
   }
-  const itemCount = Math.max(1, Math.min(sessionParams?.itemCount ?? 10, pool.length || 1));
-  const items = noAdjacentRepeats(shuffle(pool).slice(0, itemCount), (item) => (item.display ?? "").toLowerCase());
+  // «Звуки» (param `soundSet`, words only, 2026-12-11; docs/propis2-dictation-sound-sets.md): the words of one contrast
+  // (`words[].soundSets`, tools/propis2/soundSets.mjs) — «Какие слова» (`soundSide`): the first side, the second, or both mixed half and half
+  const soundSet = level === "words" && sessionParams?.soundSet && sessionParams.soundSet !== "all" ? sessionParams.soundSet : null;
+  const askedCount = sessionParams?.itemCount ?? 10;
+  let picked;
+  if (soundSet) {
+    const sides = SOUND_SET_SIDES[soundSet] ?? [];
+    const side = sessionParams?.soundSide ?? "mixed";
+    const sideWords = (s) => shuffle(pool.filter((item) => item.soundSets?.[soundSet] === s));
+    const lists = side === "first" ? [sideWords(sides[0])] : side === "second" ? [sideWords(sides[1])] : sides.map(sideWords);
+    picked = interleave(lists, askedCount);
+    picked = picked.length > 1 ? shuffle(picked) : picked;
+  } else {
+    picked = shuffle(pool).slice(0, Math.max(1, Math.min(askedCount, pool.length || 1)));
+  }
+  const items = noAdjacentRepeats(picked, (item) => (item.display ?? "").toLowerCase()).map(({ soundSets, ...item }) => item);
   if (punctuation) voiceSigns(items, level);
   // «Говорить „с заглавной буквы“» (param `capitalCue`, off by default, 2026-12-06): before a word that starts with a capital the voice
   // says «С заглавной буквы.»; no cue means lowercase (owner: only the capital is announced, there is no «со строчной» clip). Words only:
@@ -134,6 +148,18 @@ function cueCapitals(items) {
     if (first === first.toLowerCase()) continue; // lowercase or not a letter
     item.audio = [{ key: CAPITAL_CUE_KEY, pauseAfterMs: CUE_GAP_MS }, ...(item.audio ?? [{ key: item.key, pauseAfterMs: 0 }])];
   }
+}
+
+// The two sides of each «Звуки» set, in the order of its name («С — Ш»: first С, then Ш); the values of `words[].soundSets`.
+export const SOUND_SET_SIDES = {
+  s_sh: ["с", "ш"], b_p: ["б", "п"], d_t: ["д", "т"], g_k: ["г", "к"], l_soft: ["hard", "soft"], soft_sign: ["hard", "soft"], z_zh: ["з", "ж"], r_l: ["р", "л"],
+};
+
+// one from each list in turn, up to `count` (a side with fewer words ends early, the others go on)
+function interleave(lists, count) {
+  const out = [];
+  for (let i = 0; out.length < count && lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length && out.length < count) out.push(l[i]);
+  return out;
 }
 
 // the alphabet with the capitals the deck really has ink for (no empty card)

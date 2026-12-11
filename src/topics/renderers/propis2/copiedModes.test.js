@@ -123,3 +123,30 @@ describe("dictation: sign right after its word, «с заглавной букв
     expect(generateTasks(mode("dictation"), rec, 500, { level: "letters", itemCount: 66, capitalCue: true })[0].items.some((it) => it.audio)).toBe(false);
   });
 });
+
+describe("«Звуки» — sound sets of the word dictation (2026-12-11)", () => {
+  const run = (p) => generateTasks(mode("dictation"), rec, 500, { level: "words", itemCount: 10, ...p })[0].items;
+  const sideOf = (set, display) => topic.words.find((w) => w.word === display).soundSets?.[set];
+  it("one side: only its words; mixed: both sides, about half and half", () => {
+    expect(run({ soundSet: "s_sh", soundSide: "first" }).every((it) => sideOf("s_sh", it.display) === "с")).toBe(true);
+    expect(run({ soundSet: "s_sh", soundSide: "second" }).every((it) => sideOf("s_sh", it.display) === "ш")).toBe(true);
+    const mixed = run({ soundSet: "s_sh", soundSide: "mixed" }).map((it) => sideOf("s_sh", it.display));
+    expect(mixed.filter((s) => s === "с")).toHaveLength(5);
+    expect(mixed.filter((s) => s === "ш")).toHaveLength(5);
+  });
+  it("a side with few words: the session takes what there is, mixed fills up with the other side", () => {
+    expect(run({ soundSet: "z_zh", soundSide: "second" }).length).toBeLessThan(10);
+    expect(run({ soundSet: "z_zh", soundSide: "mixed" })).toHaveLength(10);
+  });
+  it("«Все слова» and letters: no filter; the items carry no set data", () => {
+    expect(run({ soundSet: "all" })).toHaveLength(10);
+    expect(run({ soundSet: "s_sh" }).every((it) => !("soundSets" in it))).toBe(true);
+  });
+  it("the sets in topic.json are what the rules give (tools/propis2/soundSets.mjs was run)", async () => {
+    const { soundSetsOf } = await import("../../../../tools/propis2/soundSets.mjs");
+    for (const w of topic.words) expect(w.soundSets ?? {}, w.word).toEqual(soundSetsOf(w.word));
+  });
+  it("words written as heard only: no «друг», «снег», «ложка», «автобус» in any set", () => {
+    for (const word of ["друг", "снег", "ложка", "автобус", "лошадь", "хлеб"]) expect(topic.words.find((w) => w.word === word)?.soundSets, word).toBeUndefined();
+  });
+});
