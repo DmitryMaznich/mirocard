@@ -1,8 +1,9 @@
-// «Задачи» (word_problems) 0.2.0: the solving screen. Mechanics agreed with the owner — docs/word-problems-review.md;
-// design and prototype — docs/mockups/word-problems-2026-12-10/ (this file is its React port).
-// Numbers are taken by tapping them in the text; «Стало» is a slider (меньше ◉ больше) joined by an arrow to the sign;
-// steps 1–5 (mode type word_problem_step<N>). No red, no shaking: a wrong tap greys for a moment, a wrong direction
-// slides back, a wrong answer plays «стало» and numbers the items one by one.
+// «Задачи» (word_problems): the solving screen. Mechanics agreed with the owner — docs/word-problems-review.md.
+// Deck 0.6.0 (2026-12-11): picture (2 : 1) → text → «Решение:» → one big example on an even grid → «Ответ:» a line below;
+// the question hangs in a bubble over the cell being filled («Сколько было?», «Стало больше или меньше?» with the pill,
+// «Сколько взяла?», «Сколько осталось?»), the cell blinks violet 4 times. Mockup docs/mockups/word-problems-hints-2026-12-11/.
+// Numbers are typed on the keypad. No red, no shaking: a wrong number greys for a moment, a wrong half of the pill greys,
+// a wrong answer plays «стало» and numbers the items one by one.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { stepOf } from "./engine.js";
 import { ITEMS, SCENES, plural, storyLines } from "./scenes.js";
@@ -32,11 +33,11 @@ function useScenePictures(scene, topicId, loadTopicFileUrl) {
   return urls;
 }
 
-// «меньше | больше» — a pill of two halves in the sign's place, tapped (owner 2026-12-11: no slider). A wrong half
-// greys for a moment; on step 1 the right one is outlined after that.
-function Pill({ pos, hint, active, onChoose }) {
+// «меньше | больше» — a pill of two halves, tapped (owner 2026-12-11: no slider), inside the bubble over the sign (0.6.0).
+// A wrong half greys for a moment; on step 1 the right one is outlined after that.
+function Pill({ pos, hint, onChoose }) {
   return (
-    <span className={cx("pill", active && "on")} role="group" aria-label="Стало больше или меньше?">
+    <span className={cx("pill")} role="group" aria-label="Стало больше или меньше?">
       {[["down", "меньше"], ["up", "больше"]].map(([dir, word]) => (
         <button type="button" key={dir} data-dir={dir} onClick={() => onChoose(dir)}
           className={cx("half", dir === "down" ? "dn" : "up", pos === dir && "nope", hint === dir && "hint")}>{word}</button>
@@ -104,7 +105,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   useEffect(() => {
     const R = root.current, sc = R?.querySelector(".wq-wp-scroll");
     if (!sc) return;
-    const t = st.solved || st.wordStage ? R.querySelector(".wq-ans") : R.querySelector(".wq-line .wq-fld.wq-on, .wq-pill");
+    const t = st.solved || st.wordStage ? R.querySelector(".wq-ans") : R.querySelector(".wq-bub") || R.querySelector(".wq-ex .wq-fld.wq-on");
     if (!t) return;
     const sr = sc.getBoundingClientRect(), tr = t.getBoundingClientRect();
     const below = tr.bottom - sr.bottom + 8, above = sr.top - tr.top + 8;
@@ -215,42 +216,78 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
 
   const fld = k => {
     const v = st.v[k] || "";
-    const ok = !!v && (st.solved || st.wordStage || (step < 4 && (k === "sign" || (k !== "ans" && st.used[k]))));
+    const on = !st.solved && !st.wordStage && (st.active === k || (k === "sign" && st.active === "dir"));
     return (
       <button type="button" key={k} data-k={k} aria-label={k}
-        className={cx("fld", st.active === k && !st.solved && !st.wordStage && "on", ok && "ok",
-          !!v && step >= 4 && !st.solved && !st.wordStage && "set", k === "sign" && st.arrive && "arrive", st.wrongK === k && "nope")}
+        className={cx("fld", on && "on", !!v && "set", k === "sign" && st.arrive && "arrive", st.wrongK === k && "nope")}
         onClick={() => focusField(k)}>{v}</button>
     );
   };
-  // The solution is one line (owner 2026-12-11): labels over their cells, the example builds itself in the same line.
-  // Steps 1–2: the sign's place first holds the pill; once chosen the label reads «Стало меньше» and the sign is there.
-  // Step 3: «Знак» over the sign. Step 4: the same line without labels.
-  const lblOn = k => !st.solved && !st.wordStage && (st.active === k || (k === "sign" && st.active === "dir"));
-  const dirWord = st.v.dir === "up" ? "больше" : "меньше";
-  const labels = step <= 3 ? [
-    ["a", "Было"],
-    ["sign", step <= 2 ? (st.v.dir ? <>Стало<br />{dirWord}</> : "Стало") : "Знак"],
-    ["b", S.lbl(task.op)],
-  ] : null;
-  const signCell = step <= 2 && !st.v.dir
-    ? <Pill pos={st.pos} hint={st.hint} active={lblOn("sign")} onChoose={chooseDir} />
-    : fld("sign");
+  // Deck 0.6.0 (owner 2026-12-11, docs/mockups/word-problems-hints-2026-12-11/): one big example on an even grid — every
+  // position (number, sign, «=») is a cell of the same width, a typed number takes the cell's place, nothing moves.
+  // No labels over the cells: a bubble with the question hangs over the cell being filled and moves on with the input;
+  // over the sign on steps 1–2 it holds the «меньше | больше» pill. Step 4: no bubble.
+  const bubbleText = !demo && step <= 3 && !st.solved && !st.wordStage && ({
+    a: "Сколько было?",
+    dir: "Стало больше или меньше?",
+    sign: "Какой знак?",
+    b: S.lbl(task.op),
+    ans: task.op === "+" ? "Сколько стало?" : "Сколько осталось?",
+  })[st.active];
+  const bubbleAt = st.active === "dir" ? "sign" : st.active;
+  const exRef = useRef(null), bubRef = useRef(null), headRef = useRef(null);
+  // the bubble over its cell, inside the line's width; off the «Решение:» heading: first moved right (the tail stays
+  // over the cell, at least 30px from the bubble's edge), then — if it still would cover it — the line goes down
+  useLayoutEffect(() => {
+    const ex = exRef.current, b = bubRef.current;
+    if (!ex) return;
+    ex.style.removeProperty("--wq-push");
+    if (!b) return;
+    const cell = ex.querySelector(`[data-cell="${bubbleAt}"]`);
+    if (!cell) return;
+    const cxm = cell.offsetLeft + cell.offsetWidth / 2, w = b.offsetWidth;
+    let left = Math.max(0, Math.min(cxm - w / 2, ex.clientWidth - w));
+    const head = headRef.current;
+    let push = 0;
+    if (head) {
+      const hr = head.getBoundingClientRect(), er = ex.getBoundingClientRect(), br = b.getBoundingClientRect();
+      const k = ex.offsetWidth ? er.width / ex.offsetWidth : 1; // the setup preview is scaled
+      const headRight = (hr.right - er.left) / k + 14;
+      const overlapY = (hr.bottom - br.top) / k + 4;
+      if (overlapY > 0 && left < headRight) {
+        left = Math.max(left, Math.min(headRight, cxm - 30));
+        if (left < headRight) push = overlapY;
+      }
+    }
+    b.style.left = `${left}px`;
+    b.style.setProperty("--wq-tail", `${cxm - left}px`);
+    if (push) ex.style.setProperty("--wq-push", `${push}px`);
+  }, [bubbleText, bubbleAt, layout, st.pos, st.hint]);
+
+  const cell = (k, child) => <span className={cx("c")} data-cell={k}>{child}</span>;
   const line = (
-    <div className={cx("line", step <= 2 && "wide-sign")}>
-      {labels && labels.map(([k, t]) => <span key={k} className={cx("lbl", `c-${k}`, lblOn(k) && "on")}>{t}</span>)}
-      <span className={cx("cell", "c-a")}>{fld("a")}</span>
-      <span className={cx("cell", "c-sign")}>{signCell}</span>
-      <span className={cx("cell", "c-b")}>{fld("b")}</span>
-      <span className={cx("eqs")}>=</span>
-      <span className={cx("cell", "c-ans")}>{fld("ans")}</span>
+    <div ref={exRef} className={cx("ex", bubbleText && "has-bub")}>
+      {cell("a", fld("a"))}
+      {cell("sign", fld("sign"))}
+      {cell("b", fld("b"))}
+      {cell("eq", <span className={cx("eqs")}>=</span>)}
+      {cell("ans", fld("ans"))}
+      {bubbleText && (
+        <div ref={bubRef} className={cx("bub", st.active === "dir" && "choose")}>
+          <span className={cx("bub-t")}>{bubbleText}</span>
+          {st.active === "dir" && <Pill pos={st.pos} hint={st.hint} onChoose={chooseDir} />}
+        </div>
+      )}
     </div>
   );
 
   const story = (
     <div className={cx("wp-story")}>
-      <div className={cx("wp-h")}>Задача</div>
-      <div className={cx("wp-tq")}>
+      <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
+        <div ref={sceneRef} dangerouslySetInnerHTML={{ __html: svg }} />
+        <span className={cx("chip")}>{phase === "after" ? "Стало" : "Было"}</span>
+        <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
+      </div>
       <div className={cx("wp-text")}>
         {lines.map((parts, i) => (
           <p key={i}>{glue(parts).map((part, j) => typeof part === "string" ? part : (
@@ -258,23 +295,17 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
               className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</b>{part.after}</span>
           ))}</p>
         ))}
-      </div>
-      <div className={cx("wp-q")}>{S.q(task.op)}</div>
-      </div>
-      <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
-        <div ref={sceneRef} dangerouslySetInnerHTML={{ __html: svg }} />
-        <span className={cx("chip")}>{phase === "after" ? "Стало" : "Было"}</span>
-        <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
+        <p className={cx("wp-q")}>{S.q(task.op)}</p>
       </div>
     </div>
   );
   const sol = (
     <div className={cx("wp-sol", st.solved && "win", st.wordStage && !st.solved && "word")}>
-      <div className={cx("wp-h")}>Решение</div>
+      <div className={cx("wp-h")}><span ref={headRef}>Решение:</span></div>
       {line}
       <div className={cx("ans")}>
         <span className={cx("wp-h")}>Ответ:</span>
-        <span className={cx("ans-v")}><span><b>{answer}</b> {word
+        <span className={cx("ans-v")}><span>{answer} {word
           ? <span className={cx("wslot", st.active === "word" && !st.solved && "on")}>{st.v.word ? `${st.v.word}.` : ""}</span>
           : `${rightWord}.`}</span></span>
       </div>
@@ -282,16 +313,15 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   );
   const a = st.active;
   const pad = (
-    <div className={cx("wp-pad", !st.solved && a === "dir" && "say")} onClick={e => e.stopPropagation()}>
+    <div className={cx("wp-pad")} onClick={e => e.stopPropagation()}>
       {st.solved ? <button type="button" className={cx("go")} disabled={interactionDisabled} onClick={() => onAdvance?.()}>Дальше</button>
         : a === "word" ? <div className={cx("words")}>{words.map(w => (
           <button type="button" key={w} data-word={w} onClick={() => pickWord(w)}
             className={cx("key", "word", st.nopeWord === w && "nope", st.wordHint === w && "hint")}>{w}</button>))}</div>
-        : a === "dir" ? <div className={cx("pad-say")}>Стало больше или меньше?</div>
         : a === "sign" ? <div className={cx("signs")}>{["+", "−"].map(s => (
           <button type="button" key={s} data-sign={s} onClick={() => pressSign(s)} className={cx("key", "sign", st.signHint === s && "hint")}>{s}</button>))}</div>
         : <>
-          <div className={cx("digits")}>{KEYS.map(d => d === "erase"
+          <div className={cx("digits", a === "dir" && "wait")}>{KEYS.map(d => d === "erase"
             ? <button type="button" key={d} aria-label="Стереть" className={cx("key", "erase")} onClick={() => digit("erase")}>{ERASE}</button>
             : <button type="button" key={d} data-digit={d} className={cx("key")} onClick={() => digit(d)}>{d}</button>)}</div>
           {(a === "ans" || step >= 4) && <button type="button" className={cx("go")} disabled={!st.v.ans || interactionDisabled} onClick={check}>Проверить</button>}

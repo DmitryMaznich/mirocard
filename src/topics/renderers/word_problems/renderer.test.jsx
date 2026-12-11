@@ -30,7 +30,8 @@ const go = () => click([...host.querySelectorAll(".wq-go")].pop());
 describe("word_problems renderer", () => {
   it("step 1: numbers from the text, the pill brings the sign, the answer ends the task", async () => {
     const cb = await show(task(1));
-    expect($(".wq-wp-h").textContent).toBe("Задача");
+    expect($(".wq-wp-h").textContent).toBe("Решение:");
+    expect($(".wq-bub").textContent).toBe("Сколько было?");
     expect($(".wq-wp-scene svg image")).not.toBeNull();
     expect($('[data-tok="a"]').tagName).toBe("B"); // numbers in the text are not buttons (0.4.1): typed on the keypad
     type(2); // not «было»: the field greys for a moment, the right number lights up in the text, then it empties
@@ -39,14 +40,15 @@ describe("word_problems renderer", () => {
     later(800);
     expect($('[data-k="a"]').textContent).toBe("");
     type(7);
+    expect($(".wq-bub").textContent).toContain("Стало больше или меньше?");
     click($('.wq-pill [data-dir="up"]')); // wrong half: greys, then «меньше» is outlined
     expect($('.wq-pill [data-dir="up"]').className).toContain("wq-nope");
     later(800);
     expect($('.wq-pill [data-dir="down"]').className).toContain("wq-hint");
     chooseLess();
-    expect($('.wq-pill')).toBeNull(); // the pill turned into the sign, the label reads «Стало меньше»
-    expect($('.wq-lbl.wq-c-sign').textContent).toBe("Сталоменьше");
+    expect($('.wq-pill')).toBeNull(); // the pill's bubble left, the sign is in its cell, the bubble asks the next question
     expect($('[data-k="sign"]').textContent).toBe("−");
+    expect($(".wq-bub").textContent).toBe("Сколько взяла?");
     type(2);
     type(6); go(); // wrong answer: cleared, counted on the scene, the streak resets
     expect(cb.onStreakReset).toHaveBeenCalled();
@@ -74,18 +76,18 @@ describe("word_problems renderer", () => {
 
   it("one mode: «Только знак» with the word answer and the extra number", async () => {
     const cb = await show({ type: "word_problem_change", step: 3, word: true, extra: true, scene: "basket", op: "+", a: 2, b: 1, x: 6, conceptId: "basket", cardId: "basket" });
-    expect(host.querySelectorAll(".wq-wp-text p")).toHaveLength(3);
+    expect(host.querySelectorAll(".wq-wp-text p:not(.wq-wp-q)")).toHaveLength(3);
     type(2); click($('[data-sign="+"]')); type(1); type(3); go();
     expect(cb.onCorrect).not.toHaveBeenCalled();
     click($('[data-word="груши"]'));
     expect(cb.onCorrect).toHaveBeenCalledTimes(1);
   });
 
-  it("step 4: no row labels, the example is filled directly", async () => {
+  it("step 4: no bubble, the example is filled directly", async () => {
     await show(task(4));
-    expect(host.querySelector(".wq-lbl")).toBeNull();
+    expect(host.querySelector(".wq-bub")).toBeNull();
     type(7);
-    expect($('.wq-line [data-k="a"]').textContent).toBe("7");
-    expect($('.wq-line [data-k="sign"]').className).toContain("wq-on"); // moved on by itself
+    expect($('.wq-ex [data-k="a"]').textContent).toBe("7");
+    expect($('.wq-ex [data-k="sign"]').className).toContain("wq-on"); // moved on by itself
   });
 });
