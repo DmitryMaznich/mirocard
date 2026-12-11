@@ -1300,16 +1300,16 @@
     {
       "id": "propis2",
       "title": "Прописи",
-      "version": "0.8.3",
+      "version": "0.8.4",
       "renderer": "propis2",
       "sources": [
-        "public/decks/propis2_v0.8.3.zip",
+        "public/decks/propis2_v0.8.4.zip",
         "src/topics/renderers/propis2",
         "tools/propis2/topic.json"
       ],
       "bundle": {
-        "version": "0.8.3",
-        "url": "./decks/propis2_v0.8.3.zip",
+        "version": "0.8.4",
+        "url": "./decks/propis2_v0.8.4.zip",
         "title": "Прописи",
         "description": "Конструктор тетрадей по письму и тренажёры букв на нескольких языках: русский, болгарский, казахский, английский и словенский. Вы отмечаете свои языки («Языки» на экране тетрадей), и тема показывает только их — готовые тетради, язык новой тетради, карточки; тетради других языков не удаляются, они собраны под «Другие». У русского — прописные, печатные и книжные буквы, у английского — печатные и британские по схеме Nelson Handwriting (раздельные, соединённые, соединённые наклонные), у словенского — ступени словенской школы; стиль выбирается для страницы и для строки. Взрослый собирает страницы прописей из элементов, букв, слогов, слов, цифр и текстов или берёт готовую тетрадь по методике; ребёнок пишет ручкой на бумаге, а на экране смотрит, как пишется любой образец. Тетради печатаются с обложкой и номерами страниц. Кроме конструктора в теме три режима с заданиями на экране: «Узнай букву», «Строчная и заглавная» и «Диктант» (для тех, у кого среди языков есть русский). Nelson Handwriting — товарный знак Oxford University Press; приложение с издательством не связано.",
         "renderer": "propis2",
@@ -1319,7 +1319,7 @@
       "builtin": false,
       "catalogEntry": {
         "id": "propis2",
-        "version": "0.8.3",
+        "version": "0.8.4",
         "title": {
           "ru": "Прописи",
           "en": "Copybook"
@@ -1328,7 +1328,7 @@
           "ru": "Конструктор тетрадей по письму и тренажёры букв на русском, болгарском, казахском, английском и словенском: вы отмечаете свои языки, остальные не мешают. Прописные, печатные и книжные стили, страницы из элементов, букв, слов, цифр и текстов, готовые тетради, показ анимации, печать; режимы «Узнай букву», «Строчная и заглавная», «Диктант» (русский).",
           "en": "Handwriting notebook builder and letter trainers in Russian, Bulgarian, Kazakh, English and Slovenian: pick your languages, the others stay out of the way. Cursive, print and book styles, pages of elements, letters, words, digits and texts, ready notebooks, pen animation, printing; modes: Recognise the letter, Upper and lower case, Dictation (Russian)."
         },
-        "url": "./decks/propis2_v0.8.3.zip",
+        "url": "./decks/propis2_v0.8.4.zip",
         "status": "release",
         "access": "paid",
         "materialLanguages": [
@@ -1339,7 +1339,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-12-11T16:28:31+00:00"
+      "sourceUpdatedAt": "2026-12-11T16:59:04+00:00"
     },
     {
       "id": "propis2_bg",
@@ -1378,7 +1378,7 @@
           "bg"
         ]
       },
-      "sourceUpdatedAt": "2026-12-11T16:28:31+00:00"
+      "sourceUpdatedAt": "2026-12-11T16:59:04+00:00"
     },
     {
       "id": "propis2_lang",
@@ -1420,7 +1420,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-12-11T16:28:31+00:00"
+      "sourceUpdatedAt": "2026-12-11T16:59:04+00:00"
     },
     {
       "id": "reading_dad_instructions",
