@@ -124,29 +124,34 @@ describe("dictation: sign right after its word, «с заглавной букв
   });
 });
 
-describe("«Звуки» — sound sets of the word dictation (2026-12-11)", () => {
-  const run = (p) => generateTasks(mode("dictation"), rec, 500, { level: "words", itemCount: 10, ...p })[0].items;
-  const sideOf = (set, display) => topic.words.find((w) => w.word === display).soundSets?.[set];
-  it("one side: only its words; mixed: both sides, about half and half", () => {
-    expect(run({ soundSet: "s_sh", soundSide: "first" }).every((it) => sideOf("s_sh", it.display) === "с")).toBe(true);
-    expect(run({ soundSet: "s_sh", soundSide: "second" }).every((it) => sideOf("s_sh", it.display) === "ш")).toBe(true);
-    const mixed = run({ soundSet: "s_sh", soundSide: "mixed" }).map((it) => sideOf("s_sh", it.display));
-    expect(mixed.filter((s) => s === "с")).toHaveLength(5);
-    expect(mixed.filter((s) => s === "ш")).toHaveLength(5);
+describe("the tag cloud of the word dictation (2026-12-11)", () => {
+  const dictMode = mode("dictation");
+  const groups = dictMode.params.wordTags.groups;
+  const run = (p) => generateTasks(dictMode, rec, 500, { level: "words", itemCount: 500, ...p })[0].items.map((it) => it.display);
+  const tagsOf = (word) => topic.words.find((w) => w.word === word).tags;
+  it("every word is tagged, by the rules of tools/propis2/wordTags.mjs (it was run)", async () => {
+    const { tagsOf: rule } = await import("../../../../tools/propis2/wordTags.mjs");
+    for (const w of topic.words) expect(w.tags, w.word).toEqual(rule(w));
+    expect(groups.flatMap((g) => g.tags).length).toBeGreaterThanOrEqual(35);
   });
-  it("a side with few words: the session takes what there is, mixed fills up with the other side", () => {
-    expect(run({ soundSet: "z_zh", soundSide: "second" }).length).toBeLessThan(10);
-    expect(run({ soundSet: "z_zh", soundSide: "mixed" })).toHaveLength(10);
+  it("the difficult places: «снег» Г + devoiced end, «ложка» Ж + devoiced before a voiceless one, «молоко» unstressed О", () => {
+    expect(tagsOf("снег")).toEqual(expect.arrayContaining(["г", "devoice_end", "syl1"]));
+    expect(tagsOf("ложка")).toEqual(expect.arrayContaining(["ж", "devoice_mid"]));
+    expect(tagsOf("молоко")).toContain("unstressed_o");
+    expect(tagsOf("семья")).toEqual(expect.arrayContaining(["soft_separating", "iot"]));
   });
-  it("«Все слова» and letters: no filter; the items carry no set data", () => {
-    expect(run({ soundSet: "all" })).toHaveLength(10);
-    expect(run({ soundSet: "s_sh" }).every((it) => !("soundSets" in it))).toBe(true);
+  it("default: all words; within a group the tags add up, groups narrow each other; none picked: no words", () => {
+    expect(run({}).length).toBe(topic.words.length);
+    const gk = run({ wordTags: ["г", "к"] });
+    expect(gk.every((w) => tagsOf(w).includes("г") || tagsOf(w).includes("к"))).toBe(true);
+    expect(gk.length).toBeGreaterThan(run({ wordTags: ["г"] }).length);
+    const gEnd = run({ wordTags: ["г", "devoice_end"] });
+    expect(gEnd).toEqual(expect.arrayContaining(["снег", "друг"]));
+    expect(gEnd.every((w) => tagsOf(w).includes("г") && tagsOf(w).includes("devoice_end"))).toBe(true);
+    expect(run({ wordTags: [] })).toEqual([]);
   });
-  it("the sets in topic.json are what the rules give (tools/propis2/soundSets.mjs was run)", async () => {
-    const { soundSetsOf } = await import("../../../../tools/propis2/soundSets.mjs");
-    for (const w of topic.words) expect(w.soundSets ?? {}, w.word).toEqual(soundSetsOf(w.word));
-  });
-  it("words written as heard only: no «друг», «снег», «ложка», «автобус» in any set", () => {
-    for (const word of ["друг", "снег", "ложка", "автобус", "лошадь", "хлеб"]) expect(topic.words.find((w) => w.word === word)?.soundSets, word).toBeUndefined();
+  it("«Максимум в диктанте» caps the dictation; fewer matching words make it shorter", () => {
+    expect(run({ itemCount: 10 })).toHaveLength(10);
+    expect(run({ itemCount: 10, wordTags: ["щ"] })).toEqual(["плащ"]);
   });
 });

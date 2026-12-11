@@ -62,6 +62,7 @@ import DictationNumbersParam from "./DictationNumbersParam.jsx";
 import TopicLinkScreen from "./TopicLinkScreen.jsx";
 import { regroupActions, regroupAnyOn, resolveOperands, resolveRegroup, toggleRegroup } from "@/topics/renderers/column_addition/engine.js";
 import { resolveDictationParams } from "@/topics/renderers/addition_subtraction/dictation.js";
+import { filterByTags } from "@/shared/utils/tagFilter";
 
 // `showWhen: { key: value }` — or a list of values, any of which shows the setting
 // («Перенос» for «+» and «любой»: `{ operation: ["add", "mixed"] }`)
@@ -895,6 +896,50 @@ function CheckBlock({ title, items }) {
           {info ? <ParamLabel label="" info={info} onShowInfo={(x) => onShowInfo({ ...x, title: label })} /> : null}
         </div>
       ))}
+    </div>
+  );
+}
+
+// `tag_cloud` (propis2 word dictation, 2026-12-11): the tags of `topicRecord[def.source]` items in groups, all on by default (value
+// null); a tap toggles a tag, «Снять все» starts from none. The count of the items the picked tags let through (filterByTags) is shown
+// live; a tag no item has is not shown.
+function TagCloudParam({ label, groups, items, value, onChange, info, onShowInfo }) {
+  const { t: tr } = useUiTranslation();
+  const allIds = groups.flatMap((g) => g.tags.map((t) => t.id));
+  const picked = new Set(value ?? allIds);
+  const count = filterByTags(items, groups, value).length;
+  const used = new Map();
+  for (const item of items) for (const id of item.tags ?? []) used.set(id, (used.get(id) ?? 0) + 1);
+  const toggle = (id) => {
+    const next = picked.has(id) ? [...picked].filter((x) => x !== id) : [...picked, id];
+    onChange(next.length === allIds.length ? null : allIds.filter((x) => next.includes(x)));
+  };
+  return (
+    <div className="param-row param-row--block param-tag-cloud">
+      <div className="param-tag-cloud__head">
+        <ParamLabel label={label} info={info} onShowInfo={onShowInfo} />
+        <span className="param-tag-cloud__count">{tr("setup.tagsMatching", { count })}</span>
+      </div>
+      <div className="param-tag-cloud__actions">
+        <button type="button" className="link-btn" onClick={() => onChange(null)}>{tr("setup.tagsAll")}</button>
+        <button type="button" className="link-btn" onClick={() => onChange([])}>{tr("setup.tagsNone")}</button>
+      </div>
+      {groups.map((g) => {
+        const tags = g.tags.filter((t) => used.has(t.id));
+        if (!tags.length) return null;
+        return (
+          <div key={g.id} className="param-tag-cloud__group">
+            <div className="param-tag-cloud__group-label">{setupText(g.label)}</div>
+            <div className="param-tag-cloud__tags">
+              {tags.map((t) => (
+                <button key={t.id} type="button" aria-pressed={picked.has(t.id)} className={`param-tag${picked.has(t.id) ? " param-tag--on" : ""}`} onClick={() => toggle(t.id)}>
+                  {setupText(t.label)}<span className="param-tag__n">{used.get(t.id)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -2386,9 +2431,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 options={isNumberPath && key === "boardSize"
                   ? numberPathBoardSizes(params.maxNumber)
                   : allowedEnumValues(def, params, mode.params)}
-                // `labelsBy: { param, labels: { <its value>: { ru: {…} } } }` — the labels follow another setting (propis2 dictation «Какие
-                // слова»: «Только С» / «Только Ш» for «С — Ш»); a value with no labels of its own keeps `labels`
-                labels={{ ...setupLabels(def.labels), ...(def.labelsBy ? setupLabels(def.labelsBy.labels?.[params[def.labelsBy.param] ?? mode.params?.[def.labelsBy.param]?.default]) : {}) }}
+                labels={setupLabels(def.labels)}
                 // (a saved value no longer offered — a propis2 style of another language, «Мои языки» changed, a value switched off by `disabledValues` — shows the default)
                 value={Array.isArray(def.values) && params[key] !== undefined && (!def.values.includes(params[key]) || def.disabledValues?.includes(params[key])) ? def.default : (params[key] ?? def.default)}
                 onChange={(v) => setParams((p) => {
@@ -2402,6 +2445,20 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 onShowInfo={setActiveInfo}
                 ordered={def.ordered === true}
                 hint={setupText(def.hint) || ""}
+              />
+            );
+          }
+          if (def.type === "tag_cloud") {
+            return (
+              <TagCloudParam
+                key={key}
+                label={setupText(def.label) || key}
+                groups={def.groups ?? []}
+                items={topicRecord?.[def.source] ?? []}
+                value={params[key] ?? def.default ?? null}
+                onChange={(v) => setParams((p) => ({ ...p, [key]: v }))}
+                info={setupInfo(def.info)}
+                onShowInfo={setActiveInfo}
               />
             );
           }
