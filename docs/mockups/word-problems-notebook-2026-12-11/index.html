@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Задачи — запись как в тетради (макет 2026-12-11)</title>
+<style>
+  /* Макет темы «Задачи» (word_problems): картинка в настоящих пропорциях сцены (2 : 1), запись решения как в тетради —
+     «Решение:» и ниже сплошной пример «4 + 1 = 5», «Ответ: 5 груш.» слева тем же кеглем.
+     Вопрос «больше или меньше» вынесен из примера отдельной строкой под условием: «Груш стало [меньше | больше]»,
+     после выбора — просто текст «Груш стало больше.» Пример не разрывают подписи: подсказка висит над активной клеткой
+     и места в строке не занимает. Вписанные числа — без рамок, как написанные; рамка только у клетки, которую заполняют. */
+  :root { --ink:#1d2a3a; --soft:#5d6b69; --teal:#2f7d72; --teal-d:#24625a; --teal-s:#e4f2ee; --more:#c9721b; --more-s:#fff1de; --less:#3566b8; --less-s:#eef3fc; --paper:#fffdf9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6e2da; font-family: Nunito, system-ui, sans-serif; color: var(--ink); }
+  header.board { padding: 18px 24px 6px; }
+  header.board h1 { margin: 0 0 6px; font-size: 22px; }
+  header.board p { margin: 0; font-size: 14px; line-height: 1.5; color: #444; max-width: 1050px; }
+  .rows { display: flex; flex-direction: column; gap: 28px; padding: 16px 24px 40px; }
+  .row { display: grid; grid-template-columns: 290px auto auto; gap: 18px; align-items: start; }
+  .row h2 { margin: 0 0 6px; font-size: 17px; } .row .note { font-size: 13.5px; line-height: 1.5; color: #444; }
+  .scaler { overflow: hidden; border-radius: 16px; box-shadow: 0 6px 22px rgba(0,0,0,.14); background: #fff; }
+  .scr { transform-origin: 0 0; display: flex; flex-direction: column; background: var(--paper); }
+  .hdr { flex: none; height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e6e0d4; color: #aaa; font-size: 13px; }
+  .hdr .st { color: #222; letter-spacing: 2px; }
+
+  .wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--g); padding: var(--p); }
+  .scene { position: relative; flex: none; width: 100%; aspect-ratio: 2 / 1; border-radius: 18px; overflow: hidden;
+    background: center / cover no-repeat url(../../../tools/word_problems/media/scenes/bg_basket.webp); }
+  .scene i { position: absolute; height: 30%; aspect-ratio: 119 / 180; top: 31%; background: center / contain no-repeat url(../../../tools/word_problems/media/scenes/pear.webp); }
+  .scene .chip { position: absolute; left: 12px; top: 12px; padding: 3px 12px; border-radius: 9px; background: rgba(255,255,255,.9); font-weight: 900; font-size: 16px; color: #2f5b57; }
+  .text { font-size: var(--tf); line-height: 1.4; } .text b { font-weight: 900; } .text .q { font-weight: 800; }
+
+  /* «Груш стало [меньше | больше]» — отдельная строка рассуждения, тем же кеглем, что условие */
+  .dir { display: flex; align-items: center; gap: 14px; font-size: var(--tf); font-weight: 700; min-height: var(--bh); }
+  .pill { display: inline-flex; border-radius: 999px; overflow: hidden; border: 2.5px solid var(--teal); box-shadow: 0 0 0 4px #d4ebe4; height: var(--bh); }
+  .pill b { display: grid; place-items: center; padding: 0 var(--pp); font-size: var(--tf); font-weight: 900; white-space: nowrap; }
+  .pill b.dn { background: var(--less-s); color: var(--less); } .pill b.up { background: var(--more-s); color: var(--more); border-left: 2px solid #e3e6e3; }
+
+  /* запись как в тетради */
+  .h { font-size: var(--tf); font-weight: 800; color: var(--ink); }
+  .ex { display: flex; align-items: center; gap: var(--xg); font-size: var(--ef); font-weight: 900; line-height: 1; padding-left: var(--ind); margin-top: var(--capgap); }
+  .ex .n { min-width: .62em; text-align: center; }
+  .ex .op { min-width: .62em; text-align: center; color: var(--ink); }
+  .slot { position: relative; display: inline-grid; place-items: center; width: var(--bw); height: var(--bh); border: 2px solid #d4d9d3; border-radius: 12px; background: #fff; }
+  .slot.on { border-color: var(--teal); background: var(--teal-s); box-shadow: 0 0 0 4px #d4ebe4; }
+  .slot.q { border-style: dashed; width: calc(var(--bw) * .72); }
+  .slot .cap { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: var(--cf); font-weight: 800; color: var(--teal-d); }
+  .ans { display: flex; align-items: baseline; gap: 12px; font-size: var(--tf); }
+  .ans .h { color: var(--ink); } .ans .v { font-weight: 900; } .ans .line { flex: 0 0 40%; border-bottom: 2.5px solid #d8ddd8; }
+  .sol { display: flex; flex-direction: column; gap: var(--sg); }
+
+  .pad { flex: none; margin-top: auto; display: grid; grid-template-columns: repeat(5, 1fr) 1.1fr; gap: 9px; padding: 14px 18px 16px; background: #efe9dd; }
+  .pad b { height: var(--kh); display: grid; place-items: center; border-radius: 15px; background: #fff; font-size: calc(var(--kh) * .48); font-weight: 900; box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; }
+  .pad b.er { grid-column: 6; grid-row: 1 / span 2; height: auto; color: #6a7775; font-size: calc(var(--kh) * .4); }
+  .pad.signs { grid-template-columns: repeat(6, 1fr) 1.1fr; } .pad.signs b.er { grid-column: 7; } .pad b.s { color: var(--teal-d); background: var(--teal-s); }
+  .pad.dim b { opacity: .35; }
+
+  .tab { --p: 24px 32px 22px; --g: 22px; --tf: 32px; --ef: 64px; --bw: 84px; --bh: 78px; --xg: 18px; --pp: 26px; --cf: 20px; --ind: 0px; --capgap: 30px; --sg: 26px; --kh: 64px; }
+  .ph  { --p: 12px 16px 12px; --g: 12px; --tf: 19px; --ef: 38px; --bw: 52px; --bh: 50px; --xg: 10px; --pp: 14px; --cf: 13px; --ind: 0px; --capgap: 18px; --sg: 10px; --kh: 48px; }
+  .ph .pad { gap: 7px; padding: 10px 12px 12px; } .ph .pill { box-shadow: 0 0 0 3px #d4ebe4; }
+</style>
+</head>
+<body>
+<header class="board">
+  <h1>Запись как в тетради</h1>
+  <p>Картинка в настоящих пропорциях сцены (2 : 1). «Больше или меньше» — отдельная строка под условием, а не часть примера.
+  Пример — сплошной: вписанные числа без рамок, знак — просто знак, рамка только у клетки, которую заполняют сейчас; подсказка
+  («Сколько положила?») висит над ней и пример не раздвигает. «Решение:» и «Ответ:» — слева, тем же кеглем, что текст.</p>
+</header>
+<div class="rows" id="rows"></div>
+<script>
+const T = {
+  "+": { a: 4, b: 1, r: 5, text: `В корзине было <b>4</b> груши. Мама положила ещё <b>1</b> грушу.`, q: "Сколько груш стало в корзине?",
+         dir: "больше", cap: "Сколько положила?", unit: "груш" },
+  "−": { a: 5, b: 2, r: 3, text: `В корзине было <b>5</b> груш. Мама взяла <b>2</b> груши.`, q: "Сколько груш осталось в корзине?",
+         dir: "меньше", cap: "Сколько взяла?", unit: "груши" },
+};
+const pad = cls => `<div class="pad ${cls || ""}">${["1","2","3","4","5","⌫","6","7","8","9","0"].map(k => `<b${k === "⌫" ? ' class="er"' : ""}>${k}</b>`).join("")}</div>`;
+const padSigns = () => `<div class="pad signs">${["1","2","3","4","5","+","⌫","6","7","8","9","0","−"].map(k => `<b class="${k === "⌫" ? "er" : /[+−]/.test(k) ? "s" : ""}">${k}</b>`).join("")}</div>`;
+const scenePears = n => Array.from({ length: n }, (_, i) => `<i style="left:${50 - n * 3.4 + i * 6.8}%"></i>`).join("");
+const n = v => `<span class="n">${v}</span>`, op = v => `<span class="op">${v}</span>`;
+const slot = (cls = "", cap = "") => `<span class="slot ${cls}">${cap ? `<span class="cap">${cap}</span>` : ""}</span>`;
+
+function screen(o, m) {
+  const t = T[o], sg = o === "+" ? "+" : "−";
+  let dir = `<div class="dir">Груш стало ${t.dir}.</div>`, ex, keypad = pad(), ans = `<div class="ans"><span class="h">Ответ:</span><span class="line"></span></div>`;
+  if (m === "pill") {
+    dir = `<div class="dir">Груш стало <span class="pill"><b class="dn">меньше</b><b class="up">больше</b></span></div>`;
+    ex = [n(t.a), slot("q"), slot(), op("="), slot()];
+    keypad = pad("dim");
+  } else if (m === "b") ex = [n(t.a), op(sg), slot("on", t.cap), op("="), slot()];
+  else if (m === "ans") ex = [n(t.a), op(sg), n(t.b), op("="), slot("on", "Сколько стало?")];
+  else if (m === "done") {
+    ex = [n(t.a), op(sg), n(t.b), op("="), n(t.r)];
+    ans = `<div class="ans"><span class="h">Ответ:</span><span class="v">${t.r} ${t.unit}.</span></div>`;
+  } else if (m === "s3") { dir = ""; ex = [n(t.a), slot("on", "Знак"), slot(), op("="), slot()]; keypad = padSigns(); }
+  else { dir = ""; ex = [n(t.a), slot("on"), slot(), op("="), slot()]; keypad = padSigns(); }
+  return `<div class="wrap"><div class="scene">${scenePears(t.a)}<span class="chip">Было</span></div>
+    <div class="text">${t.text} <span class="q">${t.q}</span></div>${dir}
+    <div class="sol"><div class="h">Решение:</div><div class="ex">${ex.join("")}</div>${ans}</div></div>${keypad}`;
+}
+
+const ROWS = [
+  ["+", "pill", "Ступени 1–2. Что случилось?", "Строка рассуждения под условием: «Груш стало [меньше | больше]». В примере пока «4 ⬚ ⬚ = ⬚», место знака пунктиром. Клавиши ждут выбора."],
+  ["+", "b", "После выбора", "Строка становится текстом «Груш стало больше.», в пример встаёт «+». Подсказка «Сколько положила?» над активной клеткой, пример не раздвигается."],
+  ["−", "b", "То же на «меньше»", "«Груш стало меньше.», знак «−», подсказка «Сколько взяла?»."],
+  ["+", "ans", "Ответ в пример", "«4 + 1 = ⬚» — числа стоят плотно, как написанные. Ребёнок набирает результат."],
+  ["+", "done", "Готово", "«4 + 1 = 5», ниже слева «Ответ: 5 груш.» — тем же кеглем, что текст."],
+  ["+", "s3", "Ступень 3", "Строки «больше / меньше» нет: знак ребёнок набирает сам («+» и «−» на клавиатуре), подсказка «Знак»."],
+  ["+", "s4", "Ступень 4", "Подсказок нет."],
+];
+const frame = (o, m, kind) => {
+  const [w, h, sc] = kind === "tab" ? [800, 1180, .5] : [390, 760, .62];
+  return `<div class="scaler" style="width:${w * sc}px;height:${h * sc}px"><div class="scr ${kind}" style="width:${w}px;height:${h}px;transform:scale(${sc})">
+    <div class="hdr"><span class="st">★★☆☆☆</span>Задачи</div>${screen(o, m)}</div></div>`;
+};
+document.getElementById("rows").innerHTML = ROWS.map(([o, m, h, nt]) => `<div class="row"><div><h2>${h}</h2><div class="note">${nt}</div></div>${frame(o, m, "tab")}${frame(o, m, "ph")}</div>`).join("");
+</script>
+</body>
+</html>
