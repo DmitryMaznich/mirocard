@@ -14,6 +14,11 @@ export const DEFAULT_CHECK = "now";
 const KEY = "mirocard:math_tests:check";
 export const CHECK_PREFIX = "math_tests:check:";
 const isMode = (m) => CHECK_MODES.some((x) => x.id === m);
+// «Видео» (owner, 2026-12-09): the reward video only for a sheet solved well enough at the first try — a child who
+// tries every sign of a comparison until it turns green does not earn it. Kept with the check, per student.
+export const VIDEO_BARS = [70, 80, 90, 100];
+export const DEFAULT_VIDEO_BAR = 90;
+const isBar = (v) => VIDEO_BARS.includes(v);
 
 function readAll() {
   try {
@@ -32,15 +37,34 @@ export function loadCheckMode(studentId) {
   const m = readAll()[who(studentId)]?.mode;
   return isMode(m) ? m : DEFAULT_CHECK;
 }
+export function loadVideoBar(studentId) {
+  const v = readAll()[who(studentId)]?.video;
+  return isBar(v) ? v : DEFAULT_VIDEO_BAR;
+}
+// `patch`: { mode } and / or { video }; the other one is kept
+export function saveCheckSettings(studentId, patch, accountKv) {
+  const map = readAll();
+  const cur = map[who(studentId)] ?? {};
+  const mode = isMode(patch.mode) ? patch.mode : isMode(cur.mode) ? cur.mode : DEFAULT_CHECK;
+  const video = isBar(patch.video) ? patch.video : isBar(cur.video) ? cur.video : DEFAULT_VIDEO_BAR;
+  const doc = { mode, video, at: Date.now() };
+  map[who(studentId)] = doc;
+  writeAll(map);
+  try { accountKv?.put?.(`${CHECK_PREFIX}${who(studentId)}`, doc); } catch { /* offline: queued by the app */ }
+}
 export function saveCheckMode(studentId, mode, accountKv) {
   if (!isMode(mode)) return;
-  const doc = { mode, at: Date.now() };
+  const doc = { mode, video: loadVideoBar(studentId), at: Date.now() };
   const map = readAll();
   map[who(studentId)] = doc;
   writeAll(map);
   try { accountKv?.put?.(`${CHECK_PREFIX}${who(studentId)}`, doc); } catch { /* offline: queued by the app */ }
 }
-// the account's choice if it is newer (chosen on another device)
+// the account's choice if it is newer (chosen on another device): { mode, video }
+export async function syncCheckSettings(studentId, accountKv) {
+  await syncCheckMode(studentId, accountKv);
+  return { mode: loadCheckMode(studentId), video: loadVideoBar(studentId) };
+}
 export async function syncCheckMode(studentId, accountKv) {
   const local = readAll()[who(studentId)];
   try {

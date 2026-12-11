@@ -1,4 +1,4 @@
-// «Контрольные по математике» (math_tests): the catalogue of blocks.
+// «Листы по математике» (math_tests): the catalogue of blocks.
 // A block is one kind of task with its own settings and its own seed, so changing one block never
 // changes the examples of another. Each kind says how its examples are made (`build`) and which
 // settings its panel shows (`fields`). New areas (comparison, word problems, multiplication…) are
@@ -99,18 +99,20 @@ BLOCK_KINDS.column = {
 // «Пример» (2026-11-30): one block for every arithmetic example — the mask (mask.js) says what the example
 // looks like, which places are fixed, where the child writes, and how it is written (line, chain, column).
 // The older kinds stay so saved tests open as they were; the «Блок» menu offers this one with its ready masks.
+// up to a whole sheet of one kind (owner, 2026-12-06: 12 was the old worksheet sections' limit, inherited by chance);
+// a block longer than a page goes on on the next one (layout.js)
+export const EXPR_COUNT_MAX = 60;
 BLOCK_KINDS.expr = {
   group: "expr",
   title: "Пример",
   instruction: (b) => maskInstruction(b.mask, b.form),
   sample: "▢ ± ▢ = ☐",
   fields: [
-    { ...COMMON[0], label: "Примеров" },
-    { key: "mask", label: "Пример", kind: "mask" },
-    COLS,
+    { ...COMMON[0], label: "Примеров", max: EXPR_COUNT_MAX, fill: true },
+    { key: "mask", label: "Пример", kind: "mask" }, // «Запись» and «Столбцы» are in the mask's «Вид примера»
   ],
   normalize: (b) => {
-    const count = Math.max(COUNT_MIN, Math.min(COUNT_MAX, Math.round(Number(b.count) || 8)));
+    const count = Math.max(COUNT_MIN, Math.min(EXPR_COUNT_MAX, Math.round(Number(b.count) || 8)));
     const mask = normalizeMask(b.mask ?? presetById(b.preset).mask);
     // `label` — the ready mask it started from («Досчитывание до 10»), the block's name on the sheet until the
     // adult writes their own; it stays when the mask is edited

@@ -1,0 +1,41 @@
+<div class="screen">
+  <div class="screen-header">
+    <button class="back-btn">‹</button>
+    <h1 class="screen-title">Было — изменилось — стало</h1>
+    <button class="header-info-btn">?</button>
+  </div>
+  <div class="params-layout">
+    <div class="params-info-col">
+      <div class="params-info-topic">Задачи</div>
+      <div class="params-info-mode">Было — изменилось — стало</div>
+      <div class="params-info-desc">Текстовая задача: ребёнок нажимает числа в тексте, решает, стало больше или меньше, ставит знак и считает.</div>
+      <div class="params-info-start"><button class="btn btn-primary btn-full">Начать</button></div>
+    </div>
+    <div class="params-settings-col">
+      <div class="params-body">
+
+        <div class="param-row param-row--block lvl" id="lvl">
+          <div class="param-label-wrap"><span class="param-label">Сложность</span></div>
+          <div class="lvl-bars" role="radiogroup" aria-label="Сложность"></div>
+          <div class="lvl-now"></div>
+          <div class="lvl-has"></div>
+          <button type="button" class="lvl-fine-toggle" aria-expanded="false">Тонкая настройка <span>▾</span></button>
+          <div class="lvl-fine" hidden></div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-label-wrap"><span class="param-label">Что тренируем</span></div>
+          <div class="param-enum-group" data-enum="actions">
+            <button class="enum-btn" data-v="add">Стало больше</button><button class="enum-btn" data-v="subtract">Стало меньше</button><button class="enum-btn enum-btn--active" data-v="mixed">Оба</button>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-label-wrap"><span class="param-label">Задач в занятии</span></div>
+          <div class="param-stepper"><button class="stepper-btn">−</button><span class="stepper-value">10</span><button class="stepper-btn">+</button></div>
+        </div>
+      </div>
+      <div class="params-start-phone"><button class="btn btn-primary btn-full">Начать</button></div>
+    </div>
+  </div>
+</div>

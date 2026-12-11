@@ -20,6 +20,7 @@ import {
   dateClipKeys,
   daypartClipKeys,
   timeClipKeys,
+  weatherClipKeys,
   weekdayClipKeys,
 } from "./audioBank.js";
 import { clipsSupported, useClipPlayer } from "./clipPlayer.js";
@@ -1248,7 +1249,7 @@ export default function DailyOrientationRenderer({ sessionParams, soundEnabled, 
                       {cardSound && weatherId && !hideCurrentTime && (
                         <SpeakerButton onClick={(event) => {
                           event.stopPropagation();
-                          speakCard(getSpokenWeather(weatherId));
+                          speakCard(getSpokenWeather(weatherId), weatherClipKeys(weatherId));
                         }} />
                       )}
                       {weatherId && (

@@ -1,4 +1,4 @@
-// «Контрольные по математике»: a test document, where it is kept, and the ready sheets.
+// «Листы по математике»: a test document, where it is kept, and the ready sheets.
 // A test is { id, title, format, paper, nameLine, videoPrize, blocks, updatedAt, lastResult, basedOn }.
 // It is kept on this device (localStorage) and in the account (`math_tests:t:<id>` kv documents via
 // the `accountKv` prop); the newer copy wins. A deleted test stays as { id, deleted: true } so the
@@ -14,7 +14,7 @@ const LOCAL_KEY = "mirocard:math_tests:tests";
 export function normalizeTest(t) {
   return {
     id: t?.id ?? newId("t"),
-    title: typeof t?.title === "string" ? t.title.slice(0, 60) : "Контрольная работа",
+    title: typeof t?.title === "string" ? t.title.slice(0, 60) : "Лист по математике",
     format: FORMATS[t?.format] ? t.format : "a4",
     paper: PAPERS[t?.paper] ? t.paper : "cell",
     nameLine: t?.nameLine !== false,
@@ -57,8 +57,10 @@ export function structureOf(test) {
   return JSON.stringify([test.format, test.blocks.map(({ id, seed, ...rest }) => rest)]);
 }
 
+// A new test is an empty sheet (owner, 2026-12-06: it opened with a block of an old kind, «Одно действие», that the
+// «Блок» menu no longer offers) — the adult adds the first block from the menu.
 export function newTest(patch = {}) {
-  return normalizeTest({ title: "Новая контрольная", blocks: [newBlock("one")], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
+  return normalizeTest({ title: "Новый лист", blocks: [], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
 }
 
 // The sheet one attempt is solved on: a locked test as it is; an open one with every block's seed mixed
@@ -96,8 +98,8 @@ export const FINAL_1000 = [
   X("Десятки минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cAny(), cAny())], seeks: [4] }, "line", 3),
   X("Сотни минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "line", 3),
   X("Плюс один через круглое", "Реши примеры", 6, { rows: [num(cOpt(), cDig(8, "ge"), cDig(9)), sign("+"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "line", 3),
-  X("Столбик до 100", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "column"),
-  X("Столбик до 1000", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "column"),
+  X("Столбик до 100", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] }, "column"),
+  X("Столбик до 1000", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "column"),
   X("Сравни пример и число", "Поставь знак >, < или =", 4, { rows: [num(cAny(), cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny(), cAny())], seeks: [3] }),
 ];
 
@@ -143,7 +145,7 @@ export const LIBRARY = [
   {
     id: "column1000", group: "В столбик", title: "Столбик до 1000", note: "трёхзначные, переносы и займы",
     blocks: [
-      { type: "column", operands: { top: 3, bottom: 3 }, ops: "add", regroup: "with", count: 4 },
+      { type: "column", operands: { top: 3, bottom: 3 }, ops: "add", regroup: "with", count: 4, newPlace: false },
       { type: "column", operands: { top: 3, bottom: 2 }, ops: "subtract", regroup: "with", count: 4 },
     ],
   },
@@ -159,7 +161,7 @@ export const LIBRARY = [
   {
     id: "columnCopy1000", group: "В столбик", title: "Запиши в столбик до 1000", note: "трёхзначные строкой — столбик в тетради",
     blocks: [
-      { type: "column", form: "line", operands: { top: 3, bottom: 3 }, ops: "both", regroup: "mixed", count: 4 },
+      { type: "column", form: "line", operands: { top: 3, bottom: 3 }, ops: "both", regroup: "mixed", count: 4, newPlace: false },
       { type: "column", form: "line", operands: { top: 3, bottom: 2 }, ops: "both", regroup: "mixed", count: 4 },
       { type: "column", form: "line", operands: { top: 3, bottom: 1 }, ops: "both", regroup: "mixed", count: 2 },
     ],

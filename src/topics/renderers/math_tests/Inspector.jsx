@@ -7,7 +7,7 @@ import MaskEditor from "./MaskEditor.jsx";
 
 const REGROUP_LABELS = { carry: "Перенос", borrow: "Заём", any: "вперемешку" };
 
-function Field({ field, block, onPatch }) {
+function Field({ field, block, onPatch, onFill, preview }) {
   const value = block[field.key];
   if (field.kind === "stepper") {
     return (
@@ -18,6 +18,7 @@ function Field({ field, block, onPatch }) {
           <b aria-live="polite">{value}</b>
           <button type="button" aria-label="Больше" disabled={value >= field.max} onClick={() => onPatch({ [field.key]: value + 1 })}>+</button>
         </div>
+        {field.fill && onFill && <button type="button" className="mt-fill-btn" onClick={onFill} title="Столько примеров, чтобы блок занял страницу до конца">До конца страницы</button>}
       </div>
     );
   }
@@ -40,7 +41,7 @@ function Field({ field, block, onPatch }) {
     );
   }
   // «Пример»: the mask editor (mask.js, MaskEditor.jsx)
-  if (field.kind === "mask") return <MaskEditor block={block} onPatch={onPatch} />;
+  if (field.kind === "mask") return <MaskEditor block={block} onPatch={onPatch} preview={preview} />;
   // «Перенос / заём» of the «Столбик» trainer (ParamsScreen RegroupParam): «Перенос» and «Заём» switch
   // on and off, «вперемешку» mixes; the button the sign has no use for is off
   if (field.kind === "regroup") {
@@ -93,12 +94,12 @@ function Field({ field, block, onPatch }) {
 
 // The panel of the selected block (right side; at the bottom on a phone): its name and instruction,
 // then the settings its kind declares (blocks.js `fields`), then the block's own tools.
-export default function Inspector({ block, index, count, onPatch, onDuplicate, onMove, onRemove, compact = false }) {
+export default function Inspector({ block, index, count, onPatch, onDuplicate, onMove, onRemove, onFill, preview = null, compact = false }) {
   if (!block) {
     return (
       <div className="mt-insp mt-insp--empty">
         <p><b>Нажмите на блок на листе</b> — здесь появятся его настройки.</p>
-        <p>«Блок» в панели сверху добавляет новое задание в конец контрольной.</p>
+        <p>«Блок» в панели сверху добавляет новое задание в конец листа.</p>
       </div>
     );
   }
@@ -128,7 +129,7 @@ export default function Inspector({ block, index, count, onPatch, onDuplicate, o
         <span className="mt-field-label">Инструкция</span>
         <input value={block.instruction} placeholder={typeof kind.instruction === "function" ? kind.instruction(block) : kind.instruction} onChange={(e) => onPatch({ instruction: e.target.value }, { typing: true })} />
       </label>
-      {kind.fields.map((f) => <Field key={f.key} field={f} block={block} onPatch={onPatch} />)}
+      {kind.fields.map((f) => <Field key={f.key} field={f} block={block} onPatch={onPatch} onFill={onFill} preview={preview} />)}
       <label className="mt-field mt-field--toggle">
         <span className="mt-field-label">С новой страницы</span>
         <input type="checkbox" checked={Boolean(block.pageBreak)} onChange={(e) => onPatch({ pageBreak: e.target.checked })} disabled={index === 0} />

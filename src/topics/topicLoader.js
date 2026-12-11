@@ -927,7 +927,7 @@ function buildFlashcardModes(meta, existingModes) {
   return [...sorted, withAdultRating(qaMode)];
 }
 
-// The checks moved to «Контрольные по математике» (owner, 2026-11-16): in a topic's mode list a
+// The checks moved to «Листы по математике» (owner, 2026-11-16): in a topic's mode list a
 // link (`type: "topic_link"`, ParamsScreen → TopicLinkScreen) stands where the old check stood
 // (`replaces`, see placeTopicLinks); the old mode stays `retired` so saved plans and history resolve.
 function testsLinkMode({ id, replaces, title, icon, heading, text, about }) {
@@ -937,11 +937,11 @@ function testsLinkMode({ id, replaces, title, icon, heading, text, about }) {
     evaluation: "none",
     hideConceptPicker: true,
     replaces,
-    ui: { title, instruction: "В теме «Контрольные по математике»", icon },
-    link: { topicId: "math_tests", title: "Контрольные по математике", heading, text },
+    ui: { title, instruction: "В теме «Листы по математике»", icon },
+    link: { topicId: "math_tests", title: "Листы по математике", heading, text },
     methodology: {
-      summary: `Переход в тему «Контрольные по математике» — ${about}.`,
-      text: `${heading}: в теме «Контрольные по математике» готовые листы и конструктор, решение на экране или на распечатанном листе. Если тема не установлена, откроется каталог с ней.`,
+      summary: `Переход в тему «Листы по математике» — ${about}.`,
+      text: `${heading}: в теме «Листы по математике» готовые листы и конструктор, решение на экране или на распечатанном листе. Если тема не установлена, откроется каталог с ней.`,
       goal: "Взрослый проверяет, решает ли ребёнок задания сам, без подсказок режимов темы.",
     },
     params: {},
@@ -1044,7 +1044,7 @@ const DEFAULT_MODES = {
     testsLinkMode({
       id: "compare_tests_link", replaces: "compare_test", title: "7. Контрольная работа", icon: "media/icons/comparison_test.svg",
       about: "контрольные по сравнению", heading: "Контрольные по сравнению — в отдельной теме",
-      text: "В теме «Контрольные по математике» — готовые листы «Сравни до 10», «до 20», «до 100», «до 1000» (с ловушками 47 и 74, 305 и 350, 99 и 100) и конструктор: сравни числа, пример и число, два примера. Лист решают на экране или распечатывают.",
+      text: "В теме «Листы по математике» — готовые листы «Сравни до 10», «до 20», «до 100», «до 1000» (с ловушками 47 и 74, 305 и 350, 99 и 100) и конструктор: сравни числа, пример и число, два примера. Лист решают на экране или распечатывают.",
     }),
     { id: "compare_test",         type: "compare_evaluate",     evaluation: "auto", retired: true, ui: { title: "7. Контрольная работа",      instruction: "Реши примеры один за другим",                icon: "media/icons/comparison_test.svg" } },
     { id: "compare_real_life",    type: "compare_real_life",    evaluation: "auto", ui: { title: "8. Сравни в жизни",          instruction: "У кого больше?",                             icon: "media/icons/comparison_real_life.svg" } },
@@ -1268,7 +1268,7 @@ const DEFAULT_MODES = {
     testsLinkMode({
       id: "operation_tests_link", replaces: "operation_worksheet", title: "10. Контрольная работа", icon: "media/icons/ops_worksheet.svg",
       about: "контрольные по сложению и вычитанию", heading: "Контрольные по сложению и вычитанию — в отдельной теме",
-      text: "В теме «Контрольные по математике» — готовые листы («Разминка до 5», «Проверочная до 10», «Цепочки до 20», «Неизвестное и знак») и конструктор из тех же разделов: пример в одно и в несколько действий, найди неизвестное, поставь знак, числовая цепочка. Лист решают на экране или распечатывают.",
+      text: "В теме «Листы по математике» — готовые листы («Разминка до 5», «Проверочная до 10», «Цепочки до 20», «Неизвестное и знак») и конструктор из тех же разделов: пример в одно и в несколько действий, найди неизвестное, поставь знак, числовая цепочка. Лист решают на экране или распечатывают.",
     }),
     {
       id: "operation_worksheet",
@@ -1443,7 +1443,7 @@ const DEFAULT_MODES = {
         },
       },
     },
-    // The check moved to «Контрольные по математике» (owner, 2026-11-16): the old mode stays as
+    // The check moved to «Листы по математике» (owner, 2026-11-16): the old mode stays as
     // `retired` (out of the mode lists; saved plans and history still resolve), the list shows a link.
     {
       id: "column_tests_link",
@@ -1451,16 +1451,16 @@ const DEFAULT_MODES = {
       type: "topic_link",
       evaluation: "none",
       hideConceptPicker: true,
-      ui: { title: "Контрольная работа", instruction: "В теме «Контрольные по математике»", icon: "media/icons/column_copy_mode.svg" },
+      ui: { title: "Контрольная работа", instruction: "В теме «Листы по математике»", icon: "media/icons/column_copy_mode.svg" },
       link: {
         topicId: "math_tests",
-        title: "Контрольные по математике",
+        title: "Листы по математике",
         heading: "Контрольные по столбику — в отдельной теме",
-        text: "В теме «Контрольные по математике» — готовые листы («Столбик до 100», «Запиши в столбик», «Круглые и с нулём») и конструктор, где числа задаются клетками, как в тренажёре. Лист решают на экране или распечатывают.",
+        text: "В теме «Листы по математике» — готовые листы («Столбик до 100», «Запиши в столбик», «Круглые и с нулём») и конструктор, где числа задаются клетками, как в тренажёре. Лист решают на экране или распечатывают.",
       },
       methodology: {
-        summary: "Переход в тему «Контрольные по математике» — контрольные по столбику.",
-        text: "Контрольные по столбику — в отдельной теме «Контрольные по математике»: готовые листы и конструктор, решение на экране или на распечатанном листе. Если тема не установлена, откроется каталог с ней.",
+        summary: "Переход в тему «Листы по математике» — контрольные по столбику.",
+        text: "Контрольные по столбику — в отдельной теме «Листы по математике»: готовые листы и конструктор, решение на экране или на распечатанном листе. Если тема не установлена, откроется каталог с ней.",
         goal: "Взрослый проверяет, решает ли ребёнок примеры в столбик сам, без пошаговых подсказок тренажёра.",
       },
       params: {},
@@ -2323,7 +2323,7 @@ function orderAdditionSubtractionModes(modes) {
 }
 
 // Preserves manifest mode order; only appends default modes absent from manifest
-// A link to «Контрольные по математике» stands where the check it replaces stood, even when the
+// A link to «Листы по математике» stands where the check it replaces stood, even when the
 // deck's own manifest lists its modes (a default the manifest lacks would go last otherwise).
 function placeTopicLinks(modes) {
   const links = modes.filter((m) => m.type === "topic_link" && m.replaces && modes.some((x) => x.id === m.replaces));
@@ -2630,8 +2630,9 @@ export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin,
     coreCache = { sha256: installed.coreSha256, manifest: JSON.parse(await coreZip.file("topic.json").async("string")), files: inventory };
   }
   stage("prepare");
-  await topics.replaceTopic(db, topicId, files, record, { keepFiles, extraValues: { [`topicCore:${topicId}`]: coreCache } });
+  await topics.replaceTopic(db, topicId, files, withoutImageUrlCopies(record), { keepFiles, extraValues: { [`topicCore:${topicId}`]: coreCache } });
   stage("dbWrite");
+  rememberTopicSummary(record);
   // Re-importing an updated copy must replace its cached IIFE on the next launch.
   clearRendererCache(topicId);
 
@@ -2651,8 +2652,60 @@ function normalizeNumberCompositionModes(modes) {
   return ensureModeIcons([...houses, NUMBER_PATH_MODE], "math_houses");
 }
 
+// A card's image is a base64 data URL kept as both `photo` and `imageUrl`. In memory
+// they are one string, but IndexedDB stores (and reads back) two separate copies —
+// tens of MB per big deck, all of it in memory on a 4 GB tablet (2026-12-06). So the
+// record is stored with `photo` only and `imageUrl` is re-pointed at the same string
+// when it is read; records stored before that get their second copy dropped here.
+function withoutImageUrlCopies(record) {
+  if (!Array.isArray(record?.cards)) return record;
+  return {
+    ...record,
+    cards: record.cards.map((card) => {
+      if (!card?.imageUrl || card.imageUrl !== card.photo) return card;
+      const { imageUrl: _copy, ...rest } = card;
+      return rest;
+    }),
+  };
+}
+
+function shareCardImageStrings(record) {
+  if (!Array.isArray(record?.cards)) return record;
+  let changed = false;
+  const cards = record.cards.map((card) => {
+    const photo = card?.photo;
+    if (!card?.image || typeof photo !== "string" || !photo.startsWith("data:")) return card;
+    if (card.imageUrl !== undefined && card.imageUrl !== photo) return card;
+    changed = true;
+    return { ...card, imageUrl: photo };
+  });
+  return changed ? { ...record, cards } : record;
+}
+
+// What the 20-second account sync needs from installed topics (migrateSettings reads only
+// meta.id and languageContract). Reading every full record from IndexedDB for it pulled all
+// installed decks' base64 images into memory again on each sync.
+const topicSummaries = new Map();
+
+function rememberTopicSummary(record) {
+  const id = record?.meta?.id;
+  if (!id) return;
+  topicSummaries.set(id, { meta: { id }, ...(record.languageContract ? { languageContract: record.languageContract } : {}) });
+}
+
+export async function listTopicSummaries(db) {
+  const ids = await getInstalledTopicIds(db);
+  const missing = ids.filter((id) => !topicSummaries.has(id));
+  if (missing.length) {
+    const records = await Promise.all(missing.map((id) => kv.get(db, `topic:${id}`)));
+    records.forEach(rememberTopicSummary);
+  }
+  return ids.map((id) => topicSummaries.get(id)).filter(Boolean);
+}
+
 function migrateRecord(record) {
   if (!record) return record;
+  record = shareCardImageStrings(record);
   if (record.meta?.renderer === "reading" || (record.meta?.renderer == null && Array.isArray(record.texts))) {
     return normalizeReading({
       ...record,
@@ -2779,6 +2832,7 @@ function migrateRecord(record) {
 export async function listTopicRecords(db) {
   const ids = await getInstalledTopicIds(db);
   const records = await Promise.all(ids.map((id) => kv.get(db, `topic:${id}`)));
+  records.forEach(rememberTopicSummary);
   return records.filter(Boolean).map((record) => applyReleaseTopicCopy(migrateRecord(record)));
 }
 
@@ -2790,6 +2844,7 @@ export async function installFirstPartyDeckIfNeeded(db, topicId) {
     if (!res.ok) return;
     const manifest = await res.json();
     await kv.set(db, `topic:${topicId}`, { ...manifest, installedAt: new Date().toISOString() });
+    topicSummaries.delete(topicId);
     await addToIndex(db, topicId);
   } catch {
     // Silently fail — builtin will be used as fallback
@@ -2800,6 +2855,7 @@ export async function deleteTopicRecord(db, topicId) {
   await topics.deleteTopic(db, topicId);
   await kv.del(db, `topic:${topicId}`);
   await kv.del(db, `topicCore:${topicId}`);
+  topicSummaries.delete(topicId);
   await removeFromIndex(db, topicId);
 }
 
@@ -2811,4 +2867,5 @@ export async function clearAllInstalledTopics(db) {
     ...ids.map((id) => kv.del(db, `topicCore:${id}`)),
     kv.set(db, "installedTopicIds", []),
   ]);
+  topicSummaries.clear();
 }

@@ -115,13 +115,16 @@ export const NUMBER_PATH_MODE = {
         en: "Far sums differ by 2–3 and are easier to tell apart.",
       },
     },
-    focusMoves: {
-      type: "boolean", default: true,
-      label: { ru: "Приглушать недоступные клетки", sl: "Zatemni nedosegljiva polja", en: "Dim unreachable cells" },
-    },
-    moveArrows: {
-      type: "boolean", default: true,
-      label: { ru: "Стрелки от фишки", sl: "Puščice od figure", en: "Arrows from the token" },
+    walker: {
+      type: "enum",
+      label: { ru: "Кто едет", sl: "Kdo pelje", en: "Who travels" },
+      values: ["car", "bunny", "boy", "girl", "cat"],
+      labels: {
+        ru: { car: "Машинка", bunny: "Зайчик", boy: "Мальчик", girl: "Девочка", cat: "Котик" },
+        sl: { car: "Avtomobilček", bunny: "Zajček", boy: "Deček", girl: "Deklica", cat: "Muca" },
+        en: { car: "Car", bunny: "Bunny", boy: "Boy", girl: "Girl", cat: "Kitten" },
+      },
+      default: "car",
     },
     targetDots: {
       type: "boolean", default: false,

@@ -4,18 +4,21 @@ import SheetSvg from "./SheetSvg";
 import Inspector from "./Inspector";
 import BlockPicker from "./BlockPicker";
 import PdfDialog from "./PdfDialog";
-import PaperDialog from "./PaperDialog";
 import { isAutoTitle } from "./store.js";
-import { layoutTest, blanksOf, FORMATS } from "./layout.js";
-import { newBlock, newId, newSeed, normalizeBlock, blockTitle } from "./blocks.js";
+import { layoutTest, blanksOf, FORMATS, fillCount } from "./layout.js";
+import { newBlock, newId, newSeed, normalizeBlock, blockTitle, EXPR_COUNT_MAX } from "./blocks.js";
+import { COUNT_MIN } from "../addition_subtraction/worksheet/sections.js";
 import { NARROW_QUERY, useFitScale, useMediaQuery } from "./hooks.js";
 import {
-  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconVideo, IconDice, IconLock, IconUnlock, IconTrash, IconPdf, IconPaperDone, IconSolve, IconChevUp, IconChevDown,
+  IconUndo, IconRedo, IconA4, IconA5, IconGrid, IconBigGrid, IconName, IconDice, IconLock, IconUnlock, IconTrash, IconPdf, IconSolve, IconChevUp, IconChevDown,
 } from "./icons";
 
 const THUMB_W = 116;
 const ZOOMS = [1, 1.25, 1.5, 2];
 const DOCK_KEY = "math_tests:dock-open";
+const DOCK_H_KEY = "math_tests:dock-height";
+const DOCK_MIN = 140; // a panel let go lower than this folds
+const dockMax = () => Math.max(DOCK_MIN, window.innerHeight - 96); // the header stays in sight
 
 function Tool({ label, caption, onClick, disabled, on, danger, children }) {
   return (
@@ -30,14 +33,13 @@ function Tool({ label, caption, onClick, disabled, on, danger, children }) {
 // undo/redo), one tool bar (page settings · the block tier in blue · PDF · «Решать» · zoom), the pages
 // as thumbnails on the left, the sheets in the middle, the selected block's panel on the right;
 // on a phone the panel is docked at the bottom.
-export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRedo, onBack, onSolve, onPaperDone, draftNote = false }) {
+export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRedo, onBack, onSolve, draftNote = false }) {
   const narrow = useMediaQuery(NARROW_QUERY);
   const canvasRef = useRef(null);
   const pageRefs = useRef([]);
   const [selectedId, setSelectedId] = useState(test.blocks[0]?.id ?? null);
   const [zoom, setZoom] = useState(1);
   const [pdfOpen, setPdfOpen] = useState(false);
-  const [paperOpen, setPaperOpen] = useState(false);
   const [dockOpen, setDockOpen] = useState(() => { try { return window.localStorage.getItem(DOCK_KEY) !== "0"; } catch { return true; } });
 
   const layout = useMemo(() => layoutTest(test), [test]);
@@ -87,6 +89,42 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
   }
   const reseedAll = () => setBlocks((bs) => bs.map((b) => ({ ...b, seed: newSeed() })));
   const toggleDock = () => setDockOpen((o) => { try { window.localStorage.setItem(DOCK_KEY, o ? "0" : "1"); } catch { /* */ } return !o; });
+  // the phone's panel is pulled by its header to any height (owner, 2026-12-07); a tap still folds / unfolds it,
+  // let go below DOCK_MIN it folds; the height is kept on the device
+  const [dockH, setDockH] = useState(() => { try { return Number(window.localStorage.getItem(DOCK_H_KEY)) || null; } catch { return null; } });
+  const dockRef = useRef(null);
+  const drag = useRef(null);
+  const onDockDown = (e) => {
+    if (e.button != null && e.button !== 0) return;
+    drag.current = { y: e.clientY, h: dockOpen ? dockRef.current?.getBoundingClientRect().height ?? 0 : 48, moved: false, id: e.pointerId };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onDockMove = (e) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dy = d.y - e.clientY;
+    if (!d.moved && Math.abs(dy) < 6) return;
+    d.moved = true;
+    const h = Math.min(dockMax(), Math.max(48, d.h + dy));
+    d.last = h;
+    if (!dockOpen && h > 48) setDockOpen(true);
+    setDockH(h);
+  };
+  const onDockUp = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.moved) { toggleDock(); return; }
+    if ((d.last ?? 0) < DOCK_MIN) {
+      setDockOpen(false);
+      // opened again, it comes back to the last height it was left at, not to the sliver it was folded from
+      try { setDockH(Number(window.localStorage.getItem(DOCK_H_KEY)) || null); } catch { setDockH(null); }
+      try { window.localStorage.setItem(DOCK_KEY, "0"); } catch { /* */ }
+      return;
+    }
+    try { window.localStorage.setItem(DOCK_KEY, "1"); window.localStorage.setItem(DOCK_H_KEY, String(Math.round(d.last))); } catch { /* */ }
+  };
+  const dockStyle = dockOpen && dockH ? { height: Math.min(dockH, dockMax()), maxHeight: "none" } : undefined;
   const scrollToPage = (i) => pageRefs.current[i]?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const inspector = (
@@ -95,6 +133,8 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
       index={index}
       count={test.blocks.length}
       onPatch={patchBlock}
+      preview={block ? { layout, test } : null}
+      onFill={() => { const n = fillCount(test, index, COUNT_MIN, EXPR_COUNT_MAX); if (n) patchBlock({ count: n }); }}
       onDuplicate={duplicate}
       onMove={move}
       onRemove={remove}
@@ -104,16 +144,21 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
 
   const header = (
     <div className="screen-header mt-header">
-      <button className="back-btn" onClick={onBack} aria-label="К списку контрольных"><BackArrowIcon /></button>
-      <input className={`mt-title-input${isAutoTitle(test.title) ? " mt-title-input--suggest" : ""}`} title={isAutoTitle(test.title) ? "Название дано само — можно заменить своим" : undefined} value={test.title} onChange={(e) => set(() => ({ title: e.target.value }), { typing: true })} placeholder="Без названия" aria-label="Название контрольной" />
+      <button className="back-btn" onClick={onBack} aria-label="К списку листов"><BackArrowIcon /></button>
+      <input className={`mt-title-input${isAutoTitle(test.title) ? " mt-title-input--suggest" : ""}`} title={isAutoTitle(test.title) ? "Название дано само — можно заменить своим" : undefined} value={test.title} onChange={(e) => set(() => ({ title: e.target.value }), { typing: true })} placeholder="Без названия" aria-label="Название листа" />
       <button type="button" className="mt-hist" onClick={onUndo} disabled={!canUndo} aria-label="Отменить" title="Отменить"><IconUndo /></button>
       <button type="button" className="mt-hist" onClick={onRedo} disabled={!canRedo} aria-label="Вернуть" title="Вернуть"><IconRedo /></button>
       {narrow && <button type="button" className="mt-solve-btn mt-solve-btn--sm" onClick={onSolve} disabled={total === 0}>Решать</button>}
     </div>
   );
   // the student began solving this test and didn't finish (draft.js): what an edit does to it (owner, 2026-12-03)
-  const note = draftNote && (
-    <div className="mt-editor-note" role="note">Ученик начал решать эту контрольную и не закончил. Можно менять — тогда следующее решение начнётся заново, с новым листом.</div>
+  // It goes by itself once the test is changed, and can be closed (×) for as long as the test is open.
+  const [noteClosed, setNoteClosed] = useState(false);
+  const note = draftNote && !noteClosed && (
+    <div className="mt-editor-note" role="note">
+      <span>Ученик начал решать этот лист и не закончил. Можно менять — тогда следующее решение начнётся заново, с новым листом.</span>
+      <button type="button" className="mt-editor-note-close" aria-label="Закрыть" onClick={() => setNoteClosed(true)}>×</button>
+    </div>
   );
 
   // «Имя, дата»: the name and date lines at the top of the first page. On a phone it stands right after the
@@ -125,14 +170,13 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     <Tool label="Клетка 5 мм" caption="Клетка" on={test.paper === "cell"} onClick={() => set(() => ({ paper: "cell" }))}><IconGrid /></Tool>
     <Tool label="Крупная клетка" caption="Крупная" on={test.paper === "bigcell"} onClick={() => set(() => ({ paper: "bigcell" }))}><IconBigGrid /></Tool>
     {!narrow && nameTool}
-    <Tool label="Видеоприз после проверки на экране" caption="Видеоприз" on={test.videoPrize} onClick={() => set((t) => ({ videoPrize: !t.videoPrize }))}><IconVideo /></Tool>
   </>;
   const blockTools = <>
     <BlockPicker onPick={addBlock} />
     {/* one button for other numbers, the whole sheet (2026-11-30; was «Другие» per block and «Перемешать») */}
     <Tool label="Новые числа во всех заданиях — те же настройки" caption="Новые числа" onClick={reseedAll} disabled={!test.blocks.length}><IconDice /></Tool>
     <Tool
-      label={test.locked ? "Числа закреплены: контрольная решается ровно такой. Нажмите — при каждом решении будут новые числа" : "При каждом решении новые числа. Нажмите — закрепить эти"}
+      label={test.locked ? "Числа закреплены: лист решается ровно таким. Нажмите — при каждом решении будут новые числа" : "При каждом решении новые числа. Нажмите — закрепить эти"}
       caption={test.locked ? "Закреплено" : "Закрепить"}
       on={test.locked}
       onClick={() => set((t) => ({ locked: !t.locked }))}
@@ -140,8 +184,6 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
     <Tool label="Удалить выбранный блок" caption="Удалить" danger onClick={remove} disabled={!block}><IconTrash /></Tool>
   </>;
   const pdfTool = <Tool label="Сохранить в PDF" caption="PDF" onClick={() => setPdfOpen(true)} disabled={!test.blocks.length}><IconPdf /></Tool>;
-  // the printed sheet was solved: the adult gives the video prize and records the lesson (PaperDialog)
-  const paperTool = <Tool label="Ученик решил лист на бумаге — записать и дать видео" caption="На бумаге" onClick={() => setPaperOpen(true)} disabled={total === 0}><IconPaperDone /></Tool>;
   const zoomEl = (
     <div className="mt-zoom" role="group" aria-label="Масштаб">
       <button type="button" onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)])} disabled={zoom === ZOOMS[0]} aria-label="Уменьшить">−</button>
@@ -164,7 +206,6 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
 
   const pdf = <>
     {pdfOpen && <PdfDialog test={test} onClose={() => setPdfOpen(false)} />}
-    {paperOpen && <PaperDialog test={test} total={total} onClose={() => setPaperOpen(false)} onRecord={(mistakes) => onPaperDone?.({ total, mistakes })} />}
   </>;
 
   if (!narrow) {
@@ -178,7 +219,6 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
           <div className="mt-bar-group mt-bar-group--block" role="group" aria-label="Блок">{blockTools}</div>
           <span className="mt-sep" aria-hidden="true" />
           {pdfTool}
-          {paperTool}
           <span className="mt-fill" />
           {zoomEl}
           <button type="button" className="mt-solve-btn" onClick={onSolve} disabled={total === 0} aria-label="Решать на экране"><IconSolve />Решать<span className="mt-solve-long">&nbsp;на экране</span></button>
@@ -216,13 +256,13 @@ export default function Editor({ test, onChange, onUndo, onRedo, canUndo, canRed
         <span className="mt-sep" aria-hidden="true" />
         {nameTool}
         {pdfTool}
-        {paperTool}
         <span className="mt-sep" aria-hidden="true" />
         {pageTools}
       </div>
       {canvas}
-      <div className={`mt-dock${dockOpen ? "" : " is-folded"}`}>
-        <button type="button" className="mt-dock-toggle" onClick={toggleDock} aria-expanded={dockOpen}>
+      <div ref={dockRef} className={`mt-dock${dockOpen ? "" : " is-folded"}`} style={dockStyle}>
+        <button type="button" className="mt-dock-toggle" onPointerDown={onDockDown} onPointerMove={onDockMove} onPointerUp={onDockUp} onPointerCancel={() => { drag.current = null; }}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleDock(); } }} aria-expanded={dockOpen}>
           <span>{block ? <>Блок <b>{index + 1}</b> · {blockTitle(block)}</> : "Настройки блока"}</span>
           {dockOpen ? <IconChevDown /> : <IconChevUp />}
         </button>

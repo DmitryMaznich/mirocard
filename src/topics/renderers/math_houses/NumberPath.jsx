@@ -2,11 +2,14 @@ import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } f
 import { arePathNeighbors } from "./numberPath.js";
 import "./numberPath.css";
 
-// Redesign 2026-12-01 (docs/number-path-review.md): the child moves a token,
-// walked cells are filled (that is the trail — no links between cells),
-// reachable cells stay white with an amber frame, start/finish are icons (no words),
-// a wrong cell flashes for about a second, and the path ends on the finish —
-// no extra question after it.
+// Redesign 2026-12-01 (docs/number-path-review.md), reworked 2026-12-11: a car
+// (or another figure) drives along the path and "asks" for the number it needs.
+// Nothing marks where it can go — the child finds the sum among the cells next
+// to it (owner: no move highlight, no "where next" hints; this exercise assumes
+// the child understands the task). Walked cells are filled: blue when found on
+// the first try, striped after a mistake. A far cell only makes the car wobble
+// (that is about the mechanics, not a mistake); a wrong neighbour flashes red.
+// The path ends on the finish — no extra question after it.
 const WRONG_FLASH_MS = 1100;
 const ADVANCE_AFTER_FINISH_MS = 1600;
 
@@ -26,20 +29,28 @@ function directionTo(from, to, columns) {
   return undefined;
 }
 
-function StartIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
-    </svg>
-  );
-}
+const NUDGE_MS = 600;
 
-function FinishIcon() {
+// The start needs no picture: the car stands there. The finish is a petrol
+// station for the car and home for the others — never a chequered flag.
+export const WALKERS = { car: null, bunny: "🐰", boy: "👦", girl: "👧", cat: "🐱" };
+const FINISH_PICTURE = { car: "⛽", other: "🏠" };
+const HEADING_DEGREES = { up: 0, right: 90, down: 180, left: 270 };
+
+// Seen from above, so it can turn to where it is driving (an emoji car only
+// drives sideways).
+function CarIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M6 3v18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M7 4h12v9H7z" fill="#fff" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M7 4h3v3H7zM13 4h3v3h-3zM10 7h3v3h-3zM16 7h3v3h-3zM7 10h3v3H7zM13 10h3v3h-3z" fill="currentColor" />
+    <svg className="number-path__car" viewBox="0 0 40 64" aria-hidden="true" focusable="false">
+      <rect x="1" y="9" width="6" height="12" rx="2" fill="#1f2937" />
+      <rect x="33" y="9" width="6" height="12" rx="2" fill="#1f2937" />
+      <rect x="1" y="43" width="6" height="12" rx="2" fill="#1f2937" />
+      <rect x="33" y="43" width="6" height="12" rx="2" fill="#1f2937" />
+      <rect x="4" y="2" width="32" height="60" rx="12" fill="#ef4444" stroke="#991b1b" strokeWidth="2" />
+      <path d="M9 16 Q20 10 31 16 L29 25 Q20 22 11 25 Z" fill="#bfdbfe" stroke="#1e3a8a" strokeWidth="1.2" />
+      <rect x="11" y="41" width="18" height="9" rx="3" fill="#bfdbfe" stroke="#1e3a8a" strokeWidth="1.2" />
+      <circle cx="10" cy="5" r="2.4" fill="#fde047" />
+      <circle cx="30" cy="5" r="2.4" fill="#fde047" />
     </svg>
   );
 }
@@ -61,17 +72,32 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
   const finish = task.route.at(-1);
   const cells = task.cells.map((pair, index) => pair ?? (index === start ? [number, 0] : [0, number]));
   const restartOnMistake = sessionParams?.mistakeBehavior === "restart";
-  const focusMoves = sessionParams?.focusMoves !== false;
-  const moveArrows = sessionParams?.moveArrows !== false;
   const targetDots = sessionParams?.targetDots === true;
+  const walkerKind = Object.hasOwn(WALKERS, sessionParams?.walker ?? "") ? sessionParams.walker : "car";
+  const finishPicture = walkerKind === "car" ? FINISH_PICTURE.car : FINISH_PICTURE.other;
   const titleId = useId();
   const [route, setRoute] = useState(() => sessionStatus === "answer_correct" ? task.route : [start]);
   const [wrongPick, setWrongPick] = useState(null);
   const [lastPick, setLastPick] = useState(null);
+  const [helped, setHelped] = useState(() => new Set());
+  const [missedStep, setMissedStep] = useState(false);
+  const [nudge, setNudge] = useState(0);
   const boardRef = useRef(null);
   const moveFocus = useRef(false);
   const current = route.at(-1);
   const finished = current === finish;
+  const step = route.length - 1;
+  const previous = route.at(-2);
+  // The car faces where it came from; at the start it faces into the field.
+  // On a move it first turns from its old heading to the new one (the short
+  // way round), then drives over — it only ever turns toward the cell the child
+  // has already chosen, never toward the next right one.
+  const heading = previous === undefined
+    ? directionTo(start, task.route[1], columns)
+    : directionTo(previous, current, columns);
+  const oldHeading = route.length > 2 ? directionTo(route.at(-3), previous, columns) : directionTo(start, task.route[1], columns);
+  const toDegrees = HEADING_DEGREES[heading] ?? 0;
+  const turn = ((toDegrees - (HEADING_DEGREES[oldHeading] ?? toDegrees) + 540) % 360) - 180;
   const advance = useEffectEvent(() => onAdvance());
 
   useEffect(() => {
@@ -79,6 +105,12 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
     const timer = window.setTimeout(() => setWrongPick(null), WRONG_FLASH_MS);
     return () => window.clearTimeout(timer);
   }, [wrongPick]);
+
+  useEffect(() => {
+    if (!nudge) return undefined;
+    const timer = window.setTimeout(() => setNudge(0), NUDGE_MS);
+    return () => window.clearTimeout(timer);
+  }, [nudge]);
 
   useEffect(() => {
     if (!finished || interactionDisabled) return undefined;
@@ -93,18 +125,28 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
   }, [current]);
 
   function choose(index, event) {
+    // Only a cell next to the car can be reached. A far cell — even one with the
+    // right sum further along the path — is not a mistake: the car just wobbles.
+    if (!arePathNeighbors(current, index, columns)) {
+      setNudge((value) => value + 1);
+      return;
+    }
     const pair = cells[index];
     setLastPick(index);
     if (sum(pair) !== number) {
       setWrongPick(index);
+      setMissedStep(true);
       if (restartOnMistake && route.length > 1) {
         moveFocus.current = event.detail === 0;
         setRoute([start]);
+        setHelped(new Set());
       }
       onMistake(task.conceptId, task.cardId);
       return;
     }
     setWrongPick(null);
+    if (missedStep) setHelped(new Set(helped).add(index));
+    setMissedStep(false);
     moveFocus.current = event.detail === 0;
     setRoute([...route, index]);
     if (index === finish) onCorrect(task.conceptId, task.cardId);
@@ -141,18 +183,14 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
             className="number-path__board"
             role="group"
             aria-label="Поле задания"
-            data-focus={focusMoves ? "" : undefined}
             data-done={finished ? "" : undefined}
           >
             {cells.map((pair, index) => {
               const visited = route.includes(index);
-              const move = !finished && !visited && arePathNeighbors(current, index, columns);
               const state = index === current ? "current" : visited ? "passed"
-                : index === wrongPick ? "wrong" : move ? "move" : "idle";
+                : index === wrongPick ? "wrong" : "idle";
               const endpoint = index === start ? "start" : index === finish ? "finish" : undefined;
-              const description = {
-                current: "здесь", passed: "пройдено", wrong: "сумма не подходит", move: "можно ходить",
-              }[state];
+              const description = { current: "здесь", passed: "пройдено", wrong: "сумма не подходит" }[state];
               return (
                 <button
                   key={index}
@@ -161,22 +199,33 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
                   data-state={state}
                   data-two-digits={pair.some((part) => part >= 10) ? "" : undefined}
                   data-endpoint={endpoint}
-                  aria-label={[expression(pair), endpoint && { start: "старт", finish: "финиш" }[endpoint], description]
+                  data-helped={state === "passed" && helped.has(index) ? "" : undefined}
+                  aria-label={[expression(pair), endpoint === "finish" && "финиш", description]
                     .filter(Boolean).join(", ")}
-                  disabled={!move || interactionDisabled}
+                  disabled={finished || visited || interactionDisabled}
                   onClick={(event) => choose(index, event)}
                 >
                   <span className="number-path__sum">
                     {pair[0]}<span className="number-path__plus">+</span>{pair[1]}
                   </span>
-                  {endpoint && (
-                    <span className="number-path__badge" data-kind={endpoint} aria-hidden="true">
-                      {endpoint === "start" ? <StartIcon /> : <FinishIcon />}
-                    </span>
+                  {endpoint === "finish" && (
+                    <span className="number-path__place" data-kind="finish" aria-hidden="true">{finishPicture}</span>
                   )}
-                  {state === "current" && !finished && <span className="number-path__token" aria-hidden="true" />}
-                  {state === "move" && moveArrows && (
-                    <span className="number-path__arrow" data-dir={directionTo(current, index, columns)} aria-hidden="true" />
+                  {state === "current" && (
+                    <span
+                      key={step}
+                      className="number-path__walker"
+                      data-from={previous === undefined ? undefined : directionTo(index, previous, columns)}
+                      data-heading={heading}
+                      data-kind={walkerKind}
+                      style={{ "--np-car-from": `${toDegrees - turn}deg`, "--np-car-to": `${toDegrees}deg` }}
+                      aria-hidden="true"
+                    >
+                      <span key={nudge} className="number-path__walker-figure" data-kind={walkerKind} data-nudge={nudge ? "" : undefined}>
+                        {walkerKind === "car" ? <CarIcon /> : WALKERS[walkerKind]}
+                      </span>
+                      {!finished && <span className="number-path__want">{number}</span>}
+                    </span>
                   )}
                   {state === "wrong" && <span className="number-path__wrong-sum" aria-hidden="true">= {sum(pair)}</span>}
                 </button>

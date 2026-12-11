@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { initDb } from "../lib/db.mjs";
 import {
+  alignTopicSettingsOnce,
   applyCatalogOverrides,
   topicRegistry,
   updateTopicCatalog,
@@ -196,4 +197,17 @@ test("archiving retains the package and audit history and can be reversed", () =
   const restored = updateTopicCatalog(db, base, dir, "alpha", patch({ expectedRevision: 1 }), inventory).topic;
   assert.equal(restored.publication, "release");
   assert.equal(restored.history.length, 2);
+});
+
+test("one-off: a topic takes another topic's catalog settings once, never undoing a later admin change", () => {
+  const db = initDb(":memory:");
+  const base = { decks: [{ id: "propis2", status: "release", access: "paid" }, { id: "math_tests", status: "release", access: "paid" }] };
+  const inv = [{ id: "propis2" }, { id: "math_tests" }];
+  const flags = () => applyCatalogOverrides(db, base, inv).decks.map((d) => `${d.id}:${d.status}:${d.access}`);
+  db.prepare("INSERT INTO topic_catalog_overrides VALUES (?,?,?,?)").run("math_tests", JSON.stringify({ listed: true, status: "hidden", access: "paid" }), 2, "x");
+  assert.equal(alignTopicSettingsOnce(db, { fromId: "propis2", toId: "math_tests", action: "align" }).done, true);
+  assert.deepEqual(flags(), ["propis2:release:paid", "math_tests:release:paid"]);
+  db.prepare("INSERT INTO topic_catalog_overrides VALUES (?,?,?,?)").run("math_tests", JSON.stringify({ listed: true, status: "beta", access: "paid" }), 1, "x");
+  assert.equal(alignTopicSettingsOnce(db, { fromId: "propis2", toId: "math_tests", action: "align" }).done, false);
+  assert.deepEqual(flags(), ["propis2:release:paid", "math_tests:beta:paid"]);
 });

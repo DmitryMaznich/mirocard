@@ -1,4 +1,4 @@
-// «Контрольные по математике» → a vector PDF: every page drawn from layout.js's shapes (the same
+// «Листы по математике» → a vector PDF: every page drawn from layout.js's shapes (the same
 // the screen draws), text as Nunito outlines (digits as Primo's) (the app's printLettersPdf.js — no font embedded),
 // then svg2pdf. With `answers` a copy of the pages with every box filled in follows, for the adult.
 import { svgPagesToPdf, outlineText } from "@/features/printLetters/printLettersPdf";

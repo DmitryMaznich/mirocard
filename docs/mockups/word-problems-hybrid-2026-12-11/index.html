@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Задачи — гибрид: вёрстка B + наша механика (макет 2026-12-11)</title>
+<style>
+  /* Макет темы «Задачи» (word_problems): вёрстка сингапурской подачи (картинка во всю ширину, короткий текст, решение по центру,
+     ответ предложением) + механика 0.5.0 (пилюля «меньше | больше» → «Стало больше» и знак → второе число → ответ).
+     Решение — одна строка на ровной сетке: все столбцы одной ширины, подписи над центром клеток. Без полоски-модели. */
+  :root { --ink:#1d2a3a; --soft:#5d6b69; --teal:#2f7d72; --teal-d:#24625a; --teal-s:#e4f2ee; --ok:#15803d; --ok-s:#effaf2;
+    --more:#c9721b; --less:#3566b8; --paper:#fffdf9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6e2da; font-family: Nunito, system-ui, sans-serif; color: var(--ink); }
+  header.board { padding: 18px 24px 6px; }
+  header.board h1 { margin: 0 0 6px; font-size: 22px; }
+  header.board p { margin: 0; font-size: 14px; line-height: 1.5; color: #444; max-width: 1050px; }
+  .rows { display: flex; flex-direction: column; gap: 28px; padding: 16px 24px 40px; }
+  .row { display: grid; grid-template-columns: 290px auto auto; gap: 18px; align-items: start; }
+  .row h2 { margin: 0 0 6px; font-size: 17px; } .row .note { font-size: 13.5px; line-height: 1.5; color: #444; }
+  .scaler { overflow: hidden; border-radius: 16px; box-shadow: 0 6px 22px rgba(0,0,0,.14); background: #fff; }
+  .scr { transform-origin: 0 0; display: flex; flex-direction: column; background: var(--paper); }
+  .hdr { flex: none; height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e6e0d4; color: #aaa; font-size: 13px; }
+  .hdr .st { color: #222; letter-spacing: 2px; }
+
+  .wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--g); padding: var(--p); }
+  .scene { position: relative; flex: 1 1 auto; min-height: var(--shmin); max-height: var(--shmax); border-radius: 18px; overflow: hidden;
+    background: center 62% / cover no-repeat url(../../../tools/word_problems/media/scenes/bg_basket.webp); }
+  .scene i { position: absolute; height: 30%; aspect-ratio: 3 / 4; top: 30%; background: center / contain no-repeat url(../../../tools/word_problems/media/scenes/pear.webp); }
+  .scene .chip { position: absolute; left: 12px; top: 12px; padding: 3px 12px; border-radius: 9px; background: rgba(255,255,255,.9); font-weight: 900; font-size: 16px; color: #2f5b57; }
+  .text { flex: none; font-size: var(--tf); line-height: 1.4; } .text .q { font-weight: 800; display: block; margin-top: 2px; } .text b { font-weight: 900; }
+
+  /* строка решения: 5 столбцов (было, знак, второе, =, ответ), все рабочие столбцы одной ширины */
+  .line { flex: none; display: grid; grid-template-columns: var(--colw) var(--colw) var(--colw) var(--eqw) var(--colw); column-gap: var(--cg);
+    row-gap: 8px; justify-content: center; align-items: center; }
+  .lbl { text-align: center; align-self: end; font-weight: 800; font-size: var(--lf); line-height: 1.15; color: #3f5753; }
+  .lbl.on { color: var(--teal-d); }
+  .cell { justify-self: center; }
+  .eq { text-align: center; font-weight: 900; font-size: var(--bf); }
+  .box { display: grid; place-items: center; width: var(--bw); height: var(--bh); border: 2px solid #d4d9d3; border-radius: 14px; background: #fff;
+    font-size: var(--bf); font-weight: 900; line-height: 1; color: var(--ink); }
+  .box.ok { border-color: #9fd5b1; background: var(--ok-s); color: var(--ok); }
+  .box.on { border-color: var(--teal); background: var(--teal-s); box-shadow: 0 0 0 4px #d4ebe4; }
+  .box.res { border-style: solid; border-width: 2.5px; }
+  .span2 { grid-column: span 2; }
+  .pill { display: flex; border-radius: 999px; overflow: hidden; border: 2.5px solid var(--teal); box-shadow: 0 0 0 4px #d4ebe4; height: var(--bh); width: var(--pw); }
+  .pill b { flex: 1; display: grid; place-items: center; white-space: nowrap; font-size: var(--pf); font-weight: 900; }
+  .pill b.dn { background: #eef3fc; color: var(--less); } .pill b.up { background: #fff1de; color: var(--more); }
+  .pill b + b { border-left: 2px solid #e3e6e3; }
+  .line.wide { grid-template-columns: var(--colw) var(--pw) var(--colw) var(--eqw) var(--colw); }
+  .ansl { flex: none; text-align: center; font-size: var(--af); font-weight: 800; color: var(--soft); }
+  .ansl .u { display: inline-block; min-width: 1.8em; border-bottom: 2.5px solid #cfd6d0; color: var(--ok); }
+  .ansl.done { color: var(--ink); }
+
+  .pad { flex: none; display: grid; grid-template-columns: repeat(5, 1fr) 1.1fr; gap: 9px; padding: 14px 18px 16px; background: #efe9dd; }
+  .pad b { height: var(--kh); display: grid; place-items: center; border-radius: 15px; background: #fff; font-size: calc(var(--kh) * .48); font-weight: 900; box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; }
+  .pad b.er { grid-column: 6; grid-row: 1 / span 2; height: auto; color: #6a7775; font-size: calc(var(--kh) * .4); }
+  .pad.signs { grid-template-columns: repeat(6, 1fr) 1.1fr; } .pad.signs b.er { grid-column: 7; } .pad b.s { color: var(--teal-d); background: var(--teal-s); }
+  .pad.dim b { opacity: .35; }
+
+  .tab { --p: 24px 32px 22px; --g: 20px; --shmin: 300px; --shmax: 520px; --tf: 32px; --lf: 22px; --af: 26px; --colw: 120px; --eqw: 40px; --cg: 16px;
+    --bw: 96px; --bh: 84px; --bf: 52px; --pw: 256px; --pf: 24px; --kh: 64px; }
+  .ph  { --p: 12px 16px 12px; --g: 12px; --shmin: 120px; --shmax: 230px; --tf: 19px; --lf: 13.5px; --af: 17px; --colw: 58px; --eqw: 18px; --cg: 5px;
+    --bw: 54px; --bh: 52px; --bf: 32px; --pw: 130px; --pf: 13.5px; --kh: 48px; }
+  .ph .pad { gap: 7px; padding: 10px 12px 12px; }
+</style>
+</head>
+<body>
+<header class="board">
+  <h1>Гибрид: вёрстка сингапурской подачи + наша механика</h1>
+  <p>Картинка во всю ширину и растягивается по свободной высоте, под ней короткий текст, решение одной строкой по центру, ответ
+  предложением. Механика — как в 0.5.0: «Было» → пилюля «меньше | больше» → «Стало больше» и знак → второе число → ответ.
+  Все столбцы строки одной ширины, подписи стоят над центром клеток. Полоски-модели нет.</p>
+</header>
+<div class="rows" id="rows"></div>
+<script>
+const T = {
+  "+": { a: 4, b: 1, r: 5, text: `В корзине было <b>4</b> груши. Мама положила ещё <b>1</b> грушу.`, q: "Сколько груш стало в корзине?",
+         dir: "больше", lb: "Положила", ans: "В корзине стало", unit: "груш." },
+  "−": { a: 5, b: 2, r: 3, text: `В корзине было <b>5</b> груш. Мама взяла <b>2</b> груши.`, q: "Сколько груш осталось в корзине?",
+         dir: "меньше", lb: "Взяла", ans: "В корзине осталось", unit: "груши." },
+};
+const box = (v, cls = "") => `<span class="cell box ${cls}">${v ?? ""}</span>`;
+const pad = cls => `<div class="pad ${cls || ""}">${["1","2","3","4","5","⌫","6","7","8","9","0"].map(k => `<b${k === "⌫" ? ' class="er"' : ""}>${k}</b>`).join("")}</div>`;
+const padSigns = () => `<div class="pad signs">${["1","2","3","4","5","+","⌫","6","7","8","9","0","−"].map(k => `<b class="${k === "⌫" ? "er" : /[+−]/.test(k) ? "s" : ""}">${k}</b>`).join("")}</div>`;
+const scenePears = n => Array.from({ length: n }, (_, i) => `<i style="left:${50 - n * 4.6 + i * 9.2}%"></i>`).join("");
+
+function screen(op, m) {
+  const t = T[op], sg = op === "+" ? "+" : "−";
+  const L = (s, on) => `<span class="lbl${on ? " on" : ""}">${s}</span>`;
+  let labels, cells, keypad = pad(), ans = `<div class="ansl">${t.ans} <span class="u"></span> ${t.unit}</div>`;
+  const stalo = `Стало<br>${t.dir}`;
+  if (m === "pill") {
+    labels = [L("Было"), L("Стало", true), L(t.lb), "<span></span>", "<span></span>"];
+    cells = [box(t.a, "ok"), `<span class="cell pill"><b class="dn">меньше</b><b class="up">больше</b></span>`, box(""), `<span class="eq">=</span>`, box("", "res")];
+    keypad = pad("dim");
+  } else if (m === "b") {
+    labels = [L("Было"), L(stalo), L(t.lb, true), "<span></span>", "<span></span>"];
+    cells = [box(t.a, "ok"), box(sg, "ok"), box("", "on"), `<span class="eq">=</span>`, box("", "res")];
+  } else if (m === "ans") {
+    labels = [L("Было"), L(stalo), L(t.lb), "<span></span>", L("Ответ", true)];
+    cells = [box(t.a, "ok"), box(sg, "ok"), box(t.b, "ok"), `<span class="eq">=</span>`, box("", "on res")];
+  } else if (m === "done") {
+    labels = [L("Было"), L(stalo), L(t.lb), "<span></span>", L("Ответ")];
+    cells = [box(t.a, "ok"), box(sg, "ok"), box(t.b, "ok"), `<span class="eq">=</span>`, box(t.r, "ok res")];
+    ans = `<div class="ansl done">${t.ans} <span class="u">${t.r}</span> ${t.unit}</div>`;
+  } else if (m === "s3") {
+    labels = [L("Было"), L("Знак", true), L(t.lb), "<span></span>", "<span></span>"];
+    cells = [box(t.a, "ok"), box("", "on"), box(""), `<span class="eq">=</span>`, box("", "res")];
+    keypad = padSigns();
+  } else {
+    labels = ["<span></span>", "<span></span>", "<span></span>", "<span></span>", "<span></span>"];
+    cells = [box(t.a, "ok"), box("", "on"), box(""), `<span class="eq">=</span>`, box("", "res")];
+    keypad = padSigns();
+  }
+  return `<div class="wrap"><div class="scene">${scenePears(t.a)}<span class="chip">Было</span></div>
+    <div class="text">${t.text}<span class="q">${t.q}</span></div>
+    <div class="line${["pill","b","ans","done"].includes(m) ? " wide" : ""}">${labels.join("")}${cells.join("")}</div>${ans}</div>${keypad}`;
+}
+
+const ROWS = [
+  ["+", "pill", "Ступени 1–2. Что случилось?", "«Было» уже вписано. На месте знака — пилюля из двух цветных половинок: синяя «меньше», оранжевая «больше» (как в 0.5.0), над ней «Стало». Клавиши ждут, пока ребёнок не выберет."],
+  ["+", "b", "После выбора", "Пилюля превращается в знак, надпись над ним — «Стало больше» в две строки. Ребёнок набирает второе число."],
+  ["−", "b", "То же на «меньше»", "«Стало меньше» и «−», подпись второго числа — «Взяла»."],
+  ["+", "ans", "Ответ в пример", "Все числа есть, ребёнок набирает ответ в последнюю клетку."],
+  ["+", "done", "Готово", "Ответ сам переносится в предложение под строкой: «В корзине стало 5 груш.» Предложение — то, что можно прочитать вслух."],
+  ["+", "s3", "Ступень 3", "Пилюли нет: знак ребёнок набирает сам, на клавиатуре появляются «+» и «−». Подпись над клеткой — «Знак»."],
+  ["+", "s4", "Ступень 4", "Подписей нет, только пример. Картинка забирает освободившуюся высоту."],
+];
+const frame = (op, m, kind) => {
+  const [w, h, sc] = kind === "tab" ? [800, 1180, .5] : [390, 760, .62];
+  return `<div class="scaler" style="width:${w * sc}px;height:${h * sc}px"><div class="scr ${kind}" style="width:${w}px;height:${h}px;transform:scale(${sc})">
+    <div class="hdr"><span class="st">★★☆☆☆</span>Задачи</div>${screen(op, m)}</div></div>`;
+};
+document.getElementById("rows").innerHTML = ROWS.map(([op, m, h, n]) => `<div class="row"><div><h2>${h}</h2><div class="note">${n}</div></div>${frame(op, m, "tab")}${frame(op, m, "ph")}</div>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Задачи — решение в одну строку (макет 2026-12-10)</title>
+<style>
+  /* Макет: решение «было — стало — изменилось» одной строкой, пример собирается в той же строке.
+     Палитра и размеры — из колоды word_problems 0.4.1 (src/topics/renderers/word_problems/wordProblems.css). */
+  :root { --paper:#f7f3ea; --card:#fffdf9; --line:#ebe4d6; --ink:#1d2a3a; --teal:#2f7d72; --teal-dark:#24625a; --teal-soft:#e4f2ee;
+    --ok-ink:#15803d; --ok-soft:#effaf2; --more:#c9721b; --more-bg:#fde3c0; --more-soft:#fff6ea; --less:#3566b8; --less-bg:#d9e6fa; --less-soft:#f1f5fc;
+    --here:#fff0bf; --here-ring:#f3d36b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e6df; font-family: Nunito, system-ui, sans-serif; color: var(--ink); }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #ddd; }
+  .bar h1 { font-size: 17px; margin: 0 12px 0 0; }
+  .seg { display: flex; gap: 4px; align-items: center; } .seg span { font-size: 13px; color: #666; margin-right: 4px; }
+  .seg button { border: 1px solid #cfd8d6; background: #fff; border-radius: 9px; padding: 6px 12px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .seg button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .note { padding: 10px 20px 0; max-width: 1200px; font-size: 14px; line-height: 1.45; color: #444; }
+  .stage { display: flex; flex-wrap: wrap; gap: 28px; padding: 18px 20px 40px; align-items: flex-start; }
+  .dev { display: flex; flex-direction: column; gap: 6px; }
+  .dev > b { font-size: 13px; color: #555; }
+  .scaler { overflow: hidden; border-radius: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.12); background: #000; }
+  .screen { transform-origin: 0 0; background: var(--paper); display: flex; flex-direction: column; overflow: hidden; }
+  .hdr { flex: none; height: 54px; background: #fff; border-bottom: 1px solid #e6e0d4; display: flex; align-items: center; padding: 0 16px; color: #999; font-size: 12px; }
+
+  /* ---- сама тема ---- */
+  .body { flex: 1; min-height: 0; display: flex; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+  .h { font-weight: 900; color: var(--teal-dark); text-align: center; }
+  .text p { margin: 0; } .text b { font-weight: 900; padding: 0 .1em; } .text b.here { background: var(--here); box-shadow: 0 0 0 .14em var(--here-ring); border-radius: .25em; }
+  .q { font-weight: 900; color: #23524c; }
+  .scene { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 10; background: #eef3f1 center / cover no-repeat; }
+  .scene i { position: absolute; width: 9%; aspect-ratio: 3/4; background: center / contain no-repeat; }
+  .scene .chip { position: absolute; top: 8px; left: 8px; padding: 2px 10px; border-radius: 9px; background: rgba(255,255,255,.9); color: #2f5b57; font-weight: 900; font-size: 14px; }
+
+  /* решение в одну строку: столбцы «было | стало (переключатель → знак) | изменилось | = | ответ» */
+  .sol { display: grid; justify-content: center; align-items: end; column-gap: var(--cg); }
+  .sol .lbl { align-self: center; text-align: center; font-weight: 900; line-height: 1.15; color: #34504c; padding-bottom: 8px; }
+  .sol .lbl.on { color: var(--teal-dark); }
+  .sol .col-on { background: #eef7f3; border-radius: 14px; }
+  .cell { width: var(--cw); height: var(--ch); display: grid; place-items: center; border: 2px solid #d9ddd6; border-radius: 13px; background: #fff; font-weight: 900; font-size: var(--cf); justify-self: center; }
+  .cell.on { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 0 0 3px #d4ebe4; }
+  .cell.ok { border-color: #8fd3a6; background: var(--ok-soft); color: var(--ok-ink); }
+  .cell.ans { border-width: 0 0 3px; border-radius: 4px 4px 0 0; background: transparent; }
+  .cell.ans.on { background: var(--teal-soft); }
+  .eqs { font-weight: 900; font-size: var(--cf); align-self: center; justify-self: center; }
+  .sol .gap, .solc > .gap { height: 14px; }
+
+  /* вертикальный переключатель: вверх — больше (оранжевый), вниз — меньше (синий) */
+  .vs { justify-self: center; position: relative; width: var(--vw); height: var(--vh); border-radius: 999px; border: 2px solid #d6dcd8; background: #fff; overflow: hidden; }
+  .vs .z { position: absolute; left: 0; right: 0; height: 50%; display: grid; place-items: center; font-weight: 800; font-size: var(--vf); color: #a3adab; }
+  .vs .z.up { top: 0; background: var(--more-soft); } .vs .z.dn { bottom: 0; background: var(--less-soft); border-top: 2px dashed #dfe3df; }
+  .vs .knob { position: absolute; left: 50%; top: 50%; width: var(--kn); aspect-ratio: 1; border-radius: 50%; background: #fff; border: 2.5px solid var(--teal); color: var(--teal);
+    transform: translate(-50%, -50%); display: grid; place-items: center; font-size: calc(var(--kn) * .4); box-shadow: 0 3px 0 #c3cfcb; }
+  .vs.active { border-color: var(--teal); box-shadow: 0 0 0 3px #d4ebe4; }
+  .vs.down .z { background: var(--less-bg); border-top-color: transparent; } .vs.down .z.dn { color: var(--ink); font-weight: 900; }
+  .vs.down .z.up { color: transparent; }
+  .vs.down .knob { top: calc(100% - var(--kn) / 2 - 3px); border-color: var(--less); color: var(--less); }
+  .vs.down .z.dn { top: 0; bottom: auto; height: calc(100% - var(--kn) - 4px); }
+  /* горизонтальный переключатель в строке подписей: слева «меньше» (синий), справа «больше» (оранжевый) */
+  .hs { justify-self: center; align-self: center; position: relative; width: var(--hw); height: var(--hh); border-radius: 999px; border: 2px solid #d6dcd8;
+    background: linear-gradient(90deg, var(--less-soft) 50%, var(--more-soft) 50%); }
+  .hs .w { position: absolute; top: 50%; transform: translate(-50%, -50%); font-weight: 800; font-size: var(--vf); color: #8c9896; white-space: nowrap; }
+  .hs .w.l { left: calc((var(--hw) - var(--hh)) / 4 + 1px); } .hs .w.r { left: calc(var(--hw) - (var(--hw) - var(--hh)) / 4 - 1px); }
+  .hs .knob { position: absolute; top: 50%; left: 50%; width: calc(var(--hh) - 6px); aspect-ratio: 1; border-radius: 50%; background: #fff; border: 2.5px solid var(--teal); color: var(--teal);
+    transform: translate(-50%, -50%); display: grid; place-items: center; font-size: calc(var(--hh) * .28); letter-spacing: -2px; box-shadow: 0 2px 0 #c3cfcb; }
+  .hs.active { border-color: var(--teal); box-shadow: 0 0 0 3px #d4ebe4; }
+  .hs.down { background: var(--less-bg); } .hs.down .w.r { opacity: 0; }
+  .hs.down .w.l { left: calc(var(--hh) + (var(--hw) - var(--hh)) / 2 - 4px); color: var(--ink); font-weight: 900; }
+  .hs.down .knob { left: calc(var(--hh) / 2); border-color: var(--less); color: var(--less); letter-spacing: 0; }
+  /* пилюля «меньше | больше» на месте знака: нажимают половинку; выбранное слово остаётся подписью под знаком */
+  .pill { justify-self: center; display: flex; height: var(--ch); width: var(--hw); border-radius: 999px; overflow: hidden; border: 2px solid #d6dcd8; background: #fff; }
+  .pill span { flex: 1; display: grid; place-items: center; font-weight: 900; font-size: var(--vf); }
+  .pill .hl { background: var(--less-soft); color: var(--less); } .pill .hr { background: var(--more-soft); color: var(--more); border-left: 2px solid #e3e6e3; }
+  .pill.active { border-color: var(--teal); box-shadow: 0 0 0 3px #d4ebe4; }
+  .cap { justify-self: center; margin-top: 4px; padding: 1px 10px; border-radius: 999px; background: var(--less-bg); color: var(--less); font-weight: 900; font-size: var(--vf); min-height: 1.4em; }
+  .cap:empty { background: none; }
+  .arrow { justify-self: center; width: 4px; height: 14px; background: var(--teal); position: relative; margin: 2px 0 4px; }
+  .arrow::after { content: ""; position: absolute; left: -6px; bottom: -8px; border: 8px solid transparent; border-top-color: var(--teal); border-bottom: 0; }
+  .arrow.off { background: #dfe4e1; } .arrow.off::after { border-top-color: #dfe4e1; }
+
+  .ansline { display: flex; align-items: baseline; gap: 12px; border-top: 2px dashed var(--line); font-weight: 900; }
+  .ansline .h { text-align: left; }
+  .ansline .v { flex: 1; border-bottom: 2.5px solid #d9ddd6; min-height: 1.3em; color: var(--ink); }
+  .ansline .v b { background: var(--ok-soft); color: var(--ok-ink); border-radius: 8px; padding: 0 .2em; }
+  .win { background: #f4fbf6; border-color: #a7dcb9; }
+
+  .pad { flex: none; background: #f1ece1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 12px; }
+  .digits { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; max-width: 640px; align-self: center; }
+  .key { height: var(--kh); border-radius: 15px; background: #fff; display: grid; place-items: center; font-weight: 900; font-size: 26px; box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; }
+  .key.er { grid-row: span 2; height: auto; color: #5d6b69; font-size: 22px; }
+  .signs { display: flex; justify-content: center; gap: 14px; } .signs .key { width: 120px; height: 70px; font-size: 40px; color: var(--teal-dark); }
+  .go { align-self: center; min-width: 220px; height: 54px; border-radius: 16px; background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 20px; box-shadow: 0 3px 0 var(--teal-dark); }
+  .go.dis { opacity: .4; }
+
+  /* устройства */
+  .ph { --cw: 54px; --ch: 50px; --cf: 28px; --cg: 6px; --colw: 56px; --hw: 150px; --hh: 40px; --vf: 15px; --kh: 50px; }
+  .ph .body { flex-direction: column; } .ph .scroll { flex: 1; min-height: 0; overflow: hidden; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .ph .story { padding: 6px 12px 10px; } .ph .h { font-size: 16px; } .ph .text { font-size: 18px; line-height: 1.45; } .ph .q { font-size: 17px; margin: 4px 0 6px; }
+  .ph .solc { padding: 8px 8px 10px; } .ph .sol .lbl { font-size: 13px; } .ph .ansline { margin-top: 10px; padding: 8px 6px 0; font-size: 21px; }
+
+  .pt { --cw: 82px; --ch: 74px; --cf: 40px; --cg: 18px; --colw: 130px; --hw: 230px; --hh: 56px; --vf: 21px; --kh: 58px; }
+  .pt .body { flex-direction: column; } .pt .scroll { flex: 1; min-height: 0; overflow: hidden; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .pt .story { display: grid; grid-template-columns: 1fr 55%; grid-template-areas: "h h" "tq sc"; gap: 6px 18px; align-items: center; padding: 14px 18px 18px; }
+  .pt .story > .h { grid-area: h; } .pt .tq { grid-area: tq; } .pt .scene { grid-area: sc; }
+  .pt .h { font-size: 24px; } .pt .text { font-size: 27px; line-height: 1.45; } .pt .q { font-size: 23px; margin-top: 12px; }
+  .pt .solc { padding: 14px 18px 18px; } .pt .sol .lbl { font-size: 20px; } .pt .ansline { margin-top: 16px; padding: 12px 10px 0; font-size: 32px; }
+  .pt .pad { margin: 0 14px 14px; border-radius: 18px; padding: 14px 18px; }
+
+  .ls { --cw: 78px; --ch: 70px; --cf: 40px; --cg: 14px; --colw: 110px; --hw: 210px; --hh: 52px; --vf: 20px; --kh: 58px; }
+  .ls .body { gap: 14px; padding: 14px; } .ls .left { width: 50%; display: flex; } .ls .right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .ls .story { flex: 1; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .ls .h { font-size: 24px; } .ls .text { font-size: 29px; line-height: 1.45; } .ls .q { font-size: 25px; margin-top: 10px; }
+  .ls .solc { padding: 14px 16px 16px; } .ls .sol .lbl { font-size: 18px; } .ls .ansline { margin-top: 14px; padding: 12px 10px 0; font-size: 30px; }
+  .ls .pad { flex: 1; border-radius: 18px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Решение в одну строку</h1>
+  <div class="seg" id="steps"><span>Ступень</span></div>
+  <div class="seg" id="states"><span>Момент</span></div>
+</div>
+<div class="note" id="note"></div>
+<div class="stage" id="stage"></div>
+
+<script>
+const IMG = "../../../tools/word_problems/media/scenes/";
+const STEPS = {
+  1: "Ступень 1 — под «Стало» пилюля «меньше | больше»: ребёнок нажимает половинку, на её месте появляется знак, а подпись над ним становится «Стало меньше».",
+  2: "Ступень 2 — пилюля «меньше | больше», подпись становится «Стало меньше», потом знак ставит ребёнок (клавиши + −).",
+  3: "Ступень 3 — без переключателя: над знаком подпись «Знак», знак ставит ребёнок.",
+  4: "Ступень 4 — без подписей: та же строка, подписи над клетками убраны; всё проверяется кнопкой «Проверить».",
+};
+const MOMENTS = { start: "Начало", sign: "Выбор знака", b: "Второе число", wrong: "Ошибся числом", done: "Решено" };
+let step = 1, moment = "b";
+
+function state() {
+  // что заполнено в выбранный момент; задача: «В корзине было 7 груш. Маша взяла 2 груши.» (+ «Маше 6 лет» со ступени 3)
+  const s = { a: "", dir: "", sign: "", b: "", ans: "", active: "a", here: null, done: false };
+  if (moment === "start") return s;
+  s.a = "7";
+  if (moment === "sign") { s.active = step === 1 ? "dir" : step === 2 ? "dir" : "sign"; if (step === 2) { s.dir = "down"; s.active = "sign"; } return s; }
+  s.dir = step <= 2 ? "down" : ""; s.sign = "−";
+  if (moment === "b") { s.active = "b"; return s; }
+  if (moment === "wrong") { s.active = "b"; s.b = "6"; s.wrong = true; s.here = "b"; return s; }
+  s.b = "2"; s.ans = "5"; s.done = true; s.active = null; return s;
+}
+
+function solHTML(s) {
+  const lab = step <= 3;
+  const cols = ["a", "sign", "b", "eq", "ans"];
+  const on = k => !s.done && s.active === k;
+  const cell = (k, v) => {
+    const ok = v && (s.done || (step < 4 && !(s.wrong && k === "b")));
+    const wrongCls = s.wrong && k === "b" ? ' style="border-color:#c9cfcc;background:#eceeed;color:#7d8886"' : "";
+    return `<div class="cell${on(k) ? " on" : ""}${ok ? " ok" : ""}"${wrongCls}>${v}</div>`;
+  };
+  // the labels of «было» and «изменилось» sit right above their cells; «Стало» above the switch (steps 1–2)
+  const L = (k, t, extra = "") => lab ? `<div class="lbl${on(k) || (k === "sign" && on("dir")) ? " on" : ""}"${extra}>${t}</div>` : "<div></div>";
+  const E = "<div></div>";
+  // one row of labels at one height; on steps 1–2 the «больше / меньше» switch stands in that row over the sign
+  // one row of labels; on steps 1–2 the sign's place first holds a pill «меньше | больше» (tapped, no slider);
+  // once chosen, the label over the sign reads «Стало меньше» (plain, like the other labels) and the sign takes the pill's place
+  const top = [L("a", "Было"), L("sign", step <= 2 ? (s.dir ? "Стало<br>меньше" : "Стало") : "Знак"), L("b", "Сколько<br>взяла?"), E, E];
+  const pill = `<div class="pill${on("dir") ? " active" : ""}"><span class="hl">меньше</span><span class="hr">больше</span></div>`;
+  const signCol = step <= 2 && !s.dir ? pill : cell("sign", s.sign);
+  const cells = [cell("a", s.a), signCol, cell("b", s.b), `<div class="eqs">=</div>`,
+    `<div class="cell ans${on("ans") ? " on" : ""}${s.done ? " ok" : ""}">${s.ans}</div>`];
+  const labels = top, sw = [];
+  const grid = `<div class="sol" style="grid-template-columns:minmax(var(--colw),auto) minmax(${step <= 2 ? "var(--hw)" : "var(--colw)"},auto) minmax(var(--colw),auto) auto auto">${labels.join("")}${sw.join("")}${cells.join("")}</div>`;
+  return `<div class="card solc${s.done ? " win" : ""}"><div class="h">Решение</div><div class="gap"></div>${grid}
+    <div class="ansline"><span class="h">Ответ:</span><span class="v">${s.done ? "<b>5</b> груш." : ""}</span></div></div>`;
+}
+
+function storyHTML(s) {
+  const x = step >= 3 ? `<p>Маше <b>6</b> лет.</p>` : "";
+  const pears = Array.from({ length: s.done ? 5 : 7 }, (_, i) => `<i style="left:${24 + i * 7.4}%;top:36%;background-image:url(${IMG}pear.webp)"></i>`).join("");
+  return `<div class="card story"><div class="h">Задача</div>
+    <div class="tq"><div class="text">${x}<p>В корзине было <b>7</b> груш.</p><p>Маша взяла <b class="${s.here === "b" ? "here" : ""}">2</b> груши.</p></div>
+    <div class="q">Сколько груш осталось в корзине?</div></div>
+    <div class="scene" style="background-image:url(${IMG}bg_basket.webp)">${pears}<span class="chip">${s.done ? "Стало" : "Было"}</span></div></div>`;
+}
+
+function padHTML(s) {
+  if (s.done) return `<div class="go">Дальше</div>`;
+  if (s.active === "dir") return `<div style="text-align:center;font-weight:900;color:#3d5652;font-size:18px">Стало больше или меньше?</div>`;
+  if (s.active === "sign") return `<div class="signs"><div class="key">+</div><div class="key">−</div></div>`;
+  const keys = ["1","2","3","4","5","⌫","6","7","8","9","0"].map(k => `<div class="key${k === "⌫" ? " er" : ""}">${k}</div>`).join("");
+  return `<div class="digits">${keys}</div>${step >= 4 ? `<div class="go dis">Проверить</div>` : ""}`;
+}
+
+function screen(kind, w, h, scale) {
+  const s = state();
+  const inner = kind === "ls"
+    ? `<div class="body"><div class="left">${storyHTML(s)}</div><div class="right">${solHTML(s)}<div class="pad">${padHTML(s)}</div></div></div>`
+    : `<div class="body"><div class="scroll">${storyHTML(s)}${solHTML(s)}</div><div class="pad">${padHTML(s)}</div></div>`;
+  return `<div class="scaler" style="width:${w * scale}px;height:${h * scale}px"><div class="screen ${kind}" style="width:${w}px;height:${h}px;transform:scale(${scale})">
+    <div class="hdr">Задачи · Было — изменилось — стало</div>${inner}</div></div>`;
+}
+
+function render() {
+  document.getElementById("note").textContent = STEPS[step] + " Подписи стоят над своими клетками; пример «7 − 2 = 5» и есть строка решения, отдельной строки примера нет.";
+  document.getElementById("stage").innerHTML = [
+    ["Телефон 390 × 760", "ph", 390, 760, 1],
+    ["Планшет вертикально 800 × 1180", "pt", 800, 1180, .62],
+    ["Планшет горизонтально 1280 × 760", "ls", 1280, 760, .62],
+  ].map(([t, k, w, h, sc]) => `<div class="dev"><b>${t}</b>${screen(k, w, h, sc)}</div>`).join("");
+  document.querySelectorAll("#steps button").forEach(b => b.classList.toggle("on", +b.dataset.v === step));
+  document.querySelectorAll("#states button").forEach(b => b.classList.toggle("on", b.dataset.v === moment));
+}
+for (const k of [1, 2, 3, 4]) { const b = document.createElement("button"); b.textContent = k; b.dataset.v = k; b.onclick = () => { step = k; render(); }; document.getElementById("steps").append(b); }
+for (const [k, t] of Object.entries(MOMENTS)) { const b = document.createElement("button"); b.textContent = t; b.dataset.v = k; b.onclick = () => { moment = k; render(); }; document.getElementById("states").append(b); }
+const q = new URLSearchParams(location.search); if (q.get("step")) step = +q.get("step"); if (q.get("m")) moment = q.get("m");
+render();
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import {
   importTopic,
   getTopicRecord,
   listTopicRecords,
+  listTopicSummaries,
   deleteTopicRecord,
   TopicImportError,
 } from "./topicLoader";
@@ -167,6 +168,36 @@ describe("importTopic — valid cases", () => {
     expect(record.modes.every((mode) => mode.ui?.icon)).toBe(true);
   });
 
+  it("stores a card image once and reads it back as photo and imageUrl", async () => {
+    const db = await freshDb();
+    await importTopic(db, await makeObjectTopicZip(), "2.0.0");
+
+    const stored = await kv.get(db, "topic:test_clothes");
+    expect(stored.cards[0].photo).toMatch(/^data:/);
+    expect(stored.cards[0].imageUrl).toBeUndefined();
+
+    const record = await getTopicRecord(db, "test_clothes");
+    expect(record.cards[0].imageUrl).toBe(record.cards[0].photo);
+  });
+
+  it("drops the second image copy of a record stored before the dedupe", async () => {
+    const db = await freshDb();
+    await importTopic(db, await makeObjectTopicZip(), "2.0.0");
+    const stored = await kv.get(db, "topic:test_clothes");
+    await kv.set(db, "topic:test_clothes", { ...stored, cards: stored.cards.map((c) => ({ ...c, imageUrl: c.photo })) });
+
+    const [record] = await listTopicRecords(db);
+    expect(record.cards[0].imageUrl).toBe(record.cards[0].photo);
+  });
+
+  it("lists light topic summaries for the account sync and forgets deleted topics", async () => {
+    const db = await freshDb();
+    await importTopic(db, await makeObjectTopicZip(), "2.0.0");
+    expect(await listTopicSummaries(db)).toEqual([{ meta: { id: "test_clothes" } }]);
+    await deleteTopicRecord(db, "test_clothes");
+    expect(await listTopicSummaries(db)).toEqual([]);
+  });
+
   it("imports a procedural topic (no image files)", async () => {
     const db = await freshDb();
     const buf = await makeProceduralTopicZip();
@@ -178,7 +209,7 @@ describe("importTopic — valid cases", () => {
     expect(record.cards[0].renderer).toBe("math_houses");
     expect(record.modes.filter((mode) => !mode.retired).map((mode) => mode.id))
       .toEqual(["math_houses_practice", "math_houses_grow", "number_path"]);
-    expect(Object.keys(record.modes[2].params)).toEqual(["minNumber", "maxNumber", "boardSize", "mistakeBehavior", "pairOrder", "distractors", "focusMoves", "moveArrows", "targetDots"]);
+    expect(Object.keys(record.modes[2].params)).toEqual(["minNumber", "maxNumber", "boardSize", "mistakeBehavior", "pairOrder", "distractors", "walker", "targetDots"]);
     expect(record.modes[2].ui).toMatchObject({ title: "Числовая дорожка", icon: "media/icons/number_path.svg" });
     expect(record.modes.every((m) => m.ui?.icon)).toBe(true);
   });
@@ -218,7 +249,7 @@ describe("importTopic — valid cases", () => {
       "fingers_count",
       "operation_result",
       "operation_chain",
-      "operation_tests_link", // the check → «Контрольные по математике» (2026-11-16)
+      "operation_tests_link", // the check → «Листы по математике» (2026-11-16)
       "operation_worksheet", // retired
       "operation_missing_term",
       "operation_audio", // a default since 2026-11-25 (its settings are code-owned)
@@ -861,7 +892,7 @@ describe("getTopicRecord + listTopicRecords + deleteTopicRecord", () => {
     // as leftover "custom" modes.
     expect(record.modes.map((m) => m.id)).toEqual([
       "column_arithmetic",
-      "column_tests_link", // the check moved to «Контрольные по математике» (2026-11-16)
+      "column_tests_link", // the check moved to «Листы по математике» (2026-11-16)
       "column_copy", // retired: out of the mode lists, old plans still resolve
     ]);
 

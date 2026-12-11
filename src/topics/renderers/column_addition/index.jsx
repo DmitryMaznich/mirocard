@@ -197,7 +197,7 @@ function ColumnGrid({ task, phase, topFilled, bottomFilled, signFilled, lineFill
   // ── Marks row (row 1, phase 2) ────────────────────────────────────────────
   // Everything the child writes besides the answer lives here, over its place,
   // as small digits of the child's pen — the same notebook record as «Реши в
-  // столбик» of «Контрольные по математике» (one style, owner 2026-11-15,
+  // столбик» of «Листы по математике» (one style, owner 2026-11-15,
   // mockup docs/mockups/column-addition/2026-11-15-one-style.html):
   //   addition — the carried «1»;
   //   subtraction — the lent-down digit over the crossed-out one (3 → 2,

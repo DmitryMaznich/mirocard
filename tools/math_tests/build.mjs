@@ -1,4 +1,4 @@
-// «Контрольные по математике» (math_tests) deck: only topic.json — the renderer is bundled with the
+// «Листы по математике» (math_tests) deck: only topic.json — the renderer is bundled with the
 // app (src/topics/renderers/math_tests, it uses the app's PDF maker and reward video).
 // Usage: node tools/math_tests/build.mjs
 // Then copy math_tests.zip to public/decks/math_tests_v<version>.zip and point

@@ -1,33 +1,23 @@
 import { useState } from "react";
 import { useAppStore } from "@/core/store";
-import RewardVideoModal from "@/shared/components/RewardVideoModal";
+import { useAdultVideoBonus } from "@/features/rewards/useAdultVideoBonus";
 
 // «Сделано на бумаге» (owner, 2026-12-01): the child solved the printed sheet, the adult checked it — the same video
 // prize as on the screen, and the lesson goes into the student's history (`paper: true`). The number of mistakes is
 // optional («Не считал»): asking for it would only hold the prize back. `total` — the answers on the sheet.
-export default function PaperDialog({ test, total, onClose, onRecord }) {
+export default function PaperDialog({ total, onClose, onRecord }) {
   const [mistakes, setMistakes] = useState(null); // null — not counted
-  const [watching, setWatching] = useState(false);
   const students = useAppStore((s) => s.students);
   const activeStudentId = useAppStore((s) => s.activeStudentId);
   const student = students?.find((s) => s.id === activeStudentId) ?? null;
-  const video = test.videoPrize && (student?.rewardVideos?.length ?? 0) > 0;
+  // the video behind the adult PIN, as on the screen (owner, 2026-12-07); no per-test switch
+  const video = (student?.rewardVideos?.length ?? 0) > 0;
+  const videoBonus = useAdultVideoBonus({ student, enabled: true });
 
-  if (watching) {
-    return (
-      <RewardVideoModal
-        rewardVideos={student?.rewardVideos ?? []}
-        studentId={student?.id}
-        title="Контрольная решена — молодец!"
-        continueLabel="Готово"
-        onDismiss={onClose}
-      />
-    );
-  }
+  if (videoBonus.modal) return videoBonus.modal;
   const done = () => {
     onRecord(mistakes);
-    if (video) setWatching(true);
-    else onClose();
+    if (!video || !videoBonus.request({ title: "Лист решён — молодец!", onComplete: onClose, onCancel: onClose })) onClose();
   };
   const step = (d) => setMistakes((m) => Math.max(0, Math.min(total, (m ?? 0) + d)));
   return (
@@ -48,7 +38,7 @@ export default function PaperDialog({ test, total, onClose, onRecord }) {
           </div>
         </div>
         <button type="button" className="mt-primary" onClick={done}>{video ? "Смотреть видео" : "Записать"}</button>
-        {test.videoPrize && !video && <p className="mt-paper-note">Видео для награды у ученика не добавлены.</p>}
+        {!video && <p className="mt-paper-note">Видео для награды у ученика не добавлены.</p>}
       </div>
     </div>
   );

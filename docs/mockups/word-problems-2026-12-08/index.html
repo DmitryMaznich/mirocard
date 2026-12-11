@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Задачи — макет механики (2026-12-08)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Mockup of the proposed word_problems mechanics: numbers are tapped in the text (not typed),
+   the scene is a background + countable sprites placed in fixed slots, the change is animated
+   (leavers fly away and leave dashed outlines, arrivals fly in), numbers vary per task. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Nunito, sans-serif; background: #d9dfe3; color: #1a2540; }
+.mock-bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center;
+  padding: 8px 12px; background: #26313b; color: #dfe7ea; font-size: 13px; font-weight: 700; }
+.mock-bar b { color: #fff; margin-right: 4px; }
+.mock-bar .seg { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid #4b5b66; }
+.mock-bar button { border: 0; padding: 6px 10px; background: transparent; color: #dfe7ea; font: inherit; cursor: pointer; }
+.mock-bar button.on { background: #4a9b8f; color: #fff; }
+.mock-bar .solo { border: 1px solid #4b5b66; border-radius: 8px; }
+.stage { display: flex; gap: 24px; justify-content: center; align-items: flex-start; padding: 18px 12px 40px; }
+.phone { width: 390px; height: 844px; flex: 0 0 auto; border-radius: 34px; background: #fff; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 0 0 10px #1d242b, 0 20px 50px rgba(0,0,0,.3); }
+.notes { width: 340px; font-size: 14px; line-height: 1.45; background: #fff; border-radius: 14px; padding: 14px 18px; }
+.notes h3 { margin: 6px 0 4px; font-size: 15px; color: #2f5b57; }
+.notes p, .notes ul { margin: 0 0 8px; } .notes ul { padding-left: 18px; }
+@media (max-width: 800px) { .notes { display: none; } .stage { padding: 0; } .phone { width: 100%; height: calc(100dvh - 44px); border-radius: 0; box-shadow: none; } }
+
+/* fake session header (exists in the app; not part of the redesign) */
+.topbar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #eee7da; font-weight: 800; color: #6b7280; font-size: 14px; }
+.topbar .stars { color: #f5b301; letter-spacing: 2px; } .topbar .x { margin-left: auto; font-size: 20px; }
+
+.wp-scroll { flex: 1; min-height: 0; overflow: auto; background: #fff; }
+.wp-content { padding: 10px 12px; }
+.card { padding: 12px 14px; border: 1px solid #e6e2d9; border-radius: 17px; background: #fffdfa; margin-bottom: 10px; }
+.story { font-size: 1.32rem; line-height: 1.45; }
+.story p { margin: 0 0 2px; }
+.story .q { margin-top: 8px; color: #2f5b57; font-weight: 900; }
+
+/* tappable numbers in the text */
+.num { display: inline-block; padding: 0 5px; margin: 0 1px; border: 0; border-radius: 8px; font: inherit; font-weight: 900; color: #1f5f56;
+  background: #e5f2ef; box-shadow: inset 0 -2px 0 #9ccbc2; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.num.used { background: transparent; box-shadow: inset 0 -2px 0 #cfe3de; color: #7c9a95; }
+.num.wrong { background: #fee2e2; box-shadow: inset 0 -2px 0 #ef4444; color: #b91c1c; animation: wp-shake .4s; }
+.num.clue { background: #ffe8ad; box-shadow: inset 0 -2px 0 #e7b23c; }
+@keyframes wp-shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }
+
+/* scene: painted background + sprites in slots */
+.figure { margin: 10px auto 0; }
+.scene { position: relative; aspect-ratio: 2 / 1; border-radius: 12px; overflow: hidden; }
+.scene .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sprite { position: absolute; width: 9%; transform: translate(-50%, -100%); transition: transform 1.1s cubic-bezier(.4,.1,.3,1), opacity 1.1s; }
+.sprite svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sprite.sticker { width: 7.6%; transform: translate(-50%, -50%); }
+.ghost { opacity: 0; transition: opacity .6s .7s; }
+.ghost.show { opacity: 1; }
+.cap { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 4px; font-size: .8rem; font-weight: 900; color: #2f5b57; }
+.replay { border: 0; background: none; color: #3c897c; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+
+/* solution */
+.sol h2 { margin: 0 0 4px; font-size: 1.1rem; color: #2f5b57; }
+.row { display: grid; grid-template-columns: 1fr max-content; align-items: center; padding: 2px 6px 2px 10px; border-radius: 10px; border: 1px solid transparent; }
+.row.active { border-color: #b6d2c7; background: #eaf5ee; }
+.row .lbl { font-weight: 900; min-height: 44px; display: flex; align-items: center; }
+.field { width: 49px; height: 45px; display: grid; place-items: center; border: 2px solid #d5dad3; border-radius: 10px; background: #fff; font: 900 1.42rem/1 Nunito, sans-serif; }
+.row.active .field, .eq .field.active { border-color: #3c897c; background: #eaf5f1; }
+.field.ok { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
+.field.bad { border-color: #ef4444; background: #fef2f2; animation: wp-shake .4s; }
+.eq { display: flex; justify-content: center; align-items: baseline; gap: 12px; margin: 8px 0 2px; font: 900 2.6rem/1.1 Nunito, sans-serif; }
+.eq .field { width: 1.25em; height: 1.2em; font: inherit; border-width: 0 0 2px; border-radius: 0; background: transparent; }
+.eq .field.active { background: #eaf5f1; border-radius: 6px 6px 0 0; }
+.eq .ph { color: #b9c3c0; }
+.answer { text-align: center; font: 900 1.6rem/1.2 Nunito, sans-serif; color: #15803d; margin-top: 4px; }
+
+/* hint after a wrong sign */
+.signhint { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0 0; padding: 8px; border-radius: 12px; background: #fff7e0; font-weight: 800; }
+.signhint button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 2px solid #e7d6a6; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
+.signhint button.ok { border-color: #16a34a; background: #f0fdf4; }
+
+/* keypad (copied shape of the shared math numpad) */
+.pad { flex: 0 0 auto; padding: 10px 10px calc(22px + var(--app-safe-bottom, 0px)); background: #f4f2ec; border-top: 1px solid #e3dccb; }
+.pad .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.pad .signs { display: flex; justify-content: center; gap: 10px; }
+.key { height: 54px; border: 0; border-radius: 14px; background: #fff; color: #28323c; font: 900 27px/1 Nunito, sans-serif; cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; touch-action: manipulation; }
+.key:active { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #dde5e3; }
+.key:disabled { opacity: .3; }
+/* «Стало [↗ больше] ━▶ [+]» — one line: the sign is the consequence of the arrow */
+.row.act .actline { display: flex; align-items: center; gap: 6px; }
+.dirf { width: auto !important; min-width: 124px; justify-content: center; padding: 0 10px; display: flex !important; gap: 6px; font-size: 1.05rem !important; color: #2a6b60; }
+.dirf b { font-weight: 900; }
+.dic { width: 30px; height: 21px; flex: 0 0 auto; }
+.conn { width: 46px; height: 22px; fill: #dfe5e3; transition: fill .3s; }
+.conn.on { fill: #3c897c; }
+.padq { text-align: center; font-weight: 900; color: #2f5b57; margin: 0 0 8px; font-size: 16px; }
+.key.dir { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.key.dir .dic { width: 34px; height: 24px; }
+/* slider «меньше ← ● → больше» (number-line direction): drag the knob or tap a half */
+
+.sld { position: relative; display: block; width: 158px; height: 46px; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* words on the bar: muted grey while neutral; the chosen one turns bold ink like «Стало» and takes the free part of the bar, the other one fades out */
+.sld .word { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 13px; font-weight: 800; color: #a3adab; white-space: nowrap; pointer-events: none;
+  transition: left .28s cubic-bezier(.3,.7,.4,1), opacity .2s, color .2s, font-size .2s; }
+.sld .word.l { left: calc((50% - 21px) / 2 + 2px); } .sld .word.r { left: calc(50% + 21px + (50% - 21px) / 2 - 2px); }
+.sld[data-sel="down"] .word.l { left: calc(50% + 21px); color: #1a2540; font-weight: 900; font-size: 1.15rem; }
+.sld[data-sel="up"] .word.r { left: calc(50% - 21px); color: #1a2540; font-weight: 900; font-size: 1.15rem; }
+.sld[data-sel="down"] .word.r, .sld[data-sel="up"] .word.l { opacity: 0; }
+.sld .track { position: absolute; inset: 5px 0; display: flex; border-radius: 18px; overflow: hidden; border: 2px solid #d5dad3; background: #fff; }
+.sld.active .track { border-color: #3c897c; box-shadow: 0 0 0 3px #d7ece6; }
+.sld .zone { flex: 1; transition: background .2s; }
+/* palette (owner, 2026-12-08): up = warm orange, down = cool blue — never green/red, those mean right/wrong in the app */
+.sld { --up: #d48a26; --up-bg: #ffe6bf; --up-soft: #fff5e6; --down: #3f75cf; --down-bg: #dbe7fa; --down-soft: #eef3fc; }
+.sld .zone.l { background: var(--down-soft); } .sld .zone.r { background: var(--up-soft); border-left: 2px dashed #d5dad3; }
+.sld[data-sel="down"] .zone { background: var(--down-bg); border-color: transparent; } .sld[data-sel="up"] .zone { background: var(--up-bg); border-color: transparent; }
+.sld .knob .tri { width: 20px; height: 18px; }
+.sld .knob { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%;
+  background: #fff; border: 2.5px solid #3c897c; color: #2a6b60; box-shadow: 0 3px 0 #b9c9c5, 0 3px 10px rgba(0,0,0,.12); transform: translate(-50%, -50%); transition: left .28s cubic-bezier(.3,.7,.4,1); }
+.sld[data-pos="up"] .knob { left: calc(100% - 23px); } .sld[data-pos="down"] .knob { left: 23px; }
+.sld[data-pos="up"] .knob { color: var(--up); border-color: var(--up); } .sld[data-pos="down"] .knob { color: var(--down); border-color: var(--down); }
+.sld .knob .dic { width: 26px; height: 18px; } .sld .knob .grip { width: 18px; height: 13px; }
+.sld.bad { animation: wp-shake .4s; }
+.sld.done { cursor: default; }
+.link { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -4px 0; padding-right: 20px; color: #c3ccc9; font-size: 13px; font-weight: 800; }
+.link svg { width: 16px; height: 26px; }
+.link.on { color: #2a8a6f; }
+.field.pop { animation: wp-pop .6s ease-out; }
+@keyframes wp-pop { 0% { transform: translateX(-60px) scale(.6); opacity: 0 } 60% { transform: translateY(3px) scale(1.15); opacity: 1 } 100% { transform: none } }
+.key.dir { width: 150px; font-size: 22px; color: #2a6b60; }
+.key.sign { width: 92px; color: #2a6b60; font-size: 32px; }
+.key.sign.lit { background: #e5f2ef; box-shadow: inset 0 0 0 2px #4a9b8f, 0 3px 0 #a9cfc8; }
+.padmsg { text-align: center; font-weight: 800; color: #5f6f6b; padding: 14px 0 4px; font-size: 15px; }
+.go { display: block; margin: 10px auto 0; min-width: 150px; min-height: 46px; border: 0; border-radius: 12px; background: #317c71; color: #fff;
+  font: 900 17px Nunito, sans-serif; box-shadow: 0 3px 0 #2a6b60; cursor: pointer; }
+.go:disabled { opacity: .45; }
+</style>
+</head>
+<body>
+<div class="mock-bar">
+  <b>Макет</b>
+  <span>Ступень</span>
+  <span class="seg" id="steps">
+    <button data-step="1" class="on">1. Знак сам</button><button data-step="2">2. Знак ставлю я</button><button data-step="3">3. Только знак + лишнее число</button><button data-step="4">4. Без подсказок</button>
+  </span>
+  <span>Настройка взрослого</span>
+  <span class="seg" id="stories">
+    <button data-story="more">Стало больше</button><button data-story="less">Стало меньше</button><button data-story="mixed" class="on">Вперемешку</button>
+  </span>
+  <button class="solo" id="regen">↻ Другие числа</button>
+</div>
+
+<div class="stage">
+  <div class="phone">
+    <div class="topbar"><span class="stars">★★☆☆☆</span><span>3 / 10</span><span class="x">✕</span></div>
+    <div class="wp-scroll"><div class="wp-content" id="app"></div></div>
+    <div class="pad" id="pad"></div>
+  </div>
+  <div class="notes">
+    <h3>Что нового</h3>
+    <ul>
+      <li><b>Числа не набираются, а находятся.</b> Нажми на число в тексте — оно встанет в выделенную строку. Не то число — оно вздрогнет, и подсветится нужное место.</li>
+      <li><b>Клавиатура</b> только для знака и ответа.</li>
+      <li><b>Шаг смысла перед знаком:</b> «Стало больше или меньше?» (↑ / ↓), потом «Какой знак?». На ступени 3 этих строк нет.</li>
+      <li><b>«Больше / меньше / вперемешку» сверху</b> — это настройка взрослого (какие задачи давать), как «Действия» сейчас. Сцена выбирается случайно; каждая умеет и прибавить, и убавить.</li>
+      <li><b>Картинка из слоёв:</b> фон + одинаковые предметы на заранее размеченных местах. «↻ Другие числа» — тот же сюжет с новыми числами.</li>
+      <li><b>Изменение видно:</b> после ответа улетевшие улетают, на их местах — пунктир; прилетевшие влетают; наклейки переезжают к подруге.</li>
+      <li><b>Ошибка в знаке</b> (ступени 1–2) → подсвечивается верная клавиша.</li>
+    </ul>
+    <h3>Ступени</h3>
+    <p><b>1.</b> «Стало [↗ больше] ━▶ [+]»: знак встаёт сам, по стрелке.<br><b>2.</b> «Больше/меньше» → знак ставит ребёнок.<br><b>3.</b> Вопроса нет, только знак; в тексте лишнее число.<br><b>4.</b> Подписей нет: ребёнок сам собирает пример.</p>
+    <h3>В макете условно</h3>
+    <p>Фон и предметы нарисованы схематично. В теме фон — живопись, как сейчас, предмет — отдельный рисунок на прозрачном фоне с той же светотенью.</p>
+  </div>
+</div>
+
+<script>
+const plural = (n, f) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? f[0] : m >= 2 && m <= 4 && (h < 12 || h > 14) ? f[1] : f[2]; };
+const STICK_ACC = ["наклейку", "наклейки", "наклеек"];
+const BIRD = ["птичка", "птички", "птичек"], STICK = ["наклейка", "наклейки", "наклеек"], YEARS = ["год", "года", "лет"];
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+const STORIES = {
+  leave: { scene: "branch", op: "−", make() { const a = rnd(4, 9), b = rnd(1, Math.min(4, a - 1)); return { a, b }; },
+    extra: x => [`Мише ${"{x}"} ${plural(x, YEARS)}. Он смотрит в окно.`],
+    lines: ({ a, b }) => [`На ветке ${a === 1 ? "сидела" : "сидели"} {a} ${plural(a, BIRD)}.`, `${plural(b, ["Улетела", "Улетели", "Улетели"])} {b} ${plural(b, BIRD)}.`],
+    q: "Сколько птичек осталось на ветке?", changeLabel: "Сколько улетело?", unit: BIRD },
+  arrive: { scene: "branch", op: "+", make() { const a = rnd(2, 6), b = rnd(1, Math.min(4, 10 - a)); return { a, b }; },
+    extra: x => [`Мише ${"{x}"} ${plural(x, YEARS)}. Он смотрит в окно.`],
+    lines: ({ a, b }) => [`На ветке ${a === 1 ? "сидела" : "сидели"} {a} ${plural(a, BIRD)}.`, `${plural(b, ["Прилетела", "Прилетели", "Прилетели"])} ещё {b} ${plural(b, BIRD)}.`],
+    q: "Сколько птичек стало на ветке?", changeLabel: "Сколько прилетело?", unit: BIRD },
+  give: { scene: "mats", op: "−", make() { const a = rnd(4, 10), b = rnd(1, Math.min(5, a - 1)); return { a, b }; },
+    extra: x => [`Ире ${"{x}"} ${plural(x, YEARS)}.`],
+    lines: ({ a, b }) => [`У Иры было {a} ${plural(a, STICK)}.`, `Она дала подруге {b} ${plural(b, STICK_ACC)}.`],
+    q: "Сколько наклеек осталось у Иры?", changeLabel: "Сколько дала подруге?", unit: STICK },
+  get: { scene: "mats", op: "+", make() { const a = rnd(2, 6), b = rnd(1, Math.min(5, 10 - a)); return { a, b }; },
+    extra: x => [`Ире ${"{x}"} ${plural(x, YEARS)}.`],
+    lines: ({ a, b }) => [`У Иры было {a} ${plural(a, STICK)}.`, `Подруга дала ей ещё {b} ${plural(b, STICK_ACC)}.`],
+    q: "Сколько наклеек стало у Иры?", changeLabel: "Сколько дала подруга?", unit: STICK },
+};
+const GROUPS = { more: ["arrive", "get"], less: ["leave", "give"], mixed: ["arrive", "get", "leave", "give"] };
+
+let step = 1, group = "mixed", lastStory = null, task, st;
+
+function newTask() {
+  const pool = GROUPS[group].filter(id => id !== lastStory); const id = pool[rnd(0, pool.length - 1)]; lastStory = id;
+  const s = STORIES[id], { a, b } = s.make();
+  let x; do { x = rnd(5, 9); } while (x === a || x === b);
+  task = { ...s, a, b, x, answer: s.op === "+" ? a + b : a - b };
+  st = { vals: ["", "", "", "", ""], active: 0, used: {}, wrongTok: null, bad: -1, clue: null, signHint: false, solved: false, played: false };
+  render();
+}
+
+/* ---------- scene ---------- */
+const birdSVG = (ghost) => ghost
+  ? `<svg viewBox="0 0 60 50"><path d="M8 30 Q4 22 14 18 Q20 6 34 8 Q46 4 48 16 L56 18 L48 22 Q50 38 34 42 L22 42 Q10 40 8 30 Z" fill="rgba(255,255,255,.35)" stroke="#5b7083" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`
+  : `<svg viewBox="0 0 60 50"><path d="M4 34 L14 28 L12 38 Z" fill="#7a5233"/><ellipse cx="28" cy="29" rx="20" ry="14" fill="#9b6b43"/><ellipse cx="30" cy="34" rx="13" ry="8" fill="#efe2cc"/><path d="M14 26 Q26 18 40 28 Q28 32 14 26Z" fill="#6e4a2c"/><circle cx="42" cy="15" r="10" fill="#8a5d3a"/><path d="M50 13 L58 16 L50 19 Z" fill="#e3a23a"/><circle cx="45" cy="13" r="2.2" fill="#1d1d1d"/><path d="M24 43 L22 49 M32 43 L33 49" stroke="#6b4a2a" stroke-width="2"/></svg>`;
+const STICKER_ICONS = ["#ef6b6b", "#f5b301", "#4a9be0", "#59b36b", "#b07ad9"];
+const stickerSVG = (i) => `<svg viewBox="0 0 50 50"><rect x="3" y="3" width="44" height="44" rx="8" fill="#fff" stroke="#e5ddd0" stroke-width="2"/><path d="M25 11 L29 21 L40 21 L31 28 L35 39 L25 32 L15 39 L19 28 L10 21 L21 21 Z" fill="${STICKER_ICONS[i % 5]}"/></svg>`;
+
+function branchSlots() { // 10 slots along the branch, left→right
+  return Array.from({ length: 10 }, (_, i) => { const x = 8 + i * 9.4; return { x, y: 57 + Math.sin(i / 9 * Math.PI) * -6 + (i % 2) * 1.5 }; });
+}
+function matSlots(side) { // 2×5 on a mat
+  const x0 = side === 0 ? 9 : 59; return Array.from({ length: 10 }, (_, i) => ({ x: x0 + (i % 5) * 8, y: 70 + Math.floor(i / 5) * 15 }));
+}
+
+function sceneHTML() {
+  const { a, b, op, scene } = task;
+  const after = false;
+  let bg, items = "";
+  if (scene === "branch") {
+    bg = `<svg class="bg" viewBox="0 0 300 200" preserveAspectRatio="none"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#eef7fb"/></linearGradient></defs>
+      <rect width="300" height="200" fill="url(#sky)"/><ellipse cx="60" cy="40" rx="34" ry="10" fill="#fff" opacity=".8"/><ellipse cx="230" cy="30" rx="40" ry="11" fill="#fff" opacity=".7"/>
+      <rect y="165" width="300" height="35" fill="#cfe3b8"/><path d="M-5 120 Q80 100 150 108 T305 112" stroke="#7a5536" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M40 112 q-8 -16 6 -24 M120 104 q6 -18 20 -16 M210 110 q-4 -16 12 -20 M270 112 q10 -12 20 -6" stroke="#7a5536" stroke-width="3" fill="none"/>
+      <g fill="#7fb36a"><ellipse cx="44" cy="86" rx="9" ry="5"/><ellipse cx="142" cy="86" rx="9" ry="5"/><ellipse cx="224" cy="88" rx="9" ry="5"/><ellipse cx="290" cy="104" rx="9" ry="5"/></g></svg>`;
+    const slots = branchSlots();
+    const total = op === "+" ? a + b : a;
+    for (let i = 0; i < total; i++) {
+      const s = slots[i]; const isChange = op === "+" ? i >= a : i >= a - b;
+      const home = "translate(-50%,-100%)", away = op === "+" ? `translate(${220 + i * 30}%, -260%)` : `translate(${260 + i * 25}%, -330%) rotate(-12deg)`;
+      const [tf0, o0, tf1, o1] = !isChange ? [home, 1, home, 1] : op === "+" ? [away, 0, home, 1] : [home, 1, away, 0];
+      if (op === "−" && isChange) items += `<div class="sprite ghost" style="left:${s.x}%;top:${s.y}%">${birdSVG(true)}</div>`;
+      items += `<div class="sprite" data-tf="${tf1}" data-op="${o1}" style="left:${s.x}%;top:${s.y}%;transform:${tf0};opacity:${o0}">${birdSVG(false)}</div>`;
+    }
+  } else {
+    bg = `<svg class="bg" viewBox="0 0 300 200" preserveAspectRatio="none"><rect width="300" height="200" fill="#f3e6d3"/><rect y="0" width="300" height="80" fill="#e9dcc7"/>
+      <rect x="0" y="95" width="300" height="105" fill="#c79a6b"/><rect x="0" y="95" width="300" height="6" fill="#b3855a"/>
+      <rect x="12" y="110" width="132" height="82" rx="8" fill="#e8d6b4" stroke="#d6c093" stroke-width="2"/><rect x="156" y="110" width="132" height="82" rx="8" fill="#c9dcc5" stroke="#a9c3a4" stroke-width="2"/>
+      <text x="78" y="62" font-family="Nunito" font-weight="900" font-size="15" fill="#8a6a45" text-anchor="middle">Ира</text><text x="222" y="62" font-family="Nunito" font-weight="900" font-size="15" fill="#5f7d5a" text-anchor="middle">подруга</text>
+      <circle cx="78" cy="34" r="16" fill="#d9a27a"/><circle cx="222" cy="34" r="16" fill="#e5b58e"/></svg>`;
+    const L = matSlots(0), R = matSlots(1);
+    const GH = `<svg viewBox="0 0 50 50"><rect x="3" y="3" width="44" height="44" rx="8" fill="none" stroke="#8a7a62" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`;
+    if (op === "+") {
+      for (let i = 0; i < a; i++) items += `<div class="sprite sticker" style="left:${L[i].x}%;top:${L[i].y}%">${stickerSVG(i)}</div>`;
+      for (let j = 0; j < b; j++) { const s = R[j], t = L[a + j];
+        items += `<div class="sprite sticker ghost" style="left:${s.x}%;top:${s.y}%">${GH}</div>`;
+        items += `<div class="sprite sticker" data-left="${t.x}%" data-top="${t.y}%" style="left:${s.x}%;top:${s.y}%;transition:left 1.1s, top 1.1s">${stickerSVG(a + j)}</div>`; }
+    } else for (let i = 0; i < a; i++) {
+      const moving = i >= a - b; const s = L[i]; let style = `left:${s.x}%;top:${s.y}%`;
+      if (moving) items += `<div class="sprite sticker ghost" style="${style}">${`<svg viewBox="0 0 50 50"><rect x="3" y="3" width="44" height="44" rx="8" fill="none" stroke="#8a7a62" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`}</div>`;
+      const t = moving ? R[i - (a - b)] : s;
+      items += `<div class="sprite sticker" data-left="${t.x}%" data-top="${t.y}%" style="${style};transition:left 1.1s, top 1.1s">${stickerSVG(i)}</div>`;
+    }
+  }
+  return `<div class="figure"><div class="scene">${bg}${items}</div>
+    <div class="cap"><span id="capt">Было</span>${st.solved ? `<button class="replay" data-act="replay">показать ещё раз</button>` : ""}</div></div>`;
+}
+
+/* ---------- story text with tappable numbers ---------- */
+function tok(role, val) {
+  const cls = ["num"]; if (st.used[role]) cls.push("used"); if (st.wrongTok === role) cls.push("wrong"); if (st.clue === role) cls.push("clue");
+  return `<button class="${cls.join(" ")}" data-tok="${role}">${val}</button>`;
+}
+function storyHTML() {
+  const t = task, lines = [];
+  if (step >= 3) lines.push(t.extra(t.x)[0].replace("{x}", tok("x", t.x)));
+  t.lines(t).forEach(l => lines.push(l.replace("{a}", tok("a", t.a)).replace("{b}", tok("b", t.b))));
+  return `<div class="card story">${lines.map(l => `<p>${l}</p>`).join("")}${sceneHTML()}<p class="q">${t.q}</p></div>`;
+}
+
+/* ---------- solution ---------- */
+const ROLE_AT = ["a", null, "b"];
+function fieldCls(i) { const c = ["field"]; if (st.active === i && !st.solved) c.push("active"); if (st.bad === i) c.push("bad"); if (st.solved || (step < 4 && st.vals[i] && i !== 3)) c.push(st.vals[i] ? "ok" : ""); return c.join(" "); }
+function solutionHTML() {
+  const t = task, v = st.vals;
+  const eq = `<div class="eq">${[0, 1, 2].map(i => `<span class="${step === 4 ? fieldCls(i) : ""}" data-field="${i}">${v[i] || `<span class="ph">…</span>`}</span>`).join("")}<span>=</span><span class="${fieldCls(3)}" data-field="3">${v[3] || `<span class="ph">?</span>`}</span></div>`;
+  let rows = "";
+  const actRow = `<div class="row act ${[4, 1].includes(st.active) && !st.solved ? "active" : ""}"><span class="lbl">Стало</span><span class="actline">
+      ${sliderHTML()}
+      ${CONN(!!v[4])}
+      <span class="${fieldCls(1)} ${st.popped ? "pop" : ""}" data-field="1">${v[1]}</span></span></div>`;
+  const plain = (i, l) => `<div class="row ${st.active === i && !st.solved ? "active" : ""}" data-field="${i}"><span class="lbl">${l}</span><span class="${fieldCls(i)}">${v[i]}</span></div>`;
+  if (step <= 2) rows = plain(0, "Было") + actRow + plain(2, t.changeLabel);
+  else if (step === 3) rows = plain(0, "Было") + plain(1, "Какой знак?") + plain(2, t.changeLabel);
+  const hint = "";
+  const ans = st.solved ? `<div class="answer">Ответ: ${t.answer} ${plural(t.answer, t.unit)}.</div>` : "";
+  return `<section class="card sol"><h2>Решение</h2>${rows}${hint}${eq}${ans}</section>`;
+}
+
+const DIR_ICON = {
+  up: `<svg class="dic" viewBox="0 0 40 28"><path d="M4 24 L14 15 L20 19 L33 6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 5 L34 5 L34 15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  down: `<svg class="dic" viewBox="0 0 40 28"><path d="M4 4 L14 13 L20 9 L33 22" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 23 L34 23 L34 13" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+const CONN = on => `<svg class="conn ${on ? "on" : ""}" viewBox="0 0 54 24"><rect x="1" y="9" width="36" height="6" rx="3"/><path d="M34 2 L53 12 L34 22 Z" stroke-linejoin="round"/></svg>`;
+function sliderHTML() {
+  const v = st.vals[4], pos = v || st.tryDir || "", lit = v || st.tryDir;
+  const knobIcon = v ? (v === "up" ? `<svg class="tri" viewBox="0 0 20 18"><path d="M10 2 L19 16 L1 16 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>` : `<svg class="tri" viewBox="0 0 20 18"><path d="M10 16 L19 2 L1 2 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`) : `<svg class="grip" viewBox="0 0 20 14"><path d="M6 2 L1 7 L6 12 M14 2 L19 7 L14 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<span class="sld ${st.active === 4 && !st.solved ? "active" : ""} ${st.bad === 4 ? "bad" : ""} ${v ? "done" : ""}" data-pos="${pos}" data-sel="${v || ""}">
+    <span class="track"><span class="zone l ${lit === "down" ? "on" : ""}"></span><span class="zone r ${lit === "up" ? "on" : ""}"></span></span>
+    <span class="word l">меньше</span><span class="word r">больше</span>
+    <span class="knob">${knobIcon}</span></span>`;
+}
+function chooseDir(dir) {
+  if (st.solved || st.vals[4]) return;
+  if ((task.op === "+") !== (dir === "up")) {
+    st.tryDir = dir; render();
+    setTimeout(() => { st.tryDir = null; st.bad = 4; render(); setTimeout(() => { st.bad = -1; render(); }, 450); }, 350);
+    return;
+  }
+  st.vals[4] = dir;
+  if (step === 1) { st.vals[1] = task.op; st.popped = true; setTimeout(() => { st.popped = false; }, 700); }
+  nextActive(); render();
+}
+/* slider: drag the knob or tap a half */
+let drag = null;
+document.addEventListener("pointerdown", e => {
+  const sl = e.target.closest(".sld"); if (!sl || st.vals[4] || st.solved) return;
+  const r = sl.getBoundingClientRect(); drag = { sl, x0: e.clientX, r, knob: sl.querySelector(".knob"), moved: false };
+  sl.setPointerCapture(e.pointerId); drag.knob.style.transition = "none"; e.preventDefault();
+});
+document.addEventListener("pointermove", e => {
+  if (!drag) return; const lim = drag.r.width / 2 - 22; const dx = Math.max(-lim, Math.min(lim, e.clientX - drag.x0));
+  if (Math.abs(dx) > 4) drag.moved = true; drag.knob.style.left = `calc(50% + ${dx}px)`;
+});
+document.addEventListener("pointerup", e => {
+  if (!drag) return; const { r, moved, x0, knob } = drag; drag = null; knob.style.transition = ""; knob.style.left = "";
+  const dx = e.clientX - x0, off = e.clientX - (r.left + r.width / 2);
+  if (moved && Math.abs(dx) > r.width * 0.18) return chooseDir(dx > 0 ? "up" : "down");
+  if (!moved && Math.abs(off) > 10) return chooseDir(off > 0 ? "up" : "down");
+  render();
+});
+function padHTML() {
+  if (st.solved) return `<button class="go" data-act="next">Дальше</button>`;
+  const a = st.active;
+  if (a === 4) return `<div class="padmsg">Стало больше или меньше?<br><span style="font-weight:700">Сдвинь ползунок</span></div>`;
+  if (a === 1) return `<div class="signs"><button class="key sign ${st.lit === "+" ? "lit" : ""}" data-sign="+">+</button><button class="key sign ${st.lit === "−" ? "lit" : ""}" data-sign="−">−</button></div>`;
+  if (a === 3) return `<div class="grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="key" data-digit="${d}">${d}</button>`).join("")}</div>
+    <button class="go" data-act="check" ${st.vals[3] ? "" : "disabled"}>Проверить</button>`;
+  return `<div class="padmsg">Нажми на число в задаче</div><div class="grid" style="visibility:hidden"><button class="key">1</button></div>`;
+}
+
+function playScene() {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll(".sprite").forEach(el => {
+      if (el.classList.contains("ghost")) el.classList.add("show");
+      if (el.dataset.tf) { el.style.transform = el.dataset.tf; el.style.opacity = el.dataset.op; }
+      if (el.dataset.left) { el.style.left = el.dataset.left; el.style.top = el.dataset.top; }
+    });
+    const c = document.getElementById("capt"); if (c) c.textContent = "Стало";
+  }));
+}
+function render() {
+  document.getElementById("app").innerHTML = storyHTML() + solutionHTML();
+  document.getElementById("pad").innerHTML = padHTML();
+}
+
+/* ---------- interaction ---------- */
+function nextActive() { const order = step <= 2 ? [0, 4, 1, 2, 3] : [0, 1, 2, 3]; const i = order.find(k => !st.vals[k]); st.active = i ?? 3; }
+function flash(role) { st.wrongTok = role; render(); setTimeout(() => { st.wrongTok = null; render(); }, 450); }
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("button,[data-field]"); if (!el) return;
+  const d = el.dataset;
+  if (d.step) { step = +d.step; document.querySelectorAll("#steps button").forEach(b => b.classList.toggle("on", b === el)); return newTask(); }
+  if (d.story) { group = d.story; document.querySelectorAll("#stories button").forEach(b => b.classList.toggle("on", b === el)); return newTask(); }
+  if (el.id === "regen" || d.act === "next") return newTask();
+  if (d.act === "replay") { render(); playScene(); return; }
+  if (st.solved) return;
+  if (d.field !== undefined && !d.tok) { st.active = +d.field; st.clue = step === 1 && ROLE_AT[st.active] ? ROLE_AT[st.active] : null; return render(); }
+  if (d.tok) {
+    const role = d.tok, i = st.active;
+    if (i === 1 || i === 3) return flash(role);
+    if (step < 4 && ROLE_AT[i] !== role) { st.clue = step === 1 ? ROLE_AT[i] : null; return flash(role); }
+    st.vals[i] = String(task[role]); st.used[role] = true; st.clue = null; nextActive(); return render();
+  }
+  if (d.sign) {
+    if (step < 4 && d.sign !== task.op) { st.bad = 1; st.lit = task.op; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
+    st.vals[1] = d.sign; st.lit = null; nextActive(); return render();
+  }
+  if (d.dir) return chooseDir(d.dir);
+  if (d.more !== undefined) { const right = (task.op === "+") === (d.more === "0"); el.classList.toggle("ok", right); st.lit = right ? task.op : null; if (!right) el.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 300); else render(); return; }
+  if (d.digit) { st.vals[3] = (st.vals[3].length < 2 ? st.vals[3] : "") + d.digit; if (st.vals[3].length > 2) st.vals[3] = d.digit; return render(); }
+  if (d.act === "check") {
+    const exp = [String(task.a), task.op, String(task.b), String(task.answer)];
+    const wrong = exp.findIndex((v, i) => v !== st.vals[i]);
+    if (wrong !== -1) { st.bad = wrong; st.active = wrong; if (wrong < 3) { const r = ROLE_AT[wrong]; if (r) { const tokVal = st.vals[wrong]; st.used = Object.fromEntries(Object.entries(st.used).filter(([k]) => String(task[k]) !== tokVal)); } st.vals[wrong] = ""; } else st.vals[3] = ""; render(); setTimeout(() => { st.bad = -1; render(); }, 450); return; }
+    st.solved = true; render(); playScene();
+  }
+});
+document.addEventListener("keydown", e => { if (st.active === 3 && /^\d$/.test(e.key)) document.querySelector(`[data-digit="${e.key}"]`)?.click(); });
+newTask();
+</script>
+</body>
+</html>

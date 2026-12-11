@@ -30,6 +30,7 @@ import { getModeGoal } from "@/shared/utils/methodology";
 import ConceptDot from "@/shared/components/ConceptDot";
 import { isGridDrawingMode } from "./gridDrawingModes";
 import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
+import { isFingerDrawingMode } from "./sessionEngine";
 import { deriveConcepts, getConceptCards, getFigureFilter, readModeParams, readModeSelectedConceptIds, sessionEndsOnItsOwn, withFigureFilter, writeModeParams } from "@/shared/utils/topicUtils";
 import { getTopicTitle, getInitials } from "@/shared/utils/format";
 import { computeConceptLevel } from "@/features/session/useConceptProgress";
@@ -37,6 +38,22 @@ import { COMPARISON_LEVELS, DOT_LAYOUT_VIEWS, ENOUGH_OPTIONS, normalizeEnoughOpt
 import { DOT_LAYOUTS } from "@/topics/renderers/comparison/dotLayout.js";
 import { BackArrowIcon, ChevronRightIcon } from "@/shared/components/ArrowIcons";
 import { useTopicUiPreview } from "@/core/topicUiPreview";
+import LevelsParam from "./LevelsParam.jsx";
+import TaskPreview, { hasTaskPreview } from "./TaskPreview.jsx";
+
+// tablet layout (the left info column shows from 768px, styles.css) — where «Как выглядит задача» goes
+function useWideSetup() {
+  const query = "(min-width: 768px)";
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia?.(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.(query);
+    if (!mq) return undefined;
+    const on = () => setWide(mq.matches);
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, []);
+  return wide;
+}
 import { MIN_FIGURES_FOR_REWARD, hasMinimumFigureSelection, requiredFigureSelectionCount } from "./figureSelection";
 import InstructionParamsContent from "@/features/reading/InstructionParamsContent";
 import SafeCodeParamsContent from "@/features/reading/SafeCodeParamsContent";
@@ -1658,6 +1675,7 @@ function ComparisonParams({ params, onChange }) {
 export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {}) {
   const { t: tr } = useUiTranslation();
   const { enabled: preview } = useTopicUiPreview();
+  const wideSetup = useWideSetup();
   const setScreen              = useAppStore((s) => s.setScreen);
   const sessionReturnScreen    = useAppStore((s) => s.sessionReturnScreen);
   const setSessionReturnScreen = useAppStore((s) => s.setSessionReturnScreen);
@@ -1701,6 +1719,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const isGraphicDictation   = activeTopicId === "symmetry_draw" && mode?.type === "graphic_dictation";
   const modeHasCategoryParam  = !!mode?.params?.category;
   const hideVideoReward       = mode?.hideVideoReward === true;
+  const fixedRewardStreak     = mode?.fixedRewardStreak === true;
 
   const storyQuizStories = (topicRecord?.texts ?? [])
     .filter((text) => text.kind === "story")
@@ -1890,6 +1909,8 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const [params,         setParams]        = useState(getInitialParams);
   const rewardPerPath = mode?.type === "number_path" && numberPathRewardPerCard(params.boardSize);
   const rewardPerMatrix = mode?.type === GRAPHIC_MATRIX_MODE;
+  // Finger drawings earn a star when finished, so their strict switch is hidden (sessionEngine.js)
+  const fingerDrawing = isFingerDrawingMode(mode?.type);
   // Mutually dependent settings (limitBy): a value that no longer fits the
   // other setting — «изменение до 10» with numbers up to 5 — becomes the
   // largest one that fits, and is saved that way.
@@ -1909,7 +1930,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const rewardLossMode = studentRewardSettings.lossMode;
   // «Строгий подсчёт» — per topic, before the lesson, on the «Видеоприз» plate (owner, 2026-11-04): on —
   // stars burn by the student's rule (one / all), off — they do not burn. On unless switched off.
-  const [strictStars, setStrictStars] = useState(link.strictStars ?? true);
+  const [strictStars, setStrictStars] = useState(link.strictStars ?? mode?.rewardDefaults?.strictStars ?? true);
   const [showModeInfo,   setShowModeInfo]    = useState(false);
   const [showPinGate,    setShowPinGate]     = useState(false);
   const [activeInfo,     setActiveInfo]      = useState(null);
@@ -2016,7 +2037,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
       videoRewardEnabled: hideVideoReward ? false : (link.videoRewardEnabled ?? true),
       rewardLossMode,
       answersPerStar: link.answersPerStar ?? 1,
-      strictStars: link.strictStars ?? true,
+      strictStars: link.strictStars ?? mode?.rewardDefaults?.strictStars ?? true,
     };
     const current = { params: launchParams, videoRewardEnabled: hideVideoReward ? false : videoReward, answersPerStar, strictStars, rewardLossMode };
     if (((drawingCard || isFigureGrid) && sessionReturnScreen !== 'session') || sessionSettingsChanged(current, baseline)) {
@@ -2407,6 +2428,9 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
               />
             );
           }
+          if (def.type === "levels") {
+            return <LevelsParam key={key} def={def} value={params[key]} onChange={(v) => setParams((p) => ({ ...p, [key]: v }))} />;
+          }
           if (def.type === "multi") {
             return (
               <MultiParam
@@ -2697,9 +2721,10 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const needsContentLanguage = Boolean(topicRecord?.languageContract) && !availableContentLanguages(topicRecord, mode?.id).includes(topicLanguageForStudent(topicRecord));
   const isStartDisabled = (isFigureGrid && !gridCard?.lesson?.availablePencils) || needsContentLanguage || sentenceListEmpty || textListEmpty || poolEmpty || !myPeopleReady || (storyQuizValidation && !storyQuizValidation.valid) || isManualFigureSetTooSmall || Boolean(unmetStartRequirement);
 
-  // a mode that moved to another topic (the checks → «Контрольные по математике»); here, after every hook
+  // a mode that moved to another topic (the checks → «Листы по математике»); here, after every hook
   if (mode?.type === "topic_link") return <TopicLinkScreen mode={mode} onBack={() => setScreen("modes")} />;
 
+  const showPreview = hasTaskPreview(topicRecord);
   return (
     <div className={["screen", preview && "topic-ui-params", drawingCard && "drawing-settings-screen"].filter(Boolean).join(" ")}>
       <div className={drawingCard ? "screen-header drawing-settings-header" : "screen-header"}>
@@ -2729,6 +2754,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
               {modeGoal}
             </div>
           )}
+          {showPreview && wideSetup && <TaskPreview topicRecord={topicRecord} mode={mode} params={params} />}
           {student && (
             <div className="params-info-student">
               <div className="params-info-student__avatar">
@@ -2750,6 +2776,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 onChange={figureGrid => setParams(previous => ({ ...previous, figureGrid }))} />
             )}
             {paramsContent}
+            {showPreview && !wideSetup && <TaskPreview topicRecord={topicRecord} mode={mode} params={params} />}
             {isWardrobe && <WardrobePreview zones={wardrobeZoneIds(getSortVariant(params))} />}
             {isKitchen && <ProductsKitchenPreview params={params} language={productLanguage(params)} topicId={activeTopicId} />}
             {isManualFigureSetTooSmall && (
@@ -2784,18 +2811,17 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
               <VideoPrizeCard
                 enabled={videoReward}
                 onEnabled={setVideoReward}
-                showSeries={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
+                showSeries={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
                 answersPerStar={answersPerStar}
                 onAnswersPerStar={setAnswersPerStar}
                 showAtEnd={!isWardrobe && !isKitchen && !isGridDrawingMode(mode.type) && mode.evaluation !== "none" && endsOnItsOwn}
                 atEnd={params.videoAtEnd === true}
                 onAtEnd={(on) => setParams((p) => ({ ...p, videoAtEnd: on }))}
-                showStrict={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath}
+                showStrict={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !fingerDrawing}
                 strict={strictStars}
                 onStrict={setStrictStars}
-                strictInfo={rewardPerMatrix ? tr("setup.matrixStrictInfo") : undefined}
-                rules={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
-                note={rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : null}
+                rules={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !fingerDrawing ? studentRewardSettings : null}
+                note={fixedRewardStreak ? tr("setup.fixedVideoStreak") : rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : fingerDrawing ? tr("setup.drawingRewardNote") : null}
                 onShowInfo={setActiveInfo}
               />
             </div>

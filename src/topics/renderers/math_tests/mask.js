@@ -1,4 +1,4 @@
-// «Контрольные по математике», block «Пример» (`expr`): the example drawn as a mask, top to bottom, like a
+// «Листы по математике», block «Пример» (`expr`): the example drawn as a mask, top to bottom, like a
 // column in a notebook (owner, 2026-11-30; the prototype is docs/mockups/math-tests-constructor-2026-11-30/).
 // It replaces the separate kinds «Пример в одно действие», «Найди неизвестное», «Поставь знак», «Цепочка»
 // and «Сравни…»: they are ready masks (MASK_PRESETS).
@@ -165,6 +165,38 @@ export function limits(m) {
 }
 export const maxPlaces = (lim, i) => (lim[i] ? digitsOf(lim[i][1]) : MAX_PLACES);
 
+// «добавить разряд» at number `i` (owner, 2026-12-09): the rows with one more place in front, or null when it can't be.
+// A place the other numbers leave no room for (two-digit + two-digit = a two-place answer: no three-digit first
+// number) makes another number grow with it — the answer first — by one place, then two; that number's new lead
+// place is «или нет», so the example may stay as small as before. Null when nothing makes it fit.
+export function growRows(m, i) {
+  const copy = (rows) => rows.map((r) => (r.t === "num" ? { ...r, cells: r.cells.map((c) => ({ ...c })) } : { ...r }));
+  const fits = (rows) => {
+    const next = fixSeeks(normalizeMask({ rows, seeks: m.seeks }));
+    const lim = limits(next);
+    return next.rows.every((r, k) => r.t !== "num" || r.cells.length <= maxPlaces(lim, k));
+  };
+  if (m.rows[i]?.t !== "num" || m.rows[i].cells.length >= MAX_PLACES) return null;
+  const base = copy(m.rows);
+  base[i].cells.unshift(cAny());
+  if (fits(base)) return base;
+  const rel = relIndex(m);
+  const others = m.rows.map((r, k) => k).filter((k) => k !== i && m.rows[k].t === "num")
+    .sort((a, b) => (b > rel) - (a > rel)); // the numbers after «=» first: the answer
+  for (const j of others) {
+    let rows = base;
+    for (let step = 0; step < 2; step += 1) {
+      if (rows[j].cells.length >= MAX_PLACES) break;
+      rows = copy(rows);
+      const cells = rows[j].cells;
+      if (cells[0]?.k === "opt") cells[0] = cAny();
+      cells.unshift(cOpt());
+      if (fits(rows)) return rows;
+    }
+  }
+  return null;
+}
+
 // ───────────── forms of writing ─────────────
 export function columnOk(m) {
   return relSign(m) === "=" && m.rows.length === 5 && ACT.has(m.rows[1].s) && m.rows[3].s === "=" && m.seeks.length === 1 && m.seeks[0] === 4;
@@ -266,7 +298,21 @@ export function generate(maskIn, count, seed) {
     items.push({ nums, ops, cmp });
     since = 0;
   }
-  if (!items.length) return { items: [], why: "С такими клетками примеров нет — ослабьте какую-нибудь клетку." };
+  if (!items.length) {
+    // the cells are fine and «через десяток» is what rules every example out (owner, 2026-12-06: 47 + 3 = 50 under
+    // «без перехода» — a round answer is always a crossing): name the button, not «a cell»
+    const strict = m.rows.filter((row) => row.t === "sign" && ACT.has(row.s) && (row.rg ?? "any") !== "any");
+    if (strict.length) {
+      const loose = { ...m, rows: m.rows.map((row) => (row.t === "sign" && ACT.has(row.s) ? { ...row, rg: "any" } : row)) };
+      if (generate(loose, 1, seed).items.length) {
+        const none = strict.every((row) => row.rg === "none");
+        return { items: [], why: none
+          ? "Без перехода через десяток таких примеров нет. Нажмите ↷10 у знака — «с переходом» или «как выпадет»."
+          : "С переходом через десяток таких примеров нет. Нажмите ↷10 у знака — «как выпадет» или «без перехода»." };
+      }
+    }
+    return { items: [], why: "С такими клетками примеров нет — ослабьте какую-нибудь клетку." };
+  }
   return { items, why: "" };
 }
 
@@ -378,9 +424,9 @@ export const MASK_PRESETS = [
   { id: "cmp2", group: "compare", title: "Сравни два примера", sample: "4 + 6 ○ 8 + 2", mask: { rows: [num(cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny()), sign("±"), num(cAny())], seeks: [3] } },
   // «Реши в столбик» as masks (2026-11-30): перенос / заём — the sign's «через десяток»; «новый разряд» — the answer's
   // cells (one more, «или нет» in front — it may come; as wide as the numbers — it never does)
-  { id: "col100", group: "column", title: "Столбик до 100", sample: "47 + 38 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "col100", group: "column", title: "Столбик до 100", sample: "47 + 38 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
   { id: "col100carry", group: "column", title: "Столбик с переносом и заёмом", sample: "56 − 29 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
-  { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285 столбиком", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] } },
+  { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285 столбиком", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
   { id: "col0", group: "column", title: "Столбик с нулём", sample: "305 − 47 столбиком", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
   { id: "place", group: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
   { id: "place0", group: "place", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },

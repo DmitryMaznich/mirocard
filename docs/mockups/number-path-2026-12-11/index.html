@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Числовая дорожка — против перебора (макет)</title>
+<style>
+:root {
+  --ink: #172033; --ink-soft: #5b677c; --line: #c7d1e0; --frame: #d9e2ef;
+  --dim-ink: #9aa5b6; --dim-cell: #f4f7fb;
+  --accent: #2563eb; --accent-deep: #1d40af;
+  --passed: #9dbdf6; --passed-edge: #6f9bea;
+  --help: #e8eef8; --help-stripe: #d3ddee; --help-edge: #b9c7dd;
+  --move: #f59e0b; --move-deep: #b45309; --wrong: #ef4444; --wrong-tint: #fee2e2;
+  --goal-tint: #fff4d6;
+  --water: #cfe8f7; --water-deep: #9fcdea; --stone: #ebe6dc; --stone-edge: #c9c0ad; --bank: #cfe8c2; --bank-edge: #9cc98a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #eef3fa; color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header.top { padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 8px; max-width: 1200px; margin: 0 auto; }
+header.top h1 { margin: 0 0 4px; font-size: 20px; }
+header.top p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.tabs button, .ctl button, .ctl select { font: inherit; font-size: 15px; border: 2px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px; padding: 8px 14px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+main { max-width: 1200px; margin: 0 auto; padding: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+.screen { background: #eef3fa; border: 2px solid var(--frame); border-radius: 24px; padding: 14px; min-height: 560px; display: flex; flex-direction: column; align-items: center; gap: 12px; position: relative; overflow: hidden; }
+.goal { font-size: 56px; font-weight: 900; line-height: .95; background: var(--ink); color: #fff; border-radius: 14px; padding: 6px 16px 8px; font-variant-numeric: tabular-nums; }
+aside { background: #fff; border: 2px solid var(--frame); border-radius: 18px; padding: 14px 16px; font-size: 14.5px; }
+aside h2 { font-size: 16px; margin: 0 0 6px; }
+aside h3 { font-size: 14.5px; margin: 14px 0 4px; }
+aside ul { margin: 4px 0; padding-left: 18px; }
+aside li { margin: 3px 0; }
+.ctl { display: grid; gap: 8px; margin: 10px 0 4px; }
+.ctl label { display: grid; gap: 3px; font-size: 13px; color: var(--ink-soft); }
+.legend { display: grid; gap: 6px; margin-top: 8px; }
+.legend div { display: flex; align-items: center; gap: 8px; }
+.sw { width: 28px; height: 22px; border-radius: 6px; border: 2px solid var(--line); flex: none; }
+.sw.self { background: var(--passed); border-color: var(--passed-edge); }
+.sw.help { background: repeating-linear-gradient(135deg, var(--help) 0 5px, var(--help-stripe) 5px 10px); border-color: var(--help-edge); }
+.sw.move { background: #fff; border: 3px solid var(--move); }
+.adult { font-size: 14px; color: var(--ink-soft); min-height: 1.4em; text-align: center; }
+
+/* ---------- shared cell ---------- */
+.cell { position: relative; display: grid; place-items: center; border: 3px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 2px 0 #c2ccdb; font: inherit; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color .15s, border-color .15s, color .15s, transform .15s; }
+.cell .plus { font-size: .72em; color: var(--ink-soft); margin: 0 .08em; }
+.focus .cell[data-s="idle"]:not([data-end]) { background: var(--dim-cell); border-color: #e1e7f0; color: var(--dim-ink); box-shadow: none; }
+.focus .cell[data-s="idle"]:not([data-end]) .plus { color: var(--dim-ink); }
+.cell[data-s="move"] { border: 5px solid var(--move); background: #fff; box-shadow: 0 0 0 4px rgba(245,158,11,.25), 0 4px 0 var(--move-deep); cursor: pointer; animation: breathe 1.6s ease-in-out 2; }
+.locked .cell[data-s="move"] { border-color: #d5dbe5; box-shadow: none; animation: none; cursor: default; }
+.cell[data-s="self"] { background: var(--passed); border-color: var(--passed-edge); }
+.cell[data-s="help"] { background: repeating-linear-gradient(135deg, var(--help) 0 7px, var(--help-stripe) 7px 14px); border-color: var(--help-edge); color: #6b7890; box-shadow: none; }
+.cell[data-s="help"] .plus { color: #8c97aa; }
+.cell[data-s="cur"] { background: #fff; border-color: var(--accent-deep); }
+.cell[data-s="cur"] .sum { visibility: hidden; }
+.cell[data-s="wrong"] { background: var(--wrong-tint); border-color: var(--wrong); color: #991b1b; animation: shake .4s; }
+.cell[data-end="finish"][data-s="idle"] { background: var(--goal-tint); border-color: var(--move); }
+.cell .place { font-size: 1.25em; line-height: 1; }
+.cell[data-end] { grid-template-rows: auto auto; align-content: center; gap: 2px; }
+.cell[data-end] .sum { font-size: .55em; }
+.cell[data-s="cur"][data-end] .place { position: absolute; left: 4px; top: 2px; font-size: .55em; }
+.done .cell[data-s="self"], .done .cell[data-end="finish"] { background: #fde68a; border-color: #f59e0b; }
+.wrongsum { position: absolute; bottom: -2px; right: 4px; font-size: .5em; color: var(--wrong); font-weight: 900; }
+.walker { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.55em; animation: pop .35s ease-out; pointer-events: none; z-index: 2; }
+.want { position: absolute; right: -10%; top: -26%; background: #fff; color: var(--ink); border: 3px solid var(--move); border-radius: 12px; font-size: .5em; padding: 1px 7px; line-height: 1.15; z-index: 3; }
+.want::after { content: ""; position: absolute; left: 6px; bottom: -8px; border: 6px solid transparent; border-top-color: var(--move); border-bottom: 0; }
+.hand { position: absolute; left: 50%; bottom: -46%; transform: translateX(-50%); font-size: 1.15em; animation: bob 1s ease-in-out infinite; pointer-events: none; z-index: 4; }
+@keyframes breathe { 50% { transform: scale(1.05); } }
+@keyframes shake { 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
+@keyframes pop { 0% { transform: scale(.5); } 70% { transform: scale(1.12); } }
+.walker.nope { animation: nope .5s; }
+@keyframes nope { 20%,60% { transform: rotate(-14deg); } 40%,80% { transform: rotate(14deg); } }
+.cell[data-end="start"] { grid-template-rows: none; }
+.cell[data-end="start"] .sum { font-size: 1em; }
+.board[data-size="10"] .cell { font-size: clamp(11px, 2.4vw, 17px); border-radius: 10px; border-width: 2px; }
+.board[data-size="10"] .cell[data-s="move"] { border-width: 4px; }
+.board[data-size="10"] .want { font-size: .8em; }
+.walker svg { display: block; }
+.river.road { background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), rgba(255,255,255,.0) 0 25%), linear-gradient(180deg, #8d96a3, #a7aeb8 50%, #8d96a3); }
+.river.road .row .cell { border-radius: 14px; background: #f1efe9; }
+.river.road .splash { display: none; }
+@keyframes bob { 50% { transform: translate(-50%, -8px); } }
+
+/* ---------- path ---------- */
+.board { display: grid; gap: 8px; background: var(--frame); border-radius: 22px; padding: 10px; width: min(100%, 520px); }
+.board .cell { aspect-ratio: 1; font-size: clamp(16px, 4.6vw, 30px); }
+
+/* ---------- river ---------- */
+.river { position: relative; width: min(100%, 520px); height: min(68vh, 600px); display: flex; flex-direction: column-reverse; border-radius: 22px; overflow: hidden; background:
+  radial-gradient(ellipse 40px 6px at 20% 30%, rgba(255,255,255,.55) 60%, transparent 62%),
+  radial-gradient(ellipse 50px 6px at 75% 62%, rgba(255,255,255,.5) 60%, transparent 62%),
+  radial-gradient(ellipse 34px 5px at 40% 85%, rgba(255,255,255,.5) 60%, transparent 62%),
+  linear-gradient(180deg, var(--water-deep), var(--water) 50%, var(--water-deep)); }
+.bank { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--bank); border: 0 solid var(--bank-edge); padding: 6px; min-height: 64px; position: relative; }
+.bank.start { border-top-width: 4px; }
+.bank.home { border-bottom-width: 4px; }
+.homebtn { width: 84px !important; height: 64px !important; border-radius: 18px; background: transparent; border-color: transparent; box-shadow: none; }
+.homebtn[data-s="move"] { background: #fff; }
+.homebtn .walker { font-size: 26px; left: 52%; top: 28%; }
+.bank .place { font-size: 38px; line-height: 1; }
+.bank .slot { position: relative; width: 56px; height: 56px; font-size: 26px; }
+.row { flex: 1; display: flex; justify-content: space-around; align-items: center; gap: 8px; padding: 2px 10px; min-height: 0; }
+.row .cell { width: min(21%, 104px); height: min(100%, 62px); border-radius: 48% 52% 46% 54% / 56% 50% 50% 44%; background: var(--stone); border-color: var(--stone-edge); box-shadow: 0 4px 0 rgba(60,90,120,.25); font-size: clamp(16px, 4.2vw, 26px); }
+.row:nth-child(even) .cell:nth-child(odd) { transform: translateY(-4px); }
+.row:nth-child(odd) .cell:nth-child(even) { transform: translateY(4px); }
+.focus .row .cell[data-s="idle"] { background: #e4e9ee; border-color: #d3dbe3; color: #9aa5b6; box-shadow: none; opacity: .75; }
+.row .cell[data-s="move"] { background: #fff; }
+.row .cell[data-s="self"] { background: var(--passed); border-color: var(--passed-edge); color: var(--ink); }
+.row .cell[data-s="help"] { background: repeating-linear-gradient(135deg, var(--help) 0 7px, var(--help-stripe) 7px 14px); border-color: var(--help-edge); }
+.row .cell[data-s="sink"] { animation: sink 1.9s ease-in-out forwards; background: #fff; border-color: var(--wrong); color: #991b1b; }
+.splash { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 1.4em; animation: splash 1s ease-out forwards; pointer-events: none; }
+@keyframes sink { 0% { transform: scale(1); } 25% { transform: scale(.82) translateY(6px); opacity: .55; } 75% { transform: scale(.82) translateY(6px); opacity: .55; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes splash { 0% { opacity: 0; transform: translate(-50%,-30%) scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-110%) scale(1.3); } }
+.done .row .cell[data-s="self"] { background: #fde68a; border-color: #f59e0b; }
+
+/* ---------- finish ---------- */
+.finish { position: absolute; inset: 0; display: none; place-items: center; background: rgba(238,243,250,.55); z-index: 10; }
+.finish.on { display: grid; animation: pop .4s; }
+.finish .star { font-size: 120px; filter: drop-shadow(0 6px 0 rgba(180,83,9,.3)); }
+.finish.big .star { font-size: 170px; }
+.finish .rays { position: absolute; font-size: 38px; }
+.finish:not(.big) .rays { display: none; }
+.finish .again { position: absolute; top: 18px; right: 18px; font: inherit; font-size: 15px; padding: 8px 16px; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Числовая дорожка: против перебора — макет</h1>
+  <p>Нажимайте как ребёнок, в том числе неверно. Сначала — изменения в нынешней дорожке, потом новая раскладка «Через речку».</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="path">1–2. Дорожка: сам / с ошибкой</button>
+    <button role="tab" aria-selected="false" data-tab="river">4. Через речку</button>
+  </div>
+</header>
+<main>
+  <section class="screen" id="screen">
+    <div class="goal" id="goal">7</div>
+    <div id="stage"></div>
+    <div class="adult" id="adult"></div>
+    <div class="finish" id="finish"><span class="rays">✨ &nbsp; ✨ &nbsp; ✨</span><span class="star">⭐</span><button class="again" id="again">Ещё раз</button></div>
+  </section>
+  <aside>
+    <div id="notes"></div>
+    <div class="ctl">
+      <label>Кто едет <select id="who"><option value="car">Машинка (сверху, поворачивает)</option><option value="bunny">Зайчик</option></select></label>
+      <label>Финиш <select id="fin"><option value="fuel">⛽ Заправка</option><option value="park">🅿️ Парковка</option><option value="home">🏠 Дом</option><option value="ring">Только золотая рамка</option></select></label>
+      <label>Поле (дорожка) <select id="size"><option value="5">5 × 5</option><option value="10">10 × 10</option></select></label>
+      <label>Число <select id="num"><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select></label>
+      <label>Лишние клетки <select id="dist"><option value="near">Близкие суммы (±1)</option><option value="far">Далёкие суммы (±2, ±3)</option></select></label>
+      <label>Куда можно пойти <select id="hl"><option value="on">Подсвечивать клетки рядом</option><option value="off">Не подсвечивать</option></select></label>
+      <label>Подсказка, куда идти <select id="hint"><option value="always">Всегда</option><option value="onNeed" selected>После ошибки или паузы 6 с</option><option value="never">Нет</option></select></label>
+      <label>Пауза после ошибки <select id="lock"><option value="1100">1,1 с (как сейчас)</option><option value="2000" selected>2 с (предлагаю)</option><option value="3000">3 с</option></select></label>
+      <button id="restart">Начать заново</button>
+    </div>
+    <div class="legend">
+      <div><span class="sw move"></span> куда можно идти</div>
+      <div><span class="sw self"></span> прошёл сам, с первого раза</div>
+      <div><span class="sw help"></span> прошёл после ошибки или подсказки</div>
+    </div>
+  </aside>
+</main>
+<script>
+const NOTES = {
+  path: `<h2>1–2. Дорожка: «сам» и «с ошибкой»</h2>
+    <ul>
+      <li>Клетка, на которую ребёнок попал <b>с первого раза</b>, закрашивается синим — как сейчас.</li>
+      <li>Если перед ней была ошибка или пришлось показать рукой — клетка <b>бледная, в полоску</b>. Звезда не сгорает.</li>
+      <li>После ошибки — <b>пауза 2 с</b>: рамки гаснут, нажать нельзя, тыкать подряд становится медленно и скучно.</li>
+      <li>Рука после ошибки остаётся (правильный ход показан), но клетка всё равно станет полосатой.</li>
+      <li><b>Новая раскладка дорожки:</b> старт и финиш — на краю поля (не в углу, на разных сторонах), вся середина пути — внутри и не касается сама себя. Поэтому на каждом шаге ровно 3 варианта, углов с одним выходом нет. Нажимайте «Начать заново» — каждый раз новая дорожка.</li>
+      <li><b>Машинка</b> смотрит туда, куда только что приехала. Старт — сама машинка, финиш — на выбор.</li>
+      <li><b>«Куда можно пойти: не подсвечивать»</b> — все клетки выглядят одинаково, ребёнок сам ищет нужную сумму рядом с зайчиком. Нажал далёкую клетку — машинка качается, это не ошибка.</li>
+      <li>Финиш: <b>вся дорожка синяя</b> — большая звезда с искрами; пёстрая — обычная звезда.</li>
+    </ul>`,
+  river: `<h2>4. Через речку</h2>
+    <ul>
+      <li>Старт внизу, финиш наверху. Плитки (с зайчиком — камешки в речке) идут <b>рядами</b>: прыгать можно на любой камень <b>следующего ряда</b>.</li>
+      <li>Куда идти — всегда вперёд, к дому. Тупиков и углов нет.</li>
+      <li>В ряду 4 камня, нужная сумма одна: наугад — в среднем 2,5 нажатия вместо 1,85, и геометрия больше не подсказывает.</li>
+      <li>Неверная плитка проседает и возвращается, машинка остаётся на месте (у зайчика — «плюх» в воду).</li>
+      <li>«Сам / с ошибкой» и пауза — как в дорожке.</li>
+      <li>В приложении на горизонтальном планшете речка пойдёт поперёк: старт слева, финиш справа (в макете — только вертикально).</li>
+    </ul>`,
+};
+const $ = (id) => document.getElementById(id);
+const opt = () => ({ who: $("who").value, fin: $("fin").value, size: +$("size").value, hl: $("hl").value === "on", n: +$("num").value, dist: $("dist").value, hint: $("hint").value, lock: +$("lock").value });
+let tab = "path", st = null, hintTimer = 0;
+function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+function splitOf(total) { const f = Math.floor(Math.random() * (total + 1)); return [f, total - f]; }
+function distractor(n, dist) {
+  const deltas = dist === "far" ? [-3, -2, 2, 3] : [-1, 1];
+  return splitOf(rnd(deltas.map((d) => n + d).filter((t) => t >= 1 && t <= 20)));
+}
+function pairs(n, count) {
+  const all = Array.from({ length: n - 1 }, (_, i) => [n - 1 - i, i + 1]);
+  const out = []; let prev = [n, 0];
+  for (let i = 0; i < count; i++) {
+    const fits = all.filter(([a]) => Math.abs(a - prev[0]) > 1);
+    const p = rnd(fits.length ? fits : all.filter(([a]) => a !== prev[0]));
+    out.push(p); prev = p;
+  }
+  return out;
+}
+const sumHtml = ([a, b]) => `<span class="sum">${a}<span class="plus">+</span>${b}</span>`;
+
+/* ---------- path ---------- */
+// Start and finish on the edge (not a corner), everything between strictly
+// inside the field, and the route never touches itself — so every step has
+// exactly 3 free neighbours (1 right + 2 wrong) and no corner gives the move away.
+function genRoute(size, minLen, maxLen) {
+  const inside = (r, c) => r > 0 && c > 0 && r < size - 1 && c < size - 1;
+  const onEdge = (r, c) => (r === 0 || c === 0 || r === size - 1 || c === size - 1) && !((r === 0 || r === size - 1) && (c === 0 || c === size - 1));
+  const nb = (i) => { const r = Math.floor(i / size), c = i % size; return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b]) => a>=0&&b>=0&&a<size&&b<size).map(([a,b]) => a*size+b); };
+  const side = (i) => { const r = Math.floor(i / size), c = i % size; return r === 0 ? "t" : r === size - 1 ? "b" : c === 0 ? "l" : "r"; };
+  const edges = []; for (let i = 0; i < size * size; i++) if (onEdge(Math.floor(i / size), i % size)) edges.push(i);
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const start = rnd(edges), path = [start], used = new Set(path); let budget = 4000, result = null;
+    const touchesOnlyLast = (cell) => nb(cell).every((x) => !used.has(x) || x === path.at(-1));
+    (function dfs() {
+      if (result || --budget < 0) return;
+      const last = path.at(-1);
+      if (path.length >= minLen - 1 && path.length > 1) {
+        const ends = nb(last).filter((x) => { const r = Math.floor(x / size), c = x % size; return onEdge(r, c) && !used.has(x) && touchesOnlyLast(x) && side(x) !== side(start); });
+        if (ends.length) { result = [...path, rnd(ends)]; return; }
+      }
+      if (path.length >= maxLen - 1) return;
+      const next = nb(last).filter((x) => { const r = Math.floor(x / size), c = x % size; return inside(r, c) && !used.has(x) && touchesOnlyLast(x); }).sort(() => Math.random() - .5);
+      for (const x of next) { path.push(x); used.add(x); dfs(); if (result) return; path.pop(); used.delete(x); }
+    })();
+    if (result) return result;
+  }
+  throw new Error("no route");
+}
+function newPath() {
+  const { n, dist, size } = opt();
+  const route = size === 5 ? genRoute(5, 8, 9) : genRoute(10, 20, 30);
+  const inner = pairs(n, route.length - 2);
+  const cells = Array.from({ length: size * size }, (_, i) => {
+    const k = route.indexOf(i);
+    if (k === 0) return [n, 0];
+    if (k === route.length - 1) return [0, n];
+    if (k > 0) return inner[k - 1];
+    return distractor(n, dist);
+  });
+  return { kind: "path", size, route, cells, step: 0, marks: {}, wrong: null, locked: false, help: false, needHint: false, heading: headingOf(route[0], route[1], size) };
+}
+function neighbors(i) { const z = st.size, r = Math.floor(i / z), c = i % z; return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b]) => a>=0&&b>=0&&a<z&&b<z).map(([a,b]) => a*z+b); }
+function headingOf(from, to, size) { const d = to - from; return d === -size ? 0 : d === 1 ? 90 : d === size ? 180 : 270; }
+
+/* ---------- river ---------- */
+function newRiver() {
+  const { n, dist } = opt();
+  const R = 6, K = 4;
+  const good = pairs(n, R);
+  const rows = good.map((p) => { const at = Math.floor(Math.random() * K); return Array.from({ length: K }, (_, k) => k === at ? p : distractor(n, dist)); });
+  const answer = rows.map((row) => row.findIndex(([a, b]) => a + b === n));
+  return { kind: "river", rows, answer, step: 0, marks: {}, wrong: null, locked: false, help: false, needHint: false };
+}
+
+/* ---------- shared step logic ---------- */
+function finished() { return st.kind === "path" ? st.step === st.route.length - 1 : st.step === st.rows.length + 1; }
+function correctTarget() { return st.kind === "path" ? st.route[st.step + 1] : (st.step < st.rows.length ? `${st.step}:${st.answer[st.step]}` : "home"); }
+function pick(id) {
+  if (st.locked || finished()) return;
+  if (id === correctTarget()) {
+    st.marks[id] = st.help ? "help" : "self";
+    if (st.kind === "path") st.heading = headingOf(st.route[st.step], id, st.size); else st.heading = 0;
+    st.step++; st.help = false; st.needHint = false; st.wrong = null;
+  } else {
+    st.wrong = id; st.help = true; st.needHint = true; st.locked = true;
+    setTimeout(() => { st.locked = false; st.wrong = null; render(); }, opt().lock);
+  }
+  render();
+}
+function showHint() { const h = opt().hint; return !finished() && !st.locked && (h === "always" || (h === "onNeed" && st.needHint)); }
+function armHintTimer() {
+  clearTimeout(hintTimer);
+  if (opt().hint === "onNeed" && !st.needHint && !finished()) hintTimer = setTimeout(() => { st.needHint = true; st.help = true; render(); }, 6000);
+}
+const WALK = () => `<span class="walker${st.nudge ? " nope" : ""}">${opt().who === "car" ? `<svg viewBox="0 0 40 64" style="width:1.15em;height:1.8em;transform:rotate(${st.heading || 0}deg);transition:transform .25s"><rect x="1" y="9" width="6" height="12" rx="2" fill="#1f2937"/><rect x="33" y="9" width="6" height="12" rx="2" fill="#1f2937"/><rect x="1" y="43" width="6" height="12" rx="2" fill="#1f2937"/><rect x="33" y="43" width="6" height="12" rx="2" fill="#1f2937"/><rect x="4" y="2" width="32" height="60" rx="12" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><path d="M9 16 Q20 10 31 16 L29 25 Q20 22 11 25 Z" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.2"/><rect x="11" y="41" width="18" height="9" rx="3" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.2"/><circle cx="10" cy="5" r="2.4" fill="#fde047"/><circle cx="30" cy="5" r="2.4" fill="#fde047"/></svg>` : "🐰"}</span>`;
+const FIN = { fuel: "⛽", park: "🅿️", home: "🏠", ring: "" };
+function nudge() { if (st.locked || finished()) return; st.nudge = true; render(); setTimeout(() => { st.nudge = false; render(); }, 600); }
+const want = () => finished() ? "" : `<span class="want">${opt().n}</span>`;
+
+function renderPath(stage) {
+  const cur = st.route[st.step], next = st.route[st.step + 1], done = finished();
+  const moves = done ? [] : neighbors(cur).filter((i) => !(i in st.marks) && i !== st.route[0]);
+  stage.innerHTML = `<div class="board ${opt().hl ? "focus" : ""} ${st.locked ? "locked" : ""} ${done ? "done" : ""}" style="grid-template-columns:repeat(${st.size},1fr);${st.size > 5 ? "gap:4px;width:min(100%,640px)" : ""}" data-size="${st.size}">${st.cells.map((p, i) => {
+    const end = i === st.route[0] ? "start" : i === st.route.at(-1) ? "finish" : "";
+    let s = "idle";
+    if (i === cur) s = "cur"; else if (i === st.wrong) s = "wrong"; else if (st.marks[i]) s = st.marks[i]; else if (i === st.route[0]) s = "self"; else if (moves.includes(i) && opt().hl) s = "move";
+    const place = end === "finish" && FIN[opt().fin] ? `<span class="place">${FIN[opt().fin]}</span>` : "";
+    return `<button class="cell" data-i="${i}" data-s="${s}" ${end ? `data-end="${end}"` : ""}>${place}${sumHtml(p)}${i === cur || (done && i === st.route.at(-1)) ? WALK() + (i === cur ? want() : "") : ""}${i === st.wrong ? `<span class="wrongsum">= ${p[0] + p[1]}</span>` : ""}${showHint() && i === next ? `<span class="hand">👆</span>` : ""}</button>`;
+  }).join("")}</div>`;
+  stage.querySelectorAll(".cell").forEach((b) => b.addEventListener("click", () => {
+    const i = +b.dataset.i; if (moves.includes(i)) pick(i); else if (b.dataset.s === "idle") nudge();
+  }));
+}
+function renderRiver(stage) {
+  const done = finished(), R = st.rows.length;
+  const hintId = correctTarget();
+  const stones = st.rows.map((row, r) => `<div class="row">${row.map((p, k) => {
+    const id = `${r}:${k}`;
+    let s = "idle";
+    if (st.wrong === id) s = "sink"; else if (st.marks[id]) s = st.marks[id]; else if (!done && r === st.step && opt().hl) s = "move";
+    const here = st.step === r + 1 && st.marks[id];
+    return `<button class="cell" data-id="${id}" data-s="${here ? "cur-stone" : s}" ${here ? `style="background:#fff;border-color:var(--accent-deep)"` : ""}>${here ? "" : sumHtml(p)}${here ? WALK() + want() : ""}${st.wrong === id ? `<span class="splash">💦</span><span class="wrongsum">= ${p[0] + p[1]}</span>` : ""}${showHint() && hintId === id ? `<span class="hand">👆</span>` : ""}</button>`;
+  }).join("")}</div>`).join("");
+  const homeMove = !done && st.step === R;
+  stage.innerHTML = `<div class="river ${opt().who === "car" ? "road" : ""} ${opt().hl ? "focus" : ""} ${st.locked ? "locked" : ""} ${done ? "done" : ""}">
+    <div class="bank start"><span class="slot">${st.step === 0 ? WALK() + want() : ""}</span></div>
+    ${stones}
+    <div class="bank home"><button class="cell slot homebtn" data-id="home" data-s="${done ? "self" : homeMove && opt().hl ? "move" : "idle"}"><span class="place">${FIN[opt().fin] || "⭐"}</span>${done ? WALK() : ""}${showHint() && hintId === "home" ? `<span class="hand">👆</span>` : ""}</button></div>
+  </div>`;
+  stage.querySelectorAll("[data-id]").forEach((b) => b.addEventListener("click", () => {
+    const id = b.dataset.id;
+    const rowOf = id === "home" ? R : +id.split(":")[0];
+    if (rowOf === st.step) pick(id); else if (!st.marks[id]) nudge();
+  }));
+}
+function render() {
+  const stage = $("stage");
+  stage.style.cssText = tab === "river" ? "display:flex;width:100%;justify-content:center" : "width:100%;display:flex;justify-content:center";
+  $("goal").textContent = opt().n;
+  (st.kind === "path" ? renderPath : renderRiver)(stage);
+  const self = Object.values(st.marks).filter((m) => m === "self").length, total = Object.keys(st.marks).length;
+  $("adult").textContent = total ? `Для взрослого: сам ${self} из ${total}` : "";
+  const fin = $("finish");
+  if (finished()) {
+    setTimeout(() => { fin.classList.add("on"); fin.classList.toggle("big", self === total); }, 700);
+  } else fin.classList.remove("on", "big");
+  armHintTimer();
+}
+function restart() { st = tab === "path" ? newPath() : newRiver(); $("finish").classList.remove("on", "big"); $("notes").innerHTML = NOTES[tab]; render(); }
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+  tab = b.dataset.tab; document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b)); restart();
+}));
+["num", "dist", "size"].forEach((id) => $(id).addEventListener("change", restart));
+["hint", "lock", "hl", "who", "fin"].forEach((id) => $(id).addEventListener("change", render));
+$("restart").addEventListener("click", restart);
+$("again").addEventListener("click", restart);
+if (location.hash === "#river") document.querySelector('[data-tab="river"]').click(); else restart();
+</script>
+</body>
+</html>

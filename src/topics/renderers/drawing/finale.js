@@ -10,6 +10,7 @@ let sharkId = 0;
 let parrotId = 0;
 let carId = 0;
 let houseId = 0;
+let elephantId = 0;
 export function createDrawingFinale(svg, lesson, options = {}) {
   let frame = null, cleanup = null, playing = false;
   const reportPlaying = value => {
@@ -748,6 +749,96 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     }
     frame = requestAnimationFrame(tick); return true;
   }
+  function playElephant(config) {
+    const parts = name => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === name);
+    const colors = svg.querySelector('[data-layer="colors"]');
+    const headColor = [...(colors?.children ?? [])].find(node => node.dataset.finishPart === config.trunk?.headPart);
+    const bodyColor = [...(colors?.children ?? [])].find(node => node.dataset.finishPart === config.trunk?.bodyPart);
+    const trunk = (config.trunk?.parts ?? []).flatMap(parts), tail = (config.tail?.parts ?? []).flatMap(parts);
+    const rays = parts(config.sun?.part);
+    const bounds = String(lesson.viewBox ?? '').trim().split(/\s+/).map(Number);
+    if (!headColor || !bodyColor || !trunk.length || !tail.length || !rays.length ||
+      !Number.isFinite(config.trunk?.root) || !Number.isFinite(config.tail?.root) ||
+      !config.trunk?.lowerShape || config.sun?.centre?.length !== 2 || !config.sun.centre.every(Number.isFinite) ||
+      bounds.length !== 4 || !bounds.every(Number.isFinite) || bounds[2] <= 0 || bounds[3] <= 0) return false;
+    const make = (tag, attrs, parent) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      parent?.append(node); return node;
+    };
+    const layer = make('g', { 'data-finale': 'elephant-play', 'aria-hidden': 'true', 'pointer-events': 'none' });
+    const prefix = `elephant-${++elephantId}`, defs = make('defs', {}, layer);
+    const [x, y, width, height] = bounds;
+    const copy = (nodes, id) => {
+      const group = make('g', { id, fill: 'none', stroke: '#26352d', 'stroke-width': 3.5,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, defs);
+      for (const node of nodes) group.append(node.cloneNode(true));
+      const ids = new Map([...group.querySelectorAll('[id]')].map(node => [node.id, `${id}-${node.id}`]));
+      for (const node of group.querySelectorAll('*')) {
+        node.removeAttribute('data-finish-part'); node.removeAttribute('data-finish-actor');
+        for (const attr of [...node.attributes]) {
+          if (attr.name === 'id') node.setAttribute('id', ids.get(attr.value));
+          else node.setAttribute(attr.name, attr.value.replace(/url\(#([^)]+)\)/g, (all, key) => ids.has(key) ? `url(#${ids.get(key)})` : all));
+        }
+      }
+      return group;
+    };
+    // Rebuild the small chest area hidden by the original trunk using the
+    // drawing's actual grey pencil texture, sampled lower on the same body.
+    copy([bodyColor], `${prefix}-body-texture`);
+    const patchMask = make('mask', { id: `${prefix}-chest`, maskUnits: 'userSpaceOnUse', x: x-32, y: config.trunk.root, width: width+64, height: y+height-config.trunk.root+32 }, defs);
+    // Cover the former outline's antialiasing margin as well as its fill.
+    make('path', { d: config.trunk.lowerShape, fill: 'white', stroke: 'white', 'stroke-width': 12, 'stroke-linejoin': 'round' }, patchMask);
+    const patch = make('g', { 'data-elephant-chest': '', mask: `url(#${prefix}-chest)` }, layer);
+    make('rect', { x: x-32, y: config.trunk.root, width: width+64, height: y+height-config.trunk.root+32, fill: '#fffefa', stroke: 'none' }, patch);
+    make('use', { href: `#${prefix}-body-texture`, transform: `translate(0 ${-(config.trunk.textureOffset ?? 95)})` }, patch);
+    const rig = (nodes, name, axis, root) => {
+      const id = `${prefix}-${name}`; copy(nodes, id);
+      const stillId = `${id}-still`, moveId = `${id}-move`;
+      const still = make('clipPath', { id: stillId, clipPathUnits: 'userSpaceOnUse' }, defs);
+      const move = make('clipPath', { id: moveId, clipPathUnits: 'userSpaceOnUse' }, defs);
+      // Both affine bends fix the whole seam, so the two sides meet exactly.
+      if (axis === 'y') {
+        make('rect', { x: x-64, y: y-64, width: width+128, height: root-y+64 }, still);
+        make('rect', { x: x-64, y: root, width: width+128, height: y+height-root+64 }, move);
+      } else {
+        make('rect', { x: x-64, y: y-64, width: root-x+64, height: height+128 }, still);
+        make('rect', { x: root, y: y-64, width: x+width-root+64, height: height+128 }, move);
+      }
+      make('use', { href: `#${id}`, 'clip-path': `url(#${stillId})` }, layer);
+      const moving = make('g', { 'data-elephant-motion': name }, layer);
+      make('use', { href: `#${id}`, 'clip-path': `url(#${moveId})` }, moving);
+      return moving;
+    };
+    const trunkMotion = rig([headColor, ...trunk], 'trunk', 'y', config.trunk.root);
+    // Pencil hatching remains on its original white paper, even over the
+    // reconstructed chest. Otherwise two grey textures would darken it.
+    trunkMotion.insertBefore(make('path', { d: config.trunk.lowerShape, fill: '#fffefa', stroke: 'none', 'data-elephant-trunk-paper': '' }), trunkMotion.firstChild);
+    const tailMotion = rig(tail, 'tail', 'x', config.tail.root);
+    const originals = [headColor, ...trunk, ...tail].map(node => [node, node.getAttribute('visibility')]);
+    const transforms = rays.map(node => [node, node.getAttribute('transform')]);
+    for (const [node] of originals) node.setAttribute('visibility', 'hidden');
+    svg.insertBefore(layer, svg.querySelector('[data-layer="drawing"]'));
+    cleanup = () => {
+      for (const [node, value] of originals) { if (value === null) node.removeAttribute('visibility'); else node.setAttribute('visibility', value); }
+      for (const [node, value] of transforms) { if (value === null) node.removeAttribute('transform'); else node.setAttribute('transform', value); }
+      layer.remove();
+    };
+    let elapsed = 0, last = performance.now();
+    const duration = config.duration ?? 6.4;
+    function tick(now) {
+      elapsed += Math.min(64, now-last); last = now; const t = elapsed/1000;
+      const envelope = smooth(t/.65)*(1-smooth((t-duration+.9)/.9));
+      const sway = (config.trunk.amplitude ?? .3)*envelope*Math.sin(t*2.35);
+      trunkMotion.setAttribute('transform', `matrix(1 0 ${sway} 1 ${-config.trunk.root*sway} 0)`);
+      const wag = (config.tail.amplitude ?? .25)*envelope*Math.sin(t*5.2);
+      tailMotion.setAttribute('transform', `matrix(1 ${wag} 0 1 0 ${-config.tail.root*wag})`);
+      const [cx, cy] = config.sun.centre, angle = 360*smooth(t/duration);
+      for (const node of rays) node.setAttribute('transform', `rotate(${angle} ${cx} ${cy})`);
+      if (t >= duration) { stop(); return; } frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick); return true;
+  }
   function playPerchedParrot(config) {
     const parts = name => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === name);
     const feathers = (config.crest ?? []).map(part => ({ ...part, nodes: parts(part.part), axis: 'y' }));
@@ -843,6 +934,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
+    if (config?.type === 'elephant-play') return playElephant(config);
     if (config?.type === 'perched-parrot') return playPerchedParrot(config);
     if (config?.type === 'shark-swim') return playShark(config);
     if (config?.type === 'boy-smile') return playBoySmile(config);

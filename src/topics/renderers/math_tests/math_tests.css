@@ -1,4 +1,4 @@
-/* «Контрольные по математике» (math_tests). Looks like the «Печатные буквы» constructor (cream
+/* «Листы по математике» (math_tests). Looks like the «Печатные буквы» constructor (cream
    strips, teal accent, the block tier in blue), its own `mt-` classes. Screen-edge bars reserve the
    iOS safe areas (--app-safe-*). */
 .mt-root {
@@ -49,7 +49,10 @@
 .mt-card-open:hover { border-color: var(--mt-teal); box-shadow: 0 4px 12px rgba(42,107,96,.15); }
 .mt-card-meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--mt-muted); padding: 10px 26px 0 2px; border-top: 1px solid var(--mt-line); }
 .mt-card-draft { align-self: flex-start; margin-bottom: 4px; padding: 2px 8px; border-radius: 8px; background: #fff3d6; color: #8a5a00; font-size: 12px; font-weight: 800; }
-.mt-editor-note { flex: 0 0 auto; padding: 10px calc(16px + var(--app-safe-right, 0px)) 10px calc(16px + var(--app-safe-left, 0px)); background: #fff3d6; color: #6b4700; font-size: 14px; font-weight: 600; border-bottom: 1px solid #f0dca8; }
+.mt-editor-note { flex: 0 0 auto; padding: 10px calc(16px + var(--app-safe-right, 0px)) 10px calc(16px + var(--app-safe-left, 0px)); background: #fff3d6; color: #6b4700; font-size: 14px; font-weight: 600; border-bottom: 1px solid #f0dca8; display: flex; align-items: flex-start; gap: 10px; }
+.mt-editor-note > span { flex: 1 1 auto; }
+.mt-editor-note-close { flex: 0 0 auto; width: 36px; height: 36px; margin: -6px -8px -6px 0; border: none; border-radius: 10px; background: transparent; color: #6b4700; font-size: 26px; line-height: 1; font-weight: 600; cursor: pointer; }
+.mt-editor-note-close:hover { background: rgba(107,71,0,.08); }
 .mt-card-meta b { font-size: 15.5px; color: var(--mt-ink); }
 .mt-card-meta .mt-card-score { font-size: 13px; color: var(--mt-teal-dark); }
 .mt-card-group { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1f7a6f; }
@@ -173,7 +176,7 @@
    teal as the selected block's outline on the canvas. Inside it, fields and cards turn white to stay readable. */
 .mt-dock { position: relative; background: var(--mt-strip); border-top: 3px solid var(--mt-teal); box-shadow: 0 -10px 24px rgba(30,40,38,.22); }
 .mt-dock::before { content: ""; position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #c9bfa8; pointer-events: none; }
-.mt-dock-toggle { padding-top: 8px; }
+.mt-dock-toggle { padding-top: 8px; touch-action: none; user-select: none; -webkit-user-select: none; } /* pulled by a finger */
 .mt-dock-toggle b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; margin: 0 2px; border-radius: 13px; background: var(--mt-teal); color: #fff; font-size: 14px; }
 .mt-dock-body { border-top-color: #e0d6c0; }
 .mt-dock .mt-insp-acts, .mt-dock .mt-seg, .mt-dock .mx-typical, .mt-dock .mx-legend, .mt-dock .mx-sheet { background: #fff; }
@@ -201,8 +204,12 @@
 .mt-progress { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; opacity: .9; }
 .mt-progress-bar { width: 140px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.3); overflow: hidden; display: block; }
 .mt-progress-bar span { display: block; height: 100%; background: #fff; border-radius: 4px; transition: width .2s; }
+/* video prize zone (SolveView `zone`): room for a mistake / one more loses it / lost on this sheet — muted, not alarm red */
+.mt-progress-bar.is-ok span { background: #9be6a4; }
+.mt-progress-bar.is-edge span { background: #ffbe55; }
+.mt-progress-bar.is-lost span { background: #d9a0a0; }
 .mt-solve-body { flex: 1 1 auto; min-height: 0; display: flex; }
-.mt-canvas--solve { align-items: center; padding: 8px; } /* the sheet is laid out for this width (SolveView: width − 16) */
+.mt-canvas--solve { align-items: center; padding: 8px; touch-action: manipulation; } /* iOS takes a quick second tap for zooming: a double tap empties a box (SolveView tapBlank) */ /* the sheet is laid out for this width (SolveView: width − 16) */
 .mt-solve--phone .mt-canvas--solve { padding: 8px; }
 .mt-solve--phone .mt-progress-bar { width: 90px; }
 .mt-blank { cursor: pointer; }
@@ -212,6 +219,7 @@
 .mt-score-num { font-size: 44px; line-height: 1; color: #1f7a6f; }
 .mt-score-num span { font-size: 22px; color: var(--mt-muted); }
 .mt-score-sub { font-size: 14px; font-weight: 700; color: var(--mt-muted); }
+.mt-prize-need { display: block; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--mt-muted); }
 .mt-prize { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 22px; border-radius: 16px; border: 2px solid #b5651d; background: #f4a340; color: #fff; font-weight: 900; font-size: 16px; box-shadow: 0 3px 0 #b5651d; cursor: pointer; animation: mt-prize-in .35s ease-out; }
 .mt-prize svg { width: 24px; height: 24px; }
 @keyframes mt-prize-in { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -224,40 +232,6 @@
 /* keypad */
 .mt-phone-actions { flex: 0 0 auto; display: flex; gap: 10px; justify-content: center; padding: 10px calc(12px + var(--app-safe-right, 0px)) calc(12px + var(--app-safe-bottom, 0px)) calc(12px + var(--app-safe-left, 0px)); background: #fff; border-top: 1px solid var(--mt-line); }
 .mt-phone-actions > * { flex: 1 1 0; }
-
-/* ---------- keypad (interim; brief: docs/math-tests-keypad-brief.md) ----------
-   Stands clear of the bottom edge (28px + the safe area): on some Android tablets the system Back and
-   menu buttons sit right under it. «Стереть» on top of the right column, «Дальше» under it (owner, 2026-12-01). */
-/* the keypad (2026-12-01): white keys with a soft 3D edge that sinks when pressed, upright Nunito digits,
-   pictograms for the service keys; teal only for «Дальше» and the active sign group */
-.mt-pad { flex: 0 0 auto; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 14px calc(14px + var(--app-safe-right, 0px)) calc(30px + var(--app-safe-bottom, 0px)) calc(14px + var(--app-safe-left, 0px)); background: #f4f2ec; border-top: 1px solid var(--mt-line); }
-.mt-pad-digits { display: grid; grid-template-columns: repeat(5, 64px); grid-auto-rows: 64px; gap: 10px; }
-.mt-pad-signs { display: grid; grid-template-columns: repeat(var(--mt-sign-cols, 2), 64px); grid-auto-rows: 64px; gap: 10px; }
-.mt-pad-side { display: grid; grid-template-columns: 92px; grid-auto-rows: 64px; gap: 10px; }
-.mt-key { display: grid; place-items: center; height: 100%; padding: 0; border: 0; border-radius: 16px; background: #fff; color: var(--mt-ink); font: 900 30px/1 Nunito, system-ui, sans-serif; box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6, 0 4px 10px rgba(30,40,38,.06); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .06s, box-shadow .06s, background .12s; }
-.mt-key:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #dde5e3, 0 0 0 #cfd9d6; }
-.mt-key:disabled { opacity: .3; cursor: default; box-shadow: inset 0 0 0 1.5px #dde5e3; }
-.mt-key--sign { color: var(--mt-teal-dark); font-size: 32px; }
-.mt-key--sign.is-active { background: var(--mt-teal-soft); box-shadow: inset 0 0 0 2px var(--mt-teal), 0 3px 0 #a9cfc8; }
-.mt-key--next { background: var(--mt-teal); color: #fff; box-shadow: 0 3px 0 var(--mt-teal-dark), 0 4px 10px rgba(42,107,96,.25); }
-.mt-key--next:active:not(:disabled) { box-shadow: 0 0 0 var(--mt-teal-dark); }
-.mt-key--erase { color: #45524f; background: #fbfbf9; }
-.mt-key svg { width: 34px; height: 34px; }
-/* phone and a tablet held upright: one grid — 1 2 3 4 5 «Стереть» / 6 7 8 9 0 «Дальше» (swapped by the owner, 2026-12-01) / the signs, if the sheet
-   has them, as a row of their own (five signs beside ten digits came out 30 px wide — no finger hits that) */
-.mt-solve--phone .mt-pad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr); grid-auto-rows: 56px; gap: 7px; box-sizing: border-box;
-  /* the strip is full width; the keys stay within 540 px in the middle (an upright tablet) */
-  padding: 10px max(calc(10px + var(--app-safe-right, 0px)), calc((100% - 540px) / 2)) calc(26px + var(--app-safe-bottom, 0px)) max(calc(10px + var(--app-safe-left, 0px)), calc((100% - 540px) / 2)); }
-.mt-solve--phone .mt-pad-digits, .mt-solve--phone .mt-pad-side { display: contents; }
-.mt-solve--phone .mt-key--digit:nth-child(-n+5) { grid-row: 1; }
-.mt-solve--phone .mt-key--digit:nth-child(n+6) { grid-row: 2; }
-.mt-solve--phone .mt-key--erase { grid-row: 1; grid-column: 6; }
-.mt-solve--phone .mt-key--next { grid-row: 2; grid-column: 6; }
-.mt-solve--phone .mt-pad-signs { grid-row: 3; grid-column: 1 / -1; display: flex; justify-content: center; gap: 7px; }
-.mt-solve--phone .mt-pad-signs .mt-key { flex: 0 1 64px; height: 56px; }
-.mt-solve--phone .mt-key { font-size: 27px; border-radius: 14px; }
-.mt-solve--phone .mt-key--sign { font-size: 30px; }
-.mt-solve--phone .mt-key svg { width: 30px; height: 30px; }
 
 /* «Выйти из контрольной?» — «Решать дальше» is the big default, «Выйти» the quiet one */
 .mt-exit-card { text-align: center; gap: 12px; }
@@ -279,6 +253,20 @@
 /* the paper and its legend are one piece: the legend hangs right under the paper, as wide as it (owner, 2026-12-02) */
 .mx-sheet { display: flex; flex-direction: column; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--mt-line); overflow: hidden; }
 .mx-sheet > .mx-page { border-radius: 0; }
+.mx-sample { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; border-top: 1px solid var(--mt-line); }
+.mx-sample-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+.mx-sample-ctl { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.mx-pick { position: relative; display: inline-flex; flex: none; margin: 0; }
+.mx-pick select { width: auto; max-width: 100%; margin: 0; box-shadow: none; appearance: none; -webkit-appearance: none; min-height: 34px; padding: 0 28px 0 12px; border: 0; border-radius: 999px; background: var(--mt-teal-soft); color: var(--mt-teal-dark); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.mx-pick--cols select { padding-left: 34px; }
+.mx-pick--cols::before { content: ""; position: absolute; left: 12px; top: 50%; width: 3px; height: 14px; margin-top: -7px; border-radius: 1px; background: var(--mt-teal-dark); box-shadow: 6px 0 0 var(--mt-teal-dark), 12px 0 0 var(--mt-teal-dark); opacity: .6; pointer-events: none; }
+.mx-pick::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid var(--mt-teal-dark); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+.mx-sample-more { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: var(--mt-teal-soft); color: var(--mt-teal-dark); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.mx-sample-more svg { width: 20px; height: 20px; }
+.mx-sample-more:active svg { transform: rotate(90deg); }
+.mx-sample-t { font-size: 11.5px; font-weight: 800; color: var(--mt-muted); }
+.mx-sample-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; }
+.mx-sample-svg { display: block; max-width: 100%; height: auto; }
 .mx-sheet > .mx-legend { border-radius: 0; box-shadow: none; border-top: 1px solid var(--mt-line); }
 .mx-typical, .mx-legend { border-radius: 12px; background: var(--mt-strip); }
 .mx-legend { background: #fff; box-shadow: 0 0 0 1px var(--mt-line); }
@@ -298,6 +286,7 @@
   background-color: #fff; box-shadow: inset 0 0 0 1px var(--mt-line);
   background-image: linear-gradient(#c9dcee 1px, transparent 1px), linear-gradient(90deg, #c9dcee 1px, transparent 1px);
   background-size: var(--mx-r) var(--mx-r); }
+.mx-page-in { position: absolute; top: 0; bottom: 0; }
 .mx-page button { font: inherit; -webkit-tap-highlight-color: transparent; }
 .mx-cell { position: absolute; width: calc(var(--mx-r) - 6px); height: calc(var(--mx-r) - 6px); margin: 3px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: Primo, cursive !important; font-size: calc(var(--mx-r) * .64); color: var(--mt-ink); }
 .mx-cell small { font-family: Nunito, system-ui, sans-serif; font-size: calc(var(--mx-r) * .3); font-weight: 900; margin-right: 1px; }
@@ -307,6 +296,14 @@
 .mx-cell--opt { background: repeating-linear-gradient(135deg, var(--mt-teal-soft) 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 2px #bfe0d9; }
 .mx-cell--add { background: transparent; border: 2px dashed #cdd8e2; }
 .mx-cell--add:hover { border-color: var(--mt-teal); }
+/* «добавить разряд» / «добавить знак и число»: the dashed blank with a light chevron the way it grows — left / down (owner, 2026-12-09) */
+.mx-cell--add::after, .mx-chip--add::after, .mx-m--add::after, .mx-m--addchip::after { content: ""; width: 26%; height: 26%; border: solid #8cc3b9; border-width: 0 0 2.5px 2.5px; border-radius: 1px; }
+.mx-cell--add::after { transform: translateX(15%) rotate(45deg); }
+.mx-chip--add::after { width: 30%; height: 30%; transform: translateY(-18%) rotate(-45deg); }
+.mx-m--add::after { transform: translateX(15%) rotate(45deg); border-width: 0 0 2px 2px; }
+.mx-m--addchip::after { width: 30%; height: 30%; transform: translateY(-18%) rotate(-45deg); border-width: 0 0 2px 2px; }
+.mx-cell--add:hover::after, .mx-chip--add:hover::after { border-color: var(--mt-teal); }
+.mx-m--add, .mx-m--addchip { display: inline-grid; place-items: center; }
 .mx-cell--win { background: #dbe8ff; color: #1d4ed8; }
 .mx-cell--win.mx-cell--any::after, .mx-cell--win.mx-cell--opt::after { background: #1d4ed8; }
 .mx-cell--win.mx-cell--opt { background: repeating-linear-gradient(135deg, #dbe8ff 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 2px #b9cdf5; }
@@ -321,6 +318,8 @@
 .mx-rg--with { background: var(--mt-teal); color: #fff; box-shadow: 0 2px 5px rgba(42,107,96,.3); }
 .mx-rg--any { background: transparent; color: var(--mt-teal-dark); }
 .mx-tog { position: absolute; width: calc(var(--mx-r) * .78); height: calc(var(--mx-r) * .78); margin: calc(var(--mx-r) * -.39) 0 0 calc(var(--mx-r) * -.39); padding: 0; border-radius: 50%; border: 2px dashed #9db4f5; background: #fff; color: #9db4f5; display: grid; place-items: center; font-weight: 900; font-size: calc(var(--mx-r) * .42); cursor: pointer; z-index: 2; }
+.mx-tog:not(.is-on) { border-color: #b9c8ea; }
+.mx-tog:not(.is-on):hover { border-color: #1d4ed8; }
 .mx-tog.is-on { border: 2px solid #1d4ed8; background: #1d4ed8; color: #fff; box-shadow: 0 2px 6px rgba(29,78,216,.35); }
 .mx-toghead { position: absolute; text-align: center; font-size: calc(var(--mx-r) * .23); font-weight: 800; line-height: 1.15; color: #1d4ed8; }
 
@@ -358,6 +357,7 @@
 .mx-m--opt { background: repeating-linear-gradient(135deg, var(--mt-teal-soft) 0 4px, #fff 4px 8px); box-shadow: inset 0 0 0 1.5px #bfe0d9; }
 .mx-m--add { border: 2px dashed #cdd8e2; }
 .mx-m--win { background: #dbe8ff; color: #1d4ed8; }
+.mx-m--win::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #1d4ed8; opacity: .7; }
 .mx-m--chip { border-radius: 50%; box-shadow: inset 0 0 0 2px var(--mt-teal); color: var(--mt-teal-dark); font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 15px; }
 .mx-m--rel { border-radius: 50%; background: var(--mt-teal-dark); color: #fff; font-family: Nunito, system-ui, sans-serif; font-weight: 900; font-size: 14px; }
 .mx-m--addchip { border-radius: 50%; border: 2px dashed #cdd8e2; }
@@ -397,3 +397,15 @@
 .mt-check-mode { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
 .mt-check-mode .mt-seg { flex: 0 1 420px; background: #fff; border: 1.5px solid var(--mt-line); }
 .mt-check-mode .mt-seg button.is-on { background: var(--mt-teal); color: #fff; }
+/* «Сброшено · Вернуть» (2026-12-06): the dropped sheet can be brought back until it is solved again */
+.mt-draft--dropped { background: #f4f2ec; border-style: dashed; border-color: #d3cab4; }
+/* «Свой пример» — the first item of the «Блок» menu: build the mask from scratch */
+.mt-picker-item--own { border-color: var(--mt-teal); background: var(--mt-teal-soft); }
+/* «До конца страницы» under the count stepper (2026-12-06) */
+.mt-field:has(.mt-fill-btn) { flex-wrap: wrap; }
+.mt-fill-btn { flex: 1 0 100%; min-height: 36px; border: 1.5px dashed var(--mt-teal); border-radius: 10px; background: #fff; color: var(--mt-teal-dark); font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.mt-fill-btn:hover { background: var(--mt-teal-soft); }
+
+/* «Сохранить PDF» / «Открыть PDF» side by side (2026-12-07) */
+.mt-pdf-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.mt-pdf-acts > button { flex: 1 1 140px; }

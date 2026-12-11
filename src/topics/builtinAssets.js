@@ -772,7 +772,7 @@ const BUILTIN_ASSETS = {
   <rect x="104" y="67" width="8" height="8" rx="2" fill="#60a5fa" stroke="#2563eb" stroke-width="1"/>
   <rect x="114" y="67" width="8" height="8" rx="2" fill="#60a5fa" stroke="#2563eb" stroke-width="1"/>
 </svg>`,
-  // «Контрольные по математике» (math_tests): a notebook sheet in cells with a framed task,
+  // «Листы по математике» (math_tests): a notebook sheet in cells with a framed task,
   // answers in boxes and a green check (2026-11-11).
   "media/avatar_math_tests.svg": `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">

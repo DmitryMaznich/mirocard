@@ -8,6 +8,7 @@ import { api } from "@/core/api";
 import { flushQueue } from "@/core/syncApi";
 import { aggregateStatistics } from "../../../shared/session-statistics.mjs";
 import { formatDate } from "@/shared/utils/format";
+import { changedRows, normalizeLevels } from "@/shared/utils/levelsParam.js";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import "./statistics.css";
 import { useTopicUiPreview } from "@/core/topicUiPreview";
@@ -46,7 +47,9 @@ function Conditions({ group, topic }) {
   const definitions = topic?.modes?.find(mode => mode.id === group.modeId)?.params ?? {};
   const entries = Object.entries(group.conditions.params ?? {});
   const visible = entries.filter(([key]) => paramLabels()[key] || setupText(definitions[key]?.label));
-  const displayValue = (key, value) => setupLabels(definitions[key]?.labels)?.[value] ?? (key === "distractorLevel" ? { easy: tr("stats.low"), medium: tr("stats.medium"), hard: tr("stats.high") }[value] ?? labelValue(value) : labelValue(value));
+  // «Сложность» (levels): «Уровень 3», plus «изменён» when rows were changed by hand
+  const levelsValue = (def, value) => { const v = normalizeLevels(def, value); return `${tr("setup.levels.level", { n: v.level })}${changedRows(def, v).length ? ` · ${tr("setup.levels.changed")}` : ""}`; };
+  const displayValue = (key, value) => definitions[key]?.type === "levels" ? levelsValue(definitions[key], value) : setupLabels(definitions[key]?.labels)?.[value] ?? (key === "distractorLevel" ? { easy: tr("stats.low"), medium: tr("stats.medium"), hard: tr("stats.high") }[value] ?? labelValue(value) : labelValue(value));
   const selectedText = topic?.texts?.find(item => item.id === group.conditions.textId);
   const material = (group.conditions.conceptIds ?? []).map(id => {
     const card = topic?.cards?.find(item => item.conceptId === id || item.id === id);

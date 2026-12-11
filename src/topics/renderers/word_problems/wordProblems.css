@@ -1,0 +1,153 @@
+/* «Задачи» (word_problems) — deck 0.6.0 (owner 2026-12-11, mockup docs/mockups/word-problems-hints-2026-12-11/).
+   Every class is prefixed wq- (the deck CSS is global). The renderer picks the layout from its own width:
+   .wq-ph (phone) and .wq-tab.wq-port (portrait tablet): one column — picture (real 2 : 1), text, «Решение:», the big
+   example, «Ответ:», keypad at the bottom; .wq-tab (landscape): picture and text on the left, solution and keypad on the right.
+   Owner's rules: no red, no shaking, slow predictable motion; green only for "right"; orange/blue only for «больше/меньше»;
+   the cell being filled is violet and blinks 4 times (the «Столбик» cue), the question hangs over it in a bubble. */
+
+.wq-wp {
+  flex: 1; width: 100%; min-height: 0; height: 100%;
+  --paper: #fffdf9; --line: #ebe4d6; --ink: #1d2a3a; --ink-soft: #5d6b69;
+  --teal: #2f7d72; --teal-dark: #24625a; --teal-soft: #e4f2ee;
+  --ok: #16a34a; --ok-ink: #15803d; --ok-soft: #effaf2;
+  --more: #c9721b; --more-bg: #fde3c0; --more-soft: #fff1de;
+  --less: #3566b8; --less-bg: #d9e6fa; --less-soft: #eef3fc;
+  --vio: #7c3aed; --vio-soft: #ede9fe; --vio-ring: #ddd6fe; --vio-ink: #5b21b6; --vio-bub: #f5f3ff; --vio-line: #a78bfa;
+  --here: #fff0bf; --here-ring: #f3d36b;
+  /* phone sizes */
+  --tf: 19px; --hf: 15px; --pf: 15px; --ef: 50px; --cw: 58px; --ch: 62px; --xg: 4px;
+  --bub: 80px; --ansgap: 26px; --key: 52px; --gap: 10px;
+  position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink);
+  font-family: Nunito, system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+}
+.wq-wp.wq-tab { --tf: 28px; --hf: 21px; --pf: 20px; --ef: 76px; --cw: 88px; --ch: 92px; --xg: 6px; --bub: 96px; --ansgap: 40px; --key: 58px; --gap: 18px; }
+.wq-wp.wq-tab.wq-port { --tf: 30px; --hf: 22px; --pf: 21px; --ef: 90px; --cw: 104px; --ch: 108px; --bub: 100px; --ansgap: 56px; --key: 62px; }
+.wq-wp * { box-sizing: border-box; }
+.wq-wp button { font: inherit; color: inherit; }
+
+/* ---------- layout ---------- */
+.wq-wp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wq-wp-scroll { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--gap); padding: 10px 14px 14px; }
+.wq-wp.wq-port .wq-wp-scroll { padding: 18px 28px 18px; }
+.wq-wp.wq-tab:not(.wq-port) .wq-wp-body { flex-direction: row; gap: 22px; padding: 16px 20px; }
+.wq-wp.wq-tab:not(.wq-port) .wq-wp-left { flex: 0 0 auto; width: min(48%, 620px); min-height: 0; overflow: auto; }
+.wq-wp.wq-tab:not(.wq-port) .wq-wp-right { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- the problem: picture (real 2 : 1, never cropped), then the text ---------- */
+.wq-wp-story { display: flex; flex-direction: column; gap: var(--gap); }
+.wq-wp-scene { position: relative; align-self: center; width: 100%; border-radius: 16px; overflow: hidden; background: #efe9dd; }
+.wq-wp-scene svg { display: block; width: 100%; height: auto; }
+/* one column: the picture keeps 2 : 1 and is no taller than a third of the screen */
+.wq-wp.wq-port .wq-wp-scene, .wq-wp.wq-ph .wq-wp-scene { width: min(100%, 64vh); }
+.wq-wp-scene .wq-chip { position: absolute; top: 8px; left: 8px; padding: 2px 10px; border-radius: 9px; background: rgba(255,255,255,.88); color: #2f5b57; font-weight: 900; font-size: 14px; }
+.wq-wp.wq-tab .wq-wp-scene .wq-chip { font-size: 16px; top: 10px; left: 10px; }
+.wq-wp-scene .wq-again { position: absolute; top: 8px; right: 8px; padding: 2px 10px; border: 0; border-radius: 9px; background: rgba(255,255,255,.88); color: var(--teal); font-weight: 800; font-size: 14px; cursor: pointer; display: none; }
+.wq-wp-scene.wq-after .wq-again { display: block; }
+.wq-it { transition: transform .9s cubic-bezier(.45,.1,.3,1), opacity .9s; }
+.wq-gh { opacity: 0; transition: opacity .5s .55s; }
+.wq-wp-scene.wq-after .wq-gh { opacity: 1; }
+.wq-bd { opacity: 0; transition: opacity .3s; }
+.wq-wp-scene.wq-count .wq-bd { opacity: 1; }
+
+.wq-wp-text { font-size: var(--tf); line-height: 1.42; }
+.wq-wp-text p { display: inline; margin: 0; }
+.wq-wp-text p + p::before { content: " "; }
+.wq-wp-q { font-weight: 800; }
+.wq-nw { white-space: nowrap; }
+/* numbers are typed on the keypad: in the text they are plain bold numbers; one lights up only after a wrong number */
+.wq-tok { padding: 0 .08em; border-radius: .3em; font-weight: 900; transition: background .25s, box-shadow .25s; }
+.wq-tok.wq-here { background: var(--here); box-shadow: 0 0 0 .14em var(--here-ring); }
+
+/* ---------- the solution: «Решение:», the big example, «Ответ:» a line below — as in a school notebook ---------- */
+.wq-wp-sol { position: relative; }
+.wq-wp-h { font-size: var(--tf); font-weight: 800; color: var(--ink); }
+.wq-ex { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--xg);
+  margin-top: calc(var(--bub) + var(--wq-push, 0px)); font-size: var(--ef); font-weight: 900; line-height: 1; transition: margin-top .25s; }
+.wq-c { flex: none; width: var(--cw); height: var(--ch); display: grid; place-items: center; }
+.wq-wp .wq-fld { width: 100%; height: 100%; display: grid; place-items: center; padding: 0; border: 2.5px solid #d4d9d3; border-radius: 16px; background: #fff;
+  font-size: var(--ef); font-weight: 900; line-height: 1; color: var(--ink); cursor: pointer; touch-action: manipulation;
+  transition: border-color .2s, background .2s, color .2s; }
+.wq-wp .wq-fld[data-k="sign"]:empty { border-style: dashed; }
+/* the cell being filled: violet, blinks 4 times when it becomes active, then stays lit (column_addition's cue) */
+.wq-wp .wq-fld.wq-on { border: 2.5px solid var(--vio); background: var(--vio-soft); box-shadow: 0 0 0 3px var(--vio); animation: wq-pulse 1.1s ease-in-out 4; }
+@keyframes wq-pulse { 0%, 100% { box-shadow: 0 0 0 3px var(--vio); } 50% { box-shadow: 0 0 0 10px var(--vio-ring), 0 0 0 3px var(--vio); } }
+/* a typed number stands like a written one: no frame */
+.wq-wp .wq-fld.wq-set:not(.wq-on):not(.wq-nope) { border-color: transparent; background: transparent; }
+.wq-wp .wq-fld.wq-nope { border-color: #c9cfcc; background: #eceeed; color: #7d8886; }
+.wq-wp-sol.wq-win .wq-fld.wq-set, .wq-wp-sol.wq-win .wq-eqs { color: var(--ok-ink); }
+.wq-fld.wq-arrive { animation: wq-arrive .7s cubic-bezier(.3,.7,.3,1); }
+@keyframes wq-arrive { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.06); opacity: 1 } 100% { transform: none } }
+.wq-eqs { font-size: var(--ef); font-weight: 900; }
+
+/* the bubble with the question over the cell being filled (left and the tail set by the renderer) */
+.wq-bub { position: absolute; bottom: calc(100% + 18px); left: 0; z-index: 2; padding: 9px 18px; border: 3px solid var(--vio-line); border-radius: 24px;
+  background: var(--vio-bub); color: var(--vio-ink); font-size: var(--hf); font-weight: 800; line-height: 1.2; white-space: nowrap;
+  box-shadow: 0 7px 0 -2px #e4dcfd, 0 10px 20px rgba(124,58,237,.14); animation: wq-bub-in .3s ease-out; }
+.wq-bub::after { content: ""; position: absolute; top: 100%; left: var(--wq-tail, 50%); width: 18px; height: 18px; background: var(--vio-bub);
+  border-right: 3px solid var(--vio-line); border-bottom: 3px solid var(--vio-line); border-radius: 0 0 6px 0; transform: translate(-50%, -45%) rotate(45deg); }
+.wq-wp.wq-ph .wq-bub { bottom: calc(100% + 13px); padding: 7px 12px; border-width: 2.5px; border-radius: 18px; }
+.wq-wp.wq-ph .wq-bub::after { width: 13px; height: 13px; border-width: 0 2.5px 2.5px 0; }
+.wq-bub-t { display: block; text-align: center; }
+@keyframes wq-bub-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* «меньше | больше» inside the bubble */
+.wq-pill { display: flex; margin-top: 8px; border-radius: 999px; overflow: hidden; border: 2px solid var(--vio-ring); background: #fff; }
+.wq-wp .wq-pill .wq-half { flex: 1; border: 0; padding: 9px 22px; font-weight: 900; font-size: var(--pf); cursor: pointer; touch-action: manipulation; transition: background .25s, color .25s; }
+.wq-wp.wq-ph .wq-pill .wq-half { padding: 8px 13px; }
+.wq-wp .wq-pill .wq-half.wq-dn { background: var(--less-soft); color: var(--less); }
+.wq-wp .wq-pill .wq-half.wq-up { background: var(--more-soft); color: var(--more); border-left: 2px solid #e3e6e3; }
+.wq-wp .wq-pill .wq-half:active { filter: brightness(.95); }
+.wq-wp .wq-pill .wq-half.wq-nope { background: #eceeed; color: #9aa4a2; }
+.wq-wp .wq-pill .wq-half.wq-dn.wq-hint { background: var(--less-bg); box-shadow: inset 0 0 0 3px #a8c2ee; }
+.wq-wp .wq-pill .wq-half.wq-up.wq-hint { background: var(--more-bg); box-shadow: inset 0 0 0 3px #f1c48d; }
+
+/* «Ответ:» a line below the example; the answer appears when the example is right */
+.wq-ans { display: flex; align-items: baseline; gap: 14px; margin-top: var(--ansgap); font-size: var(--tf); }
+.wq-ans-v { flex: 0 1 60%; min-width: 0; font-weight: 900; border-bottom: 2.5px solid #d9ddd6; min-height: 1.3em; transition: border-color .6s ease .3s; }
+.wq-ans-v > span { opacity: 0; transition: opacity .6s ease .3s; }
+.wq-wp-sol.wq-win .wq-ans-v, .wq-wp-sol.wq-word .wq-ans-v { border-bottom-color: transparent; }
+.wq-wp-sol.wq-win .wq-ans-v > span, .wq-wp-sol.wq-word .wq-ans-v > span { opacity: 1; }
+.wq-wslot:empty { display: inline-block; vertical-align: -.12em; width: 3.4em; height: 1.05em; border-radius: 9px; border: 2px solid #d9ddd6; background: #fff; }
+.wq-wslot.wq-on:empty { border-color: var(--vio); background: var(--vio-soft); box-shadow: 0 0 0 3px var(--vio-ring); }
+
+/* ---------- keypad (shape of the shared MathNumpad) ---------- */
+.wq-wp-pad { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; background: #efe9dd; padding: 12px 14px 14px; }
+.wq-wp.wq-port .wq-wp-pad { padding: 14px 22px 16px; }
+.wq-wp.wq-tab:not(.wq-port) .wq-wp-pad { margin-top: auto; border-radius: 18px; padding: 14px; }
+.wq-digits { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.wq-wp.wq-port .wq-digits { max-width: 680px; width: 100%; align-self: center; }
+.wq-digits.wq-wait .wq-key { opacity: .35; pointer-events: none; }
+.wq-wp .wq-key { height: var(--key); border: 0; border-radius: 15px; background: #fff; font-weight: 900; font-size: 28px; cursor: pointer; touch-action: manipulation;
+  box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; transition: transform .06s, box-shadow .06s; }
+.wq-wp .wq-key:active { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #dde5e3; }
+.wq-wp .wq-key.wq-erase { grid-row: span 2; height: auto; color: #5d6b69; }
+.wq-wp .wq-key.wq-erase svg { width: 30px; height: 30px; }
+.wq-signs { display: flex; justify-content: center; gap: 14px; }
+.wq-wp .wq-key.wq-sign { width: 120px; height: 76px; font-size: 44px; color: var(--teal-dark); }
+.wq-wp.wq-ph .wq-key.wq-sign { height: 60px; }
+.wq-wp .wq-key.wq-sign.wq-hint { box-shadow: inset 0 0 0 3px var(--teal), 0 3px 0 #a9cfc8; background: var(--teal-soft); }
+.wq-words { display: flex; justify-content: center; flex-wrap: nowrap; gap: 12px; }
+.wq-wp .wq-key.wq-word { flex: 1 1 0; min-width: 0; padding: 0 8px; height: 66px; font-size: 25px; color: var(--ink); transition: opacity .25s, background .25s; }
+.wq-wp.wq-ph .wq-key.wq-word { height: 58px; font-size: 21px; }
+.wq-wp .wq-key.wq-word.wq-nope { opacity: .35; }
+.wq-wp .wq-key.wq-word.wq-hint { box-shadow: inset 0 0 0 3px var(--teal), 0 3px 0 #a9cfc8; background: var(--teal-soft); }
+.wq-wp .wq-go { align-self: center; min-width: 220px; height: 56px; border: 0; border-radius: 16px; background: var(--teal); color: #fff !important; font-weight: 900; font-size: 21px; cursor: pointer; box-shadow: 0 3px 0 var(--teal-dark); }
+.wq-wp.wq-ph .wq-go { height: 50px; }
+.wq-wp .wq-go:disabled { opacity: .4; cursor: default; }
+.wq-wp .wq-go:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wq-it, .wq-gh, .wq-fld, .wq-ex { transition: none !important; }
+  .wq-fld.wq-arrive, .wq-wp .wq-fld.wq-on, .wq-bub { animation: none; }
+}
+
+/* ---------- setup-screen preview (demo): a still frame, nothing reacts ---------- */
+.wq-wp.wq-demo { pointer-events: none; user-select: none; }
+.wq-wp.wq-demo .wq-wp-scene { display: none; }
+.wq-wp.wq-demo, .wq-wp.wq-demo .wq-wp-body { height: auto; flex: none; }
+.wq-wp.wq-demo .wq-wp-scroll { overflow: visible; flex: none; }
+.wq-wp.wq-demo .wq-ex { margin-top: 12px; }
+.wq-wp.wq-demo .wq-fld.wq-on { animation: none; }
+/* Preview: the answer line is shown so the parent sees «Ответ: 7 яблок.» vs «Ответ: 7 ___» (answer in a word). */
+.wq-wp.wq-demo .wq-ans-v { border-bottom-color: transparent; }
+.wq-wp.wq-demo .wq-ans-v > span { opacity: .55; transition: none; }
+.wq-wp.wq-demo .wq-wslot:empty { border-style: dashed; }

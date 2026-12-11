@@ -27,6 +27,9 @@ describe("math_tests: numbers per attempt", () => {
     expect(newTest().locked).toBe(false);
     expect(libraryTest(LIBRARY[0]).locked).toBe(false);
   });
+  it("a new test is an empty sheet — no block of an old kind", () => {
+    expect(newTest().blocks).toEqual([]);
+  });
 
   it("an open test: other numbers per attempt, the same for the same attempt; a locked one as it is", () => {
     const t = libraryTest(LIBRARY[1]);
@@ -64,7 +67,7 @@ describe("math_tests: numbers per attempt", () => {
     const open = (title) => act(async () => el.querySelector(`[aria-label="Решать «${title}»"]`).click());
     const leave = async () => {
       await act(async () => { interceptBack(); });
-      const out = button(el, "Сохранить и выйти");
+      const out = button(el, "Выйти");
       if (out) await act(async () => out.click());
     };
 
