@@ -1,7 +1,8 @@
 /* Числовая дорожка — redesign 2026-12-01 (docs/number-path-review.md,
-   docs/mockups/number-path-2026-12-01/). Math-family palette: pale blue
-   background, white cells, dark ink, blue for "you can go here". Colour is
-   always backed by shape (border width, icons) so it reads without colour too. */
+   docs/mockups/number-path-2026-12-01/, -2026-12-11/). Math-family palette: pale
+   blue background, white cells, dark ink, blue for walked cells. Nothing marks
+   where the car can go (owner, 2026-12-11). Colour is backed by shape (stripes,
+   border width, icons) so it reads without colour too. */
 
 .session-screen.session-screen--number-path {
   background: #eef3fa;
@@ -20,15 +21,11 @@
   --np-ink-soft: #5b677c;
   --np-line: #c7d1e0;
   --np-frame: #d9e2ef;
-  --np-dim-ink: #9aa5b6;
-  --np-dim-cell: #f4f7fb;
   --np-accent: #2563eb;
   --np-accent-deep: #1d40af;
   --np-accent-tint: #dbe7ff;
   --np-passed: #9dbdf6;
   --np-passed-edge: #6f9bea;
-  --np-move: #f59e0b;
-  --np-move-deep: #b45309;
   --np-wrong: #ef4444;
   --np-wrong-tint: #fee2e2;
   --np-goal: #f59e0b;
@@ -133,10 +130,6 @@
   /* Wider cells let the board use the available space on shallow screens. */
   --np-cell-width: min(var(--np-fit-width), calc(2 * var(--np-fit-height)));
   --np-cell-height: min(var(--np-cell-width), var(--np-fit-height));
-  --np-link-offset: 0deg;
-  --np-link-direction: 1;
-  --np-link-inline-step: var(--np-cell-width);
-  --np-link-block-step: var(--np-cell-height);
   display: grid;
   grid-template-columns: repeat(var(--np-display-columns), var(--np-cell-width));
   grid-template-rows: repeat(var(--np-display-rows), var(--np-cell-height));
@@ -183,38 +176,7 @@
   color: var(--np-ink-soft);
 }
 
-/* Focus: everything the child cannot tap now steps back. */
-.number-path__board[data-focus] .number-path__tile[data-state="idle"]:not([data-endpoint]) {
-  background: var(--np-dim-cell);
-  border-color: #e1e7f0;
-  color: var(--np-dim-ink);
-  box-shadow: none;
-}
 
-.number-path__board[data-focus] .number-path__tile[data-state="idle"]:not([data-endpoint]) .number-path__plus {
-  color: var(--np-dim-ink);
-}
-
-/* Where the child can go: still EMPTY (white inside), only a thick amber
-   frame — warm, like the walker's bubble — lifted, two gentle "breaths". A filled
-   cell always means "already walked" (owner, 2026-12-01: a tinted reachable
-   cell read as an answered one). */
-.number-path__tile[data-state="move"] {
-  --np-edge: max(3px, min(6px, calc(var(--np-cell-height) * .06)));
-  background: #fff;
-  border-color: var(--np-move);
-  box-shadow: 0 3px 0 var(--np-move-deep), 0 0 0 calc(var(--np-edge) * .8) rgba(245, 158, 11, .22);
-  animation: np-invite 1.6s ease-in-out 2;
-}
-
-.number-path__tile[data-state="move"]:enabled:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--np-move-deep);
-}
-
-@keyframes np-invite {
-  50% { box-shadow: 0 3px 0 var(--np-move-deep), 0 0 0 calc(var(--np-edge) * 1.8) rgba(245, 158, 11, .16); }
-}
 
 /* Walked cells: solidly filled, so the path itself is the coloured trail. */
 .number-path__tile[data-state="passed"] {
@@ -226,14 +188,22 @@
 
 .number-path__tile[data-state="passed"] .number-path__plus { color: #2a4a9a; }
 
-.number-path__tile[data-state="current"] {
-  background: var(--np-accent-deep);
-  border-color: var(--np-accent-deep);
-  color: #fff;
-  box-shadow: 0 3px 0 #142c78;
+/* Walked after a mistake: pale and striped, so a path found by trying cells
+   one by one looks different from one found by adding. */
+.number-path__tile[data-state="passed"][data-helped] {
+  background: repeating-linear-gradient(135deg, #e8eef8 0 calc(var(--np-cell-height) * .1), #d3ddee 0 calc(var(--np-cell-height) * .2));
+  border-color: #b9c7dd;
+  color: #5d6b84;
 }
 
-.number-path__tile[data-state="current"] .number-path__plus { color: #c7d6ff; }
+.number-path__tile[data-state="passed"][data-helped] .number-path__plus { color: #8391a8; }
+
+.number-path__tile[data-state="current"] {
+  --np-edge: max(3px, min(6px, calc(var(--np-cell-height) * .06)));
+  background: #fff;
+  border-color: var(--np-accent-deep);
+  box-shadow: 0 3px 0 #142c78;
+}
 
 /* The walker: a figure the child knows, standing on its cell and "asking" for
    the number it needs in a bubble. It hops in from the cell it came from. */
@@ -253,6 +223,26 @@
   font-size: calc(var(--np-cell-height) * .62);
   line-height: 1;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
+}
+
+/* The car seen from above turns to where it drives. */
+.number-path__car {
+  display: block;
+  width: calc(var(--np-cell-height) * .46);
+  height: calc(var(--np-cell-height) * .72);
+  transform: rotate(var(--np-heading, 0deg));
+}
+
+.number-path__walker[data-heading="right"] { --np-heading: 90deg; }
+.number-path__walker[data-heading="down"] { --np-heading: 180deg; }
+.number-path__walker[data-heading="left"] { --np-heading: 270deg; }
+
+/* A far cell: the figure wobbles — "I can't get there". */
+.number-path__walker-figure[data-nudge] { animation: np-wobble .5s ease; }
+
+@keyframes np-wobble {
+  20%, 60% { transform: rotate(-12deg); }
+  40%, 80% { transform: rotate(12deg); }
 }
 
 .number-path__walker[data-from] { animation: np-hop .45s cubic-bezier(.3, .7, .4, 1); }
@@ -307,26 +297,6 @@
 
 .number-path__tile[data-state="current"] .number-path__sum { visibility: hidden; }
 
-/* Hint: a hand under the next cell of the path. */
-.number-path__hand {
-  position: absolute;
-  z-index: 6;
-  left: 50%;
-  bottom: calc(var(--np-cell-height) * -.34);
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  font-size: max(18px, calc(var(--np-cell-height) * .42));
-  line-height: 1;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
-  animation: np-point 1s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes np-point { 50% { transform: translate(-50%, -18%); } }
-
-.number-path__tile[data-hint] {
-  box-shadow: 0 3px 0 var(--np-move-deep), 0 0 0 calc(var(--np-edge) * 1.6) rgba(245, 158, 11, .35);
-}
 
 /* Wrong sum: red frame, a short shake, "= 6" above; gone after about a second. */
 .number-path__tile[data-state="wrong"] {
@@ -360,8 +330,8 @@
   pointer-events: none;
 }
 
-/* School (start) and home (finish): pictures, never words or flags. */
-.number-path__tile[data-endpoint]:not([data-state="current"]) {
+/* The finish: a picture (petrol station / home), never words or a flag. */
+.number-path__tile[data-endpoint="finish"]:not([data-state="current"]) {
   grid-template-rows: 1.25fr 1fr;
   align-content: center;
   gap: 0;
@@ -374,13 +344,13 @@
   align-self: end;
 }
 
-.number-path__tile[data-endpoint]:not([data-state="current"]) .number-path__sum {
+.number-path__tile[data-endpoint="finish"]:not([data-state="current"]) .number-path__sum {
   order: 2;
   font-size: .62em;
   align-self: start;
 }
 
-/* Under the walker the place moves to the corner, so the figure stands "at school". */
+/* Under the walker the place moves to the corner, so the figure stands at it. */
 .number-path__tile[data-state="current"] .number-path__place {
   position: absolute;
   z-index: 4;
@@ -444,28 +414,6 @@
 
 @keyframes np-pop { from { transform: scale(.2); opacity: 0; } }
 
-/* An arrow from the walker's cell into each reachable cell. */
-.number-path__arrow {
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  left: 50%;
-  width: max(8px, calc(var(--np-cell-height) * .13));
-  height: max(10px, calc(var(--np-cell-height) * .19));
-  background: var(--np-move-deep);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-  pointer-events: none;
-  transform: translate(-50%, -50%) rotate(calc(var(--np-link-offset) + var(--np-link-angle) * var(--np-link-direction)))
-    translateX(calc((var(--np-link-step) + var(--np-gap)) / -2));
-}
-
-.number-path__arrow[data-dir="right"] { --np-link-angle: 0deg; }
-.number-path__arrow[data-dir="down"] { --np-link-angle: 90deg; }
-.number-path__arrow[data-dir="left"] { --np-link-angle: 180deg; }
-.number-path__arrow[data-dir="up"] { --np-link-angle: 270deg; }
-
-.number-path__arrow:is([data-dir="left"], [data-dir="right"]) { --np-link-step: var(--np-link-inline-step); }
-.number-path__arrow:is([data-dir="up"], [data-dir="down"]) { --np-link-step: var(--np-link-block-step); }
 
 .number-path__tile:focus-visible {
   z-index: 1;
@@ -474,13 +422,13 @@
 }
 
 @media (hover: hover) {
-  .number-path__tile[data-state="move"]:enabled:hover { background: #fff7e6; }
+  .number-path__tile[data-state="idle"]:enabled:hover { border-color: var(--np-ink-soft); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .number-path__tile,
   .number-path__walker,
-  .number-path__hand,
+  .number-path__walker-figure,
   .number-path__celebrate svg { animation: none !important; }
 }
 
@@ -516,10 +464,6 @@
   .number-path[data-rectangular] .number-path__board {
     --np-display-columns: var(--np-rows);
     --np-display-rows: var(--np-columns);
-    --np-link-offset: 90deg;
-    --np-link-direction: -1;
-    --np-link-inline-step: var(--np-cell-height);
-    --np-link-block-step: var(--np-cell-width);
     grid-auto-flow: column;
   }
 
@@ -528,6 +472,12 @@
   .number-path[data-rectangular] .number-path__walker[data-from="right"] { --hx: 0; --hy: 1; }
   .number-path[data-rectangular] .number-path__walker[data-from="up"] { --hx: -1; --hy: 0; }
   .number-path[data-rectangular] .number-path__walker[data-from="down"] { --hx: 1; --hy: 0; }
+
+  /* …and for the car's heading: logical up is drawn to the left, and so on. */
+  .number-path[data-rectangular] .number-path__walker[data-heading="up"] { --np-heading: 270deg; }
+  .number-path[data-rectangular] .number-path__walker[data-heading="right"] { --np-heading: 180deg; }
+  .number-path[data-rectangular] .number-path__walker[data-heading="down"] { --np-heading: 90deg; }
+  .number-path[data-rectangular] .number-path__walker[data-heading="left"] { --np-heading: 0deg; }
 
   .number-path__goal { align-items: flex-start; padding-top: 4px; }
   .number-path__target { font-size: clamp(42px, 11vh, 84px); }

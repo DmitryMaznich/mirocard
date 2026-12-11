@@ -117,38 +117,14 @@ export const NUMBER_PATH_MODE = {
     },
     walker: {
       type: "enum",
-      label: { ru: "Кто идёт домой", sl: "Kdo gre domov", en: "Who walks home" },
-      values: ["bunny", "boy", "girl", "car", "cat"],
+      label: { ru: "Кто едет", sl: "Kdo pelje", en: "Who travels" },
+      values: ["car", "bunny", "boy", "girl", "cat"],
       labels: {
-        ru: { bunny: "Зайчик", boy: "Мальчик", girl: "Девочка", car: "Машинка", cat: "Котик" },
-        sl: { bunny: "Zajček", boy: "Deček", girl: "Deklica", car: "Avtomobilček", cat: "Muca" },
-        en: { bunny: "Bunny", boy: "Boy", girl: "Girl", car: "Car", cat: "Kitten" },
+        ru: { car: "Машинка", bunny: "Зайчик", boy: "Мальчик", girl: "Девочка", cat: "Котик" },
+        sl: { car: "Avtomobilček", bunny: "Zajček", boy: "Deček", girl: "Deklica", cat: "Muca" },
+        en: { car: "Car", bunny: "Bunny", boy: "Boy", girl: "Girl", cat: "Kitten" },
       },
-      default: "bunny",
-    },
-    hint: {
-      type: "enum",
-      label: { ru: "Подсказка, куда идти", sl: "Namig, kam naprej", en: "Hint where to go" },
-      values: ["always", "onNeed", "never"],
-      labels: {
-        ru: { always: "Всегда", onNeed: "После ошибки или паузы", never: "Нет" },
-        sl: { always: "Vedno", onNeed: "Po napaki ali premoru", never: "Ne" },
-        en: { always: "Always", onNeed: "After a mistake or a pause", never: "None" },
-      },
-      default: "onNeed",
-      hint: {
-        ru: "Рука показывает следующую клетку дорожки. «После паузы» — если ребёнок думает дольше 6 секунд.",
-        sl: "Roka pokaže naslednje polje poti. »Po premoru« — če otrok razmišlja dlje kot 6 sekund.",
-        en: "A hand points at the next cell. “After a pause” means the child has been thinking for over 6 seconds.",
-      },
-    },
-    focusMoves: {
-      type: "boolean", default: true,
-      label: { ru: "Приглушать недоступные клетки", sl: "Zatemni nedosegljiva polja", en: "Dim unreachable cells" },
-    },
-    moveArrows: {
-      type: "boolean", default: true,
-      label: { ru: "Стрелки от фигурки", sl: "Puščice od figure", en: "Arrows from the walker" },
+      default: "car",
     },
     targetDots: {
       type: "boolean", default: false,

@@ -2,7 +2,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import MathHousesRenderer from "./index.jsx";
-import { generateNumberPath } from "./numberPath.js";
+import { arePathNeighbors, generateNumberPath } from "./numberPath.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -75,37 +75,75 @@ it("waits for a prize to close before moving on", () => {
   }
 });
 
-it("shows reachable cells with arrows, flashes a wrong sum and lets it fade", () => {
+function wrongNeighbour(task, from) {
+  return task.cells.findIndex((_, index) => arePathNeighbors(from, index, task.columns) && !task.route.includes(index));
+}
+
+it("marks nothing as reachable, flashes a wrong neighbour and lets it fade", () => {
   const { task, container, render, tiles, cleanup, onMistake } = setup();
   try {
     render("task_active");
-    const moves = [...container.querySelectorAll('.number-path__tile[data-state="move"]')];
-    expect(moves.length).toBeGreaterThan(0);
-    expect(moves.every((tile) => tile.querySelector(".number-path__arrow"))).toBe(true);
-    expect(container.querySelector(".number-path__board").hasAttribute("data-focus")).toBe(true);
+    expect(container.querySelector('[data-state="move"], .number-path__arrow, .number-path__hand, [data-hint]')).toBeNull();
+    expect(container.querySelector(".number-path__board").hasAttribute("data-focus")).toBe(false);
+    // Every cell that is not walked yet can be pressed.
+    expect([...tiles()].filter((tile) => !tile.disabled)).toHaveLength(task.cells.length - 1);
     const walker = tiles()[task.route[0]].querySelector(".number-path__walker");
-    expect(walker.textContent).toBe(`🐰${task.number}`);
-    expect(tiles()[task.route[0]].querySelector('.number-path__place[data-kind="start"]').textContent).toBe("🏫");
-    expect(tiles()[task.route.at(-1)].querySelector('.number-path__place[data-kind="finish"]').textContent).toBe("🏠");
-    const wrong = moves.find((tile) => [...tiles()].indexOf(tile) !== task.route[1]);
-    if (!wrong) return;
-    act(() => wrong.click());
+    expect(walker.querySelector(".number-path__car")).not.toBeNull();
+    expect(walker.querySelector(".number-path__want").textContent).toBe(String(task.number));
+    expect(walker.dataset.heading).toBeTruthy();
+    expect(tiles()[task.route[0]].querySelector(".number-path__place")).toBeNull();
+    expect(tiles()[task.route.at(-1)].querySelector('.number-path__place[data-kind="finish"]').textContent).toBe("⛽");
+    const wrong = wrongNeighbour(task, task.route[0]);
+    act(() => tiles()[wrong].click());
     expect(onMistake).toHaveBeenCalledTimes(1);
-    expect(wrong.dataset.state).toBe("wrong");
-    expect(wrong.querySelector(".number-path__wrong-sum").textContent).toMatch(/^= \d+$/);
+    expect(tiles()[wrong].dataset.state).toBe("wrong");
+    expect(tiles()[wrong].querySelector(".number-path__wrong-sum").textContent).toMatch(/^= \d+$/);
     act(() => vi.advanceTimersByTime(1200));
-    expect(wrong.dataset.state).toBe("move");
+    expect(tiles()[wrong].dataset.state).toBe("idle");
   } finally {
     cleanup();
   }
 });
 
-it("turns the hints off from the settings and shows the dots under the number", () => {
+it("only wobbles the car on a far cell, even a right sum further along the path", () => {
+  const { task, container, render, tiles, cleanup, onMistake } = setup();
+  try {
+    render("task_active");
+    act(() => tiles()[task.route[3]].click());
+    expect(onMistake).not.toHaveBeenCalled();
+    expect(tiles()[task.route[0]].dataset.state).toBe("current");
+    expect(container.querySelector(".number-path__walker-figure").hasAttribute("data-nudge")).toBe(true);
+    act(() => vi.advanceTimersByTime(700));
+    expect(container.querySelector(".number-path__walker-figure").hasAttribute("data-nudge")).toBe(false);
+  } finally {
+    cleanup();
+  }
+});
+
+it("stripes a cell found after a mistake and fills one found at once", () => {
+  const { task, render, tiles, cleanup } = setup();
+  try {
+    render("task_active");
+    act(() => tiles()[task.route[1]].click());
+    act(() => tiles()[wrongNeighbour(task, task.route[1])].click());
+    act(() => vi.advanceTimersByTime(1200));
+    act(() => tiles()[task.route[2]].click());
+    expect(tiles()[task.route[1]].dataset.state).toBe("passed");
+    expect(tiles()[task.route[1]].hasAttribute("data-helped")).toBe(false);
+    act(() => tiles()[task.route[3]].click());
+    expect(tiles()[task.route[2]].dataset.state).toBe("passed");
+    expect(tiles()[task.route[2]].hasAttribute("data-helped")).toBe(true);
+    act(() => tiles()[task.route[4]].click());
+    expect(tiles()[task.route[3]].hasAttribute("data-helped")).toBe(false);
+  } finally {
+    cleanup();
+  }
+});
+
+it("shows the dots under the number when asked", () => {
   const { task, container, render, cleanup } = setup();
   try {
-    render("task_active", { focusMoves: false, moveArrows: false, targetDots: true });
-    expect(container.querySelector(".number-path__board").hasAttribute("data-focus")).toBe(false);
-    expect(container.querySelector(".number-path__arrow")).toBeNull();
+    render("task_active", { targetDots: true });
     expect(container.querySelectorAll(".number-path__target-dots i")).toHaveLength(task.number);
   } finally {
     cleanup();
@@ -119,51 +157,27 @@ it("goes back to the start after a mistake when the setting asks for it", () => 
     act(() => tiles()[task.route[1]].click());
     act(() => tiles()[task.route[2]].click());
     expect(tiles()[task.route[2]].dataset.state).toBe("current");
-    const current = task.route[2];
-    const wrong = [...tiles()].findIndex((tile, index) => tile.dataset.state === "move" && index !== task.route[3]);
-    if (wrong === -1 || wrong === current) return;
-    act(() => tiles()[wrong].click());
+    act(() => tiles()[wrongNeighbour(task, task.route[2])].click());
     expect(tiles()[task.route[0]].dataset.state).toBe("current");
   } finally {
     cleanup();
   }
 });
 
-it("walks the chosen figure in from the cell it left", () => {
+it("drives the car in from the cell it left and turns it that way; other figures go home", () => {
   const { task, container, render, tiles, cleanup } = setup();
   try {
-    render("task_active", { walker: "car", hint: "never" });
+    render("task_active");
     act(() => tiles()[task.route[1]].click());
     const walker = tiles()[task.route[1]].querySelector(".number-path__walker");
-    expect(walker.querySelector(".number-path__walker-figure").textContent).toBe("🚗");
     expect(walker.dataset.from).toBeTruthy();
+    const step = task.route[1] - task.route[0];
+    const heading = { [-task.columns]: "up", [task.columns]: "down", [-1]: "left", 1: "right" }[step];
+    expect(walker.dataset.heading).toBe(heading);
     expect(container.querySelectorAll(".number-path__walker")).toHaveLength(1);
-  } finally {
-    cleanup();
-  }
-});
-
-it("points at the next cell after a mistake or a pause, and always when asked", () => {
-  const { task, container, render, tiles, cleanup } = setup();
-  const hand = () => container.querySelector(".number-path__hand");
-  const hinted = () => [...tiles()].findIndex((tile) => tile.hasAttribute("data-hint"));
-  try {
-    render("task_active", { hint: "onNeed" });
-    expect(hand()).toBeNull();
-    act(() => vi.advanceTimersByTime(6100));
-    expect(hinted()).toBe(task.route[1]);
-    act(() => tiles()[task.route[1]].click());
-    expect(hand()).toBeNull();
-    const wrong = [...tiles()].findIndex((tile, index) => tile.dataset.state === "move" && index !== task.route[2]);
-    if (wrong !== -1) {
-      act(() => tiles()[wrong].click());
-      expect(hinted()).toBe(task.route[2]);
-    }
-    render("task_active", { hint: "always" }, "always");
-    expect(hinted()).toBe(task.route[1]);
-    render("task_active", { hint: "never" }, "never");
-    act(() => vi.advanceTimersByTime(10000));
-    expect(hand()).toBeNull();
+    render("task_active", { walker: "bunny" }, "bunny");
+    expect(container.querySelector(".number-path__walker-figure").textContent).toBe("🐰");
+    expect(tiles()[task.route.at(-1)].querySelector(".number-path__place").textContent).toBe("🏠");
   } finally {
     cleanup();
   }
