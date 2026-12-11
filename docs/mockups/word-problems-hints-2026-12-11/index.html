@@ -35,9 +35,9 @@
   /* пример: ячейки постоянной ширины — число и клетка одного размера, знаки — своей, одинаковой */
   .ex { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--xg); margin-top: var(--bub); font-size: var(--ef); font-weight: 900; line-height: 1; }
   .c { flex: none; width: var(--cw); height: var(--ch); display: grid; place-items: center; }
-  .c.o { width: var(--ow); }
+  .c.o { width: var(--cw); }  /* знак — та же ячейка, что число: пустая клетка знака не уже соседних, а в готовом примере ритм ровный */
   .slot { width: 100%; height: 100%; border: 2.5px solid #d4d9d3; border-radius: 16px; background: #fff; }
-  .slot.on { border-color: #7c3aed; background: #ede9fe; box-shadow: 0 0 0 3px #7c3aed; animation: wp-pulse 1.4s ease-in-out infinite; }
+  .slot.on { border-color: #7c3aed; background: #ede9fe; box-shadow: 0 0 0 3px #7c3aed; animation: wp-pulse 1.1s ease-in-out 4;  /* моргает 4 раза при появлении, дальше ровная подсветка */ }
   .slot.on.q { border-style: solid; }
   /* тот же фиолетовый моргающий приём, что у активной пары цифр в «Столбике» (column_addition: .col-digit--comparing) */
   @keyframes wp-pulse { 0%, 100% { box-shadow: 0 0 0 3px #7c3aed; } 50% { box-shadow: 0 0 0 9px #ddd6fe, 0 0 0 3px #7c3aed; } }
@@ -62,9 +62,9 @@
   .pad b.er { grid-column: 6; grid-row: 1 / span 2; height: auto; color: #6a7775; font-size: calc(var(--kh) * .4); }
   .pad.dim b { opacity: .35; }
 
-  .tab { --p: 24px 32px 22px; --g: 22px; --tf: 31px; --hf: 22px; --pf: 21px; --ef: 92px; --cw: 104px; --ch: 108px; --ow: 64px; --xg: 14px;
+  .tab { --p: 24px 32px 22px; --g: 22px; --tf: 31px; --hf: 22px; --pf: 21px; --ef: 92px; --cw: 104px; --ch: 108px; --ow: 104px; --xg: 6px;
     --bub: 92px; --bp: 10px 20px; --pp: 9px 22px; --line: 64px; --kh: 64px; }
-  .ph  { --p: 12px 16px 12px; --g: 12px; --tf: 18.5px; --hf: 14px; --pf: 14px; --ef: 50px; --cw: 58px; --ch: 62px; --ow: 34px; --xg: 8px;
+  .ph  { --p: 12px 16px 12px; --g: 12px; --tf: 18.5px; --hf: 14px; --pf: 14px; --ef: 50px; --cw: 58px; --ch: 62px; --ow: 58px; --xg: 4px;
     --bub: 74px; --bp: 7px 12px; --pp: 6px 12px; --line: 30px; --kh: 48px; }
   .ph .pad { gap: 7px; padding: 10px 12px 12px; } .ph .bub { bottom: calc(100% + 12px); border-radius: 18px; border-width: 2.5px; } .ph .bub::after { width: 13px; height: 13px; }
 </style>
