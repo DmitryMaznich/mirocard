@@ -60,7 +60,9 @@ function dictationTask(topicRecord, sessionParams, mode) {
   const syllablesOn = level === "words" && sessionParams?.syllables !== false;
   if (level === "words") {
     // the tag cloud (`wordTags`, 2026-12-11): only the words of the picked tags; fewer words than «Максимум в диктанте» — a shorter dictation
-    const words = filterByTags(topicRecord?.words ?? [], mode?.params?.wordTags?.groups, sessionParams?.wordTags ?? null);
+    // and without the words taken out one by one («Слова», `wordExcluded`, kept whatever the tags are)
+    const excluded = new Set(sessionParams?.wordExcluded ?? []);
+    const words = filterByTags(topicRecord?.words ?? [], mode?.params?.wordTags?.groups, sessionParams?.wordTags ?? null).filter((w) => !excluded.has(w.id));
     pool = words.map((w) => ({ key: wordDictationKey(w), display: w.word, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
   } else if (level === "texts") {
     pool = (topicRecord?.texts ?? []).map((t) => ({

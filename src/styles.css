@@ -13892,6 +13892,8 @@ kbd {
 .param-tag-cloud__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
 .param-tag-cloud__count { font-size: 0.85rem; font-weight: 700; color: #1c7a6e; white-space: nowrap; }
 .param-tag-cloud__actions { display: flex; gap: 14px; }
+.param-item-picker__letter { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
+.param-item-picker__head { flex: none; width: 20px; padding-top: 7px; font-weight: 800; color: #7a9e9a; }
 .param-tag-cloud__toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1.5px solid #d6e2df; border-radius: 12px; background: #fff; color: #36504b; font: inherit; font-size: 0.92rem; font-weight: 600; text-align: left; cursor: pointer; touch-action: manipulation; }
 .param-tag-cloud__summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .param-tag-cloud__chevron { flex: none; width: 9px; height: 9px; border-right: 2.5px solid #4a9b8f; border-bottom: 2.5px solid #4a9b8f; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
@@ -13899,7 +13901,7 @@ kbd {
 .param-tag-cloud__group { width: 100%; }
 .param-tag-cloud__group-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #7a9e9a; margin: 6px 0 4px; }
 .param-tag-cloud__tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.param-tag { display: inline-flex; align-items: baseline; gap: 5px; min-height: 34px; padding: 5px 11px; border: 1.5px solid #d6e2df; border-radius: 999px; background: #fff; color: #5d6f6b; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.param-tag { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 5px 11px; border: 1.5px solid #d6e2df; border-radius: 999px; background: #fff; color: #5d6f6b; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
 .param-tag--on { border-color: #1c7a6e; background: #1c7a6e; color: #fff; }
 .param-tag--on .param-tag__n { opacity: 0.75; }
 .param-tag__n { font-size: 0.72rem; font-weight: 700; opacity: 0.6; }

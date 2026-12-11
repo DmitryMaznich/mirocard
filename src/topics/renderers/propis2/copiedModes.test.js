@@ -154,4 +154,12 @@ describe("the tag cloud of the word dictation (2026-12-11)", () => {
     expect(run({ itemCount: 10 })).toHaveLength(10);
     expect(run({ itemCount: 10, wordTags: ["щ"] })).toEqual(["плащ"]);
   });
+  it("«Слова»: a word taken out stays out whatever the tags are", () => {
+    const id = (word) => topic.words.find((w) => w.word === word).id;
+    const gEnd = run({ wordTags: ["г", "devoice_end"], wordExcluded: [id("снег")] });
+    expect(gEnd).not.toContain("снег");
+    expect(gEnd).toContain("друг");
+    expect(run({ wordExcluded: [id("снег")] })).toHaveLength(topic.words.length - 1);
+    expect(run({ wordTags: ["щ"], wordExcluded: [id("плащ")] })).toEqual([]);
+  });
 });
