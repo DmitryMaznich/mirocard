@@ -72,6 +72,15 @@ aside li { margin: 3px 0; }
 @keyframes pop { 0% { transform: scale(.5); } 70% { transform: scale(1.12); } }
 .walker.nope { animation: nope .5s; }
 @keyframes nope { 20%,60% { transform: rotate(-14deg); } 40%,80% { transform: rotate(14deg); } }
+.cell[data-end="start"] { grid-template-rows: none; }
+.cell[data-end="start"] .sum { font-size: 1em; }
+.board[data-size="10"] .cell { font-size: clamp(11px, 2.4vw, 17px); border-radius: 10px; border-width: 2px; }
+.board[data-size="10"] .cell[data-s="move"] { border-width: 4px; }
+.board[data-size="10"] .want { font-size: .8em; }
+.walker svg { display: block; }
+.river.road { background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), rgba(255,255,255,.0) 0 25%), linear-gradient(180deg, #8d96a3, #a7aeb8 50%, #8d96a3); }
+.river.road .row .cell { border-radius: 14px; background: #f1efe9; }
+.river.road .splash { display: none; }
 @keyframes bob { 50% { transform: translate(-50%, -8px); } }
 
 /* ---------- path ---------- */
@@ -136,6 +145,9 @@ aside li { margin: 3px 0; }
   <aside>
     <div id="notes"></div>
     <div class="ctl">
+      <label>Кто едет <select id="who"><option value="car">Машинка (сверху, поворачивает)</option><option value="bunny">Зайчик</option></select></label>
+      <label>Финиш <select id="fin"><option value="fuel">⛽ Заправка</option><option value="park">🅿️ Парковка</option><option value="home">🏠 Дом</option><option value="ring">Только золотая рамка</option></select></label>
+      <label>Поле (дорожка) <select id="size"><option value="5">5 × 5</option><option value="10">10 × 10</option></select></label>
       <label>Число <select id="num"><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select></label>
       <label>Лишние клетки <select id="dist"><option value="near">Близкие суммы (±1)</option><option value="far">Далёкие суммы (±2, ±3)</option></select></label>
       <label>Куда можно пойти <select id="hl"><option value="on">Подсвечивать клетки рядом</option><option value="off">Не подсвечивать</option></select></label>
@@ -158,21 +170,23 @@ const NOTES = {
       <li>Если перед ней была ошибка или пришлось показать рукой — клетка <b>бледная, в полоску</b>. Звезда не сгорает.</li>
       <li>После ошибки — <b>пауза 2 с</b>: рамки гаснут, нажать нельзя, тыкать подряд становится медленно и скучно.</li>
       <li>Рука после ошибки остаётся (правильный ход показан), но клетка всё равно станет полосатой.</li>
-      <li><b>«Куда можно пойти: не подсвечивать»</b> — все клетки выглядят одинаково, ребёнок сам ищет нужную сумму рядом с зайчиком. Нажал далёкую клетку — зайчик мотает головой, это не ошибка.</li>
+      <li><b>Новая раскладка дорожки:</b> старт и финиш — на краю поля (не в углу, на разных сторонах), вся середина пути — внутри и не касается сама себя. Поэтому на каждом шаге ровно 3 варианта, углов с одним выходом нет. Нажимайте «Начать заново» — каждый раз новая дорожка.</li>
+      <li><b>Машинка</b> смотрит туда, куда только что приехала. Старт — сама машинка, финиш — на выбор.</li>
+      <li><b>«Куда можно пойти: не подсвечивать»</b> — все клетки выглядят одинаково, ребёнок сам ищет нужную сумму рядом с зайчиком. Нажал далёкую клетку — машинка качается, это не ошибка.</li>
       <li>Финиш: <b>вся дорожка синяя</b> — большая звезда с искрами; пёстрая — обычная звезда.</li>
     </ul>`,
   river: `<h2>4. Через речку</h2>
     <ul>
-      <li>Школа на одном берегу, дом на другом. Камешки идут <b>рядами</b>: прыгать можно на любой камень <b>следующего ряда</b>.</li>
+      <li>Старт внизу, финиш наверху. Плитки (с зайчиком — камешки в речке) идут <b>рядами</b>: прыгать можно на любой камень <b>следующего ряда</b>.</li>
       <li>Куда идти — всегда вперёд, к дому. Тупиков и углов нет.</li>
       <li>В ряду 4 камня, нужная сумма одна: наугад — в среднем 2,5 нажатия вместо 1,85, и геометрия больше не подсказывает.</li>
-      <li>Неверный камень — <b>«плюх»</b>: тонет и всплывает, зайчик остаётся на месте. Держат только семёрки.</li>
+      <li>Неверная плитка проседает и возвращается, машинка остаётся на месте (у зайчика — «плюх» в воду).</li>
       <li>«Сам / с ошибкой» и пауза — как в дорожке.</li>
-      <li>В приложении на горизонтальном планшете речка пойдёт поперёк: школа слева, дом справа (в макете — только вертикально).</li>
+      <li>В приложении на горизонтальном планшете речка пойдёт поперёк: старт слева, финиш справа (в макете — только вертикально).</li>
     </ul>`,
 };
 const $ = (id) => document.getElementById(id);
-const opt = () => ({ hl: $("hl").value === "on", n: +$("num").value, dist: $("dist").value, hint: $("hint").value, lock: +$("lock").value });
+const opt = () => ({ who: $("who").value, fin: $("fin").value, size: +$("size").value, hl: $("hl").value === "on", n: +$("num").value, dist: $("dist").value, hint: $("hint").value, lock: +$("lock").value });
 let tab = "path", st = null, hintTimer = 0;
 function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
 function splitOf(total) { const f = Math.floor(Math.random() * (total + 1)); return [f, total - f]; }
@@ -193,20 +207,48 @@ function pairs(n, count) {
 const sumHtml = ([a, b]) => `<span class="sum">${a}<span class="plus">+</span>${b}</span>`;
 
 /* ---------- path ---------- */
-const ROUTE = [5, 6, 7, 2, 3, 4, 9, 14, 19, 18];
+// Start and finish on the edge (not a corner), everything between strictly
+// inside the field, and the route never touches itself — so every step has
+// exactly 3 free neighbours (1 right + 2 wrong) and no corner gives the move away.
+function genRoute(size, minLen, maxLen) {
+  const inside = (r, c) => r > 0 && c > 0 && r < size - 1 && c < size - 1;
+  const onEdge = (r, c) => (r === 0 || c === 0 || r === size - 1 || c === size - 1) && !((r === 0 || r === size - 1) && (c === 0 || c === size - 1));
+  const nb = (i) => { const r = Math.floor(i / size), c = i % size; return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b]) => a>=0&&b>=0&&a<size&&b<size).map(([a,b]) => a*size+b); };
+  const side = (i) => { const r = Math.floor(i / size), c = i % size; return r === 0 ? "t" : r === size - 1 ? "b" : c === 0 ? "l" : "r"; };
+  const edges = []; for (let i = 0; i < size * size; i++) if (onEdge(Math.floor(i / size), i % size)) edges.push(i);
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const start = rnd(edges), path = [start], used = new Set(path); let budget = 4000, result = null;
+    const touchesOnlyLast = (cell) => nb(cell).every((x) => !used.has(x) || x === path.at(-1));
+    (function dfs() {
+      if (result || --budget < 0) return;
+      const last = path.at(-1);
+      if (path.length >= minLen - 1 && path.length > 1) {
+        const ends = nb(last).filter((x) => { const r = Math.floor(x / size), c = x % size; return onEdge(r, c) && !used.has(x) && touchesOnlyLast(x) && side(x) !== side(start); });
+        if (ends.length) { result = [...path, rnd(ends)]; return; }
+      }
+      if (path.length >= maxLen - 1) return;
+      const next = nb(last).filter((x) => { const r = Math.floor(x / size), c = x % size; return inside(r, c) && !used.has(x) && touchesOnlyLast(x); }).sort(() => Math.random() - .5);
+      for (const x of next) { path.push(x); used.add(x); dfs(); if (result) return; path.pop(); used.delete(x); }
+    })();
+    if (result) return result;
+  }
+  throw new Error("no route");
+}
 function newPath() {
-  const { n, dist } = opt();
-  const inner = pairs(n, ROUTE.length - 2);
-  const cells = Array.from({ length: 25 }, (_, i) => {
-    const k = ROUTE.indexOf(i);
+  const { n, dist, size } = opt();
+  const route = size === 5 ? genRoute(5, 8, 9) : genRoute(10, 20, 30);
+  const inner = pairs(n, route.length - 2);
+  const cells = Array.from({ length: size * size }, (_, i) => {
+    const k = route.indexOf(i);
     if (k === 0) return [n, 0];
-    if (k === ROUTE.length - 1) return [0, n];
+    if (k === route.length - 1) return [0, n];
     if (k > 0) return inner[k - 1];
     return distractor(n, dist);
   });
-  return { kind: "path", cells, step: 0, marks: {}, wrong: null, locked: false, help: false, needHint: false };
+  return { kind: "path", size, route, cells, step: 0, marks: {}, wrong: null, locked: false, help: false, needHint: false, heading: headingOf(route[0], route[1], size) };
 }
-function neighbors(i) { const r = Math.floor(i / 5), c = i % 5; return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b]) => a>=0&&b>=0&&a<5&&b<5).map(([a,b]) => a*5+b); }
+function neighbors(i) { const z = st.size, r = Math.floor(i / z), c = i % z; return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b]) => a>=0&&b>=0&&a<z&&b<z).map(([a,b]) => a*z+b); }
+function headingOf(from, to, size) { const d = to - from; return d === -size ? 0 : d === 1 ? 90 : d === size ? 180 : 270; }
 
 /* ---------- river ---------- */
 function newRiver() {
@@ -219,12 +261,13 @@ function newRiver() {
 }
 
 /* ---------- shared step logic ---------- */
-function finished() { return st.kind === "path" ? st.step === ROUTE.length - 1 : st.step === st.rows.length + 1; }
-function correctTarget() { return st.kind === "path" ? ROUTE[st.step + 1] : (st.step < st.rows.length ? `${st.step}:${st.answer[st.step]}` : "home"); }
+function finished() { return st.kind === "path" ? st.step === st.route.length - 1 : st.step === st.rows.length + 1; }
+function correctTarget() { return st.kind === "path" ? st.route[st.step + 1] : (st.step < st.rows.length ? `${st.step}:${st.answer[st.step]}` : "home"); }
 function pick(id) {
   if (st.locked || finished()) return;
   if (id === correctTarget()) {
     st.marks[id] = st.help ? "help" : "self";
+    if (st.kind === "path") st.heading = headingOf(st.route[st.step], id, st.size); else st.heading = 0;
     st.step++; st.help = false; st.needHint = false; st.wrong = null;
   } else {
     st.wrong = id; st.help = true; st.needHint = true; st.locked = true;
@@ -237,19 +280,20 @@ function armHintTimer() {
   clearTimeout(hintTimer);
   if (opt().hint === "onNeed" && !st.needHint && !finished()) hintTimer = setTimeout(() => { st.needHint = true; st.help = true; render(); }, 6000);
 }
-const WALK = () => `<span class="walker${st.nudge ? " nope" : ""}">🐰</span>`;
+const WALK = () => `<span class="walker${st.nudge ? " nope" : ""}">${opt().who === "car" ? `<svg viewBox="0 0 40 64" style="width:1.15em;height:1.8em;transform:rotate(${st.heading || 0}deg);transition:transform .25s"><rect x="1" y="9" width="6" height="12" rx="2" fill="#1f2937"/><rect x="33" y="9" width="6" height="12" rx="2" fill="#1f2937"/><rect x="1" y="43" width="6" height="12" rx="2" fill="#1f2937"/><rect x="33" y="43" width="6" height="12" rx="2" fill="#1f2937"/><rect x="4" y="2" width="32" height="60" rx="12" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><path d="M9 16 Q20 10 31 16 L29 25 Q20 22 11 25 Z" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.2"/><rect x="11" y="41" width="18" height="9" rx="3" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.2"/><circle cx="10" cy="5" r="2.4" fill="#fde047"/><circle cx="30" cy="5" r="2.4" fill="#fde047"/></svg>` : "🐰"}</span>`;
+const FIN = { fuel: "⛽", park: "🅿️", home: "🏠", ring: "" };
 function nudge() { if (st.locked || finished()) return; st.nudge = true; render(); setTimeout(() => { st.nudge = false; render(); }, 600); }
 const want = () => finished() ? "" : `<span class="want">${opt().n}</span>`;
 
 function renderPath(stage) {
-  const cur = ROUTE[st.step], next = ROUTE[st.step + 1], done = finished();
-  const moves = done ? [] : neighbors(cur).filter((i) => !(i in st.marks) && i !== ROUTE[0]);
-  stage.innerHTML = `<div class="board ${opt().hl ? "focus" : ""} ${st.locked ? "locked" : ""} ${done ? "done" : ""}" style="grid-template-columns:repeat(5,1fr)">${st.cells.map((p, i) => {
-    const end = i === ROUTE[0] ? "start" : i === ROUTE.at(-1) ? "finish" : "";
+  const cur = st.route[st.step], next = st.route[st.step + 1], done = finished();
+  const moves = done ? [] : neighbors(cur).filter((i) => !(i in st.marks) && i !== st.route[0]);
+  stage.innerHTML = `<div class="board ${opt().hl ? "focus" : ""} ${st.locked ? "locked" : ""} ${done ? "done" : ""}" style="grid-template-columns:repeat(${st.size},1fr);${st.size > 5 ? "gap:4px;width:min(100%,640px)" : ""}" data-size="${st.size}">${st.cells.map((p, i) => {
+    const end = i === st.route[0] ? "start" : i === st.route.at(-1) ? "finish" : "";
     let s = "idle";
-    if (i === cur) s = "cur"; else if (i === st.wrong) s = "wrong"; else if (st.marks[i]) s = st.marks[i]; else if (i === ROUTE[0]) s = "self"; else if (moves.includes(i) && opt().hl) s = "move";
-    const place = end ? `<span class="place">${end === "start" ? "🏫" : "🏠"}</span>` : "";
-    return `<button class="cell" data-i="${i}" data-s="${s}" ${end ? `data-end="${end}"` : ""}>${place}${sumHtml(p)}${i === cur ? WALK() + want() : ""}${i === st.wrong ? `<span class="wrongsum">= ${p[0] + p[1]}</span>` : ""}${showHint() && i === next ? `<span class="hand">👆</span>` : ""}</button>`;
+    if (i === cur) s = "cur"; else if (i === st.wrong) s = "wrong"; else if (st.marks[i]) s = st.marks[i]; else if (i === st.route[0]) s = "self"; else if (moves.includes(i) && opt().hl) s = "move";
+    const place = end === "finish" && FIN[opt().fin] ? `<span class="place">${FIN[opt().fin]}</span>` : "";
+    return `<button class="cell" data-i="${i}" data-s="${s}" ${end ? `data-end="${end}"` : ""}>${place}${sumHtml(p)}${i === cur || (done && i === st.route.at(-1)) ? WALK() + (i === cur ? want() : "") : ""}${i === st.wrong ? `<span class="wrongsum">= ${p[0] + p[1]}</span>` : ""}${showHint() && i === next ? `<span class="hand">👆</span>` : ""}</button>`;
   }).join("")}</div>`;
   stage.querySelectorAll(".cell").forEach((b) => b.addEventListener("click", () => {
     const i = +b.dataset.i; if (moves.includes(i)) pick(i); else if (b.dataset.s === "idle") nudge();
@@ -266,10 +310,10 @@ function renderRiver(stage) {
     return `<button class="cell" data-id="${id}" data-s="${here ? "cur-stone" : s}" ${here ? `style="background:#fff;border-color:var(--accent-deep)"` : ""}>${here ? "" : sumHtml(p)}${here ? WALK() + want() : ""}${st.wrong === id ? `<span class="splash">💦</span><span class="wrongsum">= ${p[0] + p[1]}</span>` : ""}${showHint() && hintId === id ? `<span class="hand">👆</span>` : ""}</button>`;
   }).join("")}</div>`).join("");
   const homeMove = !done && st.step === R;
-  stage.innerHTML = `<div class="river ${opt().hl ? "focus" : ""} ${st.locked ? "locked" : ""} ${done ? "done" : ""}">
-    <div class="bank start"><span class="place">🏫</span><span class="slot">${st.step === 0 ? WALK() + want() : ""}</span></div>
+  stage.innerHTML = `<div class="river ${opt().who === "car" ? "road" : ""} ${opt().hl ? "focus" : ""} ${st.locked ? "locked" : ""} ${done ? "done" : ""}">
+    <div class="bank start"><span class="slot">${st.step === 0 ? WALK() + want() : ""}</span></div>
     ${stones}
-    <div class="bank home"><button class="cell slot homebtn" data-id="home" data-s="${done ? "self" : homeMove && opt().hl ? "move" : "idle"}"><span class="place">🏠</span>${done ? WALK() : ""}${showHint() && hintId === "home" ? `<span class="hand">👆</span>` : ""}</button></div>
+    <div class="bank home"><button class="cell slot homebtn" data-id="home" data-s="${done ? "self" : homeMove && opt().hl ? "move" : "idle"}"><span class="place">${FIN[opt().fin] || "⭐"}</span>${done ? WALK() : ""}${showHint() && hintId === "home" ? `<span class="hand">👆</span>` : ""}</button></div>
   </div>`;
   stage.querySelectorAll("[data-id]").forEach((b) => b.addEventListener("click", () => {
     const id = b.dataset.id;
@@ -294,8 +338,8 @@ function restart() { st = tab === "path" ? newPath() : newRiver(); $("finish").c
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
   tab = b.dataset.tab; document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b)); restart();
 }));
-["num", "dist"].forEach((id) => $(id).addEventListener("change", restart));
-["hint", "lock", "hl"].forEach((id) => $(id).addEventListener("change", render));
+["num", "dist", "size"].forEach((id) => $(id).addEventListener("change", restart));
+["hint", "lock", "hl", "who", "fin"].forEach((id) => $(id).addEventListener("change", render));
 $("restart").addEventListener("click", restart);
 $("again").addEventListener("click", restart);
 if (location.hash === "#river") document.querySelector('[data-tab="river"]').click(); else restart();
