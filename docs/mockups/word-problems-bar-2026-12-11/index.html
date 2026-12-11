@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Задачи — сингапурская подача, лестница ступеней (макет 2026-12-11)</title>
+<style>
+  /* Макет темы «Задачи» (word_problems) в сингапурской подаче: картинка → текст → полоска-модель → пример → ответ предложением.
+     Ступени: 1 — полоска готовая, ребёнок выбирает знак (+ / −), полоска показывает смысл выбора; 2 — полоска с грушами,
+     ребёнок набирает числа, они встают под полоску и в пример; 3 — полоска без груш (только длины), числа в клетки полоски;
+     4 — полоски нет, только пример. Палитра темы: бирюзовый — активное, оранжевый — прибавили, синий — убрали; без красного. */
+  :root { --ink:#1d2a3a; --soft:#5d6b69; --teal:#2f7d72; --teal-d:#24625a; --teal-s:#e4f2ee; --ok:#15803d; --ok-s:#effaf2;
+    --more:#c9721b; --more-s:#fff1de; --more-b:#efc089; --less:#3566b8; --less-s:#eef3fc; --less-b:#a9bfe6; --paper:#fffdf9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6e2da; font-family: Nunito, system-ui, sans-serif; color: var(--ink); }
+  header.board { padding: 18px 24px 6px; }
+  header.board h1 { margin: 0 0 6px; font-size: 22px; }
+  header.board p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: #444; max-width: 1100px; }
+  .sw { display: flex; gap: 8px; flex-wrap: wrap; } .sw button { font: inherit; font-weight: 800; padding: 7px 16px; border-radius: 999px; border: 1.5px solid #c9c2b4; background: #fff; cursor: pointer; }
+  .sw button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .rows { display: flex; flex-direction: column; gap: 28px; padding: 14px 24px 40px; }
+  .row { display: grid; grid-template-columns: 300px auto auto; gap: 18px; align-items: start; }
+  .row h2 { margin: 0 0 6px; font-size: 17px; } .row .note { font-size: 13.5px; line-height: 1.5; color: #444; }
+  .scaler { overflow: hidden; border-radius: 16px; box-shadow: 0 6px 22px rgba(0,0,0,.14); background: #fff; }
+  .scr { transform-origin: 0 0; display: flex; flex-direction: column; background: var(--paper); }
+  .hdr { flex: none; height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e6e0d4; color: #aaa; font-size: 13px; }
+  .hdr .st { color: #222; letter-spacing: 2px; }
+
+  .wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--g); padding: var(--p); }
+  .scene { position: relative; flex: none; border-radius: 16px; overflow: hidden; height: var(--sh); background: center 62% / cover no-repeat url(../../../tools/word_problems/media/scenes/bg_basket.webp); }
+  .scene i { position: absolute; height: 34%; aspect-ratio: 3 / 4; top: 26%; background: center / contain no-repeat url(../../../tools/word_problems/media/scenes/pear.webp); }
+  .scene .chip { position: absolute; left: 10px; top: 10px; padding: 3px 11px; border-radius: 9px; background: rgba(255,255,255,.9); font-weight: 900; font-size: 15px; color: #2f5b57; }
+  .text { font-size: var(--tf); line-height: 1.4; } .text .q { font-weight: 800; display: block; margin-top: 2px; } .text b { font-weight: 900; }
+
+  /* полоска-модель */
+  .bar { width: var(--barw); margin: 0 auto; display: grid; grid-template-rows: auto auto auto; }
+  .brace { position: relative; height: calc(var(--lf) * 1.9); }
+  .brace::before { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 14px; border: 3px solid var(--teal); border-bottom: 0; border-radius: 12px 12px 0 0; }
+  .brace > span { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: var(--paper); padding: 0 10px; font-weight: 900; font-size: var(--lf); color: var(--teal-d); line-height: 1; }
+  .brace.part { margin-right: auto; } .brace.hide::before, .brace.hide > span { visibility: hidden; }
+  .segs, .labs { display: flex; }
+  .seg { height: var(--segh); display: flex; align-items: center; justify-content: space-evenly; border: 2.5px solid #b9c7c3; background: #fff; position: relative; transition: transform .3s; }
+  .seg:first-child { border-radius: 12px 0 0 12px; } .seg:last-child { border-radius: 0 12px 12px 0; } .seg + .seg { border-left-width: 0; }
+  .seg i { height: 64%; aspect-ratio: 3 / 4; background: center / contain no-repeat url(../../../tools/word_problems/media/scenes/pear.webp); }
+  .seg.add { background: var(--more-s); border-color: var(--more-b); }
+  .seg.take { background: repeating-linear-gradient(135deg, #f4f6fb 0 8px, #e6ecf7 8px 10px); border-color: var(--less-b); border-style: dashed; }
+  .seg.take i { opacity: .28; filter: grayscale(1); }
+  .seg.float { border-radius: 12px !important; border-left-width: 2.5px !important; border-style: dashed; transform: translate(10px, calc(var(--segh) * -0.55)); margin-left: 6px; }
+  .seg.float.add { border-color: var(--more); }
+  .seg.float.take { background: #fff; border-color: var(--less); }
+  .seg.float.take i { opacity: 1; filter: none; }
+  .seg.under { opacity: .0; }
+  .labs > div { display: flex; justify-content: center; padding-top: 8px; font-weight: 900; font-size: var(--lf); }
+  .labs .o { color: var(--more); } .labs .l { color: var(--less); } .labs .q { color: var(--teal-d); }
+  .tag { position: absolute; top: calc(var(--lf) * -1.5); left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 900; font-size: calc(var(--lf) * .85); }
+  .tag.o { color: var(--more); } .tag.bot { top: auto; bottom: calc(var(--lf) * -1.6); }
+  .seg.pick { border: 3px dashed var(--less); } .tag.l { color: var(--less); }
+
+  /* клетки */
+  .box { display: inline-grid; place-items: center; width: var(--bw); height: var(--bh); border: 2px solid #d4d9d3; border-radius: 12px; background: #fff;
+    font-size: var(--bf); font-weight: 900; line-height: 1; color: var(--ink); vertical-align: middle; }
+  .box.ok { border-color: #9fd5b1; background: var(--ok-s); color: var(--ok); }
+  .box.on { border-color: var(--teal); background: var(--teal-s); box-shadow: 0 0 0 4px #d4ebe4; }
+  .box.ans { border-width: 0 0 3px; border-radius: 0; background: transparent; }
+  .box.sm { width: calc(var(--bw) * .78); height: calc(var(--bh) * .78); font-size: calc(var(--bf) * .78); }
+  .box.grey { border-color: #c9cfd6; background: #eef0f2; color: #8a939c; }
+  .sgn { display: inline-flex; border-radius: 14px; overflow: hidden; border: 2.5px solid var(--teal); box-shadow: 0 0 0 4px #d4ebe4; height: var(--bh); vertical-align: middle; }
+  .sgn b { width: calc(var(--bw) * .9); display: grid; place-items: center; font-size: var(--bf); font-weight: 900; background: #fff; color: var(--teal-d); }
+  .sgn b + b { border-left: 2px solid #cfe3de; }
+  .sent { display: flex; justify-content: center; align-items: center; gap: var(--sg); font-size: var(--bf); font-weight: 900; }
+  .ansl { text-align: center; font-size: var(--lf); font-weight: 800; color: var(--soft); }
+  .ansl .u { display: inline-block; min-width: 2.2em; border-bottom: 2.5px solid #cfd6d0; }
+
+  .pad { flex: none; display: grid; grid-template-columns: repeat(5, 1fr) 1.1fr; gap: 9px; padding: 14px 18px 16px; background: #efe9dd; margin-top: auto; }
+  .pad b { height: var(--kh); display: grid; place-items: center; border-radius: 15px; background: #fff; font-size: calc(var(--kh) * .48); font-weight: 900; box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; }
+  .pad b.er { grid-column: 6; grid-row: 1 / span 2; height: auto; color: #6a7775; font-size: calc(var(--kh) * .4); }
+  .pad.signs { grid-template-columns: repeat(6, 1fr) 1.1fr; } .pad.signs b.er { grid-column: 7; } .pad b.s { color: var(--teal-d); background: var(--teal-s); }
+  .pad.dim b:not(.er) { opacity: .35; }
+
+  .tab { --p: 22px 30px; --g: 18px; --sh: 400px; --tf: 31px; --lf: 26px; --bw: 76px; --bh: 70px; --bf: 44px; --kh: 62px; --barw: 640px; --segh: 100px; --sg: 14px; }
+  .ph  { --p: 12px 16px; --g: 10px; --sh: 170px; --tf: 18.5px; --lf: 16px; --bw: 50px; --bh: 48px; --bf: 30px; --kh: 48px; --barw: 330px; --segh: 50px; --sg: 8px; }
+  .ph .pad { gap: 7px; padding: 10px 12px 12px; } .ph .seg.float { transform: translate(6px, calc(var(--segh) * -0.55)); }
+  .bar.before { margin-top: calc(var(--segh) * .5); }
+</style>
+</head>
+<body>
+<header class="board">
+  <h1>Задачи в сингапурской подаче: лестница ступеней</h1>
+  <p>Картинка → текст → полоска-модель → пример → ответ предложением. Полоска — мост между картинкой и примером: на первых
+  ступенях она готовая и с грушами, потом только длины, на четвёртой её нет. Оранжевый — прибавили, синий штрих — убрали.</p>
+  <div class="sw" id="sw"><button data-op="+" class="on">Задача «стало больше»</button><button data-op="−">Задача «стало меньше»</button></div>
+</header>
+<div class="rows" id="rows"></div>
+<script>
+const TASK = {
+  "+": { a: 4, b: 1, r: 5, chip: "Было", text: `В корзине было <b>4</b> груши. Мама положила ещё <b>1</b> грушу.`, q: "Сколько груш стало в корзине?", ans: "В корзине стало", unit: "груш." },
+  "−": { a: 5, b: 2, r: 3, chip: "Было", text: `В корзине было <b>5</b> груш. Мама взяла <b>2</b> груши.`, q: "Сколько груш осталось в корзине?", ans: "В корзине осталось", unit: "груши." },
+};
+const pears = n => "<i></i>".repeat(n);
+const scenePears = n => Array.from({ length: n }, (_, i) => `<i style="left:${50 - n * 4.5 + i * 9}%"></i>`).join("");
+
+/* полоска: kind = before (до выбора знака) | right | wrong; fill = pears | blank; labs = { a, b, top, rest } — строки HTML */
+function bar(op, kind, fill, labs) {
+  const t = TASK[op], P = n => fill === "pears" ? pears(n) : "";
+  let segs, under, top, topHide = false;
+  const add = op === "+";
+  if (kind === "wrong") {          // выбрал не тот знак: полоска показывает смысл выбора и не сходится с картинкой
+    segs = add ? `<div class="seg" style="flex:${t.a - t.b}">${P(t.a - t.b)}</div><div class="seg take" style="flex:${t.b}">${P(t.b)}<span class="tag l">−${t.b}</span></div>`
+               : `<div class="seg" style="flex:${t.a}">${P(t.a)}</div><div class="seg add" style="flex:${t.b}">${P(t.b)}<span class="tag o">+${t.b}</span></div>`;
+    return `<div class="bar"><div class="brace hide"><span>?</span></div><div class="segs">${segs}</div><div class="labs"><div style="flex:1">&nbsp;</div></div></div>`;
+  }
+  if (add) {
+    const f = kind === "before" ? "float" : "";
+    segs = `<div class="seg" style="flex:${t.a}">${P(t.a)}</div><div class="seg add ${f}" style="flex:${t.b}">${P(t.b)}${kind === "before" ? `<span class="tag o">положила ${t.b}</span>` : ""}</div>`;
+    top = labs.top ?? "?"; topHide = kind === "before";
+    under = `<div style="flex:${t.a}">${labs.a}</div><div style="flex:${t.b}" class="o">${kind === "before" ? "&nbsp;" : labs.b}</div>`;
+  } else {
+    const f = kind === "before" ? "pick" : "take";
+    segs = `<div class="seg" style="flex:${t.r}">${P(t.r)}</div><div class="seg ${f}" style="flex:${t.b}">${P(t.b)}${kind === "before" ? `<span class="tag l bot">взяла ${t.b}</span>` : ""}</div>`;
+    top = labs.top ?? t.a;
+    under = `<div style="flex:${t.r}" class="q">${kind === "before" ? "&nbsp;" : labs.rest ?? "?"}</div><div style="flex:${t.b}" class="l">${kind === "before" ? "&nbsp;" : labs.b}</div>`;
+  }
+  return `<div class="bar${kind === "before" ? " before" : ""}"><div class="brace${topHide ? " hide" : ""}"><span>${top}</span></div><div class="segs">${segs}</div><div class="labs">${under}</div></div>`;
+}
+
+const box = (v, cls = "") => `<span class="box ${cls}">${v ?? ""}</span>`;
+const pad = (extra = "") => `<div class="pad ${extra}">${["1","2","3","4","5","⌫","6","7","8","9","0"].map(k => `<b${k === "⌫" ? ' class="er"' : ""}>${k}</b>`).join("")}</div>`;
+const padSigns = () => `<div class="pad signs">${["1","2","3","4","5","+","⌫","6","7","8","9","0","−"].map(k => `<b class="${k === "⌫" ? "er" : /[+−]/.test(k) ? "s" : ""}">${k}</b>`).join("")}</div>`;
+
+/* ступени: что видно на экране в показанный момент */
+function screen(op, step) {
+  const t = TASK[op], sgn = op === "+" ? "+" : "−", other = op === "+" ? "−" : "+";
+  let model = "", sent, keypad = pad(), ansl = `<div class="ansl">${t.ans} <span class="u"></span> ${t.unit}</div>`;
+  if (step === "1a") {
+    model = bar(op, "before", "pears", { a: t.a, b: (op === "+" ? "+" : "−") + t.b });
+    sent = `${box(t.a, "ok")}<span class="sgn"><b>+</b><b>−</b></span>${box(t.b, "ok")}<span>=</span>${box("", "ans")}`;
+    keypad = pad("dim");
+  } else if (step === "1w") {
+    model = bar(op, "wrong", "pears", {});
+    sent = `${box(t.a, "ok")}${box(other, "grey")}${box(t.b, "ok")}<span>=</span>${box("", "ans")}`;
+    keypad = pad("dim");
+  } else if (step === "1b") {
+    model = bar(op, "right", "pears", { a: t.a, b: (op === "+" ? "+" : "−") + t.b });
+    sent = `${box(t.a, "ok")}${box(sgn, "ok")}${box(t.b, "ok")}<span>=</span>${box("", "on")}`;
+  } else if (step === "2") {
+    model = bar(op, "right", "pears", op === "+" ? { a: t.a, b: box("", "on sm") } : { top: t.a, b: box("", "on sm") });
+    sent = `${box(t.a, "ok")}${box(sgn, "ok")}${box("", "on")}<span>=</span>${box("", "ans")}`;
+  } else if (step === "3") {
+    model = bar(op, "right", "blank", op === "+" ? { a: box(t.a, "ok sm"), b: box("", "on sm") } : { top: box(t.a, "ok sm"), b: box("", "on sm") });
+    sent = `${box(t.a, "ok")}${box(sgn, "ok")}${box("", "on")}<span>=</span>${box("", "ans")}`;
+  } else {
+    sent = `${box(t.a, "ok")}${box("", "on")}${box("")}<span>=</span>${box("", "ans")}`;
+    keypad = padSigns();
+  }
+  const sceneN = t.a;
+  return `<div class="wrap"><div class="scene">${scenePears(sceneN)}<span class="chip">${t.chip}</span></div>
+    <div class="text">${t.text}<span class="q">${t.q}</span></div>${model}<div class="sent">${sent}</div>${ansl}</div>${keypad}`;
+}
+
+const ROWS = [
+  ["1a", "1. Знак — до выбора", "Полоска готовая, числа подписаны. Изменение («положила 1» / «взяла 2») висит над полоской пунктиром. В примере числа уже стоят, ребёнок выбирает знак в клетке-пилюле «+ | −». Клавиши пока неактивны."],
+  ["1b", "1. Знак — выбран верно", "Кусок встаёт в полоску: «+» пристраивается оранжевым в конец, «−» становится штриховкой (груши бледнеют). Над / под полоской появляется «?». Теперь ребёнок набирает ответ."],
+  ["1w", "1. Знак — выбран не тот", "Полоска честно показывает смысл неверного знака (для «положила» — груша убрана) и не сходится с картинкой. Знак серый, через 0,7 с всё возвращается к выбору. Без красного, без тряски."],
+  ["2", "2. Числа — полоска с грушами", "Знак уже выбран (как на ступени 1). Ребёнок сам набирает числа из текста: каждое число одновременно встаёт в пример и под свой кусок полоски."],
+  ["3", "3. Числа — полоска без груш", "Полоска только длинами, груш нет. Те же клетки под полоской и в примере. Шаг к абстракции, нужен для чисел больше 10."],
+  ["4", "4. Только пример", "Полоски нет. Ребёнок набирает всё сам, включая знак: на клавиатуре появляются «+» и «−»."],
+];
+const frame = (op, step, kind) => {
+  const [w, h, sc] = kind === "tab" ? [800, 1180, .5] : [390, 760, .62];
+  return `<div class="scaler" style="width:${w * sc}px;height:${h * sc}px"><div class="scr ${kind}" style="width:${w}px;height:${h}px;transform:scale(${sc})">
+    <div class="hdr"><span class="st">★★☆☆☆</span>Задачи</div>${screen(op, step)}</div></div>`;
+};
+function render(op) {
+  document.getElementById("rows").innerHTML = ROWS.map(([s, h, n]) => `<div class="row"><div><h2>${h}</h2><div class="note">${n}</div></div>${frame(op, s, "tab")}${frame(op, s, "ph")}</div>`).join("");
+  document.querySelectorAll("#sw button").forEach(b => b.classList.toggle("on", b.dataset.op === op));
+}
+document.getElementById("sw").onclick = e => { if (e.target.dataset.op) { render(e.target.dataset.op); history.replaceState(null, "", "?op=" + (e.target.dataset.op === "+" ? "plus" : "minus")); } };
+render(new URLSearchParams(location.search).get("op") === "minus" ? "−" : "+");
+</script>
+</body>
+</html>
