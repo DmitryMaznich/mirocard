@@ -43,9 +43,11 @@
   .box.on { border-color: var(--teal); background: var(--teal-s); box-shadow: 0 0 0 4px #d4ebe4; }
   .box.res { border-style: solid; border-width: 2.5px; }
   .span2 { grid-column: span 2; }
-  .pill { display: flex; border-radius: 999px; overflow: hidden; border: 2.5px solid var(--teal); box-shadow: 0 0 0 4px #d4ebe4; height: var(--bh); width: calc(2 * var(--colw) + var(--cg)); }
-  .pill b { flex: 1; display: grid; place-items: center; font-size: var(--pf); font-weight: 900; background: #fff; color: var(--ink); }
-  .pill b + b { border-left: 2px solid #cfe3de; }
+  .pill { display: flex; border-radius: 999px; overflow: hidden; border: 2.5px solid var(--teal); box-shadow: 0 0 0 4px #d4ebe4; height: var(--bh); width: var(--pw); }
+  .pill b { flex: 1; display: grid; place-items: center; white-space: nowrap; font-size: var(--pf); font-weight: 900; }
+  .pill b.dn { background: #eef3fc; color: var(--less); } .pill b.up { background: #fff1de; color: var(--more); }
+  .pill b + b { border-left: 2px solid #e3e6e3; }
+  .line.wide { grid-template-columns: var(--colw) var(--pw) var(--colw) var(--eqw) var(--colw); }
   .ansl { flex: none; text-align: center; font-size: var(--af); font-weight: 800; color: var(--soft); }
   .ansl .u { display: inline-block; min-width: 1.8em; border-bottom: 2.5px solid #cfd6d0; color: var(--ok); }
   .ansl.done { color: var(--ink); }
@@ -56,10 +58,10 @@
   .pad.signs { grid-template-columns: repeat(6, 1fr) 1.1fr; } .pad.signs b.er { grid-column: 7; } .pad b.s { color: var(--teal-d); background: var(--teal-s); }
   .pad.dim b { opacity: .35; }
 
-  .tab { --p: 24px 32px 22px; --g: 20px; --shmin: 300px; --shmax: 520px; --tf: 32px; --lf: 22px; --af: 26px; --colw: 150px; --eqw: 44px; --cg: 18px;
-    --bw: 96px; --bh: 84px; --bf: 52px; --pf: 26px; --kh: 64px; }
-  .ph  { --p: 12px 16px 12px; --g: 12px; --shmin: 120px; --shmax: 230px; --tf: 19px; --lf: 13.5px; --af: 17px; --colw: 76px; --eqw: 22px; --cg: 6px;
-    --bw: 58px; --bh: 54px; --bf: 32px; --pf: 17px; --kh: 48px; }
+  .tab { --p: 24px 32px 22px; --g: 20px; --shmin: 300px; --shmax: 520px; --tf: 32px; --lf: 22px; --af: 26px; --colw: 120px; --eqw: 40px; --cg: 16px;
+    --bw: 96px; --bh: 84px; --bf: 52px; --pw: 256px; --pf: 24px; --kh: 64px; }
+  .ph  { --p: 12px 16px 12px; --g: 12px; --shmin: 120px; --shmax: 230px; --tf: 19px; --lf: 13.5px; --af: 17px; --colw: 58px; --eqw: 18px; --cg: 5px;
+    --bw: 54px; --bh: 52px; --bf: 32px; --pw: 130px; --pf: 13.5px; --kh: 48px; }
   .ph .pad { gap: 7px; padding: 10px 12px 12px; }
 </style>
 </head>
@@ -89,8 +91,8 @@ function screen(op, m) {
   let labels, cells, keypad = pad(), ans = `<div class="ansl">${t.ans} <span class="u"></span> ${t.unit}</div>`;
   const stalo = `Стало<br>${t.dir}`;
   if (m === "pill") {
-    labels = [L("Было"), `<span class="lbl on span2">Стало</span>`, "<span></span>", "<span></span>"];
-    cells = [box(t.a, "ok"), `<span class="cell pill span2"><b>меньше</b><b>больше</b></span>`, `<span class="eq">=</span>`, box("", "res")];
+    labels = [L("Было"), L("Стало", true), L(t.lb), "<span></span>", "<span></span>"];
+    cells = [box(t.a, "ok"), `<span class="cell pill"><b class="dn">меньше</b><b class="up">больше</b></span>`, box(""), `<span class="eq">=</span>`, box("", "res")];
     keypad = pad("dim");
   } else if (m === "b") {
     labels = [L("Было"), L(stalo), L(t.lb, true), "<span></span>", "<span></span>"];
@@ -113,11 +115,11 @@ function screen(op, m) {
   }
   return `<div class="wrap"><div class="scene">${scenePears(t.a)}<span class="chip">Было</span></div>
     <div class="text">${t.text}<span class="q">${t.q}</span></div>
-    <div class="line">${labels.join("")}${cells.join("")}</div>${ans}</div>${keypad}`;
+    <div class="line${["pill","b","ans","done"].includes(m) ? " wide" : ""}">${labels.join("")}${cells.join("")}</div>${ans}</div>${keypad}`;
 }
 
 const ROWS = [
-  ["+", "pill", "Ступени 1–2. Что случилось?", "«Было» уже вписано. Пилюля «меньше | больше» занимает место знака и второго числа, над ней «Стало». Клавиши ждут, пока ребёнок не выберет; после выбора пилюля сжимается в знак и открывается клетка второго числа."],
+  ["+", "pill", "Ступени 1–2. Что случилось?", "«Было» уже вписано. На месте знака — пилюля из двух цветных половинок: синяя «меньше», оранжевая «больше» (как в 0.5.0), над ней «Стало». Клавиши ждут, пока ребёнок не выберет."],
   ["+", "b", "После выбора", "Пилюля превращается в знак, надпись над ним — «Стало больше» в две строки. Ребёнок набирает второе число."],
   ["−", "b", "То же на «меньше»", "«Стало меньше» и «−», подпись второго числа — «Взяла»."],
   ["+", "ans", "Ответ в пример", "Все числа есть, ребёнок набирает ответ в последнюю клетку."],
