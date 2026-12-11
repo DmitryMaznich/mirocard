@@ -129,8 +129,8 @@
 <script>
 const IMG = "../../../tools/word_problems/media/scenes/";
 const STEPS = {
-  1: "Ступень 1 — под «Стало» пилюля «меньше | больше»: ребёнок нажимает половинку, на её месте появляется знак, выбранное слово остаётся под ним.",
-  2: "Ступень 2 — пилюля «меньше | больше», потом знак ставит ребёнок (клавиши + −).",
+  1: "Ступень 1 — под «Стало» пилюля «меньше | больше»: ребёнок нажимает половинку, на её месте появляется знак, а подпись над ним становится «Стало меньше».",
+  2: "Ступень 2 — пилюля «меньше | больше», подпись становится «Стало меньше», потом знак ставит ребёнок (клавиши + −).",
   3: "Ступень 3 — без переключателя: над знаком подпись «Знак», знак ставит ребёнок.",
   4: "Ступень 4 — без подписей: та же строка, подписи над клетками убраны; всё проверяется кнопкой «Проверить».",
 };
@@ -163,15 +163,14 @@ function solHTML(s) {
   const E = "<div></div>";
   // one row of labels at one height; on steps 1–2 the «больше / меньше» switch stands in that row over the sign
   // one row of labels; on steps 1–2 the sign's place first holds a pill «меньше | больше» (tapped, no slider);
-  // the chosen word stays under the sign as its caption: «Стало / меньше / −»
-  const top = [L("a", "Было"), L("sign", step <= 2 ? "Стало" : "Знак"), L("b", "Сколько<br>взяла?"), E, E];
+  // once chosen, the label over the sign reads «Стало меньше» (plain, like the other labels) and the sign takes the pill's place
+  const top = [L("a", "Было"), L("sign", step <= 2 ? (s.dir ? "Стало<br>меньше" : "Стало") : "Знак"), L("b", "Сколько<br>взяла?"), E, E];
   const pill = `<div class="pill${on("dir") ? " active" : ""}"><span class="hl">меньше</span><span class="hr">больше</span></div>`;
   const signCol = step <= 2 && !s.dir ? pill : cell("sign", s.sign);
   const cells = [cell("a", s.a), signCol, cell("b", s.b), `<div class="eqs">=</div>`,
     `<div class="cell ans${on("ans") ? " on" : ""}${s.done ? " ok" : ""}">${s.ans}</div>`];
-  if (step <= 2) cells.push(E, `<div class="cap">${s.dir ? "меньше" : ""}</div>`, E, E, E);
   const labels = top, sw = [];
-  const grid = `<div class="sol" style="grid-template-columns:minmax(var(--colw),auto) minmax(var(--colw),auto) minmax(var(--colw),auto) auto auto">${labels.join("")}${sw.join("")}${cells.join("")}</div>`;
+  const grid = `<div class="sol" style="grid-template-columns:minmax(var(--colw),auto) minmax(${step <= 2 ? "var(--hw)" : "var(--colw)"},auto) minmax(var(--colw),auto) auto auto">${labels.join("")}${sw.join("")}${cells.join("")}</div>`;
   return `<div class="card solc${s.done ? " win" : ""}"><div class="h">Решение</div><div class="gap"></div>${grid}
     <div class="ansline"><span class="h">Ответ:</span><span class="v">${s.done ? "<b>5</b> груш." : ""}</span></div></div>`;
 }
