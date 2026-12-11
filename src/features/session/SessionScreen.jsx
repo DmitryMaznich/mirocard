@@ -325,6 +325,9 @@ export default function SessionScreen() {
     ? (pillFlash === "correct" ? "answer_correct" : "answer_incorrect")
     : status;
 
+  // «Задачи» show «right» inside the screen (the solution card turns green, «Ответ: …»): the header's growing
+  // answer badge would only repeat it, and its 58–86px reservation under the header is dead space on a phone.
+  const ownAnswerFeedback = mode?.type?.startsWith("word_problem_");
   const topicTitle = getTopicTitle(topicRecord.meta.title, topicRecord.languageContract ? uiLanguage : "ru") || topicRecord.meta.id;
   const gridDrawing = isGridDrawingMode(mode.type);
   const isClothesSort = mode.type === CLOTHES_SORT;
@@ -381,7 +384,7 @@ export default function SessionScreen() {
     // so it also covers propis's own "print_materials" mode (2026-09-15), which reuses the
     // "browse" task type but runs under the "propis" renderer, not "print_materials".
     || mode?.type === "browse"
-    || mode?.type === "word_problem_before_after"
+    || mode?.type?.startsWith("word_problem_")
   );
   // This topic is intended to remain open as a wall display. Its renderer
   // contains the complete navigation itself, so the standard session chrome
@@ -394,7 +397,7 @@ export default function SessionScreen() {
         <SessionExitPrompt onContinue={closeSessionExitPrompt} onFinish={handleFinishSession} />
       )}
       {sessionSaveError && !deckExhausted && <div role="alert" style={{ padding: "12px 16px" }}>{sessionSaveError}</div>}
-      {!isDailyOrientation && <div className={`session-header-wrap${(mode.evaluation === "none" || isClothesSort) ? " session-header-wrap--compact" : ""}`}>
+      {!isDailyOrientation && <div className={`session-header-wrap${(mode.evaluation === "none" || isClothesSort || ownAnswerFeedback) ? " session-header-wrap--compact" : ""}`}>
         <SessionHeader
           topicTitle={topicTitle}
           modeTitle={modeTitle}
@@ -409,7 +412,7 @@ export default function SessionScreen() {
           total={total}
           correctCount={correctCount}
           incorrectCount={incorrectCount}
-          answerStatus={isClothesSort ? undefined : tongueAnswerStatus}
+          answerStatus={isClothesSort || ownAnswerFeedback ? undefined : tongueAnswerStatus}
           evaluation={mode.evaluation}
           finite={Boolean(mode.finite)}
           onClose={openSessionExitPrompt}

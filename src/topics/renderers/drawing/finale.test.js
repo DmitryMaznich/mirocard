@@ -672,3 +672,38 @@ describe('boy blinking and smile', () => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.stubGlobal('matchMedia', () => ({ matches: true })); expect(controller.play()).toBe(false); expect(svg.innerHTML).toBe(before);
   });
 });
+
+describe('elephant finale', () => {
+  let original, lesson;
+  beforeEach(() => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="colors"><g data-finish-part="head"><defs><clipPath id="elephant-head-clip"><path d="M0 0H120V120H0Z"/></clipPath></defs><path clip-path="url(#elephant-head-clip)" d="M0 0H120V120H0Z" style="stroke:#777b7c"/></g><g data-finish-part="body"><path d="M0 0H120V120H0Z" style="stroke:#777b7c"/></g><g data-finish-part="tail"><path d="M90 50L120 30"/></g><g data-finish-part="tail-tuft"><path d="M120 30L130 20"/></g><g data-finish-part="rays"><path d="M150 0L150 10"/></g></g><g data-layer="drawing"><path data-finish-part="trunk" d="M40 40L50 90"/><path data-finish-part="nostril" d="M50 80L55 80"/><path data-finish-part="wrinkles" d="M40 60L50 60"/><path data-finish-part="tail" d="M90 50L120 30"/><path data-finish-part="tail-tuft" d="M120 30L130 20"/><path data-finish-part="rays" d="M150 0L150 10"/><path data-finish-part="sun-face" d="M140 25Q150 35 160 25"/></g>';
+    lesson = { viewBox:'0 0 200 160', finale:{type:'elephant-play', duration:6.4, trunk:{headPart:'head',bodyPart:'body',parts:['trunk','nostril','wrinkles'],root:40,lowerShape:'M40 40L50 90L60 90L60 40Z'},tail:{parts:['tail','tail-tuft'],root:90},sun:{part:'rays',centre:[150,25]}}};
+    original=svg.innerHTML;controller=createDrawingFinale(svg,lesson);
+  });
+  it('bends attached trunk and tail, moves colour and ink together, spins rays and restores the exact drawing', () => {
+    expect(controller.play()).toBe(true);advance(800);
+    const trunk=svg.querySelector('[data-elephant-motion="trunk"]'), tail=svg.querySelector('[data-elephant-motion="tail"]');
+    const matrix=node=>node.getAttribute('transform').match(/[-\d.e]+/g).map(Number);
+    const tr=matrix(trunk),ta=matrix(tail);
+    expect(Math.abs(tr[2])).toBeGreaterThan(.1);expect(tr[2]*40+tr[4]).toBeCloseTo(0,8);
+    expect(Math.abs(ta[1])).toBeGreaterThan(.1);expect(ta[1]*90+ta[5]).toBeCloseTo(0,8);
+    expect(trunk.querySelector('[data-elephant-trunk-paper]')).not.toBeNull();expect(svg.querySelector('[data-elephant-chest]')).not.toBeNull();
+    expect(svg.querySelector('[data-finish-part="trunk"]').getAttribute('visibility')).toBe('hidden');
+    const rays=[...svg.querySelectorAll('[data-finish-part="rays"]')];expect(rays[0].getAttribute('transform')).toBe(rays[1].getAttribute('transform'));
+    expect(rays[0].getAttribute('transform')).toMatch(/^rotate\(/);expect(svg.querySelector('[data-finish-part="sun-face"]').getAttribute('transform')).toBeNull();
+    const clipIds=[...svg.querySelectorAll('[data-finale] clipPath')].map(n=>n.id);expect(new Set(clipIds).size).toBe(clipIds.length);
+    advance(1300);expect(Math.sign(matrix(trunk)[2])).not.toBe(Math.sign(tr[2]));
+    advance(5000);expect(svg.innerHTML).toBe(original);expect(queue.size).toBe(0);
+  });
+  it('cleans up on replay, cancellation and hiding and honours reduced motion', () => {
+    controller.play();advance(1200);controller.play();expect(svg.querySelectorAll('[data-finale="elephant-play"]')).toHaveLength(1);
+    controller.stop();expect(svg.innerHTML).toBe(original);
+    controller.play();advance(1000);vi.spyOn(document,'hidden','get').mockReturnValue(true);document.dispatchEvent(new Event('visibilitychange'));expect(svg.innerHTML).toBe(original);
+    vi.spyOn(document,'hidden','get').mockReturnValue(false);vi.stubGlobal('matchMedia',()=>({matches:true}));expect(controller.play()).toBe(false);expect(svg.innerHTML).toBe(original);
+  });
+  it('leaves an incomplete elephant untouched', () => {
+    svg.querySelector('[data-finish-part="body"]').remove();const before=svg.innerHTML;
+    expect(controller.play()).toBe(false);expect(svg.innerHTML).toBe(before);expect(queue.size).toBe(0);
+  });
+});

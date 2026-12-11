@@ -1,0 +1,172 @@
+/* «Задачи» (word_problems) — design 2026-12-10. One stylesheet for the prototype and the board.
+   Rules: owner's design rules (docs/multiplication-design-brief.md §2) — no red, no shaking, slow predictable motion,
+   colour never carries a number's meaning; green only for "right"; orange/blue only for «больше/меньше». */
+.wp {
+  --paper: #f7f3ea; --card: #fffdf9; --line: #ebe4d6; --ink: #1d2a3a; --ink-soft: #5d6b69;
+  --teal: #2f7d72; --teal-dark: #24625a; --teal-soft: #e4f2ee; --teal-line: #a9d3c8;
+  --ok: #16a34a; --ok-ink: #15803d; --ok-soft: #effaf2;
+  --more: #c9721b; --more-bg: #fde3c0; --more-soft: #fff6ea;
+  --less: #3566b8; --less-bg: #d9e6fa; --less-soft: #f1f5fc;
+  --here: #fff0bf; --here-ring: #f3d36b;
+  position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink);
+  font-family: Nunito, system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+}
+.wp * { box-sizing: border-box; }
+.wp button { font: inherit; color: inherit; }
+
+/* the session header exists in the app — drawn here only for proportion */
+.wp-top { flex: 0 0 auto; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid var(--line); color: #9aa3a1; font-weight: 800; font-size: 15px; }
+.wp-top .cells { display: flex; gap: 4px; } .wp-top .cells i { width: 22px; height: 8px; border-radius: 4px; background: #e6e9e7; } .wp-top .cells i.f { background: #f2c14e; }
+.wp-top .x { margin-left: auto; font-size: 22px; }
+
+.wp-body { flex: 1; min-height: 0; display: flex; }
+.wp.tab .wp-body { gap: 18px; padding: 18px; }
+.wp.tab .wp-left { flex: 0 0 640px; display: flex; flex-direction: column; }
+.wp.tab .wp-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.wp.ph .wp-body { flex-direction: column; }
+.wp.ph .wp-scroll { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- the problem ---------- */
+.wp-story { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.wp.tab .wp-story { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 18px; padding: 24px 26px; }
+.wp.ph .wp-story { padding: 8px 14px 12px; }
+.wp-text p { margin: 0; }
+.wp.tab .wp-text { font-size: 31px; line-height: 1.5; }
+.wp.ph .wp-text { font-size: 19px; line-height: 1.5; }
+.wp-q { font-weight: 900; color: #23524c; }
+.wp.tab .wp-q { font-size: 27px; }
+.wp.ph .wp-q { font-size: 18px; margin-top: 8px; }
+
+/* numbers in the text are buttons */
+.tok { display: inline-block; min-width: 1.5em; padding: 0 .22em; margin: 0 .04em; border: 0; border-radius: .3em; background: var(--teal-soft);
+  box-shadow: inset 0 -.12em 0 var(--teal-line); color: #1d5b53; font-weight: 900; text-align: center; cursor: pointer; line-height: 1.3;
+  transition: background .25s, box-shadow .25s, color .25s; touch-action: manipulation; }
+.tok.used { background: transparent; box-shadow: inset 0 -.12em 0 #d6e7e2; color: #86a59f; }
+.tok.here { background: var(--here); box-shadow: 0 0 0 .14em var(--here-ring); }
+.tok.nope { background: #eceeed; box-shadow: none; color: #7d8886; }
+
+/* scene: background + identical items in fixed places */
+.wp-scene { position: relative; border-radius: 14px; overflow: hidden; background: #eef3f1; }
+.wp.ph .wp-scene { margin-top: 10px; }
+.wp-scene svg { display: block; width: 100%; height: auto; }
+.wp-scene .chip { position: absolute; top: 8px; left: 8px; padding: 2px 10px; border-radius: 9px; background: rgba(255,255,255,.88); color: #2f5b57; font-weight: 900; font-size: 14px; }
+.wp.tab .wp-scene .chip { font-size: 16px; top: 10px; left: 10px; }
+.wp-scene .again { position: absolute; top: 8px; right: 8px; padding: 2px 10px; border: 0; border-radius: 9px; background: rgba(255,255,255,.88); color: var(--teal); font-weight: 800; font-size: 14px; cursor: pointer; display: none; }
+.wp-scene.after .again { display: block; }
+.it { transition: transform .9s cubic-bezier(.45,.1,.3,1), opacity .9s; }
+.gh { opacity: 0; transition: opacity .5s .55s; }
+.wp-scene.after .gh { opacity: 1; }
+.bd { opacity: 0; transition: opacity .3s; }
+.wp-scene.count .bd { opacity: 1; }
+.static .it, .static .gh, .static .bd, .static .knob, .static .sw, .static .fld, .static .wp-sol, .static .ans-v, .static .ans-v > span { transition: none !important; animation: none !important; }
+
+/* ---------- the solution ---------- */
+.wp-sol { background: var(--card); border: 1px solid var(--line); border-radius: 18px; transition: background .5s, border-color .5s; }
+.wp.tab .wp-sol { padding: 20px 18px 18px; }
+.wp.ph .wp-sol { padding: 8px 10px 10px; }
+.wp-sol.win { background: #f4fbf6; border-color: #a7dcb9; }
+.row { display: flex; align-items: center; gap: 10px; border: 1.5px solid transparent; border-radius: 14px; transition: background .2s, border-color .2s; }
+.wp.tab .row { min-height: 86px; padding: 4px 8px 4px 14px; }
+.wp.ph .row { min-height: 56px; padding: 2px 6px 2px 10px; }
+.row.on { background: #eef7f3; border-color: #cfe6de; }
+.row .lbl { flex: 1; min-width: 0; font-weight: 900; }
+.wp.tab .row .lbl { font-size: 24px; } .wp.ph .row .lbl { font-size: 17px; }
+.row.st .lbl { flex: 0 0 auto; }
+.row.st .ctl { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.wp.ph .row.st .ctl { gap: 5px; }
+
+.fld { display: grid; place-items: center; flex: 0 0 auto; border: 2px solid #d9ddd6; border-radius: 13px; background: #fff; font-weight: 900; line-height: 1; cursor: pointer;
+  transition: border-color .2s, background .2s, color .2s; }
+.wp.tab .fld { width: 72px; height: 66px; font-size: 34px; } .wp.ph .fld { width: 50px; height: 46px; font-size: 24px; }
+.fld.on { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 0 0 3px #d4ebe4; }
+.fld.ok { border-color: #8fd3a6; background: var(--ok-soft); color: var(--ok-ink); }
+.fld.set { border-color: #b9c2bf; }
+.fld.arrive { animation: wp-arrive .7s cubic-bezier(.3,.7,.3,1); }
+@keyframes wp-arrive { 0% { transform: translateX(-56px) scale(.6); opacity: 0 } 70% { transform: translateX(3px) scale(1.06); opacity: 1 } 100% { transform: none } }
+
+/* «Стало ( меньше ◉ больше ) ━▶ [знак]» — the main new element */
+.sld { position: relative; flex: 0 0 auto; width: var(--sw); height: var(--sh); touch-action: none; cursor: pointer; }
+.wp.tab .sld { --sw: 196px; --sh: 62px; --kn: 56px; --wf: 17px; --wb: 23px; }
+.wp.ph .sld { --sw: 166px; --sh: 46px; --kn: 42px; --wf: 13px; --wb: 17px; }
+.sld .bar { position: absolute; inset: 3px 0; display: flex; overflow: hidden; border-radius: 999px; border: 2px solid #d6dcd8; background: #fff; transition: border-color .2s, box-shadow .2s; }
+.row.on .sld .bar { border-color: var(--teal); box-shadow: 0 0 0 3px #d4ebe4; }
+.sld .z { flex: 1; transition: background .35s, box-shadow .35s; }
+.sld .z.l { background: var(--less-soft); } .sld .z.r { background: var(--more-soft); border-left: 2px dashed #dfe3df; }
+.sld[data-sel] .z { border-color: transparent; }
+.sld[data-sel="down"] .z { background: var(--less-bg); } .sld[data-sel="up"] .z { background: var(--more-bg); }
+.sld[data-hint="down"] .z.l { box-shadow: inset 0 0 0 3px #a8c2ee; } .sld[data-hint="up"] .z.r { box-shadow: inset 0 0 0 3px #f1c48d; }
+.sld .w { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: var(--wf); font-weight: 800; color: #a3adab; white-space: nowrap; pointer-events: none;
+  transition: left .45s cubic-bezier(.3,.7,.4,1), opacity .3s, color .3s, font-size .3s; }
+.sld .w.l { left: calc((var(--sw) - var(--kn)) / 4 + 2px); } .sld .w.r { left: calc(var(--sw) - (var(--sw) - var(--kn)) / 4 - 2px); }
+.sld[data-hint="down"] .w.l, .sld[data-hint="up"] .w.r { color: #5d6b69; }
+.sld[data-sel="down"] .w.l { left: calc(var(--kn) + (var(--sw) - var(--kn)) / 2); color: var(--ink); font-weight: 900; font-size: var(--wb); }
+.sld[data-sel="up"] .w.r { left: calc((var(--sw) - var(--kn)) / 2); color: var(--ink); font-weight: 900; font-size: var(--wb); }
+.sld[data-sel="down"] .w.r, .sld[data-sel="up"] .w.l { opacity: 0; }
+.sld .knob { position: absolute; top: 50%; left: 50%; width: var(--kn); height: var(--kn); display: grid; place-items: center; border-radius: 50%;
+  background: #fff; border: 2.5px solid var(--teal); color: var(--teal); box-shadow: 0 3px 0 #c3cfcb, 0 4px 10px rgba(29,42,58,.12);
+  transform: translate(-50%, -50%); transition: left .5s cubic-bezier(.3,.7,.4,1), border-color .3s, color .3s; }
+.sld[data-pos="up"] .knob { left: calc(var(--sw) - var(--kn) / 2); } .sld[data-pos="down"] .knob { left: calc(var(--kn) / 2); }
+.sld[data-sel="up"] .knob { border-color: var(--more); color: var(--more); } .sld[data-sel="down"] .knob { border-color: var(--less); color: var(--less); }
+.sld .knob svg { width: 46%; height: 46%; }
+.sld[data-sel] { cursor: default; }
+
+.conn { flex: 0 0 auto; fill: #dfe4e1; transition: fill .4s; }
+.wp.tab .conn { width: 40px; height: 20px; } .wp.ph .conn { width: 34px; height: 18px; }
+.conn.on { fill: var(--teal); }
+
+/* example and answer */
+.eq { display: flex; justify-content: center; align-items: center; font-weight: 900; }
+.wp.tab .eq { gap: 18px; font-size: 68px; margin: 22px 0 8px; } .wp.ph .eq { gap: 11px; font-size: 40px; margin: 6px 0 0; }
+.eq .v { min-width: .7em; text-align: center; } .eq .ph { color: #c4cdca; }
+.wp .eq .fld { font-size: inherit; border-width: 0 0 3px; border-radius: 4px 4px 0 0; background: transparent; box-shadow: none; }
+.wp .eq .fld { width: 1.3em; height: 1.15em; }
+.wp .eq .fld.on { background: var(--teal-soft); border-color: var(--teal); }
+.wp .eq .fld.ok { background: transparent; border-color: transparent; }
+/* Задача / Решение / Ответ — school terms, same place on every screen (owner 2026-12-10) */
+.wp-h { font-weight: 900; color: var(--teal-dark); letter-spacing: .01em; }
+.wp.tab .wp-h { font-size: 28px; margin: 0 0 8px; } .wp.ph .wp-h { font-size: 16px; line-height: 1.15; margin: 0 0 2px; }
+.wp-story > .wp-h, .wp-sol > .wp-h { text-align: center; } /* as a heading in a school notebook */
+/* the answer line is there from the start (empty), filled in only when the example is right */
+.ans { display: flex; align-items: baseline; gap: 14px; border-top: 2px dashed var(--line); }
+.wp.tab .ans { margin-top: 14px; padding: 14px 14px 2px; } .wp.ph .ans { margin-top: 8px; padding: 8px 10px 0; gap: 10px; }
+.ans .wp-h { margin: 0; }
+.wp.tab .ans .wp-h { font-size: 30px; } .wp.ph .ans .wp-h { font-size: 20px; }
+.ans-v { flex: 1; min-width: 0; font-weight: 900; color: var(--ink); border-bottom: 2.5px solid #d9ddd6; min-height: 1.3em; transition: border-color .6s ease .3s; }
+.ans-v > span { opacity: 0; transition: opacity .6s ease .3s; }
+.ans-v b { display: inline-block; min-width: 1.2em; padding: 0 .18em; margin-right: .1em; border-radius: 8px; background: var(--ok-soft); color: var(--ok-ink); text-align: center; }
+.wp.tab .ans-v { font-size: 34px; } .wp.ph .ans-v { font-size: 22px; }
+.wp-sol.win .ans-v { border-bottom-color: transparent; } .wp-sol.win .ans-v > span { opacity: 1; }
+/* step 5: after the right example the number is in the answer, the word is chosen on the pad */
+.wp-sol.word .ans-v { border-bottom-color: transparent; } .wp-sol.word .ans-v > span { opacity: 1; }
+.wslot:empty { display: inline-block; vertical-align: -.12em; width: 3.4em; height: 1.05em; border-radius: 9px; border: 2px solid #d9ddd6; background: #fff; }
+.wslot.on:empty { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 0 0 3px #d4ebe4; }
+
+/* ---------- keypad (shape of the shared MathNumpad) ---------- */
+.wp-pad { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.wp.tab .wp-pad { flex: 1; background: #f1ece1; border-radius: 18px; padding: 16px; }
+.wp.ph .wp-pad { min-height: 196px; padding: 12px 12px calc(22px + var(--app-safe-bottom, 0px)); background: #f1ece1; border-top: 1px solid var(--line); }
+.pad-say { text-align: center; font-weight: 900; color: #3d5652; }
+.wp.tab .pad-say { font-size: 22px; } .wp.ph .pad-say { font-size: 18px; }
+.pad-say small { display: block; margin-top: 4px; font-weight: 700; color: #7b8a87; font-size: .75em; }
+.digits { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.wp .key { height: 58px; border: 0; border-radius: 15px; background: #fff; font-weight: 900; font-size: 28px; cursor: pointer; touch-action: manipulation;
+  box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; transition: transform .06s, box-shadow .06s; }
+.wp.tab .wp-pad .key { height: 64px; font-size: 30px; }
+.wp .key:active { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px #dde5e3; }
+.wp .key.erase { grid-row: span 2; height: auto; color: #5d6b69; }
+.wp .key.erase svg { width: 30px; height: 30px; }
+.signs { display: flex; justify-content: center; gap: 14px; }
+.words { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.wp .key.word { padding: 0 22px; min-width: 130px; height: 70px; font-size: 27px; color: var(--ink); transition: opacity .25s, background .25s; }
+.wp.ph .key.word { min-width: 0; flex: 1; padding: 0 8px; height: 60px; font-size: 21px; }
+.wp .key.word.nope { opacity: .35; }
+.wp .key.word.hint { box-shadow: inset 0 0 0 3px var(--teal), 0 3px 0 #a9cfc8; background: var(--teal-soft); }
+.wp .key.sign { width: 120px; height: 76px; font-size: 44px; color: var(--teal-dark); }
+.wp .key.sign.hint { box-shadow: inset 0 0 0 3px var(--teal), 0 3px 0 #a9cfc8; background: var(--teal-soft); }
+.wp .go { align-self: center; min-width: 220px; height: 56px; border: 0; border-radius: 16px; background: var(--teal); color: #fff !important; font-weight: 900; font-size: 21px; cursor: pointer; box-shadow: 0 3px 0 var(--teal-dark); }
+.wp .go:disabled { opacity: .4; cursor: default; }
+.wp .go:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .it, .gh, .knob, .sld .w, .fld { transition: none !important; } .fld.arrive { animation: none; }
+}

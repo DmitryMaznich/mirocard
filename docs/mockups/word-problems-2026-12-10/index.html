@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>«Задачи» — дизайн экрана и сцен (2026-12-10)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wp.css">
+<style>
+  body { margin: 0; background: #e7e4dc; font-family: Nunito, system-ui, sans-serif; color: #1d2a3a; }
+  .page { max-width: 1320px; margin: 0 auto; padding: 28px 28px 60px; }
+  h1 { margin: 0 0 6px; font-size: 30px; } h2 { margin: 42px 0 6px; font-size: 22px; } .lead { margin: 0 0 14px; color: #4e5b59; max-width: 900px; line-height: 1.5; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0 14px; font-weight: 800; font-size: 14px; }
+  .seg { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid #c9c3b6; background: #fff; }
+  .seg button { border: 0; background: none; padding: 7px 12px; font: inherit; cursor: pointer; } .seg button.on { background: #2f7d72; color: #fff; }
+  .solo { border: 1px solid #c9c3b6; border-radius: 10px; background: #fff; padding: 7px 12px; font: inherit; font-weight: 800; cursor: pointer; }
+  .proto { display: flex; justify-content: center; padding: 18px; background: #d7d2c6; border-radius: 22px; }
+  .shell { overflow: hidden; background: #000; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+  .shell.tab { border-radius: 26px; padding: 14px; } .shell.ph { border-radius: 44px; padding: 10px; }
+  .shell > .scr { overflow: hidden; } .shell.tab > .scr { border-radius: 12px; } .shell.ph > .scr { border-radius: 34px; }
+  .scr > .wp { width: 100%; height: 100%; }
+  .grid { display: flex; flex-wrap: wrap; gap: 26px 22px; }
+  .cell { display: flex; flex-direction: column; gap: 8px; }
+  .cap { font-size: 14px; line-height: 1.4; color: #3e4a48; max-width: 600px; } .cap b { color: #1d2a3a; }
+  .scaled { position: relative; overflow: hidden; } .scaled > .inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .strip .demo { background: #fffdf9; border: 1px solid #ebe4d6; border-radius: 16px; padding: 14px 16px; }
+  .strip .demo .wp { background: transparent; overflow: visible; }
+  .scenes { display: grid; grid-template-columns: 150px repeat(3, 1fr); gap: 10px 14px; align-items: center; }
+  .scenes .h { font-weight: 900; font-size: 13px; color: #5d6b69; }
+  .scenes .sc { border-radius: 12px; overflow: hidden; } .scenes .sc svg { display: block; width: 100%; }
+  .scenes .nm { font-weight: 900; } .scenes .nm small { display: block; font-weight: 700; color: #6b7775; }
+  .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { background: #fffdf9; border: 1px solid #ebe4d6; border-radius: 16px; padding: 16px 18px; font-size: 14px; line-height: 1.5; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; } .card table { width: 100%; border-collapse: collapse; } .card td { padding: 4px 6px; border-top: 1px solid #f0ebe0; vertical-align: top; }
+  .sw { display: inline-block; width: 22px; height: 22px; border-radius: 6px; vertical-align: middle; margin-right: 8px; border: 1px solid rgba(0,0,0,.08); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>«Задачи» — дизайн экрана решения и сцен</h1>
+  <p class="lead">По заданию <code>docs/word-problems-design-brief.md</code>. Одна система: тот же экран на планшете и телефоне, ступени 1–4 меняют только строки решения.
+    Ошибки без красного и без тряски: элемент спокойно возвращается, экран показывает, где искать. Зелёный — только «верно». Оранжевый и синий — только «больше / меньше».</p>
+
+  <h2>1. Живой прототип</h2>
+  <p class="lead">Решите задачу: нажмите числа в тексте, сдвиньте кружок (или нажмите на половину полосы), введите ответ. Попробуйте ошибиться — в числе, в направлении, в ответе.</p>
+  <div class="ctrl">
+    <span>Устройство</span><span class="seg" id="c-dev"><button data-v="tab" class="on">Планшет</button><button data-v="ph">Телефон</button></span>
+    <span>Ступень</span><span class="seg" id="c-step"><button data-v="1" class="on">1 Знак сам</button><button data-v="2">2 Знак ставлю я</button><button data-v="3">3 Только знак</button><button data-v="4">4 Без подсказок</button><button data-v="5">5 Ответ словом</button></span>
+    <span>Сцена</span><span class="seg" id="c-scene"></span>
+    <span>Действие</span><span class="seg" id="c-op"><button data-v="mix" class="on">вперемешку</button><button data-v="+">стало больше</button><button data-v="−">стало меньше</button></span>
+    <button class="solo" id="c-new">↻ Новая задача</button>
+  </div>
+  <div class="proto"><div id="proto"></div></div>
+
+  <h2>2. Планшет 1180×820 — ступени</h2>
+  <p class="lead">Слева задача (текст, сцена, вопрос), справа решение и клавиатура. Места не меняются от ступени к ступени: меняется только то, что внутри карточки решения.</p>
+  <div class="grid" id="tabs"></div>
+
+  <h2>3. Телефон 390×844 — состояния (ступень 1, «Корзина»)</h2>
+  <p class="lead">Колонка: задача, решение, клавиатура прижата к низу. Подпись «Было / Стало» — на самой сцене, заголовка «Решение» нет: меньше текста, всё помещается без прокрутки.</p>
+  <div class="grid" id="phones"></div>
+
+  <h2>4. Строка «Стало» крупно</h2>
+  <p class="lead">Одна горизонталь: «Стало» + полоса + стрелка-связка + знак. Кружок тянут или нажимают на половину полосы. Слова на полосе серые, пока не выбрано; выбранное — тёмное, как «Стало», второе исчезает.</p>
+  <div class="strip" id="strip"></div>
+
+  <h2>5. Сцены-слои: фон + один предмет + 10 мест</h2>
+  <p class="lead">Каждая сцена работает в обе стороны. Предметы одинаковые, не перекрываются, стоят рядами — пересчитываются однозначно. Ушедший оставляет пунктирный силуэт. При ошибке в ответе над предметами по очереди появляются номера — экран показывает, как найти ответ.</p>
+  <div class="scenes" id="scenes"></div>
+
+  <h2>6. Палитра, размеры, движение</h2>
+  <div class="specs">
+    <div class="card"><h3>Цвета</h3><table>
+      <tr><td><span class="sw" style="background:#f7f3ea"></span>Фон экрана</td><td>#f7f3ea — тёплая бумага</td></tr>
+      <tr><td><span class="sw" style="background:#fffdf9"></span>Карточки</td><td>#fffdf9, линия #ebe4d6</td></tr>
+      <tr><td><span class="sw" style="background:#2f7d72"></span>Действие, активное</td><td>#2f7d72 (как MathNumpad), мягкий #e4f2ee</td></tr>
+      <tr><td><span class="sw" style="background:#16a34a"></span>Верно</td><td>#16a34a рамка, #15803d текст, #effaf2 фон — только «верно»</td></tr>
+      <tr><td><span class="sw" style="background:#fde3c0"></span>Больше</td><td>полоса #fde3c0, кружок #c9721b</td></tr>
+      <tr><td><span class="sw" style="background:#d9e6fa"></span>Меньше</td><td>полоса #d9e6fa, кружок #3566b8</td></tr>
+      <tr><td><span class="sw" style="background:#fff0bf"></span>«Здесь» в тексте</td><td>#fff0bf + кольцо #f3d36b (подсказка ступени 1)</td></tr>
+      <tr><td><span class="sw" style="background:#eceeed"></span>«Не это число»</td><td>#eceeed на 0,7 с — нейтрально, не красный</td></tr>
+    </table></div>
+    <div class="card"><h3>Размеры (планшет / телефон)</h3><table>
+      <tr><td>Текст задачи</td><td>27 / 19 px, межстрочный 1,5; вопрос 25 / 18 жирный</td></tr>
+      <tr><td>Число-кнопка</td><td>высота строки, ширина ≥ 1,5 em; цель нажатия ≥ 44 px по высоте строки 40 / 29 → добавить невидимый отступ</td></tr>
+      <tr><td>Поле</td><td>64×58 / 50×46, цифры 30 / 24</td></tr>
+      <tr><td>Полоса «Стало»</td><td>236×58 / 166×46, кружок 52 / 42, слова 16→21 / 13→17</td></tr>
+      <tr><td>Пример</td><td>54 / 40 px</td></tr>
+      <tr><td>Клавиши</td><td>цифры 64 / 58 высота; знаки 120×76; «Проверить» 220×56</td></tr>
+      <tr><td>Сцена</td><td>2 : 1, на телефоне ≈ 180 px высоты (21 % экрана)</td></tr>
+    </table></div>
+    <div class="card"><h3>Движение</h3><table>
+      <tr><td>Было → стало</td><td>0,9 с, по одному предмету с шагом 0,09 с; силуэты проявляются после ухода</td></tr>
+      <tr><td>Знак по стрелке (ступень 1)</td><td>0,7 с, выезжает слева из стрелки</td></tr>
+      <tr><td>Кружок полосы</td><td>0,5 с; неверный выбор — уходит и через 0,5 с возвращается в середину</td></tr>
+      <tr><td>Счёт при ошибке в ответе</td><td>номера над предметами по одному, шаг 0,35 с</td></tr>
+      <tr><td>«Уменьшить движение»</td><td>всё мгновенно, без выезда и полёта</td></tr>
+    </table></div>
+    <div class="card"><h3>Ошибки (без красного, без тряски)</h3><table>
+      <tr><td>Не то число</td><td>число на миг сереет и остаётся в тексте; на ступени 1 нужное число подсвечивается жёлтым «здесь»</td></tr>
+      <tr><td>Не то направление</td><td>кружок возвращается в середину; на ступени 1 верная половина обводится</td></tr>
+      <tr><td>Не тот знак</td><td>знак не ставится, верная клавиша мягко обводится</td></tr>
+      <tr><td>Не тот ответ</td><td>поле очищается, сцена показывает «стало» и считает предметы номерами; ребёнок вводит снова</td></tr>
+      <tr><td>Ступень 4</td><td>проверка в конце: неверные поля очищаются, активным становится первое из них</td></tr>
+    </table></div>
+  </div>
+</div>
+<script src="art/art.js"></script>
+<script src="wp.js"></script>
+<script>
+/* ---------- prototype ---------- */
+const ctl = { dev: "tab", step: 1, scene: "basket", op: "mix" };
+const sc = document.getElementById("c-scene");
+sc.innerHTML = Object.entries(SCENES).map(([id, S]) => `<button data-v="${id}" class="${id === ctl.scene ? "on" : ""}">${S.title}</button>`).join("") + `<button data-v="rand">случайно</button>`;
+let proto;
+function protoTask() { const scene = ctl.scene === "rand" ? Object.keys(SCENES)[rnd(0, 5)] : ctl.scene; const op = ctl.op === "mix" ? (Math.random() < .5 ? "+" : "−") : ctl.op; return makeTask(scene, op); }
+function mountProto() {
+  const host = document.getElementById("proto"), W = ctl.dev === "tab" ? 1180 : 390, H = ctl.dev === "tab" ? 820 : 844;
+  host.innerHTML = `<div class="shell ${ctl.dev}"><div class="scr" style="width:${W}px;height:${H}px"></div></div>`;
+  const s = Math.min(1, (document.querySelector(".page").clientWidth - 90) / (W + 28)); host.firstElementChild.style.zoom = s;
+  proto = new Problem(host.querySelector(".scr"), { device: ctl.dev, step: ctl.step, ...protoTask(), onNext() { Object.assign(proto.o, protoTask()); proto.build(); } });
+}
+document.querySelectorAll(".ctrl .seg").forEach(seg => seg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  const key = { "c-dev": "dev", "c-step": "step", "c-scene": "scene", "c-op": "op" }[seg.id]; ctl[key] = key === "step" ? +b.dataset.v : b.dataset.v; mountProto();
+}));
+document.getElementById("c-new").onclick = mountProto;
+mountProto();
+
+/* ---------- static frames ---------- */
+function frame(parent, dev, scale, opts, script, caption) {
+  const W = dev === "tab" ? 1180 : 390, H = dev === "tab" ? 820 : 844;
+  const cell = document.createElement("div"); cell.className = "cell";
+  cell.innerHTML = `<div class="scaled shell ${dev}" style="width:${(W + (dev === "tab" ? 28 : 20)) * scale}px;height:${(H + (dev === "tab" ? 28 : 20)) * scale}px;padding:0">
+    <div class="inner" style="transform:scale(${scale});padding:${dev === "tab" ? 14 : 10}px"><div class="scr" style="width:${W}px;height:${H}px;border-radius:${dev === "tab" ? 12 : 34}px;overflow:hidden"></div></div></div><div class="cap">${caption}</div>`;
+  parent.appendChild(cell);
+  const p = new Problem(cell.querySelector(".scr"), { device: dev, freeze: true, ...opts }); script(p); p.update();
+}
+const solve = (p, upTo) => { const o = p.o; p.tapToken("a"); if (o.step <= 2) p.chooseDir(o.op === "+" ? "up" : "down"); if (o.step >= 2) p.pressSign(o.op); p.tapToken("b"); };
+const TB = document.getElementById("tabs");
+frame(TB, "tab", .5, { step: 1, scene: "pond", op: "+", a: 4, b: 3, x: 7 }, p => { p.tapToken("a"); p.chooseDir("up"); },
+  "<b>Ступень 1 — знак сам.</b> «Было» найдено в тексте, кружок сдвинут в «больше» — знак «+» встал сам, выехав из стрелки. Теперь выделена строка «Сколько приплыло?»: нужно нажать число в тексте.");
+frame(TB, "tab", .5, { step: 2, scene: "plate", op: "−", a: 9, b: 4, x: 7 }, p => { p.tapToken("a"); p.chooseDir("down"); },
+  "<b>Ступень 2 — знак ставлю я.</b> Ответ «меньше» выбран, стрелка цветная, но поле знака пустое и выделено: знак ставит ребёнок на клавишах «+ −».");
+frame(TB, "tab", .5, { step: 3, scene: "shelf", op: "+", a: 6, b: 3, x: 7 }, p => { p.tapToken("x"); },
+  "<b>Ступень 3 — только знак, лишнее число.</b> Строки «Стало» нет, вместо неё «Какой знак?». В тексте лишнее «7 лет»; ребёнок нажал его — число на миг посерело и не ушло в решение.");
+frame(TB, "tab", .5, { step: 4, scene: "stickers", op: "−", a: 8, b: 3, x: 6 }, p => { p.tapToken("a"); p.pressSign("−"); p.tapToken("b"); },
+  "<b>Ступень 4 — без подсказок.</b> Подписей нет: числа из текста встают прямо в пример, знак — с клавиатуры. Проверка одна, в конце.");
+frame(TB, "tab", .5, { step: 2, scene: "branch", op: "−", a: 7, b: 3, x: 7 }, p => { solve(p); p.st.active = "ans"; p.st.v.ans = "4"; p.check(); },
+  "<b>Успех.</b> Карточка решения мягко зеленеет, появляется «Ответ: 4 птички.», сцена показывает «Стало»: улетевшие оставили пунктирные силуэты. «Дальше» — на месте «Проверить».");
+const solve5 = (p, miss) => { const o = p.o; p.tapToken("a"); p.pressSign(o.op); p.tapToken("b"); String(p.answer).split("").forEach(d => p.digit(d)); p.check();
+  miss.forEach(w => { p.pickWord(w); p.st.nopeWord = null; }); };
+frame(TB, "tab", .5, { step: 5, scene: "basket", op: "+", a: 3, b: 2, x: 6 }, p => solve5(p, []),
+  "<b>Ступень 5 — ответ словом.</b> Пример верный: число встало в «Ответ:», рядом пустое место под слово. Внизу три формы одного слова, всегда в одном порядке (1 · 2–4 · 5 и больше).");
+frame(TB, "tab", .5, { step: 5, scene: "basket", op: "+", a: 3, b: 2, x: 6 }, p => solve5(p, ["груши", "груша"]),
+  "<b>Ступень 5 — две ошибки.</b> Неверное слово на миг бледнеет и остаётся; после второй ошибки нужное слово обведено, как подсказка знака. Красного нет.");
+frame(TB, "tab", .5, { step: 5, scene: "basket", op: "+", a: 3, b: 2, x: 6 }, p => { solve5(p, []); p.pickWord("груш"); },
+  "<b>Ступень 5 — готово.</b> «Ответ: 5 груш.» — полная фраза, как в тетради.");
+
+const Ph = document.getElementById("phones"), B = { step: 1, scene: "basket", op: "−", a: 7, b: 2, x: 6 };
+frame(Ph, "ph", .6, B, () => {}, "<b>Начало.</b> Выделена строка «Было», внизу — «Нажми на число в задаче».");
+frame(Ph, "ph", .6, B, p => p.tapToken("b"), "<b>Не то число.</b> Нажато «2»: оно на миг сереет и остаётся в тексте; «7» подсвечено жёлтым — «здесь».");
+frame(Ph, "ph", .6, B, p => { p.tapToken("a"); p.chooseDir("up"); }, "<b>Не то направление.</b> Кружок вернулся в середину, верная половина «меньше» обведена (ступень 1).");
+frame(Ph, "ph", .6, B, p => { p.tapToken("a"); p.chooseDir("down"); }, "<b>Верно: стало меньше.</b> «меньше» тёмным, кружок с ▼, стрелка цветная, «−» встал сам. Дальше — «Сколько взяла?».");
+frame(Ph, "ph", .6, B, p => { solve(p); p.st.active = "ans"; p.st.v.ans = "6"; p.check(); }, "<b>Не тот ответ.</b> Поле очищено, сцена показала «Стало» и пронумеровала груши 1–5. Ребёнок вводит ответ ещё раз.");
+frame(Ph, "ph", .6, B, p => { solve(p); p.st.active = "ans"; p.st.v.ans = "5"; p.check(); }, "<b>Успех.</b> «Ответ: 5 груш.», сцена «Стало», внизу «Дальше».");
+
+/* ---------- the «Стало» row large ---------- */
+const strip = document.getElementById("strip");
+[["Нейтрально", p => p.tapToken("a")],
+ ["Ошибка, ступень 1: вернулся, верная половина обведена", p => { p.tapToken("a"); p.chooseDir("down"); }],
+ ["Выбрано «больше», ступень 1: знак выехал сам", p => { p.tapToken("a"); p.chooseDir("up"); }],
+ ["Выбрано «меньше», ступень 1", null, "−"],
+ ["Ступень 2: выбрано, знак ставит ребёнок", p => { p.tapToken("a"); p.chooseDir("up"); }, "+", 2],
+ ["Ступень 2: знак поставлен", p => { p.tapToken("a"); p.chooseDir("up"); p.pressSign("+"); }, "+", 2],
+].forEach(([cap, fn, op = "+", step = 1]) => {
+  const d = document.createElement("div"); d.className = "demo"; d.innerHTML = `<div class="cap" style="margin-bottom:8px"><b>${cap}</b></div><div class="h"></div>`; strip.appendChild(d);
+  const host = d.querySelector(".h"), p = new Problem(host, { device: "tab", freeze: true, step, scene: "pond", op, a: 6, b: 2, x: 7 });
+  (fn || (q => { q.tapToken("a"); q.chooseDir("down"); }))(p); p.update();
+  const rowEl = host.querySelector('[data-row="dir"]'), wrap = host.querySelector(".wp"); wrap.querySelector(".wp-body").replaceWith(rowEl); wrap.querySelector(".wp-top").remove();
+});
+
+/* ---------- scenes sheet ---------- */
+const SS = document.getElementById("scenes");
+SS.innerHTML = `<div></div><div class="h">Было</div><div class="h">Стало</div><div class="h">Наибольшая загрузка (10)</div>`;
+const SAMPLE = { branch: ["−", 6, 2], basket: ["+", 4, 3], shelf: ["−", 8, 3], plate: ["+", 5, 2], pond: ["−", 7, 4], stickers: ["−", 6, 2] };
+Object.entries(SCENES).forEach(([id, S]) => {
+  const [op, a, b] = SAMPLE[id], I = ITEMS[S.item];
+  const w = (html, after, count) => `<div class="sc wp-scene static ${after ? "after" : ""} ${count ? "count" : ""}">${html}</div>`;
+  SS.insertAdjacentHTML("beforeend", `<div class="nm">${S.title}<small>${plural(2, I.unit)}: ${S.lbl("+").replace("Сколько ", "").replace("?", "")} / ${S.lbl("−").replace("Сколько ", "").replace("?", "")}</small></div>
+    ${w(sceneSVG(id, op, a, b, "before"))}${w(sceneSVG(id, op, a, b, "after"), true)}${w(sceneSVG(id, "+", 7, 3, "after"), true, true)}`);
+});
+</script>
+</body>
+</html>
