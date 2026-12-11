@@ -922,6 +922,8 @@ function CheckBlock({ title, items }) {
 // live; a tag no item has is not shown.
 function TagCloudParam({ label, groups, items, value, onChange, info, onShowInfo }) {
   const { t: tr } = useUiTranslation();
+  // an accordion (owner, 2026-12-11): folded to one line with what is picked and how many words match, opened only to change it
+  const [open, setOpen] = useState(false);
   const allIds = groups.flatMap((g) => g.tags.map((t) => t.id));
   const picked = new Set(value ?? allIds);
   const count = filterByTags(items, groups, value).length;
@@ -931,32 +933,45 @@ function TagCloudParam({ label, groups, items, value, onChange, info, onShowInfo
     const next = picked.has(id) ? [...picked].filter((x) => x !== id) : [...picked, id];
     onChange(next.length === allIds.length ? null : allIds.filter((x) => next.includes(x)));
   };
+  const labelOf = new Map(groups.flatMap((g) => g.tags.map((t) => [t.id, setupText(t.label)])));
+  const pickedLabels = (value ?? []).map((id) => labelOf.get(id)).filter(Boolean);
+  const summary = value == null ? tr("setup.tagsAllPicked")
+    : !value.length ? tr("setup.tagsNonePicked")
+    : pickedLabels.length > 4 ? `${pickedLabels.slice(0, 4).join(", ")} …` : pickedLabels.join(", ");
   return (
-    <div className="param-row param-row--block param-tag-cloud">
+    <div className={`param-row param-row--block param-tag-cloud${open ? " param-tag-cloud--open" : ""}`}>
       <div className="param-tag-cloud__head">
         <ParamLabel label={label} info={info} onShowInfo={onShowInfo} />
         <span className="param-tag-cloud__count">{tr("setup.tagsMatching", { count })}</span>
       </div>
-      <div className="param-tag-cloud__actions">
-        <button type="button" className="link-btn" onClick={() => onChange(null)}>{tr("setup.tagsAll")}</button>
-        <button type="button" className="link-btn" onClick={() => onChange([])}>{tr("setup.tagsNone")}</button>
-      </div>
-      {groups.map((g) => {
-        const tags = g.tags.filter((t) => used.has(t.id));
-        if (!tags.length) return null;
-        return (
-          <div key={g.id} className="param-tag-cloud__group">
-            <div className="param-tag-cloud__group-label">{setupText(g.label)}</div>
-            <div className="param-tag-cloud__tags">
-              {tags.map((t) => (
-                <button key={t.id} type="button" aria-pressed={picked.has(t.id)} className={`param-tag${picked.has(t.id) ? " param-tag--on" : ""}`} onClick={() => toggle(t.id)}>
-                  {setupText(t.label)}<span className="param-tag__n">{used.get(t.id)}</span>
-                </button>
-              ))}
-            </div>
+      <button type="button" className="param-tag-cloud__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="param-tag-cloud__summary">{summary}</span>
+        <span className="param-tag-cloud__chevron" aria-hidden="true" />
+      </button>
+      {open && (
+        <>
+          <div className="param-tag-cloud__actions">
+            <button type="button" className="link-btn" onClick={() => onChange(null)}>{tr("setup.tagsAll")}</button>
+            <button type="button" className="link-btn" onClick={() => onChange([])}>{tr("setup.tagsNone")}</button>
           </div>
-        );
-      })}
+          {groups.map((g) => {
+            const tags = g.tags.filter((t) => used.has(t.id));
+            if (!tags.length) return null;
+            return (
+              <div key={g.id} className="param-tag-cloud__group">
+                <div className="param-tag-cloud__group-label">{setupText(g.label)}</div>
+                <div className="param-tag-cloud__tags">
+                  {tags.map((t) => (
+                    <button key={t.id} type="button" aria-pressed={picked.has(t.id)} className={`param-tag${picked.has(t.id) ? " param-tag--on" : ""}`} onClick={() => toggle(t.id)}>
+                      {setupText(t.label)}<span className="param-tag__n">{used.get(t.id)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
     </div>
   );
 }
