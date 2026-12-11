@@ -45,7 +45,7 @@
   .slot { position: relative; display: inline-grid; place-items: center; width: var(--bw); height: var(--bh); border: 2px solid #d4d9d3; border-radius: 12px; background: #fff; }
   .slot.on { border-color: var(--teal); background: var(--teal-s); box-shadow: 0 0 0 4px #d4ebe4; }
   .slot.q { border-style: dashed; width: calc(var(--bw) * .72); }
-  .slot .cap { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: var(--cf); font-weight: 800; color: var(--teal-d); }
+  .slot .cap { position: absolute; bottom: calc(100% + 10px); left: 0; white-space: nowrap; font-size: var(--cf); font-weight: 800; color: var(--teal-d); }
   .ans { display: flex; align-items: baseline; gap: 12px; font-size: var(--tf); }
   .ans .h { color: var(--ink); } .ans .v { font-weight: 900; } .ans .line { flex: 0 0 40%; border-bottom: 2.5px solid #d8ddd8; }
   .sol { display: flex; flex-direction: column; gap: var(--sg); }
@@ -72,7 +72,8 @@
 <script>
 const T = {
   "+": { a: 4, b: 1, r: 5, text: `В корзине было <b>4</b> груши. Мама положила ещё <b>1</b> грушу.`, q: "Сколько груш стало в корзине?",
-         dir: "больше", cap: "Сколько положила?", unit: "груш" },
+         dir: "больше", cap: "Сколько положила?", unit: "груш",
+         textX2: `В корзине было <b>4</b> груши и <b>3</b> яблока. Мама положила ещё <b>1</b> грушу.` },
   "−": { a: 5, b: 2, r: 3, text: `В корзине было <b>5</b> груш. Мама взяла <b>2</b> груши.`, q: "Сколько груш осталось в корзине?",
          dir: "меньше", cap: "Сколько взяла?", unit: "груши" },
 };
@@ -85,7 +86,10 @@ const slot = (cls = "", cap = "") => `<span class="slot ${cls}">${cap ? `<span c
 function screen(o, m) {
   const t = T[o], sg = o === "+" ? "+" : "−";
   let dir = `<div class="dir">Груш стало ${t.dir}.</div>`, ex, keypad = pad(), ans = `<div class="ans"><span class="h">Ответ:</span><span class="line"></span></div>`;
-  if (m === "pill") {
+  if (m === "a" || m === "ax") {
+    dir = "";
+    ex = [slot("on", "Сколько было?"), slot("q"), slot(), op("="), slot()];
+  } else if (m === "pill") {
     dir = `<div class="dir">Груш стало <span class="pill"><b class="dn">меньше</b><b class="up">больше</b></span></div>`;
     ex = [n(t.a), slot("q"), slot(), op("="), slot()];
     keypad = pad("dim");
@@ -97,12 +101,14 @@ function screen(o, m) {
   } else if (m === "s3") { dir = ""; ex = [n(t.a), slot("on", "Знак"), slot(), op("="), slot()]; keypad = padSigns(); }
   else { dir = ""; ex = [n(t.a), slot("on"), slot(), op("="), slot()]; keypad = padSigns(); }
   return `<div class="wrap"><div class="scene">${scenePears(t.a)}<span class="chip">Было</span></div>
-    <div class="text">${t.text} <span class="q">${t.q}</span></div>${dir}
+    <div class="text">${m === "ax" ? t.textX2 : t.text} <span class="q">${t.q}</span></div>${dir}
     <div class="sol"><div class="h">Решение:</div><div class="ex">${ex.join("")}</div>${ans}</div></div>${keypad}`;
 }
 
 const ROWS = [
-  ["+", "pill", "Ступени 1–2. Что случилось?", "Строка рассуждения под условием: «Груш стало [меньше | больше]». В примере пока «4 ⬚ ⬚ = ⬚», место знака пунктиром. Клавиши ждут выбора."],
+  ["+", "a", "Ступени 1–2. Сколько было?", "Сначала ребёнок сам находит в тексте, сколько было, и набирает это число. Строки «больше / меньше» ещё нет — она появится следующим шагом."],
+  ["+", "ax", "То же с лишним числом", "В тексте есть число, которое к задаче не относится (3 яблока). Если ребёнок наберёт 3, клетка посереет и очистится, число в тексте не подсвечивается (как в 0.4.1)."],
+  ["+", "pill", "Что случилось?", "«Было» вписано — появляется строка рассуждения «Груш стало [меньше | больше]». В примере «4 ⬚ ⬚ = ⬚», место знака пунктиром. Клавиши ждут выбора."],
   ["+", "b", "После выбора", "Строка становится текстом «Груш стало больше.», в пример встаёт «+». Подсказка «Сколько положила?» над активной клеткой, пример не раздвигается."],
   ["−", "b", "То же на «меньше»", "«Груш стало меньше.», знак «−», подсказка «Сколько взяла?»."],
   ["+", "ans", "Ответ в пример", "«4 + 1 = ⬚» — числа стоят плотно, как написанные. Ребёнок набирает результат."],
