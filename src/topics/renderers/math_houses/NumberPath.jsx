@@ -2,7 +2,8 @@ import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } f
 import { arePathNeighbors } from "./numberPath.js";
 import "./numberPath.css";
 
-// Redesign 2026-12-01 (docs/number-path-review.md): the child moves a token,
+// Redesign 2026-12-01 (docs/number-path-review.md), walker 2026-12-11: a figure
+// walks from school to home and "asks" for the number it needs,
 // walked cells are filled (that is the trail — no links between cells),
 // reachable cells stay white with an amber frame, start/finish are icons (no words),
 // a wrong cell flashes for about a second, and the path ends on the finish —
@@ -26,23 +27,13 @@ function directionTo(from, to, columns) {
   return undefined;
 }
 
-function StartIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function FinishIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M6 3v18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M7 4h12v9H7z" fill="#fff" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M7 4h3v3H7zM13 4h3v3h-3zM10 7h3v3h-3zM16 7h3v3h-3zM7 10h3v3H7zM13 10h3v3h-3z" fill="currentColor" />
-    </svg>
-  );
-}
+// The walker goes from school to home: pictures a child knows, instead of a
+// play icon and a chequered flag (owner, 2026-12-11: the son did not see where
+// to go; a yellow dot meant nothing to him, a flag neither).
+export const WALKERS = { bunny: "🐰", boy: "👦", girl: "👧", car: "🚗", cat: "🐱" };
+const START_PICTURE = "🏫";
+const HOME_PICTURE = "🏠";
+const HINT_AFTER_MS = 6000;
 
 function StarIcon() {
   return (
@@ -64,14 +55,22 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
   const focusMoves = sessionParams?.focusMoves !== false;
   const moveArrows = sessionParams?.moveArrows !== false;
   const targetDots = sessionParams?.targetDots === true;
+  const walker = WALKERS[sessionParams?.walker] ?? WALKERS.bunny;
+  const hintMode = ["always", "onNeed", "never"].includes(sessionParams?.hint) ? sessionParams.hint : "onNeed";
   const titleId = useId();
   const [route, setRoute] = useState(() => sessionStatus === "answer_correct" ? task.route : [start]);
   const [wrongPick, setWrongPick] = useState(null);
   const [lastPick, setLastPick] = useState(null);
+  const [needHint, setNeedHint] = useState(false);
   const boardRef = useRef(null);
   const moveFocus = useRef(false);
   const current = route.at(-1);
   const finished = current === finish;
+  const step = route.length - 1;
+  const previous = route.at(-2);
+  const nextCell = task.route[task.route.indexOf(current) + 1];
+  const showHint = !finished && nextCell !== undefined && !interactionDisabled
+    && (hintMode === "always" || (hintMode === "onNeed" && needHint));
   const advance = useEffectEvent(() => onAdvance());
 
   useEffect(() => {
@@ -79,6 +78,14 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
     const timer = window.setTimeout(() => setWrongPick(null), WRONG_FLASH_MS);
     return () => window.clearTimeout(timer);
   }, [wrongPick]);
+
+  // A pause also earns the hint: a child who does not know where to go often
+  // just waits.
+  useEffect(() => {
+    if (hintMode !== "onNeed" || finished || needHint) return undefined;
+    const timer = window.setTimeout(() => setNeedHint(true), HINT_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [hintMode, finished, needHint, step]);
 
   useEffect(() => {
     if (!finished || interactionDisabled) return undefined;
@@ -97,6 +104,7 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
     setLastPick(index);
     if (sum(pair) !== number) {
       setWrongPick(index);
+      setNeedHint(true);
       if (restartOnMistake && route.length > 1) {
         moveFocus.current = event.detail === 0;
         setRoute([start]);
@@ -105,6 +113,7 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
       return;
     }
     setWrongPick(null);
+    setNeedHint(false);
     moveFocus.current = event.detail === 0;
     setRoute([...route, index]);
     if (index === finish) onCorrect(task.conceptId, task.cardId);
@@ -161,7 +170,8 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
                   data-state={state}
                   data-two-digits={pair.some((part) => part >= 10) ? "" : undefined}
                   data-endpoint={endpoint}
-                  aria-label={[expression(pair), endpoint && { start: "старт", finish: "финиш" }[endpoint], description]
+                  data-hint={showHint && index === nextCell ? "" : undefined}
+                  aria-label={[expression(pair), endpoint && { start: "школа", finish: "дом" }[endpoint], description]
                     .filter(Boolean).join(", ")}
                   disabled={!move || interactionDisabled}
                   onClick={(event) => choose(index, event)}
@@ -170,11 +180,22 @@ export default function NumberPath({ task, sessionParams, sessionStatus, interac
                     {pair[0]}<span className="number-path__plus">+</span>{pair[1]}
                   </span>
                   {endpoint && (
-                    <span className="number-path__badge" data-kind={endpoint} aria-hidden="true">
-                      {endpoint === "start" ? <StartIcon /> : <FinishIcon />}
+                    <span className="number-path__place" data-kind={endpoint} aria-hidden="true">
+                      {endpoint === "start" ? START_PICTURE : HOME_PICTURE}
                     </span>
                   )}
-                  {state === "current" && !finished && <span className="number-path__token" aria-hidden="true" />}
+                  {state === "current" && (
+                    <span
+                      key={step}
+                      className="number-path__walker"
+                      data-from={previous === undefined ? undefined : directionTo(index, previous, columns)}
+                      aria-hidden="true"
+                    >
+                      <span className="number-path__walker-figure">{walker}</span>
+                      {!finished && <span className="number-path__want">{number}</span>}
+                    </span>
+                  )}
+                  {showHint && index === nextCell && <span className="number-path__hand" aria-hidden="true">👆</span>}
                   {state === "move" && moveArrows && (
                     <span className="number-path__arrow" data-dir={directionTo(current, index, columns)} aria-hidden="true" />
                   )}

@@ -196,7 +196,7 @@
 }
 
 /* Where the child can go: still EMPTY (white inside), only a thick amber
-   frame — the colour of the token — lifted, two gentle "breaths". A filled
+   frame — warm, like the walker's bubble — lifted, two gentle "breaths". A filled
    cell always means "already walked" (owner, 2026-12-01: a tinted reachable
    cell read as an answered one). */
 .number-path__tile[data-state="move"] {
@@ -235,21 +235,97 @@
 
 .number-path__tile[data-state="current"] .number-path__plus { color: #c7d6ff; }
 
-.number-path__token {
+/* The walker: a figure the child knows, standing on its cell and "asking" for
+   the number it needs in a bubble. It hops in from the cell it came from. */
+.number-path__walker {
+  --hx: 0;
+  --hy: 0;
   position: absolute;
-  z-index: 4;
-  top: calc(var(--np-cell-height) * -.13);
-  right: calc(var(--np-cell-height) * -.1);
-  width: calc(var(--np-cell-height) * .3);
-  height: calc(var(--np-cell-height) * .3);
-  min-width: 10px;
-  min-height: 10px;
-  box-sizing: border-box;
-  border: max(2px, calc(var(--np-cell-height) * .045)) solid #fff;
-  border-radius: 50%;
-  background: #fbbf24;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .25);
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
   pointer-events: none;
+}
+
+.number-path__walker-figure {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: calc(var(--np-cell-height) * .62);
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
+}
+
+.number-path__walker[data-from] { animation: np-hop .45s cubic-bezier(.3, .7, .4, 1); }
+.number-path__walker[data-from="left"] { --hx: -1; }
+.number-path__walker[data-from="right"] { --hx: 1; }
+.number-path__walker[data-from="up"] { --hy: -1; }
+.number-path__walker[data-from="down"] { --hy: 1; }
+
+@keyframes np-hop {
+  from {
+    transform: translate(calc(var(--hx) * (var(--np-cell-width) + var(--np-gap))),
+      calc(var(--hy) * (var(--np-cell-height) + var(--np-gap))));
+  }
+  55% {
+    transform: translate(calc(var(--hx) * (var(--np-cell-width) + var(--np-gap)) * .3),
+      calc(var(--hy) * (var(--np-cell-height) + var(--np-gap)) * .3 - var(--np-cell-height) * .18));
+  }
+}
+
+.number-path__want {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--np-cell-height) * -.16);
+  right: calc(var(--np-cell-height) * -.16);
+  min-width: calc(var(--np-cell-height) * .34);
+  padding: .08em .3em .12em;
+  box-sizing: border-box;
+  border: max(2px, calc(var(--np-cell-height) * .025)) solid var(--np-ink);
+  border-radius: .6em;
+  background: #fff;
+  color: var(--np-ink);
+  font-size: max(12px, min(26px, calc(var(--np-cell-height) * .24)));
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .2);
+}
+
+/* The bubble's tail points down at the walker. */
+.number-path__want::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  bottom: -.42em;
+  width: .45em;
+  height: .45em;
+  background: #fff;
+  border: inherit;
+  border-width: 0 max(2px, calc(var(--np-cell-height) * .025)) max(2px, calc(var(--np-cell-height) * .025)) 0;
+  transform: rotate(45deg) skew(10deg, 10deg);
+}
+
+.number-path__tile[data-state="current"] .number-path__sum { visibility: hidden; }
+
+/* Hint: a hand under the next cell of the path. */
+.number-path__hand {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(var(--np-cell-height) * -.34);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: max(18px, calc(var(--np-cell-height) * .42));
+  line-height: 1;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
+  animation: np-point 1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes np-point { 50% { transform: translate(-50%, -18%); } }
+
+.number-path__tile[data-hint] {
+  box-shadow: 0 3px 0 var(--np-move-deep), 0 0 0 calc(var(--np-edge) * 1.6) rgba(245, 158, 11, .35);
 }
 
 /* Wrong sum: red frame, a short shake, "= 6" above; gone after about a second. */
@@ -284,41 +360,48 @@
   pointer-events: none;
 }
 
-/* Start and finish: icons, never words. */
-.number-path__badge {
-  position: absolute;
-  z-index: 4;
-  top: calc(var(--np-cell-height) * -.15);
-  left: calc(var(--np-cell-height) * -.11);
-  width: calc(var(--np-cell-height) * .38);
-  height: calc(var(--np-cell-height) * .38);
-  min-width: 16px;
-  min-height: 16px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--np-ink);
-  color: #fff;
-  box-shadow: 0 2px 0 #0b1120;
-  pointer-events: none;
+/* School (start) and home (finish): pictures, never words or flags. */
+.number-path__tile[data-endpoint]:not([data-state="current"]) {
+  grid-template-rows: 1.25fr 1fr;
+  align-content: center;
+  gap: 0;
 }
 
-.number-path__badge svg { width: 60%; height: 60%; }
+.number-path__place {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: calc(var(--np-cell-height) * .4);
+  line-height: 1;
+  align-self: end;
+}
 
-.number-path__badge[data-kind="finish"] {
+.number-path__tile[data-endpoint]:not([data-state="current"]) .number-path__sum {
+  order: 2;
+  font-size: .62em;
+  align-self: start;
+}
+
+/* Under the walker the place moves to the corner, so the figure stands "at school". */
+.number-path__tile[data-state="current"] .number-path__place {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(var(--np-cell-height) * -.12);
+  left: calc(var(--np-cell-height) * -.12);
+  display: grid;
+  place-items: center;
+  width: calc(var(--np-cell-height) * .4);
+  height: calc(var(--np-cell-height) * .4);
+  border-radius: 50%;
   background: #fff;
-  color: var(--np-ink);
-  box-shadow: 0 0 0 2px var(--np-ink), 0 2px 0 2px #0b1120;
+  box-shadow: 0 0 0 2px var(--np-ink);
+  font-size: calc(var(--np-cell-height) * .26);
 }
 
 .number-path__tile[data-endpoint="finish"]:is([data-state="idle"], [data-state="passed"]) {
-  --np-edge: max(3px, calc(var(--np-cell-height) * .07));
-  border-color: transparent;
-  background:
-    linear-gradient(var(--np-goal-tint), var(--np-goal-tint)) padding-box,
-    repeating-conic-gradient(var(--np-ink) 0 25%, #fff 0 50%) 0 0 / calc(var(--np-edge) * 2) calc(var(--np-edge) * 2) border-box;
+  --np-edge: max(3px, calc(var(--np-cell-height) * .06));
+  background: var(--np-goal-tint);
+  border-color: #f2b544;
   color: #7a4b00;
-  box-shadow: 0 2px 0 #c2ccdb;
+  box-shadow: 0 2px 0 #d9a23a;
 }
 
 .number-path__tile[data-endpoint="finish"]:is([data-state="idle"], [data-state="passed"]) .number-path__plus { color: #a26b12; }
@@ -361,7 +444,7 @@
 
 @keyframes np-pop { from { transform: scale(.2); opacity: 0; } }
 
-/* An arrow from the token's cell into each reachable cell. */
+/* An arrow from the walker's cell into each reachable cell. */
 .number-path__arrow {
   position: absolute;
   z-index: 3;
@@ -396,6 +479,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .number-path__tile,
+  .number-path__walker,
+  .number-path__hand,
   .number-path__celebrate svg { animation: none !important; }
 }
 
@@ -437,6 +522,12 @@
     --np-link-block-step: var(--np-cell-width);
     grid-auto-flow: column;
   }
+
+  /* The same transposition for the walker's hop: index ±1 is a vertical step here. */
+  .number-path[data-rectangular] .number-path__walker[data-from="left"] { --hx: 0; --hy: -1; }
+  .number-path[data-rectangular] .number-path__walker[data-from="right"] { --hx: 0; --hy: 1; }
+  .number-path[data-rectangular] .number-path__walker[data-from="up"] { --hx: -1; --hy: 0; }
+  .number-path[data-rectangular] .number-path__walker[data-from="down"] { --hx: 1; --hy: 0; }
 
   .number-path__goal { align-items: flex-start; padding-top: 4px; }
   .number-path__target { font-size: clamp(42px, 11vh, 84px); }

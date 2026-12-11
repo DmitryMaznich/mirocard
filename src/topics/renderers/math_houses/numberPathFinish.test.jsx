@@ -83,9 +83,10 @@ it("shows reachable cells with arrows, flashes a wrong sum and lets it fade", ()
     expect(moves.length).toBeGreaterThan(0);
     expect(moves.every((tile) => tile.querySelector(".number-path__arrow"))).toBe(true);
     expect(container.querySelector(".number-path__board").hasAttribute("data-focus")).toBe(true);
-    expect(tiles()[task.route[0]].querySelector(".number-path__token")).not.toBeNull();
-    expect(tiles()[task.route[0]].querySelector('.number-path__badge[data-kind="start"]')).not.toBeNull();
-    expect(tiles()[task.route.at(-1)].querySelector('.number-path__badge[data-kind="finish"]')).not.toBeNull();
+    const walker = tiles()[task.route[0]].querySelector(".number-path__walker");
+    expect(walker.textContent).toBe(`🐰${task.number}`);
+    expect(tiles()[task.route[0]].querySelector('.number-path__place[data-kind="start"]').textContent).toBe("🏫");
+    expect(tiles()[task.route.at(-1)].querySelector('.number-path__place[data-kind="finish"]').textContent).toBe("🏠");
     const wrong = moves.find((tile) => [...tiles()].indexOf(tile) !== task.route[1]);
     if (!wrong) return;
     act(() => wrong.click());
@@ -123,6 +124,46 @@ it("goes back to the start after a mistake when the setting asks for it", () => 
     if (wrong === -1 || wrong === current) return;
     act(() => tiles()[wrong].click());
     expect(tiles()[task.route[0]].dataset.state).toBe("current");
+  } finally {
+    cleanup();
+  }
+});
+
+it("walks the chosen figure in from the cell it left", () => {
+  const { task, container, render, tiles, cleanup } = setup();
+  try {
+    render("task_active", { walker: "car", hint: "never" });
+    act(() => tiles()[task.route[1]].click());
+    const walker = tiles()[task.route[1]].querySelector(".number-path__walker");
+    expect(walker.querySelector(".number-path__walker-figure").textContent).toBe("🚗");
+    expect(walker.dataset.from).toBeTruthy();
+    expect(container.querySelectorAll(".number-path__walker")).toHaveLength(1);
+  } finally {
+    cleanup();
+  }
+});
+
+it("points at the next cell after a mistake or a pause, and always when asked", () => {
+  const { task, container, render, tiles, cleanup } = setup();
+  const hand = () => container.querySelector(".number-path__hand");
+  const hinted = () => [...tiles()].findIndex((tile) => tile.hasAttribute("data-hint"));
+  try {
+    render("task_active", { hint: "onNeed" });
+    expect(hand()).toBeNull();
+    act(() => vi.advanceTimersByTime(6100));
+    expect(hinted()).toBe(task.route[1]);
+    act(() => tiles()[task.route[1]].click());
+    expect(hand()).toBeNull();
+    const wrong = [...tiles()].findIndex((tile, index) => tile.dataset.state === "move" && index !== task.route[2]);
+    if (wrong !== -1) {
+      act(() => tiles()[wrong].click());
+      expect(hinted()).toBe(task.route[2]);
+    }
+    render("task_active", { hint: "always" }, "always");
+    expect(hinted()).toBe(task.route[1]);
+    render("task_active", { hint: "never" }, "never");
+    act(() => vi.advanceTimersByTime(10000));
+    expect(hand()).toBeNull();
   } finally {
     cleanup();
   }
