@@ -252,6 +252,7 @@
 .mx { display: flex; flex-direction: column; gap: 8px; }
 /* the paper and its legend are one piece: the legend hangs right under the paper, as wide as it (owner, 2026-12-02) */
 .mx-sheet { display: flex; flex-direction: column; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--mt-line); overflow: hidden; }
+.mx-sheet > .mx-picker { border-radius: 0; box-shadow: none; border-top: 1px solid var(--mt-line); background: #fffdf6; }
 .mx-sheet > .mx-page { border-radius: 0; }
 .mx-sample { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; border-top: 1px solid var(--mt-line); }
 .mx-sample-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
