@@ -3,6 +3,7 @@ import { generateLetterTasks } from "../../../handwriting/letters/lettersEngine.
 import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY } from "../../../handwriting/dictationAudio.js";
 import { cardLetters, topicAlphabet } from "./alphabet.js";
 import { buildGlyphMap } from "./pageTask.js";
+import { filterByTags } from "@/shared/utils/tagFilter";
 import { deckLanguages, languageView, pickLanguage, pickStyle } from "./languages.js";
 
 // `propis2`. The constructor is the topic's home screen (src/features/propis2), its session only hands the renderer one "page" task.
@@ -33,7 +34,7 @@ function generateTasksOf(mode, topicRecord, sessionSize, sessionParams) {
       ? generateLetterTasks("match_pair", letters, sessionSize, sessionParams ?? {})
       : generateLetterTasks("sort_case", letters);
   }
-  if (mode?.type === "dictation") return [dictationTask(topicRecord, sessionParams)];
+  if (mode?.type === "dictation") return [dictationTask(topicRecord, sessionParams, mode)];
   return [{
     id: "propis2_page",
     type: "page",
@@ -45,8 +46,12 @@ function generateTasksOf(mode, topicRecord, sessionSize, sessionParams) {
 
 // As `propis` builds it (propis/engine.js): a random set of items, letters / words / texts (a text dictated sentence by sentence),
 // never the same letter twice in a row (А then а); the audio keys are the same recordings.
-function dictationTask(topicRecord, sessionParams) {
-  const level = sessionParams?.level ?? "letters";
+function dictationTask(topicRecord, sessionParams, mode) {
+  // a level the deck switched off (`disabledValues`: «Тексты» since deck 0.8.3, 2026-12-11 — words first) falls back to the default,
+  // as the settings screen shows it, even when it was saved before
+  const levelDef = mode?.params?.level;
+  const asked = sessionParams?.level ?? levelDef?.default ?? "letters";
+  const level = levelDef?.disabledValues?.includes(asked) ? (levelDef.default ?? "letters") : asked;
   const repeatLimit = sessionParams?.unlimitedRepeats ? null : (sessionParams?.repeatLimit ?? 3);
   const videoRewardEnabled = Boolean(sessionParams?.videoRewardEnabled);
   const punctuation = Boolean(sessionParams?.punctuation);
@@ -54,7 +59,11 @@ function dictationTask(topicRecord, sessionParams) {
   // «Повтор по слогам» (param `syllables`, on by default): only for words
   const syllablesOn = level === "words" && sessionParams?.syllables !== false;
   if (level === "words") {
-    pool = (topicRecord?.words ?? []).map((w) => ({ key: wordDictationKey(w), display: w.word, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
+    // the tag cloud (`wordTags`, 2026-12-11): only the words of the picked tags; fewer words than «Максимум в диктанте» — a shorter dictation
+    // and without the words taken out one by one («Слова», `wordExcluded`, kept whatever the tags are)
+    const excluded = new Set(sessionParams?.wordExcluded ?? []);
+    const words = filterByTags(topicRecord?.words ?? [], mode?.params?.wordTags?.groups, sessionParams?.wordTags ?? null).filter((w) => !excluded.has(w.id));
+    pool = words.map((w) => ({ key: wordDictationKey(w), display: w.word, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
   } else if (level === "texts") {
     pool = (topicRecord?.texts ?? []).map((t) => ({
       key: textDictationKey(t),
@@ -64,8 +73,9 @@ function dictationTask(topicRecord, sessionParams) {
   } else {
     pool = cardLetters(deckLetters(topicRecord)).map((label) => ({ key: letterDictationKey({ label }), display: label }));
   }
-  const itemCount = Math.max(1, Math.min(sessionParams?.itemCount ?? 10, pool.length || 1));
-  const items = noAdjacentRepeats(shuffle(pool).slice(0, itemCount), (item) => (item.display ?? "").toLowerCase());
+  const max = Math.max(1, sessionParams?.itemCount ?? 10);
+  const picked = shuffle(pool).slice(0, max);
+  const items = noAdjacentRepeats(picked, (item) => (item.display ?? "").toLowerCase());
   if (punctuation) voiceSigns(items, level);
   // «Говорить „с заглавной буквы“» (param `capitalCue`, off by default, 2026-12-06): before a word that starts with a capital the voice
   // says «С заглавной буквы.»; no cue means lowercase (owner: only the capital is announced, there is no «со строчной» clip). Words only:

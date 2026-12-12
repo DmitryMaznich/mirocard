@@ -325,7 +325,7 @@
     },
     {
       "id": "math_houses",
-      "version": "1.3.6",
+      "version": "1.3.8",
       "title": {
         "ru": "Состав числа",
         "en": "Number Composition"
@@ -334,7 +334,7 @@
         "ru": "В «Домиках числа» и «Растущем домике» ребёнок работает с составом чисел от 2 до 10. В «Числовой дорожке» он проходит по клеткам с заданной суммой (по умолчанию от 3 до 10, можно до 19).",
         "en": "Explore number composition from 2 to 10 in Number Houses and Growing House, and from 3 to 19 in Number Path."
       },
-      "url": "./decks/math_houses_v1.3.6.zip",
+      "url": "./decks/math_houses_v1.3.8.zip",
       "status": "beta",
       "access": "paid",
       "materialLanguages": [
@@ -525,7 +525,7 @@
     },
     {
       "id": "propis2",
-      "version": "0.8.2",
+      "version": "0.8.4",
       "title": {
         "ru": "Прописи",
         "en": "Copybook"
@@ -534,7 +534,7 @@
         "ru": "Конструктор тетрадей по письму и тренажёры букв на русском, болгарском, казахском, английском и словенском: вы отмечаете свои языки, остальные не мешают. Прописные, печатные и книжные стили, страницы из элементов, букв, слов, цифр и текстов, готовые тетради, показ анимации, печать; режимы «Узнай букву», «Строчная и заглавная», «Диктант» (русский).",
         "en": "Handwriting notebook builder and letter trainers in Russian, Bulgarian, Kazakh, English and Slovenian: pick your languages, the others stay out of the way. Cursive, print and book styles, pages of elements, letters, words, digits and texts, ready notebooks, pen animation, printing; modes: Recognise the letter, Upper and lower case, Dictation (Russian)."
       },
-      "url": "./decks/propis2_v0.8.2.zip",
+      "url": "./decks/propis2_v0.8.4.zip",
       "status": "release",
       "access": "paid",
       "materialLanguages": [
@@ -815,14 +815,14 @@
     },
     {
       "id": "word_problems",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "title": {
         "ru": "Задачи"
       },
       "description": {
         "ru": "Текстовые задачи «было — изменилось — стало» в пределах 5 или 10: один режим с настройкой сложности — подсказки, действия, лишнее число, ответ словом; шесть сцен."
       },
-      "url": "./decks/word_problems_v0.5.0.zip",
+      "url": "./decks/word_problems_v0.6.0.zip",
       "renderer": "word_problems",
       "status": "individual",
       "assignedOnly": true,

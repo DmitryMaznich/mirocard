@@ -2,7 +2,7 @@
   "meta": {
     "id": "word_problems",
     "renderer": "word_problems",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "title": "Задачи",
     "description": "Текстовые задачи «было — изменилось — стало» в пределах 10: числа из текста набирают на клавишах, «больше или меньше» — на ползунке.",
     "avatar": "media/scenes/bird.webp",

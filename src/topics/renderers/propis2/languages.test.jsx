@@ -73,12 +73,12 @@ describe("propis2 writing languages", () => {
     const lines = ["мама мыла раму", "у Шуры шары", "Ёжик и Юля", "", "щука, ёлка, съел"];
     for (const grid of ["regular", "dense", "square", "ruled"]) expect(page(languageView(multi, "ru"), lines, grid)).toBe(page(languageView(tried, "ru"), lines, grid));
     expect(topicAlphabet(languageView(multi, "ru")).lower.join("")).toBe(topicAlphabet(ru).lower.join(""));
-    expect(multi.words).toEqual(ru.words);
+    expect(multi.words.map(({ tags, ...w }) => w)).toEqual(ru.words); // + the dictation tags (2026-12-11, tools/propis2/wordTags.mjs)
     expect(multi.texts).toEqual(ru.texts);
     const dict = (rec) => rec.modes.find((m) => m.type === "dictation");
-    // the dictation's settings: no language (Russian only); the same settings as then, plus «с заглавной буквы» (2026-12-06; labels,
+    // the dictation's settings: no language (Russian only); the same settings as then, plus «с заглавной буквы» (2026-12-06) and the tag cloud (2026-12-11; labels,
     // hints and the «Голос называет» block of the settings screen changed since)
-    expect(Object.keys(dict(multi).params).filter((k) => k !== "capitalCue")).toEqual(Object.keys(dict(ru).params));
+    expect(Object.keys(dict(multi).params).filter((k) => !["capitalCue", "wordTags", "wordExcluded"].includes(k))).toEqual(Object.keys(dict(ru).params));
     const lettersDict = (rec) => JSON.stringify(generateTasks(dict(rec), rec, 10, { level: "letters", itemCount: 999 })[0].items.map((i) => i.display).sort());
     expect(lettersDict(multi)).toBe(lettersDict(ru));
   });
