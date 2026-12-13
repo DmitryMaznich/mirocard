@@ -15,7 +15,7 @@
 export const UI_LANGUAGE_REGISTRY = Object.freeze([
   Object.freeze({ code: "ru", nativeName: "Русский", locale: "ru-RU", dir: "ltr", status: "published", legal: true }),
   Object.freeze({ code: "sl", nativeName: "Slovenščina", locale: "sl-SI", dir: "ltr", status: "published", legal: true }),
-  Object.freeze({ code: "en", nativeName: "English", locale: "en-GB", dir: "ltr", status: "draft", legal: false }),
+  Object.freeze({ code: "en", nativeName: "English", locale: "en-GB", dir: "ltr", status: "draft", legal: true }),
 ]);
 
 // A string missing in the chosen language: English first (owner, 2026-11-19),

@@ -1876,7 +1876,7 @@ const LEGAL_DOCS = {
   terms: "Условия использования",
   privacy: "Политика конфиденциальности",
   refunds: "Возврат средств",
-  cancellation: "Отмена доступа",
+  cancellation: "Отмена подписки",
   contact: "Контакты",
 };
 // Slovenian versions live at /sl/<slug> (backend/legal/sl/) -- ZVPot-1
@@ -1885,13 +1885,23 @@ const LEGAL_DOCS = {
 const LEGAL_DOCS_SL = {
   terms: "Splošni pogoji uporabe",
   privacy: "Politika zasebnosti",
-  refunds: "Vračilo kupnine in pravica do odstopa",
-  cancellation: "Preklic dostopa",
+  refunds: "Vračilo kupnine",
+  cancellation: "Preklic naročnine",
   contact: "Kontakt",
+};
+// English versions live at /en/<slug> (backend/legal/en/): what Paddle's
+// reviewers and English-speaking visitors read.
+const LEGAL_DOCS_EN = {
+  terms: "Terms of Use",
+  privacy: "Privacy Policy",
+  refunds: "Refunds",
+  cancellation: "Cancelling the subscription",
+  contact: "Contact",
 };
 const LEGAL_STRINGS = {
   ru: { draft: "<strong>Черновик.</strong> Этот документ ещё не прошёл финальную юридическую проверку.", version: "Версия документа" },
   sl: { draft: "<strong>Osnutek.</strong> Ta dokument še ni bil dokončno pravno pregledan.", version: "Različica dokumenta" },
+  en: { draft: "<strong>Draft.</strong> This document has not yet had its final legal review.", version: "Document version" },
 };
 
 function renderLegalPage(slug, title, bodyHtml, lang = "ru") {
@@ -1932,7 +1942,7 @@ ${bodyHtml}
 
 // Russian at /<slug> (backend/legal/), every other legal language at
 // /<code>/<slug> (backend/legal/<code>/).
-const LEGAL_DOC_TITLES = { ru: LEGAL_DOCS, sl: LEGAL_DOCS_SL };
+const LEGAL_DOC_TITLES = { ru: LEGAL_DOCS, sl: LEGAL_DOCS_SL, en: LEGAL_DOCS_EN };
 const legalDocPath = (slug, lang) => lang === "ru" ? `/${slug}` : `/${lang}/${slug}`;
 
 async function handleLegalDoc(req, res, slug, lang = "ru") {
