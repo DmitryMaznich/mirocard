@@ -971,7 +971,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
         <div className="propis2-dock propis2-dock--keys">
           {warnsEl}
           {/* with the keyboard open (or typing on a phone / portrait tablet: Android shrinks the window itself) the hint gives its room to the page */}
-          {!keyboard.open && !typing && !selected && <p className="p2-keys-hint" data-testid="propis2-keys-hint">
+          {!phone && !keyboard.open && !typing && !selected && <p className="p2-keys-hint" data-testid="propis2-keys-hint">
             {typing
               ? "Enter — новая строка. Слово — образец, фраза с пробелами — связный текст. Элементы — кнопкой «Элемент»."
               : "Нажмите на строку листа и печатайте: буквы встают прямо на строку."}
