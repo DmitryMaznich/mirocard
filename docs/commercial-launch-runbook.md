@@ -6,96 +6,34 @@ still outstanding.
 
 This document is the operational companion to the code changes on branch
 `launch/commercial-prep`. It explains what shipped, why, what a human still
-has to do (Railway/Stripe/Lava/Resend dashboard actions, legal review), and
+has to do (Railway/Paddle/Resend dashboard actions, legal review), and
 how to run/verify everything. It's written to be read start to finish once,
 then used as a reference.
 
-## 1. Billing model: M0 now, M1 later
+## 1. Billing model: Paddle subscriptions
 
-### M0 (this launch) — prepaid access, no recurring charge
+Updated 2026-12-13: every purchase goes through **Paddle as Merchant of
+Record** (auto-renewing subscription, three plans). The one-off card
+checkout this runbook originally described is removed from the code. The
+current design, status and open items live in
+`docs/monetization-eu-plan.md` and `docs/paddle-registration.md`; the
+sandbox test plan is `docs/sandbox-e2e-checklist.md`.
 
-- A purchase buys a fixed period (1 / 6 / 12 months) at a fixed price. Stripe
-  Checkout runs in `mode: "payment"` (one-time), not `mode: "subscription"`.
-  No card is kept on file, nothing charges again automatically.
-- Access ends exactly at the end of the paid period. The user has to come
-  back and buy the next period manually — there is no dunning, no retry
-  billing, no auto-renewal.
-- UI copy was audited (`src/features/billing/SubscriptionScreen.jsx`,
-  `CheckoutReturnScreen.jsx`, `landing/index.html`, `landing/terms.html`,
-  `landing/refund-policy.html`) for any wording implying automatic renewal —
-  none was found, and `SubscriptionScreen` now says explicitly, next to the
-  purchase button: *"Разовая оплата за «{план}». Без автосписаний — карта не
-  сохраняется, по истечении периода доступ закончится, продлить можно будет
-  вручную в любой момент."*
-- This is intentionally the **safe minimum**: no live recurring-billing
-  integration to debug or get wrong under a launch deadline, and no
-  "cancel my subscription" support burden because there is nothing to
-  cancel — the worst case for a customer is "I have to click buy again."
+- Checkout: `POST /api/billing/paddle/checkout` creates a draft Paddle
+  transaction; the client opens Paddle.js's overlay on it.
+- Webhook: `POST /api/billing/webhook/paddle` (signature-verified,
+  idempotent, out-of-order safe) drives `provider_subscriptions` and the
+  entitlement (`backend/lib/billing-subscriptions.mjs`).
+- Self-service (card, plan change, cancel, invoices): Paddle's customer
+  portal via `POST /api/billing/portal`.
+- Gate: production checkout stays closed (503) while `LEGAL_DOCS_VERSION`
+  is `"draft"`; while paid plans are paused, only `billing_preview`
+  accounts can subscribe.
 
-### M1 (future, not implemented) — real recurring subscription
-
-Do not enable M1 without a Stripe test-mode sandbox run covering the full
-checklist in `docs/sandbox-e2e-checklist.md`, reviewed by a human.
-Architecture, for when that happens:
-
-1. **Stripe Checkout `mode: "subscription"`** with real recurring Price
-   objects created in the Stripe dashboard for each plan (monthly / half-year
-   / annual), replacing today's ad-hoc `price_data` line item
-   (`backend/lib/billing-providers/stripe.mjs:createCheckoutSession`).
-2. **Store the Stripe customer + subscription ID.** Add
-   `stripe_customer_id`/`provider_subscription_id` columns to a
-   provider-level record — this is exactly what the `subscriptions` table
-   name was reserved for in the P0-3 rearchitecture (see
-   `backend/lib/db.mjs`): it currently only exists as the source for a
-   one-time backfill into `orders`/`entitlements`, and is free to become the
-   real "recurring contract" table for M1 without another rename.
-3. **Webhook lifecycle events to handle**, beyond today's
-   `checkout.session.completed` / `charge.refunded`:
-   - `invoice.paid` → extend the entitlement for the new period (reuse
-     `extendEntitlementForOrder`'s max(now, current_end) logic, sourced from
-     the subscription's `current_period_end` instead of a fixed `periodDays`
-     lookup).
-   - `invoice.payment_failed` → do **not** immediately revoke access (Stripe
-     retries automatically per its dunning schedule); surface a "payment
-     failed, update your card" notice and only revoke once Stripe reports
-     `customer.subscription.deleted` or the period actually lapses.
-   - `customer.subscription.deleted` / `customer.subscription.updated`
-     (status → `canceled`/`unpaid`) → mark the entitlement to not renew
-     further; existing paid time already granted stays valid until its
-     `ends_at`.
-4. **Cancel-at-period-end**, not immediate cancellation: call Stripe's
-   subscription-update API with `cancel_at_period_end: true`. The
-   `entitlements.cancel_at_period_end` column already exists in the schema
-   for this (added in P0-3, unused by M0's one-shot purchases).
-5. **Stripe Customer Portal** for self-service cancel/payment-method update,
-   linked from `SubscriptionScreen`. Needs `stripe_customer_id` (point 2)
-   and a `POST /billing/portal-session` endpoint that calls Stripe's
-   `billing_portal.sessions.create`.
-6. **Renewal must never lose remaining time**: reuse the same
-   max(now, current active entitlement's end) rule P0-3 already implements
-   for one-shot renewals (`extendEntitlementForOrder` in
-   `backend/lib/billing-repository.mjs`) — an `invoice.paid` for a
-   subscription's next cycle should extend from the same logic, not from
-   `now`.
-7. **Known gap carried over from M0's webhook design**: Lava Top's
-   `payment_events` idempotency key is `(provider, event_type, external_id)`
-   with `external_id = contractId` (see
-   `backend/lib/billing-providers/lava-top.mjs:parseLavaTopWebhookEvent`).
-   For M0's one-time purchases this is safe (each checkout gets a fresh
-   contract). For M1 recurring charges on Lava Top, **the same contractId
-   would repeat across multiple distinct `subscription.recurring.payment.success`
-   events** (one per billing cycle) — under the current key, the second
-   real charge would be misidentified as a duplicate of the first and
-   silently dropped, silently under-extending the entitlement. This needs
-   a genuinely unique per-charge event ID from Lava Top's real API
-   (unconfirmed — see `docs/superpowers/specs/2026-09-13-lava-top-payments-design.md`
-   §9.1) before Lava Top can be used for M1 recurring billing. Stripe's own
-   `event.id` doesn't have this problem (Stripe issues a fresh event ID per
-   delivery, even for the same subscription).
-8. Do not implement any of the above against production Stripe/Lava keys
-   without first running it against Stripe's test mode / Lava Top's sandbox
-   and getting a human sign-off — this is a payments system, and a bug here
-   either overcharges someone or gives away access for free.
+Do not run any of this against production Paddle keys without a full
+sandbox run (`docs/sandbox-e2e-checklist.md`) and a human sign-off — this
+is a payments system, and a bug here either overcharges someone or gives
+away access for free.
 
 ## 2. Promo campaign: INSTAGRAM31
 
@@ -135,12 +73,11 @@ not a code decision) — see §6.
   `UNIQUE(code, account_id)` — a second attempt returns `already_used`.
 - Only usable while `redeemed_count < maxRedemptions` and before
   `expiresAt` — both checked server-side in `validatePromoCode`.
-- **No card required, no Stripe/Lava checkout at all**: a `free_grant` code
-  never reaches `handleBillingCheckout` — it inserts an entitlement row
-  directly (see P0-3). A 100%-off code must never be implemented as a
-  `percent_off: 100` discount through the paid-checkout path (Stripe
-  rejects a €0 `mode: "payment"` session) — `free_grant` is the only
-  correct kind for this.
+- **No card required, no checkout at all**: a `free_grant` code never
+  reaches the payment provider — it inserts an entitlement row directly
+  (see P0-3), redeemed from the subscription screen's promo field.
+  `free_grant` is the only kind the app accepts there; a discount on a paid
+  plan would have to be one of Paddle's own discounts.
 - **Decided trial-interaction rule**: redeeming `INSTAGRAM31` **replaces**
   whatever entitlement is currently active (including a still-running
   7-day generic trial) with the fresh 31-day period, rather than stacking
@@ -300,18 +237,13 @@ dependency in this codebase; everything scheduled runs in-process, gated on
 ## 6. Known residual risks
 
 See `docs/release-evidence.md` for the full, current list against the
-Definition of Done, and `docs/sandbox-e2e-checklist.md` for the
-Stripe/Lava sandbox test plan that hasn't been run yet (no real
-payment-provider credentials in this sandboxed session). Highlights
-carried in this document because they affect how the campaign should be
-run operationally:
+Definition of Done, and `docs/sandbox-e2e-checklist.md` for the Paddle
+sandbox test plan that hasn't been run yet. Highlights carried in this
+document because they affect how the campaign should be run operationally:
 
-- Lava Top's provider integration (`backend/lib/billing-providers/lava-top.mjs`)
-  has never been exercised against Lava Top's real API — field names are
-  taken from their public docs but explicitly unconfirmed (see the file's
-  own top-of-file comment). Until a sandbox call confirms it, **run the
-  Instagram campaign (and any paid checkout) on the card/Stripe rail only**;
-  treat "МИР / СБП" as unverified/at-risk until proven in Lava's sandbox.
+- Lava Top (`backend/lib/billing-providers/lava-top.mjs`) takes no orders:
+  only its webhook route is still wired, and its integration has never been
+  exercised against Lava Top's real API.
 - No off-site backup exists yet for the Railway SQLite volume (hourly
   backups exist, but land on the same volume as the live DB) — a
   volume-level failure loses both. Fixing this needs an actual external
@@ -389,23 +321,21 @@ description), not a bug.
 
 | Variable | New in this branch? | Required in prod? | Default (non-prod) | Purpose |
 |---|---|---|---|---|
-| `LEGAL_DOCS_VERSION` | Yes | No (but checkout 503s while it's `"draft"`) | `"draft"` | Version tag shown on `/terms` etc. and stamped onto every `checkout_consents` row; gates whether `POST /billing/checkout` will create real orders at all. |
+| `LEGAL_DOCS_VERSION` | Yes | No (but production checkout 503s while it's `"draft"`) | `"draft"` | Version tag shown on `/terms` etc.; gates whether `POST /billing/paddle/checkout` will open a production checkout at all. |
 | `PAYWALL_ENFORCED` | Yes (2026-11-07) | No | off | `1` turns paid access on: paid decks need an active entitlement and the expiry-reminder emails run. Off (anything but `1`) while paid plans are paused — every paid deck is open and no "access ended" emails go out. Turn on together with `PAID_PLANS_PAUSED = false` on the client. |
 | `CORS_ALLOWED_ORIGINS` | Yes | No | `https://app.mironium.com,http://localhost:5174,http://localhost:4173` | Comma-separated allowlist replacing the previous hardcoded `Access-Control-Allow-Origin: *`. Set explicitly in Railway only if the real production origin ever differs from the default. |
 | `ERROR_REPORTING_WEBHOOK_URL` | Yes | No | unset → `reportError` is a local-log-only no-op | POST target for error events (`backend/lib/observability.mjs`); point at a real vendor's HTTP ingest endpoint when one is chosen. Nothing is sent if unset. |
 | `ANALYTICS_WEBHOOK_URL` | Yes | No | unset → `trackEvent` is a local-log-only no-op | POST target for the funnel events listed in §5. Same no-op-if-unset behavior. |
-| `STRIPE_SECRET_KEY` | No (pre-existing var) | **Yes, newly enforced** | `""` (was previously silently allowed empty) | Stripe API key. Previously could be missing in production with no startup error — now fails fast instead. |
-| `STRIPE_WEBHOOK_SECRET` | No (pre-existing var) | **Yes, newly enforced** | `""` | Stripe webhook signature verification secret. Same newly-enforced behavior. |
+| `PADDLE_ENV`, `PADDLE_API_KEY`, `PADDLE_CLIENT_TOKEN`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_PRICE_MONTHLY` / `_HALF_YEAR` / `_ANNUAL` | Yes (2026-11) | No | sandbox, empty | Paddle checkout, webhook and portal. Checkout answers 503 while the key, client token or the plan's price id is missing. |
 | `AUTH_SECRET` | No (pre-existing var) | **Yes, newly enforced** | `"dev-auth-secret-change-me"` | Session/token signing secret. Was previously allowed to silently run in production on the hardcoded dev default. |
 | `ACCOUNT_SECRET` | No (pre-existing var) | **Yes, newly enforced** | `"dev-account-secret-change-me"` | Same class of fix as `AUTH_SECRET`. |
 | `MIROCARD_DEPLOY_TOKEN` | No (pre-existing var) | **Yes, newly enforced** | `"mirocard-deploy-2026"` | Same class of fix. |
 | `MIROCARD_ADMIN_TOKEN` | No (pre-existing var) | **Yes, newly enforced** | `"dev-admin-token-change-me"` | Guards `/admin/*` routes, including the promo-code creation endpoint used in §2. |
 | `RESEND_API_KEY` | No (pre-existing var) | **Yes, newly enforced** | `""` | Transactional email API key. Was previously allowed to silently degrade to console-logging emails in production. |
-| `LAVA_TOP_API_KEY` / `LAVA_TOP_WEBHOOK_SECRET` | No (pre-existing vars) | No — **deliberately exempt** | unset | Left optional because the Lava Top integration is unverified (see §6/§9) — a production deploy without these just 502s the "МИР / СБП" payment option rather than refusing to start over an optional rail. |
+| `LAVA_TOP_API_KEY` / `LAVA_TOP_WEBHOOK_SECRET` | No (pre-existing vars) | No — **deliberately exempt** | unset | Lava Top takes no orders; only its webhook route is wired. |
 
 **Action required before this branch can be deployed to Railway
-production**: confirm `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-`AUTH_SECRET`, `ACCOUNT_SECRET`, `MIROCARD_DEPLOY_TOKEN`,
+production**: confirm `AUTH_SECRET`, `ACCOUNT_SECRET`, `MIROCARD_DEPLOY_TOKEN`,
 `MIROCARD_ADMIN_TOKEN`, and `RESEND_API_KEY` are all *already* set with
 real values in the Railway `mirocard-backend` service (they should be, if
 production has been running correctly — this is a fail-fast safety net,
@@ -414,7 +344,7 @@ deploy of this branch will fail to start rather than silently running
 insecurely, which is the intended behavior but will look like an outage if
 not anticipated.
 
-## 9. Manual actions in Railway / Stripe / Lava / Resend dashboards
+## 9. Manual actions in Railway / Paddle / Resend dashboards
 
 None of these can be done from inside this sandboxed session (no
 production credentials, no dashboard access, outbound network to
@@ -433,17 +363,10 @@ them before or during rollout:
   `GET /healthz` instead of whatever it currently probes (if anything), so
   a DB-down state fails a deploy/restarts instead of serving `503`s
   silently.
-- **Stripe dashboard**: no change needed for M0 (still `mode: "payment"`,
-  same webhook endpoint/secret as before). Before ever enabling M1 (see
-  §1), a human needs to create real recurring `Price` objects per plan and
-  add the `invoice.paid` / `invoice.payment_failed` /
-  `customer.subscription.*` events to the webhook endpoint's subscribed
-  event list — do not do this yet.
-- **Lava Top dashboard**: do not route real campaign traffic through this
-  rail until a sandbox call confirms the field names/event shapes assumed
-  in `backend/lib/billing-providers/lava-top.mjs` (see §6). If/when
-  verified, confirm `LAVA_TOP_API_KEY`/`LAVA_TOP_WEBHOOK_SECRET` are set in
-  Railway.
+- **Paddle dashboard**: see `docs/paddle-registration.md` — seller
+  verification, products and prices, the webhook endpoint
+  `https://app.mironium.com/api/billing/webhook/paddle`, and the Railway
+  variables from §8.
 - **Resend dashboard**: verify the sending domain used by `SMTP_FROM`
   (`Mironium <noreply@mironium.com>`) is still verified/not rate-limited —
   this branch adds three new email types (promo grant, expiry reminders,
@@ -486,7 +409,7 @@ them before or during rollout:
    marketing/legal sign-off (§2, §9), not automatic consequences of
    deploying this code.
 10. Only after the above: work through `docs/sandbox-e2e-checklist.md`
-    against Stripe test mode (not production) at least once before telling
+    against the Paddle sandbox (not production) at least once before telling
     real customers the checkout works, since it has not been run in this
     session (see `docs/release-evidence.md`, DoD item 6).
 
@@ -510,7 +433,7 @@ them before or during rollout:
 - **Partial rollback (checkout only)**: if only the payment/checkout path
   needs to be pulled without a full code revert, setting
   `LEGAL_DOCS_VERSION` back to `"draft"` in Railway immediately 503s
-  `POST /billing/checkout` again — the fastest available kill switch,
+  production `POST /billing/paddle/checkout` again — the fastest available kill switch,
   reusing infrastructure this branch already built for a different reason
   (gating on legal sign-off), rather than a new one.
 - **Promo campaign rollback**: set the `INSTAGRAM31` code's
@@ -518,11 +441,11 @@ them before or during rollout:
   `redeemed_count` via the same admin endpoint used to create it (no code
   change needed) — this stops new redemptions immediately without
   affecting anyone who already redeemed.
-- **Webhook rollback risk**: if a rollback happens while a Stripe webhook
+- **Webhook rollback risk**: if a rollback happens while a Paddle webhook
   retry is in flight for an event the new code already recorded in
   `payment_events`, the old code has no concept of that table and will not
   see or reprocess it — this is safe (no double-charge, no double-grant)
   but means a webhook delivered *during* the rollback window could be
-  effectively ignored by both versions. Reconcile against Stripe's own
+  effectively ignored by both versions. Reconcile against Paddle's own
   dashboard event log if a rollback happens mid-campaign, rather than
   assuming the DB is the complete record for that window.

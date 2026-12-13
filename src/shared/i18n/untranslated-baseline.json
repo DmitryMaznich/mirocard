@@ -1,7 +1,6 @@
 {
   "src/core/syncApi.js": 2,
   "src/features/analytics/AnalyticsScreen.jsx": 3,
-  "src/features/billing/SubscriptionScreen.jsx": 13,
   "src/features/billing/planLabels.js": 6,
   "src/features/chat/ChatParamsScreen.jsx": 18,
   "src/features/chat/ChatSessionScreen.jsx": 1,

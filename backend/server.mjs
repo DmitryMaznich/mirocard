@@ -63,15 +63,10 @@ import { isKnownUiLanguage, legalUiLanguages } from "../shared/ui-languages.mjs"
 import {
   createOrder, getOrderByExternalId, getEntitlementForOrder, getActiveSubscriptionForAccount,
   hasActiveEntitlement, validatePromoCode, redeemFreeGrantCode,
-  createPromoCode, listPromoCodes, grantTrialSubscription, recordCheckoutConsent, getCheckoutConsentForOrder,
+  createPromoCode, listPromoCodes, grantTrialSubscription, getCheckoutConsentForOrder,
 } from "./lib/billing-repository.mjs";
 import { PLAN_CATALOG, applyDiscount } from "./lib/billing-plans.mjs";
 import {
-  createCheckoutSession as createStripeCheckoutSession,
-  verifyStripeWebhookSignature, parseStripeWebhookEvent,
-} from "./lib/billing-providers/stripe.mjs";
-import {
-  createInvoice as createLavaTopInvoice,
   verifyLavaTopWebhookAuth, parseLavaTopWebhookEvent,
 } from "./lib/billing-providers/lava-top.mjs";
 import { processBillingEvent } from "./lib/billing-orchestrator.mjs";
@@ -707,11 +702,8 @@ async function handleSignupStatus(req, res) {
   writeJson(res, 200, {
     emailSignupOpen: emailBudget.canStartSignup(),
     google: GOOGLE_CLIENT_ID ? { clientId: GOOGLE_CLIENT_ID } : null,
-    // Same gate as handleBillingCheckout: lets the subscription screen say
-    // "оплата скоро" instead of sending people into a guaranteed 503.
-    checkoutEnabled: LEGAL_DOCS_VERSION !== "draft",
-    // Paddle subscriptions (docs/monetization-eu-plan.md): what the
-    // subscription screen offers once paid plans are back.
+    // Paddle subscriptions (docs/monetization-eu-plan.md): lets the
+    // subscription screen say "оплата скоро" instead of a guaranteed 503.
     paddle: { enabled: isPaddleCheckoutOpen(), environment: PADDLE_ENV },
   });
 }
@@ -1388,90 +1380,15 @@ async function handleAdminCreatePromoCode(req, res) {
 
 // ─── Billing ────────────────────────────────────────────────────────────────
 
-const CHECKOUT_METHODS = { card: "stripe", mir_sbp: "lava_top" };
-// Launch is EU/Stripe only (docs/legal-launch-inputs.md §1). Lava Top stays
-// wired but refused here until its integration is verified and the legal
-// docs cover it -- the checkout UI shows it disabled with "скоро".
-const DISABLED_CHECKOUT_METHODS = new Set(["mir_sbp"]);
-
-async function handleBillingCheckout(req, res) {
-  const account = requireAuth(req);
-  if (!checkCheckoutLimit(account.id)) return rateLimited(res);
-
-  // Checkout must never go live pointing at unreviewed legal text -- see
-  // LEGAL_DOCS_VERSION in lib/config.mjs and docs/legal-launch-inputs.md.
-  // This is a deploy-configuration gate, not a per-request error, so it
-  // fails the same way for every caller until an operator sets the env var.
-  if (LEGAL_DOCS_VERSION === "draft") {
-    return writeJson(res, 503, { error: "Checkout is not yet configured for production (legal docs not finalized)" });
-  }
-
-  const body = await readJsonBody(req);
-  const { plan, method, code, consents } = body ?? {};
-  // The consent wording the customer saw: only a language the legal documents exist in.
-  const locale = legalUiLanguages().some(({ code }) => code === body?.locale) ? body.locale : "ru";
-
-  const planDef = PLAN_CATALOG[plan];
-  if (!planDef) return writeJson(res, 400, { error: "Unknown plan" });
-  const provider = CHECKOUT_METHODS[method];
-  if (!provider) return writeJson(res, 400, { error: "Unknown payment method" });
-  if (DISABLED_CHECKOUT_METHODS.has(method)) {
-    return writeJson(res, 400, { error: "Payment method not available yet" });
-  }
-  if (!consents?.termsAccepted || !consents?.pricePeriodConfirmed || !consents?.digitalContentAck) {
-    return writeJson(res, 400, { error: "All checkout consents are required" });
-  }
-
-  let amountMinor = planDef.amountMinor;
-  let appliedCode = null;
-  if (code) {
-    const validation = validatePromoCode(db, code, { accountId: account.id, plan });
-    if (validation.ok && validation.kind !== "free_grant") {
-      amountMinor = applyDiscount(amountMinor, validation);
-      appliedCode = validation.code;
-    }
-  }
-
-  const orderId = randomUUID();
-  createOrder(db, account.id, {
-    provider, plan, orderId, currency: planDef.currency, amountMinor, appliedCode,
-  });
-  const order = getOrderByExternalId(db, orderId);
-  recordCheckoutConsent(db, {
-    accountId: account.id, orderId: order.id, legalDocsVersion: LEGAL_DOCS_VERSION,
-    termsAccepted: consents.termsAccepted, pricePeriodConfirmed: consents.pricePeriodConfirmed,
-    digitalContentAck: consents.digitalContentAck, locale,
-  });
-
-  try {
-    let checkoutUrl;
-    if (provider === "stripe") {
-      ({ checkoutUrl } = await createStripeCheckoutSession({
-        orderId, planLabel: planDef.label, amountMinor, currency: planDef.currency,
-        accountEmail: account.email, accountId: account.id,
-      }));
-    } else {
-      ({ checkoutUrl } = await createLavaTopInvoice({
-        orderId, amountMinor, currency: planDef.currency, accountEmail: account.email,
-      }));
-    }
-    trackEvent("checkout_created", { plan, provider, amountMinor, currency: planDef.currency, hasPromoCode: Boolean(appliedCode) });
-    writeJson(res, 200, { checkoutUrl, orderId, appliedCode });
-  } catch (err) {
-    // err.message can carry the payment provider's raw error response body
-    // (see billing-providers/stripe.mjs and lava-top.mjs, which embed it
-    // verbatim to make server-side debugging easier) -- that must never
-    // reach the client as-is, only the server log.
-    console.error(`[billing] checkout session creation failed for order ${orderId}:`, err.message);
-    writeJson(res, 502, { error: "Payment provider error" });
-  }
-}
+// Every purchase goes through Paddle (merchant of record, 2026-12-13). The
+// one-off card checkout that used to live here is gone; Lava Top keeps only
+// its webhook below, it never took a live order.
 
 // ─── Paddle (auto-renewing subscriptions) ───────────────────────────────────
 
 // Sandbox checkouts move no real money, so they're open as soon as the keys
 // exist (to test before launch); production ones additionally need the
-// reviewed legal docs, same rule as Stripe above.
+// reviewed legal docs.
 const BILLING_PREVIEW_FLAG = "billing_preview";
 
 function isPaddleCheckoutOpen() {
@@ -1582,22 +1499,6 @@ async function stopRenewingSubscriptionBeforeDeletion(accountId) {
     console.error(`[billing] paddle cancel before deletion failed for account ${accountId}:`, err.message);
     throw { status: 502, message: "Could not cancel the subscription; try again" };
   }
-}
-
-async function handleStripeWebhook(req, res) {
-  // Coarse volumetric guard ahead of the (comparatively expensive) HMAC
-  // signature check -- keyed by provider, not caller, since a legitimate
-  // Stripe delivery can't be distinguished from a flood at this point
-  // without trusting Stripe's published IP ranges, which this backend
-  // doesn't currently verify.
-  if (!checkWebhookLimit("stripe")) return rateLimited(res);
-  const rawBody = (await readRawBody(req)).toString("utf8");
-  if (!verifyStripeWebhookSignature(rawBody, req.headers["stripe-signature"])) {
-    return writeJson(res, 401, { error: "Invalid signature" });
-  }
-  const result = processBillingEvent(db, { provider: "stripe", event: parseStripeWebhookEvent(rawBody), rawBody });
-  handleWebhookOutcome(result);
-  writeJson(res, 200, { received: true });
 }
 
 async function handleLavaTopWebhook(req, res) {
@@ -2327,8 +2228,6 @@ async function router(req, res) {
     if (method === "POST"   && p === "/concept-progress")         return await handleUpsertConceptProgress(req, res);
 
     // Billing
-    if (method === "POST" && p === "/billing/checkout") return await handleBillingCheckout(req, res);
-    if (method === "POST" && p === "/billing/webhook/stripe")    return await handleStripeWebhook(req, res);
     if (method === "POST" && p === "/billing/webhook/lava-top")  return await handleLavaTopWebhook(req, res);
     if (method === "POST" && p === "/billing/paddle/checkout")   return await handlePaddleCheckout(req, res);
     if (method === "POST" && p === "/billing/webhook/paddle")    return await handlePaddleWebhook(req, res);

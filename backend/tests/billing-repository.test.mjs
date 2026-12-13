@@ -33,7 +33,7 @@ test("createOrder then completeOrder+extendEntitlementForOrder grants access", (
   const acc = makeAccount(db);
 
   createOrder(db, acc.id, {
-    provider: "stripe", plan: "annual", orderId: "order-1",
+    provider: "lava_top", plan: "annual", orderId: "order-1",
     currency: "EUR", amountMinor: 8990, appliedCode: null,
   });
 
@@ -58,7 +58,7 @@ test("markOrderRefunded + revokeEntitlementsForOrder revokes the entitlement tha
   const db = makeDb();
   const acc = makeAccount(db);
   createOrder(db, acc.id, {
-    provider: "stripe", plan: "monthly", orderId: "order-2",
+    provider: "lava_top", plan: "monthly", orderId: "order-2",
     currency: "EUR", amountMinor: 990, appliedCode: null,
   });
   const order = getOrderByExternalId(db, "order-2");
@@ -66,7 +66,7 @@ test("markOrderRefunded + revokeEntitlementsForOrder revokes the entitlement tha
   extendEntitlementForOrder(db, order);
   assert.ok(hasActiveEntitlement(db, acc.id));
 
-  markOrderRefunded(db, order.id, "charge.refunded");
+  markOrderRefunded(db, order.id, "refund.success");
   revokeEntitlementsForOrder(db, order.id);
   assert.equal(hasActiveEntitlement(db, acc.id), false);
   assert.equal(getOrderByExternalId(db, "order-2").status, "refunded");
@@ -76,17 +76,17 @@ test("refunding one order does not revoke a still-active entitlement from a diff
   const db = makeDb();
   const acc = makeAccount(db);
 
-  createOrder(db, acc.id, { provider: "stripe", plan: "monthly", orderId: "order-a", currency: "EUR", amountMinor: 990 });
+  createOrder(db, acc.id, { provider: "lava_top", plan: "monthly", orderId: "order-a", currency: "EUR", amountMinor: 990 });
   const orderA = getOrderByExternalId(db, "order-a");
   completeOrder(db, orderA.id);
   extendEntitlementForOrder(db, orderA);
 
-  createOrder(db, acc.id, { provider: "stripe", plan: "monthly", orderId: "order-b", currency: "EUR", amountMinor: 990 });
+  createOrder(db, acc.id, { provider: "lava_top", plan: "monthly", orderId: "order-b", currency: "EUR", amountMinor: 990 });
   const orderB = getOrderByExternalId(db, "order-b");
   completeOrder(db, orderB.id);
   extendEntitlementForOrder(db, orderB); // stacks on top of order-a's period
 
-  markOrderRefunded(db, orderA.id, "charge.refunded");
+  markOrderRefunded(db, orderA.id, "refund.success");
   revokeEntitlementsForOrder(db, orderA.id);
 
   // order-b's grant is untouched, so the account is still entitled.
@@ -96,7 +96,7 @@ test("refunding one order does not revoke a still-active entitlement from a diff
 test("recordPaymentEvent returns true once, false on a duplicate delivery", () => {
   const db = makeDb();
   const acc = makeAccount(db);
-  const args = { accountId: acc.id, provider: "stripe", eventType: "checkout.session.completed", externalId: "evt_1", payloadJson: "{}" };
+  const args = { accountId: acc.id, provider: "lava_top", eventType: "payment.success", externalId: "evt_1", payloadJson: "{}" };
   assert.equal(recordPaymentEvent(db, args), true);
   assert.equal(recordPaymentEvent(db, args), false);
 });
@@ -295,7 +295,7 @@ test("a pending order does not interrupt an active, non-expired entitlement whil
   grantTrialSubscription(db, acc.id); // active trial, ~7 days left
 
   createOrder(db, acc.id, {
-    provider: "stripe", plan: "annual", orderId: "order-new",
+    provider: "lava_top", plan: "annual", orderId: "order-new",
     currency: "EUR", amountMinor: 8990, appliedCode: null,
   });
 
@@ -321,7 +321,7 @@ test("createOrder still leaves the account unentitled when there was no prior ac
   const acc = makeAccount(db);
 
   createOrder(db, acc.id, {
-    provider: "stripe", plan: "monthly", orderId: "order-fresh",
+    provider: "lava_top", plan: "monthly", orderId: "order-fresh",
     currency: "EUR", amountMinor: 990, appliedCode: null,
   });
 
@@ -332,8 +332,8 @@ test("createOrder still leaves the account unentitled when there was no prior ac
 test("a second checkout marks the account's still-pending prior order abandoned", () => {
   const db = makeDb();
   const acc = makeAccount(db);
-  createOrder(db, acc.id, { provider: "stripe", plan: "monthly", orderId: "order-x", currency: "EUR", amountMinor: 990 });
-  createOrder(db, acc.id, { provider: "stripe", plan: "annual", orderId: "order-y", currency: "EUR", amountMinor: 8990 });
+  createOrder(db, acc.id, { provider: "lava_top", plan: "monthly", orderId: "order-x", currency: "EUR", amountMinor: 990 });
+  createOrder(db, acc.id, { provider: "lava_top", plan: "annual", orderId: "order-y", currency: "EUR", amountMinor: 8990 });
 
   assert.equal(getOrderByExternalId(db, "order-x").status, "abandoned");
   assert.equal(getOrderByExternalId(db, "order-y").status, "pending");
@@ -343,7 +343,7 @@ test("extendEntitlementForOrder computes the new period from the plan, not any v
   const db = makeDb();
   const acc = makeAccount(db);
   createOrder(db, acc.id, {
-    provider: "stripe", plan: "monthly", orderId: "order-3",
+    provider: "lava_top", plan: "monthly", orderId: "order-3",
     currency: "EUR", amountMinor: 990, appliedCode: null,
   });
 

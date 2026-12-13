@@ -108,6 +108,34 @@ describe("PaddleSubscriptionScreen", () => {
     expect(setScreen).toHaveBeenCalledWith("checkout_return");
   });
 
+  it("redeems a free-access promo code without payment", async () => {
+    const post = mockApi({ post: {
+      "/billing/validate-code": () => ({ ok: true, kind: "free_grant", code: "FREE30" }),
+      "/billing/redeem-code": () => ({ ok: true }),
+    } });
+    await mount();
+    act(() => container.querySelector(".promo-toggle").click());
+    const input = container.querySelector(".promo-input");
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "free30");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => container.querySelector(".promo-apply").click());
+    expect(post).toHaveBeenCalledWith("/billing/validate-code", { code: "free30", plan: "annual" });
+    expect(post).toHaveBeenCalledWith("/billing/redeem-code", { code: "FREE30" });
+    expect(setScreen).toHaveBeenCalledWith("checkout_return");
+  });
+
+  it("refuses a discount code: discounts on a paid plan are Paddle's own", async () => {
+    const post = mockApi({ post: { "/billing/validate-code": () => ({ ok: true, kind: "percent_off", code: "SALE10" }) } });
+    await mount();
+    act(() => container.querySelector(".promo-toggle").click());
+    await act(async () => container.querySelector(".promo-apply").click());
+    expect(container.querySelector(".promo-error").textContent).toBe("Код не подходит");
+    expect(post).not.toHaveBeenCalledWith("/billing/redeem-code", expect.anything());
+    expect(setScreen).not.toHaveBeenCalled();
+  });
+
   it("keeps the button off while Paddle checkout is not configured", async () => {
     mockApi({ paddleStatus: { enabled: false } });
     await mount();

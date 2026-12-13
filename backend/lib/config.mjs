@@ -106,24 +106,6 @@ export const LEGAL_DOCS_VERSION = readEnv("LEGAL_DOCS_VERSION") || "draft";
 // app itself said "nothing to pay". Turn on together with paid plans.
 export const PAYWALL_ENFORCED = readEnv("PAYWALL_ENFORCED") === "1";
 
-// Billing — Stripe (card rail), the only rail this launch relies on (see
-// docs/commercial-launch-runbook.md §5 on Lava Top being unverified).
-// Required in production only once checkout is enabled (LEGAL_DOCS_VERSION
-// set to a real version): while it's "draft", handleBillingCheckout refuses
-// every order, so the keys are unused -- and production ran without them
-// before this was added, so requiring them unconditionally would crash the
-// first deploy. Flipping LEGAL_DOCS_VERSION without the keys still fails
-// startup loudly instead of letting checkout 500.
-const CHECKOUT_ENABLED = LEGAL_DOCS_VERSION !== "draft";
-export const STRIPE_SECRET_KEY     = CHECKOUT_ENABLED ? requiredInProduction("STRIPE_SECRET_KEY", "") : readEnv("STRIPE_SECRET_KEY");
-export const STRIPE_WEBHOOK_SECRET = CHECKOUT_ENABLED ? requiredInProduction("STRIPE_WEBHOOK_SECRET", "") : readEnv("STRIPE_WEBHOOK_SECRET");
-
-// Billing — Lava Top (Mir/SBP rail). Deliberately NOT required-in-production:
-// its integration is unverified against Lava Top's real API (see
-// billing-providers/lava-top.mjs's own top-of-file note) and this launch
-// can run on the Stripe rail alone. A production deploy without these set
-// just means the "МИР / СБП" payment method 502s if someone tries it,
-// rather than the whole service refusing to start over an optional rail.
 // Billing — Paddle (merchant of record, auto-renewing subscriptions; chosen
 // 2026-11-07, see docs/monetization-eu-plan.md). Sandbox unless PADDLE_ENV is
 // exactly "production". All empty until the Paddle account exists: checkout
@@ -138,6 +120,10 @@ export const PADDLE_PRICE_IDS = {
   annual:    readEnv("PADDLE_PRICE_ANNUAL"),
 };
 
+// Billing — Lava Top (Mir/SBP rail). Deliberately NOT required-in-production:
+// its integration is unverified against Lava Top's real API (see
+// billing-providers/lava-top.mjs's own top-of-file note), it takes no
+// orders (every purchase goes through Paddle), only its webhook is wired.
 export const LAVA_TOP_API_KEY         = readEnv("LAVA_TOP_API_KEY");
 export const LAVA_TOP_WEBHOOK_SECRET  = readEnv("LAVA_TOP_WEBHOOK_SECRET");
 

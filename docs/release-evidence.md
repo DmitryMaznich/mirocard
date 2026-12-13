@@ -66,18 +66,14 @@ deliberately narrower scope than "real recurring billing" — see
 documented but **not implemented or tested**, per the brief's own
 instruction not to build M1 without a separate sandboxed confirmation step.
 
-### 6. Stripe/Lava sandbox E2E passed and documented — **NOT MET**
+### 6. Paddle sandbox E2E passed and documented — **NOT MET**
 
-`docs/sandbox-e2e-checklist.md` exists and lists every required scenario
-(successful payment, cancellation, 3DS, delayed/duplicate webhook, refund,
-chargeback, expired access, iOS/Android checkout, popup-blocker scenario),
-but **none of it has been executed** — this sandboxed session has no Stripe
-test-mode or Lava Top sandbox credentials and no outbound network path to
-either provider's API (confirmed: outbound HTTPS to external domains is
-blocked by this environment's network policy). This is the single largest
-gap before real money should touch this code. A human with real sandbox
-credentials must run through that checklist and record results before
-launch.
+Every purchase goes through Paddle (2026-12-13). `docs/sandbox-e2e-checklist.md`
+lists the scenarios (subscribe, abandoned overlay, 3DS, declined card,
+renewal, failed renewal, cancel/resume, refund, chargeback, duplicate and
+out-of-order webhooks, iOS/Android), but **none of it has been executed** —
+it needs the Paddle sandbox keys. This is the single largest gap before real
+money should touch this code.
 
 ### 7. Transactional/idempotent webhook validating amount/currency/order/provider — **MET**
 
@@ -90,9 +86,9 @@ covers: duplicate webhook delivery (idempotent by provider+event-ID, not
 contract ID), a simulated mid-transaction crash on retry, refund/chargeback
 handling, out-of-order/late webhook delivery, stacked renewals (the
 max(now, current_end) rule), and provider/amount/currency mismatches being
-rejected rather than silently trusted. `backend/lib/billing-providers/stripe.mjs`'s
-`verifyStripeWebhookSignature` also now enforces a timestamp tolerance
-window, covered in `backend/tests/billing-providers.test.mjs`.
+rejected rather than silently trusted. Paddle's own webhook path
+(`backend/lib/billing-subscriptions.mjs`, signature check with a timestamp
+tolerance in `billing-providers/paddle.mjs`) has its own tests.
 
 ### 8. Legal pages published+versioned, consent saved — **PARTIALLY MET**
 
@@ -114,8 +110,7 @@ and `LEGAL_DOCS_VERSION` is still `"draft"`, so checkout stays gated to
 
 `backend/lib/config.mjs`'s `requiredInProduction()` now throws at startup
 if `RAILWAY_ENVIRONMENT` is set and any of `AUTH_SECRET`, `ACCOUNT_SECRET`,
-`MIROCARD_DEPLOY_TOKEN`, `MIROCARD_ADMIN_TOKEN`, `RESEND_API_KEY`,
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` is missing, instead of
+`MIROCARD_DEPLOY_TOKEN`, `MIROCARD_ADMIN_TOKEN`, `RESEND_API_KEY` is missing, instead of
 silently running on a hardcoded insecure default. Covered by
 `backend/tests/config.test.mjs`.
 
@@ -223,9 +218,8 @@ pass on this branch.
 
 ## Known residual risks (see also `docs/commercial-launch-runbook.md` §6)
 
-- Lava Top's provider integration has never been exercised against Lava
-  Top's real API — run the launch on the Stripe/card rail only until a
-  sandbox call confirms it.
+- Lava Top takes no orders (every purchase goes through Paddle); only its
+  webhook route is wired, never exercised against Lava Top's real API.
 - No off-site backup exists for the Railway SQLite volume yet.
 - Account deletion is soft-delete only; no self-service data export exists.
 - Photo access is authenticated but not owner-scoped (documented schema

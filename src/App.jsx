@@ -62,7 +62,6 @@ import InstructionConstructorScreen from "@/features/instructions/InstructionCon
 import PeriodPlanScreen from "@/features/lessonPlan/PeriodPlanScreen";
 import LessonPlanHistoryScreen from "@/features/lessonPlan/LessonPlanHistoryScreen";
 import SubscriptionScreen from "@/features/billing/SubscriptionScreen";
-import CheckoutRedirectScreen from "@/features/billing/CheckoutRedirectScreen";
 import CheckoutReturnScreen from "@/features/billing/CheckoutReturnScreen";
 
 function BootScreen() { const { t } = useUiTranslation(); return <div className="screen-center">{t("common.loading")}</div>; }
@@ -144,7 +143,6 @@ const SCREENS = {
   lesson_plan_period: PeriodPlanScreen,
   lesson_plan_history: LessonPlanHistoryScreen,
   subscription: SubscriptionScreen,
-  checkout_redirect: CheckoutRedirectScreen,
   checkout_return: CheckoutReturnScreen,
 };
 

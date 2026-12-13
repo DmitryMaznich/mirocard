@@ -17,7 +17,7 @@ function makeAccount(db) {
   return acc;
 }
 
-function paidOrder(db, acc, { provider = "stripe", plan = "annual", orderId, amountMinor = 8990, currency = "EUR", appliedCode = null } = {}) {
+function paidOrder(db, acc, { provider = "lava_top", plan = "annual", orderId, amountMinor = 8990, currency = "EUR", appliedCode = null } = {}) {
   createOrder(db, acc.id, { provider, plan, orderId, currency, amountMinor, appliedCode });
   return getOrderByExternalId(db, orderId);
 }
@@ -28,8 +28,8 @@ test("processBillingEvent completes a pending order and grants entitlement on a 
   paidOrder(db, acc, { orderId: "order-1" });
 
   const result = processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_1", orderId: "order-1", amountMinor: 8990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_1", orderId: "order-1", amountMinor: 8990, currency: "EUR" },
     rawBody: "{}",
   });
 
@@ -49,8 +49,8 @@ test("processBillingEvent finalizes a promo redemption alongside completion", ()
   paidOrder(db, acc, { orderId: "order-2", plan: "monthly", amountMinor: 891, appliedCode: "TENOFF" });
 
   processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_2", orderId: "order-2", amountMinor: 891, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_2", orderId: "order-2", amountMinor: 891, currency: "EUR" },
     rawBody: "{}",
   });
 
@@ -61,8 +61,8 @@ test("processBillingEvent finalizes a promo redemption alongside completion", ()
 test("processBillingEvent ignores an event with no matching orderId, without throwing", () => {
   const db = makeDb();
   const result = processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_3", orderId: "no-such-order", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_3", orderId: "no-such-order", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   assert.deepEqual(result, { ok: false, reason: "unknown_order" });
@@ -93,15 +93,15 @@ test("processBillingEvent revokes entitlement on a refund event, but not other u
   const acc = makeAccount(db);
   paidOrder(db, acc, { orderId: "order-5", plan: "monthly", amountMinor: 990 });
   processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_5a", orderId: "order-5", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_5a", orderId: "order-5", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   assert.ok(hasActiveEntitlement(db, acc.id));
 
   const result = processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "charge.refunded", externalId: "evt_5b", orderId: "order-5", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "refund.success", externalId: "evt_5b", orderId: "order-5", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   assert.equal(result.ok, true);
@@ -114,12 +114,12 @@ test("processBillingEvent marks a chargeback distinctly from a refund", () => {
   const acc = makeAccount(db);
   paidOrder(db, acc, { orderId: "order-cb", plan: "monthly", amountMinor: 990 });
   processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_cb_a", orderId: "order-cb", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_cb_a", orderId: "order-cb", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   processBillingEvent(db, {
-    provider: "stripe",
+    provider: "lava_top",
     event: { eventType: "chargeback.initiated", externalId: "evt_cb_b", orderId: "order-cb", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
@@ -132,13 +132,13 @@ test("a late webhook for an already-refunded order is a no-op, not a re-refund o
   const acc = makeAccount(db);
   paidOrder(db, acc, { orderId: "order-late", plan: "monthly", amountMinor: 990 });
   processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_late_a", orderId: "order-late", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_late_a", orderId: "order-late", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "charge.refunded", externalId: "evt_late_b", orderId: "order-late", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "refund.success", externalId: "evt_late_b", orderId: "order-late", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
 
@@ -146,8 +146,8 @@ test("a late webhook for an already-refunded order is a no-op, not a re-refund o
   // as a provider retry with a fresh id could in principle produce) must
   // not throw or double-process.
   const result = processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "charge.refunded", externalId: "evt_late_c", orderId: "order-late", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "refund.success", externalId: "evt_late_c", orderId: "order-late", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   assert.deepEqual(result, { ok: true, reason: "order_not_completed" });
@@ -159,16 +159,16 @@ test("out-of-order events: a refund arriving before the success event is a safe 
   paidOrder(db, acc, { orderId: "order-ooo", plan: "monthly", amountMinor: 990 });
 
   const refundFirst = processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "charge.refunded", externalId: "evt_ooo_refund", orderId: "order-ooo", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "refund.success", externalId: "evt_ooo_refund", orderId: "order-ooo", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   assert.deepEqual(refundFirst, { ok: true, reason: "order_not_completed" });
   assert.equal(getOrderByExternalId(db, "order-ooo").status, "pending"); // untouched
 
   const successAfter = processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_ooo_success", orderId: "order-ooo", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_ooo_success", orderId: "order-ooo", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   assert.equal(successAfter.ok, true);
@@ -181,8 +181,8 @@ test("two checkouts in a row: confirming the second order stacks its period on t
 
   paidOrder(db, acc, { orderId: "order-first", plan: "monthly", amountMinor: 990 });
   processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_first", orderId: "order-first", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_first", orderId: "order-first", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   const afterFirst = getActiveSubscriptionForAccount(db, acc.id);
@@ -191,8 +191,8 @@ test("two checkouts in a row: confirming the second order stacks its period on t
 
   paidOrder(db, acc, { orderId: "order-second", plan: "monthly", amountMinor: 990 });
   processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_second", orderId: "order-second", amountMinor: 990, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_second", orderId: "order-second", amountMinor: 990, currency: "EUR" },
     rawBody: "{}",
   });
   const afterSecond = getActiveSubscriptionForAccount(db, acc.id);
@@ -205,10 +205,10 @@ test("two checkouts in a row: confirming the second order stacks its period on t
 test("rejects a webhook whose provider doesn't match the order's own provider", () => {
   const db = makeDb();
   const acc = makeAccount(db);
-  paidOrder(db, acc, { provider: "stripe", orderId: "order-provider", amountMinor: 8990 });
+  paidOrder(db, acc, { provider: "lava_top", orderId: "order-provider", amountMinor: 8990 });
 
   const result = processBillingEvent(db, {
-    provider: "lava_top", // order was created for stripe
+    provider: "paddle", // order was created for lava_top
     event: { eventType: "payment.success", externalId: "evt_provider", orderId: "order-provider", amountMinor: 8990, currency: "EUR" },
     rawBody: "{}",
   });
@@ -222,8 +222,8 @@ test("rejects a webhook whose amount doesn't match the order's amount", () => {
   paidOrder(db, acc, { orderId: "order-amount", amountMinor: 8990 });
 
   const result = processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_amount", orderId: "order-amount", amountMinor: 100, currency: "EUR" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_amount", orderId: "order-amount", amountMinor: 100, currency: "EUR" },
     rawBody: "{}",
   });
   assert.deepEqual(result, { ok: false, reason: "amount_mismatch" });
@@ -236,8 +236,8 @@ test("rejects a webhook whose currency doesn't match the order's currency", () =
   paidOrder(db, acc, { orderId: "order-currency", amountMinor: 8990, currency: "EUR" });
 
   const result = processBillingEvent(db, {
-    provider: "stripe",
-    event: { eventType: "checkout.session.completed", externalId: "evt_currency", orderId: "order-currency", amountMinor: 8990, currency: "USD" },
+    provider: "lava_top",
+    event: { eventType: "payment.success", externalId: "evt_currency", orderId: "order-currency", amountMinor: 8990, currency: "USD" },
     rawBody: "{}",
   });
   assert.deepEqual(result, { ok: false, reason: "currency_mismatch" });
@@ -248,13 +248,13 @@ test("webhook retry after a crash mid-transaction reprocesses cleanly instead of
   const db = makeDb();
   const acc = makeAccount(db);
   paidOrder(db, acc, { orderId: "order-crash", amountMinor: 8990 });
-  const event = { eventType: "checkout.session.completed", externalId: "evt_crash", orderId: "order-crash", amountMinor: 8990, currency: "EUR" };
+  const event = { eventType: "payment.success", externalId: "evt_crash", orderId: "order-crash", amountMinor: 8990, currency: "EUR" };
 
   // Simulate a crash partway through the transaction (after the event would
   // be recorded, before the entitlement is granted) by breaking the table
   // extendEntitlementForOrder writes to.
   db.exec("ALTER TABLE entitlements RENAME TO entitlements_disabled_for_test");
-  assert.throws(() => processBillingEvent(db, { provider: "stripe", event, rawBody: "{}" }));
+  assert.throws(() => processBillingEvent(db, { provider: "lava_top", event, rawBody: "{}" }));
 
   // The whole transaction must have rolled back -- not just the entitlement
   // insert -- or a retry would see the event as already-processed
@@ -266,7 +266,7 @@ test("webhook retry after a crash mid-transaction reprocesses cleanly instead of
   assert.equal(getOrderByExternalId(db, "order-crash").status, "pending", "the failed attempt must not have marked the order completed");
 
   // The retried delivery (same event, table restored) now succeeds fully.
-  const retryResult = processBillingEvent(db, { provider: "stripe", event, rawBody: "{}" });
+  const retryResult = processBillingEvent(db, { provider: "lava_top", event, rawBody: "{}" });
   assert.equal(retryResult.ok, true);
   assert.ok(hasActiveEntitlement(db, acc.id));
   assert.equal(getOrderByExternalId(db, "order-crash").status, "completed");

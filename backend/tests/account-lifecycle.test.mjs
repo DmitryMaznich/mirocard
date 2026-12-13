@@ -197,7 +197,7 @@ test("permanent account erasure removes billing children, private resources and 
   const photo=extractAndStorePhoto(db,"data:image/png;base64,YWJj");
   upsertStudent(db,a.id,{id:"photo-student",name:"Photo",photo});
   upsertAccountKv(db,other.id,"shared-photo",photo);
-  createOrder(db,a.id,{provider:"stripe",plan:"monthly",orderId:"order",currency:"EUR",amountMinor:990});
+  createOrder(db,a.id,{provider:"lava_top",plan:"monthly",orderId:"order",currency:"EUR",amountMinor:990});
   const order=getOrderByExternalId(db,"order");
   db.prepare("INSERT INTO checkout_consents (id,account_id,order_id,legal_docs_version,terms_accepted,price_period_confirmed,digital_content_ack,created_at) VALUES ('c',?,?,'1',1,1,1,'2026-10-12')").run(a.id,order.id);
   eraseAccount(db,a.id);

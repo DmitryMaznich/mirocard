@@ -61,6 +61,9 @@ export default function PaddleSubscriptionScreen() {
   const [paddleStatus, setPaddleStatus] = useState(null); // { enabled, environment } | null while loading
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [promoError, setPromoError] = useState(false);
 
   useEffect(() => { setPendingCheckoutPlan?.(null); }, [setPendingCheckoutPlan]);
 
@@ -119,6 +122,24 @@ export default function PaddleSubscriptionScreen() {
       else setError("generic");
     } finally {
       setBusy(false);
+    }
+  }
+
+  // Free-access promo codes are redeemed here, no payment involved. Discounts
+  // on a paid plan would have to be Paddle's own discounts, so any other
+  // kind of code is refused on this screen.
+  async function applyPromo() {
+    setPromoError(false);
+    try {
+      const result = await api.post("/billing/validate-code", { code: promoInput, plan: planId });
+      if (!result.ok || result.kind !== "free_grant") { setPromoError(true); return; }
+      const redeem = await api.post("/billing/redeem-code", { code: result.code });
+      if (!redeem.ok) { setPromoError(true); return; }
+      // Granted synchronously, there is no order to poll.
+      setCheckout(null, null);
+      setScreen("checkout_return");
+    } catch {
+      setPromoError(true);
     }
   }
 
@@ -203,6 +224,17 @@ export default function PaddleSubscriptionScreen() {
             onPick={(id) => { setPlanId(id); setError(null); }}
             sandbox={paddleStatus?.environment === "sandbox"}
           />
+        )}
+
+        {view === "plans" && !promoOpen && (
+          <button type="button" className="promo-toggle" onClick={() => setPromoOpen(true)}>{tr("billing.havePromo")}</button>
+        )}
+        {view === "plans" && promoOpen && (
+          <div className="promo-row">
+            <input className="promo-input" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} placeholder={tr("billing.promo")} />
+            <button type="button" className="promo-apply" onClick={applyPromo}>{tr("billing.apply")}</button>
+            {promoError && <span className="promo-error">{tr("billing.invalidCode")}</span>}
+          </div>
         )}
 
         {errorText && <p className="subscription-error" role="alert">{errorText}</p>}

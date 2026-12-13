@@ -20,6 +20,10 @@ process.env.SERVE_STATIC = "1";
 process.env.AUTH_SECRET = "test-auth-secret";
 process.env.ACCOUNT_SECRET = "test-account-secret";
 delete process.env.LEGAL_DOCS_VERSION; // default "draft" -> checkout off
+// Live Paddle keys: only the draft legal docs keep checkout closed.
+process.env.PADDLE_ENV = "production";
+process.env.PADDLE_API_KEY = "pdl_test_key";
+process.env.PADDLE_CLIENT_TOKEN = "live_test_token";
 
 const { router } = await import("../server.mjs");
 const server = createServer(router);
@@ -29,5 +33,5 @@ test.after(() => server.close());
 
 test("signup-status tells the client that checkout is off while legal docs are draft", async () => {
   const s = await (await fetch(`${base}/api/auth/signup-status`)).json();
-  assert.equal(s.checkoutEnabled, false);
+  assert.deepEqual(s.paddle, { enabled: false, environment: "production" });
 });

@@ -25,6 +25,12 @@ process.env.MIROCARD_ADMIN_TOKEN = "test-admin-token";
 process.env.AUTH_SECRET = "test-auth-secret";
 process.env.ACCOUNT_SECRET = "test-account-secret";
 process.env.APP_BASE_URL = "http://localhost:5174";
+// Live Paddle keys: only the draft legal docs should keep checkout closed.
+process.env.PADDLE_ENV = "production";
+process.env.PADDLE_API_KEY = "pdl_test_key";
+process.env.PADDLE_CLIENT_TOKEN = "live_test_token";
+process.env.PADDLE_PRICE_MONTHLY = "pri_test_monthly";
+process.env.PAYWALL_ENFORCED = "1";
 
 const { router, db } = await import("../server.mjs");
 const { findAccountByEmailAny, activateAccount } = await import("../lib/account-repository.mjs");
@@ -72,7 +78,7 @@ test("an unknown legal slug is not silently accepted", async () => {
   assert.match(await res.text(), /spa shell/);
 });
 
-test("POST /api/billing/checkout is refused while LEGAL_DOCS_VERSION is still \"draft\"", async () => {
+test("POST /api/billing/paddle/checkout (production) is refused while LEGAL_DOCS_VERSION is still \"draft\"", async () => {
   const email = "legal-draft-checkout@example.test";
   const password = "correct horse battery staple";
   await fetch(`${base}/api/auth/register`, {
@@ -86,13 +92,10 @@ test("POST /api/billing/checkout is refused while LEGAL_DOCS_VERSION is still \"
   });
   const { token } = await loginRes.json();
 
-  const res = await fetch(`${base}/api/billing/checkout`, {
+  const res = await fetch(`${base}/api/billing/paddle/checkout`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      plan: "monthly", method: "card",
-      consents: { termsAccepted: true, pricePeriodConfirmed: true, digitalContentAck: true },
-    }),
+    body: JSON.stringify({ plan: "monthly" }),
   });
   assert.equal(res.status, 503);
 });

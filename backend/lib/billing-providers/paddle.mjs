@@ -20,7 +20,7 @@ const API_BASE = PADDLE_ENV === "production" ? "https://api.paddle.com" : "https
 // Paddle-Signature: "ts=1671552777;h1=eb4d0dc8853be92b7f063b9f3ba5233eb920a09459b6e6b2c26705b4364db151"
 // h1 = hex HMAC-SHA256 over `${ts}:${rawBody}` with the notification
 // destination's secret. During a secret rotation Paddle may send more than
-// one h1 -- any match is accepted. Same 5-minute replay window as Stripe.
+// one h1 -- any match is accepted. 5-minute replay window.
 const DEFAULT_TOLERANCE_SEC = 300;
 
 export function verifyPaddleWebhookSignature(rawBody, signatureHeader, {

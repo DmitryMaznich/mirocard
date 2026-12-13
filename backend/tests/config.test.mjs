@@ -18,8 +18,6 @@ test("in production (RAILWAY_ENVIRONMENT set) with a required secret missing, im
   delete process.env.MIROCARD_DEPLOY_TOKEN;
   delete process.env.MIROCARD_ADMIN_TOKEN;
   delete process.env.RESEND_API_KEY;
-  delete process.env.STRIPE_SECRET_KEY;
-  delete process.env.STRIPE_WEBHOOK_SECRET;
   try {
     await assert.rejects(freshConfigImport(), /AUTH_SECRET must be set/);
   } finally {
@@ -35,8 +33,6 @@ test("in production with every required secret set, importing config.mjs succeed
   process.env.MIROCARD_DEPLOY_TOKEN = "real-deploy-token";
   process.env.MIROCARD_ADMIN_TOKEN = "real-admin-token";
   process.env.RESEND_API_KEY = "real-resend-key";
-  process.env.STRIPE_SECRET_KEY = "real-stripe-key";
-  process.env.STRIPE_WEBHOOK_SECRET = "real-stripe-webhook-secret";
   try {
     const config = await freshConfigImport();
     assert.equal(config.AUTH_SECRET, "real-auth-secret");
@@ -67,8 +63,6 @@ test("LAVA_TOP_API_KEY is not required even in production (Lava Top is an option
   process.env.MIROCARD_DEPLOY_TOKEN = "x";
   process.env.MIROCARD_ADMIN_TOKEN = "x";
   process.env.RESEND_API_KEY = "x";
-  process.env.STRIPE_SECRET_KEY = "x";
-  process.env.STRIPE_WEBHOOK_SECRET = "x";
   delete process.env.LAVA_TOP_API_KEY;
   try {
     const config = await freshConfigImport();
@@ -87,29 +81,15 @@ function setCoreProductionSecrets() {
   process.env.RESEND_API_KEY = "x";
 }
 
-test("Stripe keys are not required in production while checkout is disabled (LEGAL_DOCS_VERSION draft/unset) -- matches the live env before launch", async () => {
-  const saved = { ...process.env };
-  setCoreProductionSecrets();
-  delete process.env.LEGAL_DOCS_VERSION;
-  delete process.env.STRIPE_SECRET_KEY;
-  delete process.env.STRIPE_WEBHOOK_SECRET;
-  try {
-    const config = await freshConfigImport();
-    assert.equal(config.LEGAL_DOCS_VERSION, "draft");
-    assert.equal(config.STRIPE_SECRET_KEY, "");
-  } finally {
-    process.env = saved;
-  }
-});
-
-test("once checkout is enabled (LEGAL_DOCS_VERSION set), a missing Stripe key fails startup in production", async () => {
+test("with the legal docs finalized (LEGAL_DOCS_VERSION set), production starts on the core secrets alone -- Paddle keys stay optional", async () => {
   const saved = { ...process.env };
   setCoreProductionSecrets();
   process.env.LEGAL_DOCS_VERSION = "2026-10-15";
-  delete process.env.STRIPE_SECRET_KEY;
-  delete process.env.STRIPE_WEBHOOK_SECRET;
+  delete process.env.PADDLE_API_KEY;
   try {
-    await assert.rejects(freshConfigImport(), /STRIPE_SECRET_KEY must be set/);
+    const config = await freshConfigImport();
+    assert.equal(config.LEGAL_DOCS_VERSION, "2026-10-15");
+    assert.equal(config.PADDLE_API_KEY, "");
   } finally {
     process.env = saved;
   }

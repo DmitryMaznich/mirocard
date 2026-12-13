@@ -27,7 +27,7 @@ Paddle + Lava Top) и `docs/legal-launch-inputs.md` (только ЕС, d.o.o., 
 - Модель доступа: `entitlements` (trial 30 дней, order, promo), grandfathered `all_access`,
   `backend/lib/billing-repository.mjs`, `billing-orchestrator.mjs` (идемпотентные вебхуки, сверка
   суммы/валюты, отзыв при возврате), письма об окончании доступа (`entitlement-reminder`).
-- Провайдеры: `backend/lib/billing-providers/stripe.mjs` (разовый платёж), `lava-top.mjs`.
+- Провайдеры: `backend/lib/billing-providers/paddle.mjs` (подписка, с 2026-12-13 единственный путь оплаты), `lava-top.mjs` (только вебхук).
 - Промокоды со скидкой/грантом + раздел в админке — основа для кодов партнёра.
 - Экраны: `src/features/billing/SubscriptionScreen.jsx`, `CheckoutRedirectScreen.jsx`,
   `CheckoutReturnScreen.jsx`; согласия при покупке (RU/SL) в `checkout_consents`.

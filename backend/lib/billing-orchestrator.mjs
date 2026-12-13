@@ -6,9 +6,9 @@ import {
 } from "./billing-repository.mjs";
 
 const SUCCESS_EVENT_TYPES = new Set([
-  "checkout.session.completed", "payment.success", "subscription.recurring.payment.success",
+  "payment.success", "subscription.recurring.payment.success",
 ]);
-const REFUND_EVENT_TYPES = new Set(["charge.refunded", "refund.success", "chargeback.initiated"]);
+const REFUND_EVENT_TYPES = new Set(["refund.success", "chargeback.initiated"]);
 
 // Processes one provider webhook delivery. Returns { ok, reason? } rather
 // than throwing for any "this delivery doesn't apply" case (unknown order,

@@ -19,12 +19,12 @@ process.env.AUTH_SECRET = "test-auth-secret";
 process.env.ACCOUNT_SECRET = "test-account-secret";
 process.env.APP_BASE_URL = "http://localhost:5174";
 process.env.LEGAL_DOCS_VERSION = "2026-10-01-test";
-process.env.STRIPE_SECRET_KEY = "sk_test_123";
-process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
+process.env.LAVA_TOP_WEBHOOK_SECRET = "lava_test_webhook_secret";
 
 const { router, db } = await import("../server.mjs");
 const { findAccountByEmailAny, activateAccount } = await import("../lib/account-repository.mjs");
-const { grantTrialSubscription } = await import("../lib/billing-repository.mjs");
+const { grantTrialSubscription, createOrder } = await import("../lib/billing-repository.mjs");
+const { randomUUID } = await import("node:crypto");
 
 const server = createServer(router);
 await new Promise((resolve) => server.listen(0, resolve));
@@ -49,27 +49,13 @@ async function registerAndLogin() {
   return { token, accountId: findAccountByEmailAny(db, email).id };
 }
 
-async function createCheckoutOrder(token) {
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (url, init) => {
-    if (String(url).includes("api.stripe.com")) {
-      return { ok: true, json: async () => ({ id: "cs_test", url: "https://checkout.stripe.com/pay/cs_test" }) };
-    }
-    return originalFetch(url, init);
-  };
-  try {
-    const res = await fetch(`${base}/api/billing/checkout`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        plan: "monthly", method: "card",
-        consents: { termsAccepted: true, pricePeriodConfirmed: true, digitalContentAck: true },
-      }),
-    });
-    return (await res.json()).orderId;
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+// Orders are created by the checkout endpoints; here directly in the DB, so
+// the test needs no provider API. Completed through the generic webhook path
+// (Lava Top's route is the one still wired to billing-orchestrator.mjs).
+function createPendingOrder(accountId) {
+  const orderId = randomUUID();
+  createOrder(db, accountId, { provider: "lava_top", plan: "monthly", orderId, currency: "EUR", amountMinor: 990 });
+  return orderId;
 }
 
 test("order-status requires auth", async () => {
@@ -86,8 +72,8 @@ test("order-status 404s for an unknown orderId", async () => {
 });
 
 test("order-status 404s for another account's order (not just any order)", async () => {
-  const { token: tokenA } = await registerAndLogin();
-  const orderId = await createCheckoutOrder(tokenA);
+  const { accountId: accountA } = await registerAndLogin();
+  const orderId = createPendingOrder(accountA);
 
   const { token: tokenB } = await registerAndLogin();
   const res = await fetch(`${base}/api/billing/order-status?orderId=${orderId}`, {
@@ -97,8 +83,8 @@ test("order-status 404s for another account's order (not just any order)", async
 });
 
 test("order-status reports pending for a freshly created order", async () => {
-  const { token } = await registerAndLogin();
-  const orderId = await createCheckoutOrder(token);
+  const { token, accountId } = await registerAndLogin();
+  const orderId = createPendingOrder(accountId);
 
   const res = await fetch(`${base}/api/billing/order-status?orderId=${orderId}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -111,24 +97,17 @@ test("order-status reports pending for a freshly created order", async () => {
 test("order-status reports completed + the granted period once the webhook confirms it, even if the account already had an unrelated active entitlement", async () => {
   const { token, accountId } = await registerAndLogin();
   grantTrialSubscription(db, accountId); // account already entitled via trial -- unrelated to this order
-  const orderId = await createCheckoutOrder(token);
+  const orderId = createPendingOrder(accountId);
 
-  await fetch(`${base}/api/billing/webhook/stripe`, {
+  const delivery = await fetch(`${base}/api/billing/webhook/lava-top`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Stripe-Signature": await stripeSignature(JSON.stringify({
-        id: "evt_order_status_test",
-        type: "checkout.session.completed",
-        data: { object: { client_reference_id: orderId, amount_total: 990, currency: "eur", metadata: { orderId } } },
-      })),
-    },
+    headers: { "Content-Type": "application/json", "X-Api-Key": "lava_test_webhook_secret" },
     body: JSON.stringify({
-      id: "evt_order_status_test",
-      type: "checkout.session.completed",
-      data: { object: { client_reference_id: orderId, amount_total: 990, currency: "eur", metadata: { orderId } } },
+      eventType: "payment.success", contractId: "contract_order_status_test",
+      amount: 9.9, currency: "EUR", clientUtm: { orderId },
     }),
   });
+  assert.equal(delivery.status, 200);
 
   const res = await fetch(`${base}/api/billing/order-status?orderId=${orderId}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -143,10 +122,3 @@ test("order-status reports completed + the granted period once the webhook confi
   const daysLeft = (new Date(body.currentPeriodEnd) - Date.now()) / 86400000;
   assert.ok(daysLeft > 25, `expected the monthly order's own ~31-day grant, got ${daysLeft} days`);
 });
-
-async function stripeSignature(rawBody) {
-  const { createHmac } = await import("node:crypto");
-  const timestamp = Math.floor(Date.now() / 1000);
-  const signature = createHmac("sha256", "whsec_test").update(`${timestamp}.${rawBody}`).digest("hex");
-  return `t=${timestamp},v1=${signature}`;
-}

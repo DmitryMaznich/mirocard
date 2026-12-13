@@ -494,7 +494,7 @@ export function initDb(dbPath = DB_PATH) {
     CREATE TABLE IF NOT EXISTS subscriptions (
       id                   TEXT PRIMARY KEY,
       account_id           TEXT NOT NULL UNIQUE REFERENCES accounts(id),
-      provider             TEXT NOT NULL,          -- 'stripe' | 'lava_top' | 'promo'
+      provider             TEXT NOT NULL,          -- 'lava_top' | 'promo' (old rows: 'stripe')
       plan                 TEXT NOT NULL,          -- 'monthly' | 'half_year' | 'annual' | 'free_grant'
       status               TEXT NOT NULL,          -- 'pending' | 'active' | 'past_due' | 'cancelled' | 'expired' | 'refunded'
       currency             TEXT NOT NULL,
@@ -551,7 +551,7 @@ export function initDb(dbPath = DB_PATH) {
     CREATE TABLE IF NOT EXISTS orders (
       id                    TEXT PRIMARY KEY,
       account_id            TEXT NOT NULL REFERENCES accounts(id),
-      provider              TEXT NOT NULL,          -- 'stripe' | 'lava_top'
+      provider              TEXT NOT NULL,          -- 'paddle' | 'lava_top' (old rows: 'stripe')
       plan                  TEXT NOT NULL,          -- 'monthly' | 'half_year' | 'annual'
       status                TEXT NOT NULL,          -- 'pending' | 'completed' | 'refunded' | 'chargeback' | 'abandoned'
       currency              TEXT NOT NULL,
