@@ -489,8 +489,10 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
       if (info && (info.unsupported.length || info.outside?.length || info.overflow)) out.push({ row: abs, tone: "warn" });
       if (page.rows[o]?.id === selectedId) out.push({ row: abs, tone: "select" });
     });
+    // phone, an empty page: a pale hint on the first row instead of a hint bar under the sheet (owner, 2026-12-13); gone with the first letter
+    if (phone && !typing && !selected && !locked && page.rows.every((r) => !String(r.text ?? "").trim())) out.push({ row: 0, tone: "hint", text: t("propis2.canvasHint") });
     return [...out, ...caretMarks];
-  }, [owners, analysis, page.rows, selectedId, caretMarks]);
+  }, [owners, analysis, page.rows, selectedId, caretMarks, phone, typing, selected, locked, t]);
 
   const zoom = useCanvasZoom({ colRef: wrapRef, boxRef, fitW: pageW, widthW: colW, wholeW });
   // The caret (or, not typing, the selected row) stays in sight, the page zoomed in or not: the canvas scrolls to it. Also when the

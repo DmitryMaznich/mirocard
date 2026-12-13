@@ -800,6 +800,7 @@ function PrintPage({ page, pageIndex, gridIndex = null, noSlant = false, activeI
           if (o.tone === "range") return <rect key={`ov${k}`} x={rowX + Math.min(o.x, o.x2)} y={y + h * 0.18} width={Math.abs(o.x2 - o.x)} height={h * 0.8} fill="rgba(37,99,235,.22)" pointerEvents="none" data-overlay="range" />;
           return <line key={`ov${k}`} className="propis-caret" x1={rowX + o.x} y1={y + h * 0.18} x2={rowX + o.x} y2={y + h * 0.98} stroke="#1d4ed8" strokeWidth={h * 0.035} strokeLinecap="round" pointerEvents="none" data-overlay="caret" />;
         }
+        if (o.tone === "hint") return <text key={`ov${k}`} x={contentXUnits + h * 0.3} y={y + h * 0.66} fontFamily="Nunito, sans-serif" fontWeight="700" fontSize={h * 0.4} fill="#7d8f9b" stroke="#fffdf8" strokeWidth={h * 0.1} paintOrder="stroke" strokeLinejoin="round" pointerEvents="none" data-overlay="hint">{o.text}</text>;
         return <rect key={`ov${k}`} x="0" y={y} width={PAGE_W_UNITS} height={h} fill={OVERLAY_FILL[o.tone] ?? OVERLAY_FILL.select} pointerEvents="none" data-overlay={o.tone} />;
       })}
       {brand && (

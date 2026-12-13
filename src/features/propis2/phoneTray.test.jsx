@@ -58,6 +58,9 @@ describe("propis2 constructor on a phone: the tool tray", () => {
     expect(host.querySelector('[data-testid="propis2-editor"]').className).toContain("propis2-editor2--phone");
     const tray = () => host.querySelector('[data-testid="propis2-tray"]');
     expect(tray().getAttribute("aria-label")).toBe("Страница"); // no row chosen: the page's tools, no tabs
+    // a new, empty page: the hint sits on the sheet's first row, no hint bar under the sheet
+    expect(host.querySelector('[data-overlay="hint"]')?.textContent).toBe("Нажмите на строку и печатайте");
+    expect(host.querySelector('[data-testid="propis2-keys-hint"]')).toBeNull();
     expect(tray().querySelector('[role="tablist"]')).toBeNull();
 
     // «Бумага»: its variants replace the tools; a pick applies, the variants stay; «‹» goes back
@@ -84,6 +87,7 @@ describe("propis2 constructor on a phone: the tool tray", () => {
 
     // a row chosen while typing: the insert tools and the row's tools
     await typeInField(host, "мама");
+    expect(host.querySelector('[data-overlay="hint"]')).toBeNull(); // gone once typing
     expect(tray().getAttribute("aria-label")).toBe("Строка 1");
     expect(tray().querySelector('[aria-label="Вставить текст из буфера обмена"]')).not.toBeNull();
     await click(tray().querySelector('button[aria-label="Повтор"]'));
