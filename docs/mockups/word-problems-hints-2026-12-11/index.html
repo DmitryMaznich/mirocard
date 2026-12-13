@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Задачи — большой пример и облачка-подсказки (макет 2026-12-11)</title>
+<style>
+  /* Макет темы «Задачи» (word_problems), ступень 1. Большой пример на ровной сетке (каждая позиция — ячейка постоянной ширины,
+     вписанное число встаёт на место клетки, ничего не сдвигается). Постоянных подписей нет: над клеткой, которую заполняют сейчас,
+     висит облачко с вопросом («Сколько было?», «Стало больше или меньше?» с выбором прямо в облачке, «Сколько положила?»,
+     «Сколько стало?»); облачко уходит, когда клетка заполнена. «Ответ:» — ниже примера с отступом в строку, как в тетради. */
+  :root { --ink:#1d2a3a; --soft:#5d6b69; --teal:#2f7d72; --teal-d:#24625a; --teal-s:#e4f2ee; --more:#c9721b; --more-s:#fff1de; --less:#3566b8; --less-s:#eef3fc; --paper:#fffdf9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6e2da; font-family: Nunito, system-ui, sans-serif; color: var(--ink); }
+  header.board { padding: 18px 24px 6px; }
+  header.board h1 { margin: 0 0 6px; font-size: 22px; }
+  header.board p { margin: 0; font-size: 14px; line-height: 1.5; color: #444; max-width: 1050px; }
+  .rows { display: flex; flex-direction: column; gap: 28px; padding: 16px 24px 40px; }
+  .row { display: grid; grid-template-columns: 290px auto auto; gap: 18px; align-items: start; }
+  .row h2 { margin: 0 0 6px; font-size: 17px; } .row .note { font-size: 13.5px; line-height: 1.5; color: #444; }
+  .scaler { overflow: hidden; border-radius: 16px; box-shadow: 0 6px 22px rgba(0,0,0,.14); background: #fff; }
+  .scr { transform-origin: 0 0; display: flex; flex-direction: column; background: var(--paper); }
+  .hdr { flex: none; height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e6e0d4; color: #aaa; font-size: 13px; }
+  .hdr .st { color: #222; letter-spacing: 2px; }
+
+  .wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: var(--p); position: relative; }
+  .scene { position: relative; flex: none; width: 100%; aspect-ratio: 2 / 1; border-radius: 18px; overflow: hidden;
+    background: center / cover no-repeat url(../../../tools/word_problems/media/scenes/bg_basket.webp); }
+  .scene i { position: absolute; height: 30%; aspect-ratio: 119 / 180; top: 31%; background: center / contain no-repeat url(../../../tools/word_problems/media/scenes/pear.webp); }
+  .scene .chip { position: absolute; left: 12px; top: 12px; padding: 3px 12px; border-radius: 9px; background: rgba(255,255,255,.9); font-weight: 900; font-size: 16px; color: #2f5b57; }
+  .text { margin-top: var(--g); font-size: var(--tf); line-height: 1.4; } .text b { font-weight: 900; } .text .q { font-weight: 800; }
+  .h { font-size: var(--tf); font-weight: 800; }
+  .sol-h { margin-top: var(--g); }
+
+  /* пример: ячейки постоянной ширины — число и клетка одного размера, знаки — своей, одинаковой */
+  .ex { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--xg); margin-top: var(--bub); font-size: var(--ef); font-weight: 900; line-height: 1; }
+  .c { flex: none; width: var(--cw); height: var(--ch); display: grid; place-items: center; }
+  .c.o { width: var(--cw); }  /* знак — та же ячейка, что число: пустая клетка знака не уже соседних, а в готовом примере ритм ровный */
+  .slot { width: 100%; height: 100%; border: 2.5px solid #d4d9d3; border-radius: 16px; background: #fff; }
+  .slot.on { border-color: #7c3aed; background: #ede9fe; box-shadow: 0 0 0 3px #7c3aed; animation: wp-pulse 1.1s ease-in-out 4;  /* моргает 4 раза при появлении, дальше ровная подсветка */ }
+  .slot.on.q { border-style: solid; }
+  /* тот же фиолетовый моргающий приём, что у активной пары цифр в «Столбике» (column_addition: .col-digit--comparing) */
+  @keyframes wp-pulse { 0%, 100% { box-shadow: 0 0 0 3px #7c3aed; } 50% { box-shadow: 0 0 0 9px #ddd6fe, 0 0 0 3px #7c3aed; } }
+  @media (prefers-reduced-motion: reduce) { .slot.on { animation: none; } }
+  .slot.q { border-style: dashed; }
+
+  /* облачко над активной клеткой */
+  .bub { position: absolute; bottom: calc(100% + 18px); z-index: 2; background: #f5f3ff; border: 3px solid #a78bfa; border-radius: 26px; padding: var(--bp);
+    box-shadow: 0 8px 0 -2px #e4dcfd, 0 10px 20px rgba(124,58,237,.14); font-size: var(--hf); font-weight: 800; color: #5b21b6; white-space: nowrap; }
+  .bub::after { content: ""; position: absolute; top: 100%; left: var(--tail); width: 18px; height: 18px; background: #f5f3ff; border-right: 3px solid #a78bfa; border-bottom: 3px solid #a78bfa;
+    border-radius: 0 0 6px 0; transform: translate(-50%, -45%) rotate(45deg); }
+  .bub .t { display: block; text-align: center; }
+  .pill { display: flex; margin-top: 8px; border-radius: 999px; overflow: hidden; border: 2px solid #ddd6fe; background: #fff; }
+  .pill b { flex: 1; padding: var(--pp); text-align: center; font-size: var(--pf); font-weight: 900; }
+  .pill b.dn { background: var(--less-s); color: var(--less); } .pill b.up { background: var(--more-s); color: var(--more); border-left: 2px solid #e3e6e3; }
+
+  .ans { margin-top: var(--line); display: flex; align-items: baseline; gap: 14px; font-size: var(--tf); }
+  .ans .v { font-weight: 900; } .ans .ln { flex: 0 0 45%; border-bottom: 2.5px solid #d8ddd8; }
+
+  .pad { flex: none; display: grid; grid-template-columns: repeat(5, 1fr) 1.1fr; gap: 9px; padding: 14px 18px 16px; background: #efe9dd; }
+  .pad b { height: var(--kh); display: grid; place-items: center; border-radius: 15px; background: #fff; font-size: calc(var(--kh) * .48); font-weight: 900; box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; }
+  .pad b.er { grid-column: 6; grid-row: 1 / span 2; height: auto; color: #6a7775; font-size: calc(var(--kh) * .4); }
+  .pad.dim b { opacity: .35; }
+
+  .tab { --p: 24px 32px 22px; --g: 22px; --tf: 31px; --hf: 22px; --pf: 21px; --ef: 92px; --cw: 104px; --ch: 108px; --ow: 104px; --xg: 6px;
+    --bub: 92px; --bp: 10px 20px; --pp: 9px 22px; --line: 64px; --kh: 64px; }
+  .ph  { --p: 12px 16px 12px; --g: 12px; --tf: 18.5px; --hf: 14px; --pf: 14px; --ef: 50px; --cw: 58px; --ch: 62px; --ow: 58px; --xg: 4px;
+    --bub: 74px; --bp: 7px 12px; --pp: 6px 12px; --line: 30px; --kh: 48px; }
+  .ph .pad { gap: 7px; padding: 10px 12px 12px; } .ph .bub { bottom: calc(100% + 12px); border-radius: 18px; border-width: 2.5px; } .ph .bub::after { width: 13px; height: 13px; }
+</style>
+</head>
+<body>
+<header class="board">
+  <h1>Ступень 1: большой пример и облачка-подсказки</h1>
+  <p>Пример крупный, позиции стоят на ровной сетке: число встаёт ровно на место клетки, ничего не сдвигается. Постоянных подписей нет —
+  над клеткой, которую заполняют сейчас, облачко с вопросом. Когда клетка заполнена, облачко уходит к следующей. «Больше или меньше»
+  выбирают прямо в облачке над знаком. «Ответ:» — ниже с отступом в строку, как в тетради.</p>
+</header>
+<div class="rows" id="rows"></div>
+<script>
+const T = {
+  "+": { a: 4, b: 1, r: 5, text: `В корзине было <b>4</b> груши. Мама положила ещё <b>1</b> грушу.`, q: "Сколько груш стало в корзине?",
+         qb: "Сколько положила?", qr: "Сколько стало?", unit: "груш" },
+  "−": { a: 5, b: 2, r: 3, text: `В корзине было <b>5</b> груш. Мама взяла <b>2</b> груши.`, q: "Сколько груш осталось в корзине?",
+         qb: "Сколько взяла?", qr: "Сколько осталось?", unit: "груши" },
+};
+const pad = cls => `<div class="pad ${cls || ""}">${["1","2","3","4","5","⌫","6","7","8","9","0"].map(k => `<b${k === "⌫" ? ' class="er"' : ""}>${k}</b>`).join("")}</div>`;
+const scenePears = n => Array.from({ length: n }, (_, i) => `<i style="left:${50 - n * 3.4 + i * 6.8}%"></i>`).join("");
+
+// позиции примера: [значение | null, это знак?]; active — индекс клетки с облачком
+function screen(o, m) {
+  const t = T[o], sg = o === "+" ? "+" : "−";
+  const steps = { a: 0, sign: 1, b: 2, r: 4, done: 5 };
+  const k = steps[m];
+  const vals = [t.a, sg, t.b, "=", t.r];
+  const cells = vals.map((v, i) => {
+    const isOp = i === 1 || i === 3;
+    const filled = i === 3 || i < k || m === "done";
+    const inner = filled ? v : `<span class="slot${i === k ? " on" : ""}${i === 1 ? " q" : ""}"></span>`;
+    return `<span class="c${isOp ? " o" : ""}" data-i="${i}">${inner}</span>`;
+  }).join("");
+  let bub = "";
+  if (m === "a") bub = `<span class="t">Сколько было?</span>`;
+  if (m === "sign") bub = `<span class="t">Стало больше или меньше?</span><span class="pill"><b class="dn">меньше</b><b class="up">больше</b></span>`;
+  if (m === "b") bub = `<span class="t">${t.qb}</span>`;
+  if (m === "r") bub = `<span class="t">${t.qr}</span>`;
+  const ans = m === "done" ? `<div class="ans"><span class="h">Ответ:</span><span class="v">${t.r} ${t.unit}.</span></div>`
+                           : `<div class="ans"><span class="h">Ответ:</span><span class="ln"></span></div>`;
+  return `<div class="wrap"><div class="scene">${scenePears(t.a)}<span class="chip">Было</span></div>
+    <div class="text">${t.text} <span class="q">${t.q}</span></div>
+    <div class="h sol-h">Решение:</div>
+    <div class="ex">${cells}${bub ? `<div class="bub" data-for="${k}">${bub}</div>` : ""}</div>${ans}</div>${pad(m === "sign" ? "dim" : "")}`;
+}
+
+const ROWS = [
+  ["+", "a", "1. Сколько было?", "Пример пустой, облачко над первой клеткой. Ребёнок находит число в тексте и набирает."],
+  ["+", "sign", "2. Больше или меньше?", "Облачко переходит к знаку, выбор — прямо в нём. Клавиши ждут. После выбора в клетке встаёт «+» (или «−»), облачко уходит дальше."],
+  ["+", "b", "3. Что случилось — по смыслу задачи", "Вопрос из задачи: «Сколько положила?»."],
+  ["−", "b", "3. То же на «меньше»", "«5 −», вопрос «Сколько взяла?»."],
+  ["+", "r", "4. Сколько стало?", "Последняя клетка."],
+  ["+", "done", "Готово", "Сплошной большой пример «4 + 1 = 5» без подписей. Ниже, через строку — «Ответ: 5 груш.»"],
+];
+const frame = (o, m, kind) => {
+  const [w, h, sc] = kind === "tab" ? [800, 1180, .5] : [390, 760, .62];
+  return `<div class="scaler" style="width:${w * sc}px;height:${h * sc}px"><div class="scr ${kind}" style="width:${w}px;height:${h}px;transform:scale(${sc})">
+    <div class="hdr"><span class="st">★★☆☆☆</span>Задачи</div>${screen(o, m)}</div></div>`;
+};
+document.getElementById("rows").innerHTML = ROWS.map(([o, m, h, nt]) => `<div class="row"><div><h2>${h}</h2><div class="note">${nt}</div></div>${frame(o, m, "tab")}${frame(o, m, "ph")}</div>`).join("");
+
+// облачко: центр над своей клеткой; не за краем экрана и не на «Решение:» — сначала сдвигается вправо (хвостик остаётся
+// над клеткой, не ближе 30 px к краю облачка), а если места всё равно нет, пример опускается ровно настолько, насколько нужно
+document.querySelectorAll(".bub").forEach(b => {
+  const ex = b.parentElement, cell = ex.querySelector(`.c[data-i="${b.dataset.for}"]`), head = ex.previousElementSibling;
+  const cx = cell.offsetLeft + cell.offsetWidth / 2, w = b.offsetWidth;
+  let left = Math.max(0, Math.min(cx - w / 2, ex.clientWidth - w));
+  const headR = head.querySelector ? head.offsetLeft + headWidth(head) + 14 - ex.offsetLeft : 0;
+  const bubTop = ex.offsetTop - 18 - b.offsetHeight, headBottom = head.offsetTop + head.offsetHeight;
+  if (bubTop < headBottom && left < headR) left = Math.min(headR, cx - 30);
+  b.style.left = left + "px"; b.style.setProperty("--tail", (cx - left) + "px");
+  if (bubTop < headBottom + 4 && left < headR) ex.style.marginTop = (parseFloat(getComputedStyle(ex).marginTop) + headBottom + 4 - bubTop) + "px";
+});
+function headWidth(h) { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().width / scaleOf(h); }
+function scaleOf(el) { const s = el.closest(".scr"); return s.getBoundingClientRect().width / s.offsetWidth; }
+</script>
+</body>
+</html>

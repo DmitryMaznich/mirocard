@@ -265,7 +265,7 @@ export function buildGeneratedSessionState({
     // «Строгий подсчёт» is set before the lesson on the «Видеоприз» plate (owner, 2026-11-04), kept per
     // topic in link.strictStars, on unless switched off there: on — a mistake burns stars by the
     // student's rule (one / all), off — stars do not burn (shared/reward-policy.mjs applyRewardMistake).
-    link.strictStars ?? true,
+    link.strictStars ?? mode?.rewardDefaults?.strictStars ?? true,
     rewardPolicy(effectiveRewardSettings(activeStudent?.rewardSettings), effectiveRewardSettings(activeStudent?.rewardSettings).lossMode),
   );
 
@@ -396,7 +396,7 @@ export function useSessionEngine() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSessionState(() => {
       const rebuilt = createSessionState(tasks, mode, activeStudentId, activeTopicId, topicRecord.meta.version, selectedConceptIds, null, false, link.answersPerStar ?? 1,
-        link.strictStars ?? true,
+        link.strictStars ?? mode?.rewardDefaults?.strictStars ?? true,
         rewardPolicy(effectiveRewardSettings(activeStudent?.rewardSettings), effectiveRewardSettings(activeStudent?.rewardSettings).lossMode));
       rebuilt.rewardSettings = effectiveRewardSettings(activeStudent?.rewardSettings);
       rebuilt.statistics.conditions = captureConditions(topicRecord, mode, { ...sessionParams, strictStars: rebuilt.strictStars }, tasks, selectedConceptIds, null);

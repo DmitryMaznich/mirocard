@@ -9,7 +9,7 @@ import { saveTopicVisit } from "@/features/topics/topicUiPreviewModel";
 import { loadDrafts, saveDraft, clearDraft, syncDrafts, draftHasWork, draftSolved } from "./draft.js";
 import { setBackInterceptor } from "@/shared/navigation/backInterceptor";
 import { useAppStore } from "@/core/store";
-import { loadCheckMode, saveCheckMode, syncCheckMode } from "./checkMode.js";
+import { loadCheckMode, loadVideoBar, saveCheckSettings, syncCheckSettings } from "./checkMode.js";
 
 const HISTORY_MAX = 80;
 const TYPING_MERGE_MS = 1200;
@@ -37,12 +37,16 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   // not a lesson) — like the «Прописи» constructor (owner, 2026-12-07: the topic did not stay in the recent ones)
   useEffect(() => { saveTopicVisit(studentId, { topicId: "math_tests", modeId: solving ? "solve" : "constructor" }); }, [studentId, solving]);
   // «Проверка: сразу / после блока / в конце» — the student's, chosen by the adult over the list (checkMode.js)
-  const [chosen, setChosen] = useState(null); // { sid, mode } — this session's choice or the account's, for that student
+  const [chosen, setChosen] = useState(null); // { sid, mode, video } — this session's choice or the account's, for that student
   const checkMode = chosen?.sid === studentId ? chosen.mode : loadCheckMode(studentId);
-  const setCheckMode = (mode) => setChosen({ sid: studentId, mode });
+  const videoBar = chosen?.sid === studentId ? chosen.video : loadVideoBar(studentId);
+  const setCheckSettings = (patch) => {
+    setChosen({ sid: studentId, mode: checkMode, video: videoBar, ...patch });
+    saveCheckSettings(studentId, patch, accountKv);
+  };
   useEffect(() => {
     let alive = true;
-    syncCheckMode(studentId, accountKv).then((mode) => { if (alive) setChosen({ sid: studentId, mode }); });
+    syncCheckSettings(studentId, accountKv).then(({ mode, video }) => { if (alive) setChosen({ sid: studentId, mode, video }); });
     return () => { alive = false; };
   }, [studentId, accountKv]);
   // drafts dropped with «Сбросить» on the list, kept to be brought back («Вернуть») until that sheet is solved again
@@ -195,6 +199,7 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         backRef={solveBack}
         initial={attempt}
         checkMode={checkMode}
+        videoBar={videoBar}
         onProgress={(state) => {
           // solved without a mistake: the attempt is over, the next solving gets new numbers
           if (draftSolved(state)) { dropDraft(test.id); return; }
@@ -246,7 +251,9 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         setDroppedDrafts((m) => { const n = { ...m }; delete n[d.test.id]; return n; });
       }}
       checkMode={checkMode}
-      onCheckMode={(m) => { setCheckMode(m); saveCheckMode(studentId, m, accountKv); }}
+      onCheckMode={(m) => setCheckSettings({ mode: m })}
+      videoBar={videoBar}
+      onVideoBar={(v) => setCheckSettings({ video: v })}
       drafts={Object.values(drafts).filter(draftHasWork).sort((x, y) => y.at - x.at)}
       onContinueDraft={(d) => {
         // the test itself (its name, switches), or — a ready sheet / a test gone — the draft's own sheet

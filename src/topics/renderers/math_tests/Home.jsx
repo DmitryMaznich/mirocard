@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CHECK_MODES } from "./checkMode.js";
+import { CHECK_MODES, VIDEO_BARS } from "./checkMode.js";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import SheetSvg from "./SheetSvg";
 import PaperDialog from "./PaperDialog";
@@ -30,7 +30,7 @@ function summary(test) {
 // «Мои контрольные» and «Готовые листы»: the entry of the topic. `solving` — the mode «Решить
 // контрольную»: a tap opens a sheet for solving, no «Новая контрольная», no copy/delete menu, and a
 // ready sheet is solved as it is (not copied into «Мои контрольные»).
-export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft, onPaperDone, dropped = [], onRestoreDraft, checkMode = "now", onCheckMode }) {
+export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft, onPaperDone, dropped = [], onRestoreDraft, checkMode = "now", onCheckMode, videoBar = 90, onVideoBar }) {
   const [tab, setTab] = useState("mine");
   const [menuFor, setMenuFor] = useState(null);
   // «Решён на бумаге» (2026-12-06, from the constructor): the adult records a printed sheet the child solved
@@ -63,6 +63,15 @@ export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibr
                 <button key={m.id} type="button" role="radio" aria-checked={checkMode === m.id} className={checkMode === m.id ? "is-on" : ""} onClick={() => onCheckMode(m.id)}>{m.label}</button>
               ))}
             </div>
+            {onVideoBar && <>
+              {/* the reward video only for this share right at the first try (owner, 2026-12-09) */}
+              <span className="mt-field-label">Видео — если верно с первого раза</span>
+              <div className="mt-seg" role="radiogroup" aria-label="Видео — если верно с первого раза">
+                {VIDEO_BARS.map((v) => (
+                  <button key={v} type="button" role="radio" aria-checked={videoBar === v} className={videoBar === v ? "is-on" : ""} onClick={() => onVideoBar(v)}>{v === 100 ? "всё" : `от ${v}%`}</button>
+                ))}
+              </div>
+            </>}
           </div>
         )}
         {solving && dropped.map((d) => (

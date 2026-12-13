@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
-  formWhyNot, formOf, cAny, cAll, cOpt, cDig, num, sign, growRows,
+  formWhyNot, formOf, cAny, num, sign, growRows, cellSpan, cellOfSpan, rowValues,
 } from "./mask.js";
 import { buildBlock } from "./blocks.js";
 import SheetSvg from "./SheetSvg.jsx";
+import RangeBar from "./RangeBar.jsx";
 import { layoutTest } from "./layout.js";
 import { IconRefresh } from "./icons";
 
@@ -54,12 +55,27 @@ export function TenIcon({ dir = "r", mode = "with" }) {
 const dirOf = (s) => (s === "+" ? "r" : s === "−" ? "l" : "b");
 
 function cellClass(c) {
-  return c.k === "any" ? "any" : c.k === "all" ? "all" : c.k === "opt" ? "opt" : c.f ? "lim" : "fix";
+  return c.k === "any" ? "any" : c.k === "all" ? "all" : c.k === "opt" ? "opt" : c.k === "r" || c.f ? "lim" : "fix";
 }
-function CellInner({ c }) {
+// a span in a cell: «≥5», «≤3», «3–7», one digit large; «любая» is the plain dot
+function spanText(lo, hi, low) {
+  return hi === 9 ? <><small>≥</small>{lo}</> : lo === low ? <><small>≤</small>{hi}</> : <small>{lo}–{hi}</small>;
+}
+function CellInner({ c, lead }) {
   if (c.k === "d") return c.f ? <><small>{c.f === "ge" ? "≥" : "≤"}</small>{c.d}</> : <>{c.d}</>;
   if (c.k === "all") return <small>0–9</small>;
+  if (c.k === "r") return c.lo === c.hi ? <>{c.lo}</> : c.lo === 0 && c.hi === 9 ? <small>0–9</small> : spanText(c.lo, c.hi, lead ? 1 : 0);
+  if (c.k === "opt" && ((c.lo ?? 1) !== 1 || (c.hi ?? 9) !== 9)) return c.lo === c.hi ? <>{c.lo}</> : spanText(c.lo, c.hi, 1);
   return null;
+}
+// the span in words, over the bar
+function spanWords(lo, hi, low, single) {
+  if (lo === hi) return `только ${lo}`;
+  const zero = single && lo === 0;
+  if (lo === low && hi === 9) return zero ? "любая, и 0 тоже" : "любая";
+  if (hi === 9) return `${lo} и больше`;
+  if (lo === low) return `${hi} и меньше${zero ? ", и 0" : ""}`;
+  return `от ${lo} до ${hi}`;
 }
 
 // how an example of this block looks: a few of them, large, right under the mask — a parent sees at once what a
@@ -214,7 +230,7 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
         <button key={`c${i}-${j}`} type="button" className={`mx-cell mx-cell--${cellClass(c)}${win ? " mx-cell--win" : ""}${tooLong ? " mx-cell--bad" : ""}${on ? " is-sel" : ""}`}
           style={{ left: (units - (n - 1 - j)) * R, top }} onClick={() => setSel(on ? null : { kind: "cell", row: i, cell: j })}
           aria-label={`Число ${k + 1}, ${PLACE[n - 1 - j]}`}>
-          <CellInner c={c} />
+          <CellInner c={c} lead={j === 0 && n > 1} />
         </button>,
       );
     });
@@ -276,26 +292,26 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
     const maxLen = maxPlaces(lim, sel.row);
     const hiLead = lim[sel.row] && lead && n === maxLen ? Math.floor(lim[sel.row][1] / 10 ** (n - 1)) : 9;
     const put = (cell) => { const rows = rowsCopy(); rows[sel.row].cells[sel.cell] = cell; set(rows); };
+    const single = n === 1;
+    const multiLead = lead && n > 1;
+    const low = multiLead ? 1 : 0; // a lead place never 0; a one-place number may be 0 — on purpose, by the bar
+    const [lo, hi] = cellSpan(c, multiLead, single);
+    const isOpt = c.k === "opt";
+    const putSpan = (a, b, opt = isOpt) => put(cellOfSpan(a, Math.min(b, hiLead), multiLead, single, opt));
+    const nth = m.rows.slice(0, sel.row + 1).filter((r) => r.t === "num").length;
+    const vals = rowValues(row);
     picker = (
-      <div className="mx-picker">
-        <div className="mx-picker-t">Число {m.rows.slice(0, sel.row + 1).filter((r) => r.t === "num").length}, {PLACE[n - 1 - sel.cell]}{lead && hiLead < 9 ? ` — больше ${hiLead} здесь не бывает` : ""}:</div>
-        <div className="mx-tiles">
-          <button type="button" className={`mx-tile${c.k === "any" ? " is-on" : ""}`} onClick={() => put(cAny())}>любая</button>
-          <button type="button" className={`mx-tile${c.k === "all" ? " is-on" : ""}`} onClick={() => put(cAll())} title="Любая цифра, и 0 тоже">0–9</button>
-          {Array.from({ length: 10 }, (_, d) => (
-            <button key={d} type="button" className={`mx-tile mx-tile--digit${c.k === "d" && c.d === d ? " is-on" : ""}`}
-              disabled={(lead && n > 1 && d === 0 && !c.f) || (lead && d > hiLead)} onClick={() => put(cDig(d, c.k === "d" ? c.f : null))}>{d}</button>
-          ))}
-          {lead && n > 1 && <button type="button" className={`mx-tile${c.k === "opt" ? " is-on" : ""}`} onClick={() => put(cOpt())}>или нет</button>}
-          {lead && n > 1 && <button type="button" className="mx-tile mx-tile--del" onClick={() => { const rows = rowsCopy(); rows[sel.row].cells.splice(sel.cell, 1); set(rows); setSel(null); }}>убрать разряд</button>}
+      <div className="mx-picker mx-picker--cell">
+        <div className="mx-picker-t">{isSeek(m, sel.row) ? "Поле ввода" : `Число ${nth}`}, {PLACE[n - 1 - sel.cell]}{lead && hiLead < 9 ? ` — больше ${hiLead} здесь не бывает` : ""}</div>
+        <div className="mx-range-say">{spanWords(lo, hi, multiLead ? 1 : single ? 1 : 0, single)}</div>
+        <RangeBar key={`${sel.row}-${sel.cell}`} lo={lo} hi={hi} min={low} max={lead ? hiLead : 9} onChange={(a, b) => putSpan(a, b)} />
+        <div className="mx-tiles mx-range-chips">
+          <button type="button" className={`mx-tile${lo === (multiLead || single ? 1 : 0) && hi === Math.min(9, lead ? hiLead : 9) ? " is-on" : ""}`} onClick={() => putSpan(multiLead || single ? 1 : 0, 9)}>любая</button>
+          {multiLead && <button type="button" className={`mx-tile${isOpt ? " is-on" : ""}`} onClick={() => putSpan(lo, hi, !isOpt)}>или нет</button>}
+          {multiLead && <button type="button" className="mx-tile mx-tile--del" onClick={() => { const rows = rowsCopy(); rows[sel.row].cells.splice(sel.cell, 1); set(rows); setSel(null); }}>убрать разряд</button>}
         </div>
-        {c.k === "d" && (
-          <div className="mx-flags">
-            <button type="button" className={`mx-tile${c.f === "ge" ? " is-on" : ""}`} onClick={() => put(cDig(c.d, c.f === "ge" ? null : "ge"))}>≥</button>
-            <button type="button" className={`mx-tile${c.f === "le" ? " is-on" : ""}`} onClick={() => put(cDig(c.d, c.f === "le" ? null : "le"))}>≤</button>
-            <span>{c.f ? (c.f === "ge" ? `${c.d} и больше` : `${c.d} и меньше`) : "одна цифра; ≥ или ≤ — граница"}</span>
-          </div>
-        )}
+        {vals.length > 0 && <div className="mx-range-vals">{isSeek(m, sel.row) ? "Ответ" : `Число ${nth}`} на листе: <b>{vals[0] === vals[vals.length - 1] ? vals[0] : `${vals[0]} … ${vals[vals.length - 1]}`}</b>{isOpt ? " (старшего разряда может не быть)" : ""}</div>}
+        <div className="mx-range-hint">{multiLead ? "0 в начале числа не бывает: если разряда может не быть — «или нет»." : single ? "Левый ползунок на 0 — в листе будут примеры с нулём." : "Тап по цифре — к ней едет ближайший ползунок, двойной тап — только эта цифра."}</div>
       </div>
     );
   }
@@ -329,10 +345,9 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
           <div className="mx-lgd">
             <h4>Клетка — цифра в разряде</h4>
             <div className="mx-lgd-grid">
-              <div><i className="mx-m mx-m--any" /><span>любая<small>0 — не в начале числа</small></span></div>
-              <div><i className="mx-m mx-m--all">0–9</i><span>любая с нулём<small>и в начале, и само число 0</small></span></div>
+              <div><i className="mx-m mx-m--any" /><span>любая<small>0 — не в начале числа и не само число</small></span></div>
               <div><i className="mx-m mx-m--fix">7</i><span>только эта</span></div>
-              <div><i className="mx-m mx-m--lim"><b>≥</b>5</i><span>граница<small>≥ эта и больше, ≤ и меньше</small></span></div>
+              <div><i className="mx-m mx-m--lim"><b>≥</b>5</i><span>от и до<small>≥5 — 5 и больше, ≤3 — 3 и меньше, 3–7</small></span></div>
               <div><i className="mx-m mx-m--opt" /><span>или нет<small>старший разряд — то есть, то нет</small></span></div>
               <div><i className="mx-m mx-m--add" /><span>добавить разряд</span></div>
             </div>

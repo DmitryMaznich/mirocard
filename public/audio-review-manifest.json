@@ -404,7 +404,7 @@
           "url": "/audio/daily-orientation/daypart_day.mp3",
           "label": "день",
           "category": "Слова и фразы",
-          "version": "ff8c15350909cfeb"
+          "version": "0d3726bfecbd8f48"
         },
         {
           "id": "audio/daily-orientation/daypart_evening.mp3",
@@ -413,7 +413,7 @@
           "url": "/audio/daily-orientation/daypart_evening.mp3",
           "label": "вечер",
           "category": "Слова и фразы",
-          "version": "3ced9cc7f517bd89"
+          "version": "e4380fb36e3f9d09"
         },
         {
           "id": "audio/daily-orientation/daypart_morning.mp3",
@@ -422,7 +422,7 @@
           "url": "/audio/daily-orientation/daypart_morning.mp3",
           "label": "утро",
           "category": "Слова и фразы",
-          "version": "87344294cf98be1f"
+          "version": "c705c8134ec07544"
         },
         {
           "id": "audio/daily-orientation/daypart_night.mp3",
@@ -431,7 +431,7 @@
           "url": "/audio/daily-orientation/daypart_night.mp3",
           "label": "ночь",
           "category": "Слова и фразы",
-          "version": "b918b1105717b922"
+          "version": "2546e952f00cd145"
         },
         {
           "id": "audio/daily-orientation/hour_00.mp3",
@@ -440,7 +440,7 @@
           "url": "/audio/daily-orientation/hour_00.mp3",
           "label": "ноль часов",
           "category": "Слова и фразы",
-          "version": "90dd909cb36e48a0"
+          "version": "10c6e927703ef2b3"
         },
         {
           "id": "audio/daily-orientation/hour_01.mp3",
@@ -449,7 +449,7 @@
           "url": "/audio/daily-orientation/hour_01.mp3",
           "label": "один час",
           "category": "Слова и фразы",
-          "version": "42d35e5750b69b47"
+          "version": "a6559d2b9ac72460"
         },
         {
           "id": "audio/daily-orientation/hour_02.mp3",
@@ -458,7 +458,7 @@
           "url": "/audio/daily-orientation/hour_02.mp3",
           "label": "два часа",
           "category": "Слова и фразы",
-          "version": "06710dccdf3f724f"
+          "version": "af104fbc3f7390ce"
         },
         {
           "id": "audio/daily-orientation/hour_03.mp3",
@@ -467,7 +467,7 @@
           "url": "/audio/daily-orientation/hour_03.mp3",
           "label": "три часа",
           "category": "Слова и фразы",
-          "version": "25c256405e53c719"
+          "version": "f05de99a046c6cc2"
         },
         {
           "id": "audio/daily-orientation/hour_04.mp3",
@@ -476,7 +476,7 @@
           "url": "/audio/daily-orientation/hour_04.mp3",
           "label": "четыре часа",
           "category": "Слова и фразы",
-          "version": "f4d861c1ef2ed654"
+          "version": "711b99ca9fa0d12d"
         },
         {
           "id": "audio/daily-orientation/hour_05.mp3",
@@ -485,7 +485,7 @@
           "url": "/audio/daily-orientation/hour_05.mp3",
           "label": "пять часов",
           "category": "Слова и фразы",
-          "version": "59f6ddcd2ae7de1a"
+          "version": "3eb487987fd56c3c"
         },
         {
           "id": "audio/daily-orientation/hour_06.mp3",
@@ -494,7 +494,7 @@
           "url": "/audio/daily-orientation/hour_06.mp3",
           "label": "шесть часов",
           "category": "Слова и фразы",
-          "version": "d2cf5f87492c1737"
+          "version": "2a74608a03efd15e"
         },
         {
           "id": "audio/daily-orientation/hour_07.mp3",
@@ -503,7 +503,7 @@
           "url": "/audio/daily-orientation/hour_07.mp3",
           "label": "семь часов",
           "category": "Слова и фразы",
-          "version": "8e44a10c2ad1f7c8"
+          "version": "58e837b24e3d55a0"
         },
         {
           "id": "audio/daily-orientation/hour_08.mp3",
@@ -512,7 +512,7 @@
           "url": "/audio/daily-orientation/hour_08.mp3",
           "label": "восемь часов",
           "category": "Слова и фразы",
-          "version": "1268016194d946da"
+          "version": "660aad38574d56c3"
         },
         {
           "id": "audio/daily-orientation/hour_09.mp3",
@@ -521,7 +521,7 @@
           "url": "/audio/daily-orientation/hour_09.mp3",
           "label": "девять часов",
           "category": "Слова и фразы",
-          "version": "c086ea665c405c78"
+          "version": "2e060717cb566ad8"
         },
         {
           "id": "audio/daily-orientation/hour_10.mp3",
@@ -530,7 +530,7 @@
           "url": "/audio/daily-orientation/hour_10.mp3",
           "label": "десять часов",
           "category": "Слова и фразы",
-          "version": "a9e9957a3834d314"
+          "version": "e4149a6cbafefc1b"
         },
         {
           "id": "audio/daily-orientation/hour_11.mp3",
@@ -539,7 +539,7 @@
           "url": "/audio/daily-orientation/hour_11.mp3",
           "label": "одиннадцать часов",
           "category": "Слова и фразы",
-          "version": "8cafa04df4d251b4"
+          "version": "b65c7c54f3f70014"
         },
         {
           "id": "audio/daily-orientation/hour_12.mp3",
@@ -548,7 +548,7 @@
           "url": "/audio/daily-orientation/hour_12.mp3",
           "label": "двенадцать часов",
           "category": "Слова и фразы",
-          "version": "624cbc4b90613db1"
+          "version": "dc60c7e4db6a39c5"
         },
         {
           "id": "audio/daily-orientation/hour_13.mp3",
@@ -557,7 +557,7 @@
           "url": "/audio/daily-orientation/hour_13.mp3",
           "label": "тринадцать часов",
           "category": "Слова и фразы",
-          "version": "cf99657730781564"
+          "version": "23cab13d579053e0"
         },
         {
           "id": "audio/daily-orientation/hour_14.mp3",
@@ -566,7 +566,7 @@
           "url": "/audio/daily-orientation/hour_14.mp3",
           "label": "четырнадцать часов",
           "category": "Слова и фразы",
-          "version": "e5d84117766609e4"
+          "version": "350be30b29ea2b6e"
         },
         {
           "id": "audio/daily-orientation/hour_15.mp3",
@@ -575,7 +575,7 @@
           "url": "/audio/daily-orientation/hour_15.mp3",
           "label": "пятнадцать часов",
           "category": "Слова и фразы",
-          "version": "c4e056289ddea69e"
+          "version": "c74a112c0207f2df"
         },
         {
           "id": "audio/daily-orientation/hour_16.mp3",
@@ -584,7 +584,7 @@
           "url": "/audio/daily-orientation/hour_16.mp3",
           "label": "шестнадцать часов",
           "category": "Слова и фразы",
-          "version": "5f9e20255862d892"
+          "version": "9240739442735f54"
         },
         {
           "id": "audio/daily-orientation/hour_17.mp3",
@@ -593,7 +593,61 @@
           "url": "/audio/daily-orientation/hour_17.mp3",
           "label": "семнадцать часов",
           "category": "Слова и фразы",
-          "version": "9e4ff394dd950325"
+          "version": "279c0db2da5900cc"
+        },
+        {
+          "id": "audio/daily-orientation/hour_18.mp3",
+          "key": "hour_18",
+          "path": "audio/daily-orientation/hour_18.mp3",
+          "url": "/audio/daily-orientation/hour_18.mp3",
+          "label": "восемнадцать часов",
+          "category": "Слова и фразы",
+          "version": "6559d3de3789f861"
+        },
+        {
+          "id": "audio/daily-orientation/hour_19.mp3",
+          "key": "hour_19",
+          "path": "audio/daily-orientation/hour_19.mp3",
+          "url": "/audio/daily-orientation/hour_19.mp3",
+          "label": "девятнадцать часов",
+          "category": "Слова и фразы",
+          "version": "46f956c9e056ec5f"
+        },
+        {
+          "id": "audio/daily-orientation/hour_20.mp3",
+          "key": "hour_20",
+          "path": "audio/daily-orientation/hour_20.mp3",
+          "url": "/audio/daily-orientation/hour_20.mp3",
+          "label": "двадцать часов",
+          "category": "Слова и фразы",
+          "version": "d06bc59b4f5b2945"
+        },
+        {
+          "id": "audio/daily-orientation/hour_21.mp3",
+          "key": "hour_21",
+          "path": "audio/daily-orientation/hour_21.mp3",
+          "url": "/audio/daily-orientation/hour_21.mp3",
+          "label": "двадцать один час",
+          "category": "Слова и фразы",
+          "version": "2e40844e197b6bba"
+        },
+        {
+          "id": "audio/daily-orientation/hour_22.mp3",
+          "key": "hour_22",
+          "path": "audio/daily-orientation/hour_22.mp3",
+          "url": "/audio/daily-orientation/hour_22.mp3",
+          "label": "двадцать два часа",
+          "category": "Слова и фразы",
+          "version": "476890685ec9a1b2"
+        },
+        {
+          "id": "audio/daily-orientation/hour_23.mp3",
+          "key": "hour_23",
+          "path": "audio/daily-orientation/hour_23.mp3",
+          "url": "/audio/daily-orientation/hour_23.mp3",
+          "label": "двадцать три часа",
+          "category": "Слова и фразы",
+          "version": "e25fcbbf01404c73"
         },
         {
           "id": "audio/daily-orientation/lead_now.mp3",
@@ -602,7 +656,7 @@
           "url": "/audio/daily-orientation/lead_now.mp3",
           "label": "Сейчас",
           "category": "Слова и фразы",
-          "version": "dff6b2198fb46ef1"
+          "version": "98af312564ec798a"
         },
         {
           "id": "audio/daily-orientation/lead_today.mp3",
@@ -611,7 +665,7 @@
           "url": "/audio/daily-orientation/lead_today.mp3",
           "label": "Сегодня",
           "category": "Слова и фразы",
-          "version": "e68ae7c4484344c5"
+          "version": "b9b3926b1cd887b8"
         },
         {
           "id": "audio/daily-orientation/lead_tomorrow.mp3",
@@ -620,16 +674,7 @@
           "url": "/audio/daily-orientation/lead_tomorrow.mp3",
           "label": "Завтра будет",
           "category": "Слова и фразы",
-          "version": "3edfd80695d935c3"
-        },
-        {
-          "id": "audio/daily-orientation/lead_weather.mp3",
-          "key": "lead_weather",
-          "path": "audio/daily-orientation/lead_weather.mp3",
-          "url": "/audio/daily-orientation/lead_weather.mp3",
-          "label": "Погода",
-          "category": "Слова и фразы",
-          "version": "c2ac01ea34494e80"
+          "version": "7f7340ecf1abb759"
         },
         {
           "id": "audio/daily-orientation/lead_yesterday_f.mp3",
@@ -638,7 +683,7 @@
           "url": "/audio/daily-orientation/lead_yesterday_f.mp3",
           "label": "Вчера была",
           "category": "Слова и фразы",
-          "version": "82244c4eb43aac4a"
+          "version": "0e83cca9b88f7b38"
         },
         {
           "id": "audio/daily-orientation/lead_yesterday_m.mp3",
@@ -647,7 +692,7 @@
           "url": "/audio/daily-orientation/lead_yesterday_m.mp3",
           "label": "Вчера был",
           "category": "Слова и фразы",
-          "version": "54f283baba738b10"
+          "version": "074f77fefccd1595"
         },
         {
           "id": "audio/daily-orientation/lead_yesterday_n.mp3",
@@ -656,7 +701,322 @@
           "url": "/audio/daily-orientation/lead_yesterday_n.mp3",
           "label": "Вчера было",
           "category": "Слова и фразы",
-          "version": "4a13d51fd0d29cb3"
+          "version": "a2ce820bba4a62f8"
+        },
+        {
+          "id": "audio/daily-orientation/min_00.mp3",
+          "key": "min_00",
+          "path": "audio/daily-orientation/min_00.mp3",
+          "url": "/audio/daily-orientation/min_00.mp3",
+          "label": "ровно",
+          "category": "Слова и фразы",
+          "version": "70a17205834c2332"
+        },
+        {
+          "id": "audio/daily-orientation/min_01.mp3",
+          "key": "min_01",
+          "path": "audio/daily-orientation/min_01.mp3",
+          "url": "/audio/daily-orientation/min_01.mp3",
+          "label": "одна минута",
+          "category": "Слова и фразы",
+          "version": "97ec04d576e8de54"
+        },
+        {
+          "id": "audio/daily-orientation/min_02.mp3",
+          "key": "min_02",
+          "path": "audio/daily-orientation/min_02.mp3",
+          "url": "/audio/daily-orientation/min_02.mp3",
+          "label": "две минуты",
+          "category": "Слова и фразы",
+          "version": "c2d7307d3e842e2c"
+        },
+        {
+          "id": "audio/daily-orientation/min_03.mp3",
+          "key": "min_03",
+          "path": "audio/daily-orientation/min_03.mp3",
+          "url": "/audio/daily-orientation/min_03.mp3",
+          "label": "три минуты",
+          "category": "Слова и фразы",
+          "version": "638d50da99462dd2"
+        },
+        {
+          "id": "audio/daily-orientation/min_04.mp3",
+          "key": "min_04",
+          "path": "audio/daily-orientation/min_04.mp3",
+          "url": "/audio/daily-orientation/min_04.mp3",
+          "label": "четыре минуты",
+          "category": "Слова и фразы",
+          "version": "f071d86d81cac110"
+        },
+        {
+          "id": "audio/daily-orientation/min_05.mp3",
+          "key": "min_05",
+          "path": "audio/daily-orientation/min_05.mp3",
+          "url": "/audio/daily-orientation/min_05.mp3",
+          "label": "пять минут",
+          "category": "Слова и фразы",
+          "version": "d1192eacb5b54147"
+        },
+        {
+          "id": "audio/daily-orientation/min_06.mp3",
+          "key": "min_06",
+          "path": "audio/daily-orientation/min_06.mp3",
+          "url": "/audio/daily-orientation/min_06.mp3",
+          "label": "шесть минут",
+          "category": "Слова и фразы",
+          "version": "51ef370c878518e3"
+        },
+        {
+          "id": "audio/daily-orientation/min_07.mp3",
+          "key": "min_07",
+          "path": "audio/daily-orientation/min_07.mp3",
+          "url": "/audio/daily-orientation/min_07.mp3",
+          "label": "семь минут",
+          "category": "Слова и фразы",
+          "version": "104343a88e6c11cc"
+        },
+        {
+          "id": "audio/daily-orientation/min_08.mp3",
+          "key": "min_08",
+          "path": "audio/daily-orientation/min_08.mp3",
+          "url": "/audio/daily-orientation/min_08.mp3",
+          "label": "восемь минут",
+          "category": "Слова и фразы",
+          "version": "e58c70377379c704"
+        },
+        {
+          "id": "audio/daily-orientation/min_09.mp3",
+          "key": "min_09",
+          "path": "audio/daily-orientation/min_09.mp3",
+          "url": "/audio/daily-orientation/min_09.mp3",
+          "label": "девять минут",
+          "category": "Слова и фразы",
+          "version": "991b391ac2789d01"
+        },
+        {
+          "id": "audio/daily-orientation/min_10.mp3",
+          "key": "min_10",
+          "path": "audio/daily-orientation/min_10.mp3",
+          "url": "/audio/daily-orientation/min_10.mp3",
+          "label": "десять минут",
+          "category": "Слова и фразы",
+          "version": "2c54564f02904f73"
+        },
+        {
+          "id": "audio/daily-orientation/min_11.mp3",
+          "key": "min_11",
+          "path": "audio/daily-orientation/min_11.mp3",
+          "url": "/audio/daily-orientation/min_11.mp3",
+          "label": "одиннадцать минут",
+          "category": "Слова и фразы",
+          "version": "073d612e8467a776"
+        },
+        {
+          "id": "audio/daily-orientation/min_12.mp3",
+          "key": "min_12",
+          "path": "audio/daily-orientation/min_12.mp3",
+          "url": "/audio/daily-orientation/min_12.mp3",
+          "label": "двенадцать минут",
+          "category": "Слова и фразы",
+          "version": "963d9bd336d23a85"
+        },
+        {
+          "id": "audio/daily-orientation/min_13.mp3",
+          "key": "min_13",
+          "path": "audio/daily-orientation/min_13.mp3",
+          "url": "/audio/daily-orientation/min_13.mp3",
+          "label": "тринадцать минут",
+          "category": "Слова и фразы",
+          "version": "a8c123f8816503f0"
+        },
+        {
+          "id": "audio/daily-orientation/min_14.mp3",
+          "key": "min_14",
+          "path": "audio/daily-orientation/min_14.mp3",
+          "url": "/audio/daily-orientation/min_14.mp3",
+          "label": "четырнадцать минут",
+          "category": "Слова и фразы",
+          "version": "28bb4ad808588c8c"
+        },
+        {
+          "id": "audio/daily-orientation/min_15.mp3",
+          "key": "min_15",
+          "path": "audio/daily-orientation/min_15.mp3",
+          "url": "/audio/daily-orientation/min_15.mp3",
+          "label": "пятнадцать минут",
+          "category": "Слова и фразы",
+          "version": "0daf8e6db39d241a"
+        },
+        {
+          "id": "audio/daily-orientation/min_16.mp3",
+          "key": "min_16",
+          "path": "audio/daily-orientation/min_16.mp3",
+          "url": "/audio/daily-orientation/min_16.mp3",
+          "label": "шестнадцать минут",
+          "category": "Слова и фразы",
+          "version": "0f7ea91aeed3c12d"
+        },
+        {
+          "id": "audio/daily-orientation/min_17.mp3",
+          "key": "min_17",
+          "path": "audio/daily-orientation/min_17.mp3",
+          "url": "/audio/daily-orientation/min_17.mp3",
+          "label": "семнадцать минут",
+          "category": "Слова и фразы",
+          "version": "2f4312b3fca48970"
+        },
+        {
+          "id": "audio/daily-orientation/min_18.mp3",
+          "key": "min_18",
+          "path": "audio/daily-orientation/min_18.mp3",
+          "url": "/audio/daily-orientation/min_18.mp3",
+          "label": "восемнадцать минут",
+          "category": "Слова и фразы",
+          "version": "a7ec584c40e73f0a"
+        },
+        {
+          "id": "audio/daily-orientation/min_19.mp3",
+          "key": "min_19",
+          "path": "audio/daily-orientation/min_19.mp3",
+          "url": "/audio/daily-orientation/min_19.mp3",
+          "label": "девятнадцать минут",
+          "category": "Слова и фразы",
+          "version": "7992c2d10c05820d"
+        },
+        {
+          "id": "audio/daily-orientation/min_20.mp3",
+          "key": "min_20",
+          "path": "audio/daily-orientation/min_20.mp3",
+          "url": "/audio/daily-orientation/min_20.mp3",
+          "label": "двадцать минут",
+          "category": "Слова и фразы",
+          "version": "9908f89d8d034ca0"
+        },
+        {
+          "id": "audio/daily-orientation/min_21.mp3",
+          "key": "min_21",
+          "path": "audio/daily-orientation/min_21.mp3",
+          "url": "/audio/daily-orientation/min_21.mp3",
+          "label": "двадцать одна минута",
+          "category": "Слова и фразы",
+          "version": "62bdbfd6b7b508ad"
+        },
+        {
+          "id": "audio/daily-orientation/min_22.mp3",
+          "key": "min_22",
+          "path": "audio/daily-orientation/min_22.mp3",
+          "url": "/audio/daily-orientation/min_22.mp3",
+          "label": "двадцать две минуты",
+          "category": "Слова и фразы",
+          "version": "b9ef8f69d084840d"
+        },
+        {
+          "id": "audio/daily-orientation/min_23.mp3",
+          "key": "min_23",
+          "path": "audio/daily-orientation/min_23.mp3",
+          "url": "/audio/daily-orientation/min_23.mp3",
+          "label": "двадцать три минуты",
+          "category": "Слова и фразы",
+          "version": "6513348266733026"
+        },
+        {
+          "id": "audio/daily-orientation/min_24.mp3",
+          "key": "min_24",
+          "path": "audio/daily-orientation/min_24.mp3",
+          "url": "/audio/daily-orientation/min_24.mp3",
+          "label": "двадцать четыре минуты",
+          "category": "Слова и фразы",
+          "version": "3ac12b79c998aebd"
+        },
+        {
+          "id": "audio/daily-orientation/min_25.mp3",
+          "key": "min_25",
+          "path": "audio/daily-orientation/min_25.mp3",
+          "url": "/audio/daily-orientation/min_25.mp3",
+          "label": "двадцать пять минут",
+          "category": "Слова и фразы",
+          "version": "b327ff7bb4d5bf14"
+        },
+        {
+          "id": "audio/daily-orientation/min_26.mp3",
+          "key": "min_26",
+          "path": "audio/daily-orientation/min_26.mp3",
+          "url": "/audio/daily-orientation/min_26.mp3",
+          "label": "двадцать шесть минут",
+          "category": "Слова и фразы",
+          "version": "f404122dc977ba9a"
+        },
+        {
+          "id": "audio/daily-orientation/min_27.mp3",
+          "key": "min_27",
+          "path": "audio/daily-orientation/min_27.mp3",
+          "url": "/audio/daily-orientation/min_27.mp3",
+          "label": "двадцать семь минут",
+          "category": "Слова и фразы",
+          "version": "dd9faf19ab713fb1"
+        },
+        {
+          "id": "audio/daily-orientation/min_28.mp3",
+          "key": "min_28",
+          "path": "audio/daily-orientation/min_28.mp3",
+          "url": "/audio/daily-orientation/min_28.mp3",
+          "label": "двадцать восемь минут",
+          "category": "Слова и фразы",
+          "version": "7d6a2190c9f7080e"
+        },
+        {
+          "id": "audio/daily-orientation/min_29.mp3",
+          "key": "min_29",
+          "path": "audio/daily-orientation/min_29.mp3",
+          "url": "/audio/daily-orientation/min_29.mp3",
+          "label": "двадцать девять минут",
+          "category": "Слова и фразы",
+          "version": "3f6e86149d5a3145"
+        },
+        {
+          "id": "audio/daily-orientation/min_30.mp3",
+          "key": "min_30",
+          "path": "audio/daily-orientation/min_30.mp3",
+          "url": "/audio/daily-orientation/min_30.mp3",
+          "label": "тридцать минут",
+          "category": "Слова и фразы",
+          "version": "e8b23ab7dbe99235"
+        },
+        {
+          "id": "audio/daily-orientation/min_31.mp3",
+          "key": "min_31",
+          "path": "audio/daily-orientation/min_31.mp3",
+          "url": "/audio/daily-orientation/min_31.mp3",
+          "label": "тридцать одна минута",
+          "category": "Слова и фразы",
+          "version": "1ec2bf4f05de1c3a"
+        },
+        {
+          "id": "audio/daily-orientation/min_32.mp3",
+          "key": "min_32",
+          "path": "audio/daily-orientation/min_32.mp3",
+          "url": "/audio/daily-orientation/min_32.mp3",
+          "label": "тридцать две минуты",
+          "category": "Слова и фразы",
+          "version": "8100a1edaae611bf"
+        },
+        {
+          "id": "audio/daily-orientation/min_33.mp3",
+          "key": "min_33",
+          "path": "audio/daily-orientation/min_33.mp3",
+          "url": "/audio/daily-orientation/min_33.mp3",
+          "label": "тридцать три минуты",
+          "category": "Слова и фразы",
+          "version": "b605e56d12ac2b06"
+        },
+        {
+          "id": "audio/daily-orientation/min_34.mp3",
+          "key": "min_34",
+          "path": "audio/daily-orientation/min_34.mp3",
+          "url": "/audio/daily-orientation/min_34.mp3",
+          "label": "тридцать четыре минуты",
+          "category": "Слова и фразы",
+          "version": "0e5b0a5679653e92"
         },
         {
           "id": "audio/daily-orientation/min_35.mp3",
@@ -665,7 +1025,223 @@
           "url": "/audio/daily-orientation/min_35.mp3",
           "label": "тридцать пять минут",
           "category": "Слова и фразы",
-          "version": "3e1f4a2bd25dff5f"
+          "version": "faabf01c10c16334"
+        },
+        {
+          "id": "audio/daily-orientation/min_36.mp3",
+          "key": "min_36",
+          "path": "audio/daily-orientation/min_36.mp3",
+          "url": "/audio/daily-orientation/min_36.mp3",
+          "label": "тридцать шесть минут",
+          "category": "Слова и фразы",
+          "version": "5048bb31d4ea948c"
+        },
+        {
+          "id": "audio/daily-orientation/min_37.mp3",
+          "key": "min_37",
+          "path": "audio/daily-orientation/min_37.mp3",
+          "url": "/audio/daily-orientation/min_37.mp3",
+          "label": "тридцать семь минут",
+          "category": "Слова и фразы",
+          "version": "76238d72c5b2344f"
+        },
+        {
+          "id": "audio/daily-orientation/min_38.mp3",
+          "key": "min_38",
+          "path": "audio/daily-orientation/min_38.mp3",
+          "url": "/audio/daily-orientation/min_38.mp3",
+          "label": "тридцать восемь минут",
+          "category": "Слова и фразы",
+          "version": "8514c7e1f62b0be0"
+        },
+        {
+          "id": "audio/daily-orientation/min_39.mp3",
+          "key": "min_39",
+          "path": "audio/daily-orientation/min_39.mp3",
+          "url": "/audio/daily-orientation/min_39.mp3",
+          "label": "тридцать девять минут",
+          "category": "Слова и фразы",
+          "version": "bd3f31b87e54bc98"
+        },
+        {
+          "id": "audio/daily-orientation/min_40.mp3",
+          "key": "min_40",
+          "path": "audio/daily-orientation/min_40.mp3",
+          "url": "/audio/daily-orientation/min_40.mp3",
+          "label": "сорок минут",
+          "category": "Слова и фразы",
+          "version": "7f81e7f77068762f"
+        },
+        {
+          "id": "audio/daily-orientation/min_41.mp3",
+          "key": "min_41",
+          "path": "audio/daily-orientation/min_41.mp3",
+          "url": "/audio/daily-orientation/min_41.mp3",
+          "label": "сорок одна минута",
+          "category": "Слова и фразы",
+          "version": "bc4aae9db5d60ada"
+        },
+        {
+          "id": "audio/daily-orientation/min_42.mp3",
+          "key": "min_42",
+          "path": "audio/daily-orientation/min_42.mp3",
+          "url": "/audio/daily-orientation/min_42.mp3",
+          "label": "сорок две минуты",
+          "category": "Слова и фразы",
+          "version": "e79eeb8508c136b8"
+        },
+        {
+          "id": "audio/daily-orientation/min_43.mp3",
+          "key": "min_43",
+          "path": "audio/daily-orientation/min_43.mp3",
+          "url": "/audio/daily-orientation/min_43.mp3",
+          "label": "сорок три минуты",
+          "category": "Слова и фразы",
+          "version": "96eeedfddc078b03"
+        },
+        {
+          "id": "audio/daily-orientation/min_44.mp3",
+          "key": "min_44",
+          "path": "audio/daily-orientation/min_44.mp3",
+          "url": "/audio/daily-orientation/min_44.mp3",
+          "label": "сорок четыре минуты",
+          "category": "Слова и фразы",
+          "version": "2db18b850cdf42ad"
+        },
+        {
+          "id": "audio/daily-orientation/min_45.mp3",
+          "key": "min_45",
+          "path": "audio/daily-orientation/min_45.mp3",
+          "url": "/audio/daily-orientation/min_45.mp3",
+          "label": "сорок пять минут",
+          "category": "Слова и фразы",
+          "version": "9932c53c7da91fba"
+        },
+        {
+          "id": "audio/daily-orientation/min_46.mp3",
+          "key": "min_46",
+          "path": "audio/daily-orientation/min_46.mp3",
+          "url": "/audio/daily-orientation/min_46.mp3",
+          "label": "сорок шесть минут",
+          "category": "Слова и фразы",
+          "version": "d55de07006b08f1a"
+        },
+        {
+          "id": "audio/daily-orientation/min_47.mp3",
+          "key": "min_47",
+          "path": "audio/daily-orientation/min_47.mp3",
+          "url": "/audio/daily-orientation/min_47.mp3",
+          "label": "сорок семь минут",
+          "category": "Слова и фразы",
+          "version": "8790781b0f13fce4"
+        },
+        {
+          "id": "audio/daily-orientation/min_48.mp3",
+          "key": "min_48",
+          "path": "audio/daily-orientation/min_48.mp3",
+          "url": "/audio/daily-orientation/min_48.mp3",
+          "label": "сорок восемь минут",
+          "category": "Слова и фразы",
+          "version": "c0deab6d0edef156"
+        },
+        {
+          "id": "audio/daily-orientation/min_49.mp3",
+          "key": "min_49",
+          "path": "audio/daily-orientation/min_49.mp3",
+          "url": "/audio/daily-orientation/min_49.mp3",
+          "label": "сорок девять минут",
+          "category": "Слова и фразы",
+          "version": "574a9c6937e8e272"
+        },
+        {
+          "id": "audio/daily-orientation/min_50.mp3",
+          "key": "min_50",
+          "path": "audio/daily-orientation/min_50.mp3",
+          "url": "/audio/daily-orientation/min_50.mp3",
+          "label": "пятьдесят минут",
+          "category": "Слова и фразы",
+          "version": "90b8398ff645ad19"
+        },
+        {
+          "id": "audio/daily-orientation/min_51.mp3",
+          "key": "min_51",
+          "path": "audio/daily-orientation/min_51.mp3",
+          "url": "/audio/daily-orientation/min_51.mp3",
+          "label": "пятьдесят одна минута",
+          "category": "Слова и фразы",
+          "version": "6f0ea715a5f8608b"
+        },
+        {
+          "id": "audio/daily-orientation/min_52.mp3",
+          "key": "min_52",
+          "path": "audio/daily-orientation/min_52.mp3",
+          "url": "/audio/daily-orientation/min_52.mp3",
+          "label": "пятьдесят две минуты",
+          "category": "Слова и фразы",
+          "version": "a0b8364adcff0d8e"
+        },
+        {
+          "id": "audio/daily-orientation/min_53.mp3",
+          "key": "min_53",
+          "path": "audio/daily-orientation/min_53.mp3",
+          "url": "/audio/daily-orientation/min_53.mp3",
+          "label": "пятьдесят три минуты",
+          "category": "Слова и фразы",
+          "version": "a135921193680957"
+        },
+        {
+          "id": "audio/daily-orientation/min_54.mp3",
+          "key": "min_54",
+          "path": "audio/daily-orientation/min_54.mp3",
+          "url": "/audio/daily-orientation/min_54.mp3",
+          "label": "пятьдесят четыре минуты",
+          "category": "Слова и фразы",
+          "version": "7f28acaff97952dc"
+        },
+        {
+          "id": "audio/daily-orientation/min_55.mp3",
+          "key": "min_55",
+          "path": "audio/daily-orientation/min_55.mp3",
+          "url": "/audio/daily-orientation/min_55.mp3",
+          "label": "пятьдесят пять минут",
+          "category": "Слова и фразы",
+          "version": "edff913cff9b9b04"
+        },
+        {
+          "id": "audio/daily-orientation/min_56.mp3",
+          "key": "min_56",
+          "path": "audio/daily-orientation/min_56.mp3",
+          "url": "/audio/daily-orientation/min_56.mp3",
+          "label": "пятьдесят шесть минут",
+          "category": "Слова и фразы",
+          "version": "b8973c421ce32e19"
+        },
+        {
+          "id": "audio/daily-orientation/min_57.mp3",
+          "key": "min_57",
+          "path": "audio/daily-orientation/min_57.mp3",
+          "url": "/audio/daily-orientation/min_57.mp3",
+          "label": "пятьдесят семь минут",
+          "category": "Слова и фразы",
+          "version": "aaa35af177d08fcd"
+        },
+        {
+          "id": "audio/daily-orientation/min_58.mp3",
+          "key": "min_58",
+          "path": "audio/daily-orientation/min_58.mp3",
+          "url": "/audio/daily-orientation/min_58.mp3",
+          "label": "пятьдесят восемь минут",
+          "category": "Слова и фразы",
+          "version": "e0b1c255d607adca"
+        },
+        {
+          "id": "audio/daily-orientation/min_59.mp3",
+          "key": "min_59",
+          "path": "audio/daily-orientation/min_59.mp3",
+          "url": "/audio/daily-orientation/min_59.mp3",
+          "label": "пятьдесят девять минут",
+          "category": "Слова и фразы",
+          "version": "11b604063e91afac"
         },
         {
           "id": "audio/daily-orientation/month_1.mp3",
@@ -674,7 +1250,7 @@
           "url": "/audio/daily-orientation/month_1.mp3",
           "label": "январь",
           "category": "Слова и фразы",
-          "version": "aad7575aef2730bf"
+          "version": "0e39799aa1c15e0f"
         },
         {
           "id": "audio/daily-orientation/month_2.mp3",
@@ -683,7 +1259,7 @@
           "url": "/audio/daily-orientation/month_2.mp3",
           "label": "февраль",
           "category": "Слова и фразы",
-          "version": "7e1e50f56f36cd42"
+          "version": "2efcec7a883ee9be"
         },
         {
           "id": "audio/daily-orientation/month_3.mp3",
@@ -692,7 +1268,7 @@
           "url": "/audio/daily-orientation/month_3.mp3",
           "label": "март",
           "category": "Слова и фразы",
-          "version": "4ef073e42dbd0c91"
+          "version": "f543cd71fcd6e5d9"
         },
         {
           "id": "audio/daily-orientation/month_4.mp3",
@@ -701,7 +1277,7 @@
           "url": "/audio/daily-orientation/month_4.mp3",
           "label": "апрель",
           "category": "Слова и фразы",
-          "version": "c996c050c88520bf"
+          "version": "153171d294b5ae68"
         },
         {
           "id": "audio/daily-orientation/month_5.mp3",
@@ -710,7 +1286,7 @@
           "url": "/audio/daily-orientation/month_5.mp3",
           "label": "май",
           "category": "Слова и фразы",
-          "version": "ccbaa2363c770d97"
+          "version": "a37f86d0bf087461"
         },
         {
           "id": "audio/daily-orientation/month_6.mp3",
@@ -719,7 +1295,7 @@
           "url": "/audio/daily-orientation/month_6.mp3",
           "label": "июнь",
           "category": "Слова и фразы",
-          "version": "58ae3029a187cec0"
+          "version": "dec36857d6a83bd3"
         },
         {
           "id": "audio/daily-orientation/month_7.mp3",
@@ -728,7 +1304,7 @@
           "url": "/audio/daily-orientation/month_7.mp3",
           "label": "июль",
           "category": "Слова и фразы",
-          "version": "688d69d0c4a38d29"
+          "version": "10437a9cb9665d4a"
         },
         {
           "id": "audio/daily-orientation/month_8.mp3",
@@ -737,7 +1313,7 @@
           "url": "/audio/daily-orientation/month_8.mp3",
           "label": "август",
           "category": "Слова и фразы",
-          "version": "fb6d50a198ed0418"
+          "version": "fb2bdf8334a277b7"
         },
         {
           "id": "audio/daily-orientation/month_9.mp3",
@@ -746,7 +1322,7 @@
           "url": "/audio/daily-orientation/month_9.mp3",
           "label": "сентябрь",
           "category": "Слова и фразы",
-          "version": "f03661b444ef3c7e"
+          "version": "d4342d809f28facd"
         },
         {
           "id": "audio/daily-orientation/month_10.mp3",
@@ -755,7 +1331,7 @@
           "url": "/audio/daily-orientation/month_10.mp3",
           "label": "октябрь",
           "category": "Слова и фразы",
-          "version": "52b54ee17abeea5f"
+          "version": "a898327f46bc8eed"
         },
         {
           "id": "audio/daily-orientation/month_11.mp3",
@@ -764,7 +1340,7 @@
           "url": "/audio/daily-orientation/month_11.mp3",
           "label": "ноябрь",
           "category": "Слова и фразы",
-          "version": "5a9f44c083b3313d"
+          "version": "589de5c8f9824fef"
         },
         {
           "id": "audio/daily-orientation/month_12.mp3",
@@ -773,7 +1349,7 @@
           "url": "/audio/daily-orientation/month_12.mp3",
           "label": "декабрь",
           "category": "Слова и фразы",
-          "version": "ab63a91b30493a90"
+          "version": "30dfe0b2214705e6"
         },
         {
           "id": "audio/daily-orientation/month_gen_1.mp3",
@@ -782,7 +1358,7 @@
           "url": "/audio/daily-orientation/month_gen_1.mp3",
           "label": "января",
           "category": "Слова и фразы",
-          "version": "233973ead9b1e186"
+          "version": "a502ba73db9813d0"
         },
         {
           "id": "audio/daily-orientation/month_gen_2.mp3",
@@ -791,7 +1367,7 @@
           "url": "/audio/daily-orientation/month_gen_2.mp3",
           "label": "февраля",
           "category": "Слова и фразы",
-          "version": "e1b024c15f234897"
+          "version": "49e7127c7c431241"
         },
         {
           "id": "audio/daily-orientation/month_gen_3.mp3",
@@ -800,7 +1376,7 @@
           "url": "/audio/daily-orientation/month_gen_3.mp3",
           "label": "марта",
           "category": "Слова и фразы",
-          "version": "a51915cb04e93aa0"
+          "version": "eab4301434e5a521"
         },
         {
           "id": "audio/daily-orientation/month_gen_4.mp3",
@@ -809,7 +1385,7 @@
           "url": "/audio/daily-orientation/month_gen_4.mp3",
           "label": "апреля",
           "category": "Слова и фразы",
-          "version": "43264f0071aa23d4"
+          "version": "b2350a1b9abf0b68"
         },
         {
           "id": "audio/daily-orientation/month_gen_5.mp3",
@@ -818,7 +1394,7 @@
           "url": "/audio/daily-orientation/month_gen_5.mp3",
           "label": "мая",
           "category": "Слова и фразы",
-          "version": "e588b2a322c7fb72"
+          "version": "de71f9354d79d816"
         },
         {
           "id": "audio/daily-orientation/month_gen_6.mp3",
@@ -827,7 +1403,7 @@
           "url": "/audio/daily-orientation/month_gen_6.mp3",
           "label": "июня",
           "category": "Слова и фразы",
-          "version": "82b61d49a990f4a3"
+          "version": "074d24d469da584b"
         },
         {
           "id": "audio/daily-orientation/month_gen_7.mp3",
@@ -836,7 +1412,7 @@
           "url": "/audio/daily-orientation/month_gen_7.mp3",
           "label": "июля",
           "category": "Слова и фразы",
-          "version": "a59ca7fe5ed04568"
+          "version": "dd1ebb7cf258b6cb"
         },
         {
           "id": "audio/daily-orientation/month_gen_8.mp3",
@@ -845,7 +1421,7 @@
           "url": "/audio/daily-orientation/month_gen_8.mp3",
           "label": "августа",
           "category": "Слова и фразы",
-          "version": "d22e78b41987c346"
+          "version": "937454fab1f275b6"
         },
         {
           "id": "audio/daily-orientation/month_gen_9.mp3",
@@ -854,7 +1430,7 @@
           "url": "/audio/daily-orientation/month_gen_9.mp3",
           "label": "сентября",
           "category": "Слова и фразы",
-          "version": "241f1055003098a7"
+          "version": "3901cb95b84017c3"
         },
         {
           "id": "audio/daily-orientation/month_gen_10.mp3",
@@ -863,7 +1439,7 @@
           "url": "/audio/daily-orientation/month_gen_10.mp3",
           "label": "октября",
           "category": "Слова и фразы",
-          "version": "2a74e72c433e8380"
+          "version": "a9ce4601abda195d"
         },
         {
           "id": "audio/daily-orientation/month_gen_11.mp3",
@@ -872,7 +1448,7 @@
           "url": "/audio/daily-orientation/month_gen_11.mp3",
           "label": "ноября",
           "category": "Слова и фразы",
-          "version": "edddec80ba4c5402"
+          "version": "3b8b36f1ce19a325"
         },
         {
           "id": "audio/daily-orientation/month_gen_12.mp3",
@@ -881,7 +1457,7 @@
           "url": "/audio/daily-orientation/month_gen_12.mp3",
           "label": "декабря",
           "category": "Слова и фразы",
-          "version": "e3a056c9fa2c3dc4"
+          "version": "5112c6e8e4c855e0"
         },
         {
           "id": "audio/daily-orientation/ordinal_1.mp3",
@@ -890,7 +1466,7 @@
           "url": "/audio/daily-orientation/ordinal_1.mp3",
           "label": "первое",
           "category": "Слова и фразы",
-          "version": "5ddf442aaed5f8cf"
+          "version": "f6a03d294dde6f10"
         },
         {
           "id": "audio/daily-orientation/ordinal_2.mp3",
@@ -899,7 +1475,7 @@
           "url": "/audio/daily-orientation/ordinal_2.mp3",
           "label": "второе",
           "category": "Слова и фразы",
-          "version": "efd1fc72e65bb3a1"
+          "version": "84f0696af510dcf8"
         },
         {
           "id": "audio/daily-orientation/ordinal_3.mp3",
@@ -908,7 +1484,7 @@
           "url": "/audio/daily-orientation/ordinal_3.mp3",
           "label": "третье",
           "category": "Слова и фразы",
-          "version": "994a18ddf7c04d84"
+          "version": "bdbc456ce369d099"
         },
         {
           "id": "audio/daily-orientation/ordinal_4.mp3",
@@ -917,7 +1493,7 @@
           "url": "/audio/daily-orientation/ordinal_4.mp3",
           "label": "четвёртое",
           "category": "Слова и фразы",
-          "version": "cbcf9152f7018bf9"
+          "version": "3adb55a29281ae53"
         },
         {
           "id": "audio/daily-orientation/ordinal_5.mp3",
@@ -926,7 +1502,7 @@
           "url": "/audio/daily-orientation/ordinal_5.mp3",
           "label": "пятое",
           "category": "Слова и фразы",
-          "version": "3f496c45d2f0fb98"
+          "version": "fe28bfd583295193"
         },
         {
           "id": "audio/daily-orientation/ordinal_6.mp3",
@@ -935,7 +1511,7 @@
           "url": "/audio/daily-orientation/ordinal_6.mp3",
           "label": "шестое",
           "category": "Слова и фразы",
-          "version": "59bce82e58a363d0"
+          "version": "677d5030b9780cb4"
         },
         {
           "id": "audio/daily-orientation/ordinal_7.mp3",
@@ -944,7 +1520,7 @@
           "url": "/audio/daily-orientation/ordinal_7.mp3",
           "label": "седьмое",
           "category": "Слова и фразы",
-          "version": "ade5034cc91ee2ce"
+          "version": "8dd8d6946c795cdc"
         },
         {
           "id": "audio/daily-orientation/ordinal_8.mp3",
@@ -953,7 +1529,7 @@
           "url": "/audio/daily-orientation/ordinal_8.mp3",
           "label": "восьмое",
           "category": "Слова и фразы",
-          "version": "2f4c16034b1a610f"
+          "version": "b5ffa5f6a958293b"
         },
         {
           "id": "audio/daily-orientation/ordinal_9.mp3",
@@ -962,7 +1538,7 @@
           "url": "/audio/daily-orientation/ordinal_9.mp3",
           "label": "девятое",
           "category": "Слова и фразы",
-          "version": "65107e6a476b86e8"
+          "version": "0187cadfc2c5174a"
         },
         {
           "id": "audio/daily-orientation/ordinal_10.mp3",
@@ -971,7 +1547,7 @@
           "url": "/audio/daily-orientation/ordinal_10.mp3",
           "label": "десятое",
           "category": "Слова и фразы",
-          "version": "c46d01dcc4794e76"
+          "version": "bf50776c640b3230"
         },
         {
           "id": "audio/daily-orientation/ordinal_11.mp3",
@@ -980,7 +1556,7 @@
           "url": "/audio/daily-orientation/ordinal_11.mp3",
           "label": "одиннадцатое",
           "category": "Слова и фразы",
-          "version": "eb2f5be77fb0e67f"
+          "version": "b0fbf9bc5916096b"
         },
         {
           "id": "audio/daily-orientation/ordinal_12.mp3",
@@ -989,7 +1565,7 @@
           "url": "/audio/daily-orientation/ordinal_12.mp3",
           "label": "двенадцатое",
           "category": "Слова и фразы",
-          "version": "397db5e8c2ec2628"
+          "version": "e33b0df6e9eb0b7b"
         },
         {
           "id": "audio/daily-orientation/ordinal_13.mp3",
@@ -998,7 +1574,7 @@
           "url": "/audio/daily-orientation/ordinal_13.mp3",
           "label": "тринадцатое",
           "category": "Слова и фразы",
-          "version": "4e1723a3235dc3ee"
+          "version": "dcdcb897136f8234"
         },
         {
           "id": "audio/daily-orientation/ordinal_14.mp3",
@@ -1007,7 +1583,7 @@
           "url": "/audio/daily-orientation/ordinal_14.mp3",
           "label": "четырнадцатое",
           "category": "Слова и фразы",
-          "version": "ec9bd088c1553ce1"
+          "version": "d0ebe169b4886dad"
         },
         {
           "id": "audio/daily-orientation/ordinal_15.mp3",
@@ -1016,7 +1592,7 @@
           "url": "/audio/daily-orientation/ordinal_15.mp3",
           "label": "пятнадцатое",
           "category": "Слова и фразы",
-          "version": "d8837ea8a5baa722"
+          "version": "b15f456d262006d3"
         },
         {
           "id": "audio/daily-orientation/ordinal_16.mp3",
@@ -1025,7 +1601,7 @@
           "url": "/audio/daily-orientation/ordinal_16.mp3",
           "label": "шестнадцатое",
           "category": "Слова и фразы",
-          "version": "648550f3e5743117"
+          "version": "288e832b275d1664"
         },
         {
           "id": "audio/daily-orientation/ordinal_17.mp3",
@@ -1034,7 +1610,7 @@
           "url": "/audio/daily-orientation/ordinal_17.mp3",
           "label": "семнадцатое",
           "category": "Слова и фразы",
-          "version": "5e1efd686e37a944"
+          "version": "f800eb22d0e7d578"
         },
         {
           "id": "audio/daily-orientation/ordinal_18.mp3",
@@ -1043,7 +1619,7 @@
           "url": "/audio/daily-orientation/ordinal_18.mp3",
           "label": "восемнадцатое",
           "category": "Слова и фразы",
-          "version": "934444f324f2f541"
+          "version": "07d80dc1e9ca7d59"
         },
         {
           "id": "audio/daily-orientation/ordinal_19.mp3",
@@ -1052,7 +1628,7 @@
           "url": "/audio/daily-orientation/ordinal_19.mp3",
           "label": "девятнадцатое",
           "category": "Слова и фразы",
-          "version": "47eccc3b55a65033"
+          "version": "c3cd0b2769b33506"
         },
         {
           "id": "audio/daily-orientation/ordinal_20.mp3",
@@ -1061,7 +1637,7 @@
           "url": "/audio/daily-orientation/ordinal_20.mp3",
           "label": "двадцатое",
           "category": "Слова и фразы",
-          "version": "a5f4a4c88f055c0e"
+          "version": "b5efc8fd46609b1e"
         },
         {
           "id": "audio/daily-orientation/ordinal_21.mp3",
@@ -1070,7 +1646,7 @@
           "url": "/audio/daily-orientation/ordinal_21.mp3",
           "label": "двадцать первое",
           "category": "Слова и фразы",
-          "version": "e2bf46a98e6c19cb"
+          "version": "0c75d6304a9b8990"
         },
         {
           "id": "audio/daily-orientation/ordinal_22.mp3",
@@ -1079,7 +1655,7 @@
           "url": "/audio/daily-orientation/ordinal_22.mp3",
           "label": "двадцать второе",
           "category": "Слова и фразы",
-          "version": "f3a0ccc74b509a8b"
+          "version": "4d2ec395c2532cc1"
         },
         {
           "id": "audio/daily-orientation/ordinal_23.mp3",
@@ -1088,7 +1664,7 @@
           "url": "/audio/daily-orientation/ordinal_23.mp3",
           "label": "двадцать третье",
           "category": "Слова и фразы",
-          "version": "f9982a099ff5d1af"
+          "version": "154c815d549378d2"
         },
         {
           "id": "audio/daily-orientation/ordinal_24.mp3",
@@ -1097,7 +1673,7 @@
           "url": "/audio/daily-orientation/ordinal_24.mp3",
           "label": "двадцать четвёртое",
           "category": "Слова и фразы",
-          "version": "76de201983178804"
+          "version": "466fecb3879dcc25"
         },
         {
           "id": "audio/daily-orientation/ordinal_25.mp3",
@@ -1106,7 +1682,7 @@
           "url": "/audio/daily-orientation/ordinal_25.mp3",
           "label": "двадцать пятое",
           "category": "Слова и фразы",
-          "version": "747efec087454449"
+          "version": "a0bf04f2a203cb0d"
         },
         {
           "id": "audio/daily-orientation/ordinal_26.mp3",
@@ -1115,7 +1691,7 @@
           "url": "/audio/daily-orientation/ordinal_26.mp3",
           "label": "двадцать шестое",
           "category": "Слова и фразы",
-          "version": "4eb7c3f3fa8aa700"
+          "version": "76de966c38da8345"
         },
         {
           "id": "audio/daily-orientation/ordinal_27.mp3",
@@ -1124,7 +1700,7 @@
           "url": "/audio/daily-orientation/ordinal_27.mp3",
           "label": "двадцать седьмое",
           "category": "Слова и фразы",
-          "version": "ab0552a9b26149d8"
+          "version": "0dcaf45e2e254620"
         },
         {
           "id": "audio/daily-orientation/ordinal_28.mp3",
@@ -1133,7 +1709,7 @@
           "url": "/audio/daily-orientation/ordinal_28.mp3",
           "label": "двадцать восьмое",
           "category": "Слова и фразы",
-          "version": "2ec5e531f353b08b"
+          "version": "fc569a97b94be12a"
         },
         {
           "id": "audio/daily-orientation/ordinal_29.mp3",
@@ -1142,7 +1718,7 @@
           "url": "/audio/daily-orientation/ordinal_29.mp3",
           "label": "двадцать девятое",
           "category": "Слова и фразы",
-          "version": "9fc55c6f164a7b0e"
+          "version": "e9166759f9e8871c"
         },
         {
           "id": "audio/daily-orientation/ordinal_30.mp3",
@@ -1151,7 +1727,7 @@
           "url": "/audio/daily-orientation/ordinal_30.mp3",
           "label": "тридцатое",
           "category": "Слова и фразы",
-          "version": "9e1ab10b2207d2bc"
+          "version": "24943950453cb9e1"
         },
         {
           "id": "audio/daily-orientation/ordinal_31.mp3",
@@ -1160,7 +1736,7 @@
           "url": "/audio/daily-orientation/ordinal_31.mp3",
           "label": "тридцать первое",
           "category": "Слова и фразы",
-          "version": "9290d2ae80712606"
+          "version": "95b5a559e156b672"
         },
         {
           "id": "audio/daily-orientation/season_autumn.mp3",
@@ -1169,7 +1745,7 @@
           "url": "/audio/daily-orientation/season_autumn.mp3",
           "label": "осень",
           "category": "Слова и фразы",
-          "version": "502c8c67c5ad9a64"
+          "version": "b1c2e0748b721b82"
         },
         {
           "id": "audio/daily-orientation/season_spring.mp3",
@@ -1178,7 +1754,7 @@
           "url": "/audio/daily-orientation/season_spring.mp3",
           "label": "весна",
           "category": "Слова и фразы",
-          "version": "7100f8ca033ab79a"
+          "version": "d23f43e5e5e54f6c"
         },
         {
           "id": "audio/daily-orientation/season_summer.mp3",
@@ -1187,7 +1763,7 @@
           "url": "/audio/daily-orientation/season_summer.mp3",
           "label": "лето",
           "category": "Слова и фразы",
-          "version": "98c24063b9429b95"
+          "version": "fe1b7f8197d67765"
         },
         {
           "id": "audio/daily-orientation/season_winter.mp3",
@@ -1196,52 +1772,70 @@
           "url": "/audio/daily-orientation/season_winter.mp3",
           "label": "зима",
           "category": "Слова и фразы",
-          "version": "c2559d7d4f7ffe04"
+          "version": "fc95a7554c5c3590"
         },
         {
           "id": "audio/daily-orientation/weather_cloudy.mp3",
           "key": "weather_cloudy",
           "path": "audio/daily-orientation/weather_cloudy.mp3",
           "url": "/audio/daily-orientation/weather_cloudy.mp3",
-          "label": "пасмурная",
+          "label": "пасмурно",
           "category": "Слова и фразы",
-          "version": "9f9463dfae1243fb"
+          "version": "928aadde61d79372"
         },
         {
           "id": "audio/daily-orientation/weather_fog.mp3",
           "key": "weather_fog",
           "path": "audio/daily-orientation/weather_fog.mp3",
           "url": "/audio/daily-orientation/weather_fog.mp3",
-          "label": "туманная",
+          "label": "туман",
           "category": "Слова и фразы",
-          "version": "39d4eff492202de1"
+          "version": "c978a5779f16d898"
         },
         {
           "id": "audio/daily-orientation/weather_rain.mp3",
           "key": "weather_rain",
           "path": "audio/daily-orientation/weather_rain.mp3",
           "url": "/audio/daily-orientation/weather_rain.mp3",
-          "label": "дождливая",
+          "label": "идёт дождь",
           "category": "Слова и фразы",
-          "version": "aeb74286098640a7"
+          "version": "13707b63d6379ece"
         },
         {
           "id": "audio/daily-orientation/weather_snow.mp3",
           "key": "weather_snow",
           "path": "audio/daily-orientation/weather_snow.mp3",
           "url": "/audio/daily-orientation/weather_snow.mp3",
-          "label": "снежная",
+          "label": "идёт снег",
           "category": "Слова и фразы",
-          "version": "ce40e677b8804c31"
+          "version": "41342aed7594adbf"
         },
         {
           "id": "audio/daily-orientation/weather_sunny.mp3",
           "key": "weather_sunny",
           "path": "audio/daily-orientation/weather_sunny.mp3",
           "url": "/audio/daily-orientation/weather_sunny.mp3",
-          "label": "солнечная",
+          "label": "солнечно",
           "category": "Слова и фразы",
-          "version": "83e5bb1293d7e200"
+          "version": "ae68c66990dfbd2b"
+        },
+        {
+          "id": "audio/daily-orientation/week_again.mp3",
+          "key": "week_again",
+          "path": "audio/daily-orientation/week_again.mp3",
+          "url": "/audio/daily-orientation/week_again.mp3",
+          "label": "Снова понедельник.",
+          "category": "Слова и фразы",
+          "version": "1e90c531717d7e2c"
+        },
+        {
+          "id": "audio/daily-orientation/week_one.mp3",
+          "key": "week_one",
+          "path": "audio/daily-orientation/week_one.mp3",
+          "url": "/audio/daily-orientation/week_one.mp3",
+          "label": "Это одна неделя.",
+          "category": "Слова и фразы",
+          "version": "133c3fbbd8c2cecb"
         },
         {
           "id": "audio/daily-orientation/weekday_0.mp3",
@@ -1250,7 +1844,7 @@
           "url": "/audio/daily-orientation/weekday_0.mp3",
           "label": "воскресенье",
           "category": "Слова и фразы",
-          "version": "b3801f283ee9a20a"
+          "version": "40f470d8605745a0"
         },
         {
           "id": "audio/daily-orientation/weekday_1.mp3",
@@ -1259,7 +1853,7 @@
           "url": "/audio/daily-orientation/weekday_1.mp3",
           "label": "понедельник",
           "category": "Слова и фразы",
-          "version": "1bee668ec12956a2"
+          "version": "ac8933c74f35e256"
         },
         {
           "id": "audio/daily-orientation/weekday_2.mp3",
@@ -1268,7 +1862,7 @@
           "url": "/audio/daily-orientation/weekday_2.mp3",
           "label": "вторник",
           "category": "Слова и фразы",
-          "version": "0a12b6a2b7992c7a"
+          "version": "a7065fd55de0580b"
         },
         {
           "id": "audio/daily-orientation/weekday_3.mp3",
@@ -1277,7 +1871,7 @@
           "url": "/audio/daily-orientation/weekday_3.mp3",
           "label": "среда",
           "category": "Слова и фразы",
-          "version": "eeee5399b3a480fa"
+          "version": "7752f7a117c72095"
         },
         {
           "id": "audio/daily-orientation/weekday_4.mp3",
@@ -1286,7 +1880,7 @@
           "url": "/audio/daily-orientation/weekday_4.mp3",
           "label": "четверг",
           "category": "Слова и фразы",
-          "version": "0295ef033e2456b7"
+          "version": "689f14e77b1d4364"
         },
         {
           "id": "audio/daily-orientation/weekday_5.mp3",
@@ -1295,7 +1889,7 @@
           "url": "/audio/daily-orientation/weekday_5.mp3",
           "label": "пятница",
           "category": "Слова и фразы",
-          "version": "3ef75372ed3e4d36"
+          "version": "968b3e8ab0079c1d"
         },
         {
           "id": "audio/daily-orientation/weekday_6.mp3",
@@ -1304,7 +1898,7 @@
           "url": "/audio/daily-orientation/weekday_6.mp3",
           "label": "суббота",
           "category": "Слова и фразы",
-          "version": "551fb54a4d3e3b5c"
+          "version": "67388f81ada154c9"
         }
       ]
     },

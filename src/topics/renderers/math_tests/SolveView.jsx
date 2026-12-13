@@ -29,7 +29,7 @@ const SIGN_VALUES = { sign: ["add", "subtract"], cmp: ["<", ">", "="] };
 // `initial` — a saved draft to go on from (draft.js); `onProgress` — every change, to be kept;
 // `backRef.current` — what the system Back does here (index.jsx's back interceptor): it never leaves
 // a half-solved sheet at once, it asks first (and the work is kept either way).
-export default function SolveView({ test, onBack, onResult, initial = null, onProgress, backRef, checkMode = "end" }) {
+export default function SolveView({ test, onBack, onResult, initial = null, onProgress, backRef, checkMode = "end", videoBar = 90 }) {
   const narrow = useMediaQuery(NARROW_QUERY);
   const canvasRef = useRef(null);
   const [width, setWidth] = useState(() => (typeof window !== "undefined" ? Math.min(window.innerWidth, 1100) : 800));
@@ -51,7 +51,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   // one picked cell of a many-digit answer (cells.js): { key, k }; it counts only while its box has the focus
   const [cellPick, setCellPick] = useState(null);
   const lastTap = useRef(null);
-  const [prize, setPrize] = useState("none"); // none | ready | watching | used
+  const [prize, setPrize] = useState("none"); // none | ready | locked (not right enough) | watching | used
   // «Проверка сразу / после блока» (checkMode.js): a right answer is kept (`locked`, green, can't be changed), a wrong
   // one turns red and can be written again; `tries` — wrong answers per box (after the second the child may go on, the
   // box stays red for «Исправить ошибки»); `first` — the first wrong answer (the score counts first tries);
@@ -102,6 +102,13 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   const open = useMemo(() => graded.filter((b) => !locked.has(b.key)), [graded, locked]);
   const filled = graded.filter((b) => (values[b.key] ?? "") !== "").length;
   const checked = marks !== null;
+  // the progress bar tells how the video prize stands (owner, 2026-12-11): by what can still be reached, not by the share
+  // right so far (one early slip would turn it red while the prize is still well in reach) — «ok» while there is room
+  // for a mistake, «edge» when one more first-try mistake loses the video, «lost» when it can't be got on this sheet
+  const missed = graded.filter((b) => b.key in first || wrong.has(b.key)).length;
+  const need = Math.ceil((videoBar * graded.length) / 100);
+  const spare = graded.length - missed - need;
+  const zone = !hasVideos ? null : spare < 0 ? "lost" : spare === 0 ? "edge" : "ok";
 
   // the focused box stays in view — the sheet moves only when the box is out of sight (owner, 2026-12-06: it was
   // centred on every move, so the canvas jumped even when the next box was right there on the screen)
@@ -304,24 +311,24 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     setValues((v) => ({ ...v, [focus]: b?.kind === "num" ? (b.rtl ? cur.slice(1) : cur.slice(0, -1)) : b?.kind === "mark" && b.op === "subtract" ? cur.slice(1) : "" }));
   }, [focus, checked, locked, values, nextOpen, byKey, wrong, cellPick]);
   // a tap on a box; on a many-digit answer — on one of its cells: picks it, a quick second tap there empties it
+  // a tap on a box (on a many-digit answer — on one of its cells) picks it; a quick second tap on the same place empties
+  // it — the cell, or a one-cell box (a digit, a sign) as a whole (owner, 2026-12-09)
   const tapBlank = useCallback((key, k = null) => {
     if (locked.has(key)) return;
     const now = Date.now();
     const b = byKey[key];
-    if (k != null && b?.kind === "num") {
-      const last = lastTap.current;
-      lastTap.current = { key, k, t: now };
-      if (last && last.key === key && last.k === k && now - last.t < 450 && focus === key) {
-        const cells = cellsOf(values[key], b.w, b.rtl);
-        if (cells[k] !== "") {
-          cells[k] = "";
-          setValues((v) => ({ ...v, [key]: valueOfCells(cells, b.rtl) }));
-          if (wrong.has(key)) setWrong((s) => { const n = new Set(s); n.delete(key); return n; });
-        }
-        lastTap.current = null;
-      }
-      setCellPick({ key, k });
-    } else setCellPick(null);
+    const cellOf = k != null && b?.kind === "num" ? k : null;
+    const last = lastTap.current;
+    const again = last && last.key === key && last.k === cellOf && now - last.t < 450 && focus === key;
+    lastTap.current = again ? null : { key, k: cellOf, t: now };
+    if (again && b) {
+      const cur = values[key] ?? "";
+      let next = "";
+      if (cellOf != null) { const cells = cellsOf(cur, b.w, b.rtl); cells[cellOf] = ""; next = valueOfCells(cells, b.rtl); }
+      if (next !== cur) setValues((v) => ({ ...v, [key]: next }));
+      if (wrong.has(key)) setWrong((s) => { const n = new Set(s); n.delete(key); return n; });
+    }
+    setCellPick(cellOf != null ? { key, k: cellOf } : null);
     setFocus(key);
   }, [locked, byKey, focus, values, wrong]);
   const goNext = useCallback(() => {
@@ -361,14 +368,20 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
       if (eqHolds(bs[0].eq, vals)) for (const b of bs) m[b.key] = "right";
     }
     setMarks(m);
-    // «Сразу» / «После блока»: the score counts first tries — a box put right after a red one is a mistake
-    const missed = (b) => m[b.key] === "wrong" || (live && b.key in first);
+    // the score counts first tries — a box put right after a red one is a mistake, in «В конце» too: a box wrong at
+    // the first «Проверить» stays a mistake after «Исправить ошибки» (owner, 2026-12-09: else trying every sign of a
+    // comparison until it is right gives «Без ошибок» and the video)
+    const firstNow = { ...first };
+    for (const b of graded) if (m[b.key] === "wrong" && !(b.key in firstNow)) firstNow[b.key] = values[b.key] ?? "";
+    if (Object.keys(firstNow).length !== Object.keys(first).length) setFirst(firstNow);
+    const missed = (b) => m[b.key] === "wrong" || b.key in firstNow;
     const right = graded.filter((b) => !missed(b)).length;
     // the mistakes as text: an open test is other numbers every time, the record keeps what was solved
     const mistakes = graded.filter(missed).slice(0, 40)
-      .map((b) => ({ example: itemText(layout, b.item), answer: answerText(b.key in first ? first[b.key] : values[b.key]), right: answerText(b.answer) }));
+      .map((b) => ({ example: itemText(layout, b.item), answer: answerText(b.key in firstNow ? firstNow[b.key] : values[b.key]), right: answerText(b.answer) }));
     onResult?.({ right, total: graded.length, at: Date.now(), mistakes, check: checkMode });
-    if (hasVideos && prize === "none") setPrize("ready");
+    // the video only for a sheet right enough at the first try (Home «Видео — если верно с первого раза»)
+    if (hasVideos && (prize === "none" || prize === "locked")) setPrize(right * 100 >= videoBar * graded.length ? "ready" : "locked");
     canvasRef.current?.scrollTo?.({ top: 0, left: 0, behavior: "smooth" });
   }
   function fixErrors() {
@@ -381,7 +394,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     setFocus(graded.find((b) => !keepRight.has(b.key))?.key ?? null);
   }
 
-  const right = marks ? graded.filter((b) => marks[b.key] === "right" && !(live && b.key in first)).length : 0;
+  const right = marks ? graded.filter((b) => marks[b.key] === "right" && !(b.key in first)).length : 0;
   // «Исправить ошибки» only while a box is still wrong: with «Сразу» the score counts first tries, so a sheet put right
   // box by box scores less than full, yet has nothing left to fix (owner, 2026-12-08)
   const anyWrong = Boolean(marks) && graded.some((b) => marks[b.key] === "wrong");
@@ -390,10 +403,10 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     const rows = [];
     for (const p of layout.pages) for (const b of p.blocks) {
       const keys = graded.filter((x) => x.blockId === b.block.id).map((x) => x.key);
-      rows.push({ no: b.no, title: blockTitle(b.block), right: keys.filter((k) => marks[k] === "right" && !(live && k in first)).length, total: keys.length });
+      rows.push({ no: b.no, title: blockTitle(b.block), right: keys.filter((k) => marks[k] === "right" && !(k in first)).length, total: keys.length });
     }
     return rows;
-  }, [marks, layout, graded, live, first]);
+  }, [marks, layout, graded, first]);
 
   const childPdf = usePdfSaver();
   const focusKind = byKey[focus]?.kind === "mark" ? "num" : byKey[focus]?.kind ?? "num";
@@ -410,10 +423,11 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
   );
   const scoreCard = checked && (
     <div className="mt-score">
-      <span className="mt-score-cap">{live ? "Верно с первого раза" : "Верно"}</span>
+      <span className="mt-score-cap">Верно с первого раза</span>
       <b className="mt-score-num">{right} <span>из {graded.length}</span></b>
       <span className="mt-score-sub">{right === graded.length ? "Без ошибок!" : `Ошибок: ${graded.length - right}`}</span>
       {prizeButton}
+      {prize === "locked" && <span className="mt-prize-need">Видео — когда верно с первого раза {Math.ceil((videoBar * graded.length) / 100)} из {graded.length}</span>}
     </div>
   );
 
@@ -423,7 +437,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
         <button className="back-btn" onClick={requestExit} aria-label="Выйти из листа"><IconBack /></button>
         <div className="mt-solve-title">
           <b>{test.title || "Лист"}</b>
-          {!checked && <span className="mt-progress"><span className="mt-progress-bar"><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? "" : "заполнено "}{filled} из {graded.length}{!narrow && live ? ` · проверка ${checkMode === "now" ? "сразу" : "после блока"}` : ""}</span>}
+          {!checked && <span className="mt-progress"><span className={`mt-progress-bar${zone ? ` is-${zone}` : ""}`} data-zone={zone ?? undefined} title={zone === "lost" ? "Видео на этом листе уже не получится" : zone === "edge" ? "Ещё одна ошибка — и видео не будет" : undefined}><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? "" : "заполнено "}{filled} из {graded.length}{!narrow && live ? ` · проверка ${checkMode === "now" ? "сразу" : "после блока"}` : ""}</span>}
           {checked && <span className="mt-progress">{live ? "с первого раза" : "верно"} {right} из {graded.length}</span>}
         </div>
         {!checked && <button type="button" className="mt-solve-btn" onClick={check} disabled={filled === 0}>Проверить</button>}
