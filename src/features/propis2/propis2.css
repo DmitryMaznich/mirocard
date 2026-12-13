@@ -765,3 +765,34 @@ button.p2-warn.is-open { box-shadow: inset 0 -3px 0 #b91c1c; }
   .p2-desk-bar .p2-ib.p2-tool, .p2-desk-bar .p2-pick-btn.p2-tool { min-width: 42px; padding: 5px 3px 4px; }
   .p2-desk-bar { padding-left: calc(6px + var(--app-safe-left, 0px)); padding-right: calc(6px + var(--app-safe-right, 0px)); }
 }
+
+/* ===== Step 4 of the builder audit (owner 2026-12-13, docs/mockups/propis2-builder-2026-12-13): phone / portrait tablet — above the
+   keyboard only what types at the caret + «Строка N»; the row and the page settings open as a sheet from the bottom ===== */
+.propis2-settings--pages { gap: 6px; }
+.propis2-settings--pages .p2-pager-pos { font-weight: 800; }
+.p2-pagesheet-btn, .p2-rowsheet-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 1px solid #d8ccb5; border-radius: 12px; background: #fffdf8; box-shadow: 0 2px 0 #e0d6c3; font: 800 14px/1 inherit; font-family: inherit; color: var(--p2-ink); cursor: pointer; }
+.p2-pagesheet-btn svg, .p2-rowsheet-btn svg { width: 20px; height: 20px; }
+.p2-pagesheet-btn .p2-caret { font-size: 11px; color: var(--p2-muted, #6b7a80); }
+.p2-rowsheet-btn { background: var(--p2-teal-soft, #e5f2ef); border-color: #b9dcd5; color: var(--p2-teal-dark, #2a6b60); box-shadow: 0 2px 0 #b9dcd5; }
+.p2-rowsheet-btn:disabled { opacity: .4; cursor: default; }
+.p2-sheet-wrap { position: fixed; inset: 0; z-index: 840; display: flex; flex-direction: column; justify-content: flex-end; }
+.p2-sheet-bg { position: absolute; inset: 0; background: rgba(20, 30, 30, .35); }
+.p2-sheet { position: relative; max-height: 82dvh; display: flex; flex-direction: column; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .25); padding: 0 calc(0px + var(--app-safe-right, 0px)) var(--app-safe-bottom, 0px) calc(0px + var(--app-safe-left, 0px)); animation: p2-sheet-up .18s ease-out; }
+@keyframes p2-sheet-up { from { transform: translateY(40px); opacity: .4; } }
+.p2-sheet-head { position: relative; height: 44px; flex: 0 0 auto; border-bottom: 1px solid #f0ece4; }
+.p2-sheet-grab { position: absolute; left: 50%; top: 8px; width: 40px; height: 5px; margin-left: -20px; border-radius: 9px; background: #cfd5d8; }
+.p2-sheet-close { position: absolute; right: 8px; top: 4px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f1ede5; font: 700 20px/1 system-ui, sans-serif; color: var(--p2-ink); cursor: pointer; z-index: 1; }
+.p2-sheet-body { overflow-y: auto; overscroll-behavior: contain; }
+.p2-sheet-body > .p2-insp { padding-top: 4px; }
+.p2-srow { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 0; border: 0; border-bottom: 1px solid #f0ece4; background: none; font: inherit; color: var(--p2-ink); text-align: left; }
+.p2-srow-lbl { display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 700; }
+.p2-srow-lbl small { font-size: 12px; font-weight: 600; color: var(--p2-muted, #6b7a80); }
+.p2-srow.is-off .p2-srow-lbl, .p2-srow--tog:disabled .p2-srow-lbl { opacity: .5; }
+.p2-srow--tog { cursor: pointer; }
+.p2-srow--tog:disabled { cursor: default; }
+.p2-sw.p2-sw--big { display: inline-block; position: relative; flex: 0 0 auto; width: 42px; height: 24px; border-radius: 99px; background: #c9c0ad; }
+.p2-sw.p2-sw--big::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.p2-srow--tog.is-on .p2-sw--big { background: var(--p2-teal, #4a9b8f); }
+.p2-srow--tog.is-on .p2-sw--big::after { left: 21px; }
+.p2-pagesheet-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.p2-pagesheet-acts button { flex: 1 1 0; }

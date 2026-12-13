@@ -206,6 +206,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const [caretRequest, setCaretRequest] = useState(null);
   const keysRef = useRef(null);
   const [sel, setSel] = useState({ start: 0, end: 0 });
+  const [sheet, setSheet] = useState(null); // phone / portrait tablet: the bottom sheet that is open — "row" | "page" | null
   const [typing, setTyping] = useState(false); // the invisible text has the focus: the caret shows on the sheet
   const [pageW, setPageW] = useState(0);
   const [colW, setColW] = useState(0); // the canvas width: the page at «По ширине»
@@ -557,16 +558,23 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
               before that the picker showed only on a page already made A4) */}
           <Propis2Picker label="Формат" caption="Формат" disabled={locked} value={pageFormat(page)} onChange={(id) => onChange({ ...page, format: id })} options={PAGE_FORMATS.map((f) => ({ id: f.id, label: f.label, Icon: FORMAT_ICONS[f.id] }))} />
   </>;
+  // the page's settings as data (owner 2026-12-13, step 4 of the builder audit): the same list is the computer bar (pickers / toggles)
+  // and the phone's «Страница» sheet (a row per setting: its name, the chosen value, the picker or a switch)
+  const paperOptions = menuPapers(styles?.papers ?? deckPapers(topicRecord)).map((g) => ({ id: g.id, label: g.label, Icon: paperIcon(g.id), ...(g.group ? { group: g.group } : {}) }));
+  const pageSettings = [
+    { kind: "pick", key: "gridKind", label: "Тип бумаги", caption: "Бумага", disabled: locked, mixed: mx.gridKind, value: gridKind, onChange: (id) => setSetting("gridKind", id), options: paperOptions },
+    // the wide row is gone from the choice (owner, 2026-11-05: the Mazina steps replace it); it shows only on a page that still has it
+    ...((page.ruling === "wide" || mx.ruling) ? [{ kind: "pick", key: "ruling", label: "Разлиновка", caption: "Разлиновка", disabled: locked || !propisGrid, mixed: mx.ruling, value: page.ruling, onChange: (id) => setSetting("ruling", id), options: RULINGS.map((r) => ({ id: r.id, label: r.short ?? r.label, Icon: RULING_ICONS[r.id] })) }] : []),
+    { kind: "pick", key: "grid", label: "Косая линейка", caption: "Наклон", disabled: locked || !SLANT_PAPERS.has(gridKind), mixed: mx.grid, value: slantValue, onChange: (id) => setSetting("grid", id), options: GRIDS.map((g) => ({ id: g.id, label: g.short, Icon: SLANT_ICONS[g.id], disabled: (mazinaPaper && g.id === "regular") || (bgPaper && g.id === "dense") })) },
+    { kind: "pick", key: "margin", label: "Поля", caption: "Поля", disabled: locked, mixed: mx.margin, value: pageMargin(page), onChange: (id) => setSetting("margin", id), options: MARGINS.map((m) => ({ id: m.id, label: m.label, Icon: MARGIN_ICONS[m.id] })) },
+    { kind: "toggle", key: "dash", label: "Пунктир в серединных линиях", caption: "Средняя линия", sheetLabel: "Средняя линия пунктиром", on: pageMidDash(page), disabled: locked || !(propisGrid || (bgPaper && fourPaper.midDash) || mazinaPaper), mixed: bgPaper ? mx.bgDash : mx.midDash, onClick: () => setSetting(bgPaper ? "bgDash" : "midDash", !pageMidDash(page)), Icon: I.IconDash },
+    { kind: "pick", key: "bandFill", label: "Подсветка рабочей строки", caption: "Подсветка", sheetLabel: "Подсветка строки", disabled: locked || !bandFillPaper(page), mixed: mx.bandFill, value: bandFillId(page), onChange: (id) => setSetting("bandFill", id), options: BAND_FILL_OPTS },
+    { kind: "toggle", key: "writeafter", label: "Строка для письма после каждой строки", caption: "Через строку", sheetLabel: "Пустая строка через одну", on: Boolean(page.writeAfter), disabled: locked, mixed: mx.writeAfter, onClick: () => setSetting("writeAfter", !page.writeAfter), Icon: I.IconWriteAfter },
+  ];
   const pageEls = <>
-          {/* the page's writing style (docs/propis2-languages.md «Стиль у страницы»): only a language with several styles */}
-          <Propis2Picker label="Тип бумаги" caption="Бумага" disabled={locked} mixed={mx.gridKind} value={gridKind} onChange={(id) => setSetting("gridKind", id)} options={menuPapers(styles?.papers ?? deckPapers(topicRecord)).map((g) => ({ id: g.id, label: g.label, Icon: paperIcon(g.id), ...(g.group ? { group: g.group } : {}) }))} />
-          {/* the wide row is gone from the choice (owner, 2026-11-05: the Mazina steps replace it); it shows only on a page that still has it */}
-          {(page.ruling === "wide" || mx.ruling) && <Propis2Picker label="Разлиновка" caption="Разлиновка" disabled={locked || !propisGrid} mixed={mx.ruling} value={page.ruling} onChange={(id) => setSetting("ruling", id)} options={RULINGS.map((r) => ({ id: r.id, label: r.short ?? r.label, Icon: RULING_ICONS[r.id] }))} />}
-          <Propis2Picker label="Косая линейка" caption="Наклон" value={slantValue} disabled={locked || !SLANT_PAPERS.has(gridKind)} mixed={mx.grid} onChange={(id) => setSetting("grid", id)} options={GRIDS.map((g) => ({ id: g.id, label: g.short, Icon: SLANT_ICONS[g.id], disabled: (mazinaPaper && g.id === "regular") || (bgPaper && g.id === "dense") }))} />
-          <Propis2Picker label="Поля" caption="Поля" disabled={locked} mixed={mx.margin} value={pageMargin(page)} onChange={(id) => setSetting("margin", id)} options={MARGINS.map((m) => ({ id: m.id, label: m.label, Icon: MARGIN_ICONS[m.id] }))} />
-          <IconBtn label="Пунктир в серединных линиях" caption="Средняя линия" on={pageMidDash(page)} disabled={locked || !(propisGrid || (bgPaper && fourPaper.midDash) || mazinaPaper)} mixed={bgPaper ? mx.bgDash : mx.midDash} onClick={() => setSetting(bgPaper ? "bgDash" : "midDash", !pageMidDash(page))} data-kind="dash"><I.IconDash /></IconBtn>
-          <Propis2Picker label="Подсветка рабочей строки" caption="Подсветка" disabled={locked || !bandFillPaper(page)} mixed={mx.bandFill} value={bandFillId(page)} onChange={(id) => setSetting("bandFill", id)} options={BAND_FILL_OPTS} />
-          <IconBtn label="Строка для письма после каждой строки" caption="Через строку" on={Boolean(page.writeAfter)} disabled={locked} mixed={mx.writeAfter} onClick={() => setSetting("writeAfter", !page.writeAfter)} data-kind="writeafter"><I.IconWriteAfter /></IconBtn>
+          {pageSettings.map((st) => (st.kind === "pick"
+            ? <Propis2Picker key={st.key} label={st.label} caption={st.caption} disabled={st.disabled} mixed={st.mixed} value={st.value} onChange={st.onChange} options={st.options} />
+            : <IconBtn key={st.key} label={st.label} caption={st.caption} on={st.on} disabled={st.disabled} mixed={st.mixed} onClick={st.onClick} data-kind={st.key}><st.Icon /></IconBtn>))}
           {locked && (
             <>
               <span className="p2-lock" role="img" aria-label="Страница из тетради: раскладка закрыта, меняются только символы и слова"><I.IconLock /></span>
@@ -703,9 +711,76 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
       </section>}
     </div>
   );
-  // phone / portrait tablet: the row's settings are the scrolling strip above the keyboard (as before 2026-11-16) — the panel at the bottom
-  // kept giving way to the keyboard, and selecting a row IS the caret in the text, so the keyboard was always open (owner, 2026-11-19)
+  // phone / portrait tablet (owner 2026-12-13, step 4 of the builder audit, docs/mockups/propis2-builder-2026-12-13): above the keyboard
+  // only what TYPES at the caret (an element, the clipboard, the printed letter) and «Строка N»; that button closes the keyboard and opens
+  // the row panel (the computer's right column, rowPanelEl) as a sheet from the bottom. Before (2026-11-19 … 12-13) every row setting was
+  // in this scrolling strip; a dock above the strip before that kept giving way to the keyboard — a sheet does not need the keyboard.
+  const openSheet = (kind) => { keysRef.current?.blur(); setSheet(kind); };
   const phoneRowEls = <>
+          {rowEls}
+          {dropPage && <LetterPicker letters={dropLettersList} suggestion={suggestDrop(selected, dropLettersList)} sides={dropSides} disabled={Boolean(dropBlock)} label={dropLabel}
+            onPick={(l, side) => { onChange(withRowDrop(page, selectedId, l, side)); setCaretRequest({ pos: sel.start, n: Date.now() }); }} />}
+          <span className="p2-desk-fill" />
+          <button type="button" className="p2-rowsheet-btn" disabled={!selected} onMouseDown={keepFocus} onClick={() => openSheet("row")} aria-label={selected ? `Настройки строки ${rowNo}` : "Настройки строки: сначала выберите строку"} data-testid="propis2-row-sheet-btn">
+            <I.IconSettings /><span>{selected ? `Строка ${rowNo}` : "Строка"}</span>
+          </button>
+  </>;
+  // the «Страница» sheet: the notebook's format, the page's settings (pageSettings: a row each — its name and the chosen value, the picker
+  // or a switch), the page's actions
+  const valueName = (st) => (st.options.find((o) => o.id === st.value)?.label ?? "");
+  const pageNo = nav ? `Страница ${nav.index + 1} из ${nav.total}` : "Страница";
+  const pagePanelEl = (
+    <div className="p2-insp p2-pagesheet" data-testid="propis2-page-sheet">
+      <section className="p2-insp-sec" aria-label="Тетрадь">
+        <span className="p2-insp-lbl">Тетрадь</span>
+        <div className="p2-srow"><span className="p2-srow-lbl">Формат<small>{PAGE_FORMATS.find((f) => f.id === pageFormat(page))?.label}</small></span><Propis2Picker label="Формат" disabled={locked} value={pageFormat(page)} onChange={(id) => onChange({ ...page, format: id })} options={PAGE_FORMATS.map((f) => ({ id: f.id, label: f.label, Icon: FORMAT_ICONS[f.id] }))} /></div>
+      </section>
+      <section className="p2-insp-sec" aria-label="Страница">
+        <span className="p2-insp-lbl">{pageNo}</span>
+        {pageSettings.map((st) => (st.kind === "pick" ? (
+          <div key={st.key} className={`p2-srow${st.disabled ? " is-off" : ""}`}>
+            <span className="p2-srow-lbl">{st.sheetLabel ?? st.caption}<small>{st.mixed ? "в тетради по-разному" : st.disabled ? "не для этой бумаги" : valueName(st)}</small></span>
+            <Propis2Picker label={st.label} disabled={st.disabled} mixed={st.mixed} value={st.value} onChange={st.onChange} options={st.options} />
+          </div>
+        ) : (
+          <button key={st.key} type="button" role="switch" aria-checked={Boolean(st.on)} aria-label={st.label} disabled={st.disabled} className={`p2-srow p2-srow--tog${st.on ? " is-on" : ""}`} onClick={st.onClick}>
+            <span className="p2-srow-lbl">{st.sheetLabel ?? st.caption}{st.mixed && <small>в тетради по-разному</small>}{st.disabled && <small>не для этой бумаги</small>}</span>
+            <i className="p2-sw p2-sw--big" aria-hidden="true" />
+          </button>
+        )))}
+        {locked && (
+          <div className="p2-insp-acts p2-pagesheet-acts">
+            <button type="button" onClick={() => onChange({ ...page, locked: false })} aria-label="Редактировать страницу"><I.IconEditPage /><span>Править</span></button>
+            <button type="button" className="is-danger" onClick={clear} aria-label="Очистить страницу"><I.IconClearPage /><span>Очистить</span></button>
+          </div>
+        )}
+      </section>
+      {nav && (
+        <div className="p2-insp-acts p2-pagesheet-acts" role="group" aria-label="Страницы тетради">
+          <button type="button" onClick={() => { setSheet(null); nav.onAdd(); }} aria-label="Добавить страницу"><I.IconAddPage /><span>Добавить</span></button>
+          <button type="button" onClick={() => { setSheet(null); nav.onDuplicate(); }} aria-label="Копия страницы"><I.IconDuplicate /><span>Копия</span></button>
+          <button type="button" disabled={nav.index <= 0} onClick={nav.onMoveBefore} aria-label="Переместить страницу раньше"><span className="p2-glyph">←</span><span>Раньше</span></button>
+          <button type="button" disabled={nav.index >= nav.total - 1} onClick={nav.onMoveAfter} aria-label="Переместить страницу позже"><span className="p2-glyph">→</span><span>Позже</span></button>
+          <button type="button" className="is-danger" disabled={nav.total <= 1} onClick={() => { setSheet(null); nav.onDelete(); }} aria-label="Удалить страницу из тетради"><I.IconTrash /><span>Удалить</span></button>
+        </div>
+      )}
+    </div>
+  );
+  const sheetOpen = phone && sheet === "page" || (phone && sheet === "row" && Boolean(selected));
+  const sheetEl = sheetOpen && (
+    <div className="p2-sheet-wrap">
+      <div className="p2-sheet-bg" onClick={() => setSheet(null)} aria-hidden="true" />
+      <div className="p2-sheet" role="dialog" aria-modal="true" aria-label={sheet === "row" ? `Настройки строки ${rowNo}` : "Настройки страницы"} data-testid="propis2-sheet">
+        <div className="p2-sheet-head">
+          <span className="p2-sheet-grab" aria-hidden="true" />
+          <button type="button" className="p2-sheet-close" onClick={() => setSheet(null)} aria-label="Закрыть">×</button>
+        </div>
+        <div className="p2-sheet-body">{sheet === "row" ? rowPanelEl : pagePanelEl}</div>
+      </div>
+    </div>
+  );
+  // a portrait tablet keeps the scrolling strip with every row setting (as 2026-11-19 … 12-13): there is room for it
+  const stripRowEls = <>
           {selected && selected.kind !== "blank" && !rowIsElement && <IconBtn label={t("propis2.rowAsText")} caption={t("propis2.text")} on={selected.kind === "passage"} disabled={locked} onMouseDown={keepFocus} onClick={() => setRowAsText(selected.kind !== "passage")}><I.IconTabText /></IconBtn>}
           {partsGlyph && <PartsPicker glyph={partsGlyph} text={partsText} map={rowGlyphMap(glyphMap, selected)} keep={partsKeep} onToggle={togglePart} partial={Boolean(partsSaved)} />}
           <Propis2Picker label={t("propis2.repeat")} caption={t("propis2.copies")} nameFirst value={rowOpts ? repeatChoice(rowOpts) : "all"} disabled={!rowEditable} mixed={rowMixed.repeat} onChange={(id) => setRowSetting("repeat", id)} options={REPEAT_OPTS} />
@@ -824,6 +899,21 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
       {headerEl}
 
       <div className="propis2-main">
+        {phone ? (
+        <div className="propis2-settings propis2-settings--pages" role="group" aria-label="Страницы">
+          {/* the page strip is paging and «Страница ▾» (its settings and actions are in a sheet, owner 2026-12-13) */}
+          {nav?.total > 1 && (
+            <>
+              <button type="button" className="p2-ib p2-tool" aria-label="Предыдущая страница" disabled={nav.index <= 0} onClick={nav.onPrev}><span className="p2-tool-ico p2-glyph">‹</span></button>
+              <span className="p2-pager-pos" aria-live="polite">Стр. {nav.index + 1} из {nav.total}</span>
+              <button type="button" className="p2-ib p2-tool" aria-label="Следующая страница" disabled={nav.index >= nav.total - 1} onClick={nav.onNext}><span className="p2-tool-ico p2-glyph">›</span></button>
+            </>
+          )}
+          <span className="p2-desk-fill" />
+          {locked && <span className="p2-lock" role="img" aria-label="Страница из тетради: раскладка закрыта, меняются только символы и слова"><I.IconLock /></span>}
+          <button type="button" className="p2-pagesheet-btn" onClick={() => openSheet("page")} aria-label="Настройки страницы" data-testid="propis2-page-sheet-btn"><I.IconSettings /><span>Страница</span><span className="p2-caret" aria-hidden="true">▾</span></button>
+        </div>
+        ) : (
         <div className="propis2-settings" role="group" aria-label="Настройки страницы">
           {/* one strip for the page (owner, 2026-10-15): paging, then the paper, then what is done to the page; it scrolls on a phone */}
           {nav?.total > 1 && (
@@ -850,9 +940,10 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
             </>
           )}
         </div>
+        )}
 
         <div className="propis2-settings propis2-settings--row" role="group" aria-label="Набор">
-          {phoneRowEls}
+          {phone ? phoneRowEls : stripRowEls}
         </div>
 
         {offerEl}
@@ -870,6 +961,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
           {keysEl}
         </div>
       </div>
+      {sheetEl}
     </div>
   );
 }
