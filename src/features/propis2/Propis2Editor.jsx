@@ -185,7 +185,7 @@ function IconBtn({ label, caption, on, onClick, disabled, children, className = 
   return (
     <button type="button" className={`p2-ib${caption ? " p2-tool" : ""}${on ? " is-on" : ""} ${className}`} aria-label={label} aria-pressed={on === undefined ? undefined : Boolean(on)} aria-description={mixed ? MIXED_TEXT : undefined} disabled={disabled} onClick={onClick} {...bind} {...rest}>
       {mixed && <span className="p2-mixed" aria-hidden="true" />}
-      {caption ? <><span className="p2-tool-ico">{children}</span><span className="p2-cap">{caption}</span></> : children}
+      {caption ? <><span className="p2-tool-ico">{children}</span><span className="p2-cap">{on !== undefined && <i className="p2-sw" aria-hidden="true" />}{caption}</span></> : children}
       {tip}
     </button>
   );
@@ -552,10 +552,12 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
         <button type="button" className="p2-show" onClick={onShow} aria-label="Показать ученику"><I.IconPlay /></button>
       </div>
   );
-  const paperEls = <>
+  const formatEl = <>
           {/* the format is the whole notebook's (Propis2Home.onChange puts it onto every page); A4 is a whole sheet per page when printed (owner, 2026-11-05;
               before that the picker showed only on a page already made A4) */}
           <Propis2Picker label="Формат" caption="Формат" disabled={locked} value={pageFormat(page)} onChange={(id) => onChange({ ...page, format: id })} options={PAGE_FORMATS.map((f) => ({ id: f.id, label: f.label, Icon: FORMAT_ICONS[f.id] }))} />
+  </>;
+  const pageEls = <>
           {/* the page's writing style (docs/propis2-languages.md «Стиль у страницы»): only a language with several styles */}
           <Propis2Picker label="Тип бумаги" caption="Бумага" disabled={locked} mixed={mx.gridKind} value={gridKind} onChange={(id) => setSetting("gridKind", id)} options={menuPapers(styles?.papers ?? deckPapers(topicRecord)).map((g) => ({ id: g.id, label: g.label, Icon: paperIcon(g.id), ...(g.group ? { group: g.group } : {}) }))} />
           {/* the wide row is gone from the choice (owner, 2026-11-05: the Mazina steps replace it); it shows only on a page that still has it */}
@@ -573,6 +575,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
             </>
           )}
   </>;
+  const paperEls = <>{formatEl}{pageEls}</>;
   // The printed letter of a row (dropCap.js) goes only at an END of a row that has none yet: the caret at the start puts it at the left end, at the end at the
   // right one (an empty row is both: the list asks). Why not, in words (the button's name; a hint, not an error): one letter per row, none mid-row, none on
   // the wide ruling. The letter comes off with its × on the sheet, Backspace at the start (a left one) or Delete at the end (a right one).
@@ -603,7 +606,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const rowEls = <>
           <ElementPicker elements={elementTiles} disabled={(locked && !selected) || !elementsFit} onInsert={(text) => { insertElement(text); }} />
           {/* keeps the field's focus (the keyboard stays open, the caret where it was) */}
-          <IconBtn label="Вставить текст из буфера обмена" caption="Вставить" disabled={!canPaste} onMouseDown={(e) => e.preventDefault()} onClick={pasteFromClipboard}><I.IconPaste /></IconBtn>
+          <IconBtn label="Вставить текст из буфера обмена" caption="Из буфера" disabled={!canPaste} onMouseDown={(e) => e.preventDefault()} onClick={pasteFromClipboard}><I.IconPaste /></IconBtn>
   </>;
   const rowNo = selectedIndex >= 0 ? owners.indexOf(selectedIndex) + 1 : 0;
   const kindName = !selected ? "" : selected.kind === "passage" ? "связный текст" : selected.kind === "blank" || !String(selected.text ?? "").trim() ? "пустая строка" : selected.kind === "element" ? "элемент" : "образец";
@@ -785,9 +788,13 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
               <span className="p2-sep" aria-hidden="true" />
             </>
           )}
-          <div className="p2-desk-group" role="group" aria-label="Настройки страницы">{paperEls}</div>
+          {/* named groups (owner 2026-12-13, docs/mockups/propis2-builder-2026-12-13): what a tool changes — the whole notebook, this page, or
+              what is typed at the caret */}
+          <div className="p2-desk-group p2-desk-group--named" role="group" aria-label="Тетрадь"><span className="p2-glabel" aria-hidden="true">Тетрадь</span><div className="p2-gtools">{formatEl}</div></div>
           <span className="p2-sep" aria-hidden="true" />
-          <div className="p2-desk-group p2-desk-group--row" role="group" aria-label="Набор">{rowEls}</div>
+          <div className="p2-desk-group p2-desk-group--named" role="group" aria-label="Настройки страницы"><span className="p2-glabel" aria-hidden="true">Страница</span><div className="p2-gtools">{pageEls}</div></div>
+          <span className="p2-sep" aria-hidden="true" />
+          <div className="p2-desk-group p2-desk-group--named" role="group" aria-label="Набор"><span className="p2-glabel" aria-hidden="true">Вставить</span><div className="p2-gtools p2-desk-group--row">{rowEls}</div></div>
           <span className="p2-desk-fill" />
           {zoomEl()}
         </div>

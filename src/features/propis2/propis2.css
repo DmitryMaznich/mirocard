@@ -735,3 +735,33 @@ button.p2-warn.is-open { box-shadow: inset 0 -3px 0 #b91c1c; }
 .p2-popup-layer > .p2-pick-list, .p2-popup-layer > .p2-parts-panel, .p2-popup-layer > .p2-elements-panel, .p2-popup-layer > .p2-letters-panel { z-index: 850; }
 .p2-popup-layer > .p2-parts-panel, .p2-popup-layer > .p2-letters-panel { position: fixed; }
 .propis2-editor2 .p2-pick-btn.p2-tool .p2-cap.p2-cap--value { font-weight: 500; color: #6b7a80; } /* nameFirst: the value under the name */
+
+/* ===== Step 3 of the builder audit (owner 2026-12-13, docs/mockups/propis2-builder-2026-12-13): the computer bar in named groups;
+   a picker (a list) sits in a frame, a toggle carries a small switch by its caption — the two look different at a glance ===== */
+.p2-desk-group--named { flex-direction: column; align-items: flex-start; gap: 1px; }
+.p2-glabel { padding-left: 6px; font: 800 10px/1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--p2-muted, #6b7a80); }
+.p2-gtools { display: flex; align-items: center; gap: 2px; }
+.p2-desk-bar .p2-gtools .p2-pick-btn.p2-tool { border: 1px solid #ddd0b8; background: #fffdf8; }
+.p2-desk-bar .p2-gtools .p2-pick-btn.p2-tool:disabled { background: transparent; }
+.p2-desk-bar .p2-gtools .p2-pick-btn.p2-tool.is-open { border-color: var(--p2-teal, #4a9b8f); }
+.p2-sw { display: none; }
+.p2-desk-bar .p2-sw { display: inline-block; position: relative; width: 20px; height: 11px; margin-right: 4px; vertical-align: -1px; border-radius: 99px; background: #c9c0ad; }
+.p2-desk-bar .p2-sw::after { content: ""; position: absolute; top: 1.5px; left: 1.5px; width: 8px; height: 8px; border-radius: 50%; background: #fff; transition: left .15s; }
+.p2-desk-bar .p2-tool.is-on .p2-sw { background: var(--p2-teal, #4a9b8f); }
+.p2-desk-bar .p2-tool.is-on .p2-sw::after { left: 10.5px; }
+/* a toggle that is on: the switch says it; no teal underline (that stays for an open list) */
+.p2-desk-bar .p2-ib.p2-tool.is-on { box-shadow: none; }
+.p2-desk-bar .p2-ib.p2-tool[aria-pressed] .p2-cap { white-space: nowrap; }
+/* a narrow computer / landscape tablet (900–1279 px): the named groups are wider than the old bar — tighter tools, undo/redo without captions */
+@media (max-width: 1279px) {
+  .p2-desk-bar .p2-ib.p2-tool, .p2-desk-bar .p2-pick-btn.p2-tool { min-width: 46px; padding: 5px 4px 4px; }
+  .p2-desk-bar .p2-sep { margin: 0 4px; }
+  .p2-desk-bar > .p2-ib.p2-tool .p2-cap { display: none; }
+  .p2-desk-bar .p2-cap { font-size: 10.5px; }
+}
+/* 900–1099 px (the smallest computer layout): − / + leave the bar, the zoom stays on Ctrl + wheel, «100 %» (fit) and «По ширине» */
+@media (max-width: 1099px) {
+  .p2-desk-bar .p2-zoom .p2-zoom-btn:not(.p2-zoom-pct):not(.p2-zoom-width) { display: none; }
+  .p2-desk-bar .p2-ib.p2-tool, .p2-desk-bar .p2-pick-btn.p2-tool { min-width: 42px; padding: 5px 3px 4px; }
+  .p2-desk-bar { padding-left: calc(6px + var(--app-safe-left, 0px)); padding-right: calc(6px + var(--app-safe-right, 0px)); }
+}
