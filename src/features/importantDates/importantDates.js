@@ -197,7 +197,8 @@ function titleInSentence(item) {
 export function dayPhrase(item, offset = 0) {
   const lead = offset > 0 ? "Завтра" : "Сегодня";
   if (item.type === "own_birthday") return `${lead} мой день рождения!`;
-  return `${lead} ${titleInSentence(item)}!`;
+  // A title the adult already ended with «!» or «.» keeps one mark, not «!!».
+  return `${lead} ${titleInSentence(item).replace(/[.!]+$/, "")}!`;
 }
 
 export function agePhrase(item, date) {
