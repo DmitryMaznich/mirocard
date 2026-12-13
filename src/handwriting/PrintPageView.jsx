@@ -636,6 +636,16 @@ function PrintPage({ page, pageIndex, gridIndex = null, noSlant = false, activeI
       xmlns="http://www.w3.org/2000/svg"
     >
       <rect x="0" y="0" width="100%" height="100%" className="propis-paper" />
+      {/* `propis2` «Подсветка»: the band of every narrow row tinted (`bandFill`: the colour), under the slants, the lines and the ink —
+          drawn before `simpleEls` too: on the copybook paper the slants are that layer, and a tint over them hid them (owner, 2026-12-13) */}
+      {narrowRows && !ownRows && bandFill && !plain && (
+        <g data-band-fills="1">
+          {ROW_INDICES.slice(rowOff).filter((row) => onlyRow === null || row === onlyRow).map((row) => {
+            const bottom = rowOriginY(row) + n17 + WIDE_BAND_BOTTOM_LOCAL;
+            return <rect key={`fill${row}`} x={0} y={bottom - NARROW_BAND_H} width={PAGE_W_UNITS} height={NARROW_BAND_H} fill={bandFill} data-band-fill={row} />;
+          })}
+        </g>
+      )}
       {simpleEls}
       {narrowRows && !ownRows && (() => {
         const kLo = Math.floor((-NARROW_FIRST_X - narrowYRef() * WIDE_SLANT_TAN) / NARROW_CELL);
@@ -643,11 +653,6 @@ function PrintPage({ page, pageIndex, gridIndex = null, noSlant = false, activeI
         const ks = Array.from({ length: kHi - kLo + 1 }, (_, i) => kLo + i);
         return (
           <g data-narrow-grid="1">
-            {/* `propis2` «Подсветка»: the band of every narrow row tinted (`bandFill`: the colour), under the slants, the lines and the ink */}
-            {bandFill && !plain && ROW_INDICES.slice(rowOff).filter((row) => onlyRow === null || row === onlyRow).map((row) => {
-              const bottom = rowOriginY(row) + n17 + WIDE_BAND_BOTTOM_LOCAL;
-              return <rect key={`fill${row}`} x={0} y={bottom - NARROW_BAND_H} width={PAGE_W_UNITS} height={NARROW_BAND_H} fill={bandFill} data-band-fill={row} />;
-            })}
             {!simpleStep && ks.map((k) => (
               <line key={k} x1={narrowLineX(k, 0)} y1={0} x2={narrowLineX(k, PAGE_H_UNITS)} y2={PAGE_H_UNITS} stroke={guideColor} strokeWidth={GUIDE_DIAG_W} />
             ))}
