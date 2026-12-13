@@ -613,6 +613,12 @@ function PrintPage({ page, pageIndex, gridIndex = null, noSlant = false, activeI
       stroke={GUIDE_COLOR} strokeWidth={GUIDE_DIAG_W}
     />
   ));
+  // the band of an overlay row on this sheet (the editor's marks: caret, selection, warnings)
+  const ovBox = (o) => {
+    if (ownRows) return { y: ownRowY(o.row, ownRows) + WIDE_BAND_BOTTOM_LOCAL - ownOf(ownRows).pitch, h: ownOf(ownRows).pitch };
+    const r = overlayRect(o.row, rowOff);
+    return { y: r.y + n17, h: r.h };
+  };
   return (
     <svg
       className="propis-print-page-svg"
@@ -715,6 +721,17 @@ function PrintPage({ page, pageIndex, gridIndex = null, noSlant = false, activeI
           />
         </g>
       ))}
+      {/* `propis2` on a phone: the chosen row / text — a warm tint over its lines and a bar at the left edge, under the ink (owner,
+          2026-12-13: a frame on text looked dated; the bar tells it from the paper's own «Подсветка», which any pale tint matches) */}
+      {overlays?.filter((o) => o.tone === "block").map((o) => {
+        const { y, h } = ovBox(o);
+        return (
+          <g key={`blk${o.row}`} pointerEvents="none" data-overlay="block">
+            <rect x={0} y={y} width={PAGE_W_UNITS} height={h} fill="rgba(242,183,5,.16)" />
+            <rect x={h * 0.06} y={y} width={h * 0.075} height={h} fill="#f2b705" />
+          </g>
+        );
+      })}
       {marginXUnits !== null && <line x1={marginXUnits} y1={0} x2={marginXUnits} y2={PAGE_H_UNITS} stroke={MARGIN_COLOR} strokeWidth={MARGIN_LINE_W} />}
       {/* `propis2` «буквица»: the printed capital of a row, its frame ON the row's baseline (narrow ruling only). With a margin it stands in the margin; without
           one at the left or the right end of its own row (the layout moves the ink in / ends the row earlier, dropCap.js DROP_ROW_INDENT_CELLS). On the
@@ -797,8 +814,8 @@ function PrintPage({ page, pageIndex, gridIndex = null, noSlant = false, activeI
         );
       })}
       {overlays?.map((o, k) => {
-        const { y: oy, h } = ownRows ? { y: ownRowY(o.row, ownRows) + WIDE_BAND_BOTTOM_LOCAL - ownOf(ownRows).pitch, h: ownOf(ownRows).pitch } : overlayRect(o.row, rowOff);
-        const y = ownRows ? oy : oy + n17;
+        if (o.tone === "block") return null; // drawn under the ink (above)
+        const { y, h } = ovBox(o);
         // `propis2` typing on the sheet: the caret / the selected stretch of a row, `x` (and `x2`) in the row's own units
         if (o.tone === "caret" || o.tone === "range") {
           const rowX = contentXUnits + (page.find((p) => p.rowIndex === o.row)?.x ?? 0);

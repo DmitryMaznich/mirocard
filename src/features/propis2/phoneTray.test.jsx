@@ -80,10 +80,15 @@ describe("propis2 constructor on a phone: the tool tray", () => {
     await click(after());
     expect(after().getAttribute("aria-checked")).toBe("true");
 
-    // «Страницы»: the last page cannot be deleted from the editor
-    await click(tray().querySelector('button[aria-label="Страницы тетради"]'));
+    // the page's own actions come first, straight in the tray; the last page cannot be deleted from the editor
+    const tools = [...tray().querySelectorAll(".p2-tray-tools > button")].map((b) => b.getAttribute("aria-label"));
+    expect(tools.slice(0, 3)).toEqual(["Добавить страницу", "Копия страницы", "Удалить страницу из тетради"]);
     expect(tray().querySelector('[aria-label="Удалить страницу из тетради"]').disabled).toBe(true);
-    await click(tray().querySelector(".p2-tray-back"));
+    // the page is chosen: its tab is on, the label says so; the floating zoom pill is gone, the bar has undo and «по странице»
+    expect(host.querySelector('[data-testid="propis2-page-tab"]').getAttribute("aria-pressed")).toBe("true");
+    expect(host.querySelector('[data-testid="propis2-tray-label"]').textContent).toBe("Страница 1 из 1");
+    expect(host.querySelector(".p2-zoom")).toBeNull();
+    expect(host.querySelector('.p2-bar [aria-label="Отменить"]')).not.toBeNull();
 
     // a row chosen while typing: the insert tools and the row's tools
     await typeInField(host, "мама");
@@ -92,6 +97,15 @@ describe("propis2 constructor on a phone: the tool tray", () => {
     expect(tray().querySelector('[aria-label="Вставить текст из буфера обмена"]')).not.toBeNull();
     await click(tray().querySelector('button[aria-label="Повтор"]'));
     expect(tray().querySelector('[role="radiogroup"][aria-label="Повтор"]')).not.toBeNull();
+    await click(tray().querySelector(".p2-tray-back"));
+    // the row is marked on the sheet (tint + bar), the label names it, the page tab is off
+    expect(host.querySelector('[data-overlay="block"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="propis2-tray-label"]').textContent).toBe("Образец · строка 1");
+    expect(host.querySelector('[data-testid="propis2-page-tab"]').getAttribute("aria-pressed")).toBe("false");
+    // the page tab chooses the page again: the page's tools are back
+    await click(host.querySelector('[data-testid="propis2-page-tab"]'));
+    expect(tray().getAttribute("aria-label")).toBe("Страница");
+    expect(host.querySelector('[data-overlay="block"]')).toBeNull();
 
     await act(async () => { root.unmount(); await tick(300); });
     host.remove();
