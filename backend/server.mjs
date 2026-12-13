@@ -1876,7 +1876,7 @@ const LEGAL_DOCS = {
   terms: "Условия использования",
   privacy: "Политика конфиденциальности",
   refunds: "Возврат средств",
-  cancellation: "Отмена доступа",
+  cancellation: "Отмена подписки",
   contact: "Контакты",
 };
 // Slovenian versions live at /sl/<slug> (backend/legal/sl/) -- ZVPot-1
@@ -1885,8 +1885,8 @@ const LEGAL_DOCS = {
 const LEGAL_DOCS_SL = {
   terms: "Splošni pogoji uporabe",
   privacy: "Politika zasebnosti",
-  refunds: "Vračilo kupnine in pravica do odstopa",
-  cancellation: "Preklic dostopa",
+  refunds: "Vračilo kupnine",
+  cancellation: "Preklic naročnine",
   contact: "Kontakt",
 };
 const LEGAL_STRINGS = {
