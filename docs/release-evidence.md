@@ -104,7 +104,7 @@ three consent checkboxes persisted per-order with a timestamp and the
 (`backend/tests/legal-checkout-consent.test.mjs`); checkout is hard-gated
 to `503` while `LEGAL_DOCS_VERSION` is `"draft"` (the shipped default). What
 is **not met**: the documents are now full drafts for the decided scope
-(EU only, Smart Washing d.o.o., Stripe only, statutory-minimum refunds —
+(EU only, SMART SOLUTIONS, storitve in razvoj, d.o.o., Paddle as Merchant of Record, statutory-minimum refunds —
 see `docs/legal-launch-inputs.md` §1), but they have not been reviewed by a
 lawyer, three company-register placeholders (`[[...]]`) are still unfilled,
 and `LEGAL_DOCS_VERSION` is still `"draft"`, so checkout stays gated to

@@ -1,10 +1,11 @@
 # Legal launch inputs — status and open questions
 
-Scope decided 2026-09-23 by the product owner: **EU market only, seller is
-Smart Washing d.o.o. (Slovenia), payments via Stripe only (Lava Top not
-enabled), refunds = statutory minimum.** The five pages in `backend/legal/*.html`
-are now full drafts written for that scope. They are drafts for a lawyer's
-review, not reviewed legal text.
+Scope decided 2026-09-23 by the product owner, updated 2026-12-13: **EU
+market only, seller is SMART SOLUTIONS, storitve in razvoj, d.o.o. (Slovenia),
+payments via Paddle as Merchant of Record (Lava Top not enabled), refunds =
+statutory minimum.** The five pages in `backend/legal/*.html` are full drafts
+written for that scope. They are drafts for a lawyer's review, not reviewed
+legal text.
 
 **Checkout stays refused (`POST /api/billing/checkout` → 503) until
 `LEGAL_DOCS_VERSION` is set in production to something other than `"draft"`
@@ -12,12 +13,18 @@ review, not reviewed legal text.
 
 ## 1. Decisions already made (reflected in the drafts)
 
-- Seller: Smart Washing d.o.o., Kamnica 11b, 1262 Dol pri Ljubljani,
-  Slovenija, VAT SI98748092.
+- Company: SMART SOLUTIONS, storitve in razvoj, d.o.o., Kamnica 11B,
+  1262 Dol pri Ljubljani, Slovenija, VAT SI98748092.
 - Governing law: Slovenia, with the mandatory consumer protection of the
   consumer's EU country of residence preserved.
-- Payment: Stripe, one-time purchase per period, no auto-renewal. Prices
+- Payment: Paddle (Paddle.com Market Ltd.) is the reseller and Merchant of
+  Record for every order: it invoices the buyer, takes the payment, charges
+  and remits VAT, handles payment questions and refunds. Prices
   (9.90 / 49.90 / 89.90 EUR) are stated as VAT-inclusive final prices.
+  **Open:** terms §4 still describe a one-time purchase without
+  auto-renewal; the owner chose auto-renewing subscriptions
+  (`docs/monetization-eu-plan.md`), so §4 and the cancellation page must be
+  rewritten for that before sign-off.
 - Right of withdrawal: lost on immediate supply of digital content, with
   prior express consent + acknowledgment (checkout checkbox, wording
   strengthened from "может ограничить" to "теряю право") and confirmation
@@ -48,34 +55,33 @@ review, not reviewed legal text.
    email (sent in the consent's language). Machine-assisted translation —
    needs a native legal proofread. Still Russian only: the rest of the app
    UI and the other transactional emails. Is that acceptable?
-2. **VAT threshold.** Is it correct to charge Slovenian VAT (22%) on all EU
-   B2C sales while cross-border EU B2C sales stay under €10,000/year, and
-   register for OSS only once that's exceeded? Who monitors the threshold?
-3. **Invoices.** Does every B2C sale need an invoice under ZDDV-1, and is
-   a Stripe receipt/invoice sufficient in form and numbering?
-4. **Fiscal verification (ZDavPR).** Do online card payments through Stripe
-   fall under "davčno potrjevanje računov"? (Unclear — must be confirmed
-   by the accountant, not assumed either way.)
-5. **Registered activity.** Does Smart Washing d.o.o.'s registered activity
-   (SKD code) cover selling digital educational content, or must a code be
-   added? Stripe's merchant review may ask the same.
-6. **Withdrawal waiver wording** — confirm the checkbox text and the
+2. **VAT and invoices.** With Paddle as Merchant of Record, Paddle charges
+   and remits the buyer's VAT and invoices the buyer; the company invoices
+   Paddle once per payout (B2B). Confirm this is how the company must book
+   the income, and that no OSS registration is needed.
+3. **Fiscal verification (ZDavPR).** Confirm that sales through Paddle as
+   reseller do not fall under "davčno potrjevanje računov" for the company.
+4. **Registered activity.** Does the company's registered activity
+   (SKD code) cover developing and licensing digital educational content,
+   or must a code be added? Paddle's seller review may ask the same.
+5. **Withdrawal waiver wording** — confirm the checkbox text and the
    purchase-email confirmation satisfy CRD art. 16(m) / ZVPot-1.
-7. **Minors' data.** The service stores data about children (entered by
+6. **Minors' data.** The service stores data about children (entered by
    parents/specialists), including optional health-related notes under
    explicit consent. Is the current privacy wording and consent mechanism
    sufficient, and is a DPIA needed?
-8. **Account deletion** is currently soft-delete only (see
+7. **Account deletion** is currently soft-delete only (see
    `docs/commercial-launch-runbook.md` §6). Confirm this is acceptable for
    GDPR erasure requests, or it must become a hard delete (minus the
    10-year purchase records).
-9. **Liability and content-change clauses** (terms §7, §9) — acceptable
+8. **Liability and content-change clauses** (terms §7, §9) — acceptable
    under Slovenian consumer law?
 
 ## 4. Data processors / DPA
 
 - [ ] Resend (US) — transactional email. DPA + SCCs.
-- [ ] Stripe — payments. Stripe's standard DPA covers this.
+- [ ] Paddle (UK) — payments, Merchant of Record; independent controller
+      for purchase data. Paddle's standard terms/DPA.
 - [ ] Anthropic (US) — "Анализ прогресса", de-identified statistics only.
       DPA + SCCs.
 
