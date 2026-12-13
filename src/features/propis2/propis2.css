@@ -734,3 +734,4 @@ button.p2-warn.is-open { box-shadow: inset 0 -3px 0 #b91c1c; }
    over the editor, which is a fixed layer at z-index 800 while a tablet's keyboard is open */
 .p2-popup-layer > .p2-pick-list, .p2-popup-layer > .p2-parts-panel, .p2-popup-layer > .p2-elements-panel, .p2-popup-layer > .p2-letters-panel { z-index: 850; }
 .p2-popup-layer > .p2-parts-panel, .p2-popup-layer > .p2-letters-panel { position: fixed; }
+.propis2-editor2 .p2-pick-btn.p2-tool .p2-cap.p2-cap--value { font-weight: 500; color: #6b7a80; } /* nameFirst: the value under the name */
