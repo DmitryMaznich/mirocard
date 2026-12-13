@@ -662,11 +662,10 @@ export default function Propis2Home({ db }) {
         edit(upsertSet(upsertPage(working, copy), { ...navSet, pageIds }));
         goPage(copy.id);
       },
+      // a page only (owner 2026-12-13, audit): the notebook itself is deleted in the list, never from the editor. No question —
+      // «Отменить» brings the page back
       onDelete: () => {
-        const last = navSet.pageIds.length === 1;
-        const ask = last ? `Удалить тетрадь «${navSet.title || page.title}»?` : `Удалить страницу «${page.title}» из тетради?`;
-        if (typeof window !== "undefined" && window.confirm && !window.confirm(ask)) return;
-        if (last) { persist(mergeNotebook(latest.current, removeSet(working, navSet.id), session.sid)); toLibrary(); return; }
+        if (navSet.pageIds.length <= 1) return;
         const pageIds = navSet.pageIds.filter((id) => id !== page.id);
         edit(upsertSet(removePage(working, page.id), { ...navSet, pageIds }));
         goPage(pageIds[Math.min(navIndex, pageIds.length - 1)]);

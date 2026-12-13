@@ -61,7 +61,7 @@ export default function Propis2Thumbs({ nav, live, topicRecord, glyphMap }) {
           <button type="button" onClick={nav.onDuplicate} aria-label="Копия страницы" title="Копия страницы"><I.IconDuplicate /></button>
           <button type="button" onClick={nav.onMoveBefore} disabled={nav.index <= 0} aria-label="Переместить страницу раньше" title="Раньше">↑</button>
           <button type="button" onClick={nav.onMoveAfter} disabled={nav.index >= nav.total - 1} aria-label="Переместить страницу позже" title="Позже">↓</button>
-          <button type="button" className="is-danger" onClick={nav.onDelete} aria-label={nav.total > 1 ? "Удалить страницу из тетради" : "Удалить тетрадь"} title="Удалить"><I.IconTrash /></button>
+          <button type="button" className="is-danger" onClick={nav.onDelete} disabled={nav.total <= 1} aria-label="Удалить страницу из тетради" title="Удалить страницу"><I.IconTrash /></button>
         </div>
       </div>
     </nav>

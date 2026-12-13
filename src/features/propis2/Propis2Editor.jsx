@@ -839,7 +839,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
                   <button type="button" className="p2-ib p2-tool" aria-label="Переместить страницу позже" disabled={nav.index >= nav.total - 1} onClick={nav.onMoveAfter}><span className="p2-tool-ico p2-glyph">→</span><span className="p2-cap">Позже</span></button>
                 </>
               )}
-              <button type="button" className="p2-ib p2-tool p2-ib--danger" aria-label={nav.total > 1 ? "Удалить страницу из тетради" : "Удалить тетрадь"} onClick={nav.onDelete}><span className="p2-tool-ico"><I.IconTrash /></span><span className="p2-cap">Удалить</span></button>
+              <button type="button" className="p2-ib p2-tool p2-ib--danger" aria-label="Удалить страницу из тетради" disabled={nav.total <= 1} onClick={nav.onDelete}><span className="p2-tool-ico"><I.IconTrash /></span><span className="p2-cap">Удалить</span></button>
             </>
           )}
         </div>
