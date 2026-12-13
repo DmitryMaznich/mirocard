@@ -206,7 +206,9 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const [caretRequest, setCaretRequest] = useState(null);
   const keysRef = useRef(null);
   const [sel, setSel] = useState({ start: 0, end: 0 });
-  const [sheet, setSheet] = useState(null); // phone / portrait tablet: the bottom sheet that is open — "row" | "page" | null
+  // the phone's tool tray: the tool whose variants are open, the tab without the keyboard, the switch's short note
+  const [trayTool, setTrayTool] = useState(null);
+  const [trayCtx, setTrayCtx] = useState("row");
   const [typing, setTyping] = useState(false); // the invisible text has the focus: the caret shows on the sheet
   const [pageW, setPageW] = useState(0);
   const [colW, setColW] = useState(0); // the canvas width: the page at «По ширине»
@@ -711,71 +713,89 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
       </section>}
     </div>
   );
-  // phone / portrait tablet (owner 2026-12-13, step 4 of the builder audit, docs/mockups/propis2-builder-2026-12-13): above the keyboard
-  // only what TYPES at the caret (an element, the clipboard, the printed letter) and «Строка N»; that button closes the keyboard and opens
-  // the row panel (the computer's right column, rowPanelEl) as a sheet from the bottom. Before (2026-11-19 … 12-13) every row setting was
-  // in this scrolling strip; a dock above the strip before that kept giving way to the keyboard — a sheet does not need the keyboard.
-  const openSheet = (kind) => { keysRef.current?.blur(); setSheet(kind); };
-  const phoneRowEls = <>
-          {rowEls}
-          {dropPage && <LetterPicker letters={dropLettersList} suggestion={suggestDrop(selected, dropLettersList)} sides={dropSides} disabled={Boolean(dropBlock)} label={dropLabel}
-            onPick={(l, side) => { onChange(withRowDrop(page, selectedId, l, side)); setCaretRequest({ pos: sel.start, n: Date.now() }); }} />}
-          <span className="p2-desk-fill" />
-          <button type="button" className="p2-rowsheet-btn" disabled={!selected} onMouseDown={keepFocus} onClick={() => openSheet("row")} aria-label={selected ? `Настройки строки ${rowNo}` : "Настройки строки: сначала выберите строку"} data-testid="propis2-row-sheet-btn">
-            <I.IconSettings /><span>{selected ? `Строка ${rowNo}` : "Строка"}</span>
-          </button>
-  </>;
-  // the «Страница» sheet: the notebook's format, the page's settings (pageSettings: a row each — its name and the chosen value, the picker
-  // or a switch), the page's actions
-  const valueName = (st) => (st.options.find((o) => o.id === st.value)?.label ?? "");
-  const pageNo = nav ? `Страница ${nav.index + 1} из ${nav.total}` : "Страница";
-  const pagePanelEl = (
-    <div className="p2-insp p2-pagesheet" data-testid="propis2-page-sheet">
-      <section className="p2-insp-sec" aria-label="Тетрадь">
-        <span className="p2-insp-lbl">Тетрадь</span>
-        <div className="p2-srow"><span className="p2-srow-lbl">Формат<small>{PAGE_FORMATS.find((f) => f.id === pageFormat(page))?.label}</small></span><Propis2Picker label="Формат" disabled={locked} value={pageFormat(page)} onChange={(id) => onChange({ ...page, format: id })} options={PAGE_FORMATS.map((f) => ({ id: f.id, label: f.label, Icon: FORMAT_ICONS[f.id] }))} /></div>
-      </section>
-      <section className="p2-insp-sec" aria-label="Страница">
-        <span className="p2-insp-lbl">{pageNo}</span>
-        {pageSettings.map((st) => (st.kind === "pick" ? (
-          <div key={st.key} className={`p2-srow${st.disabled ? " is-off" : ""}`}>
-            <span className="p2-srow-lbl">{st.sheetLabel ?? st.caption}<small>{st.mixed ? "в тетради по-разному" : st.disabled ? "не для этой бумаги" : valueName(st)}</small></span>
-            <Propis2Picker label={st.label} disabled={st.disabled} mixed={st.mixed} value={st.value} onChange={st.onChange} options={st.options} />
-          </div>
-        ) : (
-          <button key={st.key} type="button" role="switch" aria-checked={Boolean(st.on)} aria-label={st.label} disabled={st.disabled} className={`p2-srow p2-srow--tog${st.on ? " is-on" : ""}`} onClick={st.onClick}>
-            <span className="p2-srow-lbl">{st.sheetLabel ?? st.caption}{st.mixed && <small>в тетради по-разному</small>}{st.disabled && <small>не для этой бумаги</small>}</span>
-            <i className="p2-sw p2-sw--big" aria-hidden="true" />
-          </button>
-        )))}
-        {locked && (
-          <div className="p2-insp-acts p2-pagesheet-acts">
-            <button type="button" onClick={() => onChange({ ...page, locked: false })} aria-label="Редактировать страницу"><I.IconEditPage /><span>Править</span></button>
-            <button type="button" className="is-danger" onClick={clear} aria-label="Очистить страницу"><I.IconClearPage /><span>Очистить</span></button>
-          </div>
-        )}
-      </section>
-      {nav && (
-        <div className="p2-insp-acts p2-pagesheet-acts" role="group" aria-label="Страницы тетради">
-          <button type="button" onClick={() => { setSheet(null); nav.onAdd(); }} aria-label="Добавить страницу"><I.IconAddPage /><span>Добавить</span></button>
-          <button type="button" onClick={() => { setSheet(null); nav.onDuplicate(); }} aria-label="Копия страницы"><I.IconDuplicate /><span>Копия</span></button>
-          <button type="button" disabled={nav.index <= 0} onClick={nav.onMoveBefore} aria-label="Переместить страницу раньше"><span className="p2-glyph">←</span><span>Раньше</span></button>
-          <button type="button" disabled={nav.index >= nav.total - 1} onClick={nav.onMoveAfter} aria-label="Переместить страницу позже"><span className="p2-glyph">→</span><span>Позже</span></button>
-          <button type="button" className="is-danger" disabled={nav.total <= 1} onClick={() => { setSheet(null); nav.onDelete(); }} aria-label="Удалить страницу из тетради"><I.IconTrash /><span>Удалить</span></button>
+  // ---- the phone (≤ 640 px; owner 2026-12-13, docs/mockups/propis2-builder-2026-12-13/phone-v2.html): ONE tool tray, as in Edits ----
+  // A tap on a tool turns the tray, in place, into the row of its variants (an icon and a name each); a variant applies at once and the
+  // sheet stays in sight, «‹» goes back to the tools. A switch (средняя линия, через строку, текст) flips with one tap and says so for a
+  // moment. While typing the tray stands above the keyboard: the insert tools first, then the row's; its buttons keep the field's focus.
+  // Without the keyboard it is at the bottom, with «Страница / Строка N» above it. (13.12 morning: bottom sheets — they hid the page.)
+  const tool = (key, o) => ({ key, kind: "pick", ...o });
+  const rowTools = !selected ? [] : [
+    ...(selected.kind !== "blank" && !rowIsElement ? [{ key: "text", kind: "toggle", caption: t("propis2.text"), label: t("propis2.rowAsText"), on: selected.kind === "passage", disabled: locked, onClick: () => setRowAsText(selected.kind !== "passage"), Icon: I.IconTabText }] : []),
+    tool("repeat", { caption: t("propis2.copies"), label: t("propis2.repeat"), value: rowOpts ? repeatChoice(rowOpts) : "all", disabled: !rowEditable, mixed: rowMixed.repeat, onChange: (id) => setRowSetting("repeat", id), options: REPEAT_OPTS }),
+    tool("dots", { caption: t("propis2.dots"), label: t("propis2.redDots"), value: rowOpts?.dots === "strokes" && !rowSingle ? "all" : rowOpts?.dots ?? "all", disabled: !rowEditable, mixed: rowMixed.dots, onChange: (id) => setRowSetting("dots", id), options: dotOpts }),
+    tool("ink", { caption: t("propis2.inkCap"), label: t("propis2.ink"), value: rowSetting(selected, "ink", glyphMap), disabled: locked || selected.kind === "blank", mixed: rowMixed.ink, onChange: (id) => setRowSetting("ink", id), options: inkOptions }),
+    ...(styles && rowStyleOptions.length > 1 ? [tool("style", { caption: t("propis2.rowStyle"), label: t("propis2.rowStyle"), value: rowStyleValue, disabled: locked || selected.kind === "blank" || rowIsElement, mixed: rowMixed.style, onChange: (id) => setRowSetting("style", id), options: rowStyleOptions })] : []),
+    { key: "rowacts", kind: "acts", caption: t("propis2.row"), label: t("propis2.row"), Icon: I.IconDuplicate, acts: [
+      { key: "up", label: t("propis2.rowUp"), caption: t("propis2.up"), Icon: I.IconUp, disabled: selectedIndex === 0, run: () => setRows(moveRow(page.rows, selectedIndex, -1)) },
+      { key: "down", label: t("propis2.rowDown"), caption: t("propis2.down"), Icon: I.IconDown, disabled: selectedIndex === page.rows.length - 1, run: () => setRows(moveRow(page.rows, selectedIndex, 1)) },
+      { key: "dup", label: t("propis2.rowDuplicate"), caption: t("propis2.duplicate"), Icon: I.IconDuplicate, run: () => { const next = duplicateRow(page.rows, selectedIndex); setRows(next); setSelectedId(next[selectedIndex + 1].id); } },
+      { key: "del", label: t("propis2.rowDelete"), caption: t("propis2.delete"), Icon: I.IconTrash, danger: true, close: true, run: () => { setRows(page.rows.filter((r) => r.id !== selectedId)); setSelectedId(null); } },
+    ] },
+  ];
+  const pageTools = [
+    ...pageSettings,
+    tool("format", { caption: "Формат", label: "Формат", value: pageFormat(page), disabled: locked, onChange: (id) => onChange({ ...page, format: id }), options: PAGE_FORMATS.map((f) => ({ id: f.id, label: f.label, short: f.id === "a4" ? "A4" : "A5", Icon: FORMAT_ICONS[f.id] })) }),
+    ...(nav || locked ? [{ key: "pages", kind: "acts", caption: "Страницы", label: "Страницы тетради", Icon: I.IconAddPage, acts: [
+      ...(locked ? [
+        { key: "unlock", label: "Редактировать страницу", caption: "Править", Icon: I.IconEditPage, close: true, run: () => onChange({ ...page, locked: false }) },
+        { key: "clear", label: "Очистить страницу", caption: "Очистить", Icon: I.IconClearPage, danger: true, close: true, run: clear },
+      ] : []),
+      ...(nav ? [
+        { key: "add", label: "Добавить страницу", caption: "Добавить", Icon: I.IconAddPage, close: true, run: nav.onAdd },
+        { key: "copy", label: "Копия страницы", caption: "Копия", Icon: I.IconDuplicate, close: true, run: nav.onDuplicate },
+        { key: "before", label: "Переместить страницу раньше", caption: "Раньше", glyph: "←", disabled: nav.index <= 0, run: nav.onMoveBefore },
+        { key: "after", label: "Переместить страницу позже", caption: "Позже", glyph: "→", disabled: nav.index >= nav.total - 1, run: nav.onMoveAfter },
+        { key: "del", label: "Удалить страницу из тетради", caption: "Удалить", Icon: I.IconTrash, danger: true, close: true, disabled: nav.total <= 1, run: nav.onDelete },
+      ] : []),
+    ] }] : []),
+  ];
+  // which tools the tray shows: typing — the row's; otherwise the tab picked («Страница» when no row is chosen)
+  const ctx = typing && selected ? "row" : selected ? trayCtx : "page";
+  const tools = ctx === "row" ? rowTools : pageTools;
+  const openTool = tools.find((x) => x.key === trayTool) ?? null;
+  const optName = (o) => o.short ?? o.text ?? o.label;
+  const trayEl = (
+    <div className={`p2-tray${typing ? " p2-tray--typing" : ""}`} role="toolbar" aria-label={ctx === "row" ? `Строка ${rowNo}` : "Страница"} data-testid="propis2-tray" onMouseDown={keepFocus}>
+      {!typing && selected && !openTool && (
+        <div className="p2-tray-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={ctx === "page"} className={ctx === "page" ? "is-on" : ""} onClick={() => setTrayCtx("page")}>Страница{nav?.total > 1 ? ` ${nav.index + 1}` : ""}</button>
+          <button type="button" role="tab" aria-selected={ctx === "row"} className={ctx === "row" ? "is-on" : ""} onClick={() => setTrayCtx("row")}>Строка {rowNo}</button>
         </div>
       )}
-    </div>
-  );
-  const sheetOpen = phone && sheet === "page" || (phone && sheet === "row" && Boolean(selected));
-  const sheetEl = sheetOpen && (
-    <div className="p2-sheet-wrap">
-      <div className="p2-sheet-bg" onClick={() => setSheet(null)} aria-hidden="true" />
-      <div className="p2-sheet" role="dialog" aria-modal="true" aria-label={sheet === "row" ? `Настройки строки ${rowNo}` : "Настройки страницы"} data-testid="propis2-sheet">
-        <div className="p2-sheet-head">
-          <span className="p2-sheet-grab" aria-hidden="true" />
-          <button type="button" className="p2-sheet-close" onClick={() => setSheet(null)} aria-label="Закрыть">×</button>
-        </div>
-        <div className="p2-sheet-body">{sheet === "row" ? rowPanelEl : pagePanelEl}</div>
+      <div className="p2-tray-row">
+        {openTool ? (
+          <>
+            <button type="button" className="p2-tray-back" onClick={() => setTrayTool(null)} aria-label={`Назад: ${openTool.label}`}><span aria-hidden="true">‹</span><b>{openTool.caption}</b></button>
+            {openTool.kind === "pick"
+              ? <div className="p2-tray-opts" role="radiogroup" aria-label={openTool.label}>{openTool.options.map((o) => (
+                  <button key={o.id} type="button" role="radio" aria-checked={o.id === openTool.value} aria-label={o.label} disabled={openTool.disabled || o.disabled} className={`p2-tray-opt${o.id === openTool.value ? " is-on" : ""}`} onClick={() => o.id !== openTool.value && openTool.onChange(o.id)}>
+                    {o.Icon ? <span className="p2-tray-ico"><o.Icon /></span> : null}<span className="p2-tray-cap">{optName(o)}</span>
+                  </button>))}</div>
+              : <div className="p2-tray-opts" role="group" aria-label={openTool.label}>{openTool.acts.map((a) => (
+                  <button key={a.key} type="button" aria-label={a.label} disabled={a.disabled} className={`p2-tray-opt${a.danger ? " is-danger" : ""}`} onClick={() => { if (a.close) setTrayTool(null); a.run(); }}>
+                    <span className="p2-tray-ico">{a.Icon ? <a.Icon /> : <span className="p2-glyph">{a.glyph}</span>}</span><span className="p2-tray-cap">{a.caption}</span>
+                  </button>))}</div>}
+          </>
+        ) : (
+          <div className="p2-tray-tools">
+            {typing && <>{rowEls}{dropPage && <LetterPicker letters={dropLettersList} suggestion={suggestDrop(selected, dropLettersList)} sides={dropSides} disabled={Boolean(dropBlock)} label={dropLabel}
+              onPick={(l, side) => { onChange(withRowDrop(page, selectedId, l, side)); setCaretRequest({ pos: sel.start, n: Date.now() }); }} />}<span className="p2-sep" aria-hidden="true" /></>}
+            {ctx === "row" && partsGlyph && <PartsPicker glyph={partsGlyph} text={partsText} map={rowGlyphMap(glyphMap, selected)} keep={partsKeep} onToggle={togglePart} partial={Boolean(partsSaved)} />}
+            {tools.map((x) => {
+              if (x.kind === "toggle") return (
+                <button key={x.key} type="button" role="switch" aria-checked={Boolean(x.on)} aria-label={x.label} disabled={x.disabled} className={`p2-tray-tool p2-tray-tool--sw${x.on ? " is-on" : ""}`} onClick={x.onClick} data-kind={x.key}>
+                  <i className="p2-tray-dot" aria-hidden="true" /><span className="p2-tray-ico"><x.Icon /></span><span className="p2-tray-cap">{x.caption}</span>
+                </button>);
+              const cur = x.kind === "pick" ? x.options.find((o) => o.id === x.value) ?? x.options[0] : null;
+              const Ico = cur?.Icon ?? x.Icon;
+              return (
+                <button key={x.key} type="button" aria-label={x.label} aria-haspopup="true" disabled={x.disabled} className="p2-tray-tool" onClick={() => setTrayTool(x.key)} data-kind={x.key} data-value={cur?.id}>
+                  {x.mixed && <span className="p2-mixed" aria-hidden="true" />}
+                  <span className="p2-tray-ico">{Ico ? <Ico /> : <span className="p2-tray-txt">{cur ? optName(cur) : ""}</span>}</span><span className="p2-tray-cap">{x.caption}</span>
+                </button>);
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -900,19 +920,15 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
 
       <div className="propis2-main">
         {phone ? (
-        <div className="propis2-settings propis2-settings--pages" role="group" aria-label="Страницы">
-          {/* the page strip is paging and «Страница ▾» (its settings and actions are in a sheet, owner 2026-12-13) */}
-          {nav?.total > 1 && (
-            <>
+          // the phone: the top strip is only the paging; everything else is in the tray at the bottom
+          nav?.total > 1 ? (
+            <div className="propis2-settings propis2-settings--pages" role="group" aria-label="Страницы">
               <button type="button" className="p2-ib p2-tool" aria-label="Предыдущая страница" disabled={nav.index <= 0} onClick={nav.onPrev}><span className="p2-tool-ico p2-glyph">‹</span></button>
               <span className="p2-pager-pos" aria-live="polite">Стр. {nav.index + 1} из {nav.total}</span>
               <button type="button" className="p2-ib p2-tool" aria-label="Следующая страница" disabled={nav.index >= nav.total - 1} onClick={nav.onNext}><span className="p2-tool-ico p2-glyph">›</span></button>
-            </>
-          )}
-          <span className="p2-desk-fill" />
-          {locked && <span className="p2-lock" role="img" aria-label="Страница из тетради: раскладка закрыта, меняются только символы и слова"><I.IconLock /></span>}
-          <button type="button" className="p2-pagesheet-btn" onClick={() => openSheet("page")} aria-label="Настройки страницы" data-testid="propis2-page-sheet-btn"><I.IconSettings /><span>Страница</span><span className="p2-caret" aria-hidden="true">▾</span></button>
-        </div>
+              {locked && <span className="p2-lock" role="img" aria-label="Страница из тетради: раскладка закрыта, меняются только символы и слова"><I.IconLock /></span>}
+            </div>
+          ) : null
         ) : (
         <div className="propis2-settings" role="group" aria-label="Настройки страницы">
           {/* one strip for the page (owner, 2026-10-15): paging, then the paper, then what is done to the page; it scrolls on a phone */}
@@ -942,9 +958,11 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
         </div>
         )}
 
-        <div className="propis2-settings propis2-settings--row" role="group" aria-label="Набор">
-          {phone ? phoneRowEls : stripRowEls}
-        </div>
+        {!phone && (
+          <div className="propis2-settings propis2-settings--row" role="group" aria-label="Набор">
+            {stripRowEls}
+          </div>
+        )}
 
         {offerEl}
         {zoomEl(true)}
@@ -960,8 +978,8 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
           </p>}
           {keysEl}
         </div>
+        {phone && trayEl}
       </div>
-      {sheetEl}
     </div>
   );
 }

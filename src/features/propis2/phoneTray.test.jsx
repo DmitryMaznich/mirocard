@@ -7,8 +7,8 @@ import { openDb } from "@/core/db";
 import { useAppStore } from "@/core/store";
 import Propis2Home from "./Propis2Home.jsx";
 
-// Step 4 of the builder audit (owner 2026-12-13, docs/mockups/propis2-builder-2026-12-13): on a phone the strip above the keyboard keeps
-// only what types at the caret and «Строка N»; the row and the page settings open as sheets from the bottom.
+// The phone's tool tray (owner 2026-12-13, docs/mockups/propis2-builder-2026-12-13/phone-v2.html — as in Edits): one tray; a tool opens
+// its variants in the tray itself, the sheet stays in sight; a switch flips with one tap.
 vi.mock("@/core/syncApi", async (orig) => ({ ...(await orig()), pushOp: vi.fn(() => Promise.resolve()) }));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -37,7 +37,7 @@ const typeInField = async (host, value) => {
   });
 };
 
-describe("propis2 constructor on a phone: sheets", () => {
+describe("propis2 constructor on a phone: the tool tray", () => {
   let mm;
   beforeEach(() => {
     vi.spyOn(api, "get").mockRejectedValue(new Error("offline"));
@@ -48,7 +48,7 @@ describe("propis2 constructor on a phone: sheets", () => {
     return () => { window.matchMedia = mm; };
   });
 
-  it("the page settings are in the «Страница» sheet, the row settings in the «Строка N» sheet", async () => {
+  it("page tools, then the row's: a tool opens its variants in the tray, a switch flips at once", async () => {
     const db = await openDb("p2phone-" + Date.now() + Math.random());
     const host = document.createElement("div");
     document.body.appendChild(host);
@@ -56,37 +56,38 @@ describe("propis2 constructor on a phone: sheets", () => {
     await act(async () => { root.render(<Propis2Home db={db} />); await tick(); });
     await click(host.querySelector('[aria-label="Новая тетрадь"]'));
     expect(host.querySelector('[data-testid="propis2-editor"]').className).toContain("propis2-editor2--phone");
+    const tray = () => host.querySelector('[data-testid="propis2-tray"]');
+    expect(tray().getAttribute("aria-label")).toBe("Страница"); // no row chosen: the page's tools, no tabs
+    expect(tray().querySelector('[role="tablist"]')).toBeNull();
 
-    // no page setting on the screen until the sheet is open
-    expect(host.querySelector('[aria-label="Тип бумаги"]')).toBeNull();
-    await click(host.querySelector('[data-testid="propis2-page-sheet-btn"]'));
-    const sheet = () => host.querySelector('[data-testid="propis2-sheet"]');
-    expect(sheet()).not.toBeNull();
-    expect(sheet().querySelector('[aria-label="Тип бумаги"]')).not.toBeNull();
-    expect(sheet().querySelector('[aria-label="Формат"]')).not.toBeNull();
-    // a toggle is a switch: its state is aria-checked
-    const after = () => sheet().querySelector('[role="switch"][aria-label="Строка для письма после каждой строки"]');
+    // «Бумага»: its variants replace the tools; a pick applies, the variants stay; «‹» goes back
+    await click(tray().querySelector('button[aria-label="Тип бумаги"]'));
+    const opts = () => tray().querySelector('[role="radiogroup"][aria-label="Тип бумаги"]');
+    expect(opts()).not.toBeNull();
+    const other = [...opts().querySelectorAll('[role="radio"]')].find((b) => b.getAttribute("aria-checked") === "false" && !b.disabled);
+    await click(other);
+    expect(other.getAttribute("aria-checked")).toBe("true");
+    expect(opts()).not.toBeNull();
+    await click(tray().querySelector(".p2-tray-back"));
+    expect(opts()).toBeNull();
+
+    // a switch: one tap, its state in aria-checked
+    const after = () => tray().querySelector('[role="switch"][aria-label="Строка для письма после каждой строки"]');
     expect(after().getAttribute("aria-checked")).toBe("false");
     await click(after());
     expect(after().getAttribute("aria-checked")).toBe("true");
-    // the last page cannot be deleted from the editor
-    expect(sheet().querySelector('[aria-label="Удалить страницу из тетради"]').disabled).toBe(true);
-    await click(sheet().querySelector('[aria-label="Закрыть"]'));
-    expect(sheet()).toBeNull();
 
-    // above the keyboard: what types at the caret, and «Строка» — off until a row is chosen
-    const rowBtn = () => host.querySelector('[data-testid="propis2-row-sheet-btn"]');
-    expect(rowBtn().disabled).toBe(true);
-    expect(host.querySelector('button[aria-label="Повтор"]')).toBeNull(); // the row settings left the strip
+    // «Страницы»: the last page cannot be deleted from the editor
+    await click(tray().querySelector('button[aria-label="Страницы тетради"]'));
+    expect(tray().querySelector('[aria-label="Удалить страницу из тетради"]').disabled).toBe(true);
+    await click(tray().querySelector(".p2-tray-back"));
+
+    // a row chosen while typing: the insert tools and the row's tools
     await typeInField(host, "мама");
-    expect(rowBtn().disabled).toBe(false);
-    expect(rowBtn().textContent).toContain("Строка 1");
-    await click(rowBtn());
-    expect(sheet().querySelector('[data-testid="propis2-row-panel"]')).not.toBeNull();
-    expect(sheet().querySelector('[role="radiogroup"][aria-label="Повтор"]')).not.toBeNull();
-    // a tap on the dimmed page closes it
-    await click(host.querySelector(".p2-sheet-bg"));
-    expect(sheet()).toBeNull();
+    expect(tray().getAttribute("aria-label")).toBe("Строка 1");
+    expect(tray().querySelector('[aria-label="Вставить текст из буфера обмена"]')).not.toBeNull();
+    await click(tray().querySelector('button[aria-label="Повтор"]'));
+    expect(tray().querySelector('[role="radiogroup"][aria-label="Повтор"]')).not.toBeNull();
 
     await act(async () => { root.unmount(); await tick(300); });
     host.remove();

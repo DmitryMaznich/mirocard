@@ -102,7 +102,6 @@ export const IconDuplicate = () => S(<><rect x="8" y="8" width="12" height="12" 
 // a clipboard with lines of text: «Вставить» (paste the copied text)
 export const IconPaste = () => S(<><path d="M9 4.5H7a2 2 0 00-2 2V19a2 2 0 002 2h10a2 2 0 002-2V6.5a2 2 0 00-2-2h-2" /><rect x="9" y="3" width="6" height="3.5" rx="1" /><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4" /></>);
 export const IconTrash = () => S(<><path d="M4 7h16M10 7V4.5h4V7M6.5 7l1 13h9l1-13" /><path d="M10 11v6M14 11v6" /></>);
-export const IconSettings = () => S(<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>); // sliders: the settings of a row / a page (phone sheets)
 export const IconWarn = () => S(<><path d="M12 3.5L2.8 19.5h18.4z" /><path d="M12 10v4.5" /><circle cx="12" cy="17.2" r=".6" fill="currentColor" /></>);
 
 // ---- the element «крючок» and its copies, for the row options below ----------------------------------------------------------
