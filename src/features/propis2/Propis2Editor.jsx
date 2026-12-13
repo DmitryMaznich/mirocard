@@ -499,6 +499,9 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   // the phone opens «по странице»: the whole sheet in sight (owner, 2026-12-13); not kept on the device — a pinch still is
   const wholeOnce = useRef(false);
   useEffect(() => { if (phone && zoom.canWhole && !wholeOnce.current) { wholeOnce.current = true; zoom.toWhole(false); } }, [phone, zoom.canWhole]); // eslint-disable-line react-hooks/exhaustive-deps
+  // typing on a phone: never smaller than the screen's width — «по странице» is worked out from the canvas height, and the keyboard
+  // leaves a strip of it: the sheet shrank to nothing (owner, 2026-12-13). Not kept on the device.
+  useEffect(() => { if (phone && typing && zoom.z < 0.99) zoom.fit(false); }, [phone, typing]); // eslint-disable-line react-hooks/exhaustive-deps
   const atWhole = Math.abs(zoom.z - (zoom.canWhole ? zoom.wholeZ : 1)) < 0.01;
   // the page is chosen when no row is: the tray shows the page's tools; the sheet bigger than the canvas — the frame goes round the canvas
   const pageSel = !selected;
@@ -514,6 +517,13 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
     if (!mark) return;
     const c = col.getBoundingClientRect();
     const r = mark.getBoundingClientRect();
+    // a phone while typing: the caret's row in the middle of what the keyboard leaves (owner, 2026-12-13)
+    if (phone && typing && mark.getAttribute("data-overlay") === "caret") {
+      col.scrollTop += r.top + r.height / 2 - (c.top + c.height / 2);
+      if (r.left < c.left + 16) col.scrollLeft -= c.left + 16 - r.left;
+      else if (r.right > c.right - 16) col.scrollLeft += r.right - (c.right - 16);
+      return;
+    }
     const pad = 16;
     const below = 28; // a little more room under the caret: the next row shows too
     if (r.top < c.top + pad) col.scrollTop -= c.top + pad - r.top;
@@ -526,7 +536,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   };
   const keepRef = useRef(keepInView);
   useEffect(() => { keepRef.current = keepInView; });
-  useEffect(() => { keepRef.current(); }, [overlays, keyboard.open, keyboard.height]);
+  useEffect(() => { keepRef.current(); }, [overlays, keyboard.open, keyboard.height, zoom.z]);
   useEffect(() => {
     const col = wrapRef.current;
     if (!col || typeof ResizeObserver === "undefined") return undefined;
