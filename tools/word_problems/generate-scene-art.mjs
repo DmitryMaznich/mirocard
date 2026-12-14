@@ -89,6 +89,13 @@ painted in the same soft gouache picture-book manner (not glossy, not 3D), with 
 border.` },
 };
 
+// Portraits of the two children of the stickers scene (owner 2026-12-14: «подруга» is too hard a word; two named
+// children with a face each). Drawn on flat white, cut into a circle that sits over each mat's name card.
+const PORTRAIT = `This is a PORTRAIT sprite: one child, head and shoulders only, facing the viewer, centred, the head
+filling about 60% of the picture height, on a perfectly flat, uniform pure white (#FFFFFF) background with no shadow,
+no gradient and no other objects. Calm, friendly, neutral face with a slight closed-mouth smile, eyes looking at the
+viewer, no exaggerated cartoon features, no big anime eyes, realistic child proportions. Plain one-colour clothes with
+no print, no text and no logos. It will be shown small (about 80 pixels) in a circle, so the face must read clearly.`;
 function refPart(file) {
   const p = path.join(RAW, file);
   return { inline_data: { mime_type: p.endsWith(".jpg") ? "image/jpeg" : "image/png", data: fs.readFileSync(p).toString("base64") } };
