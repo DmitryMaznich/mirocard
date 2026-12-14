@@ -36,7 +36,17 @@ export function sceneSVG({ scene, op, a, b }, urls) {
   }
   const badges = finals.map(([x, y], i) => `<g class="wq-bd" style="${T(x, y - I.h * k / 2)};transition-delay:${0.9 + i * 0.35}s"><circle r="10.5" fill="#fff" stroke="#2f7d72" stroke-width="2"/><text y="4.6" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#1d2a3a">${i + 1}</text></g>`).join("");
   const img = name => urls[name] ? `<image href="${esc(urls[name])}" width="400" height="200" preserveAspectRatio="none"/>` : "";
-  const names = (S.names ?? []).map(([x, y, t]) => `<rect x="${x - 34}" y="${y - 13}" width="68" height="20" rx="5" fill="#fffdf8" stroke="#d8c8ae" stroke-width="1.2"/><text x="${x}" y="${y + 2}" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#3b3024">${esc(t)}</text>`).join("");
+  // name plaques over the mats' white cards; with a portrait: a round face on the left, the name on the right
+  const names = (S.names ?? []).map(([x, y, t, face]) => {
+    const pic = face && urls[face];
+    const txt = (tx, fs) => `<text x="${tx}" y="${y + fs * 0.36}" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="${fs}" fill="#3b3024">${esc(t)}</text>`;
+    if (!pic) return `<rect x="${x - 34}" y="${y - 13}" width="68" height="22" rx="5" fill="#fffdf8" stroke="#d8c8ae" stroke-width="1.2"/>${txt(x, 13)}`;
+    const id = `wq-face-${face}`;
+    return `<rect x="${x - 48}" y="${y - 19}" width="96" height="38" rx="19" fill="#fffdf8" stroke="#d8c8ae" stroke-width="1.2"/>`
+      + `<clipPath id="${id}"><circle cx="${x - 29}" cy="${y}" r="16"/></clipPath>`
+      + `<image href="${esc(pic)}" x="${x - 45}" y="${y - 16}" width="32" height="32" clip-path="url(#${id})"/>`
+      + `<circle cx="${x - 29}" cy="${y}" r="16" fill="none" stroke="#d8c8ae" stroke-width="1"/>${txt(x + 12, 14)}`;
+  }).join("");
   return `<svg viewBox="0 0 400 200" aria-hidden="true"><rect width="400" height="200" fill="#efe9dd"/>${img(S.bg)}${names}${ghs.join("")}${its.join("")}${S.front ? img(S.front) : ""}${badges}</svg>`;
 }
 
@@ -50,4 +60,4 @@ export function playScene(el, phase) {
   });
 }
 
-export const scenePictures = scene => { const S = SCENES[scene]; return [S.bg, S.front, S.item].filter(Boolean); };
+export const scenePictures = scene => { const S = SCENES[scene]; return [S.bg, S.front, S.item, ...(S.names ?? []).map(n => n[3])].filter(Boolean); };
