@@ -853,3 +853,17 @@ button.p2-warn.is-open { box-shadow: inset 0 -3px 0 #b91c1c; }
 .p2-tray-lab { display: flex; align-items: center; gap: 6px; padding: 0 12px 2px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #8a6a00; }
 .p2-tray-lab i { width: 10px; height: 10px; border: 2px solid #f2b705; border-radius: 3px; background: #fff2b8; flex: 0 0 auto; }
 .p2-tray-tool.is-danger { color: var(--p2-red, #d0453a); }
+/* a style variant shown by its handwriting (Propis2StyleSample): no caption, the sample alone */
+.p2-tray-ico--sample { height: 34px; }
+.p2-tray-ico--sample svg { width: auto; height: auto; max-height: 40px; }
+.p2-tray-opt:has(.p2-tray-ico--sample) { min-width: 50px; padding: 4px 6px; }
+/* a chosen row without the keyboard (owner, 2026-12-14: no scrolling for a tool): its settings in the first line, ↑ ↓ copy delete in the
+   second, in the same columns; with the keyboard the tray stays one line (the sheet above it is short) and its tools get narrower */
+.p2-tray-tools--grid { display: grid; grid-template-columns: repeat(var(--p2-cols, 5), minmax(0, 1fr)); row-gap: 2px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.p2-tray-tools--grid > * { min-width: 0; max-width: none; }
+.p2-tray-tools--grid > [data-kind="up"] { grid-column-start: 1; }
+.p2-tray--typing .p2-tray-tools { gap: 0; padding: 0 4px; }
+.p2-tray--typing .p2-tray-tool, .p2-tray--typing .p2-tray-tools .p2-ib.p2-tool { min-width: 50px; padding-left: 2px; padding-right: 2px; font-size: 10.5px; }
+.p2-tray--typing .p2-tray-tools .p2-ib.p2-tool .p2-cap { font-size: 10.5px; }
+.p2-tray-tool .p2-tray-ico--sample { height: 24px; }
+.p2-tray-tool .p2-tray-ico--sample svg { max-height: 24px; max-width: 46px; }

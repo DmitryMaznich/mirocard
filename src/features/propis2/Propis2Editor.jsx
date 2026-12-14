@@ -1,6 +1,7 @@
 import { fourLinePaper } from "@/handwriting/fourLinePapers.js";
 import { isPrintPaper } from "@/handwriting/printPapers.js";
 import { scriptOf } from "@/topics/renderers/propis2/myLanguages.js";
+import Propis2StyleSample from "./Propis2StyleSample.jsx";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useCanvasZoom } from "./useCanvasZoom";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
@@ -761,12 +762,15 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   // moment. While typing the tray stands above the keyboard: the insert tools first, then the row's; its buttons keep the field's focus.
   // Without the keyboard it is at the bottom, with «Страница / Строка N» above it. (13.12 morning: bottom sheets — they hid the page.)
   const tool = (key, o) => ({ key, kind: "pick", ...o });
+  // the styles as their own handwriting (Propis2StyleSample), not as names: all of a language's styles fit the tray at once (owner, 2026-12-14)
+  const sampleScript = language?.alphabet ? scriptOf(language) : "cyrillic";
+  const rowStyleSamples = rowStyleOptions.map((o) => ({ ...o, sample: <Propis2StyleSample map={glyphMap?.styles?.get(o.id) ?? glyphMap} script={sampleScript} /> }));
   const rowTools = !selected ? [] : [
     ...(selected.kind !== "blank" && !rowIsElement ? [{ key: "text", kind: "toggle", caption: t("propis2.text"), label: t("propis2.rowAsText"), on: selected.kind === "passage", disabled: locked, onClick: () => setRowAsText(selected.kind !== "passage"), Icon: I.IconTabText }] : []),
     tool("repeat", { caption: t("propis2.copies"), label: t("propis2.repeat"), value: rowOpts ? repeatChoice(rowOpts) : "all", disabled: !rowEditable, mixed: rowMixed.repeat, onChange: (id) => setRowSetting("repeat", id), options: REPEAT_OPTS }),
     tool("dots", { caption: t("propis2.dots"), label: t("propis2.redDots"), value: rowOpts?.dots === "strokes" && !rowSingle ? "all" : rowOpts?.dots ?? "all", disabled: !rowEditable, mixed: rowMixed.dots, onChange: (id) => setRowSetting("dots", id), options: dotOpts }),
     tool("ink", { caption: t("propis2.inkCap"), label: t("propis2.ink"), value: rowSetting(selected, "ink", glyphMap), disabled: locked || selected.kind === "blank", mixed: rowMixed.ink, onChange: (id) => setRowSetting("ink", id), options: inkOptions }),
-    ...(styles && rowStyleOptions.length > 1 ? [tool("style", { caption: t("propis2.rowStyle"), label: t("propis2.rowStyle"), value: rowStyleValue, disabled: locked || selected.kind === "blank" || rowIsElement, mixed: rowMixed.style, onChange: (id) => setRowSetting("style", id), options: rowStyleOptions })] : []),
+    ...(styles && rowStyleOptions.length > 1 ? [tool("style", { caption: t("propis2.styleCap"), label: t("propis2.rowStyle"), value: rowStyleValue, disabled: locked || selected.kind === "blank" || rowIsElement, mixed: rowMixed.style, onChange: (id) => setRowSetting("style", id), options: rowStyleSamples })] : []),
     ...(typing ? [] : [
       { key: "up", kind: "act", label: t("propis2.rowUp"), caption: t("propis2.up"), Icon: I.IconUp, disabled: selectedIndex === 0, run: () => setRows(moveRow(page.rows, selectedIndex, -1)) },
       { key: "down", kind: "act", label: t("propis2.rowDown"), caption: t("propis2.down"), Icon: I.IconDown, disabled: selectedIndex === page.rows.length - 1, run: () => setRows(moveRow(page.rows, selectedIndex, 1)) },
@@ -804,6 +808,9 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const tools = ctx === "row" ? rowTools : pageTools;
   const openTool = tools.find((x) => x.key === trayTool) ?? null;
   const optName = (o) => o.short ?? o.text ?? o.label;
+  // a chosen row without the keyboard: two lines in the same columns — what the row is (its settings) above, ↑ ↓ copy delete below
+  const trayGrid = ctx === "row" && !typing;
+  const trayCols = Math.max(4, tools.filter((x) => x.kind !== "act").length + (englishElements && elementsFit && !locked ? 1 : 0) + (partsGlyph ? 1 : 0));
   const trayEl = (
     <div className={`p2-tray${typing ? " p2-tray--typing" : ""}`} role="toolbar" aria-label={ctx === "row" ? `Строка ${rowNo}` : "Страница"} data-testid="propis2-tray" onMouseDown={keepFocus}>
       {/* what the tools below are about: the chosen row / text, or the page — with the yellow mark of the selection on the sheet */}
@@ -816,11 +823,11 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
       <div className="p2-tray-row">
         {openTool ? (
           <>
-            <button type="button" className="p2-tray-back" onClick={() => setTrayTool(null)} aria-label={`Назад: ${openTool.label}`}><span aria-hidden="true">‹</span><b>{openTool.caption}</b></button>
+            <button type="button" className="p2-tray-back" onClick={() => setTrayTool(null)} aria-label={`Назад: ${openTool.label}`}><span aria-hidden="true">‹</span>{!openTool.options?.[0]?.sample && <b>{openTool.caption}</b>}</button>
             {openTool.kind === "pick"
               ? <div className="p2-tray-opts" role="radiogroup" aria-label={openTool.label}>{openTool.options.map((o) => (
                   <button key={o.id} type="button" role="radio" aria-checked={o.id === openTool.value} aria-label={o.label} disabled={openTool.disabled || o.disabled} className={`p2-tray-opt${o.id === openTool.value ? " is-on" : ""}`} onClick={() => o.id !== openTool.value && openTool.onChange(o.id)}>
-                    {o.Icon ? <span className="p2-tray-ico"><o.Icon /></span> : null}<span className="p2-tray-cap">{optName(o)}</span>
+                    {o.sample ? <span className="p2-tray-ico p2-tray-ico--sample">{o.sample}</span> : <>{o.Icon ? <span className="p2-tray-ico"><o.Icon /></span> : null}<span className="p2-tray-cap">{optName(o)}</span></>}
                   </button>))}</div>
               : <div className="p2-tray-opts" role="group" aria-label={openTool.label}>{openTool.acts.map((a) => (
                   <button key={a.key} type="button" aria-label={a.label} disabled={a.disabled} className={`p2-tray-opt${a.danger ? " is-danger" : ""}`} onClick={() => { if (a.close) setTrayTool(null); a.run(); }}>
@@ -828,7 +835,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
                   </button>))}</div>}
           </>
         ) : (
-          <div className="p2-tray-tools">
+          <div className={`p2-tray-tools${trayGrid ? " p2-tray-tools--grid" : ""}`} style={trayGrid ? { "--p2-cols": trayCols } : undefined}>
             {(typing || (englishElements && elementsFit && !locked)) && elementPicker}
             {typing && <>{pasteButton}{dropPage && <LetterPicker letters={dropLettersList} suggestion={suggestDrop(selected, dropLettersList)} sides={dropSides} disabled={Boolean(dropBlock)} label={dropLabel}
               onPick={(l, side) => { onChange(withRowDrop(page, selectedId, l, side)); setCaretRequest({ pos: sel.start, n: Date.now() }); }} />}<span className="p2-sep" aria-hidden="true" /></>}
@@ -847,7 +854,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
               return (
                 <button key={x.key} type="button" aria-label={x.label} aria-haspopup="true" disabled={x.disabled} className="p2-tray-tool" onClick={() => setTrayTool(x.key)} data-kind={x.key} data-value={cur?.id}>
                   {x.mixed && <span className="p2-mixed" aria-hidden="true" />}
-                  <span className="p2-tray-ico">{Ico ? <Ico /> : <span className="p2-tray-txt">{cur ? optName(cur) : ""}</span>}</span><span className="p2-tray-cap">{x.caption}</span>
+                  <span className={`p2-tray-ico${cur?.sample ? " p2-tray-ico--sample" : ""}`}>{cur?.sample ?? (Ico ? <Ico /> : <span className="p2-tray-txt">{cur ? optName(cur) : ""}</span>)}</span><span className="p2-tray-cap">{x.caption}</span>
                 </button>);
             })}
           </div>
