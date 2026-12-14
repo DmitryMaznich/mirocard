@@ -420,12 +420,10 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       expect(tiles.every(tile => tile.dataset.tile.startsWith("eng-"))).toBe(true);
       await click(picker.querySelector('[data-tile="eng-descender-rhythm"]'));
       expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э115}");
-      const toggle = () => panel.querySelector('.p2-repeat-switch[role="switch"]');
+      // a phone and a portrait tablet: «Соединять повторы» is «Слитно» at the end of «Копии» (the tray's variants / the picker's list)
+      await click(panel.querySelector('button[aria-label="Повтор"]'));
+      const toggle = () => document.querySelector('[data-testid="propis2-join-repeats"][role="switch"]');
       expect(toggle().getAttribute("aria-checked")).toBe("true");
-      if (phone) {
-        await click(panel.querySelector('button[aria-label="Повтор"]'));
-        expect(toggle().getAttribute("aria-checked")).toBe("true");
-      }
       await click(toggle());
       expect(toggle().getAttribute("aria-checked")).toBe("false");
       await click(host.querySelector(".back-btn"));
@@ -456,7 +454,8 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
         field.dispatchEvent(new Event("input", { bubbles: true }));
         await tick();
       });
-      const toggle = () => host.querySelector('.p2-repeat-switch[role="switch"]');
+      await click(host.querySelector('button[aria-label="Повтор"]'));
+      const toggle = () => document.querySelector('[data-testid="propis2-join-repeats"][role="switch"]');
       expect(toggle().getAttribute("aria-checked")).toBe("false");
       await click(toggle());
       expect(toggle().getAttribute("aria-checked")).toBe("true");

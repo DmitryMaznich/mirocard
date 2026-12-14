@@ -853,3 +853,37 @@ button.p2-warn.is-open { box-shadow: inset 0 -3px 0 #b91c1c; }
 .p2-tray-lab { display: flex; align-items: center; gap: 6px; padding: 0 12px 2px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #8a6a00; }
 .p2-tray-lab i { width: 10px; height: 10px; border: 2px solid #f2b705; border-radius: 3px; background: #fff2b8; flex: 0 0 auto; }
 .p2-tray-tool.is-danger { color: var(--p2-red, #d0453a); }
+/* a style variant shown by its handwriting (Propis2StyleSample): no caption, the sample alone */
+.p2-tray-ico--sample { height: 34px; }
+.p2-tray-ico--sample svg { width: auto; height: auto; max-height: 40px; }
+.p2-tray-opt:has(.p2-tray-ico--sample) { min-width: 50px; padding: 4px 6px; }
+/* a chosen row without the keyboard (owner, 2026-12-14: no scrolling for a tool): its settings in the first line, ↑ ↓ copy delete in the
+   second, in the same columns; with the keyboard the tray stays one line (the sheet above it is short) and its tools get narrower */
+.p2-tray-tools--grid { display: grid; grid-template-columns: repeat(var(--p2-cols, 5), minmax(0, 1fr)); row-gap: 2px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.p2-tray-tools--grid > * { min-width: 0; max-width: none; }
+.p2-tray-tools--grid > [data-kind="up"] { grid-column-start: 1; }
+.p2-tray--typing .p2-tray-tools { gap: 0; padding: 0 4px; }
+.p2-tray--typing .p2-tray-tool, .p2-tray--typing .p2-tray-tools .p2-ib.p2-tool { min-width: 50px; padding-left: 2px; padding-right: 2px; font-size: 10.5px; }
+.p2-tray--typing .p2-tray-tools .p2-ib.p2-tool .p2-cap { font-size: 10.5px; }
+.p2-tray-tool .p2-tray-ico--sample { height: 24px; }
+.p2-tray-tool .p2-tray-ico--sample svg { max-height: 24px; max-width: 46px; }
+/* «Слитно» in «Копии»: a switch, not one more choice — no frame, a tick in the corner while on */
+.p2-tray-opts .p2-sep { flex: 0 0 auto; width: 1px; height: 40px; margin: 0 4px; background: var(--p2-line); }
+.p2-tray-opt--join.is-on { border-color: transparent; }
+.p2-tray-opt--join.is-on::after { content: "✓"; position: absolute; top: 2px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--p2-teal, #4a9b8f); color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
+.p2-tray-opt--join .p2-tray-ico--sample { height: 24px; }
+.p2-tray-opt--join .p2-tray-ico--sample svg { max-height: 24px; max-width: 58px; }
+.p2-tray-opts:has(.p2-tray-opt--join) { padding: 0 4px; gap: 0; -webkit-mask-image: none; mask-image: none; }
+.p2-tray-opts:has(.p2-tray-opt--join) .p2-tray-opt { min-width: 52px; padding-inline: 3px; font-size: 10.5px; }
+.p2-tray-opts:has(.p2-tray-opt--join) .p2-sep { margin: 0 2px; }
+/* a portrait tablet's pickers: a writing style by its handwriting, «Слитно» under «Копии» (owner, 2026-12-14: as on the phone) */
+.p2-tool-ico--sample { gap: 2px; }
+.p2-tool-ico--sample .p2-style-sample { max-height: 24px; max-width: 46px; width: auto; height: auto; }
+.p2-pick-opt--sample { width: auto; min-width: 64px; padding: 4px 10px; }
+.p2-pick-opt--sample .p2-style-sample, .p2-pick-sample .p2-style-sample { width: auto; height: auto; max-height: 34px; }
+.p2-pick-div { height: 1px; margin: 2px 4px; background: var(--p2-line); }
+.p2-pick-toggle { width: auto; height: auto; min-height: 44px; padding: 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 11px/1.1 inherit; color: var(--p2-ink); }
+.p2-pick-toggle .p2-pick-sample { display: grid; place-items: center; height: 26px; }
+.p2-pick-toggle .p2-pick-sample svg { max-height: 24px; max-width: 64px; }
+.p2-pick-toggle.is-on { box-shadow: none; }
+.p2-pick-toggle.is-on::after { content: "✓"; position: absolute; top: 2px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--p2-teal, #4a9b8f); color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
