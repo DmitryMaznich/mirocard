@@ -286,7 +286,6 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const sceneEl = (
     <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
       <div ref={sceneRef} dangerouslySetInnerHTML={{ __html: svg }} />
-      <span className={cx("chip")}>{phase === "after" ? "Стало" : "Было"}</span>
       <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
     </div>
   );
