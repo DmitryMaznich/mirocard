@@ -65,7 +65,7 @@ describe("Latin ready notebooks: the Nelson joins", () => {
 describe("Latin ready notebooks: the steps after the New Nelson copymasters", () => {
   it("six notebooks: patterns and letters, joins in words, consonants, vowels, themed words, sentences and poems", () => {
     expect(series.map((k) => k.title)).toEqual(["Patterns, Letters and Numbers", "Joins in Words", "Consonant Blends and Digraphs", "Vowel Sounds", "Themed Words", "Sentences and Poems"]);
-    expect(allKits.map((k) => k.id)).toEqual(["en-join-1", "en-join-2", "en-join-3", "en-join-4", ...series.map((k) => k.id)]);
+    expect(allKits.map((k) => k.id)).toEqual(["en-us-warmup", "en-join-1", "en-join-2", "en-join-3", "en-join-4", ...series.map((k) => k.id)]);
   });
 
   it("every page fills the British A5 page, and every row fits its line and is written in letters the style has", () => {
@@ -91,5 +91,27 @@ describe("Latin ready notebooks: the steps after the New Nelson copymasters", ()
     const { pages } = kitToLibraryItems(first);
     expect(pages[0].style).toBe("british_joined");
     expect(pages[1].style).toBeUndefined();
+  });
+});
+
+it("opens the American warm-up with two sizes of each pattern and blank practice rows", () => {
+  const warmup = allKits.find(k => k.id === "en-us-warmup");
+  expect(warmup.style).toBe("playwrite_us_trad");
+  const { pages } = kitToLibraryItems(warmup);
+  const map = glyphMapOf(languageView(deck, "en", warmup.style));
+  expect(pages).toHaveLength(2);
+  const patterns = [
+    ["eng-inverted-loops-large", "eng-inverted-loops-small"],
+    ["eng-open-ovals-large", "eng-open-ovals-small"],
+  ];
+  pages.forEach((page, index) => {
+    const [large, small] = patterns[index];
+    expect(page.gridKind).toBe("en_us");
+    expect(page.rows.slice(0, 8).map(row => row.kind === "blank" ? null : [row.text, row.repeat])).toEqual([
+      [large, "all"], [large, "fade"], [small, "all"], [small, "fade"],
+      [large, "one"], null, [small, "one"], null,
+    ]);
+    expect(page.rows.length).toBeLessThanOrEqual(rowsPerPage(page));
+    expect(analyzePage(page, map).problems).toBe(0);
   });
 });

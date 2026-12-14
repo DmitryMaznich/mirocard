@@ -403,7 +403,10 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       await click(elementButtons().find(b => !b.disabled));
       const picker = document.querySelector('[role="dialog"][aria-label="Элементы"]');
       const tiles = [...picker.querySelectorAll("[data-tile]")];
-      expect(tiles).toHaveLength(14);
+      expect(tiles).toHaveLength(18);
+      expect(tiles.slice(-4).map(tile => tile.dataset.tile)).toEqual([
+        "eng-inverted-loops-large", "eng-inverted-loops-small", "eng-open-ovals-large", "eng-open-ovals-small",
+      ]);
       expect(tiles.every(tile => tile.querySelector("svg path"))).toBe(true);
       expect(tiles.every(tile => tile.dataset.tile.startsWith("eng-"))).toBe(true);
       await click(picker.querySelector('[data-tile="eng-bowls"]'));

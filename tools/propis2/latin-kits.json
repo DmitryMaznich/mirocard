@@ -3,6 +3,26 @@
   "page": { "gridKind": "en_gb", "format": "a5" },
   "kits": [
     {
+      "id": "en-us-warmup",
+      "title": "Playwrite US Trad Warm-up",
+      "group": "Разминка",
+      "style": "playwrite_us_trad",
+      "page": { "gridKind": "en_us" },
+      "description": "Перевёрнутые петли и открытые овалы. Обведите крупный и мелкий узоры, затем продолжите их самостоятельно.",
+      "pages": [
+        {
+          "title": "Перевёрнутые петли",
+          "pattern": ["eng-inverted-loops-large", "eng-inverted-loops-small"],
+          "copy": ["eng-inverted-loops-large", "eng-inverted-loops-small"]
+        },
+        {
+          "title": "Открытые овалы",
+          "pattern": ["eng-open-ovals-large", "eng-open-ovals-small"],
+          "copy": ["eng-open-ovals-large", "eng-open-ovals-small"]
+        }
+      ]
+    },
+    {
       "id": "en-join-1",
       "title": "Join 1: diagonal to a short letter",
       "group": "Соединения",

@@ -5,12 +5,15 @@
     "eng-undercurve": 101, "eng-downcurve": 102, "eng-overcurve": 103, "eng-diagonal": 104,
     "eng-open-oval": 105, "eng-oval": 106, "eng-small-loop": 107, "eng-upper-loop": 108,
     "eng-lower-left": 109, "eng-lower-right": 110,
-    "eng-bowls": 111, "eng-arches": 112, "eng-loop-rhythm": 113, "eng-high-join": 114
+    "eng-bowls": 111, "eng-arches": 112, "eng-loop-rhythm": 113, "eng-high-join": 114,
+    "eng-inverted-loops-large": 115, "eng-inverted-loops-small": 116,
+    "eng-open-ovals-large": 117, "eng-open-ovals-small": 118
   },
   "groups": [
     { "title": "Базовые движения", "ids": ["eng-undercurve", "eng-downcurve", "eng-overcurve", "eng-diagonal"] },
     { "title": "Овалы и петли", "ids": ["eng-open-oval", "eng-oval", "eng-small-loop", "eng-upper-loop", "eng-lower-left", "eng-lower-right"] },
-    { "title": "Ритм без отрыва", "ids": ["eng-bowls", "eng-arches", "eng-loop-rhythm", "eng-high-join"] }
+    { "title": "Ритм без отрыва", "ids": ["eng-bowls", "eng-arches", "eng-loop-rhythm", "eng-high-join"] },
+    { "title": "Разминка · два размера", "ids": ["eng-inverted-loops-large", "eng-inverted-loops-small", "eng-open-ovals-large", "eng-open-ovals-small"] }
   ],
   "glyphs": [
     { "label": "eng-undercurve", "labelRu": "Подъём снизу", "strokes": [{ "d": "M 0 62 C 26 62 54 38 73 12" }] },
@@ -26,6 +29,10 @@
     { "label": "eng-bowls", "labelRu": "Цепочка нижних дуг", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 62 C 25 62 49 35 65 12 C 59 24 47 45 46 54 C 45 60 52 62 65 62" }] },
     { "label": "eng-arches", "labelRu": "Цепочка верхних дуг", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 62 C 20 62 34 36 52 20 C 62 11 73 8 74 16 C 75 23 57 46 57 55 C 57 60 61 62 72 62" }] },
     { "label": "eng-loop-rhythm", "labelRu": "Высокая и малая петли", "repeatContinuous": true, "strokes": [{ "d": "M 0 62 C 24 62 64 18 90 -11 C 103 -26 108 -38 98 -38 C 88 -38 82 -26 74 -11 C 62 12 47 39 46 52 C 45 60 51 62 60 62 C 80 62 111 38 119 23 C 124 12 118 9 111 15 C 103 22 90 42 91 53 C 92 61 103 62 121 62" }] },
-    { "label": "eng-high-join", "labelRu": "Верхняя связка", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 13 C 14 13 26 18 37 15 C 48 12 61 10 61 16 C 59 35 30 62 21 62 C 10 62 12 50 19 39 C 29 22 55 13 74 13" }] }
+    { "label": "eng-high-join", "labelRu": "Верхняя связка", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 13 C 14 13 26 18 37 15 C 48 12 61 10 61 16 C 59 35 30 62 21 62 C 10 62 12 50 19 39 C 29 22 55 13 74 13" }] },
+    { "label": "eng-inverted-loops-large", "labelRu": "Перевёрнутые петли · крупные", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 12 C 18 12 35 27 38 47 C 40 58 34 64 28 61 C 21 57 25 43 34 31 C 46 15 57 12 70 12" }] },
+    { "label": "eng-inverted-loops-small", "labelRu": "Перевёрнутые петли · мелкие", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 31 C 11.16 31 21.7 40.3 23.56 52.7 C 24.8 59.52 21.08 63.24 17.36 61.38 C 13.02 58.9 15.5 50.22 21.08 42.78 C 28.52 32.86 35.34 31 43.4 31" }] },
+    { "label": "eng-open-ovals-large", "labelRu": "Открытые овалы · крупные", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 26 C 5 13 -7 10 -16 15 C -27 20 -37 36 -37 48 C -37 57 -32 62 -23 62 C -3 62 40 39 45 26" }] },
+    { "label": "eng-open-ovals-small", "labelRu": "Открытые овалы · мелкие", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 39.68 C 3.1 31.62 -4.34 29.76 -9.92 32.86 C -16.74 35.96 -22.94 45.88 -22.94 53.32 C -22.94 58.9 -19.84 62 -14.26 62 C -1.86 62 24.8 47.74 27.9 39.68" }] }
   ]
 }
