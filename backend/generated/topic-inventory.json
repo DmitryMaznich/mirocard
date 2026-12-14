@@ -1533,37 +1533,37 @@
         "ru": "Чтение: Короткие рассказы",
         "en": "Reading: Short Stories"
       },
-      "version": "2.0.6",
+      "version": "2.0.7",
       "renderer": "reading",
       "sources": [
-        "public/decks/reading_short_stories_v2.0.6.zip",
+        "public/decks/reading_short_stories_v2.0.7.zip",
         "src/topics/renderers/reading"
       ],
       "bundle": {
-        "version": "2.0.6",
-        "url": "./decks/reading_short_stories_v2.0.6.zip",
+        "version": "2.0.7",
+        "url": "./decks/reading_short_stories_v2.0.7.zip",
         "title": {
           "ru": "Чтение: Короткие рассказы",
           "en": "Reading: Short Stories"
         },
-        "description": "Первая ступень — 15 микрорассказов по 4–5 предложений с четырьмя постоянными героями и двумя иллюстрациями. Рассказы идут по трём уровням: цепочка действий, проблема и решение, двое участников. Сначала лёгкие вопросы на поиск ответа в тексте, затем вопросы на понимание того же события и вопрос для разговора со взрослым. Прежние 12 рассказов доступны отдельно.",
+        "description": "Короткие иллюстрированные рассказы по 4–5 предложений. В чтении ребёнок отвечает на вопросы о событиях. В тренировке форм он выбирает слово для предложения по знакомому кадру. Прежние рассказы подлиннее доступны отдельно.",
         "renderer": "reading",
-        "modes": 2,
-        "cards": 0
+        "modes": 3,
+        "cards": 8
       },
       "builtin": false,
       "catalogEntry": {
         "id": "reading_short_stories",
-        "version": "2.0.6",
+        "version": "2.0.7",
         "title": {
           "ru": "Чтение: Короткие рассказы",
           "en": "Reading: Short Stories"
         },
         "description": {
-          "ru": "Первая ступень — 15 микрорассказов по 4–5 предложений с четырьмя постоянными героями и двумя иллюстрациями. Рассказы идут по трём уровням: цепочка действий, проблема и решение, двое участников. Сначала лёгкие вопросы на поиск ответа в тексте, затем вопросы на понимание того же события и вопрос для разговора со взрослым. Прежние 12 рассказов доступны отдельно.",
-          "en": "Fifteen micro-stories with recurring children, name questions and optional picture support, plus the twelve previous stories."
+          "ru": "Короткие иллюстрированные рассказы по 4–5 предложений. В чтении ребёнок отвечает на вопросы о событиях. В тренировке форм он выбирает слово для предложения по знакомому кадру. Прежние рассказы подлиннее доступны отдельно.",
+          "en": "Short illustrated stories with comprehension questions and picture-supported word-form practice."
         },
-        "url": "./decks/reading_short_stories_v2.0.6.zip",
+        "url": "./decks/reading_short_stories_v2.0.7.zip",
         "status": "release",
         "access": "paid",
         "materialLanguages": [

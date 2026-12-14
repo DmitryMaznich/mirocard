@@ -1,5 +1,6 @@
 
 import { countStoryFindQuestions, getMinimumStoryFindQuestions, getSelectedReadingStories, mergeStoryQuizText, parseStoryQuizText, quizGroupsByStoryId } from "./storyQuiz";
+import { shuffle } from "@/shared/utils/shuffle";
 
 export function getReadingText(topicRecord, textId, textOverride = null) {
   if (textOverride?.id === textId) return textOverride;
@@ -97,6 +98,27 @@ function buildStoryQuizTasks(topicRecord, sessionParams) {
   });
 }
 
+function buildStoryFormsTasks(topicRecord, skill = "mixed") {
+  const stories = new Map((topicRecord.texts ?? []).map((story) => [story.id, story]));
+  const groups = new Map();
+  for (const card of shuffle(topicRecord.cards ?? [])) {
+    if (card.practice !== "story_forms" || (skill !== "mixed" && card.skill !== skill)) continue;
+    const frame = stories.get(card.storyId)?.images?.[card.frame];
+    if (!frame) continue;
+    if (!groups.has(card.storyId)) groups.set(card.storyId, []);
+    groups.get(card.storyId).push({ type: "story_forms", card, frame, options: card.options });
+  }
+  const queues = [...groups.values()];
+  const tasks = [];
+  while (queues.some((queue) => queue.length)) {
+    const previousStory = tasks.at(-1)?.card.storyId;
+    const active = queues.filter((queue) => queue.length).sort((a, b) => b.length - a.length);
+    const next = active.find((queue) => queue[0].card.storyId !== previousStory) ?? active[0];
+    tasks.push(next.shift());
+  }
+  return tasks;
+}
+
 function buildUnderstandTasks(text) {
   return (text.questions ?? []).map((question) => ({
     type: "understand_text",
@@ -189,6 +211,7 @@ function buildDailySentencesTasks(text, today = null, selectedLineIds = null, gr
 }
 
 export function generateTasks(mode, topicRecord, textId, sessionParams = null, textOverride = null) {
+  if (mode.type === "story_forms") return buildStoryFormsTasks(topicRecord, sessionParams?.formsSkill);
   const text = getReadingText(topicRecord, textId, textOverride);
   if (!text) return [];
 

@@ -9,7 +9,7 @@ import ReadingRenderer from "./index";
 import { useAppStore } from "@/core/store";
 
 vi.mock("@/shared/hooks/useTopicFile", () => ({ useTopicFile: (_topic, path) => path ? `/preview/${path}` : null }));
-const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.6.zip"));
+const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.7.zip"));
 const topic = JSON.parse(await zip.file("topic.json").async("string"));
 const micro = topic.texts.filter((story) => story.storyStage === "micro");
 const findTasks = generateTasks({ type: "story_quiz" }, topic, micro[0].id, {});
@@ -43,7 +43,7 @@ describe("micro-story content and staircase", () => {
     expect(gist).toBeGreaterThanOrEqual(30);
     expect(searchOnly).toHaveLength(totalQuestions - gist);
     expect(searchOnly.some(task => task.question.kind === "gist")).toBe(false);
-    expect(searchOnly.filter(task => task.type === "story_quiz_discuss")).toHaveLength(15);
+    expect(searchOnly.filter(task => task.type === "story_quiz_discuss")).toHaveLength(16);
   });
 
   it("parses ?? as a comprehension question that still needs a fragment in the text", () => {
@@ -53,16 +53,16 @@ describe("micro-story content and staircase", () => {
     const merged = mergeStoryQuizText(topic.storyQuiz.defaultText, "# Вода для кота\n\n? Как зовут мальчика?\n+ Петя\n\n?? Что Петя увидел?\n+ нет воды");
     expect(merged).toContain("?? Что Петя увидел?\n+ нет воды");
   });
-  it("starts with exactly 15 short stories and keeps legacy selection separate", () => {
-    expect(getSelectedReadingStories(topic)).toHaveLength(15);
+  it("starts with exactly 16 short stories and keeps legacy selection separate", () => {
+    expect(getSelectedReadingStories(topic)).toHaveLength(16);
     expect(getSelectedReadingStories(topic, { storyStage: "extended" })).toHaveLength(12);
-    expect(getSelectedReadingStories(topic, { selectedStories: ["help_mommy"] })).toHaveLength(15);
+    expect(getSelectedReadingStories(topic, { selectedStories: ["help_mommy"] })).toHaveLength(16);
     expect(getSelectedReadingStories(topic, { selectedMicroStories: ["micro_book", "micro_ball"] }).map((story) => story.id))
       .toEqual(["micro_book", "micro_ball"]);
-    expect(new Set(topic.texts.map((story) => story.title.ru)).size).toBe(27);
+    expect(new Set(topic.texts.map((story) => story.title.ru)).size).toBe(28);
   });
 
-  it("ships every question, a name first, valid normal and syllable targets, and 30 real frames", () => {
+  it("ships every question, a name first, valid normal and syllable targets, and 32 real frames", () => {
     expect(findTasks).toHaveLength(totalQuestions);
     const stories = topic.texts.map((story) => ({ ...story, title: story.title.ru }));
     expect(validateStoryQuizText(topic.storyQuiz.defaultText, stories, micro.map((story) => story.id)).errors).toEqual([]);
@@ -72,10 +72,19 @@ describe("micro-story content and staircase", () => {
     for (const story of micro) {
       expect(story.lines.length).toBeGreaterThanOrEqual(4);
       expect(story.lines.length).toBeLessThanOrEqual(5);
-      expect(story.lines[0].text.startsWith(`${story.character} `)).toBe(true);
+      if (story.id === "micro_alina_doll") {
+        expect(story.lines[0].text).toBe("У Алины сегодня день рождения.");
+      } else {
+        expect(story.lines[0].text.startsWith(`${story.character} `)).toBe(true);
+      }
       expect(story.images).toHaveLength(2);
       for (const frame of story.images) {
         expect(zip.file(frame.file), frame.file).not.toBeNull();
+        if (!frame.crop) {
+          expect(story.id).toBe("micro_alina_doll");
+          files.push(frame.file);
+          continue;
+        }
         expect(frame.crop.left).toBeGreaterThanOrEqual(0);
         expect(frame.crop.top).toBeGreaterThanOrEqual(0);
         expect(frame.crop.left + frame.crop.width).toBeLessThanOrEqual(1);
@@ -89,7 +98,7 @@ describe("micro-story content and staircase", () => {
       expect(tasks[0].question.prompt).toMatch(/^Как зовут (мальчика|девочку)\?$/);
       expect(tasks[0].question.target).toBe(story.character);
     }
-    expect(new Set(files).size).toBe(30);
+    expect(new Set(files).size).toBe(32);
   });
 
   it("rejects deleting or replacing the required first name question", () => {
@@ -101,7 +110,7 @@ describe("micro-story content and staircase", () => {
   it("adds new default stories without discarding a child's old edited questions", () => {
     const old = "# Помощь маме\n\n? Мой вопрос?\n+ Вова";
     const merged = parseStoryQuizText(mergeStoryQuizText(topic.storyQuiz.defaultText, old));
-    expect(merged.groups).toHaveLength(27);
+    expect(merged.groups).toHaveLength(28);
     expect(merged.groups.find((group) => group.title === "Помощь маме").questions[0].prompt).toBe("Мой вопрос?");
     expect(merged.groups.find((group) => group.title === "Мяч под стулом").questions).toHaveLength(8);
     expect(mergeStoryQuizText(topic.storyQuiz.defaultText, "invalid edit")).toBe("invalid edit");
@@ -134,7 +143,7 @@ describe("micro-story content and staircase", () => {
     const merged = mergeStoryQuizText(topic.storyQuiz.defaultText, saved, topic.storyQuiz.previousDefaultTexts);
     const stories = topic.texts.map(s => ({ ...s, title: s.title.ru }));
     expect(validateStoryQuizText(merged, stories, micro.map(s => s.id)).errors).toEqual([]);
-    expect(parseStoryQuizText(merged).groups).toHaveLength(27);
+    expect(parseStoryQuizText(merged).groups).toHaveLength(28);
     expect(merged).toContain("# Котёнок");
     expect(merged).not.toContain("# Красный карандаш");
     expect(merged).not.toContain("# Корм для кота");
@@ -287,7 +296,7 @@ describe("questions inside the micro-story reader", () => {
     } finally { h.close(); useAppStore.setState({ topicRecords: records }); }
   });
   it("keeps every found question and actual answer through all fifteen agreed stories", () => {
-    expect(readTasks).toHaveLength(15);
+    expect(readTasks).toHaveLength(16);
     for (const task of readTasks) {
       const h = mount(task);
       try {
@@ -392,4 +401,21 @@ describe("questions inside the micro-story reader", () => {
       expect(src()).toContain("micro_ball_1");
     } finally { h.close(); }
   });
+});
+
+it("creates an independent series with a shared story frame and no dependence on the reading selection", () => {
+  const mode = topic.modes.find((item) => item.id === "story_forms");
+  const tasks = generateTasks(mode, topic, null, { selectedMicroStories: ["micro_cookies"] });
+  expect(tasks).toHaveLength(8);
+  expect(new Set(tasks.map((task) => task.card.storyId)).size).toBe(5);
+  expect(tasks.every((task, index) => task.card.storyId !== tasks[index - 1]?.card.storyId)).toBe(true);
+  for (const { card, frame } of tasks) {
+    const story = topic.texts.find((text) => text.id === card.storyId);
+    expect(frame).toBe(story.images[card.frame]);
+    expect(story.lines.map((line) => line.text)).toContain(card.sentence.replace("{blank}", card.answer));
+  }
+  expect(zip.file(tasks.find((task) => task.card.id === "doll_alina").card.audio)).not.toBeNull();
+  const cases = generateTasks(mode, topic, null, { formsSkill: "case" });
+  expect(cases).toHaveLength(6);
+  expect(cases.every((task) => task.card.skill === "case")).toBe(true);
 });
