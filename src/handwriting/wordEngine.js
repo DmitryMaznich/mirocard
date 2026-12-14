@@ -1753,6 +1753,13 @@ export function canJoinRepeatedLetter(letter, glyphMap) {
     && (script?.joins !== false || Boolean(script.americanJoins || script.joinRules || script.meetJoins));
 }
 
+export function canJoinRepeatedElement(text, glyphMap, scale = 1) {
+  const glyph = glyphMap?.get(text);
+  if (/^\p{L}$/u.test(text) || glyph?.kind !== "element" || glyph.repeatContinuous === false || glyph.strokes?.length !== 1) return false;
+  const { start, end } = wideGlyphLocal(glyph, scale);
+  return end[0] > start[0] && Math.abs(end[1] - start[1]) < 1;
+}
+
 function wideTokenToLabelsRaw(token, glyphsByLabel) {
   if (token.includes("+") && !token.includes("№")) return token.split("+").filter((l) => glyphsByLabel.has(l)); // «+» chains letters; «№+» is the plus sign
   if (glyphsByLabel.has(token)) return [token];
@@ -2262,7 +2269,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
   // Row flags, any combination as a trailing "#x" chain: d = sample + extra dots where copies start, c = no dots, o = dot at the
   // sample only, 1 = write once, f = fade the copies out, s = copies as pale solid lines.
   // L = the pen animated in the LIFTED technique (docs/propis2-letter-parts.md): every element of a marked letter, every join, on its own
-  const rowFlags = /(?:#(?:[dc1fsorxvLkJ]|[igw]\d+|[bB][^#\s]))+$/;
+  const rowFlags = /(?:#(?:[dc1fsorxvLkJED]|[igw]\d+|[bB][^#\s]))+$/;
   const flags = lines.map((l) => rowFlags.exec(l)?.[0] ?? "");
   const liftedRows = flags.map((f) => f.includes("#L"));
   // k = the start dots of every element of the sample letter (propis2 «Каждый штрих»); its copies keep one dot at their start
@@ -2299,12 +2306,19 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
     return flags[i].includes("#J") && canJoinRepeatedLetter(letter, glyphsByLabel)
       && rest.every(ch => ch === letter) ? letter : null;
   });
+  // An explicit choice for a rhythm leaves earlier worksheets' default behaviour intact.
+  const elementRepeats = lines.map((l, i) => {
+    if (!flags[i].includes("#D") && !flags[i].includes("#E")) return undefined;
+    const [element, ...rest] = l.trim().split(/\s+/);
+    if (!rest.every(token => token === element) || !canJoinRepeatedElement(element, glyphsByLabel, scale)) return undefined;
+    return !flags[i].includes("#D");
+  });
   // `script.caps` (the Slovenian «Velike tiskane črke», docs/propis2-sl.md): a style of capitals only, as the first school year writes —
   // whatever the adult typed is written in capitals («mama» → MAMA; digits and signs have no case)
   if (glyphsByLabel?.script?.caps) lines = lines.map((l) => l.toLocaleUpperCase("sl"));
   if (multiply) {
     lines = lines.map((line, rowIndex) => {
-      if (once[rowIndex] || glyphsByLabel.get(line.trim())?.repeatContinuous) return line;
+      if (once[rowIndex] || (elementRepeats[rowIndex] ?? glyphsByLabel.get(line.trim())?.repeatContinuous)) return line;
       const toks = line.split(/\s+/).filter(Boolean);
       // the repeating unit: one spelled-out word, or the shortest token group the whole row is made of ("7 | 7 |" -> "7 |")
       const isWord = toks.length === 1 && !glyphsByLabel.has(toks[0]) && wideTokenToLabels(toks[0], glyphsByLabel).length > 1;
@@ -2322,7 +2336,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
       const rowOf = (n) => joined ? joined.repeat(n) : Array.from({ length: n }, (_, k) => (k && gap ? [`_${gap}`, ...unit] : unit)).flat().join(" ");
       // how many units fit. A probe is a whole layout, so estimate from the pitch of two copies and check the neighbours
       // (the width only grows with the count)
-      const widthOf = (n) => layoutWideLinesIntoRowsRu([`${rowOf(n)}${joined ? "#J" : ""}${evens[rowIndex] ? "#v" : ""}`], glyphsByLabel, rowSnap(rowIndex), false, scale, WIDE_ROW_MAX_X).placed[0].segments[0]?.width ?? 0;
+      const widthOf = (n) => layoutWideLinesIntoRowsRu([`${rowOf(n)}${joined ? "#J" : elementRepeats[rowIndex] === false ? "#D" : ""}${evens[rowIndex] ? "#v" : ""}`], glyphsByLabel, rowSnap(rowIndex), false, scale, WIDE_ROW_MAX_X).placed[0].segments[0]?.width ?? 0;
       // the room of the row: the right edge less what a letter at the right end takes, and less the cells the row starts in (`#iN`)
       const room = maxX - (cuts[rowIndex] + indents[rowIndex]) * CELL;
       const memo = new Map();
@@ -2351,7 +2365,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
     const chainGlyph = chainLabels.length === 1 ? glyphsByLabel.get(chainLabels[0]) : null;
     const explicitRhythm = chainGlyph?.repeatContinuous && chainToks.length > 1 && chainToks.every((token) => token === chainToks[0]);
     // A row written once stays one element. The animation panel may ask for a fixed number of joined periods.
-    if ((!once[rowIndex] || explicitRhythm) && (chainToks.length === 1 || explicitRhythm) && chainGlyph?.kind === "element" && chainGlyph.repeatContinuous !== false && chainGlyph.strokes.length === 1) {
+    if (elementRepeats[rowIndex] !== false && (!once[rowIndex] || explicitRhythm) && (chainToks.length === 1 || explicitRhythm) && chainGlyph?.kind === "element" && chainGlyph.repeatContinuous !== false && chainGlyph.strokes.length === 1) {
       const local = wideGlyphLocal(chainGlyph, scale);
       if (Math.abs(local.end[1] - local.start[1]) < 1) {
         const startX = snapX(rowIndex, WIDE_LEFT_PAD + indents[rowIndex] * CELL - local.minX + local.start[0], local.start[1]);
@@ -3544,7 +3558,8 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
     const segments = strokes.length
       ? [{ type: "element", xOffset: 0, strokes, width, startPoints, directionArrows, repeatChain: [], trajectory: { strokes: trajectory, ...(liftedRows[rowIndex] ? { lifted: true } : {}) } }]
       : [];
-    return { word: line, rowIndex, x: 0, segments, ...(joined ? { joinedRepeat: joined } : {}) };
+    return { word: line, rowIndex, x: 0, segments, ...(joined ? { joinedRepeat: joined } : {}),
+      ...(elementRepeats[rowIndex] === false ? { separateElementCopies: true } : {}) };
   });
   placed.forEach((row, i) => { if (drops[i]) { row.drop = drops[i]; row.dropSide = dropSides[i]; } });
   placed.forEach((row, i) => {

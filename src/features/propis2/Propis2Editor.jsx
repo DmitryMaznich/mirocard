@@ -23,7 +23,7 @@ import Propis2Picker from "./Propis2Picker";
 import { useHint } from "./Propis2Hint";
 import { PopupLayer, inside, usePopupPos } from "./usePopupPos";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
-import { canJoinRepeatedLetter } from "@/handwriting/wordEngine.js";
+import { canJoinRepeatedElement, canJoinRepeatedLetter } from "@/handwriting/wordEngine.js";
 
 // The page constructor: the page canvas with the settings of the page and of the row above it. The text is typed STRAIGHT ONTO THE
 // SHEET (owner, 2026-10-23, «как в Word»): a click on a row puts the caret there, between the letters, and the keyboard writes into the
@@ -323,9 +323,12 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const rowSingle = Boolean(selected) && (selected.kind === "element" || (selected.kind === "text" && (() => { const t = String(selected.text ?? "").trim(); return [...t].length === 1 || glyphMap?.get(t)?.kind === "element"; })()));
   const dotOpts = DOT_OPTS.map((o) => (o.id === "strokes" && !rowSingle ? { ...o, disabled: true } : o));
   const rowIsElement = Boolean(selected) && (selected.kind === "element" || (selected.kind === "text" && glyphMap?.get(String(selected.text ?? "").trim())?.kind === "element"));
-  const canJoinRepeats = rowEditable && selected.kind === "text"
-    && canJoinRepeatedLetter(String(selected.text ?? "").trim(), rowGlyphMap(glyphMap, selected));
-  const joinRepeats = Boolean(selected?.joinRepeats);
+  const sampleText = String(selected?.text ?? "").trim();
+  const sampleMap = rowGlyphMap(glyphMap, selected);
+  const canJoinElement = rowEditable && !isPrintPaper(gridKind) && canJoinRepeatedElement(sampleText, sampleMap);
+  const canJoinRepeats = canJoinElement || (rowEditable && selected.kind === "text" && canJoinRepeatedLetter(sampleText, sampleMap));
+  const joinRepeats = selected?.joinRepeats ?? (canJoinElement
+    && (sampleMap.get(sampleText)?.repeatContinuous === true || rowParams(selected).repeat === "auto"));
   const elementSet = topicRecord?.elementSet;
   const activeStyle = selected ? rowSetting(selected, "style", glyphMap) : styles?.value;
   const elementsFit = elementSet

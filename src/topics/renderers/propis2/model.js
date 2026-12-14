@@ -254,11 +254,13 @@ export function rowToLine(row) {
   if (!text) return "";
   const { repeat, dots, copies } = rowParams(row);
   const joined = row.kind === "text" && row.joinRepeats && /^\p{Ll}$/u.test(text);
+  const elementJoin = !/^\p{L}$/u.test(text) && !/\s/.test(text) && typeof row.joinRepeats === "boolean"
+    ? row.joinRepeats ? "E" : "D" : "";
   if (repeat === "auto") {
     // old rule: the sheet's own mark, nothing else (a "solid copies" choice still applies)
     let legacy = row.mark === "d" || row.mark === "c" ? row.mark : "";
     if (dots === "none") legacy = "c"; else if (dots === "one") legacy = "o";
-    return `${text}${legacy ? `#${legacy}` : ""}${dots === "strokes" ? "#k" : ""}${copies === "solid" ? "#s" : ""}${joined ? "#r#J" : ""}`;
+    return `${text}${legacy ? `#${legacy}` : ""}${dots === "strokes" ? "#k" : ""}${copies === "solid" ? "#s" : ""}${joined ? "#r#J" : ""}${elementJoin ? `#r#${elementJoin}` : ""}`;
   }
   const flags = [];
   if (repeat === "fade") flags.push("f");
@@ -270,6 +272,7 @@ export function rowToLine(row) {
   else if (dots === "strokes") flags.push("k");
   if (copies === "solid") flags.push("s");
   if (joined) flags.push("J");
+  if (elementJoin) flags.push(elementJoin);
   // `gap`: extra cells between the repeated units of the row (a kit's pairs «Аа»: the pair is told from the next one)
   if (Number(row?.gap) > 0 && (repeat === "all" || repeat === "fade" || dots === "all" || dots === "strokes")) flags.push(`g${Math.min(8, Math.floor(row.gap))}`);
   // `even`: the symbols stand a fixed gap after each other's ink, off the slant grid (wordEngine `#v`, as the alphabet on the cover's

@@ -32,10 +32,12 @@ export default function Propis2ShowPanel({ fragment, topicRecord, ruling, grid, 
   const stageRef = useRef(null);
   const [aspect, setAspect] = useState(0);
   const glyphMap = useMemo(() => buildGlyphMap(topicRecord), [topicRecord]);
-  const exercise = glyphMap.get(fragment);
+  const separate = fragment.endsWith("#D");
+  const element = separate ? fragment.slice(0, -2) : fragment;
+  const exercise = glyphMap.get(element);
   const repeatLetter = /^(\p{Ll})#J$/u.exec(fragment)?.[1];
   const isExercise = Boolean(repeatLetter) || exercise?.repeatContinuous !== undefined;
-  const sample = repeatLetter ? `${repeatLetter.repeat(3)}#J` : exercise?.repeatContinuous ? Array(3).fill(fragment).join(" ") : fragment;
+  const sample = repeatLetter ? `${repeatLetter.repeat(3)}#J` : exercise?.repeatContinuous && !separate ? Array(3).fill(element).join(" ") : fragment;
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return undefined;

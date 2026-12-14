@@ -410,10 +410,14 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       expect(tiles.every(tile => tile.dataset.tile.startsWith("eng-"))).toBe(true);
       await click(picker.querySelector('[data-tile="eng-descender-rhythm"]'));
       expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э115}");
+      const toggle = () => host.querySelector('[role="switch"][aria-label="Соединять повторы"]');
+      expect(toggle().getAttribute("aria-checked")).toBe("true");
+      await click(toggle());
+      expect(toggle().getAttribute("aria-checked")).toBe("false");
       await click(host.querySelector(".back-btn"));
       await click(btn(document.querySelector('[data-testid="propis2-save-dialog"]'), "Сохранить"));
       await act(async () => { await tick(400); });
-      expect((await loadLibrary(db)).pages[0].rows[0].text).toBe("eng-descender-rhythm");
+      expect((await loadLibrary(db)).pages[0].rows[0]).toMatchObject({ text: "eng-descender-rhythm", joinRepeats: false });
     } finally {
       await act(async () => { root.unmount(); await tick(); });
       host.remove();
@@ -476,6 +480,24 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
     expect(ovals.length).toBeGreaterThan(1);
     expect(ovals.every(stroke => !stroke.continuous)).toBe(true);
     expect(languageView(record, "ru").wide.some(g => g.label === "eng-bowls")).toBe(false);
+  });
+
+  it("can turn off the chain of a rhythm and turn it back on without changing the copies setting", () => {
+    for (const [lang, text] of [["en", "eng-descender-rhythm"], ["ru", "ритм-петли-вверх"]]) {
+      const map = buildGlyphMap(languageView(record, lang, lang === "en" ? "playwrite_us_trad" : "cursive"));
+      const layout = joinRepeats => layoutWideLinesIntoRows(
+        [rowToLine(newRow({ kind: "element", text, joinRepeats, copies: "solid" }))], map,
+      ).placed[0];
+      const joined = layout(true).segments[0];
+      expect(joined.strokes[0].opacity).toBeUndefined();
+      expect(joined.strokes.slice(1).length).toBeGreaterThan(1);
+      expect(joined.strokes.slice(1).every(stroke => !stroke.dashed && stroke.opacity !== undefined)).toBe(true);
+      expect(joined.trajectory.strokes.slice(1).every(stroke => stroke.continuous)).toBe(true);
+      const separated = layout(false);
+      expect(separated.separateElementCopies).toBe(true);
+      expect(separated.segments[0].strokes.length).toBeGreaterThan(1);
+      expect(separated.segments[0].trajectory.strokes.some(stroke => stroke.continuous)).toBe(false);
+    }
   });
 
   it("a row of an English page writes in a style of its own (row.style): print, then joined, on one page", async () => {
