@@ -346,7 +346,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const patchSelected = (patch) => setRows(page.rows.map((r) => (r.id === selectedId ? { ...r, ...patch } : r)));
   const keepFocus = (e) => e.preventDefault();
   const toggleJoinRepeats = () => patchSelected({ joinRepeats: !joinRepeats });
-  const joinRepeatSwitch = canJoinRepeats && (
+  const stripJoinRepeatSwitch = canJoinRepeats && (
     <IconBtn label={t("propis2.joinRepeats")} caption={t("propis2.joinRepeats")} on={joinRepeats}
       role="switch" aria-pressed={undefined} aria-checked={joinRepeats} onMouseDown={keepFocus} onClick={toggleJoinRepeats}>
       <I.IconRepAll />
@@ -718,7 +718,12 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
           <section className="p2-insp-sec" aria-label="Повтор">
             <span className="p2-insp-lbl">Повтор образца{rowMixed.repeat ? <span className="p2-insp-mixed"> · на странице по-разному</span> : null}</span>
             <Seg label="Повтор" options={REPEAT_OPTS} value={repeatChoice(rowOpts)} onChange={(id) => setRowSetting("repeat", id)} />
-            {joinRepeatSwitch}
+            {canJoinRepeats && (
+              <button type="button" className="p2-insp-switch" role="switch" aria-checked={joinRepeats} onClick={toggleJoinRepeats}>
+                <span className="p2-insp-switch-track" aria-hidden="true" />
+                <span>{t("propis2.joinRepeats")}</span>
+              </button>
+            )}
           </section>
           <section className="p2-insp-sec" aria-label="Красные точки">
             <span className="p2-insp-lbl">Красные точки — где начинать</span>
@@ -851,7 +856,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
           {selected && selected.kind !== "blank" && !rowIsElement && <IconBtn label={t("propis2.rowAsText")} caption={t("propis2.text")} on={selected.kind === "passage"} disabled={locked} onMouseDown={keepFocus} onClick={() => setRowAsText(selected.kind !== "passage")}><I.IconTabText /></IconBtn>}
           {partsGlyph && <PartsPicker glyph={partsGlyph} text={partsText} map={rowGlyphMap(glyphMap, selected)} keep={partsKeep} onToggle={togglePart} partial={Boolean(partsSaved)} />}
           <Propis2Picker label={t("propis2.repeat")} caption={t("propis2.copies")} nameFirst value={rowOpts ? repeatChoice(rowOpts) : "all"} disabled={!rowEditable} mixed={rowMixed.repeat} onChange={(id) => setRowSetting("repeat", id)} options={REPEAT_OPTS} />
-          {joinRepeatSwitch}
+          {stripJoinRepeatSwitch}
           <Propis2Picker label={t("propis2.redDots")} caption={t("propis2.dots")} nameFirst value={rowOpts?.dots === "strokes" && !rowSingle ? "all" : rowOpts?.dots ?? "all"} disabled={!rowEditable} mixed={rowMixed.dots} onChange={(id) => setRowSetting("dots", id)} options={dotOpts} />
           {styles && rowStyleOptions.length > 1 && <Propis2Picker label={t("propis2.rowStyle")} caption={t("propis2.rowStyle")} kind="style" value={rowStyleValue} disabled={locked || !selected || selected.kind === "blank" || rowIsElement} mixed={rowMixed.style} onChange={(id) => setRowSetting("style", id)} options={rowStyleOptions} />}
           <Propis2Picker label={t("propis2.ink")} caption={t("propis2.inkCap")} kind="ink" value={selected ? rowSetting(selected, "ink", glyphMap) : "blue"} disabled={locked || !selected || selected.kind === "blank"} mixed={rowMixed.ink} onChange={(id) => setRowSetting("ink", id)} options={inkOptions} />
