@@ -1,6 +1,7 @@
 import { getPathEndpoints, transformPathD, samplePath, findClosestApproach, getMidpointTangent, toCubicPathD, stretchKeepSlantPathD, shiftPathEndXD } from "./pathGeometry.js";
 import { mapRowInk, scriptKey, scriptPointMap } from "./scriptGeometry.js";
 import { letterMoves, letterPieces, ownStrokes, splitIntoParts } from "./letterParts.js";
+import { americanCapitalShift, americanJoin, americanMarkFollowsWord } from "./americanJoins.js";
 import {
   GUIDE_LINES, NATIVE_L2, NATIVE_L3, TEXT_ROW_PITCH, TEXT_ROW_THIN_OFFSET, TEXT_ROW_ELEMENT_DIAGONAL_SPACING,
   TEXT_ROW_WIDE_DIAGONAL_SPACING,
@@ -2097,11 +2098,15 @@ function elementStartPoints(glyph, placed) {
     return pts.length ? pts : null;
   } catch { return null; }
 }
-function liftedAnimStrokes(strokes, markedRuns) {
+function liftedAnimStrokes(strokes, markedRuns, keepJoins) {
   const out = [];
   for (let i = 0; i < strokes.length; i += 1) {
     const run = markedRuns.get(i);
-    if (!run) { const { continuous: _c, ...st } = strokes[i]; out.push(st); continue; }
+    if (!run) {
+      const { continuous: _c, ...st } = strokes[i];
+      out.push(keepJoins ? strokes[i] : st);
+      continue;
+    }
     const placed = strokes.slice(i, i + run.count);
     i += run.count - 1;
     const g = run.glyph;
@@ -2282,6 +2287,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
       return rowOf(n);
     });
   }
+  const american = glyphsByLabel?.script?.joins === false && glyphsByLabel.script.americanJoins === true;
   const placed = lines.map((line, rowIndex) => {
     // A single closed-pattern element (the fence rows: one stroke that ends at the height it started) is copied to the end of the row END TO START, with no gaps, so tracing it all gives one unbroken line.
     const chainToks = line.split(/\s+/).filter(Boolean);
@@ -2368,10 +2374,12 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
       // after its ink with the small gap of a sign, not where a new token would start (it was drawn over the start of the word)
       let afterSign = false;
       let prevGlyphStrokes = null; // the last glyph's strokes as placed (meta.script.exactJoins: the gap after a noExit capital)
+      let prevGlyphOrigin = null;
       // meta.script.joins === false (a print style, docs/latin-letters.md step 3.3): the letters of a word are written apart — every one
       // stands after the ink of the one before at `script.letterGap` (row units at full scale), no connector is drawn, nothing joins.
       // Absent / true: the cursive engine exactly as before.
       const unjoined = glyphsByLabel?.script?.joins === false;
+      const wordMarks = [];
       // ...and joined after all by the style's own rules (script.joinRules, the Nelson joins)
       const nelson = unjoined ? nelsonRules(glyphsByLabel?.script?.joinRules) : null;
       // ...or by meeting (script.meetJoins, the Slovene school hand, docs/propis2-sl.md step 4): the exit of a letter IS the lead-in of the
@@ -2513,6 +2521,13 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
             nelsonJoin = { kind, ex, tg, ovalIn, bowlArc };
           }
         }
+        const usPair = american && loose && !afterSign && !inCell && !glyph.noJoin
+          && glyph.kind === "letter" && !glyph.hiddenParts && !prevGlyph?.hiddenParts;
+        const usJoin = usPair ? americanJoin(
+          prevGlyphStrokes, prevLabel, local, label, WIDE_ZONE_UNITS * scale, prevGlyphOrigin, labels[pieceIndex - 2],
+        ) : null;
+        const usShift = usJoin?.dx ?? (usPair && prevCapital && !isCap
+          ? americanCapitalShift(prevGlyphStrokes, prevLabel, local, label, WIDE_ZONE_UNITS * scale) : null);
         let meetJoin = null;
         if (meet && apart && loose && !afterSign && !inCell && prevMeetExit && glyph.kind === "letter" && !isCap) {
           // after a capital, a straight lead-in (i j p) is written bowed like u's — the join then runs exactly as M–u does (owner,
@@ -2889,7 +2904,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
         // else placed it — f's tail under the line touched q's and s's (the pair check, owner, 2026-11-09: «как нам комплексно проверить
         // все соединения»)
         // (not before e's loop: the flick of the letter before is cut off there, e stands where it was)
-        if (unjoined && loose && prevGlyphStrokes && !inCell && !afterSign && glyph.kind === "letter" && !nelsonJoin?.tg.intoLoop && meetJoin?.type !== "meet" && meetJoin?.type !== "line" && !meetJoin?.from && !meetJoin?.alongExit && !meetJoin?.exact) {
+        if (unjoined && loose && prevGlyphStrokes && !inCell && !afterSign && glyph.kind === "letter" && usShift === null && !nelsonJoin?.tg.intoLoop && meetJoin?.type !== "meet" && meetJoin?.type !== "line" && !meetJoin?.from && !meetJoin?.alongExit && !meetJoin?.exact) {
           const rows = new Map();
           for (const m of prevGlyphStrokes) for (const [x, y] of samplePath(m.d, 60)) { const k = Math.round(y); rows.set(k, Math.max(rows.get(k) ?? -Infinity, x)); }
           let need = -Infinity;
@@ -2989,6 +3004,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
           const lead = local.start[0] - (local.apartMinX ?? local.minX);
           startX = o + Math.ceil((startX - lead - o) / S - 1e-6) * S + lead;
         }
+        if (usShift !== null) startX = local.start[0] + usShift;
         const dx = startX - local.start[0];
                 const moved = local.strokes.map((s, si) => ({ d: transformPathD(s.d, { translateX: dx }), ...(glyph.missing ? { missing: true } : {}), ...(glyph.continuousStrokes?.includes(si) ? { continuous: true } : {}), ...(glyph.dotWidth && glyph.dotStrokes?.includes(si) ? { width: glyph.dotWidth } : {}), ...(dashed ? { dashed: true, opacity: WIDE_FLAT_COPY_OPACITY, copyX: tokenStartX ?? startX } : {}) }));
         let highJoined = false;
@@ -3283,10 +3299,18 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
           moved[0] = { ...moved[0], d: nelsonLoopRound(moved[0].d, [nelsonJoin.tg.p[0] + dx, nelsonJoin.tg.p[1]], nelsonJoin.tg.t, [T[0] + dx, T[1]], [Lp[0] + dx, Lp[1]]) };
         }
         if (meet) (glyph.strokes ?? []).forEach((st, si) => { if (moved[si] && (st.name === "точка" || st.name === "гачек" || st.name === "черточка")) moved[si] = { ...moved[si], afterWord: true }; });
+        if (american && (glyph.noJoin || isCap) && wordMarks.length) strokes.push(...wordMarks.splice(0));
+        if (usJoin) {
+          prevGlyphStrokes[usJoin.exitIndex].d = usJoin.exitD;
+          strokes.push({ ...moved[0], d: usJoin.connector, join: true, continuous: true });
+          moved[0] = { ...moved[0], d: transformPathD(usJoin.body, { translateX: dx }), continuous: true };
+        }
         const firstMovedIndex = strokes.length;
         // a letter written only in part (`#p`, partsGlyphMap): its strokes cut into its parts (letterParts.js), the ones not written marked hidden
         const movedOut = glyph.hiddenParts ? splitIntoParts(moved, glyph, glyph.hiddenParts) : moved;
-        strokes.push(...movedOut);
+        if (american && !glyph.hiddenParts) {
+          movedOut.forEach((s, i) => (americanMarkFollowsWord(label, i) ? wordMarks : strokes).push(s));
+        } else strokes.push(...movedOut);
         if (liftedRows[rowIndex] && glyph.trajectory && !glyph.upright && !glyph.hiddenParts && !dashed) markedRuns.set(firstMovedIndex, { count: movedOut.length, glyph });
         const cellRec = inCell ? { first: firstMovedIndex, count: moved.length, minX: local.minX + dx, maxX: local.maxX + dx, sign: isCellSign(label), dotFrom: startPoints.length, dotTo: startPoints.length } : null;
         cellRun.push(cellRec);
@@ -3325,6 +3349,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
         afterSign = Boolean(glyph.noJoin);
         prevCapital = isCap;
         prevGlyphStrokes = moved;
+        prevGlyphOrigin = dx;
         prevMeetExit = null;
         if (meet && !inCell && glyph.kind === "letter" && !meet.noExit.has(label)) {
           // the exit: the last stroke that is not a lift (the dot of i j, the bar of t, a caron)
@@ -3354,6 +3379,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
         tokenMinX = Math.min(tokenMinX, local.minX + dx);
         tokenMaxX = Math.max(tokenMaxX, local.maxX + dx);
       }
+      if (wordMarks.length) strokes.push(...wordMarks);
       // tailAlways glyphs (П, Т: the connector is drawn after the bar) keep their tail when nothing follows
       if (unjoined) pendingTail = null;
       if (pendingTail?.always) {
@@ -3395,7 +3421,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
       for (let j = rec.first; j < rec.first + rec.count; j += 1) strokes[j] = { ...strokes[j], d: transformPathD(strokes[j].d, { translateX: shift }) };
       for (let j = rec.dotFrom; j < rec.dotTo; j += 1) startPoints[j] = [startPoints[j][0] + shift, startPoints[j][1]];
     });
-    const animStrokes = liftedRows[rowIndex] ? liftedAnimStrokes(strokes, markedRuns) : [];
+    const animStrokes = liftedRows[rowIndex] ? liftedAnimStrokes(strokes, markedRuns, american) : [];
     if (!liftedRows[rowIndex]) strokes.forEach((st, i) => {
       if (!joins.has(i)) { animStrokes.push(st); return; }
       const contact = getPathEndpoints(strokes[joins.get(i)].d).end;

@@ -20,12 +20,12 @@ describe("letter cards in English", () => {
       expect(m.params.writingLang.values).toEqual(["ru", "bg", "kk", "en", "sl"]);
       expect(m.params.writingLang.default).toBe("ru");
       // the Russian «Печатные» is no card style (cards: false); «Строчная и заглавная» has no capitals-only style (sl_caps)
-      expect(m.params.writingStyle.values).toEqual(["cursive", "print", "british", "british_joined", "british_slanted", ...(m.type === "letters_case" ? [] : ["sl_caps"]), "sl_print", "sl_cursive"]);
+      expect(m.params.writingStyle.values).toEqual(["cursive", "print", "british", "british_joined", "british_slanted", "playwrite_us_trad", ...(m.type === "letters_case" ? [] : ["sl_caps"]), "sl_print", "sl_cursive"]);
       expect(m.params.writingStyle.labels.ru.british_joined).toBe("Британские соединённые (English)");
     }
   });
 
-  for (const style of ["print", "british", "british_slanted"]) {
+  for (const style of ["print", "british", "british_slanted", "playwrite_us_trad"]) {
     it(`${style}: every kind of card task is Latin and draws`, () => {
       const kinds = new Set();
       for (const m of modes) {
