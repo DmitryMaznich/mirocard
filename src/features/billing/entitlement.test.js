@@ -33,3 +33,14 @@ describe("subscription screen opens by itself only once per account", () => {
     expect(wasSubscriptionOffered("a2")).toBe(false);
   });
 });
+
+describe("back from the subscription screen", () => {
+  it("returns to the account screen or the catalogue it was opened from, else home", async () => {
+    const { subscriptionBackScreen } = await import("./entitlement.js");
+    expect(subscriptionBackScreen("account")).toBe("account");
+    expect(subscriptionBackScreen("topics")).toBe("topics");
+    expect(subscriptionBackScreen("home")).toBe("home");
+    expect(subscriptionBackScreen("checkout-return")).toBe("home");
+    expect(subscriptionBackScreen(null)).toBe("home");
+  });
+});

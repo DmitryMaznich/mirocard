@@ -1,6 +1,7 @@
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { useCallback, useEffect, useState } from "react";
 import { useAppStore } from "@/core/store";
+import { subscriptionBackScreen } from "./entitlement";
 import { api } from "@/core/api";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import { getPlanLabel, formatPeriodEnd, daysLeft, isUnlimitedPlan } from "./planLabels";
@@ -175,7 +176,7 @@ export default function PaddleSubscriptionScreen() {
   return (
     <div className="screen subscription-screen">
       <div className="screen-header">
-        <button className="back-btn" onClick={() => setScreen("home")}><BackArrowIcon /></button>
+        <button className="back-btn" onClick={() => setScreen(subscriptionBackScreen(useAppStore.getState().previousScreen))}><BackArrowIcon /></button>
         <h1 className="screen-title">{tr("account.subscription")}</h1>
       </div>
 

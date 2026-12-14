@@ -60,3 +60,11 @@ export function markSubscriptionOffered(accountId) {
 export function shouldOpenSubscription(account, subscription) {
   return Boolean(account) && showsPaidPlans(account) && !hasActiveEntitlement(account, subscription);
 }
+
+// Back from the subscription screen returns to where it was opened from
+// (account screen, topic catalogue); anything else goes home.
+const SUBSCRIPTION_BACK_SCREENS = ["account", "topics"];
+
+export function subscriptionBackScreen(previousScreen) {
+  return SUBSCRIPTION_BACK_SCREENS.includes(previousScreen) ? previousScreen : "home";
+}

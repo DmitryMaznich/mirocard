@@ -2,7 +2,7 @@ import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { useEffect } from "react";
 import { useAppStore } from "@/core/store";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
-import { PAID_PLANS_PAUSED, isBillingPreview } from "./entitlement";
+import { PAID_PLANS_PAUSED, isBillingPreview, subscriptionBackScreen } from "./entitlement";
 import PaddleSubscriptionScreen from "./PaddleSubscriptionScreen";
 
 // The one subscription screen: a Paddle subscription with the free trial
@@ -25,7 +25,7 @@ function FreeForNowScreen() {
   return (
     <div className="screen subscription-screen">
       <div className="screen-header">
-        <button className="back-btn" onClick={() => setScreen("home")}><BackArrowIcon /></button>
+        <button className="back-btn" onClick={() => setScreen(subscriptionBackScreen(useAppStore.getState().previousScreen))}><BackArrowIcon /></button>
         <h1 className="screen-title">{tr("account.subscription")}</h1>
       </div>
       <div className="subscription-body">
