@@ -102,7 +102,9 @@ describe("bootstrap helpers", () => {
     const providerSubscription = { provider: "paddle", status: "active", renews: true };
     expect(normalizeBootstrap({ subscription: access, providerSubscription }).subscription).toEqual({ ...access, provider: providerSubscription });
     expect(normalizeBootstrap({ subscription: access, providerSubscription: null }).subscription).toEqual(access);
-    expect(normalizeBootstrap({ subscription: null, providerSubscription }).subscription).toBe(null);
+    // a live Paddle subscription without access still shows, so it can be managed
+    expect(normalizeBootstrap({ subscription: null, providerSubscription }).subscription).toMatchObject({ status: "inactive", provider: providerSubscription });
+    expect(normalizeBootstrap({ subscription: null }).subscription).toBe(null);
   });
 
   it("normalizeBootstrap fills defaults and preserves cumulative session summaries", () => {

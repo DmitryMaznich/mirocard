@@ -216,6 +216,17 @@ export function getProviderSubscriptionSummary(db, accountId) {
   };
 }
 
+// What GET /billing/subscription answers: the access object with Paddle's view
+// riding along. A live Paddle subscription is shown even without active access
+// (a refunded payment, a lapsed period): Paddle will still charge for it, so the
+// subscription screen must offer "manage / cancel", never the plans -- checkout
+// refuses a second subscription (409 already_subscribed).
+export function subscriptionWithProvider(subscription, provider) {
+  if (!provider) return subscription ?? null;
+  if (subscription) return { ...subscription, provider };
+  return { plan: provider.plan, status: "inactive", currentPeriodEnd: null, cancelAtPeriodEnd: false, provider };
+}
+
 // Daily safety net against a lost webhook: re-read every live subscription
 // from the provider and apply it. fetchSubscription(id) → normalized sub.
 export async function reconcileProviderSubscriptions(db, fetchSubscription, { at = nowIso() } = {}) {

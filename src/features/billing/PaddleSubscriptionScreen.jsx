@@ -288,7 +288,9 @@ function ManageRow({ label, hint, onClick }) {
   );
 }
 
-function PlanPicker({ tr, subscription, plans, planId, onPick, sandbox }) {
+function PlanPicker({ tr, subscription: accessOrProvider, plans, planId, onPick, sandbox }) {
+  // "inactive" = only Paddle's view, no access (subscriptionWithProvider on the server)
+  const subscription = accessOrProvider?.status === "inactive" ? null : accessOrProvider;
   const unlimited = isUnlimitedPlan(subscription?.plan);
   const remaining = subscription && !unlimited ? daysLeft(subscription.currentPeriodEnd) : null;
   return (

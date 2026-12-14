@@ -82,7 +82,7 @@ import {
 } from "./lib/billing-providers/paddle.mjs";
 import {
   processPaddleEvent, getLatestProviderSubscriptionForAccount, getProviderSubscriptionSummary,
-  reconcileProviderSubscriptions, applySubscriptionState, hasUsedSubscriptionTrial,
+  reconcileProviderSubscriptions, applySubscriptionState, hasUsedSubscriptionTrial, subscriptionWithProvider,
 } from "./lib/billing-subscriptions.mjs";
 import { gitSha } from "../scripts/git-sha.mjs";
 import { pruneBackups, DEFAULT_KEEP as DEFAULT_BACKUP_KEEP } from "../scripts/railway-backup-loop.mjs";
@@ -1684,7 +1684,7 @@ async function handleGetSubscription(req, res) {
   // Paddle's view (renews / cancellation scheduled / past due) rides along
   // on an existing access object; null stays null for old clients.
   const provider = getProviderSubscriptionSummary(db, account.id);
-  writeJson(res, 200, subscription && provider ? { ...subscription, provider } : subscription);
+  writeJson(res, 200, subscriptionWithProvider(subscription, provider));
 }
 
 // Answers "did this specific checkout attempt succeed" -- distinct from
