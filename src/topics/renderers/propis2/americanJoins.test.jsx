@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import PrintPageView from "@/handwriting/PrintPageView.jsx";
+import PrintPageView, { snapXFor } from "@/handwriting/PrintPageView.jsx";
 import { getPathEndpoints, samplePath } from "@/handwriting/pathGeometry.js";
 import { cubicSegs } from "@/handwriting/letterParts.js";
+import { NATIVE_L3, TEXT_ROW_THIN_OFFSET } from "@/handwriting/propisRuling.js";
 import { layoutWideLinesIntoRows, WIDE_ZONE_UNITS } from "@/handwriting/wordEngine.js";
 import { languageView } from "./languages.js";
 import { deckPapers, newPage, newRow, pageToLines } from "./model.js";
@@ -31,6 +32,33 @@ describe("American cursive joins", () => {
     expect(deckPapers(record).map(p => p.id)).toEqual(spec.papers);
     expect(languageView(deck, "en").meta.writingStyle).toBe("print");
     for (const ch of [...alphabet, ...alphabet.toUpperCase(), "№0", "’", "!", "?"]) expect(bank.has(ch), ch).toBe(true);
+  });
+
+  it("fits the two letter-derived rhythms to the American ruling at every paper size", () => {
+    const baseline = NATIVE_L3 - TEXT_ROW_THIN_OFFSET;
+    for (const paper of ["en_us", "en_us_6", "en_us_8"]) {
+      const snap = snapXFor({ narrowRows: true, simpleGrid: paper, narrow17: true });
+      const xHeight = WIDE_ZONE_UNITS * snap.letterScale;
+      for (const [label, descends] of [["eng-descender-rhythm", true], ["eng-open-oval-rhythm", false]]) {
+        const { trajectory: { strokes } } = layoutWideLinesIntoRows(
+          [`${label} ${label}#1`], bank, snap, true, 0.5,
+        ).placed[0].segments[0];
+        const { start, end } = getPathEndpoints(strokes[0].d);
+        expect(start[1], paper + label).toBeCloseTo(baseline, 2);
+        expect(close(end, getPathEndpoints(strokes[1].d).start), paper + label).toBe(true);
+        const cubics = cubicSegs(strokes[0].d);
+        expect(turn(vector(cubics.at(-1)[2], cubics.at(-1)[3]), vector(cubics[0][0], cubics[0][1]))).toBeLessThan(0.01);
+        const ys = samplePath(strokes[0].d, 30).map(([, y]) => y);
+        expect(Math.min(...ys)).toBeGreaterThanOrEqual(baseline - xHeight - 0.01);
+        expect(Math.min(...ys)).toBeLessThan(baseline - xHeight * 0.9);
+        if (descends) {
+          expect(Math.max(...ys)).toBeLessThanOrEqual(baseline + xHeight + 0.01);
+          expect(Math.max(...ys)).toBeGreaterThan(baseline + xHeight * 0.9);
+        } else {
+          expect(Math.max(...ys)).toBeCloseTo(baseline, 2);
+        }
+      }
+    }
   });
 
   it("covers the nine combinations of exit and entry described by Zaner-Bloser", () => {

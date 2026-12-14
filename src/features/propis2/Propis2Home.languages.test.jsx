@@ -403,18 +403,16 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       await click(elementButtons().find(b => !b.disabled));
       const picker = document.querySelector('[role="dialog"][aria-label="Элементы"]');
       const tiles = [...picker.querySelectorAll("[data-tile]")];
-      expect(tiles).toHaveLength(18);
-      expect(tiles.slice(-4).map(tile => tile.dataset.tile)).toEqual([
-        "eng-inverted-loops-large", "eng-inverted-loops-small", "eng-open-ovals-large", "eng-open-ovals-small",
-      ]);
+      expect(tiles).toHaveLength(16);
+      expect(tiles.slice(-2).map(tile => tile.dataset.tile)).toEqual(["eng-descender-rhythm", "eng-open-oval-rhythm"]);
       expect(tiles.every(tile => tile.querySelector("svg path"))).toBe(true);
       expect(tiles.every(tile => tile.dataset.tile.startsWith("eng-"))).toBe(true);
-      await click(picker.querySelector('[data-tile="eng-bowls"]'));
-      expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э111}");
+      await click(picker.querySelector('[data-tile="eng-open-oval-rhythm"]'));
+      expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э117}");
       await click(host.querySelector(".back-btn"));
       await click(btn(document.querySelector('[data-testid="propis2-save-dialog"]'), "Сохранить"));
       await act(async () => { await tick(400); });
-      expect((await loadLibrary(db)).pages[0].rows[0].text).toBe("eng-bowls");
+      expect((await loadLibrary(db)).pages[0].rows[0].text).toBe("eng-open-oval-rhythm");
     } finally {
       await act(async () => { root.unmount(); await tick(); });
       host.remove();
