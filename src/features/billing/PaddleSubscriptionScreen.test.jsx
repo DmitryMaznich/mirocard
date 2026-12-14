@@ -136,6 +136,15 @@ describe("PaddleSubscriptionScreen", () => {
     expect(setScreen).not.toHaveBeenCalled();
   });
 
+  it("says that subscribing accepts the terms and offers the 14-day refund, with links", async () => {
+    mockApi();
+    await mount();
+    const note = container.querySelector(".subscription-legal");
+    expect(note.textContent).toContain("Оформляя подписку, вы принимаете Условия использования");
+    expect(note.textContent).toContain("14 дней");
+    expect([...note.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/terms", "/refunds"]);
+  });
+
   it("keeps the button off while Paddle checkout is not configured", async () => {
     mockApi({ paddleStatus: { enabled: false } });
     await mount();

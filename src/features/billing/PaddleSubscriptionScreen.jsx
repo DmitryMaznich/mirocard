@@ -5,6 +5,7 @@ import { api } from "@/core/api";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import { getPlanLabel, formatPeriodEnd, daysLeft, isUnlimitedPlan } from "./planLabels";
 import { openPaddleCheckout, closePaddleCheckout } from "./paddleCheckout";
+import { legalLanguageFor } from "../../../shared/ui-languages.mjs";
 
 // Auto-renewing Paddle subscription (docs/monetization-eu-plan.md, mockups
 // docs/mockups/billing-2026-11-07/billing-v01.html, screens 1 and 4–6).
@@ -246,6 +247,7 @@ export default function PaddleSubscriptionScreen() {
             <p className="subscription-disclaimer">
               {subscription?.plan === "trial" ? `${tr("billing.p.renewNote")} ${tr("billing.p.trialNote")}` : tr("billing.p.renewNote")}
             </p>
+            <LegalNote tr={tr} language={language} />
             <button
               type="button"
               className="btn btn-primary subscription-cta"
@@ -265,6 +267,22 @@ export default function PaddleSubscriptionScreen() {
         )}
       </div>
     </div>
+  );
+}
+
+// Accepting the terms by subscribing, and the 14-day refund (terms §6): the
+// links open the legal pages in the language the documents exist in.
+function LegalNote({ tr, language }) {
+  const prefix = legalLanguageFor(language) === "ru" ? "" : `/${legalLanguageFor(language)}`;
+  const links = {
+    terms: <a key="terms" href={`${prefix}/terms`} target="_blank" rel="noopener noreferrer">{tr("billing.p.termsLink")}</a>,
+    refunds: <a key="refunds" href={`${prefix}/refunds`} target="_blank" rel="noopener noreferrer">{tr("billing.p.refundsLink")}</a>,
+  };
+  const parts = tr("billing.p.legal").split(/\{\{(terms|refunds)\}\}/);
+  return (
+    <p className="subscription-disclaimer subscription-legal">
+      {parts.map((part, i) => (i % 2 ? links[part] : part))}
+    </p>
   );
 }
 
