@@ -18,7 +18,7 @@ export function ElementPicker({ elements: all, disabled, onInsert }) {
   const btnRef = useRef(null);
   const panelRef = useRef(null);
   // fixed to the screen under the button (usePopupPos): the button lives in the row's tool strip, which clips what sticks out of it
-  const panelStyle = usePopupPos(open, btnRef, 520, () => setOpen(false));
+  const panelStyle = usePopupPos(open, btnRef, 520, () => setOpen(false), true);
   const { bind, tip } = useHint("Элементы");
   useEffect(() => {
     if (!open) return undefined;
@@ -37,12 +37,13 @@ export function ElementPicker({ elements: all, disabled, onInsert }) {
       </button>
       {open && (
         <PopupLayer>
-        <div className="p2-elements-panel" ref={panelRef} role="dialog" aria-label="Элементы" onMouseDown={(e) => e.preventDefault()} style={panelStyle ? { ...panelStyle, bottom: "auto", right: "auto" } : undefined}>
+        <div className="p2-elements-panel" ref={panelRef} role="dialog" aria-label="Элементы" onMouseDown={(e) => e.preventDefault()} style={panelStyle ? { bottom: "auto", right: "auto", ...panelStyle } : undefined}>
           {elements.map((tile, i) => (
             <Fragment key={tile.key}>
               {tile.group && tile.group !== elements[i - 1]?.group && <div className="p2-el-group" role="presentation" style={tile.color ? { "--el-color": tile.color } : undefined}>{tile.group}</div>}
               <button type="button" className="propis2-tile" style={tile.color ? { "--el-color": tile.color } : undefined} data-tile={tile.text} aria-label={`№${tile.no}, ${tile.caption}`} title={`№${tile.no} · ${tile.caption}`} onClick={() => { setOpen(false); onInsert(`{${tile.code}}`); }}>
                 <TileGlyph tile={tile} size={ELEMENT_TILE_W} />
+                {tile.fourLine && <span className="p2-el-caption">{tile.caption}</span>}
                 <span className="p2-el-num" aria-hidden="true">{tile.no}</span>
               </button>
             </Fragment>

@@ -158,7 +158,8 @@ export function rowParams(row) {
 export function multipliesByDefault(text, glyphMap) {
   const toks = String(text ?? "").trim().split(/\s+/).filter(Boolean);
   if (!toks.length) return false;
-  if (toks.length === 1) return !glyphMap.has(toks[0]) && wideTokenToLabels(toks[0], glyphMap).length > 1;
+  if (toks.length === 1) return glyphMap.get(toks[0])?.repeatContinuous === true
+    || (!glyphMap.has(toks[0]) && wideTokenToLabels(toks[0], glyphMap).length > 1);
   for (let p = 1; p <= toks.length / 2; p += 1) if (toks.length % p === 0 && toks.every((t, i) => t === toks[i % p])) return true;
   return false;
 }

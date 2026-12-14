@@ -55,6 +55,7 @@
       "status": "ready",
       "deck": "latin",
       "kitsFile": "tools/propis2/latin-kits.json",
+      "elementSetFile": "tools/propis2/variants/playwrite-us-trad/elements.json",
       "alphabet": {
         "lower": "abcdefghijklmnopqrstuvwxyz"
       },

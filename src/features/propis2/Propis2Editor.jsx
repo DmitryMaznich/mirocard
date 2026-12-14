@@ -322,10 +322,12 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const rowSingle = Boolean(selected) && (selected.kind === "element" || (selected.kind === "text" && (() => { const t = String(selected.text ?? "").trim(); return [...t].length === 1 || glyphMap?.get(t)?.kind === "element"; })()));
   const dotOpts = DOT_OPTS.map((o) => (o.id === "strokes" && !rowSingle ? { ...o, disabled: true } : o));
   const rowIsElement = Boolean(selected) && (selected.kind === "element" || (selected.kind === "text" && glyphMap?.get(String(selected.text ?? "").trim())?.kind === "element"));
-  // the elements are drawn for the Cyrillic copybook hand (65° slant, its ruling): not on a print paper, not in a Latin language, not into a
-  // row written in another style than the copybook one (owner, 2026-11-22)
-  const elementsFit = !isPrintPaper(gridKind) && (!language?.alphabet || scriptOf(language) === "cyrillic")
-    && (!styles || !selected || (rowSetting(selected, "style", glyphMap) ?? styles.value) === styles.options?.[0]?.id);
+  const elementSet = topicRecord?.elementSet;
+  const activeStyle = selected ? rowSetting(selected, "style", glyphMap) : styles?.value;
+  const elementsFit = elementSet
+    ? activeStyle === elementSet.style && elementSet.papers.includes(gridKind)
+    : !isPrintPaper(gridKind) && (!language?.alphabet || scriptOf(language) === "cyrillic")
+      && (!styles || !selected || (activeStyle ?? styles.value) === styles.options?.[0]?.id);
   const rowOpts = (() => {
     if (!selected) return null;
     const p = rowParams(selected);

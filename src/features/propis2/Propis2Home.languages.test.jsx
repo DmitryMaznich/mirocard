@@ -7,7 +7,11 @@ import { openDb } from "@/core/db";
 import { importTopic, getTopicRecord } from "@/topics/topicLoader";
 import { useAppStore } from "@/core/store";
 import { loadLibrary, saveLibrary, emptyLibrary, upsertPage, upsertSet } from "@/topics/renderers/propis2/storage.js";
-import { newPage, newSet } from "@/topics/renderers/propis2/model.js";
+import { newPage, newRow, newSet, rowToLine } from "@/topics/renderers/propis2/model.js";
+import { languageView } from "@/topics/renderers/propis2/languages.js";
+import { buildGlyphMap } from "@/topics/renderers/propis2/pageTask.js";
+import { layoutWideLinesIntoRows } from "@/handwriting/wordEngine.js";
+import { getPathEndpoints } from "@/handwriting/pathGeometry.js";
 import Propis2Home from "./Propis2Home.jsx";
 import { kv } from "@/core/db";
 import { PREFS_KEY } from "@/topics/renderers/propis2/myLanguages.js";
@@ -380,6 +384,64 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       await act(async () => { root.unmount(); await tick(); });
       host.remove();
     }
+  });
+
+  it("offers the English element set on American paper and saves a rhythm exercise", async () => {
+    const db = await openDb("p2lang-us-elements-" + Date.now());
+    await seedMyLangs(db);
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => { root.render(<Propis2Home db={db} />); await tick(); });
+      await click(btn(host, "Новая тетрадь"));
+      const elementButtons = () => [...host.querySelectorAll('button[aria-label="Элементы"]')];
+      expect(elementButtons()).not.toHaveLength(0);
+      expect(elementButtons().every(b => b.disabled)).toBe(true);
+      await click(host.querySelector('button[aria-label="Тип бумаги"]'));
+      await click(document.querySelector('[role="listbox"][aria-label="Тип бумаги"] [aria-label="Американская строка · 5 мм"]'));
+      await click(elementButtons().find(b => !b.disabled));
+      const picker = document.querySelector('[role="dialog"][aria-label="Элементы"]');
+      const tiles = [...picker.querySelectorAll("[data-tile]")];
+      expect(tiles).toHaveLength(14);
+      expect(tiles.every(tile => tile.querySelector("svg path"))).toBe(true);
+      expect(tiles.every(tile => tile.dataset.tile.startsWith("eng-"))).toBe(true);
+      await click(picker.querySelector('[data-tile="eng-bowls"]'));
+      expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э111}");
+      await click(host.querySelector(".back-btn"));
+      await click(btn(document.querySelector('[data-testid="propis2-save-dialog"]'), "Сохранить"));
+      await act(async () => { await tick(400); });
+      expect((await loadLibrary(db)).pages[0].rows[0].text).toBe("eng-bowls");
+    } finally {
+      await act(async () => { root.unmount(); await tick(); });
+      host.remove();
+    }
+  });
+
+  it("lays out each English rhythm with seamless copies and repeats a closed oval separately", () => {
+    const view = languageView(record, "en", "playwrite_us_trad");
+    const map = buildGlyphMap(view);
+    const layout = (text, repeat = "all", dots = "all") =>
+      layoutWideLinesIntoRows([rowToLine(newRow({ kind: "element", text, repeat, dots }))], map).placed[0].segments[0];
+    for (const { label } of view.elementSet.glyphs.filter(g => g.repeatContinuous)) {
+      const strokes = layout(label).trajectory.strokes;
+      expect(strokes.length).toBeGreaterThan(1);
+      for (let i = 1; i < strokes.length; i++) {
+        expect(strokes[i].continuous).toBe(true);
+        const { end } = getPathEndpoints(strokes[i - 1].d);
+        const { start } = getPathEndpoints(strokes[i].d);
+        expect(start[0]).toBeCloseTo(end[0], 2);
+        expect(start[1]).toBeCloseTo(end[1], 2);
+      }
+      expect(layout(label, "one", "one").strokes).toHaveLength(1);
+      expect(layout(label, "one").strokes).toHaveLength(1);
+      const sample = layout(Array(3).fill(label).join(" "), "one", "one").trajectory.strokes;
+      expect(sample.map(stroke => Boolean(stroke.continuous))).toEqual([false, true, true]);
+    }
+    const ovals = layout("eng-oval").trajectory.strokes;
+    expect(ovals.length).toBeGreaterThan(1);
+    expect(ovals.every(stroke => !stroke.continuous)).toBe(true);
+    expect(languageView(record, "ru").wide.some(g => g.label === "eng-bowls")).toBe(false);
   });
 
   it("a row of an English page writes in a style of its own (row.style): print, then joined, on one page", async () => {

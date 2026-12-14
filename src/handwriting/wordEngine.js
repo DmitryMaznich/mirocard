@@ -2250,7 +2250,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
   if (glyphsByLabel?.script?.caps) lines = lines.map((l) => l.toLocaleUpperCase("sl"));
   if (multiply) {
     lines = lines.map((line, rowIndex) => {
-      if (once[rowIndex]) return line;
+      if (once[rowIndex] || glyphsByLabel.get(line.trim())?.repeatContinuous) return line;
       const toks = line.split(/\s+/).filter(Boolean);
       // the repeating unit: one spelled-out word, or the shortest token group the whole row is made of ("7 | 7 |" -> "7 |")
       const isWord = toks.length === 1 && !glyphsByLabel.has(toks[0]) && wideTokenToLabels(toks[0], glyphsByLabel).length > 1;
@@ -2291,22 +2291,28 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
   const placed = lines.map((line, rowIndex) => {
     // A single closed-pattern element (the fence rows: one stroke that ends at the height it started) is copied to the end of the row END TO START, with no gaps, so tracing it all gives one unbroken line.
     const chainToks = line.split(/\s+/).filter(Boolean);
-    const chainGlyph = chainToks.length === 1 ? glyphsByLabel.get(wideTokenToLabels(chainToks[0], glyphsByLabel)[0]) : null;
-    // ...but not on a row written once (`#1`, «Одна запись» / a sample the child continues alone): the model stays one element.
-    if (!once[rowIndex] && chainGlyph && chainGlyph.kind === "element" && chainGlyph.strokes.length === 1 && wideTokenToLabels(chainToks[0], glyphsByLabel).length === 1) {
+    const chainLabels = chainToks.length ? wideTokenToLabels(chainToks[0], glyphsByLabel) : [];
+    const chainGlyph = chainLabels.length === 1 ? glyphsByLabel.get(chainLabels[0]) : null;
+    const explicitRhythm = chainGlyph?.repeatContinuous && chainToks.length > 1 && chainToks.every((token) => token === chainToks[0]);
+    // A row written once stays one element. The animation panel may ask for a fixed number of joined periods.
+    if ((!once[rowIndex] || explicitRhythm) && (chainToks.length === 1 || explicitRhythm) && chainGlyph?.kind === "element" && chainGlyph.repeatContinuous !== false && chainGlyph.strokes.length === 1) {
       const local = wideGlyphLocal(chainGlyph, scale);
       if (Math.abs(local.end[1] - local.start[1]) < 1) {
         const startX = snapX(rowIndex, WIDE_LEFT_PAD + indents[rowIndex] * CELL - local.minX + local.start[0], local.start[1]);
         const dx0 = startX - local.start[0];
-        const pitch = Math.max(1, Math.round((local.end[0] - local.start[0]) / CELL)) * CELL;
+        // On ungridded American paper the pattern keeps its natural pitch, including the tangent at the join.
+        const naturalPitch = local.end[0] - local.start[0];
+        const pitch = chainGlyph.repeatContinuous ? naturalPitch : Math.max(1, Math.round(naturalPitch / CELL)) * CELL;
+        const overhang = chainGlyph.repeatContinuous ? Math.max(0, local.maxX - local.end[0]) : 0;
         const strokes = [];
         const startPoints = [];
-        for (let k = 0; startX + (k + 1) * pitch <= maxX - cuts[rowIndex] * CELL; k++) {
+        const periods = once[rowIndex] ? chainToks.length : Infinity;
+        for (let k = 0; k < periods && pitch > 0 && startX + (k + 1) * pitch + overhang <= maxX - cuts[rowIndex] * CELL; k++) {
           const dx = dx0 + k * pitch;
           let d = transformPathD(local.strokes[0].d, { translateX: dx });
           // the copy's last point lands exactly where the next copy starts
           d = shiftPathEndXD(d, startX + (k + 1) * pitch - (local.end[0] + dx));
-          strokes.push({ d, ...(k > 0 ? { dashed: true, opacity: WIDE_FLAT_COPY_OPACITY, copyX: startX + k * pitch } : {}) });
+          strokes.push({ d, ...(k > 0 && !once[rowIndex] ? { dashed: true, opacity: WIDE_FLAT_COPY_OPACITY, copyX: startX + k * pitch } : {}) });
           startPoints.push(getPathEndpoints(d).start);
         }
         if (strokes.length) {
