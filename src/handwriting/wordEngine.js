@@ -1747,6 +1747,12 @@ export function wideTokenToLabels(token, glyphsByLabel) {
   return flat(wideTokenToLabelsRaw(token, glyphsByLabel));
 }
 
+export function canJoinRepeatedLetter(letter, glyphMap) {
+  const script = glyphMap?.script;
+  return /^\p{Ll}$/u.test(letter) && Boolean(glyphMap?.has(letter))
+    && (script?.joins !== false || Boolean(script.americanJoins || script.joinRules || script.meetJoins));
+}
+
 function wideTokenToLabelsRaw(token, glyphsByLabel) {
   if (token.includes("+") && !token.includes("№")) return token.split("+").filter((l) => glyphsByLabel.has(l)); // «+» chains letters; «№+» is the plus sign
   if (glyphsByLabel.has(token)) return [token];
@@ -2204,6 +2210,47 @@ function layoutWideLinesIntoRowsRu(lines, glyphsByLabel, snapX, multiply, scale,
   return { placed, rowCount: Math.max(lines.length, 1) };
 }
 
+function repeatLink(from, to) {
+  const dx = (to[0] - from[0]) / 3;
+  return `M ${from.join(" ")} C ${from[0] + dx} ${from[1]} ${to[0] - dx} ${to[1]} ${to.join(" ")}`;
+}
+
+// A style can join into the middle of an oval or leave from a point on a stem.
+// Follow that ink back to the start of the next stroke in the pen animation.
+function completeRepeatTrajectory(animation, ink, scale) {
+  const marks = animation.filter(st => st.repeatMark);
+  const chain = [];
+  const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function retrace(d, contact, prefix) {
+    const points = samplePath(d, 90);
+    let best = 0;
+    for (let i = 1; i < points.length; i++) if (distance(points[i], contact) < distance(points[best], contact)) best = i;
+    if (distance(points[best], contact) > 1.1 * scale) return null;
+    return (prefix ? points.slice(0, best + 1) : points.slice(best)).reverse();
+  }
+  for (const stroke of animation) {
+    if (stroke.repeatMark) continue;
+    const previous = chain.at(-1);
+    if (stroke.continuous && previous) {
+      const { end: from } = getPathEndpoints(previous.d);
+      const { start: to } = getPathEndpoints(stroke.d);
+      if (distance(from, to) > 0.006) {
+        const trail = retrace(stroke.d, from, true) ?? retrace(previous.d, to, false);
+        const d = trail ? `M ${[from, ...trail, to].map(p => p.join(" ")).join(" L ")}` : repeatLink(from, to);
+        const { dashed, opacity, copyX } = stroke;
+        const bridge = { d: toCubicPathD(d), continuous: true, join: true, dashed, opacity, copyX };
+        if (!trail) {
+          const at = ink.indexOf(stroke);
+          ink.splice(at < 0 ? ink.length : at, 0, bridge);
+        }
+        chain.push(bridge);
+      }
+    }
+    chain.push(stroke);
+  }
+  return [...chain, ...marks.map(stroke => ({ ...stroke, continuous: false }))];
+}
+
 function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x, multiply = true, scale = 1, maxX = WIDE_ROW_MAX_X) {
   // squared paper: digits go into the cells of the grid (see cellGlyphLocal); letters are the copybook's letters, only smaller
   // (`cell.scale`: a lowercase letter 3/4 of a cell, a capital 1.5 cells), placed freely; `cell.origin(row)` = a vertical grid line, row-local x
@@ -2215,7 +2262,8 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
   // Row flags, any combination as a trailing "#x" chain: d = sample + extra dots where copies start, c = no dots, o = dot at the
   // sample only, 1 = write once, f = fade the copies out, s = copies as pale solid lines.
   // L = the pen animated in the LIFTED technique (docs/propis2-letter-parts.md): every element of a marked letter, every join, on its own
-  const flags = lines.map((l) => (/((?:#(?:[dc1fsorxvLk]|[igw]\d+|[bB][^#\s]))+)$/.exec(l) ?? [])[1] ?? "");
+  const rowFlags = /(?:#(?:[dc1fsorxvLkJ]|[igw]\d+|[bB][^#\s]))+$/;
+  const flags = lines.map((l) => rowFlags.exec(l)?.[0] ?? "");
   const liftedRows = flags.map((f) => f.includes("#L"));
   // k = the start dots of every element of the sample letter (propis2 «Каждый штрих»); its copies keep one dot at their start
   const strokeDotRows = flags.map((f) => f.includes("#k"));
@@ -2244,7 +2292,13 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
   // "#1" = write the row exactly once (no multiplying across the line): running text that was wrapped
   // into rows ends on a one-word row, which must not be repeated to fill the line.
   const once = flags.map((f) => f.includes("#1"));
-  lines = lines.map((l) => l.replace(/(?:#(?:[dc1fsorxvLk]|[igw]\d+|[bB][^#\s]))+$/, ""));
+  lines = lines.map((l) => l.replace(rowFlags, ""));
+  // One connected word, but the original letter is still the unit for the ink and the start dots.
+  const joinedRepeats = lines.map((l, i) => {
+    const [letter, ...rest] = l.trim();
+    return flags[i].includes("#J") && canJoinRepeatedLetter(letter, glyphsByLabel)
+      && rest.every(ch => ch === letter) ? letter : null;
+  });
   // `script.caps` (the Slovenian «Velike tiskane črke», docs/propis2-sl.md): a style of capitals only, as the first school year writes —
   // whatever the adult typed is written in capitals («mama» → MAMA; digits and signs have no case)
   if (glyphsByLabel?.script?.caps) lines = lines.map((l) => l.toLocaleUpperCase("sl"));
@@ -2264,10 +2318,11 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
       if (!unit && forced[rowIndex] && toks.length) unit = toks;
       if (!unit) return line;
       const gap = unitGaps[rowIndex];
-      const rowOf = (n) => Array.from({ length: n }, (_, k) => (k && gap ? [`_${gap}`, ...unit] : unit)).flat().join(" ");
+      const joined = joinedRepeats[rowIndex];
+      const rowOf = (n) => joined ? joined.repeat(n) : Array.from({ length: n }, (_, k) => (k && gap ? [`_${gap}`, ...unit] : unit)).flat().join(" ");
       // how many units fit. A probe is a whole layout, so estimate from the pitch of two copies and check the neighbours
       // (the width only grows with the count)
-      const widthOf = (n) => layoutWideLinesIntoRowsRu([`${rowOf(n)}${evens[rowIndex] ? "#v" : ""}`], glyphsByLabel, rowSnap(rowIndex), false, scale, WIDE_ROW_MAX_X).placed[0].segments[0]?.width ?? 0;
+      const widthOf = (n) => layoutWideLinesIntoRowsRu([`${rowOf(n)}${joined ? "#J" : ""}${evens[rowIndex] ? "#v" : ""}`], glyphsByLabel, rowSnap(rowIndex), false, scale, WIDE_ROW_MAX_X).placed[0].segments[0]?.width ?? 0;
       // the room of the row: the right edge less what a letter at the right end takes, and less the cells the row starts in (`#iN`)
       const room = maxX - (cuts[rowIndex] + indents[rowIndex]) * CELL;
       const memo = new Map();
@@ -2289,6 +2344,7 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
   }
   const american = glyphsByLabel?.script?.joins === false && glyphsByLabel.script.americanJoins === true;
   const placed = lines.map((line, rowIndex) => {
+    const joined = joinedRepeats[rowIndex];
     // A single closed-pattern element (the fence rows: one stroke that ends at the height it started) is copied to the end of the row END TO START, with no gaps, so tracing it all gives one unbroken line.
     const chainToks = line.split(/\s+/).filter(Boolean);
     const chainLabels = chainToks.length ? wideTokenToLabels(chainToks[0], glyphsByLabel) : [];
@@ -2346,11 +2402,12 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
     for (const token of line.split(/\s+/).filter(Boolean)) {
       const spacer = /^_(\d+)$/.exec(token);
       if (spacer) { pendingGap += Number(spacer[1]); continue; }
-      const labels = wideTokenToLabels(token, glyphsByLabel);
+      const rawLabels = joined ? [...token] : wideTokenToLabelsRaw(token, glyphsByLabel);
+      const labels = rawLabels.flatMap(label => glyphsByLabel.get(label)?.compose ?? [label]);
       prevExit = null;
       // every copy after the first of the same token on a row is a dashed trace-over guide
       // (a «written once» row, running text, has no copies: a word that merely occurs twice in it, «я … я», «и и», is written in full)
-      const dashed = !once[rowIndex] && (tokenSeen.get(token) ?? 0) >= 1;
+      const tokenCopy = !once[rowIndex] && (tokenSeen.get(token) ?? 0) >= 1;
       tokenSeen.set(token, (tokenSeen.get(token) ?? 0) + 1);
       const isElement = labels.length === 1 && glyphsByLabel.get(labels[0])?.kind === "element";
       const isLetters = labels.length > 0 && /^[\u0400-\u04FF]/.test(token); // a letter or a word, by the text typed (in the bank «р» «л» «м» are marked as elements and «ш» is built of parts named «6»; the sticks and hooks are not letters)
@@ -2399,12 +2456,17 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
       let prevMeetExit = null; // the end of the previous letter's exit stroke, row coordinates, with its direction: { p, t }
       // the pieces of ONE composed letter (ш = three hooks, ы = ь + ы2, ии): they are written as the letter itself, never joined by a variant's own connector (`topJoins`)
       const innerPiece = new Set();
-      { let at = 0; for (const raw of wideTokenToLabelsRaw(token, glyphsByLabel)) { const n = glyphsByLabel.get(raw)?.compose?.length ?? 1; for (let k = 1; k < n; k += 1) innerPiece.add(at + k); at += n; } }
+      { let at = 0; for (const raw of rawLabels) { const n = glyphsByLabel.get(raw)?.compose?.length ?? 1; for (let k = 1; k < n; k += 1) innerPiece.add(at + k); at += n; } }
       let pieceIndex = -1;
+      let copyStartX = null;
+      let repeatExit = -1;
       for (const label of labels) {
         pieceIndex += 1;
         const glyph = glyphsByLabel.get(label);
         if (!glyph) continue;
+        const copyBoundary = joined && pieceIndex > 0 && !innerPiece.has(pieceIndex);
+        const dashed = joined ? !once[rowIndex] && (copyBoundary || copyStartX !== null) : tokenCopy;
+        const firstJoinStroke = strokes.length;
         // (the print style's papers, `cell.onLines`: a digit is written as the letters are, on their lines, not into a cell of its own)
         const inCell = Boolean(cellGrid) && !cellGrid.onLines && glyph.kind === "digit";
         let local = inCell ? cellGlyphLocal(glyph, scale, cellGrid.size) : wideGlyphLocal(glyph, scale);
@@ -3011,8 +3073,15 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
           startX = o + Math.ceil((startX - lead - o) / S - 1e-6) * S + lead;
         }
         if (usShift !== null) startX = local.start[0] + usShift;
+        if (copyBoundary) copyStartX = startX;
         const dx = startX - local.start[0];
-                const moved = local.strokes.map((s, si) => ({ d: transformPathD(s.d, { translateX: dx }), ...(glyph.missing ? { missing: true } : {}), ...(glyph.continuousStrokes?.includes(si) ? { continuous: true } : {}), ...(glyph.dotWidth && glyph.dotStrokes?.includes(si) ? { width: glyph.dotWidth } : {}), ...(dashed ? { dashed: true, opacity: WIDE_FLAT_COPY_OPACITY, copyX: tokenStartX ?? startX } : {}) }));
+        const copyInk = dashed ? { dashed: true, opacity: WIDE_FLAT_COPY_OPACITY, copyX: copyStartX ?? tokenStartX ?? startX } : {};
+        const moved = local.strokes.map((s, si) => ({ d: transformPathD(s.d, { translateX: dx }), ...(glyph.missing ? { missing: true } : {}), ...(glyph.continuousStrokes?.includes(si) ? { continuous: true } : {}), ...(glyph.dotWidth && glyph.dotStrokes?.includes(si) ? { width: glyph.dotWidth } : {}), ...copyInk }));
+        if (joined) moved.forEach((s, si) => {
+          if (si > 0 && (si > local.exitStrokeIndex || glyph.dotStrokes?.includes(si) || glyph.noDotStrokes?.includes(si)
+            || (american || nelson) && americanMarkFollowsWord(label, si)
+            || /точка|черта|гачек/.test(glyph.strokes?.[si]?.name ?? ""))) s.repeatMark = true;
+        });
         let highJoined = false;
         if (prevExit && !exactJoin && !exactTouch) {
           // No connector stroke in this method: the previous letter's tail ends ON the next
@@ -3311,6 +3380,23 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
           strokes.push({ ...moved[0], d: usJoin.connector, join: true, continuous: true });
           moved[0] = { ...moved[0], d: transformPathD(usJoin.body, { translateX: dx }), continuous: true };
         }
+        if (copyBoundary && repeatExit >= 0) {
+          // Style joins sometimes meet directly on the next stroke or intentionally lift in a word.
+          // In this exercise bridge any remaining gap and write it in the ink of the incoming copy.
+          if (strokes.length > firstJoinStroke) {
+            for (let i = firstJoinStroke; i < strokes.length; i++) {
+              strokes[i] = { ...strokes[i], ...copyInk, continuous: true };
+            }
+            if (!prevExit || exactTouch || liftJoin || usJoin) moved[0] = { ...moved[0], continuous: true };
+          } else if (!prevExit || exactTouch || liftJoin) {
+            const from = getPathEndpoints(strokes[repeatExit].d).end;
+            const to = getPathEndpoints(moved[0].d).start;
+            if (Math.hypot(to[0] - from[0], to[1] - from[1]) > 0.006) {
+              strokes.push({ d: repeatLink(from, to), join: true, continuous: true, ...copyInk });
+            }
+            moved[0] = { ...moved[0], continuous: true };
+          }
+        }
         const firstMovedIndex = strokes.length;
         // a letter written only in part (`#p`, partsGlyphMap): its strokes cut into its parts (letterParts.js), the ones not written marked hidden
         const movedOut = glyph.hiddenParts ? splitIntoParts(moved, glyph, glyph.hiddenParts) : moved;
@@ -3321,11 +3407,12 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
         const cellRec = inCell ? { first: firstMovedIndex, count: moved.length, minX: local.minX + dx, maxX: local.maxX + dx, sign: isCellSign(label), dotFrom: startPoints.length, dotTo: startPoints.length } : null;
         cellRun.push(cellRec);
         if (prevExit && !exactTouch && !liftJoin) { joins.set(firstMovedIndex, prevExitStroke); if (glyph.joinLeft) joinLeftAt.add(firstMovedIndex); }
-        if (tokenStartX === null || capAfterCap) {
+        if (joined) repeatExit = strokes.indexOf(movedOut[local.exitStrokeIndex]);
+        if (tokenStartX === null || capAfterCap || copyBoundary) {
           // every token's first glyph gets ONE red start dot (owner, 2026-11-22: one per sample / copy — the bar of Э, the dots of ё get
           // theirs only in «Каждый штрих»), and so does a capital written apart after a capital; only the very first one also gets
           // direction arrows. `#k` («Каждый штрих»): the SAMPLE of a one-letter row has a dot at every element of its letter.
-          const everyElement = strokeDotRows[rowIndex] && !dashed && labels.length === 1;
+          const everyElement = strokeDotRows[rowIndex] && !dashed && (joined ? pieceIndex === 0 : labels.length === 1);
           const elementDots = everyElement ? elementStartPoints(glyph, movedOut) : null;
           if (elementDots) startPoints.push(...elementDots);
           let dotted = Boolean(elementDots);
@@ -3447,16 +3534,17 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
         for (let k = j; k >= 0; k -= 1) back.push(pts[k]);
         transition = `M ${contact[0]} ${contact[1]} ` + back.map((q) => `L ${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join(" ");
       }
-      animStrokes.push({ d: toCubicPathD(transition), continuous: true });
+      animStrokes.push({ d: toCubicPathD(transition), continuous: true, ...(joined && st.dashed ? { dashed: true } : {}) });
       animStrokes.push({ ...st, continuous: true });
     });
+    const trajectory = joined ? completeRepeatTrajectory(animStrokes, strokes, scale) : animStrokes;
     const width = strokes.length ? strokes.flatMap((s) => samplePath(s.d).map((p) => p[0])).reduce((a, b) => (b > a ? b : a), -Infinity) : 0;
     // `type: "element"` on purpose: PrintPageView already renders those as static ink with start
     // dots + direction arrows (no tap/animation).
     const segments = strokes.length
-      ? [{ type: "element", xOffset: 0, strokes, width, startPoints, directionArrows, repeatChain: [], trajectory: { strokes: animStrokes, ...(liftedRows[rowIndex] ? { lifted: true } : {}) } }]
+      ? [{ type: "element", xOffset: 0, strokes, width, startPoints, directionArrows, repeatChain: [], trajectory: { strokes: trajectory, ...(liftedRows[rowIndex] ? { lifted: true } : {}) } }]
       : [];
-    return { word: line, rowIndex, x: 0, segments };
+    return { word: line, rowIndex, x: 0, segments, ...(joined ? { joinedRepeat: joined } : {}) };
   });
   placed.forEach((row, i) => { if (drops[i]) { row.drop = drops[i]; row.dropSide = dropSides[i]; } });
   placed.forEach((row, i) => {

@@ -11,7 +11,7 @@
   "groups": [
     { "title": "Базовые движения", "ids": ["eng-undercurve", "eng-downcurve", "eng-overcurve", "eng-diagonal"] },
     { "title": "Овалы и петли", "ids": ["eng-open-oval", "eng-oval", "eng-small-loop", "eng-upper-loop", "eng-lower-left", "eng-lower-right"] },
-    { "title": "Ритм без отрыва", "ids": ["eng-bowls", "eng-arches", "eng-loop-rhythm", "eng-high-join", "eng-descender-rhythm", "eng-open-oval-rhythm"] }
+    { "title": "Ритм без отрыва", "ids": ["eng-bowls", "eng-arches", "eng-loop-rhythm", "eng-high-join", "eng-descender-rhythm", "eng-open-oval-rhythm"], "hidden": ["eng-open-oval-rhythm"] }
   ],
   "glyphs": [
     { "label": "eng-undercurve", "labelRu": "Подъём снизу", "strokes": [{ "d": "M 0 62 C 26 62 54 38 73 12" }] },

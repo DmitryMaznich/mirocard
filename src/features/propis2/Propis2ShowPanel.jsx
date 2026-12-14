@@ -33,8 +33,9 @@ export default function Propis2ShowPanel({ fragment, topicRecord, ruling, grid, 
   const [aspect, setAspect] = useState(0);
   const glyphMap = useMemo(() => buildGlyphMap(topicRecord), [topicRecord]);
   const exercise = glyphMap.get(fragment);
-  const isExercise = exercise?.repeatContinuous !== undefined;
-  const sample = exercise?.repeatContinuous ? Array(3).fill(fragment).join(" ") : fragment;
+  const repeatLetter = /^(\p{Ll})#J$/u.exec(fragment)?.[1];
+  const isExercise = Boolean(repeatLetter) || exercise?.repeatContinuous !== undefined;
+  const sample = repeatLetter ? `${repeatLetter.repeat(3)}#J` : exercise?.repeatContinuous ? Array(3).fill(fragment).join(" ") : fragment;
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return undefined;
@@ -57,7 +58,7 @@ export default function Propis2ShowPanel({ fragment, topicRecord, ruling, grid, 
   // the switch only where the letters are split into elements (letter_elements.json in the deck — «Прописи: латиница» since 0.12.0; the
   // print hands are written apart anyway, a deck without elements would only go stroke by stroke)
   const hasElements = useMemo(() => [...glyphMap.values()].some(g => g?.kind === "letter" && g.trajectory && !g.upright), [glyphMap]);
-  const shown = isExercise ? exercise.labelRu : String(fragment ?? "").replace(/№/g, "");
+  const shown = repeatLetter ? repeatLetter.repeat(3) : isExercise ? exercise.labelRu : String(fragment ?? "").replace(/№/g, "");
   return (
     <div className="propis2-panel" role="dialog" aria-label="Показ написания" data-testid="propis2-panel">
       <div className="propis2-panel-head">

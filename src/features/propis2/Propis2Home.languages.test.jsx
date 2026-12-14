@@ -403,16 +403,49 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       await click(elementButtons().find(b => !b.disabled));
       const picker = document.querySelector('[role="dialog"][aria-label="Элементы"]');
       const tiles = [...picker.querySelectorAll("[data-tile]")];
-      expect(tiles).toHaveLength(16);
-      expect(tiles.slice(-2).map(tile => tile.dataset.tile)).toEqual(["eng-descender-rhythm", "eng-open-oval-rhythm"]);
+      expect(tiles).toHaveLength(15);
+      expect(tiles.at(-1).dataset.tile).toBe("eng-descender-rhythm");
+      expect(picker.querySelector('[data-tile="eng-open-oval-rhythm"]')).toBeNull();
       expect(tiles.every(tile => tile.querySelector("svg path"))).toBe(true);
       expect(tiles.every(tile => tile.dataset.tile.startsWith("eng-"))).toBe(true);
-      await click(picker.querySelector('[data-tile="eng-open-oval-rhythm"]'));
-      expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э117}");
+      await click(picker.querySelector('[data-tile="eng-descender-rhythm"]'));
+      expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э115}");
       await click(host.querySelector(".back-btn"));
       await click(btn(document.querySelector('[data-testid="propis2-save-dialog"]'), "Сохранить"));
       await act(async () => { await tick(400); });
-      expect((await loadLibrary(db)).pages[0].rows[0].text).toBe("eng-open-oval-rhythm");
+      expect((await loadLibrary(db)).pages[0].rows[0].text).toBe("eng-descender-rhythm");
+    } finally {
+      await act(async () => { root.unmount(); await tick(); });
+      host.remove();
+    }
+  });
+
+  it("saves a joined repeat as one typed letter with a row setting", async () => {
+    const db = await openDb("p2lang-us-repeat-" + Date.now());
+    await seedMyLangs(db);
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => { root.render(<Propis2Home db={db} />); await tick(); });
+      await click(btn(host, "Новая тетрадь"));
+      await click(host.querySelector('button[aria-label="Тип бумаги"]'));
+      await click(document.querySelector('[role="listbox"][aria-label="Тип бумаги"] [aria-label="Американская строка · 5 мм"]'));
+      const field = host.querySelector('[aria-label="Текст страницы"]');
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(field, "c");
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        await tick();
+      });
+      const toggle = () => host.querySelector('[role="switch"][aria-label="Соединять повторы"]');
+      expect(toggle().getAttribute("aria-checked")).toBe("false");
+      await click(toggle());
+      expect(toggle().getAttribute("aria-checked")).toBe("true");
+      expect(field.value).toBe("c");
+      await click(host.querySelector(".back-btn"));
+      await click(btn(document.querySelector('[data-testid="propis2-save-dialog"]'), "Сохранить"));
+      await act(async () => { await tick(400); });
+      expect((await loadLibrary(db)).pages[0].rows[0]).toMatchObject({ text: "c", joinRepeats: true, repeat: "all" });
     } finally {
       await act(async () => { root.unmount(); await tick(); });
       host.remove();

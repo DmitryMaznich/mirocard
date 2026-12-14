@@ -23,6 +23,7 @@ import Propis2Picker from "./Propis2Picker";
 import { useHint } from "./Propis2Hint";
 import { PopupLayer, inside, usePopupPos } from "./usePopupPos";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
+import { canJoinRepeatedLetter } from "@/handwriting/wordEngine.js";
 
 // The page constructor: the page canvas with the settings of the page and of the row above it. The text is typed STRAIGHT ONTO THE
 // SHEET (owner, 2026-10-23, «как в Word»): a click on a row puts the caret there, between the letters, and the keyboard writes into the
@@ -322,6 +323,9 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const rowSingle = Boolean(selected) && (selected.kind === "element" || (selected.kind === "text" && (() => { const t = String(selected.text ?? "").trim(); return [...t].length === 1 || glyphMap?.get(t)?.kind === "element"; })()));
   const dotOpts = DOT_OPTS.map((o) => (o.id === "strokes" && !rowSingle ? { ...o, disabled: true } : o));
   const rowIsElement = Boolean(selected) && (selected.kind === "element" || (selected.kind === "text" && glyphMap?.get(String(selected.text ?? "").trim())?.kind === "element"));
+  const canJoinRepeats = rowEditable && selected.kind === "text"
+    && canJoinRepeatedLetter(String(selected.text ?? "").trim(), rowGlyphMap(glyphMap, selected));
+  const joinRepeats = Boolean(selected?.joinRepeats);
   const elementSet = topicRecord?.elementSet;
   const activeStyle = selected ? rowSetting(selected, "style", glyphMap) : styles?.value;
   const elementsFit = elementSet
@@ -332,11 +336,19 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
     if (!selected) return null;
     const p = rowParams(selected);
     // a row from a ready sheet follows the engine's own rule until a repeat is picked: show what it does
-    return p.repeat === "auto" ? { ...p, repeat: multipliesByDefault(selected.text, rowGlyphMap(glyphMap, selected)) ? "all" : "one" } : p;
+    return p.repeat === "auto" ? { ...p, repeat: (canJoinRepeats && joinRepeats) || multipliesByDefault(selected.text, rowGlyphMap(glyphMap, selected)) ? "all" : "one" } : p;
   })();
 
   const setRows = (rows) => onChange({ ...page, rows: rows.length ? rows : [newRow()] });
   const patchSelected = (patch) => setRows(page.rows.map((r) => (r.id === selectedId ? { ...r, ...patch } : r)));
+  const keepFocus = (e) => e.preventDefault();
+  const toggleJoinRepeats = () => patchSelected({ joinRepeats: !joinRepeats });
+  const joinRepeatSwitch = canJoinRepeats && (
+    <IconBtn label={t("propis2.joinRepeats")} caption={t("propis2.joinRepeats")} on={joinRepeats}
+      role="switch" aria-pressed={undefined} aria-checked={joinRepeats} onMouseDown={keepFocus} onClick={toggleJoinRepeats}>
+      <I.IconRepAll />
+    </IconBtn>
+  );
   // A row setting (Образец, Точки) changed on the selected row; the rows below that were set as it was are offered the change too:
   // «… на строке 3 · На следующие строки» (as the paper's «На всю тетрадь»). Only down to the first row set otherwise, on this page.
   // a style that is a sample to read and copy, not to trace (`readingSample`, «Книжные»): the row it goes onto is written once, no red
@@ -669,7 +681,6 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   // The row panel (as «Печатные буквы» RowInspector / «Контрольные» Inspector): on a computer the column right of the sheet, on a phone
   // the dock at the bottom. Its head: which row, its own ↑ ↓ copy delete; then what the row is, how it repeats, its dots, its style, the
   // printed letter at its end. The buttons keep the field's focus (mousedown), so the caret stays where it was.
-  const keepFocus = (e) => e.preventDefault();
   const rowPanelEl = !selected ? (
     <div className="p2-insp p2-insp--empty" data-testid="propis2-row-panel">
       <p>Щёлкните по строке листа — здесь появятся её настройки: образец или текст, повтор, точки, стиль, буква на полях.</p>
@@ -704,6 +715,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
           <section className="p2-insp-sec" aria-label="Повтор">
             <span className="p2-insp-lbl">Повтор образца{rowMixed.repeat ? <span className="p2-insp-mixed"> · на странице по-разному</span> : null}</span>
             <Seg label="Повтор" options={REPEAT_OPTS} value={repeatChoice(rowOpts)} onChange={(id) => setRowSetting("repeat", id)} />
+            {joinRepeatSwitch}
           </section>
           <section className="p2-insp-sec" aria-label="Красные точки">
             <span className="p2-insp-lbl">Красные точки — где начинать</span>
@@ -745,6 +757,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const rowTools = !selected ? [] : [
     ...(selected.kind !== "blank" && !rowIsElement ? [{ key: "text", kind: "toggle", caption: t("propis2.text"), label: t("propis2.rowAsText"), on: selected.kind === "passage", disabled: locked, onClick: () => setRowAsText(selected.kind !== "passage"), Icon: I.IconTabText }] : []),
     tool("repeat", { caption: t("propis2.copies"), label: t("propis2.repeat"), value: rowOpts ? repeatChoice(rowOpts) : "all", disabled: !rowEditable, mixed: rowMixed.repeat, onChange: (id) => setRowSetting("repeat", id), options: REPEAT_OPTS }),
+    ...(canJoinRepeats ? [{ key: "joinRepeats", kind: "toggle", caption: t("propis2.joinRepeats"), label: t("propis2.joinRepeats"), on: joinRepeats, onClick: toggleJoinRepeats, Icon: I.IconRepAll }] : []),
     tool("dots", { caption: t("propis2.dots"), label: t("propis2.redDots"), value: rowOpts?.dots === "strokes" && !rowSingle ? "all" : rowOpts?.dots ?? "all", disabled: !rowEditable, mixed: rowMixed.dots, onChange: (id) => setRowSetting("dots", id), options: dotOpts }),
     tool("ink", { caption: t("propis2.inkCap"), label: t("propis2.ink"), value: rowSetting(selected, "ink", glyphMap), disabled: locked || selected.kind === "blank", mixed: rowMixed.ink, onChange: (id) => setRowSetting("ink", id), options: inkOptions }),
     ...(styles && rowStyleOptions.length > 1 ? [tool("style", { caption: t("propis2.rowStyle"), label: t("propis2.rowStyle"), value: rowStyleValue, disabled: locked || selected.kind === "blank" || rowIsElement, mixed: rowMixed.style, onChange: (id) => setRowSetting("style", id), options: rowStyleOptions })] : []),
@@ -835,6 +848,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
           {selected && selected.kind !== "blank" && !rowIsElement && <IconBtn label={t("propis2.rowAsText")} caption={t("propis2.text")} on={selected.kind === "passage"} disabled={locked} onMouseDown={keepFocus} onClick={() => setRowAsText(selected.kind !== "passage")}><I.IconTabText /></IconBtn>}
           {partsGlyph && <PartsPicker glyph={partsGlyph} text={partsText} map={rowGlyphMap(glyphMap, selected)} keep={partsKeep} onToggle={togglePart} partial={Boolean(partsSaved)} />}
           <Propis2Picker label={t("propis2.repeat")} caption={t("propis2.copies")} nameFirst value={rowOpts ? repeatChoice(rowOpts) : "all"} disabled={!rowEditable} mixed={rowMixed.repeat} onChange={(id) => setRowSetting("repeat", id)} options={REPEAT_OPTS} />
+          {joinRepeatSwitch}
           <Propis2Picker label={t("propis2.redDots")} caption={t("propis2.dots")} nameFirst value={rowOpts?.dots === "strokes" && !rowSingle ? "all" : rowOpts?.dots ?? "all"} disabled={!rowEditable} mixed={rowMixed.dots} onChange={(id) => setRowSetting("dots", id)} options={dotOpts} />
           {styles && rowStyleOptions.length > 1 && <Propis2Picker label={t("propis2.rowStyle")} caption={t("propis2.rowStyle")} kind="style" value={rowStyleValue} disabled={locked || !selected || selected.kind === "blank" || rowIsElement} mixed={rowMixed.style} onChange={(id) => setRowSetting("style", id)} options={rowStyleOptions} />}
           <Propis2Picker label={t("propis2.ink")} caption={t("propis2.inkCap")} kind="ink" value={selected ? rowSetting(selected, "ink", glyphMap) : "blue"} disabled={locked || !selected || selected.kind === "blank"} mixed={rowMixed.ink} onChange={(id) => setRowSetting("ink", id)} options={inkOptions} />
