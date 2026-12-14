@@ -120,13 +120,7 @@
   border-radius: clamp(18px, 2.6vw, 28px); background: var(--msr-paper-2);
 }
 .msr-frame .story-frame__image img { position: absolute; display: block; max-width: none; }
-.msr-frame__dots { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
-.msr-frame__dots button {
-  width: 34px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer;
-  display: grid; place-items: center;
-}
-.msr-frame__dots button::before { content: ""; width: 10px; height: 10px; border-radius: 5px; background: var(--msr-rule); transition: width .2s; }
-.msr-frame__dots button.is-on::before { width: 26px; background: var(--msr-ink); }
+.msr-frame__slider { width: min(94%, 360px); min-height: 36px; margin: 0; accent-color: var(--msr-ink); }
 
 .msr-page { min-width: 0; min-height: 0; align-self: center; max-height: 100%; overflow-y: auto; }
 .msr-title { margin: 0 0 clamp(8px, 1.8vh, 22px); font-size: clamp(24px, min(3.2vw, 4.3vh), 36px); line-height: 1.15; font-weight: 900; letter-spacing: -.01em; }

@@ -86,6 +86,7 @@ export function cleanPastedText(text, { singleLine = false } = {}) {
     .replace(/[\t\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ")
     .replace(/\u2026/g, "...")
     .replace(/[\u2010\u2011]/g, "-")
+    .normalize("NFC")
     .split("\n")
     .map((l) => l.replace(/ {2,}/g, " ").trim());
   if (singleLine) return lines.filter(Boolean).join(" ");

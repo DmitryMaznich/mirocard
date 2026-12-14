@@ -9,7 +9,7 @@ import { layoutWideLinesIntoRows } from "@/handwriting/wordEngine";
 import { getPathEndpoints } from "@/handwriting/pathGeometry";
 import { buildPageTask, glyphMapOf } from "./pageTask.js";
 import { languageView } from "./languages.js";
-import { deckPapers } from "./model.js";
+import { analyzePage, deckPapers, newPage, newRow, pageToLines } from "./model.js";
 
 // The Slovenian language of «Прописи: латиница» (docs/propis2-sl.md, step 2), in the deck since 0.10.0 (a draft marked «черновик» until 0.12.4, ready since). Here it is laid over
 // the published Latin deck the way scripts/build-propis2-deck.mjs does it (a style's letters from its `glyphsFile`).
@@ -26,6 +26,24 @@ const page = (rec, lines, grid) => renderToStaticMarkup(<PrintPageView task={bui
 const inkOf = (rec, text) => layoutWideLinesIntoRows([text], glyphMapOf(rec), undefined, false).placed[0];
 
 describe("Slovenian", () => {
+  it.each(["sl_caps", "sl_print", "sl_cursive"])("%s lays out saved decomposed text like composed text", (style) => {
+    const rec = languageView(published, "sl", style);
+    const map = glyphMapOf(rec);
+    const text = "Čaša, šola, žoga. Žiga in Špela. Ćirić in Üna.";
+    const notebookPage = (form) => newPage("Besede", {
+      gridKind: "sl",
+      rows: [
+        newRow({ kind: "passage", text: text.normalize(form) }),
+        newRow({ text: "č".normalize(form), repeat: "all", joinRepeats: true }),
+      ],
+    });
+    const composed = notebookPage("NFC");
+    const decomposed = notebookPage("NFD");
+    expect(analyzePage(decomposed, map).rows.map((row) => row.unsupported)).toEqual([[], []]);
+    const expected = page(rec, pageToLines(composed, map), "sl");
+    const actual = page(rec, pageToLines(decomposed, map), "sl");
+    expect(actual).toBe(expected);
+  });
   it("is a ready language of the Latin deck, no «черновик» mark (owner, 2026-11-24; a draft with publishDraft 0.10.0–0.12.3)", () => {
     expect(spec.status).toBe("ready");
     expect(spec.deck).toBe("latin");
@@ -141,6 +159,26 @@ describe("Slovenian", () => {
     for (const w of ["Miha", "Lara", "Enea", "Janina", "Ana", "Urša"]) expect(baseStarts(w), w).toBe(0);
     // after the capitals that end on their left the join leaves the capital's bottom: no lead-in from the baseline either (IMENA sheet)
     for (const w of ["Da", "Ia", "Pa", "Ta", "Bor"]) expect(baseStarts(w), w).toBe(0);
+  });
+
+  it("animates touching joins as one motion while keeping the capitals' separate strokes", () => {
+    const cur = view("sl_cursive");
+    const trajectory = (text) => inkOf(cur, text).segments[0].trajectory.strokes;
+    for (const capital of ["F", "K"]) {
+      expect(trajectory(capital).slice(1).every((stroke) => !stroke.continuous), capital).toBe(true);
+    }
+    for (const [word, continuousExit] of [["Filip", false], ["Katja", true], ["Kk", true]]) {
+      const strokes = trajectory(word);
+      const join = strokes.findIndex((stroke) => stroke.join);
+      expect(join, word).toBeGreaterThan(0);
+      expect(Boolean(strokes[join].continuous), word).toBe(continuousExit);
+      expect(strokes[join + 1].continuous, word).toBe(true);
+      const end = getPathEndpoints(strokes[join].d).end;
+      const start = getPathEndpoints(strokes[join + 1].d).start;
+      expect(Math.hypot(start[0] - end[0], start[1] - end[1]), word).toBeLessThan(0.6);
+    }
+    const filip = trajectory("Filip");
+    expect(filip.slice(-2).every((stroke) => stroke.afterWord && !stroke.continuous)).toBe(true);
   });
 
   it("the word list (tools/propis2/sl-words.json): every word written joined, capitals included", async () => {
