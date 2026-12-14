@@ -545,15 +545,7 @@ export default function Propis2Home({ db }) {
             onJump: (where) => { setFragment(null); setPart(where === "first" ? { index: 0, startAt: 0 } : { index: sections.list.length - 1, startAt: "last" }); },
           } : {})}
           onClose={() => { setFragment(null); if (view.from === "editor") setView({ ...view, name: "editor" }); else requestLeave(); }}
-          onFragmentTap={({ row, localX }) => {
-            const st = multiStyle ? row.style ?? null : null;
-            setFragmentStyle(st);
-            if (row.joinedRepeat) setFragment(`${row.joinedRepeat}#J`);
-            else {
-              const picked = pickFragment(row.word, localX, st ? glyphMapOf(recordOfStyle(st)) : shownMap, ruling);
-              setFragment(row.separateElementCopies && picked ? `${picked}#D` : picked);
-            }
-          }}
+          onFragmentTap={({ row, localX }) => { const st = multiStyle ? row.style ?? null : null; setFragmentStyle(st); setFragment(pickFragment(row.word, localX, st ? glyphMapOf(recordOfStyle(st)) : shownMap, ruling)); }}
         />
         {editTarget && (
           <button type="button" className="propis-ctrl-btn propis2-view-edit" aria-label="Изменить эту страницу" title="Изменить эту страницу" onClick={() => { setFragment(null); setView({ name: "editor", pageId: editTarget, backTo: isSet ? { name: "showSet", setId: set.id, from: view.from } : view.backTo }); }}>✎</button>

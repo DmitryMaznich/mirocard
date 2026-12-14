@@ -67,13 +67,10 @@ export function languageView(record, langId, styleId = null) {
   if (byLang.has(key)) return byLang.get(key);
   const methodology = lang.methodology !== false;
   const lower = lang.alphabet?.lower ?? null;
-  const elementSet = lang.elementSet;
-  const ownGlyphs = [...(lang.glyphs ?? []), ...(elementSet?.glyphs ?? [])];
-  const langWide = mergeGlyphs(record.wide ?? [], ownGlyphs, lower);
+  const langWide = mergeGlyphs(record.wide ?? [], lang.glyphs ?? [], lower);
   const view = {
     ...record,
     wide: style?.glyphs?.length ? mergeGlyphs(langWide, style.glyphs, lower) : langWide,
-    elementSet,
     // the methodology sheets and ready notebooks are Russian letters and words: a language without them has only its own kits
     wideSheets: methodology ? record.wideSheets : {},
     kits: lang.kits?.length ? lang.kits : methodology ? record.kits : undefined,

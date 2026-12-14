@@ -1,8 +1,8 @@
 {
   "meta": {
     "id": "propis2",
-    "version": "0.8.6",
-    "minAppVersion": "1.1.343",
+    "version": "0.8.5",
+    "minAppVersion": "1.1.342",
     "renderer": "propis2",
     "title": "Прописи",
     "avatar": "media/avatar_propis.svg",

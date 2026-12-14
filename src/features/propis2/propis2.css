@@ -382,7 +382,6 @@
 .p2-elements-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); width: min(520px, 94vw); gap: 8px; justify-items: center; }
 .p2-elements-panel .propis2-tile { position: relative; padding: 3px; background: #fbfbf9 radial-gradient(circle, rgba(154,166,178,.35) 0.6px, transparent 0.8px) 0 0 / 8px 8px; border-color: #d5dad3; box-shadow: 0 2px 0 #e3e6e0; }
 .p2-elements-panel .propis2-tile:hover { border-color: var(--el-color, #1d4ed8); }
-.p2-el-caption { max-width: 84px; padding: 3px 1px; color: #344054; font-size: 11px; line-height: 1.15; text-align: center; }
 /* a group heading: a full-width row in the grid of tiles */
 .p2-el-group { grid-column: 1 / -1; justify-self: stretch; margin: 6px 0 -2px; padding: 0 2px 4px; border-bottom: 2px solid color-mix(in srgb, var(--el-color, #1d4ed8) 30%, transparent); font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1.2; color: var(--el-color, var(--p2-blue, #1d4ed8)); }
 .p2-el-group:first-child { margin-top: 0; }

@@ -17,35 +17,17 @@ export const inside = (refs, target) => refs.some((r) => r.current?.contains(tar
 // clipped by it), so it is fixed to the screen under the button: `top`/`left` come from the button's rect, `left` is kept
 // on the screen for a popup of `width` px. It closes when the button really moves (the strip is scrolled); a change of the screen's size
 // (the keyboard) moves it back under the button instead.
-export function usePopupPos(open, anchorRef, width, onClose, fitVertically = false) {
+export function usePopupPos(open, anchorRef, width, onClose) {
   const [style, setStyle] = useState(null);
   const closeRef = useRef(onClose);
   useLayoutEffect(() => { closeRef.current = onClose; }); // always the latest, without re-running the main effect on every render
   useLayoutEffect(() => {
     if (!open || !anchorRef.current) { setStyle((s) => (s === null ? s : null)); return undefined; }
     let rect = anchorRef.current.getBoundingClientRect();
-    const vv = window.visualViewport;
     const place = () => {
       if (!anchorRef.current) return;
       rect = anchorRef.current.getBoundingClientRect();
-      const style = { position: "fixed", top: rect.bottom + 6, left: `max(8px, min(${rect.left}px, calc(100vw - ${width + 8}px)))` };
-      if (fitVertically) {
-        const viewportTop = vv?.offsetTop ?? 0;
-        const viewportHeight = vv?.height ?? window.innerHeight;
-        const above = rect.top - viewportTop - 14;
-        const below = viewportTop + viewportHeight - rect.bottom - 14;
-        const preferred = viewportHeight * 0.45;
-        // The phone's tray sits at the bottom, or just above the keyboard.
-        // Open towards the available part of the sheet and let the list scroll.
-        if (below < preferred && above > below) {
-          style.top = "auto";
-          style.bottom = window.innerHeight - rect.top + 6;
-          style.maxHeight = Math.max(0, Math.min(preferred, above));
-        } else {
-          style.maxHeight = Math.max(0, Math.min(preferred, below));
-        }
-      }
-      setStyle(style);
+      setStyle({ position: "fixed", top: rect.bottom + 6, left: `max(8px, min(${rect.left}px, calc(100vw - ${width + 8}px)))` });
     };
     place();
     // not a scroll-snap settle, a page scroll from a focused input, or the popup's own scroll: only a moved button
@@ -64,6 +46,7 @@ export function usePopupPos(open, anchorRef, width, onClose, fitVertically = fal
     };
     // the screen changing size — on a tablet the keyboard going away or coming up as the button is tapped (owner, 2026-11-21: «панели
     // мигают, быстро появляются и исчезают») — moves the popup back under its button; it used to close it
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", place);
     vv?.addEventListener("resize", place);
@@ -73,6 +56,6 @@ export function usePopupPos(open, anchorRef, width, onClose, fitVertically = fal
       window.removeEventListener("scroll", onScroll, true); window.removeEventListener("resize", place); vv?.removeEventListener("resize", place);
       window.removeEventListener("touchmove", moved, { capture: true }); window.removeEventListener("wheel", moved, { capture: true });
     };
-  }, [open, anchorRef, width, fitVertically]);
+  }, [open, anchorRef, width]);
   return style;
 }

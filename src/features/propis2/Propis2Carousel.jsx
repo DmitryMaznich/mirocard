@@ -36,9 +36,6 @@ export function buildTiles(topicRecord) {
   for (const g of wide) for (const a of g.aliases ?? []) if (!byLabel.has(a)) byLabel.set(a, g);
   const make = (kind, id, caption, snap) => ({ key: id, kind, text: id, caption, strokes: snap ? narrowStrokes(glyphMap, id, snap) : strokesOf(id) });
   const letters = (alphabet) => [...alphabet].filter((ch) => byLabel.has(ch)).map((ch) => make("text", ch, ch));
-  const elementSet = topicRecord?.elementSet;
-  const ownIds = new Set(elementSet?.glyphs.map((g) => g.label));
-  const flatSnap = (_row, x) => x;
   const seen = new Set();
   const elements = [];
   for (const g of wide) {
@@ -46,9 +43,7 @@ export function buildTiles(topicRecord) {
     // г п р л м я are stored as «elements» in the deck but are letters: they live under the letters, not here
     if ([g.label, ...(g.aliases ?? [])].some((n) => LETTER_NAMES.has(n))) continue;
     seen.add(g.label);
-    const own = ownIds.has(g.label);
-    const tile = make("element", g.label, g.labelRu ?? g.label, own ? flatSnap : TILE_SNAP);
-    if (own) tile.fourLine = true;
+    const tile = make("element", g.label, g.labelRu ?? g.label, TILE_SNAP);
     // a rhythm pattern (`tileRepeat`, tools/propis2/rhythm): its tile shows it run on — the label that many times, chained as in a row
     // (a period ends where the next begins: each copy is the stroke moved by the distance from its start to its end)
     if (g.tileRepeat > 1 && tile.strokes.length) {
@@ -68,9 +63,9 @@ export function buildTiles(topicRecord) {
   // stable numbers (the deck's `elementNumbers`, tools/propis2/element_numbers.json): an element keeps its number whatever is added
   // or reordered; an element without one gets the next free number after the largest (retired numbers stay taken).
   // The list is grouped (`elementGroups`: palochki, first hooks, ...): groups in their order, inside one by number; what no group names goes last.
-  const numbers = { ...topicRecord?.elementNumbers, ...elementSet?.numbers };
+  const numbers = topicRecord?.elementNumbers ?? {};
   let next = Math.max(0, ...Object.values(numbers), ...Object.values(topicRecord?.elementRetired ?? {})) + 1;
-  const groups = [...(topicRecord?.elementGroups ?? []), ...(elementSet?.groups ?? [])];
+  const groups = topicRecord?.elementGroups ?? [];
   const groupOf = new Map(groups.flatMap((g, gi) => g.ids.map((id) => [id, gi])));
   for (const t of elements) {
     t.no = Number.isInteger(numbers[t.text]) ? numbers[t.text] : next++;
@@ -82,7 +77,7 @@ export function buildTiles(topicRecord) {
   // not offered in the panel (`groups[].hidden`, tools/propis2/element_numbers.json; owner, 2026-11-21: the letters give them — «Штрихи»);
   // still in the list (`hidden`), only the picker leaves them out: the field's {эN} codes of the rows that have them, the ready notebooks
   const hiddenIds = new Set(groups.flatMap((g) => g.hidden ?? []));
-  for (const t of elements) if (hiddenIds.has(t.text) || (elementSet && !ownIds.has(t.text))) t.hidden = true;
+  for (const t of elements) if (hiddenIds.has(t.text)) t.hidden = true;
   // a colour per group (owner, 2026-11-21: «Элементы» like «Штрихи» — the colours of Propis2PartsPad): its tiles' ink, number and heading
   for (const t of elements) t.color = GROUP_COLORS[t.groupIndex % GROUP_COLORS.length];
   // punctuation marks (wide.json kind "punct", and : ; – made in glyphOverrides.js), in the order of a sentence
@@ -113,7 +108,6 @@ export function buildTiles(topicRecord) {
   // the element tiles: one frame of their own, from the wide row's top line to its bottom line (or further, for a tail), wide enough for the widest element
   let eTop = WIDE_TOP - 4, eBottom = WIDE_BOTTOM + 4, eWidth = 40;
   for (const t of out.elements) {
-    if (elementSet && t.hidden) continue;
     if (!t.box) continue;
     eTop = Math.min(eTop, t.box.minY - 3); eBottom = Math.max(eBottom, t.box.maxY + 3);
     if (t.box.maxX - t.box.minX <= MAX_TILE_SYMBOL_W) eWidth = Math.max(eWidth, t.box.maxX - t.box.minX + 8);
@@ -144,7 +138,7 @@ export function TileGlyph({ tile, size = 56, bare = false }) {
     // an element: the slant, the wide row's dashed lines and the narrow row, so it is clear at a glance where it stands
     const slants = [];
     const a = tile.slantX ?? 0; // x of a grid line at the baseline
-    for (let k = Math.floor((x - (ROW_BASE - y) * SLANT_RUN - a) / NARROW_CELL); !tile.fourLine && k <= Math.ceil((x + w - (ROW_BASE - (y + h)) * SLANT_RUN - a) / NARROW_CELL); k++) {
+    for (let k = Math.floor((x - (ROW_BASE - y) * SLANT_RUN - a) / NARROW_CELL); k <= Math.ceil((x + w - (ROW_BASE - (y + h)) * SLANT_RUN - a) / NARROW_CELL); k++) {
       const x0 = a + k * NARROW_CELL + (ROW_BASE - (y + h)) * SLANT_RUN; // the line's x at the bottom of the frame
       slants.push(<line key={k} x1={x0} y1={y + h} x2={x0 + h * SLANT_RUN} y2={y} />);
     }
@@ -156,10 +150,10 @@ export function TileGlyph({ tile, size = 56, bare = false }) {
       <svg className="propis2-tile-glyph" width={size} height={Math.round((size * h) / w)} viewBox={`${x} ${y} ${w} ${h}`} aria-hidden="true">
         <g stroke="#93a3b5" strokeOpacity="0.45" strokeWidth="0.45" fill="none">{slants}</g>
         <g fill="none">
-          <line x1={x} x2={x + w} y1={WIDE_TOP} y2={WIDE_TOP} stroke={tile.fourLine ? "#55606c" : "#e57d7a"} strokeWidth="0.6" strokeDasharray={tile.fourLine ? undefined : "2.4 1.8"} />
-          <line x1={x} x2={x + w} y1={WIDE_BOTTOM} y2={WIDE_BOTTOM} stroke={tile.fourLine ? "#55606c" : "#e57d7a"} strokeWidth="0.6" strokeDasharray={tile.fourLine ? undefined : "2.4 1.8"} />
-          <line x1={x} x2={x + w} y1={ROW_TOP} y2={ROW_TOP} stroke="#55606c" strokeWidth="0.7" strokeDasharray={tile.fourLine ? "2.4 1.8" : undefined} />
-          {!tile.fourLine && <line x1={x} x2={x + w} y1={ROW_MID} y2={ROW_MID} stroke="#e57d7a" strokeWidth="0.6" strokeDasharray="2.4 1.8" />}
+          <line x1={x} x2={x + w} y1={WIDE_TOP} y2={WIDE_TOP} stroke="#e57d7a" strokeWidth="0.6" strokeDasharray="2.4 1.8" />
+          <line x1={x} x2={x + w} y1={WIDE_BOTTOM} y2={WIDE_BOTTOM} stroke="#e57d7a" strokeWidth="0.6" strokeDasharray="2.4 1.8" />
+          <line x1={x} x2={x + w} y1={ROW_TOP} y2={ROW_TOP} stroke="#55606c" strokeWidth="0.7" />
+          <line x1={x} x2={x + w} y1={ROW_MID} y2={ROW_MID} stroke="#e57d7a" strokeWidth="0.6" strokeDasharray="2.4 1.8" />
           <line x1={x} x2={x + w} y1={ROW_BASE} y2={ROW_BASE} stroke="#2f3842" strokeWidth="1.3" />
         </g>
         {tile.strokes.map((d, i) => <path key={i} d={d} fill="none" stroke={ink} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />)}

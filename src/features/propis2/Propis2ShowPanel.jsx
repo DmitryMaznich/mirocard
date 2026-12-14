@@ -31,13 +31,6 @@ export default function Propis2ShowPanel({ fragment, topicRecord, ruling, grid, 
   const [playKey, setPlayKey] = useState(0);
   const stageRef = useRef(null);
   const [aspect, setAspect] = useState(0);
-  const glyphMap = useMemo(() => buildGlyphMap(topicRecord), [topicRecord]);
-  const separate = fragment.endsWith("#D");
-  const element = separate ? fragment.slice(0, -2) : fragment;
-  const exercise = glyphMap.get(element);
-  const repeatLetter = /^(\p{Ll})#J$/u.exec(fragment)?.[1];
-  const isExercise = Boolean(repeatLetter) || exercise?.repeatContinuous !== undefined;
-  const sample = repeatLetter ? `${repeatLetter.repeat(3)}#J` : exercise?.repeatContinuous && !separate ? Array(3).fill(element).join(" ") : fragment;
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return undefined;
@@ -53,19 +46,19 @@ export default function Propis2ShowPanel({ fragment, topicRecord, ruling, grid, 
     const narrow = ruling === "narrow" || grid === "square" || grid === "ruled" || isFourLinePaper(grid) || grid === "m1" || grid === "m2" || isPrintPaper(grid);
     const snap = snapXFor({ narrowRows: narrow, simpleGrid: grid, narrow17: narrow });
     const scale = snap.cell?.scale ?? snap.letterScale ?? (narrow ? 0.5 : 1);
-    const w = lineWidth(`${sample}#1`, glyphMap, narrow ? "narrow" : "wide", snap);
+    const w = lineWidth(fragment, buildGlyphMap(topicRecord), narrow ? "narrow" : "wide", snap);
     const indent = Math.max(0, Math.floor((WIDE_ROW_MAX_X / 2 - w / 2) / (TEXT_ROW_WIDE_DIAGONAL_SPACING * scale)));
-    return buildPageTask({ topicRecord, lines: [`${sample}#1${isExercise ? "#o" : ""}${indent ? `#i${indent}` : ""}${lifted && !isExercise ? "#L" : ""}`], narrowRows: ruling === "narrow", grid, midDash, bandFill });
-  }, [topicRecord, sample, glyphMap, isExercise, ruling, grid, midDash, bandFill, lifted]);
+    return buildPageTask({ topicRecord, lines: [`${fragment}#1${indent ? `#i${indent}` : ""}${lifted ? "#L" : ""}`], narrowRows: ruling === "narrow", grid, midDash, bandFill });
+  }, [topicRecord, fragment, ruling, grid, midDash, bandFill, lifted]);
   // the switch only where the letters are split into elements (letter_elements.json in the deck — «Прописи: латиница» since 0.12.0; the
   // print hands are written apart anyway, a deck without elements would only go stroke by stroke)
-  const hasElements = useMemo(() => [...glyphMap.values()].some(g => g?.kind === "letter" && g.trajectory && !g.upright), [glyphMap]);
-  const shown = repeatLetter ? repeatLetter.repeat(3) : isExercise ? exercise.labelRu : String(fragment ?? "").replace(/№/g, "");
+  const hasElements = useMemo(() => { for (const g of buildGlyphMap(topicRecord).values()) if (g?.kind === "letter" && g.trajectory && !g.upright) return true; return false; }, [topicRecord]);
+  const shown = String(fragment ?? "").replace(/№/g, "");
   return (
     <div className="propis2-panel" role="dialog" aria-label="Показ написания" data-testid="propis2-panel">
       <div className="propis2-panel-head">
         <div className="propis2-panel-what">
-          {!isExercise && <span className="propis2-panel-kind">{kindOf(fragment)}</span>}
+          <span className="propis2-panel-kind">{kindOf(fragment)}</span>
           <strong className="propis2-panel-title">{shown}</strong>
         </div>
         <button type="button" className="propis2-panel-close" onClick={onClose} aria-label="Закрыть показ" title="Закрыть">✕</button>
@@ -73,7 +66,7 @@ export default function Propis2ShowPanel({ fragment, topicRecord, ruling, grid, 
       <div className="propis2-panel-stage" ref={stageRef}>
         <PrintPageView key={playKey} task={task} bare focus fitAspect={aspect} speedFactor={slow ? 0.4 : 1} />
       </div>
-      {hasElements && !isExercise && (
+      {hasElements && (
         <div className="propis2-tech" role="radiogroup" aria-label={t("propis2.technique")} data-lifted={lifted ? "1" : "0"}>
           <span className="propis2-tech-thumb" aria-hidden="true" />
           <button type="button" role="radio" aria-checked={!lifted} className={`propis2-tech-opt${!lifted ? " is-on" : ""}`} onClick={() => { setLifted(false); setPlayKey((k) => k + 1); }}>
