@@ -153,7 +153,7 @@
 .wq-wp.wq-demo .wq-wslot:empty { border-style: dashed; }
 
 /* ---------- reading the problem first (owner 2026-12-14): «Задача», the text with the picture, «Решить задачу» ----------
-   Nothing else on the screen. Landscape: the text on the left, the picture on the right; one column: the picture above. */
+   Nothing else on the screen. Landscape: the picture on the left, the text on the right; one column: the picture above. */
 .wq-read { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 22px; padding: 18px 16px 16px; }
 .wq-read-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
 .wq-read-text { display: flex; flex-direction: column; gap: 10px; }
@@ -170,7 +170,7 @@
 .wq-wp.wq-tab:not(.wq-port) .wq-read { padding: 28px 36px 24px; }
 .wq-wp.wq-tab:not(.wq-port) .wq-read-body { flex-direction: row; align-items: center; gap: 40px; }
 .wq-wp.wq-tab:not(.wq-port) .wq-read-text { flex: 1 1 0; min-width: 0; }
-.wq-wp.wq-tab:not(.wq-port) .wq-read .wq-wp-scene { flex: 0 0 54%; width: auto; }
+.wq-wp.wq-tab:not(.wq-port) .wq-read .wq-wp-scene { flex: 0 0 54%; width: auto; order: -1; } /* picture left, text right — as on the solving screen (owner 2026-12-14) */
 .wq-wp .wq-go.wq-read-go { flex: none; min-width: 280px; height: 64px; font-size: 24px; }
 .wq-wp.wq-ph .wq-go.wq-read-go { width: 100%; height: 56px; font-size: 21px; }
 /* the solution comes in after «Решить задачу» */
