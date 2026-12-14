@@ -22,3 +22,14 @@ describe("billing preview", () => {
     expect(showsPaidPlans({ featureFlags: [] })).toBe(!PAID_PLANS_PAUSED);
   });
 });
+
+describe("subscription screen opens by itself only once per account", () => {
+  it("remembers the offer per account", async () => {
+    const { wasSubscriptionOffered, markSubscriptionOffered } = await import("./entitlement.js");
+    localStorage.clear();
+    expect(wasSubscriptionOffered("a1")).toBe(false);
+    markSubscriptionOffered("a1");
+    expect(wasSubscriptionOffered("a1")).toBe(true);
+    expect(wasSubscriptionOffered("a2")).toBe(false);
+  });
+});

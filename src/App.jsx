@@ -64,7 +64,7 @@ import LessonPlanHistoryScreen from "@/features/lessonPlan/LessonPlanHistoryScre
 import SubscriptionScreen from "@/features/billing/SubscriptionScreen";
 import CheckoutRedirectScreen from "@/features/billing/CheckoutRedirectScreen";
 import CheckoutReturnScreen from "@/features/billing/CheckoutReturnScreen";
-import { showsPaidPlans, shouldOpenSubscription } from "@/features/billing/entitlement";
+import { showsPaidPlans, shouldOpenSubscription, wasSubscriptionOffered, markSubscriptionOffered } from "@/features/billing/entitlement";
 
 function BootScreen() { const { t } = useUiTranslation(); return <div className="screen-center">{t("common.loading")}</div>; }
 function NotFoundScreen() { const { t } = useUiTranslation(); return <div className="screen-center">{t("common.notFound")}</div>; }
@@ -348,18 +348,22 @@ export default function App() {
     }
   }, [screen, pendingCheckoutPlan, setScreen]);
 
-  // No access yet → the subscription screen first (shouldOpenSubscription).
-  // Asks the server, not the cached bootstrap, so a subscription bought on
-  // another device never sends anyone to the plans by mistake.
+  // No access yet → the subscription screen opens by itself once per account
+  // (shouldOpenSubscription, wasSubscriptionOffered); afterwards only the
+  // user's own tap opens it. Asks the server, not the cached bootstrap, so a
+  // subscription bought on another device never sends anyone to the plans.
   const subscriptionOfferedFor = useRef(null);
   useEffect(() => {
     if (screen !== "home" || !account?.id || subscriptionOfferedFor.current === account.id) return;
-    if (!showsPaidPlans(account)) return;
+    if (!showsPaidPlans(account) || wasSubscriptionOffered(account.id)) return;
     subscriptionOfferedFor.current = account.id;
     api.get("/billing/subscription")
       .then((subscription) => {
         useAppStore.setState({ subscription });
-        if (shouldOpenSubscription(account, subscription) && useAppStore.getState().screen === "home") setScreen("subscription");
+        if (shouldOpenSubscription(account, subscription) && useAppStore.getState().screen === "home") {
+          markSubscriptionOffered(account.id);
+          setScreen("subscription");
+        }
       })
       .catch(() => {});
   }, [screen, account, setScreen]);
