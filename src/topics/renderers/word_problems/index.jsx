@@ -2,6 +2,8 @@
 // Deck 0.6.0 (2026-12-11): picture (2 : 1) → text → «Решение:» → one big example on an even grid → «Ответ:» a line below;
 // the question hangs in a bubble over the cell being filled («Сколько было?», «Стало больше или меньше?» with the pill,
 // «Сколько взяла?», «Сколько осталось?»), the cell blinks violet 4 times. Mockup docs/mockups/word-problems-hints-2026-12-11/.
+// Before solving the child only reads: «Задача», the text with the picture and «Решить задачу» (0.7.0, owner 2026-12-14);
+// «Стало больше или меньше?» with the pill stands on the keypad's place, the sign's cell is lit without a bubble.
 // Numbers are typed on the keypad. No red, no shaking: a wrong number greys for a moment, a wrong half of the pill greys,
 // a wrong answer plays «стало» and numbers the items one by one.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -77,6 +79,8 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const order = step <= 2 ? ["a", "dir", "sign", "b", "ans"] : ["a", "sign", "b", "ans"];
   const [st, setSt] = useState(() => demo ? demoState(task, step) : fresh());
   const [phase, setPhase] = useState("before");
+  // first the child only reads the problem (owner 2026-12-14): «Задача», the text and the picture, one button «Решить задачу»
+  const [reading, setReading] = useState(!demo);
   const [counting, setCounting] = useState(false);
   const [layout, setLayout] = useState("ph"); // "tab" | "port" | "ph"
   const wide = layout === "tab";
@@ -229,7 +233,6 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   // over the sign on steps 1–2 it holds the «меньше | больше» pill. Step 4: no bubble.
   const bubbleText = !demo && step <= 3 && !st.solved && !st.wordStage && ({
     a: "Сколько было?",
-    dir: "Стало больше или меньше?",
     sign: "Какой знак?",
     b: S.lbl(task.op),
     ans: task.op === "+" ? "Сколько стало?" : "Сколько осталось?",
@@ -273,32 +276,31 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
       {cell("eq", <span className={cx("eqs")}>=</span>)}
       {cell("ans", fld("ans"))}
       {bubbleText && (
-        <div ref={bubRef} className={cx("bub", st.active === "dir" && "choose")}>
+        <div ref={bubRef} className={cx("bub")}>
           <span className={cx("bub-t")}>{bubbleText}</span>
-          {st.active === "dir" && <Pill pos={st.pos} hint={st.hint} onChoose={chooseDir} />}
         </div>
       )}
     </div>
   );
 
-  const story = (
-    <div className={cx("wp-story")}>
-      <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
-        <div ref={sceneRef} dangerouslySetInnerHTML={{ __html: svg }} />
-        <span className={cx("chip")}>{phase === "after" ? "Стало" : "Было"}</span>
-        <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
-      </div>
-      <div className={cx("wp-text")}>
-        {lines.map((parts, i) => (
-          <p key={i}>{glue(parts).map((part, j) => typeof part === "string" ? part : (
-            <span key={j} className={cx("nw")}><b data-tok={part.tok}
-              className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</b>{part.after}</span>
-          ))}</p>
-        ))}
-        <p className={cx("wp-q")}>{S.q(task.op)}</p>
-      </div>
+  const sceneEl = (
+    <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
+      <div ref={sceneRef} dangerouslySetInnerHTML={{ __html: svg }} />
+      <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
     </div>
   );
+  const textEl = (
+    <div className={cx("wp-text")}>
+      {lines.map((parts, i) => (
+        <p key={i}>{glue(parts).map((part, j) => typeof part === "string" ? part : (
+          <span key={j} className={cx("nw")}><b data-tok={part.tok}
+            className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</b>{part.after}</span>
+        ))}</p>
+      ))}
+      <p className={cx("wp-q")}>{S.q(task.op)}</p>
+    </div>
+  );
+  const story = <div className={cx("wp-story")}>{sceneEl}{textEl}</div>;
   const sol = (
     <div className={cx("wp-sol", st.solved && "win", st.wordStage && !st.solved && "word")}>
       <div className={cx("wp-h")}><span ref={headRef}>Решение:</span></div>
@@ -314,7 +316,12 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const a = st.active;
   const pad = (
     <div className={cx("wp-pad")} onClick={e => e.stopPropagation()}>
-      {st.solved ? <button type="button" className={cx("go")} disabled={interactionDisabled} onClick={() => onAdvance?.()}>Дальше</button>
+      {!st.solved && a === "dir" ? (
+        <div className={cx("ask")}>
+          <div className={cx("ask-t")}>Стало больше или меньше?</div>
+          <Pill pos={st.pos} hint={st.hint} onChoose={chooseDir} />
+        </div>
+      ) : st.solved ? <button type="button" className={cx("go")} disabled={interactionDisabled} onClick={() => onAdvance?.()}>Дальше</button>
         : a === "word" ? <div className={cx("words")}>{words.map(w => (
           <button type="button" key={w} data-word={w} onClick={() => pickWord(w)}
             className={cx("key", "word", st.nopeWord === w && "nope", st.wordHint === w && "hint")}>{w}</button>))}</div>
@@ -328,13 +335,25 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
         </>}
     </div>
   );
+  const read = (
+    <div className={cx("read")}>
+      <div className={cx("read-body")}>
+        <div className={cx("read-text")}>
+          <div className={cx("wp-h")}>Задача</div>
+          {textEl}
+        </div>
+        {sceneEl}
+      </div>
+      <button type="button" className={cx("go", "read-go")} disabled={interactionDisabled} onClick={() => setReading(false)}>Решить задачу</button>
+    </div>
+  );
   return (
-    <div ref={root} className={cx("wp", layout === "ph" ? "ph" : "tab", layout === "port" && "port", demo && "demo")} data-step={step} aria-hidden={demo || undefined}>
-      <div className={cx("wp-body")}>
+    <div ref={root} className={cx("wp", layout === "ph" ? "ph" : "tab", layout === "port" && "port", demo && "demo", reading && "reading")} data-step={step} aria-hidden={demo || undefined}>
+      {reading ? read : <div className={cx("wp-body", "solving")}>
         {wide
           ? <><div className={cx("wp-left")}>{story}</div><div className={cx("wp-right")}>{sol}{pad}</div></>
           : <><div className={cx("wp-scroll")}>{story}{sol}</div>{pad}</>}
-      </div>
+      </div>}
     </div>
   );
 }

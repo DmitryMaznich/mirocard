@@ -428,6 +428,11 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
       <span className="mt-score-sub">{right === graded.length ? "Без ошибок!" : `Ошибок: ${graded.length - right}`}</span>
       {prizeButton}
       {prize === "locked" && <span className="mt-prize-need">Видео — когда верно с первого раза {Math.ceil((videoBar * graded.length) / 100)} из {graded.length}</span>}
+      {/* the adult may still give the video — a slip of the finger isn't a wrong answer (owner, 2026-12-14); a plain
+          blue link behind the PIN, not the earned orange button */}
+      {prize === "locked" && <button type="button" className="mt-prize-adult" onClick={() => {
+        if (videoBonus.request({ title: "Видео", onComplete: () => setPrize("used"), onCancel: () => setPrize("locked") })) setPrize("watching");
+      }}>включить видео по PIN</button>}
     </div>
   );
 

@@ -220,6 +220,7 @@
 .mt-score-num span { font-size: 22px; color: var(--mt-muted); }
 .mt-score-sub { font-size: 14px; font-weight: 700; color: var(--mt-muted); }
 .mt-prize-need { display: block; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--mt-muted); }
+.mt-prize-adult { margin-top: 4px; padding: 6px 4px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #3b6fd8; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .mt-prize { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 22px; border-radius: 16px; border: 2px solid #b5651d; background: #f4a340; color: #fff; font-weight: 900; font-size: 16px; box-shadow: 0 3px 0 #b5651d; cursor: pointer; animation: mt-prize-in .35s ease-out; }
 .mt-prize svg { width: 24px; height: 24px; }
 @keyframes mt-prize-in { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -252,6 +253,7 @@
 .mx { display: flex; flex-direction: column; gap: 8px; }
 /* the paper and its legend are one piece: the legend hangs right under the paper, as wide as it (owner, 2026-12-02) */
 .mx-sheet { display: flex; flex-direction: column; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--mt-line); overflow: hidden; }
+.mx-sheet > .mx-picker { border-radius: 0; box-shadow: none; border-top: 1px solid var(--mt-line); background: #fffdf6; }
 .mx-sheet > .mx-page { border-radius: 0; }
 .mx-sample { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; border-top: 1px solid var(--mt-line); }
 .mx-sample-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }

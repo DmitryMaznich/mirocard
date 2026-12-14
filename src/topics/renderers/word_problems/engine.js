@@ -1,6 +1,7 @@
 // «Задачи» (word_problems): task list. Runs from the main bundle (engineRegistry), so it knows only
 // numbers and scene ids — the text and the pictures are built by the renderer (scenes.js).
 import { levelFlags } from "../../../shared/utils/levelsParam.js";
+import { SCENES } from "./scenes.js";
 
 // One mode «было — изменилось — стало» (type word_problem_change). Its difficulty is the «Сложность» table
 // (param `difficulty`, type "levels", deck 0.4.0): rows five / ten (one of), sign, nocircle, extra, bare, word.
@@ -47,7 +48,9 @@ export function makeProblem(scene, op, opts, random = Math.random) {
     } else if (op === "+") { a = rnd(2, 7, random); b = rnd(1, Math.min(4, 10 - a), random); }
     else { a = rnd(4, 10, random); b = rnd(1, Math.min(5, a - 1), random); }
     const answer = op === "+" ? a + b : a - b;
-    if (!smallAnswer || answer <= 4) break;
+    // two children (stickers, owner 2026-12-14): their piles are never equal — «было» Ира 2 and Дима 2 was ambiguous
+    const twoEqual = SCENES[scene]?.transfer && (op === "+" ? a === b : b === a - b);
+    if ((!smallAnswer || answer <= 4) && !twoEqual) break;
   }
   let x;
   do { x = rnd(5, 9, random); } while (x === a || x === b);

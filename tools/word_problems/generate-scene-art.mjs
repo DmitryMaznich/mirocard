@@ -43,6 +43,13 @@ shadow, no floor, no gradient, no vignette. The object itself must contain no pu
 It will be repeated up to ten times in a row, so it must be simple, symmetric enough, clearly
 readable when small (about 40 pixels), in one calm colour, with no pattern or decoration.`;
 
+// Portraits of the two children of the stickers scene (owner 2026-12-14: «подруга» is too hard a word; two named
+// children with a face each). Drawn on flat white, cut into a circle that sits over each mat's name card.
+const PORTRAIT = `This is a PORTRAIT sprite: one child, head and shoulders only, facing the viewer, centred, the head
+filling about 60% of the picture height, on a perfectly flat, uniform pure white (#FFFFFF) background with no shadow,
+no gradient and no other objects. Calm, friendly, neutral face with a slight closed-mouth smile, eyes looking at the
+viewer, no exaggerated cartoon features, no big anime eyes, realistic child proportions. Plain one-colour clothes with
+no print, no text and no logos. It will be shown small (about 80 pixels) in a circle, so the face must read clearly.`;
 const PIECES = {
   bg_branch: { aspect: "16:9", text: `${BG}
 A soft pale-blue sky with one or two faint clouds. Two long horizontal tree branches cross the whole
@@ -83,6 +90,10 @@ no icing.` },
   duck:    { aspect: "1:1", text: `${SPRITE}
 A small yellow duckling floating, in profile facing right, simple rounded shape, orange beak, the lower
 edge flat as if it sits on water (no water drawn).` },
+  ira:     { aspect: "1:1", text: `${PORTRAIT}
+The child: a girl of about 7, light-brown shoulder-length hair, plain soft-yellow sweater.` },
+  dima:    { aspect: "1:1", text: `${PORTRAIT}
+The child: a boy of about 7, short dark-brown hair, plain soft-blue sweater.` },
   sticker: { aspect: "1:1", text: `${SPRITE}
 One flat paper sticker in the shape of a five-pointed star, clear lemon yellow (no orange at all), matte,
 painted in the same soft gouache picture-book manner (not glossy, not 3D), with a thin light-grey die-cut

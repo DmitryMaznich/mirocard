@@ -139,7 +139,7 @@ function BlankSentence({ card, filledWord, showHint }) {
   );
 }
 
-export default function FillBlankTask({ task, topicId, playTopicFile, onCorrect, onMistake, onAdvance, onCardShown, onTap }) {
+export default function FillBlankTask({ task, topicId, playTopicFile, onCorrect, onMistake, onAdvance, onCardShown, onTap, showNextOnCorrect = false }) {
   const { card, options, type } = task;
 
   // Only the deck's recorded audio (Gemini TTS, generated offline — see
@@ -244,7 +244,7 @@ export default function FillBlankTask({ task, topicId, playTopicFile, onCorrect,
         })}
       </div>
 
-      {status === "revealed" && (
+      {(status === "revealed" || (showNextOnCorrect && status === "correct")) && (
         <button className="wa-next-button" type="button" onClick={onAdvance}>
           Дальше
         </button>

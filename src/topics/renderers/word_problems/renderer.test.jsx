@@ -20,6 +20,8 @@ async function show(t, props = {}) {
   const cb = { onCorrect: vi.fn(), onStreakReset: vi.fn(), onAdvance: vi.fn() };
   await act(async () => { root.render(<WordProblems task={t} topicId="word_problems" loadTopicFileUrl={async (_id, p) => `x:${p}`} {...cb} {...props} />); });
   await act(async () => { await Promise.resolve(); });
+  const go = host.querySelector(".wq-read-go"); // first the problem alone, then «Решить задачу»
+  if (go && !props.keepReading) act(() => { go.click(); });
   return cb;
 }
 const tok = r => $(`[data-tok="${r}"]`);
@@ -40,7 +42,9 @@ describe("word_problems renderer", () => {
     later(800);
     expect($('[data-k="a"]').textContent).toBe("");
     type(7);
-    expect($(".wq-bub").textContent).toContain("Стало больше или меньше?");
+    expect($(".wq-bub")).toBeNull(); // the question and the pill are on the keypad's place, the sign's cell is lit
+    expect($(".wq-ask").textContent).toContain("Стало больше или меньше?");
+    expect($('[data-k="sign"]').className).toContain("wq-on");
     click($('.wq-pill [data-dir="up"]')); // wrong half: greys, then «меньше» is outlined
     expect($('.wq-pill [data-dir="up"]').className).toContain("wq-nope");
     later(800);
@@ -59,6 +63,17 @@ describe("word_problems renderer", () => {
     expect($(".wq-ans").textContent).toContain("5 груш.");
     go();
     expect(cb.onAdvance).toHaveBeenCalled();
+  });
+
+  it("first the problem alone: «Задача», text, picture and «Решить задачу», no example and no keys", async () => {
+    await show(task(1), { keepReading: true });
+    expect($(".wq-read .wq-wp-h").textContent).toBe("Задача");
+    expect($(".wq-read .wq-wp-scene svg")).not.toBeNull();
+    expect($(".wq-ex")).toBeNull();
+    expect($("[data-digit]")).toBeNull();
+    click($(".wq-read-go"));
+    expect($(".wq-read")).toBeNull();
+    expect($(".wq-bub").textContent).toBe("Сколько было?");
   });
 
   it("step 5: after the right example the child picks the word of the answer", async () => {

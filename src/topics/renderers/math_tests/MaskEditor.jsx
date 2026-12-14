@@ -339,6 +339,9 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
         <div className="mx-page" style={{ height: (k + 3) * R, "--mx-r": `${R}px`, backgroundPosition: `${padX}px 0` }}>
           <div className="mx-page-in" style={{ left: padX + padCols * R, width: used * R }}>{items}</div>
         </div>
+        {/* the chosen cell's / sign's panel right under the mask, before the look of the example — on a phone it is
+            reached without scrolling past the samples (owner, 2026-12-12) */}
+        {picker}
         {preview && <ExampleSamples preview={preview} blockId={block.id} width={avail} form={form} why={why} cols={block.cols ?? "auto"} onPatch={onPatch} />}
         <details className="mx-legend" ref={legendRef}>
           <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win" /></span></summary>
@@ -370,7 +373,6 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
           </div>
         </details>
       </div>
-      {picker}
       {[...new Set(warns)].map((w) => <p key={w} className="mx-warn">{w}</p>)}
       {built.why ? <p className="mx-warn">{built.why}</p> : fresh < block.count ? <p className="mx-note">Разных примеров нашлось только {fresh} — на листе они повторяются.</p> : null}
 

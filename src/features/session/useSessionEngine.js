@@ -305,7 +305,7 @@ export function useSessionEngine() {
   // Legacy confirmation handlers remain dormant; pacing belongs to this student.
   const adultConfirmAdvance = false;
   const flow = normalizeLessonFlow(students.find(s => s.id === activeStudentId)?.lessonFlow);
-  const tapToAdvance = flow.advance === "tap";
+  const tapToAdvance = activeModeId === "story_forms" || flow.advance === "tap";
   const autoAdvanceDelay = flow.delaySeconds;
 
   const setActiveModeId = useAppStore((s) => s.setActiveModeId);

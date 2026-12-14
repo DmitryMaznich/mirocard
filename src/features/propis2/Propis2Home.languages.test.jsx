@@ -323,7 +323,7 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       await tick();
     });
     expect(host.querySelector('button[aria-label="Стиль страницы"]')).toBeNull();
-    expect(host.querySelector('button[aria-label="Элементы"]').disabled).toBe(true); // the elements are the Cyrillic copybook hand's
+    expect(host.querySelector('button[aria-label="Элементы"]').disabled).toBe(false); // English warm-ups are available with any English letter style
     const rowPicker = () => host.querySelector('button[aria-label="Стиль строки"][aria-haspopup]');
     expect(rowPicker().getAttribute("data-value")).toBe("print");
     const ink = () => [...host.querySelectorAll(".propis2-editor2 svg path")].map((el) => el.getAttribute("d")).join("|");
@@ -386,21 +386,31 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
     }
   });
 
-  it("offers the English element set on American paper and saves a rhythm exercise", async () => {
+  it.each([
+    ["phone", "Британская строка · 5 мм"],
+    ["phone", "Американская строка · 5 мм"],
+    ["portrait tablet", "Британская строка · 5 мм"],
+  ])("inserts an English rhythm on %s using %s and saves the repeat switch", async (layout, paper) => {
     const db = await openDb("p2lang-us-elements-" + Date.now());
     await seedMyLangs(db);
     const host = document.createElement("div");
     document.body.appendChild(host);
     const root = createRoot(host);
+    const phone = layout === "phone";
+    const media = vi.spyOn(window, "matchMedia").mockImplementation(query => ({
+      matches: phone && query.includes("max-width: 640px"), addEventListener() {}, removeEventListener() {},
+    }));
     try {
       await act(async () => { root.render(<Propis2Home db={db} />); await tick(); });
       await click(btn(host, "Новая тетрадь"));
-      const elementButtons = () => [...host.querySelectorAll('button[aria-label="Элементы"]')];
-      expect(elementButtons()).not.toHaveLength(0);
-      expect(elementButtons().every(b => b.disabled)).toBe(true);
       await click(host.querySelector('button[aria-label="Тип бумаги"]'));
-      await click(document.querySelector('[role="listbox"][aria-label="Тип бумаги"] [aria-label="Американская строка · 5 мм"]'));
-      await click(elementButtons().find(b => !b.disabled));
+      const paperMenu = phone ? "radiogroup" : "listbox";
+      await click(document.querySelector(`[role="${paperMenu}"][aria-label="Тип бумаги"] [aria-label="${paper}"]`));
+      if (phone) await click(host.querySelector(".p2-tray-back"));
+      const panel = host.querySelector(phone ? '[data-testid="propis2-tray"]' : ".propis2-settings--row");
+      const elements = panel.querySelector('button[aria-label="Элементы"]');
+      expect(elements.disabled).toBe(false);
+      await click(elements);
       const picker = document.querySelector('[role="dialog"][aria-label="Элементы"]');
       const tiles = [...picker.querySelectorAll("[data-tile]")];
       expect(tiles).toHaveLength(15);
@@ -410,7 +420,9 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       expect(tiles.every(tile => tile.dataset.tile.startsWith("eng-"))).toBe(true);
       await click(picker.querySelector('[data-tile="eng-descender-rhythm"]'));
       expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э115}");
-      const toggle = () => host.querySelector('[role="switch"][aria-label="Соединять повторы"]');
+      // a phone and a portrait tablet: «Соединять повторы» is «Слитно» at the end of «Копии» (the tray's variants / the picker's list)
+      await click(panel.querySelector('button[aria-label="Повтор"]'));
+      const toggle = () => document.querySelector('[data-testid="propis2-join-repeats"][role="switch"]');
       expect(toggle().getAttribute("aria-checked")).toBe("true");
       await click(toggle());
       expect(toggle().getAttribute("aria-checked")).toBe("false");
@@ -420,6 +432,7 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       expect((await loadLibrary(db)).pages[0].rows[0]).toMatchObject({ text: "eng-descender-rhythm", joinRepeats: false });
     } finally {
       await act(async () => { root.unmount(); await tick(); });
+      media.mockRestore();
       host.remove();
     }
   });
@@ -441,7 +454,8 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
         field.dispatchEvent(new Event("input", { bubbles: true }));
         await tick();
       });
-      const toggle = () => host.querySelector('[role="switch"][aria-label="Соединять повторы"]');
+      await click(host.querySelector('button[aria-label="Повтор"]'));
+      const toggle = () => document.querySelector('[data-testid="propis2-join-repeats"][role="switch"]');
       expect(toggle().getAttribute("aria-checked")).toBe("false");
       await click(toggle());
       expect(toggle().getAttribute("aria-checked")).toBe("true");
