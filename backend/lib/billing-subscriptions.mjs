@@ -52,6 +52,12 @@ function accountExists(db, accountId) {
   return Boolean(accountId && db.prepare("SELECT 1 FROM accounts WHERE id = ?").get(accountId));
 }
 
+// The free trial is given once per account (terms §6): any subscription the
+// account ever had at the provider, in whatever state, used it up.
+export function hasUsedSubscriptionTrial(db, accountId) {
+  return Boolean(db.prepare("SELECT 1 FROM provider_subscriptions WHERE account_id = ? LIMIT 1").get(accountId));
+}
+
 // custom_data.accountId first (set by our checkout), then what we already
 // know about this subscription or customer.
 export function resolveAccountId(db, { accountId, subscriptionId, customerId }) {
@@ -125,7 +131,7 @@ function upsertSubscriptionEntitlement(db, accountId, { subscriptionId, plan, st
   const renewed = endsAt > row.ends_at;
   db.prepare(`
     UPDATE entitlements SET plan = ?, status = ?, starts_at = ?, ends_at = ?, cancel_at_period_end = ?, updated_at = ?
-      ${renewed ? ", reminder_5d_sent_at = NULL, reminder_1d_sent_at = NULL, reminder_expired_sent_at = NULL" : ""}
+      ${renewed ? ", reminder_5d_sent_at = NULL, reminder_1d_sent_at = NULL, reminder_expired_sent_at = NULL, reminder_trial_sent_at = NULL" : ""}
     WHERE id = ?
   `).run(plan, status, startsAt, endsAt, cancelAtPeriodEnd ? 1 : 0, at, row.id);
 }
@@ -177,7 +183,8 @@ export function processPaddleEvent(db, event, { rawBody = "{}", at = nowIso() } 
       if (order.status !== "pending") return { ok: true, reason: "order_not_pending" };
       completeOrder(db, order.id);
       incrementRevision(db, accountId);
-      return { ok: true, kind: "completed", orderId: order.id, accountId };
+      // A first transaction of 0 is a free trial's start (the card saved, nothing charged).
+      return { ok: true, kind: "completed", orderId: order.id, accountId, trialStarted: tx.amountMinor === 0 };
     }
 
     if (event.kind === "adjustment") {

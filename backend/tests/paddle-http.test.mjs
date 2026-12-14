@@ -23,6 +23,7 @@ Object.assign(process.env, {
   MIROCARD_DEPLOY_TOKEN: "test-deploy-token", APP_BASE_URL: "http://localhost:5174",
   PADDLE_ENV: "sandbox", PADDLE_API_KEY: "pdl_sdbx_apikey_test", PADDLE_CLIENT_TOKEN: "test_client_token",
   PADDLE_WEBHOOK_SECRET: "pdl_ntfset_secret", PADDLE_PRICE_ANNUAL: "pri_year", PADDLE_PRICE_MONTHLY: "pri_month",
+  PADDLE_PRICE_ANNUAL_NO_TRIAL: "pri_year_no_trial",
 });
 
 // Stub only Paddle's API; everything else (our own test server) goes through.
@@ -83,6 +84,9 @@ async function login(email, { preview = true } = {}) {
   return { accountId: account.id, auth: { Authorization: `Bearer ${(await res.json()).token}` } };
 }
 
+// What the subscription screen sends: the terms ticked, in the language shown.
+const AGREED = { consents: { termsAccepted: true }, locale: "sl" };
+
 function signedWebhook(payload, secret = "pdl_ntfset_secret") {
   const body = JSON.stringify(payload);
   const ts = String(Math.floor(Date.now() / 1000));
@@ -114,11 +118,15 @@ test("checkout → signed webhooks → access, order completed, portal link", as
   const { accountId, auth } = await login("paddle-flow@example.test");
 
   const checkout = await fetch(`${base}/api/billing/paddle/checkout`, {
-    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "annual" }),
+    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "annual", ...AGREED }),
   });
   assert.equal(checkout.status, 200);
-  const { orderId, transactionId, clientToken, environment } = await checkout.json();
+  const { orderId, transactionId, clientToken, environment, trialDays } = await checkout.json();
   assert.equal(transactionId, "txn_test_1");
+  assert.equal(trialDays, 15, "a first subscription starts with the free trial");
+  const consent = db.prepare("SELECT * FROM checkout_consents c JOIN orders o ON o.id = c.order_id WHERE o.external_contract_id = ?").get(orderId);
+  assert.equal(consent.terms_accepted, 1);
+  assert.equal(consent.locale, "sl");
   assert.equal(clientToken, "test_client_token");
   assert.equal(environment, "sandbox");
   const txCall = paddleCalls.find((c) => c.url.endsWith("/transactions"));
@@ -142,7 +150,7 @@ test("checkout → signed webhooks → access, order completed, portal link", as
   assert.equal(sub.provider.renews, true);
 
   const second = await fetch(`${base}/api/billing/paddle/checkout`, {
-    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "monthly" }),
+    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "monthly", ...AGREED }),
   });
   assert.equal(second.status, 409, "no second live subscription");
 
@@ -163,7 +171,7 @@ test("a webhook with a forged signature changes nothing", async () => {
 test("checkout for a plan without a configured Paddle price is refused", async () => {
   const { auth } = await login("paddle-noprice@example.test");
   const res = await fetch(`${base}/api/billing/paddle/checkout`, {
-    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "half_year" }),
+    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "half_year", ...AGREED }),
   });
   assert.equal(res.status, 503);
 });
@@ -177,7 +185,7 @@ test("the portal needs a subscription", async () => {
 test("while paid plans are paused, checkout is refused without the billing preview flag", async () => {
   const { auth } = await login("paddle-nopreview@example.test", { preview: false });
   const res = await fetch(`${base}/api/billing/paddle/checkout`, {
-    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "annual" }),
+    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "annual", ...AGREED }),
   });
   assert.equal(res.status, 503);
 });
@@ -220,4 +228,33 @@ test("deleting the account cancels a renewing subscription at the period's end",
   assert.deepEqual(call.body, { effective_from: "next_billing_period" });
   const row = db.prepare("SELECT scheduled_cancel_at FROM provider_subscriptions WHERE provider_subscription_id = 'sub_delete'").get();
   assert.ok(row.scheduled_cancel_at);
+});
+
+test("checkout is refused unless the terms were accepted", async () => {
+  const { auth } = await login("paddle-noconsent@example.test");
+  const res = await fetch(`${base}/api/billing/paddle/checkout`, {
+    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "annual" }),
+  });
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "consent_required");
+});
+
+test("the free trial is given once: a returning customer subscribes at the no-trial price", async () => {
+  const { accountId, auth } = await login("paddle-returning@example.test");
+  assert.equal((await (await fetch(`${base}/api/billing/paddle/offer`, { headers: auth })).json()).trialDays, 15);
+
+  // An earlier subscription that has since ended.
+  const ended = subscriptionFor(accountId, "sub_returning", { eventId: "evt_returning" });
+  ended.data.status = "canceled";
+  ended.data.canceled_at = new Date().toISOString();
+  assert.equal((await signedWebhook(ended)).status, 200);
+
+  assert.equal((await (await fetch(`${base}/api/billing/paddle/offer`, { headers: auth })).json()).trialDays, 0);
+  const res = await fetch(`${base}/api/billing/paddle/checkout`, {
+    method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ plan: "annual", ...AGREED }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).trialDays, 0);
+  const txCall = paddleCalls.findLast((c) => c.url.endsWith("/transactions"));
+  assert.deepEqual(txCall.body.items, [{ price_id: "pri_year_no_trial", quantity: 1 }]);
 });

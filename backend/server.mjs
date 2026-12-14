@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import {
   DATA_DIR, PORT, DEPLOY_TOKEN, DEPLOY_FRONTEND_DIR, ADMIN_TOKEN,
   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_SUBJECT, SERVE_STATIC, LEGAL_DOCS_VERSION, PAYWALL_ENFORCED,
-  PADDLE_ENV, PADDLE_API_KEY, PADDLE_CLIENT_TOKEN,
+  PADDLE_ENV, PADDLE_API_KEY, PADDLE_CLIENT_TOKEN, SUBSCRIPTION_TRIAL_DAYS,
   CORS_ALLOWED_ORIGINS, EMAIL_DAILY_CAP, EMAIL_SIGNUP_CAP, EMAIL_MATERIALS_CAP, GOOGLE_CLIENT_ID, GOOGLE_JWKS_URL, APP_BASE_URL,
 } from "./lib/config.mjs";
 import { verifyGoogleIdToken } from "./lib/google-auth.mjs";
@@ -52,7 +52,7 @@ import {
 import { writeJson, writeNoContent, readJsonBody, readRawBody, readFormBody, parseCookies, writeAudio, getBearerToken, getClientIp, applyCors } from "./lib/http.mjs";
 import { createRateLimiter } from "./lib/rate-limit.mjs";
 import {
-  sendPasswordResetEmail, sendEmailVerificationEmail, sendPromoGrantEmail, sendPurchaseConfirmationEmail,
+  sendPasswordResetEmail, sendEmailVerificationEmail, sendPromoGrantEmail, sendPurchaseConfirmationEmail, sendSubscriptionStartedEmail,
   sendMaterialsLinkEmail, sendDeletionSurveyEmail, setEmailBudget,
 } from "./lib/mailer.mjs";
 import { buildBootstrap } from "./lib/snapshot-builder.mjs";
@@ -63,7 +63,7 @@ import { isKnownUiLanguage, legalUiLanguages } from "../shared/ui-languages.mjs"
 import {
   createOrder, getOrderByExternalId, getEntitlementForOrder, getActiveSubscriptionForAccount,
   hasActiveEntitlement, validatePromoCode, redeemFreeGrantCode,
-  createPromoCode, listPromoCodes, grantTrialSubscription, recordCheckoutConsent, getCheckoutConsentForOrder,
+  createPromoCode, listPromoCodes, recordCheckoutConsent, getCheckoutConsentForOrder,
 } from "./lib/billing-repository.mjs";
 import { PLAN_CATALOG, applyDiscount } from "./lib/billing-plans.mjs";
 import {
@@ -77,12 +77,12 @@ import {
 import { processBillingEvent } from "./lib/billing-orchestrator.mjs";
 import {
   verifyPaddleWebhookSignature, parsePaddleWebhookEvent, isPaddleConfiguredFor,
-  createPaddleTransaction, createPaddlePortalSession, getPaddleSubscription,
+  createPaddleTransaction, createPaddlePortalSession, getPaddleSubscription, paddlePriceFor,
   resumePaddleSubscription, cancelPaddleSubscriptionAtPeriodEnd,
 } from "./lib/billing-providers/paddle.mjs";
 import {
   processPaddleEvent, getLatestProviderSubscriptionForAccount, getProviderSubscriptionSummary,
-  reconcileProviderSubscriptions, applySubscriptionState,
+  reconcileProviderSubscriptions, applySubscriptionState, hasUsedSubscriptionTrial,
 } from "./lib/billing-subscriptions.mjs";
 import { gitSha } from "../scripts/git-sha.mjs";
 import { pruneBackups, DEFAULT_KEEP as DEFAULT_BACKUP_KEEP } from "../scripts/railway-backup-loop.mjs";
@@ -417,7 +417,8 @@ async function handleRegister(req, res) {
     throw e;
   }
 
-  grantTrialSubscription(db, account.id);
+  // No free access at sign-up: the trial starts with the subscription, card
+  // first (terms §6, docs/landing.md «Оплата»).
   // Always recorded: the signup form asked, so the one-time prompt is answered.
   setMarketingConsent(db, account.id, { optIn: body?.marketingOptIn === true, source: "register" });
   trackEvent("registration_completed", { role, referralSource, method: "email" });
@@ -658,7 +659,6 @@ function takeOverPendingAccount(account, { id, role, referralSource, marketingOp
   }
   clearLegacyPasswordHashes(account.email);
   activateAccount(db, account.id);
-  grantTrialSubscription(db, account.id);
   setMarketingConsent(db, account.id, { optIn: marketingOptIn, source: "google_signup" });
   trackEvent("registration_completed", { role, referralSource, method: "google" });
 }
@@ -690,7 +690,6 @@ async function handleGoogleCompleteSignup(req, res) {
       consentPersonalDataAt: new Date().toISOString(),
     });
     activateAccount(db, account.id);
-    grantTrialSubscription(db, account.id);
     setMarketingConsent(db, account.id, { optIn: body?.marketingOptIn === true, source: "google_signup" });
     trackEvent("registration_completed", { role, referralSource, method: "google" });
   } else if (account.status === "pending") {
@@ -1498,17 +1497,29 @@ async function handlePaddleCheckout(req, res) {
   // Changing plan is done in Paddle's portal instead.
   const current = getProviderSubscriptionSummary(db, account.id);
   if (current?.renews) return writeJson(res, 409, { error: "already_subscribed" });
+  // The customer agreed to the terms (trial, automatic renewal, how to
+  // cancel) in the wording of one legal language; recorded with the
+  // documents' version for this order, like the one-off checkout does.
+  if (body?.consents?.termsAccepted !== true) return writeJson(res, 400, { error: "consent_required" });
+  const locale = legalUiLanguages().some(({ code }) => code === body?.locale) ? body.locale : "ru";
 
+  const trialUsed = hasUsedSubscriptionTrial(db, account.id);
+  const { trial } = paddlePriceFor(plan, { trialUsed });
   const orderId = randomUUID();
   createOrder(db, account.id, {
     provider: "paddle", plan, orderId, currency: planDef.currency, amountMinor: planDef.amountMinor,
   });
+  recordCheckoutConsent(db, {
+    accountId: account.id, orderId: getOrderByExternalId(db, orderId).id, legalDocsVersion: LEGAL_DOCS_VERSION,
+    termsAccepted: true, pricePeriodConfirmed: true, digitalContentAck: false, locale,
+  });
   try {
-    const { transactionId } = await createPaddleTransaction({ plan, accountId: account.id, orderId });
-    trackEvent("checkout_created", { plan, provider: "paddle", amountMinor: planDef.amountMinor, currency: planDef.currency, hasPromoCode: false });
+    const { transactionId } = await createPaddleTransaction({ plan, accountId: account.id, orderId, trialUsed });
+    trackEvent("checkout_created", { plan, provider: "paddle", amountMinor: planDef.amountMinor, currency: planDef.currency, hasPromoCode: false, trial });
     writeJson(res, 200, {
       orderId, transactionId, email: account.email,
       clientToken: PADDLE_CLIENT_TOKEN, environment: PADDLE_ENV,
+      trialDays: trial ? SUBSCRIPTION_TRIAL_DAYS : 0,
     });
   } catch (err) {
     console.error(`[billing] paddle transaction creation failed for order ${orderId}:`, err.message);
@@ -1532,6 +1543,16 @@ async function handlePaddleWebhook(req, res) {
   if (!result.ok) console.error(`[billing] paddle ${event.eventType} ${event.eventId} not applied: ${result.reason}`);
   handleWebhookOutcome(result);
   writeJson(res, 200, { received: true });
+}
+
+// What the subscription screen offers this account before it subscribes:
+// the free trial, or (it was used) payment from the first day.
+async function handlePaddleOffer(req, res) {
+  const account = requireAuth(req);
+  const trialUsed = hasUsedSubscriptionTrial(db, account.id);
+  // Any plan tells whether a no-trial price exists; they are created together.
+  const { trial } = paddlePriceFor("annual", { trialUsed });
+  writeJson(res, 200, { trialDays: trial || !trialUsed ? SUBSCRIPTION_TRIAL_DAYS : 0 });
 }
 
 // A fresh one-time link into Paddle's customer portal (card, cancel, invoices).
@@ -1628,14 +1649,33 @@ function handleWebhookOutcome(result) {
   if (result.kind !== "completed") return;
   const account = findAccountById(db, result.accountId);
   if (!account) return;
-  const sub = getActiveSubscriptionForAccount(db, result.accountId);
   const consent = getCheckoutConsentForOrder(db, order.id);
+  if (order.provider === "paddle") return sendPaddleSubscriptionStarted(account, order, consent, result);
+  const sub = getActiveSubscriptionForAccount(db, result.accountId);
   sendPurchaseConfirmationEmail(account.email, {
     plan: order.plan, amountMinor: order.amount_minor, currency: order.currency,
     endsAt: sub?.currentPeriodEnd,
     locale: consent?.locale ?? "ru",
     legalDocsVersion: consent?.legal_docs_version,
   }).catch((err) => reportEmailFailure("purchase_confirmation", err));
+}
+
+// What the subscription confirmation says about the first charge. The
+// subscription's own webhook may come after the transaction's, so without it
+// the dates are worked out from the terms: trial length, or one plan period.
+function sendPaddleSubscriptionStarted(account, order, consent, { trialStarted }) {
+  const sub = getProviderSubscriptionSummary(db, account.id);
+  const fromNow = (days) => new Date(Date.now() + days * 86400000).toISOString();
+  const trialEndsAt = trialStarted
+    ? (sub?.status === "trialing" && sub.currentPeriodEnd ? sub.currentPeriodEnd : fromNow(SUBSCRIPTION_TRIAL_DAYS))
+    : null;
+  const nextChargeAt = trialStarted ? null : (sub?.currentPeriodEnd ?? fromNow(PLAN_CATALOG[order.plan]?.periodDays ?? 31));
+  sendSubscriptionStartedEmail(account.email, {
+    plan: order.plan, amountMinor: order.amount_minor, currency: order.currency,
+    trialEndsAt, nextChargeAt,
+    locale: consent?.locale ?? "ru",
+    legalDocsVersion: consent?.legal_docs_version,
+  }).catch((err) => reportEmailFailure("subscription_started", err));
 }
 
 async function handleGetSubscription(req, res) {
@@ -2341,6 +2381,7 @@ async function router(req, res) {
     if (method === "POST" && p === "/billing/webhook/stripe")    return await handleStripeWebhook(req, res);
     if (method === "POST" && p === "/billing/webhook/lava-top")  return await handleLavaTopWebhook(req, res);
     if (method === "POST" && p === "/billing/paddle/checkout")   return await handlePaddleCheckout(req, res);
+    if (method === "GET"  && p === "/billing/paddle/offer")      return await handlePaddleOffer(req, res);
     if (method === "POST" && p === "/billing/webhook/paddle")    return await handlePaddleWebhook(req, res);
     if (method === "POST" && p === "/billing/portal")            return await handleBillingPortal(req, res);
     if (method === "POST" && p === "/billing/resume")            return await handleBillingResume(req, res);
@@ -2435,10 +2476,12 @@ if (isMainModule) {
       setTimeout(reconcile, 60 * 1000);
       setInterval(reconcile, 24 * HOUR_MS);
     }
-    // No "your access is ending/ended" emails while access isn't enforced.
-    if (PAYWALL_ENFORCED) {
+    // No "your access is ending/ended" emails while access isn't enforced;
+    // the reminder before the first charge after a trial runs as soon as
+    // Paddle subscriptions can exist.
+    if (PAYWALL_ENFORCED || PADDLE_API_KEY) {
       import("../scripts/entitlement-reminder-loop.mjs")
-        .then(({ startReminderLoop }) => startReminderLoop())
+        .then(({ startReminderLoop }) => startReminderLoop({ expiry: PAYWALL_ENFORCED }))
         .catch((err) => console.error("[entitlement-reminder] failed to start reminder loop:", err));
     }
   }

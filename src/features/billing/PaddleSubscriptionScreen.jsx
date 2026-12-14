@@ -5,6 +5,7 @@ import { api } from "@/core/api";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import { getPlanLabel, formatPeriodEnd, daysLeft, isUnlimitedPlan } from "./planLabels";
 import { openPaddleCheckout, closePaddleCheckout } from "./paddleCheckout";
+import { legalLanguageFor } from "../../../shared/ui-languages.mjs";
 
 // Auto-renewing Paddle subscription (docs/monetization-eu-plan.md, mockups
 // docs/mockups/billing-2026-11-07/billing-v01.html, screens 1 and 4–6).
@@ -13,7 +14,11 @@ import { openPaddleCheckout, closePaddleCheckout } from "./paddleCheckout";
 //   no live subscription      → plans + «Оформить» (screen 1)
 //   past_due                  → «Не удалось списать оплату» (6)
 //   cancellation scheduled    → «Отменена — доступ до …» + «Возобновить» (5)
+//   in the free trial         → «Пробный период до …», first charge + portal rows
 //   renewing                  → «Активна» + portal rows (4)
+// Before subscribing: the free trial (terms §6, once per account -- the server
+// says whether it is still available) and the terms ticked; the agreed
+// language goes with the checkout and is recorded with the order.
 // Card, plan change, invoices and cancelling live in Paddle's customer portal.
 
 const PLAN_ORDER = ["annual", "half_year", "monthly"];
@@ -61,6 +66,9 @@ export default function PaddleSubscriptionScreen() {
   const [paddleStatus, setPaddleStatus] = useState(null); // { enabled, environment } | null while loading
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [trialDays, setTrialDays] = useState(null); // null while loading
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const legalLanguage = legalLanguageFor(language);
 
   useEffect(() => { setPendingCheckoutPlan?.(null); }, [setPendingCheckoutPlan]);
 
@@ -81,6 +89,14 @@ export default function PaddleSubscriptionScreen() {
 
   useEffect(() => {
     let alive = true;
+    api.get("/billing/paddle/offer")
+      .then((o) => { if (alive) setTrialDays(o?.trialDays ?? 0); })
+      .catch(() => { if (alive) setTrialDays(0); });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
     api.get("/auth/signup-status")
       .then((s) => { if (alive) setPaddleStatus(s?.paddle ?? { enabled: false }); })
       .catch(() => { if (alive) setPaddleStatus({ enabled: false }); });
@@ -97,7 +113,9 @@ export default function PaddleSubscriptionScreen() {
     setBusy(true);
     setError(null);
     try {
-      const result = await api.post("/billing/paddle/checkout", { plan: planId });
+      const result = await api.post("/billing/paddle/checkout", {
+        plan: planId, consents: { termsAccepted: true }, locale: legalLanguage,
+      });
       setCheckout(null, result.orderId);
       await openPaddleCheckout({
         clientToken: result.clientToken,
@@ -142,6 +160,9 @@ export default function PaddleSubscriptionScreen() {
 
   const view = subscriptionView(subscription);
   const provider = subscription?.provider;
+  const inTrial = view === "active" && provider?.status === "trialing";
+  const withTrial = trialDays > 0;
+  const termsHref = legalLanguage === "ru" ? "/terms" : `/${legalLanguage}/terms`;
   const errorText = error && {
     already: tr("billing.p.alreadySubscribed"),
     unavailable: tr("billing.p.unavailable"),
@@ -163,14 +184,23 @@ export default function PaddleSubscriptionScreen() {
           <>
             <div className="subscription-status">
               <span className="subscription-status__label">{tr("billing.p.subLabel", { plan: getPlanLabel(provider.plan) })}</span>
-              <span className="subscription-status__value">{tr("billing.p.active")}</span>
-              <span className="subscription-status__hint">{tr("billing.p.renewsOn", { date: formatPeriodEnd(provider.currentPeriodEnd) })}</span>
+              {inTrial ? (
+                <>
+                  <span className="subscription-status__value">{tr("billing.p.trialUntil", { date: formatPeriodEnd(provider.currentPeriodEnd) })}</span>
+                  <span className="subscription-status__hint">{tr("billing.p.trialFirstCharge", { date: formatPeriodEnd(provider.currentPeriodEnd), price: plans[provider.plan]?.price ?? "" })}</span>
+                </>
+              ) : (
+                <>
+                  <span className="subscription-status__value">{tr("billing.p.active")}</span>
+                  <span className="subscription-status__hint">{tr("billing.p.renewsOn", { date: formatPeriodEnd(provider.currentPeriodEnd) })}</span>
+                </>
+              )}
             </div>
             <div className="subscription-manage">
               <ManageRow label={tr("billing.p.card")} hint={tr("billing.p.cardHint")} onClick={() => portal("updatePaymentMethodUrl")} />
               <ManageRow label={tr("billing.p.changePlan")} hint={tr("billing.p.changePlanHint")} onClick={() => portal("overviewUrl")} />
               <ManageRow label={tr("billing.p.invoices")} onClick={() => portal("overviewUrl")} />
-              <ManageRow label={tr("billing.p.cancel")} hint={tr("billing.p.cancelHint", { date: formatPeriodEnd(provider.currentPeriodEnd) })} onClick={() => portal("cancelUrl")} />
+              <ManageRow label={tr("billing.p.cancel")} hint={tr(inTrial ? "billing.p.trialCancelHint" : "billing.p.cancelHint", { date: formatPeriodEnd(provider.currentPeriodEnd) })} onClick={() => portal("cancelUrl")} />
             </div>
             <p className="subscription-manage__note">{tr("billing.p.portalNote")}</p>
           </>
@@ -212,15 +242,24 @@ export default function PaddleSubscriptionScreen() {
         {view === "plans" && (
           <>
             <p className="subscription-disclaimer">
-              {subscription?.plan === "trial" ? `${tr("billing.p.renewNote")} ${tr("billing.p.trialNote")}` : tr("billing.p.renewNote")}
+              {withTrial ? tr("billing.p.trialTerms", { days: trialDays, price: plans[planId].price }) : tr("billing.p.renewNote")}
             </p>
+            <label className="subscription-consent subscription-consent--footer">
+              <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} />
+              <span>
+                {tr("billing.p.acceptTerms")}{" "}
+                <a href={termsHref} target="_blank" rel="noopener noreferrer">{tr("billing.p.termsLink")}</a>
+              </span>
+            </label>
             <button
               type="button"
               className="btn btn-primary subscription-cta"
-              disabled={busy || !paddleStatus?.enabled}
+              disabled={busy || !paddleStatus?.enabled || trialDays === null || !termsAccepted}
               onClick={subscribe}
             >
-              {busy ? tr("billing.p.opening") : tr("billing.p.subscribe", { price: plans[planId].price })}
+              {busy
+                ? tr("billing.p.opening")
+                : withTrial ? tr("billing.p.trialCta", { days: trialDays }) : tr("billing.p.subscribe", { price: plans[planId].price })}
             </button>
             {paddleStatus && !paddleStatus.enabled && <p className="subscription-summary__note">{tr("billing.p.unavailable")}</p>}
           </>

@@ -64,6 +64,7 @@ import LessonPlanHistoryScreen from "@/features/lessonPlan/LessonPlanHistoryScre
 import SubscriptionScreen from "@/features/billing/SubscriptionScreen";
 import CheckoutRedirectScreen from "@/features/billing/CheckoutRedirectScreen";
 import CheckoutReturnScreen from "@/features/billing/CheckoutReturnScreen";
+import { showsPaidPlans, shouldOpenSubscription } from "@/features/billing/entitlement";
 
 function BootScreen() { const { t } = useUiTranslation(); return <div className="screen-center">{t("common.loading")}</div>; }
 function NotFoundScreen() { const { t } = useUiTranslation(); return <div className="screen-center">{t("common.notFound")}</div>; }
@@ -346,6 +347,22 @@ export default function App() {
       setScreen("subscription");
     }
   }, [screen, pendingCheckoutPlan, setScreen]);
+
+  // No access yet → the subscription screen first (shouldOpenSubscription).
+  // Asks the server, not the cached bootstrap, so a subscription bought on
+  // another device never sends anyone to the plans by mistake.
+  const subscriptionOfferedFor = useRef(null);
+  useEffect(() => {
+    if (screen !== "home" || !account?.id || subscriptionOfferedFor.current === account.id) return;
+    if (!showsPaidPlans(account)) return;
+    subscriptionOfferedFor.current = account.id;
+    api.get("/billing/subscription")
+      .then((subscription) => {
+        useAppStore.setState({ subscription });
+        if (shouldOpenSubscription(account, subscription) && useAppStore.getState().screen === "home") setScreen("subscription");
+      })
+      .catch(() => {});
+  }, [screen, account, setScreen]);
 
   // Re-sync from server whenever the tab becomes visible or every 20 s while active.
   // This ensures Device B picks up changes made on Device A even if the tab never hides.

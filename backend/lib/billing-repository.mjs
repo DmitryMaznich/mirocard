@@ -278,7 +278,7 @@ export function redeemFreeGrantCode(db, rawCode, accountId) {
 
 // ─── Expiry reminders (scripts/entitlement-reminder-loop.mjs) ──────────────
 
-const REMINDER_KINDS = ["days5", "days1", "expired"];
+const REMINDER_KINDS = ["days5", "days1", "expired", "trial_ending"];
 
 // Only an account's CURRENT entitlement (the active row with the furthest
 // ends_at -- same selection rule as hasActiveEntitlement/
@@ -336,9 +336,33 @@ export function findEntitlementsNeedingReminders(db, { at = now() } = {}) {
   return due;
 }
 
+// Terms §6: "at least 3 days before the trial ends we email a reminder:
+// when and how much will be charged". The hourly sweep picks a Paddle
+// subscription still in its free trial, renewing (no cancellation
+// scheduled), whose trial ends within TRIAL_REMINDER_DAYS -- so the email
+// goes out about 4 days ahead, never later than 3 even after a short outage.
+export const TRIAL_REMINDER_DAYS = 4;
+
+export function findTrialsEndingSoon(db, { at = now() } = {}) {
+  const cutoff = new Date(new Date(at).getTime() + TRIAL_REMINDER_DAYS * 86400000).toISOString();
+  return db.prepare(`
+    SELECT e.id AS entitlement_id, e.plan, e.ends_at, a.email, s.ui_language
+    FROM entitlements e
+    JOIN provider_subscriptions ps ON ps.provider_subscription_id = e.source_id
+    JOIN accounts a ON a.id = e.account_id
+    LEFT JOIN account_settings s ON s.account_id = e.account_id
+    WHERE e.source = 'subscription' AND e.status = 'active' AND e.cancel_at_period_end = 0
+      AND e.reminder_trial_sent_at IS NULL AND e.ends_at > ? AND e.ends_at <= ?
+      AND ps.status = 'trialing' AND ps.scheduled_cancel_at IS NULL
+      AND a.status NOT IN ('blocked', 'deletion_pending', 'deleted', 'archived', 'purged')
+  `).all(at, cutoff).map((row) => ({
+    entitlementId: row.entitlement_id, plan: row.plan, endsAt: row.ends_at, email: row.email, uiLanguage: row.ui_language ?? "ru",
+  }));
+}
+
 export function markReminderSent(db, entitlementId, kind) {
   if (!REMINDER_KINDS.includes(kind)) throw new Error(`Unknown reminder kind: ${kind}`);
-  const column = { days5: "reminder_5d_sent_at", days1: "reminder_1d_sent_at", expired: "reminder_expired_sent_at" }[kind];
+  const column = { days5: "reminder_5d_sent_at", days1: "reminder_1d_sent_at", expired: "reminder_expired_sent_at", trial_ending: "reminder_trial_sent_at" }[kind];
   db.prepare(`UPDATE entitlements SET ${column} = ? WHERE id = ?`).run(now(), entitlementId);
 }
 

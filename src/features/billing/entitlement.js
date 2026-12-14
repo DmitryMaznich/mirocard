@@ -38,3 +38,11 @@ export function isBillingPreview(account) {
 export function showsPaidPlans(account) {
   return !PAID_PLANS_PAUSED || isBillingPreview(account);
 }
+
+// Card at sign-up (terms §6, docs/landing.md «Оплата»): an account that sees
+// paid plans and has no access is taken to the subscription screen when the
+// app opens -- a new account straight after registering. Once per app load,
+// so «Назад» leads home (paid topics stay locked there).
+export function shouldOpenSubscription(account, subscription) {
+  return Boolean(account) && showsPaidPlans(account) && !hasActiveEntitlement(account, subscription);
+}

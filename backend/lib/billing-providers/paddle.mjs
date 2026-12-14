@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
-  PADDLE_ENV, PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_PRICE_IDS,
+  PADDLE_ENV, PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_PRICE_IDS, PADDLE_NO_TRIAL_PRICE_IDS,
 } from "../config.mjs";
 
 // Paddle Billing (merchant of record). Paddle sells the subscription to the
@@ -50,12 +50,23 @@ export function verifyPaddleWebhookSignature(rawBody, signatureHeader, {
 
 // ─── Webhook payload normalization ───────────────────────────────────────────
 
-export function planForPriceId(priceId, priceIds = PADDLE_PRICE_IDS) {
+// The trial and the no-trial price of a plan both map to that plan.
+export function planForPriceId(priceId, priceIds = PADDLE_PRICE_IDS, noTrialPriceIds = PADDLE_NO_TRIAL_PRICE_IDS) {
   if (!priceId) return "unknown";
-  for (const [plan, id] of Object.entries(priceIds)) {
-    if (id && id === priceId) return plan;
+  for (const ids of [priceIds, noTrialPriceIds]) {
+    for (const [plan, id] of Object.entries(ids ?? {})) {
+      if (id && id === priceId) return plan;
+    }
   }
   return "unknown";
+}
+
+// The price a checkout is created at: the trial price for a first
+// subscription, the no-trial one for a returning customer when it exists.
+// → { priceId, trial }
+export function paddlePriceFor(plan, { trialUsed = false, priceIds = PADDLE_PRICE_IDS, noTrialPriceIds = PADDLE_NO_TRIAL_PRICE_IDS } = {}) {
+  if (trialUsed && noTrialPriceIds?.[plan]) return { priceId: noTrialPriceIds[plan], trial: false };
+  return { priceId: priceIds[plan] || null, trial: Boolean(priceIds[plan]) };
 }
 
 function normalizeSubscription(data, priceIds) {
@@ -145,8 +156,8 @@ export function isPaddleConfiguredFor(plan) {
 // copies onto the subscription it creates -- that is how a webhook finds its
 // account. Created server-side so the client can't choose the price or the
 // account it pays for.
-export async function createPaddleTransaction({ plan, accountId, orderId, discountId = null }) {
-  const priceId = PADDLE_PRICE_IDS[plan];
+export async function createPaddleTransaction({ plan, accountId, orderId, discountId = null, trialUsed = false }) {
+  const { priceId } = paddlePriceFor(plan, { trialUsed });
   if (!priceId) throw new Error(`No Paddle price configured for plan ${plan}`);
   const transaction = await paddleRequest("POST", "/transactions", {
     items: [{ price_id: priceId, quantity: 1 }],
