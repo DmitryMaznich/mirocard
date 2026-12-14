@@ -331,10 +331,12 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
     && (sampleMap.get(sampleText)?.repeatContinuous === true || rowParams(selected).repeat === "auto"));
   const elementSet = topicRecord?.elementSet;
   const activeStyle = selected ? rowSetting(selected, "style", glyphMap) : styles?.value;
-  const elementsFit = elementSet
-    ? activeStyle === elementSet.style && elementSet.papers.includes(gridKind)
-    : !isPrintPaper(gridKind) && (!language?.alphabet || scriptOf(language) === "cyrillic")
-      && (!styles || !selected || (activeStyle ?? styles.value) === styles.options?.[0]?.id);
+  // The English warm-ups are a language-wide set. They use the sheet's ruling independently of the letters' style.
+  const englishElements = language?.id === "en" && Boolean(elementSet);
+  const elementsFit = !isPrintPaper(gridKind) && (elementSet
+    ? englishElements || (activeStyle === elementSet.style && elementSet.papers.includes(gridKind))
+    : (!language?.alphabet || scriptOf(language) === "cyrillic")
+      && (!styles || !selected || (activeStyle ?? styles.value) === styles.options?.[0]?.id));
   const rowOpts = (() => {
     if (!selected) return null;
     const p = rowParams(selected);
@@ -346,11 +348,11 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const patchSelected = (patch) => setRows(page.rows.map((r) => (r.id === selectedId ? { ...r, ...patch } : r)));
   const keepFocus = (e) => e.preventDefault();
   const toggleJoinRepeats = () => patchSelected({ joinRepeats: !joinRepeats });
-  const stripJoinRepeatSwitch = canJoinRepeats && (
-    <IconBtn label={t("propis2.joinRepeats")} caption={t("propis2.joinRepeats")} on={joinRepeats}
-      role="switch" aria-pressed={undefined} aria-checked={joinRepeats} onMouseDown={keepFocus} onClick={toggleJoinRepeats}>
-      <I.IconRepAll />
-    </IconBtn>
+  const joinRepeatSwitch = canJoinRepeats && (
+    <button type="button" className="p2-repeat-switch" role="switch" aria-checked={joinRepeats} onMouseDown={keepFocus} onClick={toggleJoinRepeats}>
+      <span className="p2-repeat-switch-track" aria-hidden="true" />
+      <span>{t("propis2.joinRepeats")}</span>
+    </button>
   );
   // A row setting (Образец, Точки) changed on the selected row; the rows below that were set as it was are offered the change too:
   // «… на строке 3 · На следующие строки» (as the paper's «На всю тетрадь»). Only down to the first row set otherwise, on this page.
@@ -446,7 +448,8 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
     if (locked) { if (selected) onField(token, false); return; }
     const { value, caret: pos } = insertToken(draft, caret, token);
     onField(value, false);
-    setCaretRequest({ pos, n: Date.now() });
+    if (phone && !typing) setSel({ start: pos, end: pos });
+    else setCaretRequest({ pos, n: Date.now() });
   };
   // A paste (Ctrl+V into the field, or the «Вставить» button on a phone / tablet, where the field is invisible and has no
   // system menu): cleaned (cleanPastedText) and put in place of the selection, one undo step. The caret goes after it only while
@@ -651,10 +654,11 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const onDropRemove = locked ? null : (absLine) => { const ri = ownersNow[absLine]; if (ri != null && page.rows[ri]?.drop) removeDrop(page.rows[ri].id); };
   // the strip keeps only what TYPES at the caret (an element, the clipboard): it works while the keyboard is open; everything about the
   // row itself is in the row panel (rowPanelEl, owner 2026-11-16: «как в конструкторе печатных листов и контрольных»)
+  const elementPicker = <ElementPicker elements={elementTiles} disabled={(locked && !selected) || !elementsFit} onInsert={(text) => { insertElement(text); }} />;
+  const pasteButton = <IconBtn label="Вставить текст из буфера обмена" caption="Из буфера" disabled={!canPaste} onMouseDown={keepFocus} onClick={pasteFromClipboard}><I.IconPaste /></IconBtn>;
   const rowEls = <>
-          <ElementPicker elements={elementTiles} disabled={(locked && !selected) || !elementsFit} onInsert={(text) => { insertElement(text); }} />
-          {/* keeps the field's focus (the keyboard stays open, the caret where it was) */}
-          <IconBtn label="Вставить текст из буфера обмена" caption="Из буфера" disabled={!canPaste} onMouseDown={(e) => e.preventDefault()} onClick={pasteFromClipboard}><I.IconPaste /></IconBtn>
+          {elementPicker}
+          {pasteButton}
   </>;
   const rowNo = selectedIndex >= 0 ? owners.indexOf(selectedIndex) + 1 : 0;
   const kindName = !selected ? "" : selected.kind === "passage" ? "связный текст" : selected.kind === "blank" || !String(selected.text ?? "").trim() ? "пустая строка" : selected.kind === "element" ? "элемент" : "образец";
@@ -718,12 +722,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
           <section className="p2-insp-sec" aria-label="Повтор">
             <span className="p2-insp-lbl">Повтор образца{rowMixed.repeat ? <span className="p2-insp-mixed"> · на странице по-разному</span> : null}</span>
             <Seg label="Повтор" options={REPEAT_OPTS} value={repeatChoice(rowOpts)} onChange={(id) => setRowSetting("repeat", id)} />
-            {canJoinRepeats && (
-              <button type="button" className="p2-insp-switch" role="switch" aria-checked={joinRepeats} onClick={toggleJoinRepeats}>
-                <span className="p2-insp-switch-track" aria-hidden="true" />
-                <span>{t("propis2.joinRepeats")}</span>
-              </button>
-            )}
+            {joinRepeatSwitch}
           </section>
           <section className="p2-insp-sec" aria-label="Красные точки">
             <span className="p2-insp-lbl">Красные точки — где начинать</span>
@@ -765,7 +764,6 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const rowTools = !selected ? [] : [
     ...(selected.kind !== "blank" && !rowIsElement ? [{ key: "text", kind: "toggle", caption: t("propis2.text"), label: t("propis2.rowAsText"), on: selected.kind === "passage", disabled: locked, onClick: () => setRowAsText(selected.kind !== "passage"), Icon: I.IconTabText }] : []),
     tool("repeat", { caption: t("propis2.copies"), label: t("propis2.repeat"), value: rowOpts ? repeatChoice(rowOpts) : "all", disabled: !rowEditable, mixed: rowMixed.repeat, onChange: (id) => setRowSetting("repeat", id), options: REPEAT_OPTS }),
-    ...(canJoinRepeats ? [{ key: "joinRepeats", kind: "toggle", caption: t("propis2.joinRepeats"), label: t("propis2.joinRepeats"), on: joinRepeats, onClick: toggleJoinRepeats, Icon: I.IconRepAll }] : []),
     tool("dots", { caption: t("propis2.dots"), label: t("propis2.redDots"), value: rowOpts?.dots === "strokes" && !rowSingle ? "all" : rowOpts?.dots ?? "all", disabled: !rowEditable, mixed: rowMixed.dots, onChange: (id) => setRowSetting("dots", id), options: dotOpts }),
     tool("ink", { caption: t("propis2.inkCap"), label: t("propis2.ink"), value: rowSetting(selected, "ink", glyphMap), disabled: locked || selected.kind === "blank", mixed: rowMixed.ink, onChange: (id) => setRowSetting("ink", id), options: inkOptions }),
     ...(styles && rowStyleOptions.length > 1 ? [tool("style", { caption: t("propis2.rowStyle"), label: t("propis2.rowStyle"), value: rowStyleValue, disabled: locked || selected.kind === "blank" || rowIsElement, mixed: rowMixed.style, onChange: (id) => setRowSetting("style", id), options: rowStyleOptions })] : []),
@@ -809,7 +807,12 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   const trayEl = (
     <div className={`p2-tray${typing ? " p2-tray--typing" : ""}`} role="toolbar" aria-label={ctx === "row" ? `Строка ${rowNo}` : "Страница"} data-testid="propis2-tray" onMouseDown={keepFocus}>
       {/* what the tools below are about: the chosen row / text, or the page — with the yellow mark of the selection on the sheet */}
-      {!openTool && <div className="p2-tray-lab" data-testid="propis2-tray-label"><i aria-hidden="true" />{trayLabel}</div>}
+      {(!openTool || openTool.key === "repeat") && (
+        <div className="p2-tray-heading">
+          <div className="p2-tray-lab" data-testid="propis2-tray-label"><i aria-hidden="true" />{trayLabel}</div>
+          {joinRepeatSwitch}
+        </div>
+      )}
       <div className="p2-tray-row">
         {openTool ? (
           <>
@@ -826,7 +829,8 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
           </>
         ) : (
           <div className="p2-tray-tools">
-            {typing && <>{rowEls}{dropPage && <LetterPicker letters={dropLettersList} suggestion={suggestDrop(selected, dropLettersList)} sides={dropSides} disabled={Boolean(dropBlock)} label={dropLabel}
+            {(typing || (englishElements && elementsFit && !locked)) && elementPicker}
+            {typing && <>{pasteButton}{dropPage && <LetterPicker letters={dropLettersList} suggestion={suggestDrop(selected, dropLettersList)} sides={dropSides} disabled={Boolean(dropBlock)} label={dropLabel}
               onPick={(l, side) => { onChange(withRowDrop(page, selectedId, l, side)); setCaretRequest({ pos: sel.start, n: Date.now() }); }} />}<span className="p2-sep" aria-hidden="true" /></>}
             {ctx === "row" && partsGlyph && <PartsPicker glyph={partsGlyph} text={partsText} map={rowGlyphMap(glyphMap, selected)} keep={partsKeep} onToggle={togglePart} partial={Boolean(partsSaved)} />}
             {tools.map((x) => {
@@ -856,7 +860,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
           {selected && selected.kind !== "blank" && !rowIsElement && <IconBtn label={t("propis2.rowAsText")} caption={t("propis2.text")} on={selected.kind === "passage"} disabled={locked} onMouseDown={keepFocus} onClick={() => setRowAsText(selected.kind !== "passage")}><I.IconTabText /></IconBtn>}
           {partsGlyph && <PartsPicker glyph={partsGlyph} text={partsText} map={rowGlyphMap(glyphMap, selected)} keep={partsKeep} onToggle={togglePart} partial={Boolean(partsSaved)} />}
           <Propis2Picker label={t("propis2.repeat")} caption={t("propis2.copies")} nameFirst value={rowOpts ? repeatChoice(rowOpts) : "all"} disabled={!rowEditable} mixed={rowMixed.repeat} onChange={(id) => setRowSetting("repeat", id)} options={REPEAT_OPTS} />
-          {stripJoinRepeatSwitch}
+          {joinRepeatSwitch}
           <Propis2Picker label={t("propis2.redDots")} caption={t("propis2.dots")} nameFirst value={rowOpts?.dots === "strokes" && !rowSingle ? "all" : rowOpts?.dots ?? "all"} disabled={!rowEditable} mixed={rowMixed.dots} onChange={(id) => setRowSetting("dots", id)} options={dotOpts} />
           {styles && rowStyleOptions.length > 1 && <Propis2Picker label={t("propis2.rowStyle")} caption={t("propis2.rowStyle")} kind="style" value={rowStyleValue} disabled={locked || !selected || selected.kind === "blank" || rowIsElement} mixed={rowMixed.style} onChange={(id) => setRowSetting("style", id)} options={rowStyleOptions} />}
           <Propis2Picker label={t("propis2.ink")} caption={t("propis2.inkCap")} kind="ink" value={selected ? rowSetting(selected, "ink", glyphMap) : "blue"} disabled={locked || !selected || selected.kind === "blank"} mixed={rowMixed.ink} onChange={(id) => setRowSetting("ink", id)} options={inkOptions} />
