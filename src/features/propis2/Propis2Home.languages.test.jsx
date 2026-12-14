@@ -420,12 +420,10 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       expect(tiles.every(tile => tile.dataset.tile.startsWith("eng-"))).toBe(true);
       await click(picker.querySelector('[data-tile="eng-descender-rhythm"]'));
       expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э115}");
-      const toggle = () => panel.querySelector('.p2-repeat-switch[role="switch"]');
+      // a phone: «Соединять повторы» is «Слитно» at the end of «Копии»
+      if (phone) await click(panel.querySelector('button[aria-label="Повтор"]'));
+      const toggle = () => panel.querySelector(phone ? '[data-testid="propis2-join-repeats"][role="switch"]' : '.p2-repeat-switch[role="switch"]');
       expect(toggle().getAttribute("aria-checked")).toBe("true");
-      if (phone) {
-        await click(panel.querySelector('button[aria-label="Повтор"]'));
-        expect(toggle().getAttribute("aria-checked")).toBe("true");
-      }
       await click(toggle());
       expect(toggle().getAttribute("aria-checked")).toBe("false");
       await click(host.querySelector(".back-btn"));
