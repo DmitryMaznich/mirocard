@@ -68,6 +68,6 @@ describe("interface languages", () => {
 
   it("never shows legal text in a language it does not exist in", () => {
     expect(legalLanguageFor("sl")).toBe("sl");
-    expect(legalLanguageFor("en")).toBe("ru");
+    expect(legalLanguageFor("en")).toBe("en");
   });
 });

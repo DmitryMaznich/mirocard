@@ -158,7 +158,8 @@ export function rowParams(row) {
 export function multipliesByDefault(text, glyphMap) {
   const toks = String(text ?? "").trim().split(/\s+/).filter(Boolean);
   if (!toks.length) return false;
-  if (toks.length === 1) return !glyphMap.has(toks[0]) && wideTokenToLabels(toks[0], glyphMap).length > 1;
+  if (toks.length === 1) return glyphMap.get(toks[0])?.repeatContinuous === true
+    || (!glyphMap.has(toks[0]) && wideTokenToLabels(toks[0], glyphMap).length > 1);
   for (let p = 1; p <= toks.length / 2; p += 1) if (toks.length % p === 0 && toks.every((t, i) => t === toks[i % p])) return true;
   return false;
 }
@@ -252,11 +253,14 @@ export function rowToLine(row) {
   const text = sampleSpacing(row?.text);
   if (!text) return "";
   const { repeat, dots, copies } = rowParams(row);
+  const joined = row.kind === "text" && row.joinRepeats && /^\p{Ll}$/u.test(text);
+  const elementJoin = !/^\p{L}$/u.test(text) && !/\s/.test(text) && typeof row.joinRepeats === "boolean"
+    ? row.joinRepeats ? "E" : "D" : "";
   if (repeat === "auto") {
     // old rule: the sheet's own mark, nothing else (a "solid copies" choice still applies)
     let legacy = row.mark === "d" || row.mark === "c" ? row.mark : "";
     if (dots === "none") legacy = "c"; else if (dots === "one") legacy = "o";
-    return `${text}${legacy ? `#${legacy}` : ""}${dots === "strokes" ? "#k" : ""}${copies === "solid" ? "#s" : ""}`;
+    return `${text}${legacy ? `#${legacy}` : ""}${dots === "strokes" ? "#k" : ""}${copies === "solid" ? "#s" : ""}${joined ? "#r#J" : ""}${elementJoin ? `#r#${elementJoin}` : ""}`;
   }
   const flags = [];
   if (repeat === "fade") flags.push("f");
@@ -267,6 +271,8 @@ export function rowToLine(row) {
   else if (dots === "one") flags.push("o");
   else if (dots === "strokes") flags.push("k");
   if (copies === "solid") flags.push("s");
+  if (joined) flags.push("J");
+  if (elementJoin) flags.push(elementJoin);
   // `gap`: extra cells between the repeated units of the row (a kit's pairs «Аа»: the pair is told from the next one)
   if (Number(row?.gap) > 0 && (repeat === "all" || repeat === "fade" || dots === "all" || dots === "strokes")) flags.push(`g${Math.min(8, Math.floor(row.gap))}`);
   // `even`: the symbols stand a fixed gap after each other's ink, off the slant grid (wordEngine `#v`, as the alphabet on the cover's
@@ -500,7 +506,7 @@ export function tapSymbol(page, glyphMap, selectedId, tile) {
 
 // ---- the row strip's settings over several rows (owner, 2026-10-24) ----
 // The options a new row takes from the row above it (typed with Enter in fieldText.js, or a tap on an empty place of the sheet).
-export const INHERITED_ROW_KEYS = ["repeat", "dots", "copies", "mark", "asText", "gap", "style", "ink"];
+export const INHERITED_ROW_KEYS = ["repeat", "dots", "copies", "joinRepeats", "mark", "asText", "gap", "style", "ink"];
 export const inheritedRowParams = (row) => Object.fromEntries(INHERITED_ROW_KEYS.filter((k) => row?.[k] !== undefined).map((k) => [k, row[k]]));
 // «Повтор бледной линией» in the strip = repeat "all" + copies "solid"
 export const SOLID_REPEAT = "all-solid";

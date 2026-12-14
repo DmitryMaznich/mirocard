@@ -19,7 +19,7 @@ function Option({ id, name, Icon, text, short, on, onPick, disabled = false }) {
   );
 }
 
-export default function Propis2Picker({ label, caption, value, options, onChange, disabled = false, mixed = false, kind }) {
+export default function Propis2Picker({ label, caption, value, options, onChange, disabled = false, mixed = false, kind, nameFirst = false }) {
   const [openRaw, setOpen] = useState(false);
   const open = openRaw && !disabled;
   const ref = useRef(null);
@@ -52,8 +52,10 @@ export default function Propis2Picker({ label, caption, value, options, onChange
     <div className="p2-pick" ref={ref}>
       <button type="button" ref={btnRef} className={`p2-pick-btn p2-tool${open ? " is-open" : ""}`} aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-description={mixed ? "в тетради по-разному" : undefined} data-value={current.id} data-kind={kind} disabled={disabled} onClick={() => setOpen((o) => !o)} {...bind}>
         {mixed && <span className="p2-mixed" aria-hidden="true" />}
+        {/* `nameFirst` (a phone row strip, owner 2026-12-13): the setting's name big, the chosen value small under it — not the other way */}
+        {nameFirst && current.short ? <><span className="p2-tool-ico"><span className="p2-pick-short">{caption}</span><Caret /></span><span className="p2-cap p2-cap--value">{current.short}</span></> : <>
         <span className="p2-tool-ico">{current.short ? <span className="p2-pick-short">{current.short}</span> : current.text ? <span className="p2-pick-current-text">{current.text}</span> : <CurrentIcon />}<Caret /></span>
-        {caption && <span className="p2-cap">{caption}</span>}
+        {caption && <span className="p2-cap">{caption}</span>}</>}
         {tip}
       </button>
       {open && (

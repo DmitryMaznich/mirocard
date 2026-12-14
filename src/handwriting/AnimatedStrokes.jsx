@@ -43,13 +43,13 @@ export default function AnimatedStrokes({ trajectory, delayMs = 200, loopPauseMs
   return (
     <g ref={gRef}>
       {trajectory.strokes.map((s, i) => (
-        <path key={`g${i}`} d={s.d} fill="none" stroke={ink} strokeWidth={STROKE_W}
+        <path key={`g${i}`} d={s.d} fill="none" stroke={ink} strokeWidth={s.width ?? STROKE_W}
           strokeLinecap="round" strokeLinejoin="round" opacity={0.15} />
       ))}
       {trajectory.strokes.map((s, i) => (
         <path key={`a${i}`} data-pr-anim={i} data-pr-continuous={s.continuous ? "1" : undefined} data-pr-jump={trajectory.lifted ? "1" : undefined}
           d={s.d} fill="none" stroke={ink}
-          strokeWidth={STROKE_W} strokeLinecap="round" strokeLinejoin="round" />
+          strokeWidth={s.width ?? STROKE_W} strokeLinecap="round" strokeLinejoin="round" />
       ))}
       {/* Small pen: a rounded gold body tapering to a pointed ink-colored tip, held at a
           fixed writing angle. First attempt (a thin shaft+dot, ~7 units) was reported as

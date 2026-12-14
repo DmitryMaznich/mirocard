@@ -23,9 +23,9 @@
   glejte spodaj).<br>
   O učnih urah: zgodovina sej — katera tema in način, kdaj, kateri odgovori so bili
   pravilni/nepravilni.<br>
-  O nakupih: kateri paket/promocijska koda in kdaj je bil kupljen ali aktiviran, znesek in
-  valuta — za finančno evidenco in podporo. Podatkov plačilne kartice Mironium ne vidi —
-  obdeluje jih le ponudnik plačil Stripe.
+  O naročnini: paket, stanje, datumi preizkusnega obdobja, bremenitev in preklica, znesek
+  in valuta, promocijske kode — za delovanje naročnine, finančno evidenco in podporo.
+  Podatkov plačilne kartice Mironium ne vidi: obdeluje jih le Paddle (glejte spodaj).
 </p>
 
 <h2>Podatki o zdravju — posebna vrsta podatkov</h2>
@@ -43,7 +43,7 @@
   — Podatki o računu in učencu, potrebni za delovanje aplikacije (prijava, napredek,
   zgodovina učnih ur) — obdelujemo jih, ker brez njih storitve ni mogoče zagotoviti
   (izvajanje pogodbe).<br>
-  — Podatki o nakupih — za izvajanje pogodbe (prodaja dostopa) in izpolnjevanje
+  — Podatki o naročnini — za izvajanje pogodbe (naročnine) in izpolnjevanje
   zakonskih obveznosti finančne in davčne evidence.<br>
   — Podatki o zdravju (glejte zgoraj) — le z vašo ločeno izrecno privolitvijo.<br>
   — E-pošta o novih temah in posodobitvah — le če ste to sami označili ob registraciji,
@@ -62,40 +62,78 @@
   če ste do tega upravičeni, in po možnosti o tem obvestite to osebo.
 </p>
 
+<h2>Učenci pri strokovnjakih</h2>
+<p>
+  Če račun vodi strokovnjak (logoped, specialni pedagog ipd.), podatke svojih učencev
+  vnese sam in zanje odgovarja, tudi za privolitev staršev ali zakonitih zastopnikov.
+  Mironium te podatke obdeluje po njegovem naročilu in le za delovanje aplikacije. Z
+  vprašanji o podatkih otroka, ki ga vodi strokovnjak, se je najbolje obrniti nanj; če
+  pišete nam, bomo vašo zahtevo posredovali strokovnjaku in mu pomagali, da jo izpolni.
+  Ime učenca lahko skrajšate ali nadomestite z vzdevkom: aplikacija deluje tudi tako.
+</p>
+
 <h2>Kje se podatki hranijo in komu se posredujejo</h2>
 <p>
-  Glavna podatkovna baza je na strežniku v Evropski uniji. Del podatkov obdelujejo
-  storitve zunaj EU, vsaka le za svojo nalogo:<br>
+  Glavna podatkovna baza je na strežniku v Evropski uniji (Nizozemska). Del podatkov
+  obdelujejo storitve zunaj EU, vsaka le za svojo nalogo:<br>
+  — <strong>Railway</strong> (Railway Corporation, ZDA) — gostovanje: na njegovem
+  strežniku na Nizozemskem teče aplikacija in je shranjena podatkovna baza;<br>
   — <strong>Resend</strong> (ZDA) — pošiljanje e-pošte (potrditev e-poštnega naslova,
-  ponastavitev gesla, potrditev nakupa/promocijske kode, opomniki o izteku dostopa ter
+  ponastavitev gesla, sporočila o naročnini in promocijskih kodah, opomnik pred prvo
+  bremenitvijo ter
   e-pošta z novostmi, če ste v to privolili);<br>
   — <strong>Google</strong> (Google Ireland Ltd.) — le če kliknete prijavo z Googlom
   (»Войти через Google«): Google nam sporoči vaš e-poštni naslov in ime ter potrdi, da je
   naslov vaš. Kako Google obdeluje podatke vašega računa, določa politika zasebnosti
   družbe Google;<br>
-  — <strong>Stripe</strong> (Stripe Payments Europe Ltd., Irska, s prenosom podatkov v
-  ZDA) — sprejem plačil; podatke kartice vidi le Stripe, ne Mironium. Za preverjanje
-  plačil in preprečevanje goljufij Stripe del podatkov obdeluje kot samostojni
-  upravljavec, v skladu s svojo politiko zasebnosti;<br>
+  — <strong>Paddle</strong> (Paddle.com Market Ltd., Združeno kraljestvo) — sklene
+  naročnino in sprejme plačilo kot prodajalec (Merchant of Record). Paddlu posredujemo
+  vaš e-poštni naslov in notranjo številko računa. Podatke kartice, državo in naslov za
+  račun vpišete neposredno pri Paddlu, Mironium jih ne vidi. Za plačila, davke in
+  preprečevanje goljufij Paddle te podatke obdeluje kot samostojni upravljavec, v skladu
+  s svojo politiko zasebnosti;<br>
   — <strong>Anthropic (Claude)</strong> (ZDA) — funkcija »Analiza napredka« (»Анализ прогресса«): posreduje se
   le anonimizirana statistika o učni uri (datumi, delež pravilnih odgovorov, notranji ID
-  učenca), brez imena, fotografije ali besedila opomb.<br>
+  učenca), brez imena, fotografije ali besedila opomb;<br>
+  — <strong>Telegram</strong> — interna obvestila nam o novih registracijah (ime in
+  e-poštni naslov novega računa);<br>
+  — <strong>storitve potisnih obvestil brskalnika</strong> (Google, Apple, Mozilla) — le
+  če ste obvestila vklopili: prek njih se besedilo obvestila dostavi na vašo napravo;<br>
+  — <strong>YouTube</strong> (Google) — le če ste dodali videoposnetek za nagrado z
+  YouTuba: videoposnetek se naloži s strežnikov YouTuba (glejte »Piškotki in shranjevanje
+  na napravi«).<br>
   Pri teh prenosih izven EU se zanašamo na zaščitne ukrepe, ki jih zagotavljajo ti
   ponudniki (npr. standardna pogodbena določila EU).
 </p>
 
-<h2>Kaj se hrani na vaši napravi</h2>
+<h2>Piškotki in shranjevanje na napravi</h2>
 <p>
-  Aplikacija del podatkov hrani neposredno v brskalniku/na napravi (za delovanje brez
-  povezave in manjše nastavitve vmesnika) — ti podatki sami po sebi ne zapustijo naprave,
-  razen običajne sinhronizacije s strežnikom ob povezavi z internetom.
+  Aplikacija v brskalniku hrani, brez česar ne deluje: prijavo v račun, podatke učnih ur
+  za delovanje brez povezave, jezik in nastavitve vmesnika. Ti podatki sami po sebi ne
+  zapustijo naprave, razen običajne sinhronizacije s strežnikom. Za takšno shranjevanje
+  zakon ne zahteva privolitve, ker brez njega aplikacija ne more delovati.
+</p>
+<p>
+  Uporabljamo le nujne piškotke: ob prijavi z Googlom kratkotrajen piškotek, ki prijavo
+  varuje pred zlorabo. Okno za plačilo Paddle ob sklenitvi naročnine nastavi svoje nujne
+  piškotke, potrebne za plačilo in preprečevanje goljufij.
+</p>
+<p>
+  Videoposnetki za nagrado z YouTuba: ko se tak videoposnetek predvaja, YouTube (Google)
+  prejme IP-naslov naprave in lahko v brskalniku shranjuje podatke v skladu s svojo
+  politiko. Če tega ne želite, ne dodajajte videoposnetkov z YouTuba.
+</p>
+<p>
+  Piškotkov za analitiko ali oglaševanje zdaj ne uporabljamo. Če jih bomo začeli
+  uporabljati, bo to le z vašo privolitvijo, ki jo boste lahko kadar koli preklicali, in
+  jih bomo tu vnaprej opisali.
 </p>
 
 <h2>Koliko časa hranimo podatke</h2>
 <p>
   Dokler je račun aktiven. Ob izbrisu učenca se podatki takoj izbrišejo iz glavne baze,
-  v varnostnih kopijah pa lahko ostanejo še do 14 dni. Ob izbrisu celotnega računa — enako,
-  pišite nam. Evidence o nakupih (znesek, datum, paket, e-poštni naslov kupca) moramo za
+  v varnostnih kopijah pa lahko ostanejo še do 14 dni. Ob izbrisu celotnega računa
+  (v nastavitvah aplikacije ali s sporočilom nam) — enako. Evidence o plačilih (znesek, datum, paket, e-poštni naslov kupca) moramo za
   davčne namene hraniti 10 let po koncu leta nakupa, kot to zahteva slovenski zakon o DDV.
   Toliko časa se hranijo tudi po izbrisu računa, izključno za ta namen.
   Zapis o privolitvi za e-pošto z novostmi (in o njenem preklicu) hranimo, dokler račun

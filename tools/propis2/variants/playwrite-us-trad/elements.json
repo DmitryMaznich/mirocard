@@ -1,0 +1,34 @@
+{
+  "style": "playwrite_us_trad",
+  "papers": ["en_us", "en_us_6", "en_us_8"],
+  "numbers": {
+    "eng-undercurve": 101, "eng-downcurve": 102, "eng-overcurve": 103, "eng-diagonal": 104,
+    "eng-open-oval": 105, "eng-oval": 106, "eng-small-loop": 107, "eng-upper-loop": 108,
+    "eng-lower-left": 109, "eng-lower-right": 110,
+    "eng-bowls": 111, "eng-arches": 112, "eng-loop-rhythm": 113, "eng-high-join": 114,
+    "eng-descender-rhythm": 115, "eng-open-oval-rhythm": 117
+  },
+  "groups": [
+    { "title": "Базовые движения", "ids": ["eng-undercurve", "eng-downcurve", "eng-overcurve", "eng-diagonal"] },
+    { "title": "Овалы и петли", "ids": ["eng-open-oval", "eng-oval", "eng-small-loop", "eng-upper-loop", "eng-lower-left", "eng-lower-right"] },
+    { "title": "Ритм без отрыва", "ids": ["eng-bowls", "eng-arches", "eng-loop-rhythm", "eng-high-join", "eng-descender-rhythm", "eng-open-oval-rhythm"], "hidden": ["eng-open-oval-rhythm"] }
+  ],
+  "glyphs": [
+    { "label": "eng-undercurve", "labelRu": "Подъём снизу", "strokes": [{ "d": "M 0 62 C 26 62 54 38 73 12" }] },
+    { "label": "eng-downcurve", "labelRu": "Дуга вниз влево", "strokes": [{ "d": "M 54 12 C 36 11 15 23 5 41 C 1 48 0 55 0 62" }] },
+    { "label": "eng-overcurve", "labelRu": "Подъём через дугу", "strokes": [{ "d": "M 0 62 C 14 42 46 12 60 12 C 65 12 67 15 65 21" }] },
+    { "label": "eng-diagonal", "labelRu": "Наклонный спуск", "strokes": [{ "d": "M 25 12 L 0 62" }] },
+    { "label": "eng-open-oval", "labelRu": "Открытый овал", "strokes": [{ "d": "M 44 24 C 49 12 37 10 29 14 C 16 19 3 35 2 47 C 1 57 7 62 16 62 C 31 62 45 52 57 39" }] },
+    { "label": "eng-oval", "labelRu": "Замкнутый овал", "strokes": [{ "d": "M 53 13 C 35 8 13 24 4 41 C -2 53 1 62 10 62 C 24 62 47 37 53 13" }] },
+    { "label": "eng-small-loop", "labelRu": "Малая петля", "strokes": [{ "d": "M 0 62 C 20 57 48 37 52 22 C 55 12 49 9 42 15 C 34 22 22 42 23 53 C 24 62 32 63 42 60 C 54 56 65 45 75 33" }] },
+    { "label": "eng-upper-loop", "labelRu": "Верхняя петля", "strokes": [{ "d": "M 0 62 C 27 47 66 16 91 -12 C 105 -27 111 -38 100 -38 C 91 -38 87 -31 80 -17 C 68 7 51 39 48 52 C 46 60 52 62 59 62 C 75 62 90 49 102 37" }] },
+    { "label": "eng-lower-left", "labelRu": "Нижняя петля влево", "strokes": [{ "d": "M 57 12 C 43 40 23 80 10 103 C 5 111 -5 116 -8 109 C -12 97 14 77 40 62 C 58 51 75 38 90 24" }] },
+    { "label": "eng-lower-right", "labelRu": "Нижняя петля вправо", "strokes": [{ "d": "M 52 12 C 39 41 22 79 15 99 C 12 108 15 112 20 112 C 32 112 39 94 39 82 C 39 74 37 67 36 62 C 55 62 77 45 89 29" }] },
+    { "label": "eng-bowls", "labelRu": "Цепочка нижних дуг", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 62 C 25 62 49 35 65 12 C 59 24 47 45 46 54 C 45 60 52 62 65 62" }] },
+    { "label": "eng-arches", "labelRu": "Цепочка верхних дуг", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 62 C 20 62 34 36 52 20 C 62 11 73 8 74 16 C 75 23 57 46 57 55 C 57 60 61 62 72 62" }] },
+    { "label": "eng-loop-rhythm", "labelRu": "Высокая и малая петли", "repeatContinuous": true, "strokes": [{ "d": "M 0 62 C 24 62 64 18 90 -11 C 103 -26 108 -38 98 -38 C 88 -38 82 -26 74 -11 C 62 12 47 39 46 52 C 45 60 51 62 60 62 C 80 62 111 38 119 23 C 124 12 118 9 111 15 C 103 22 90 42 91 53 C 92 61 103 62 121 62" }] },
+    { "label": "eng-high-join", "labelRu": "Верхняя связка", "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 13 C 14 13 26 18 37 15 C 48 12 61 10 61 16 C 59 35 30 62 21 62 C 10 62 12 50 19 39 C 29 22 55 13 74 13" }] },
+    { "label": "eng-descender-rhythm", "labelRu": "Цепочка нижних петель", "aliases": ["eng-inverted-loops-large", "eng-inverted-loops-small"], "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 62 C 4.856 58.212 10.105 54.306 15.564 50.392 C 19.559 47.529 23.49 44.57 27.346 41.522 C 37.369 33.602 46.77 23.451 55.506 11.619 C 46.956 28.489 24.421 77.022 12.173 101.579 C 8.533 108.684 3.738 112.324 -0.77 111.861 C -6.604 111.458 -9.204 106.2 -7.067 101 C -2.734 90.427 15.756 74.941 30.373 63.271 C 30.908 62.849 31.448 62.425 31.993 62" }] },
+    { "label": "eng-open-oval-rhythm", "labelRu": "Цепочка открытых овалов", "aliases": ["eng-open-ovals-large", "eng-open-ovals-small"], "repeatContinuous": true, "tileRepeat": 2, "strokes": [{ "d": "M 0 62 C 15.058 62 34.915 49.214 49.926 34.831 C 55.359 29.625 61.519 25.231 67.199 20.294 C 69.762 18.067 72.52 16.344 75.335 15.374 C 81.864 11.676 95.847 12.311 90.184 26.756 C 95.847 12.311 81.864 11.676 75.335 15.374 C 63.607 19.418 52.86 36.52 53.149 48.768 C 53.38 57.378 57.251 62 65.86 62" }] }
+  ]
+}

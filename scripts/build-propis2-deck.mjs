@@ -100,7 +100,7 @@ if (langSpec) {
   const skipped = langSpec.languages.filter((l) => !inDeck(l)).map((l) => l.id);
   if (skipped.length) console.log(`  (languages left out of this deck: ${skipped.join(", ")})`);
   topic.languages = langSpec.languages.filter(inDeck).map((spec) => {
-    const { from, glyphsFrom, deck: _deck, kitsFile, ...lang } = spec;
+    const { from, glyphsFrom, deck: _deck, kitsFile, elementSetFile, ...lang } = spec;
     // a language's own ready notebooks from their content list (`kitsFile`, the Latin series: scripts/lib/propis2-latin-kits.mjs)
     if (kitsFile) lang.kits = buildLatinKits(JSON.parse(readFileSync(kitsFile, "utf-8")));
     if (from) {
@@ -110,6 +110,13 @@ if (langSpec) {
       Object.assign(lang, { alphabet, script, papers, coverWords, methodology, glyphs, kits: v.kits?.length ? variantKits(v, baseKits) : undefined }, Object.fromEntries(Object.entries(lang).filter(([k]) => !["id", "title", "status"].includes(k))));
     }
     if (glyphsFrom) lang.glyphs = JSON.parse(execFileSync(glyphsFrom[0], glyphsFrom.slice(1), { encoding: "utf-8", maxBuffer: 64 << 20 }));
+    if (elementSetFile) {
+      const set = JSON.parse(readFileSync(elementSetFile, "utf-8"));
+      lang.elementSet = {
+        ...set,
+        glyphs: set.glyphs.map((g) => ({ kind: "element", noNormalize: true, repeatContinuous: false, ...g })),
+      };
+    }
     // a writing style's letters from their own file (`glyphsFile`, e.g. the English print letters, tools/handwriting/latin/print.json)
     // `like`: a style made from another one of the language (the Nelson slanted hand = the joined one leaned, docs/latin-letters.md): its
     // letters file and script, the style's own `script` fields over them (`slantDeg`, `sourceSlantDeg`); the joins stay in one place
@@ -122,7 +129,15 @@ if (langSpec) {
         return { glyphsFile: base.glyphsFile, papers: base.papers, ...st, script: { ...base.script, ...st.script } };
       });
     }
-    if (Array.isArray(lang.styles)) lang.styles = lang.styles.map(({ glyphsFile, ...st }) => (glyphsFile ? { ...st, glyphs: JSON.parse(readFileSync(glyphsFile, "utf-8")).glyphs } : st));
+    if (Array.isArray(lang.styles)) lang.styles = lang.styles.map(({ glyphsFile, symbolsFile, ...st }) => {
+      if (!glyphsFile) return st;
+      const { glyphs } = JSON.parse(readFileSync(glyphsFile, "utf-8"));
+      if (!symbolsFile) return { ...st, glyphs };
+      const own = new Set(glyphs.map(g => g.label));
+      const symbols = JSON.parse(readFileSync(symbolsFile, "utf-8")).glyphs
+        .filter(g => (g.kind === "digit" || g.kind === "punct") && !own.has(g.label));
+      return { ...st, glyphs: [...glyphs, ...symbols] };
+    });
     const lower = lang.alphabet?.lower;
     const styleGlyphs = (lang.styles ?? []).flatMap((st) => st.glyphs ?? []);
     const missing = lower ? [...lower].filter((ch) => !topic.wide.some((g) => g.label === ch || g.aliases?.includes(ch)) && !lang.glyphs?.some((g) => g.label === ch) && !styleGlyphs.some((g) => g.label === ch)) : [];

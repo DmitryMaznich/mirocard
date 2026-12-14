@@ -98,7 +98,11 @@ function PaidPlansScreen() {
   // The consents are shown in a language the legal documents exist in: the
   // interface language if they do, else the registry's fallback (never a
   // language without its own terms).
-  const [consentLocale, setConsentLocale] = useState(() => legalLanguageFor(language));
+  const [consentLocale, setConsentLocale] = useState(() => {
+    // The old one-off checkout has its consent wording in ru/sl only.
+    const legal = legalLanguageFor(language);
+    return CONSENT_TEXT[legal] ? legal : "ru";
+  });
   // Two steps: "choose" shows the current access and the plans; payment
   // method, promo-discounted total and the legal consents only appear on
   // "pay", after the user deliberately moves on to paying.
