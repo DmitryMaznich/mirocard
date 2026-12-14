@@ -1749,7 +1749,8 @@ export function wideTokenToLabels(token, glyphsByLabel) {
 
 export function canJoinRepeatedLetter(letter, glyphMap) {
   const script = glyphMap?.script;
-  return /^\p{Ll}$/u.test(letter) && Boolean(glyphMap?.has(letter))
+  const label = letter?.normalize("NFC");
+  return /^\p{Ll}$/u.test(label) && Boolean(glyphMap?.has(label))
     && (script?.joins !== false || Boolean(script.americanJoins || script.joinRules || script.meetJoins));
 }
 
@@ -2149,6 +2150,8 @@ function inkRow(row, ink) {
   return byInk.get(ink);
 }
 export function layoutWideLinesIntoRows(lines, glyphsByLabel, snapX, multiply = true, scale = 1, maxX = WIDE_ROW_MAX_X) {
+  // Match composed glyph labels before detecting repeated letters or converting a row to capitals.
+  lines = lines.map((line) => line.normalize("NFC"));
   if (!lines.some((l) => INK_FLAG.test(l))) return layoutWideLinesIntoRowsParts(lines, glyphsByLabel, snapX, multiply, scale, maxX);
   const inks = lines.map((l) => INK_FLAG.exec(l)?.[1] ?? null);
   const res = layoutWideLinesIntoRowsParts(lines.map((l) => l.replace(INK_FLAG, "")), glyphsByLabel, snapX, multiply, scale, maxX);
@@ -3378,6 +3381,18 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
               ? `M ${rp.map((p) => `${f3(p[0])} ${f3(p[1])}`).join(" L ")} L ${f3(at[0])} ${f3(at[1])}`
               : `M ${f3(E[0])} ${f3(E[1])} C ${f3(c1[0])} ${f3(c1[1])} ${f3(c2[0])} ${f3(c2[1])} ${f3(at[0])} ${f3(at[1])}`;
             strokes.push({ d: joinD, join: true, ...(dashed ? { dashed: true, opacity: WIDE_FLAT_COPY_OPACITY, copyX: tokenStartX ?? startX } : {}) });
+          }
+          if (!joined && !liftedRows[rowIndex]) {
+            // A drawn connection can start away from the previous pen position (F's bar → its foot).
+            // Continue on contact, ignoring dots and carons that are written after the word.
+            let previousIndex = firstJoinStroke - 1;
+            while (strokes[previousIndex]?.afterWord) previousIndex -= 1;
+            let end = strokes[previousIndex] ? getPathEndpoints(strokes[previousIndex].d).end : null;
+            for (const stroke of [...strokes.slice(firstJoinStroke), moved[0]]) {
+              const { start, end: nextEnd } = getPathEndpoints(stroke.d);
+              if (end && Math.hypot(start[0] - end[0], start[1] - end[1]) <= 0.6 * scale) stroke.continuous = true;
+              end = nextEnd;
+            }
           }
         }
         if (nelsonJoin?.tg.joinedForm && moved[0]) moved[0] = { ...moved[0], d: transformPathD(nelsonJoin.tg.joinedForm, { translateX: dx }) };
