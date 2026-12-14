@@ -210,20 +210,6 @@
             "sourceSlantDeg": 90,
             "slantDeg": 82
           }
-        },
-        {
-          "id": "playwrite_us_trad",
-          "short": "США",
-          "title": "Американские письменные · Playwrite US Trad",
-          "glyphsFile": "tools/propis2/variants/playwrite-us-trad/glyphs.json",
-          "symbolsFile": "tools/handwriting/latin/print_gb.json",
-          "papers": ["en_us_8", "en_us_6", "en_us", "ruled"],
-          "script": {
-            "joins": false,
-            "americanJoins": true,
-            "letterGap": 9,
-            "wordGap": 48
-          }
         }
       ]
     },

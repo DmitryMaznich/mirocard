@@ -6,7 +6,6 @@
 |---|---|---|---|
 | **SI — Slovenian school handwriting** | Словения, *slovenske pisane črke* | 25 букв, Č/Š/Ž, начальные и конечные штрихи, соединение, действующая программа 1–3 классов | [slovenian/](slovenian/) |
 | **EN-US — Zaner-Bloser** | США | print / manuscript и связное *cursive*, заглавные/строчные, группы штрихов | [zaner-bloser/](zaner-bloser/) |
-| **EN-US — Playwrite US Trad** | США, TypeTogether / Primarium | Открытый шрифт традиционного связного письма, форма букв, контекстные соединения и разлиновка | [playwrite-us-trad.md](playwrite-us-trad.md) |
 | **EN-GB — Nelson Handwriting** | Англия, Oxford University Press | letter families, joins, break letters, размеры, листы для тренировки | [nelson-uk/](nelson-uk/) |
 
 **Примечание:** под «славянским» в текущем сравнении понимается *словенский* школьный почерк (латиница). Болгарское, русское и другие кириллические чистописания не смешаны с этими образцами.

@@ -348,40 +348,6 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
     expect(lib.pages[0].rows.map((r) => r.style)).toEqual(["british", "british", "british"]);
     host.remove();
   });
-  it("writes new text in Playwrite US Trad after choosing American paper", async () => {
-    const db = await openDb("p2lang-us-" + Date.now());
-    await seedMyLangs(db);
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
-    try {
-      await act(async () => { root.render(<Propis2Home db={db} />); await tick(); });
-      await click(btn(host, "Новая тетрадь"));
-      await click(host.querySelector('button[aria-label="Тип бумаги"]'));
-      await click(document.querySelector('[role="listbox"][aria-label="Тип бумаги"] [aria-label="Американская строка · 5 мм"]'));
-      const field = host.querySelector('[aria-label="Текст страницы"]');
-      const text = "equipment\nDid you see the quick fox jump over the log?";
-      await act(async () => {
-        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(field, text);
-        field.dispatchEvent(new Event("input", { bubbles: true }));
-        await tick();
-      });
-      const rowStyle = host.querySelector('button[aria-label="Стиль строки"][aria-haspopup]');
-      expect(rowStyle.dataset.value).toBe("playwrite_us_trad");
-      await click(host.querySelector(".back-btn"));
-      await click(btn(document.querySelector('[data-testid="propis2-save-dialog"]'), "Сохранить"));
-      await act(async () => { await tick(400); });
-      const { pages } = await loadLibrary(db);
-      expect(pages).toHaveLength(1);
-      expect(pages[0]).toMatchObject({ style: "playwrite_us_trad", gridKind: "en_us" });
-      expect(pages[0].rows.map(row => row.text)).toEqual(text.split("\n"));
-      expect(pages[0].rows.every(row => row.style === undefined)).toBe(true);
-    } finally {
-      await act(async () => { root.unmount(); await tick(); });
-      host.remove();
-    }
-  });
-
   it("a row of an English page writes in a style of its own (row.style): print, then joined, on one page", async () => {
     const tc = JSON.parse(await readFile("tools/propis2/topic.json", "utf-8")).meta;
     const tdb = await openDb("p2rstyle-tc-" + Date.now());

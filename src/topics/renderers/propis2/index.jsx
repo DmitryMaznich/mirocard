@@ -43,8 +43,7 @@ export default function Propis2Renderer({ task, topicRecord: deckRecord, onAdvan
   })();
   if (lettersView) return <GlyphContext.Provider value={cards}><div className="propis2-letters">{lettersView}</div></GlyphContext.Provider>;
   if (task.type === "dictation") return <DictationScreen task={task} onClose={onClose} Answers={Answers} />;
-  const grid = topicRecord?.meta?.script?.americanJoins ? "en_us" : undefined;
-  return <PrintPageView task={buildPageTask({ topicRecord, lines: task.lines, grid })} onClose={onClose} />;
+  return <PrintPageView task={buildPageTask({ topicRecord, lines: task.lines })} onClose={onClose} />;
 }
 
 const MARK_ROWS = 2.4; // the empty rows under the answers where the mark is written

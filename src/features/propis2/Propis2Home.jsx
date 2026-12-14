@@ -628,7 +628,7 @@ export default function Propis2Home({ db }) {
       const own = styleChoices.find((c) => c.id === oldStyle);
       if (own && !own.paperIds.includes(kind)) style = styleChoices.find((c) => c.paperIds.includes(kind))?.id ?? style;
       const rows = next.rows.map((r) => {
-        const rs = r.style ?? (style !== oldStyle && r.text?.trim() ? oldStyle : undefined);
+        const rs = r.style ?? (style !== oldStyle ? oldStyle : undefined);
         if (!rs || rs === style || !fitsPaper(rs, kind)) { if (r.style === undefined) return r; const { style: _s, ...rest } = r; return rest; }
         return rs === r.style ? r : { ...r, style: rs };
       });

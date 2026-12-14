@@ -122,15 +122,7 @@ if (langSpec) {
         return { glyphsFile: base.glyphsFile, papers: base.papers, ...st, script: { ...base.script, ...st.script } };
       });
     }
-    if (Array.isArray(lang.styles)) lang.styles = lang.styles.map(({ glyphsFile, symbolsFile, ...st }) => {
-      if (!glyphsFile) return st;
-      const { glyphs } = JSON.parse(readFileSync(glyphsFile, "utf-8"));
-      if (!symbolsFile) return { ...st, glyphs };
-      const own = new Set(glyphs.map(g => g.label));
-      const symbols = JSON.parse(readFileSync(symbolsFile, "utf-8")).glyphs
-        .filter(g => (g.kind === "digit" || g.kind === "punct") && !own.has(g.label));
-      return { ...st, glyphs: [...glyphs, ...symbols] };
-    });
+    if (Array.isArray(lang.styles)) lang.styles = lang.styles.map(({ glyphsFile, ...st }) => (glyphsFile ? { ...st, glyphs: JSON.parse(readFileSync(glyphsFile, "utf-8")).glyphs } : st));
     const lower = lang.alphabet?.lower;
     const styleGlyphs = (lang.styles ?? []).flatMap((st) => st.glyphs ?? []);
     const missing = lower ? [...lower].filter((ch) => !topic.wide.some((g) => g.label === ch || g.aliases?.includes(ch)) && !lang.glyphs?.some((g) => g.label === ch) && !styleGlyphs.some((g) => g.label === ch)) : [];
