@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Задачи — тетрадь и наклейка (макет 2026-12-15)</title>
+<!--
+  Макет: фон — клетка тетради по математике, картинка — наклейка, весь текст — один шрифт, один размер, одна жирность.
+  Строка = 2 клетки, буквы стоят на линии клетки (сдвиг считается по метрикам шрифта, см. fit()).
+  ?f=primo|neucha|caveat|nunito  — шрифт;  ?s=read|solve — экран.
+-->
+<style>
+  @font-face { font-family: "Primo"; src: url("../../../public/fonts/primo.ttf"); }
+  @font-face { font-family: "Neucha"; src: url("fonts/Neucha.ttf"); }
+  @font-face { font-family: "Caveat"; src: url("fonts/caveat.ttf"); }
+  @font-face { font-family: "Nunito"; src: url("fonts/nunito-cyrillic-400-normal.woff2"); unicode-range: U+0400-04FF; }
+  @font-face { font-family: "Nunito"; src: url("fonts/nunito-latin-400-normal.woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+
+  :root { --c: 32px; --ink: #1f2f57; --vio: #7c3aed; --vio-bub: #f5f3ff; --vio-ring: #ddd6fe; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #d9d4c8; }
+  body { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+  .screen { position: relative; width: 1280px; height: 800px; overflow: hidden; background: #fff; transform-origin: top left; }
+  .top { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: #fff;
+         border-bottom: 1px solid #ece7dc; font: 13px Nunito, sans-serif; color: #9a9384; position: relative; z-index: 2; }
+  .top b { width: 36px; height: 36px; border-radius: 10px; background: #f1efe9; display: grid; place-items: center; color: #333; font-weight: 400; }
+
+  /* тетрадь: бледная клетка 5 мм ≈ 32 px на планшете */
+  .paper { position: absolute; inset: 56px 0 0 0;
+    background-color: #fdfdfb;
+    background-image: linear-gradient(#d6e3ef 1px, transparent 1px), linear-gradient(90deg, #d6e3ef 1px, transparent 1px);
+    background-size: var(--c) var(--c); background-position: -1px -1px; }
+  .at { position: absolute; }
+
+  /* наклейка: белая кайма, скругление, лёгкий подъём над бумагой */
+  .sticker { padding: 9px; background: #fff; border-radius: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 3px 6px rgba(70,60,40,.10), 0 12px 24px rgba(70,60,40,.14); }
+  .sticker img { display: block; width: 100%; border-radius: 9px; }
+
+  .txt { color: var(--ink); font-family: var(--f); font-size: var(--fs); line-height: calc(var(--c) * 2); }
+  .txt p { margin: 0; position: relative; top: var(--shift); }
+  .txt p + p { margin-top: 0; }
+  .n { font: inherit; }
+
+  .go { left: 0; right: 0; margin: auto; width: calc(var(--c) * 10); height: calc(var(--c) * 2);
+    border: 0; border-radius: 14px; background: #2f7d72; color: #fff; font: 700 26px Nunito, sans-serif;
+    box-shadow: 0 4px 0 #1f5a52; }
+
+  /* пример: клетки 2×3 (ширина 2 клетки, как цифры в тетради — без разрывов), цифры — тем же шрифтом */
+  .ex { display: flex; }
+  .cell { width: calc(var(--c) * 2); height: calc(var(--c) * 3); display: grid; place-items: center; position: relative;
+    color: var(--ink); font-family: var(--f); font-size: var(--efs); }
+  .cell span { position: relative; top: var(--eshift); }
+  .cell.on { outline: 3px solid var(--vio); outline-offset: -3px; border-radius: 6px; background: rgba(237,233,254,.55); }
+  .bub { position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+    background: var(--vio-bub); border: 2px solid var(--vio-ring); color: #5b21b6; border-radius: 14px; padding: 6px 14px;
+    font-family: var(--f); font-size: calc(var(--fs) * .8); }
+  .bub::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--vio-ring); }
+
+  .keys { display: grid; grid-template-columns: repeat(5, calc(var(--c) * 3)); grid-auto-rows: calc(var(--c) * 2); }
+  .key { margin: 4px; border-radius: 12px; background: #fff; display: grid; place-items: center; color: var(--ink);
+    font-family: var(--f); font-size: calc(var(--fs) * 1.05);
+    box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 2px 5px rgba(70,60,40,.14); }
+  .check { grid-column: 1 / -1; background: #2f7d72; color: #fff; font: 700 24px Nunito, sans-serif; box-shadow: 0 4px 0 #1f5a52; }
+  .lbl { font-family: var(--f); }
+
+  .tag { position: fixed; left: 8px; bottom: 8px; font: 12px Nunito, sans-serif; color: #555; background: #fff8; padding: 2px 8px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="top"><span>Задачи · Было — изменилось — стало</span><b>✕</b></div>
+  <div class="paper" id="paper"></div>
+</div>
+<div class="tag" id="tag"></div>
+<script>
+const FONTS = {
+  primo:  { fam: "Primo",  name: "Пропись (Primo)" },
+  neucha: { fam: "Neucha", name: "Рукописный печатный (Neucha)" },
+  caveat: { fam: "Caveat", name: "Рукописный беглый (Caveat)" },
+  nunito: { fam: "Nunito", name: "Печатный (Nunito, как сейчас)" },
+};
+const q = new URLSearchParams(location.search);
+const F = FONTS[q.get("f")] ? q.get("f") : "neucha";
+const S = q.get("s") === "solve" ? "solve" : "read";
+const C = 32, paper = document.getElementById("paper"), screen = document.getElementById("screen");
+document.getElementById("tag").textContent = `${FONTS[F].name} · ${S === "read" ? "чтение" : "решение"}`;
+
+// неразрывный пробел: число не отрывается от слова, «у» — от «Иры» (иначе висят в конце строки)
+const TEXT = ["У Иры было 4 наклейки.", "Дима дал ей ещё 1 наклейку."];
+const Q = "Сколько наклеек стало у Иры?";
+const place = (el, col, row, w) => { el.classList.add("at"); el.style.left = col * C + "px"; el.style.top = row * C + "px"; if (w) el.style.width = w * C + "px"; paper.append(el); return el; };
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+function story(col, row, w, heading) {
+  const t = h("div", "txt");
+  if (heading) t.append(h("p", "", "Задача"));
+  t.append(h("p", "", TEXT.join(" ")));
+  t.append(h("p", "", Q));
+  return place(t, col, row, w);
+}
+
+if (S === "read") {
+  const st = place(h("div", "sticker", `<img src="scene.webp" alt="">`), 2, 3, 19);
+  story(23, 3, 15, true);
+  place(h("button", "go", "Решить задачу"), 0, 19);
+} else {
+  place(h("div", "sticker", `<img src="scene.webp" alt="">`), 2, 1, 15);
+  story(2, 10, 15, false);
+  const sol = h("div", "txt"); sol.append(h("p", "", "Решение:")); place(sol, 22, 1, 16);
+  const ex = h("div", "ex");
+  [["4"], ["+"], ["1"], ["="], ["", true]].forEach(([v, on]) => {
+    const c = h("div", "cell" + (on ? " on" : ""), `<span>${v}</span>`);
+    if (on) c.append(h("div", "bub", "Сколько стало?"));
+    ex.append(c);
+  });
+  place(ex, 22, 6);
+  const ans = h("div", "txt"); ans.append(h("p", "", "Ответ:")); place(ans, 22, 10, 15);
+  const keys = h("div", "keys");
+  "1234567890".split("").forEach(d => keys.append(h("div", "key", d)));
+  keys.append(h("div", "key check", "Проверить"));
+  place(keys, 22, 15);
+}
+
+// буквы на линию: строка = 2 клетки, нижняя линия строки = базовая линия текста;
+// размер шрифта — чтобы строчная «х» была ≈ 0.62 клетки (как пишут в тетради)
+function fit() {
+  const ctx = document.createElement("canvas").getContext("2d");
+  const fam = FONTS[F].fam;
+  ctx.font = `100px ${fam}`;
+  const xh = ctx.measureText("х").actualBoundingBoxAscent / 100;
+  const fs = Math.round(C * 0.62 / xh);
+  ctx.font = `${fs}px ${fam}`;
+  const m = ctx.measureText("Ну");
+  const L = 2 * C, base = (L - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+  const r = screen.style;
+  r.setProperty("--f", `${fam}, sans-serif`); r.setProperty("--fs", fs + "px"); r.setProperty("--shift", (L - base - 2) + "px");
+  // цифры примера: высота цифры ≈ 1.9 клетки, стоят на нижней линии средней клетки
+  ctx.font = `100px ${fam}`;
+  const dh = ctx.measureText("4").actualBoundingBoxAscent / 100;
+  const efs = Math.round(C * 1.9 / dh);
+  ctx.font = `${efs}px ${fam}`;
+  const e = ctx.measureText("4");
+  const cellH = 3 * C, eb = (cellH - (e.fontBoundingBoxAscent + e.fontBoundingBoxDescent)) / 2 + e.fontBoundingBoxAscent;
+  // базовая линия на 2.5 клетки сверху: цифра по высоте почти во всю клетку-квадрат
+  r.setProperty("--efs", efs + "px"); r.setProperty("--eshift", (2.5 * C - eb) + "px");
+}
+document.fonts.load(`20px ${FONTS[F].fam}`, "Ирахэ4").then(fit);
+const scale = () => { const k = Math.min(1, innerWidth / 1280, innerHeight / 800); screen.style.transform = `scale(${k})`; screen.style.marginBottom = (k - 1) * 800 + "px"; };
+addEventListener("resize", scale); scale();
+</script>
+</body>
+</html>
