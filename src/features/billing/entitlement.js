@@ -38,3 +38,33 @@ export function isBillingPreview(account) {
 export function showsPaidPlans(account) {
   return !PAID_PLANS_PAUSED || isBillingPreview(account);
 }
+
+// Card at sign-up (terms §6, docs/landing.md «Оплата»): an account that sees
+// paid plans and has no access is taken to the subscription screen when the
+// app opens -- a new account straight after registering. Once per app load,
+// so «Назад» leads home (paid topics stay locked there).
+// The subscription screen opens by itself once per account (on this device),
+// never again after the user has closed it: every later visit is their own tap
+// (account screen, a locked topic). Without this mark it popped up on every
+// app start for an account without a subscription.
+const OFFER_KEY = "billing:subscriptionOffered:";
+
+export function wasSubscriptionOffered(accountId) {
+  try { return globalThis.localStorage?.getItem(OFFER_KEY + accountId) != null; } catch { return false; }
+}
+
+export function markSubscriptionOffered(accountId) {
+  try { globalThis.localStorage?.setItem(OFFER_KEY + accountId, new Date().toISOString()); } catch { /* private mode */ }
+}
+
+export function shouldOpenSubscription(account, subscription) {
+  return Boolean(account) && showsPaidPlans(account) && !hasActiveEntitlement(account, subscription);
+}
+
+// Back from the subscription screen returns to where it was opened from
+// (account screen, topic catalogue); anything else goes home.
+const SUBSCRIPTION_BACK_SCREENS = ["account", "topics"];
+
+export function subscriptionBackScreen(previousScreen) {
+  return SUBSCRIPTION_BACK_SCREENS.includes(previousScreen) ? previousScreen : "home";
+}

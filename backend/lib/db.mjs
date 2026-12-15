@@ -639,6 +639,12 @@ export function initDb(dbPath = DB_PATH) {
   if (!consentColumns.some((c) => c.name === "locale")) {
     db.exec("ALTER TABLE checkout_consents ADD COLUMN locale TEXT NOT NULL DEFAULT 'ru'");
   }
+  // Dedup marker for the reminder before the first charge after a Paddle
+  // free trial (terms §6; billing-repository.mjs findTrialsEndingSoon).
+  const entitlementColumns = db.prepare("PRAGMA table_info(entitlements)").all();
+  if (!entitlementColumns.some((c) => c.name === "reminder_trial_sent_at")) {
+    db.exec("ALTER TABLE entitlements ADD COLUMN reminder_trial_sent_at TEXT");
+  }
 
   backfillOrdersAndEntitlementsFromLegacySubscriptions(db);
   grantAllAccessToExistingAccounts(db);

@@ -137,6 +137,19 @@ export const PADDLE_PRICE_IDS = {
   half_year: readEnv("PADDLE_PRICE_HALF_YEAR"),
   annual:    readEnv("PADDLE_PRICE_ANNUAL"),
 };
+// The prices above carry the free trial (set on the price in Paddle's
+// catalog: 15 days, payment method required -- docs/paddle-registration.md).
+// The trial is given once per account (backend/legal/terms.html §6): a
+// returning customer subscribes at these same plans without a trial. Empty
+// until created in Paddle -- then a returning customer gets the trial price.
+export const PADDLE_NO_TRIAL_PRICE_IDS = {
+  monthly:   readEnv("PADDLE_PRICE_MONTHLY_NO_TRIAL"),
+  half_year: readEnv("PADDLE_PRICE_HALF_YEAR_NO_TRIAL"),
+  annual:    readEnv("PADDLE_PRICE_ANNUAL_NO_TRIAL"),
+};
+// What the app and the emails say the trial is; the trial itself is
+// whatever is set on the Paddle price, so keep the two equal.
+export const SUBSCRIPTION_TRIAL_DAYS = 15;
 
 export const LAVA_TOP_API_KEY         = readEnv("LAVA_TOP_API_KEY");
 export const LAVA_TOP_WEBHOOK_SECRET  = readEnv("LAVA_TOP_WEBHOOK_SECRET");

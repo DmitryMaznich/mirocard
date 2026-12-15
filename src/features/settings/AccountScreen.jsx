@@ -53,7 +53,7 @@ export default function AccountScreen() {
           <div className="settings-section-title">{tr("account.subscription")}</div>
           <div className="settings-row">
             <span className="settings-row__label">
-              {!subscription
+              {!subscription || subscription.status === "inactive"
                 ? tr("account.noSubscription")
                 : isUnlimitedPlan(subscription.plan)
                   ? getPlanLabel("all_access")

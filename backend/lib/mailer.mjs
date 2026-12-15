@@ -4,7 +4,9 @@ import { EmailBudgetExceeded } from "./email-budget.mjs";
 // Daily send budget (see email-budget.mjs); wired up by server.mjs.
 // Purchase confirmations carry the legally required post-payment notice and
 // are rare, so they are counted but never held back.
-const BUDGET_EXEMPT_KINDS = new Set(["purchase_confirmation"]);
+// The subscription emails are promised by the terms (reminder before the
+// first charge), so they are exempt too.
+const BUDGET_EXEMPT_KINDS = new Set(["purchase_confirmation", "subscription_started", "trial_ending"]);
 let budget = null;
 export function setEmailBudget(b) { budget = b; }
 
@@ -179,4 +181,84 @@ export async function sendPurchaseConfirmationEmail(email, { plan, amountMinor, 
     text: `${t.thanks}\n\n${t.seller}\n${t.plan}: ${planLabel}\n${t.amount}: ${amount}\n${t.until}: ${until}\n\n${t.oneTime(until)}\n\n${t.withdrawal}\n\n${t.terms} (${t.version} ${legalDocsVersion}): ${termsUrl}\n${t.refunds}: ${refundsUrl}`,
     html: `<p>${t.thanks}</p><ul><li>${t.seller}</li><li>${t.plan}: ${planLabel}</li><li>${t.amount}: ${amount}</li><li>${t.until}: ${until}</li></ul><p>${t.oneTime(until)}</p><p>${t.withdrawal}</p><p><a href="${termsUrl}">${t.terms}</a> (${t.version} ${legalDocsVersion}) · <a href="${refundsUrl}">${t.refunds}</a></p>`,
   });
+}
+
+// ─── Paddle subscription emails (terms §5–8, 2026-12-14) ───────────────────
+// Paddle, the seller, sends its own receipt; these two say what our terms
+// promise: what was taken out and when the card is charged (confirmation),
+// and a reminder before the first charge after the free trial.
+
+const SUBSCRIPTION_EMAIL = {
+  ru: {
+    dateLocale: "ru-RU",
+    plans: { monthly: "Месяц", half_year: "Полгода", annual: "Год" },
+    every: { monthly: "каждый месяц", half_year: "каждые полгода", annual: "каждый год" },
+    startedSubject: "Подписка оформлена — Mironium",
+    startedTrial: (o) => `Подписка Mironium оформлена: тариф «${o.plan}», ${o.amount}.\n\nПробный период до ${o.date}. До этого дня с карты ничего не спишется. ${o.date} будет списано ${o.amount}, дальше подписка продлевается автоматически ${o.every}. За несколько дней до первого списания мы пришлём напоминание.`,
+    startedPaid: (o) => `Подписка Mironium оформлена: тариф «${o.plan}», ${o.amount}. Подписка продлевается автоматически ${o.every}, следующее списание ${o.date}.`,
+    trialSubject: "Скоро закончится пробный период — Mironium",
+    trial: (o) => `Пробный период Mironium заканчивается ${o.date}. В этот день с вашей карты будет списано ${o.amount} за тариф «${o.plan}», дальше подписка будет продлеваться автоматически ${o.every}.\n\nЕсли не хотите продолжать, отмените подписку до ${o.date}, и ничего не спишется.`,
+    cancel: "Отменить подписку можно в любой момент: в приложении «Аккаунт → Подписка → Управлять подпиской» или письмом на hello@mironium.com.",
+    seller: "Оплату принимает Paddle.com Market Ltd как продавец (Merchant of Record). Сервис предоставляет SMART SOLUTIONS d.o.o., Kamnica 11B, 1262 Dol pri Ljubljani, Slovenija.",
+    terms: "Условия использования", refunds: "Возврат средств", version: "версия", pathPrefix: "",
+  },
+  sl: {
+    dateLocale: "sl-SI",
+    plans: { monthly: "Mesec", half_year: "Pol leta", annual: "Leto" },
+    every: { monthly: "vsak mesec", half_year: "vsakih šest mesecev", annual: "vsako leto" },
+    startedSubject: "Naročnina je sklenjena — Mironium",
+    startedTrial: (o) => `Naročnina na Mironium je sklenjena: paket »${o.plan}«, ${o.amount}.\n\nPreizkusno obdobje traja do ${o.date}. Do tega dne kartica ne bo bremenjena. ${o.date} bo bremenjeno ${o.amount}, nato se naročnina samodejno podaljšuje ${o.every}. Nekaj dni pred prvo bremenitvijo vam pošljemo opomnik.`,
+    startedPaid: (o) => `Naročnina na Mironium je sklenjena: paket »${o.plan}«, ${o.amount}. Naročnina se samodejno podaljšuje ${o.every}, naslednja bremenitev ${o.date}.`,
+    trialSubject: "Preizkusno obdobje se kmalu izteče — Mironium",
+    trial: (o) => `Preizkusno obdobje Mironium se izteče ${o.date}. Tega dne bo vaša kartica bremenjena za ${o.amount} za paket »${o.plan}«, nato se naročnina samodejno podaljšuje ${o.every}.\n\nČe ne želite nadaljevati, naročnino prekličite do ${o.date} in ne bo bremenjeno nič.`,
+    cancel: "Naročnino lahko kadar koli prekličete: v aplikaciji »Račun → Naročnina → Upravljaj naročnino« ali s sporočilom na hello@mironium.com.",
+    seller: "Plačilo sprejme Paddle.com Market Ltd kot prodajalec (Merchant of Record). Storitev zagotavlja SMART SOLUTIONS d.o.o., Kamnica 11B, 1262 Dol pri Ljubljani, Slovenija.",
+    terms: "Splošni pogoji uporabe", refunds: "Vračilo kupnine", version: "različica", pathPrefix: "/sl",
+  },
+  en: {
+    dateLocale: "en-GB",
+    plans: { monthly: "Monthly", half_year: "Six months", annual: "Yearly" },
+    every: { monthly: "every month", half_year: "every six months", annual: "every year" },
+    startedSubject: "Your subscription has started — Mironium",
+    startedTrial: (o) => `Your Mironium subscription has started: ${o.plan} plan, ${o.amount}.\n\nYour free trial runs until ${o.date}. Nothing is charged to your card before then. On ${o.date} you will be charged ${o.amount}, and the subscription then renews automatically ${o.every}. We will send you a reminder a few days before the first charge.`,
+    startedPaid: (o) => `Your Mironium subscription has started: ${o.plan} plan, ${o.amount}. It renews automatically ${o.every}; the next charge is on ${o.date}.`,
+    trialSubject: "Your free trial ends soon — Mironium",
+    trial: (o) => `Your Mironium free trial ends on ${o.date}. On that day your card will be charged ${o.amount} for the ${o.plan} plan, and the subscription then renews automatically ${o.every}.\n\nIf you do not want to continue, cancel before ${o.date} and nothing will be charged.`,
+    cancel: "You can cancel at any time: in the app («Account → Subscription → Manage subscription») or by emailing hello@mironium.com.",
+    seller: "The payment is taken by Paddle.com Market Ltd as the reseller (Merchant of Record). The service is provided by SMART SOLUTIONS d.o.o., Kamnica 11B, 1262 Dol pri Ljubljani, Slovenia.",
+    terms: "Terms of Use", refunds: "Refunds", version: "version", pathPrefix: "/en",
+  },
+};
+
+function subscriptionEmailParts(locale, { plan, amountMinor, currency, date }) {
+  const t = SUBSCRIPTION_EMAIL[locale] ?? SUBSCRIPTION_EMAIL.ru;
+  const amount = new Intl.NumberFormat(t.dateLocale, { style: "currency", currency: currency || "EUR" }).format(amountMinor / 100);
+  const when = date ? new Date(date).toLocaleDateString(t.dateLocale, { day: "numeric", month: "long", year: "numeric" }) : "";
+  return { t, o: { plan: t.plans[plan] ?? plan, amount, every: t.every[plan] ?? "", date: when } };
+}
+
+const escapeHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const paragraphsHtml = (text) => text.split("\n\n").map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+
+function sendSubscriptionEmail({ kind, email, t, subject, body, legalDocsVersion }) {
+  const termsUrl = `${APP_BASE_URL}${t.pathPrefix}/terms`;
+  const refundsUrl = `${APP_BASE_URL}${t.pathPrefix}/refunds`;
+  const text = `${body}\n\n${t.cancel}\n\n${t.seller}\n\n${t.terms} (${t.version} ${legalDocsVersion}): ${termsUrl}\n${t.refunds}: ${refundsUrl}`;
+  const html = `${paragraphsHtml(`${body}\n\n${t.cancel}\n\n${t.seller}`)}<p><a href="${termsUrl}">${escapeHtml(t.terms)}</a> (${t.version} ${escapeHtml(legalDocsVersion)}) · <a href="${refundsUrl}">${escapeHtml(t.refunds)}</a></p>`;
+  return sendEmail({ kind, to: email, subject, text, html });
+}
+
+// Once, when the checkout that started the subscription is completed.
+// trialEndsAt set → the subscription began with the free trial and that is
+// the first charge's date; otherwise nextChargeAt is the next renewal.
+export async function sendSubscriptionStartedEmail(email, { plan, amountMinor, currency, trialEndsAt = null, nextChargeAt = null, locale = "ru", legalDocsVersion = LEGAL_DOCS_VERSION }) {
+  const { t, o } = subscriptionEmailParts(locale, { plan, amountMinor, currency, date: trialEndsAt ?? nextChargeAt });
+  const body = trialEndsAt ? t.startedTrial(o) : t.startedPaid(o);
+  await sendSubscriptionEmail({ kind: "subscription_started", email, t, subject: t.startedSubject, body, legalDocsVersion });
+}
+
+// Terms §6: at least 3 days before the free trial ends (scripts/entitlement-reminder-loop.mjs).
+export async function sendTrialEndingEmail(email, { plan, amountMinor, currency, endsAt, locale = "ru", legalDocsVersion = LEGAL_DOCS_VERSION }) {
+  const { t, o } = subscriptionEmailParts(locale, { plan, amountMinor, currency, date: endsAt });
+  await sendSubscriptionEmail({ kind: "trial_ending", email, t, subject: t.trialSubject, body: t.trial(o), legalDocsVersion });
 }
