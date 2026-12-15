@@ -18,6 +18,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #d9d4c8; }
   body { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+  .screen.ph { --ew: 1.5; --eh: 2; }
   .screen { position: relative; overflow: hidden; background: #fff; transform-origin: top left; font-family: Nunito, sans-serif; }
   .top { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: #fff;
          border-bottom: 1px solid #ece7dc; font-size: 13px; color: #9a9384; position: relative; z-index: 2; }
@@ -43,15 +44,15 @@
 
   /* пример: клетки 2×3 */
   .ex { display: flex; }
-  .cell { width: calc(var(--c) * 2); height: calc(var(--c) * 3); position: relative; color: var(--ink); font-size: var(--efs); text-align: center; }
+  .cell { width: calc(var(--c) * var(--ew, 2)); height: calc(var(--c) * var(--eh, 3)); position: relative; color: var(--ink); font-size: var(--efs); text-align: center; }
   .cell span { position: absolute; left: 0; right: 0; top: var(--eshift); line-height: 1; }
-  .cell.slot::before { content: ""; position: absolute; inset: calc(var(--c) * .5) 3px; border: 2px dashed #b9c6d6; border-radius: 6px; }
+  .cell.slot::before { content: ""; position: absolute; inset: calc(var(--c) * var(--eh, 3) / 6) 3px; border: 2px dashed #b9c6d6; border-radius: 6px; }
   .cell.slot.set::before { display: none; }
-  .cell.on::before { display: block; inset: calc(var(--c) * .5) 2px; border: 3px solid var(--vio); background: rgba(237,233,254,.6);
+  .cell.on::before { display: block; inset: calc(var(--c) * var(--eh, 3) / 6) 2px; border: 3px solid var(--vio); background: rgba(237,233,254,.6);
     animation: pulse 1.1s ease-in-out 4; }
   @keyframes pulse { 50% { background: rgba(221,214,254,.95); } }
   .won .cell span { color: var(--ok); }
-  .bub { position: absolute; bottom: calc(100% - var(--c) * .25); left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 3;
+  .bub { position: absolute; bottom: calc(100% - var(--c) * var(--eh, 3) / 12); left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 3;
     background: var(--vio-bub); border: 2px solid var(--vio-ring); color: #5b21b6; border-radius: 14px; padding: 4px 14px; font-size: calc(var(--fs) * .78); }
   .bub::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--vio-ring); }
 
@@ -96,62 +97,91 @@ const Q = `Сколько наклеек стало у${NB}Иры?`;
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const place = (el, col, row, w) => { el.classList.add("at"); el.style.left = col * C + "px"; el.style.top = row * C + "px"; if (w) el.style.width = w * C + "px"; paper.append(el); return el; };
 const txt = (...lines) => { const t = h("div", "txt"); lines.forEach(l => t.append(h("p", "", l))); return t; };
-const sticker = () => h("div", "sticker", `<img src="${ST === "won" ? "scene-after.webp" : "scene.webp"}" alt="">`);
+let st = ST;
+const sticker = () => h("div", "sticker", `<img src="${st === "won" ? "scene-after.webp" : "scene.webp"}" alt="">`);
+const story = () => { const t = txt("Задача", TEXT, Q); t.classList.add("story"); return t; };
 
 // пример по шагу
-const STATE = {
+const STATES = {
   a:   { v: ["", "", "", "", ""], on: "a", bub: "Сколько было?" },
   dir: { v: ["4", "", "", "", ""], on: "sign" },
   b:   { v: ["4", "+", "", "", ""], on: "b", bub: "Сколько дал Дима?" },
   ans: { v: ["4", "+", "1", "", ""], on: "ans", bub: "Сколько стало?" },
   won: { v: ["4", "+", "1", "", "5"], won: true },
-}[ST];
+};
 function example() {
-  const ex = h("div", "ex" + (STATE.won ? " won" : ""));
+  const S = STATES[st], ex = h("div", "ex" + (S.won ? " won" : ""));
   ["a", "sign", "b", "eq", "ans"].forEach((k, i) => {
-    const v = k === "eq" ? "=" : STATE.v[i];
-    const c = h("div", "cell" + (k !== "eq" ? " slot" : "") + (v ? " set" : "") + (STATE.on === k ? " on" : ""), `<span>${v.replace("-", "−")}</span>`);
-    if (STATE.on === k && STATE.bub) c.append(h("div", "bub", STATE.bub));
+    const v = k === "eq" ? "=" : S.v[i];
+    const c = h("div", "cell" + (k !== "eq" ? " slot" : "") + (v ? " set" : "") + (S.on === k ? " on" : ""), `<span>${v}</span>`);
+    if (S.on === k && S.bub) c.append(h("div", "bub", S.bub));
     ex.append(c);
   });
   return ex;
 }
 function pad() {
-  if (ST === "won") { const b = h("div", "btn", "Дальше"); b.style.height = 2 * C + "px"; return b; }
-  if (ST === "dir") {
+  if (st === "won") { const b = h("div", "btn", "Дальше"); b.style.height = 2 * C + "px"; return b; }
+  if (st === "dir") {
     const a = h("div", "ask"); a.append(txt("Стало больше или меньше?"));
     a.append(h("div", "pill", `<span class="dn">меньше</span><span class="up">больше</span>`)); return a;
   }
   const k = h("div", "keys");
   "1234567890".split("").forEach(d => k.append(h("div", "key", d)));
-  const b = h("div", "btn", "Проверить"); k.append(b);
+  k.append(h("div", "btn", "Проверить"));
   return k;
 }
-const answer = () => { const t = txt(ST === "won" ? `Ответ: <b>5</b>${NB}наклеек.` : "Ответ:"); t.classList.add("ans"); return t; };
-const go = () => { const b = h("div", "btn", "Решить задачу"); return b; };
+const answer = () => { const t = txt(st === "won" ? `Ответ: <b>5</b>${NB}наклеек.` : "Ответ:"); t.classList.add("ans"); return t; };
+const go = () => { const b = h("div", "btn go", "Решить задачу"); b.style.height = 2 * C + "px"; return b; };
 
-// раскладки в клетках: (колонка, строка, ширина)
+// раскладки в клетках: (колонка, строка, ширина). Слово «Задача» — на обоих экранах (владелец 2026-12-15).
 const LAYOUT = {
   land: {
-    read() { place(sticker(), 2, 3, 19); place(txt("Задача", TEXT, Q), 23, 3, 15); const b = place(go(), 15, 19, 10); b.style.height = 2 * C + "px"; },
-    solve() { place(sticker(), 2, 1, 15); place(txt(TEXT, Q), 2, 10, 18);
+    read() { place(sticker(), 2, 3, 19); place(story(), 23, 3, 15); place(go(), 15, 19, 10); },
+    solve() { place(sticker(), 2, 1, 15); place(story(), 2, 10, 18);
       place(txt("Решение:"), 22, 1, 16); place(example(), 22, 5); place(answer(), 22, 9, 16);
-      place(pad(), 22, ST === "won" ? 18 : 14, 15); },
+      place(pad(), 22, st === "won" ? 18 : 14, 15); },
   },
   port: {
-    read() { place(sticker(), 2, 2, 21); place(txt("Задача", TEXT, Q), 2, 14, 21); const b = place(go(), 7, 29, 11); b.style.height = 2 * C + "px"; },
-    solve() { place(sticker(), 5, 1, 15); place(txt(TEXT, Q), 2, 10, 21);
-      place(txt("Решение:"), 2, 17, 10); place(example(), 3, 21); place(answer(), 2, 24, 21);
-      place(pad(), 5, ST === "won" ? 30 : 27.5, 15); },
+    read() { place(sticker(), 2, 2, 21); place(story(), 2, 14, 21); place(go(), 7, 29, 11); },
+    solve() { place(sticker(), 6, 1, 13); place(story(), 2, 8.5, 21);
+      place(txt("Решение:"), 2, 17, 10); place(example(), 3, 21.5); place(answer(), 2, 24.5, 21);
+      place(pad(), 5, st === "won" ? 30 : 28, 15); },
   },
+  // телефон: отступы меньше, пример на ~30 % мельче (клетки 1.5×2 вместо 2×3)
   ph: {
-    read() { place(sticker(), 1, 1, 15.5); place(txt("Задача", TEXT, Q), 1, 10.5, 15.5); const b = place(go(), 1, 28.5, 15.5); b.style.height = 2 * C + "px"; },
-    solve() { place(sticker(), 3.5, 0.5, 10); place(txt(TEXT, Q), 1, 6.5, 15.5);
-      place(example(), 3.5, 18.5); place(answer(), 1, 21.5, 15.5);
-      place(pad(), 1.25, ST === "won" ? 27 : 24.5, 15); },
+    read() { place(sticker(), 0.5, 0.5, 16.5); place(story(), 1, 9.5, 15.5); place(go(), 1, 28.5, 15.5); },
+    solve() { place(sticker(), 3.5, 0.5, 10); place(story(), 1, 5.5, 16);
+      place(example(), 1.5, 19.5); place(answer(), 1, 21.5, 15.5);
+      place(pad(), 1.25, st === "won" ? 26 : 24, 15); },
   },
 };
-LAYOUT[L][ST === "read" ? "read" : "solve"]();
+function render() {
+  paper.innerHTML = "";
+  screen.classList.toggle("reading", st === "read");
+  LAYOUT[L][st === "read" ? "read" : "solve"]();
+}
+render();
+
+// двухшаговый ход: «Решить задачу» → картинка и условие переезжают на место, решение проявляется (как в колоде 0.7.0)
+paper.addEventListener("click", e => {
+  if (!e.target.closest(".go")) return;
+  const before = [".sticker", ".story"].map(q => paper.querySelector(q).getBoundingClientRect());
+  st = "a"; render();
+  const k = screen.getBoundingClientRect().width / W;
+  [".sticker", ".story"].forEach((q, i) => {
+    const el = paper.querySelector(q), now = el.getBoundingClientRect(), was = before[i];
+    const sc = q === ".sticker" ? was.width / now.width : 1;
+    el.animate([{ transform: `translate(${(was.left - now.left) / k}px, ${(was.top - now.top) / k}px) scale(${sc})`, transformOrigin: "top left" },
+                { transform: "none", transformOrigin: "top left" }], { duration: 650, easing: "cubic-bezier(.3,.7,.2,1)" });
+  });
+  paper.querySelectorAll(".at:not(.sticker):not(.story)").forEach(el =>
+    el.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 450, delay: 450, fill: "backwards" }));
+});
+// в решении: клик по примеру — следующий шаг (только для просмотра макета)
+paper.addEventListener("click", e => {
+  if (!e.target.closest(".ex, .keys, .pill") || st === "read") return;
+  const order = ["a", "dir", "b", "ans", "won"]; st = order[Math.min(order.indexOf(st) + 1, 4)]; render(); fit();
+});
 
 // буквы на линию: строка = 2 клетки, базовая линия на нижней линии строки; строчная «х» ≈ 0.6 клетки
 function fit() {
@@ -167,12 +197,13 @@ function fit() {
   r.setProperty("--bf", Math.round(fs * 0.72) + "px");
   // цифры примера: высота цифры ≈ 1.9 клетки, базовая линия на 2.5 клетки сверху
   ctx.font = `100px ${fam}`;
-  const efs = Math.round(C * 1.9 / (ctx.measureText("4").actualBoundingBoxAscent / 100));
+  const EH = L === "ph" ? 2 : 3;
+  const efs = Math.round(C * 1.9 * EH / 3 / (ctx.measureText("4").actualBoundingBoxAscent / 100));
   ctx.font = `${efs}px ${fam}`;
   // span со line-height 1: базовая линия на (1 − descent/em… ) — берём ascent «по строке» шрифта
   const e = ctx.measureText("4"), em = e.fontBoundingBoxAscent + e.fontBoundingBoxDescent;
   const ebase = (efs - em) / 2 + e.fontBoundingBoxAscent;
-  r.setProperty("--efs", efs + "px"); r.setProperty("--eshift", (2.5 * C - ebase) + "px");
+  r.setProperty("--efs", efs + "px"); r.setProperty("--eshift", (2.5 * C * EH / 3 - ebase) + "px");
 }
 document.fonts.load("20px Nunito", "Ира4").then(fit);
 const scale = () => { const k = Math.min(1, innerWidth / W, innerHeight / H); screen.style.transform = `scale(${k})`; screen.style.marginBottom = (k - 1) * H + "px"; };
