@@ -102,3 +102,21 @@ describe("word_problems story", () => {
     }
   });
 });
+
+describe("the extra number (owner 2026-12-15: varied facts, not always the age)", () => {
+  it("is a believable fact of the scene, never a, b or the answer, first or second line", () => {
+    const seen = new Set(), pos = new Set();
+    for (let i = 0; i < 600; i++) {
+      const scene = SCENE_IDS[i % SCENE_IDS.length];
+      const t = makeProblem(scene, i % 2 ? "+" : "−", { step: 3, extra: true }, mulberry(i + 7));
+      const [, lo, hi] = SCENES[scene].extras[t.xi];
+      expect(t.x).toBeGreaterThanOrEqual(lo); expect(t.x).toBeLessThanOrEqual(hi);
+      expect([t.a, t.b, t.answer]).not.toContain(t.x);
+      const lines = storyLines(t).map(l => l.map(p => typeof p === "string" ? p : p.value).join(""));
+      expect(lines.findIndex(l => l.includes(String(t.x)) && !l.includes("{"))).toBeGreaterThanOrEqual(0);
+      seen.add(`${scene}:${t.xi}`); pos.add(t.xpos);
+    }
+    expect(seen.size).toBe(SCENE_IDS.reduce((n, s) => n + SCENES[s].extras.length, 0));
+    expect([...pos].sort()).toEqual([0, 1]);
+  });
+});

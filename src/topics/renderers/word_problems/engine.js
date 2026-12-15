@@ -34,7 +34,8 @@ export function settingsOf(mode = {}, params = {}) {
 
 const rnd = (lo, hi, random) => lo + Math.floor(random() * (hi - lo + 1));
 
-/* One problem within 10 (or 5). a: «было», b: the change; x: an age in the extra line, never equal to a or b.
+/* One problem within 10 (or 5). a: «было», b: the change; x: the extra line's number (fact xi of the scene,
+   line position xpos), never equal to a, b or the answer.
    opts: { step 1–4, word, extra, max 5|10 } (a bare step number is the old call: step 5 = 4 + word). */
 export function makeProblem(scene, op, opts, random = Math.random) {
   const o = typeof opts === "number" ? { step: Math.min(opts, 4), word: opts === 5, extra: opts >= 3, max: 10 } : { step: 1, word: false, extra: false, max: 10, ...opts };
@@ -52,9 +53,15 @@ export function makeProblem(scene, op, opts, random = Math.random) {
     const twoEqual = SCENES[scene]?.transfer && (op === "+" ? a === b : b === a - b);
     if ((!smallAnswer || answer <= 4) && !twoEqual) break;
   }
-  let x;
-  do { x = rnd(5, 9, random); } while (x === a || x === b);
-  return { scene, op, a, b, x, step: o.step, word: o.word, extra: o.extra, answer: op === "+" ? a + b : a - b };
+  // the extra number: one of the scene's facts, a number in its range that is none of a, b, the answer
+  const answer = op === "+" ? a + b : a - b, extras = SCENES[scene]?.extras ?? [[null, 5, 9]];
+  const free = ([, lo, hi]) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(v => v !== a && v !== b && v !== answer);
+  let xi = Math.floor(random() * extras.length);
+  if (!free(extras[xi]).length) xi = 0;
+  const xs = free(extras[xi]);
+  const x = xs[Math.floor(random() * xs.length)];
+  const xpos = random() < 0.5 ? 0 : 1;
+  return { scene, op, a, b, x, xi, xpos, step: o.step, word: o.word, extra: o.extra, answer: op === "+" ? a + b : a - b };
 }
 
 export function generateTasks(mode, cards, size, params = {}, _context, _pack, random = Math.random) {
