@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Задачи — тетрадь, наклейка, Nunito (макет 2026-12-15)</title>
+<!--
+  Вариант, выбранный владельцем 2026-12-15: клетка тетради, картинка-наклейка, весь текст — Nunito одного размера
+  и одной жирности. Строка = 2 клетки, буквы на линии клетки; пример — клетки 2×3; всё стоит по сетке.
+  ?l=land|port|ph — планшет горизонтально / вертикально / телефон;
+  ?st=read|a|dir|b|ans|won — чтение, «сколько было», «больше или меньше», «сколько дал», «сколько стало», решено.
+-->
+<style>
+  @font-face { font-family: "Nunito"; src: url("fonts/nunito-cyrillic-400-normal.woff2"); unicode-range: U+0400-04FF; }
+  @font-face { font-family: "Nunito"; src: url("fonts/nunito-latin-400-normal.woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+
+  :root { --ink: #1f2f57; --vio: #7c3aed; --vio-bub: #f5f3ff; --vio-ring: #ddd6fe; --ok: #16a34a;
+          --more: #c9721b; --more-soft: #fff1de; --less: #3566b8; --less-soft: #eef3fc; --line: #d6e3ef; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #d9d4c8; }
+  body { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+  .screen { position: relative; overflow: hidden; background: #fff; transform-origin: top left; font-family: Nunito, sans-serif; }
+  .top { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: #fff;
+         border-bottom: 1px solid #ece7dc; font-size: 13px; color: #9a9384; position: relative; z-index: 2; }
+  .top b { width: 36px; height: 36px; border-radius: 10px; background: #f1efe9; display: grid; place-items: center; color: #333; font-weight: 400; }
+
+  /* тетрадь: бледная клетка */
+  .paper { position: absolute; inset: 56px 0 0 0; background-color: #fdfdfb;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: var(--c) var(--c); background-position: -1px -1px; }
+  .at { position: absolute; }
+
+  /* наклейка: белая кайма, скругление, лёгкий подъём над бумагой */
+  .sticker { padding: calc(var(--c) * .28); background: #fff; border-radius: calc(var(--c) * .5);
+    box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 3px 6px rgba(70,60,40,.10), 0 12px 24px rgba(70,60,40,.14); }
+  .sticker img { display: block; width: 100%; border-radius: calc(var(--c) * .28); }
+
+  /* один шрифт, один размер, одна жирность */
+  .txt { color: var(--ink); font-size: var(--fs); line-height: calc(var(--c) * 2); }
+  .txt p { margin: 0; position: relative; top: var(--shift); }
+
+  .btn { border: 0; border-radius: 14px; background: #2f7d72; color: #fff; font: 700 var(--bf) Nunito, sans-serif;
+    box-shadow: 0 4px 0 #1f5a52; display: grid; place-items: center; }
+
+  /* пример: клетки 2×3 */
+  .ex { display: flex; }
+  .cell { width: calc(var(--c) * 2); height: calc(var(--c) * 3); position: relative; color: var(--ink); font-size: var(--efs); text-align: center; }
+  .cell span { position: absolute; left: 0; right: 0; top: var(--eshift); line-height: 1; }
+  .cell.slot::before { content: ""; position: absolute; inset: calc(var(--c) * .5) 3px; border: 2px dashed #b9c6d6; border-radius: 6px; }
+  .cell.slot.set::before { display: none; }
+  .cell.on::before { display: block; inset: calc(var(--c) * .5) 2px; border: 3px solid var(--vio); background: rgba(237,233,254,.6);
+    animation: pulse 1.1s ease-in-out 4; }
+  @keyframes pulse { 50% { background: rgba(221,214,254,.95); } }
+  .won .cell span { color: var(--ok); }
+  .bub { position: absolute; bottom: calc(100% - var(--c) * .25); left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 3;
+    background: var(--vio-bub); border: 2px solid var(--vio-ring); color: #5b21b6; border-radius: 14px; padding: 4px 14px; font-size: calc(var(--fs) * .78); }
+  .bub::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--vio-ring); }
+
+  .ans b { font-weight: 400; color: var(--ok); }
+
+  .keys { display: grid; grid-template-columns: repeat(5, calc(var(--c) * 3)); grid-auto-rows: calc(var(--c) * 2); }
+  .key { margin: 4px; border-radius: 12px; background: #fff; display: grid; place-items: center; color: var(--ink); font-size: calc(var(--fs) * 1.05);
+    box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 2px 5px rgba(70,60,40,.14); }
+  .keys .btn { grid-column: 1 / -1; margin: 4px; }
+
+  /* «Стало больше или меньше?» — на месте клавиатуры */
+  .ask .txt { text-align: center; white-space: nowrap; }
+  .ph .ask .txt { white-space: normal; }
+  .pill { display: flex; border-radius: 999px; overflow: hidden; border: 2.5px solid #a78bfa; background: #fff; height: calc(var(--c) * 2.5); margin-top: calc(var(--c) * .5); }
+  .pill span { flex: 1; display: grid; place-items: center; font-size: calc(var(--fs) * 1.05); font-weight: 400; }
+  .pill .dn { background: var(--less-soft); color: var(--less); }
+  .pill .up { background: var(--more-soft); color: var(--more); border-left: 2px solid #e3e6e3; }
+
+  .tag { position: fixed; left: 8px; bottom: 8px; font: 12px Nunito, sans-serif; color: #555; background: #fff8; padding: 2px 8px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="top"><span>Задачи · Было — изменилось — стало</span><b>✕</b></div>
+  <div class="paper" id="paper"></div>
+</div>
+<div class="tag" id="tag"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const L = ["land", "port", "ph"].includes(q.get("l")) ? q.get("l") : "land";
+const ST = ["read", "a", "dir", "b", "ans", "won"].includes(q.get("st")) ? q.get("st") : "read";
+// размеры экранов и клетки: планшет 5 мм ≈ 32 px, телефон — 22 px
+const SIZE = { land: [1280, 800, 32], port: [800, 1180, 32], ph: [390, 760, 22] };
+const [W, H, C] = SIZE[L];
+const screen = document.getElementById("screen"), paper = document.getElementById("paper");
+screen.classList.add(L); screen.style.width = W + "px"; screen.style.height = H + "px"; screen.style.setProperty("--c", C + "px");
+document.getElementById("tag").textContent = `${L} · ${ST}`;
+
+const NB = " "; // число не отрывается от слова, «у» — от «Иры»
+const TEXT = `У${NB}Иры было 4${NB}наклейки. Дима дал ей ещё 1${NB}наклейку.`;
+const Q = `Сколько наклеек стало у${NB}Иры?`;
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const place = (el, col, row, w) => { el.classList.add("at"); el.style.left = col * C + "px"; el.style.top = row * C + "px"; if (w) el.style.width = w * C + "px"; paper.append(el); return el; };
+const txt = (...lines) => { const t = h("div", "txt"); lines.forEach(l => t.append(h("p", "", l))); return t; };
+const sticker = () => h("div", "sticker", `<img src="${ST === "won" ? "scene-after.webp" : "scene.webp"}" alt="">`);
+
+// пример по шагу
+const STATE = {
+  a:   { v: ["", "", "", "", ""], on: "a", bub: "Сколько было?" },
+  dir: { v: ["4", "", "", "", ""], on: "sign" },
+  b:   { v: ["4", "+", "", "", ""], on: "b", bub: "Сколько дал Дима?" },
+  ans: { v: ["4", "+", "1", "", ""], on: "ans", bub: "Сколько стало?" },
+  won: { v: ["4", "+", "1", "", "5"], won: true },
+}[ST];
+function example() {
+  const ex = h("div", "ex" + (STATE.won ? " won" : ""));
+  ["a", "sign", "b", "eq", "ans"].forEach((k, i) => {
+    const v = k === "eq" ? "=" : STATE.v[i];
+    const c = h("div", "cell" + (k !== "eq" ? " slot" : "") + (v ? " set" : "") + (STATE.on === k ? " on" : ""), `<span>${v.replace("-", "−")}</span>`);
+    if (STATE.on === k && STATE.bub) c.append(h("div", "bub", STATE.bub));
+    ex.append(c);
+  });
+  return ex;
+}
+function pad() {
+  if (ST === "won") { const b = h("div", "btn", "Дальше"); b.style.height = 2 * C + "px"; return b; }
+  if (ST === "dir") {
+    const a = h("div", "ask"); a.append(txt("Стало больше или меньше?"));
+    a.append(h("div", "pill", `<span class="dn">меньше</span><span class="up">больше</span>`)); return a;
+  }
+  const k = h("div", "keys");
+  "1234567890".split("").forEach(d => k.append(h("div", "key", d)));
+  const b = h("div", "btn", "Проверить"); k.append(b);
+  return k;
+}
+const answer = () => { const t = txt(ST === "won" ? `Ответ: <b>5</b>${NB}наклеек.` : "Ответ:"); t.classList.add("ans"); return t; };
+const go = () => { const b = h("div", "btn", "Решить задачу"); return b; };
+
+// раскладки в клетках: (колонка, строка, ширина)
+const LAYOUT = {
+  land: {
+    read() { place(sticker(), 2, 3, 19); place(txt("Задача", TEXT, Q), 23, 3, 15); const b = place(go(), 15, 19, 10); b.style.height = 2 * C + "px"; },
+    solve() { place(sticker(), 2, 1, 15); place(txt(TEXT, Q), 2, 10, 18);
+      place(txt("Решение:"), 22, 1, 16); place(example(), 22, 5); place(answer(), 22, 9, 16);
+      place(pad(), 22, ST === "won" ? 18 : 14, 15); },
+  },
+  port: {
+    read() { place(sticker(), 2, 2, 21); place(txt("Задача", TEXT, Q), 2, 14, 21); const b = place(go(), 7, 29, 11); b.style.height = 2 * C + "px"; },
+    solve() { place(sticker(), 5, 1, 15); place(txt(TEXT, Q), 2, 10, 21);
+      place(txt("Решение:"), 2, 17, 10); place(example(), 3, 21); place(answer(), 2, 24, 21);
+      place(pad(), 5, ST === "won" ? 30 : 27.5, 15); },
+  },
+  ph: {
+    read() { place(sticker(), 1, 1, 15.5); place(txt("Задача", TEXT, Q), 1, 10.5, 15.5); const b = place(go(), 1, 28.5, 15.5); b.style.height = 2 * C + "px"; },
+    solve() { place(sticker(), 3.5, 0.5, 10); place(txt(TEXT, Q), 1, 6.5, 15.5);
+      place(example(), 3.5, 18.5); place(answer(), 1, 21.5, 15.5);
+      place(pad(), 1.25, ST === "won" ? 27 : 24.5, 15); },
+  },
+};
+LAYOUT[L][ST === "read" ? "read" : "solve"]();
+
+// буквы на линию: строка = 2 клетки, базовая линия на нижней линии строки; строчная «х» ≈ 0.6 клетки
+function fit() {
+  const ctx = document.createElement("canvas").getContext("2d"), fam = "Nunito";
+  ctx.font = `100px ${fam}`;
+  const xh = ctx.measureText("х").actualBoundingBoxAscent / 100;
+  const fs = Math.round(C * (L === "ph" ? 0.6 : 0.62) / xh);
+  ctx.font = `${fs}px ${fam}`;
+  const m = ctx.measureText("Ну"), LH = 2 * C;
+  const base = (LH - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+  const r = screen.style;
+  r.setProperty("--fs", fs + "px"); r.setProperty("--shift", (LH - base - 2) + "px");
+  r.setProperty("--bf", Math.round(fs * 0.72) + "px");
+  // цифры примера: высота цифры ≈ 1.9 клетки, базовая линия на 2.5 клетки сверху
+  ctx.font = `100px ${fam}`;
+  const efs = Math.round(C * 1.9 / (ctx.measureText("4").actualBoundingBoxAscent / 100));
+  ctx.font = `${efs}px ${fam}`;
+  // span со line-height 1: базовая линия на (1 − descent/em… ) — берём ascent «по строке» шрифта
+  const e = ctx.measureText("4"), em = e.fontBoundingBoxAscent + e.fontBoundingBoxDescent;
+  const ebase = (efs - em) / 2 + e.fontBoundingBoxAscent;
+  r.setProperty("--efs", efs + "px"); r.setProperty("--eshift", (2.5 * C - ebase) + "px");
+}
+document.fonts.load("20px Nunito", "Ира4").then(fit);
+const scale = () => { const k = Math.min(1, innerWidth / W, innerHeight / H); screen.style.transform = `scale(${k})`; screen.style.marginBottom = (k - 1) * H + "px"; };
+addEventListener("resize", scale); scale();
+</script>
+</body>
+</html>
