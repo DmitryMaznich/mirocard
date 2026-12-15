@@ -64,8 +64,8 @@
   .keys .btn { grid-column: 1 / -1; margin: 4px; }
 
   /* «Стало больше или меньше?» — на месте клавиатуры */
-  .ask .txt { text-align: center; white-space: nowrap; }
-  .ph .ask .txt { white-space: normal; }
+  .ask .txt { text-align: center; white-space: nowrap; margin-inline: calc(var(--c) * -2); }
+  .ph .ask .txt { white-space: normal; margin-inline: 0; }
   .pill { display: flex; border-radius: 999px; overflow: hidden; border: 2.5px solid #a78bfa; background: #fff; height: calc(var(--c) * 2.5); margin-top: calc(var(--c) * .5); }
   .pill span { flex: 1; display: grid; place-items: center; font-size: calc(var(--fs) * 1.05); font-weight: 400; }
   .pill .dn { background: var(--less-soft); color: var(--less); }
@@ -134,24 +134,30 @@ const answer = () => { const t = txt(st === "won" ? `Ответ: <b>5</b>${NB}н
 const go = () => { const b = h("div", "btn go", "Решить задачу"); b.style.height = 2 * C + "px"; return b; };
 
 // раскладки в клетках: (колонка, строка, ширина). Слово «Задача» — на обоих экранах (владелец 2026-12-15).
+// Картинка и условие стоят на одном месте на обоих экранах (владелец 2026-12-15): горизонтально — левая половина,
+// вертикально и на телефоне — верх. «Решить задачу» стоит на свободном месте, решение просто появляется там же.
+const STORY = {
+  land: () => { place(sticker(), 1, 1, 17); place(story(), 1, 11, 21); },
+  port: () => { place(sticker(), 5, 1, 15); place(story(), 2, 10, 21); },
+  ph:   () => { place(sticker(), 3, 0.5, 11); place(story(), 1, 6, 16); },
+};
 const LAYOUT = {
   land: {
-    // условие одной ширины на обоих экранах — строки ломаются одинаково
-    read() { place(sticker(), 2, 3, 18); place(story(), 22, 3, 16); place(go(), 15, 19, 10); },
-    solve() { place(sticker(), 2, 1, 15); place(story(), 2, 10, 16);
-      place(txt("Решение:"), 22, 1, 16); place(example(), 22, 5); place(answer(), 22, 9, 16);
-      place(pad(), 22, st === "won" ? 18 : 14, 15); },
+    read() { STORY.land(); place(go(), 26, 10, 10); },
+    solve() { STORY.land();
+      place(txt("Решение:"), 23, 1, 16); place(example(), 23, 5); place(answer(), 23, 9, 16);
+      place(pad(), 23, st === "won" ? 18 : 14, 15); },
   },
   port: {
-    read() { place(sticker(), 2, 2, 21); place(story(), 2, 14, 21); place(go(), 7, 29, 11); },
-    solve() { place(sticker(), 6, 1, 13); place(story(), 2, 9, 21);
-      place(txt("Решение:"), 2, 18, 10); place(example(), 3, 22); place(answer(), 2, 25, 21);
-      place(pad(), 5, st === "won" ? 30 : 28, 15); },
+    read() { STORY.port(); place(go(), 7, 25, 11); },
+    solve() { STORY.port();
+      place(txt("Решение:"), 2, 19, 10); place(example(), 3, 23); place(answer(), 2, 26, 21);
+      place(pad(), 5, st === "won" ? 29 : 29, 15); },
   },
   // телефон: отступы меньше, пример на ~30 % мельче (клетки 1.5×2 вместо 2×3)
   ph: {
-    read() { place(sticker(), 0.5, 0.5, 16.5); place(story(), 1, 10, 16); place(go(), 1, 28.5, 15.5); },
-    solve() { place(sticker(), 3.5, 0.5, 10); place(story(), 1, 6, 16);
+    read() { STORY.ph(); place(go(), 1, 26, 15.5); },
+    solve() { STORY.ph();
       place(example(), 1, 20); place(answer(), 1, 22, 16);
       place(pad(), 1.25, st === "won" ? 26 : 24, 15); },
   },
