@@ -18,7 +18,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #d9d4c8; }
   body { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
-  .screen.ph { --ew: 2; --eh: 2.5; }
+  .screen.ph { --ew: 2; --eh: 3; }
   .screen { position: relative; overflow: hidden; background: #fff; transform-origin: top left; font-family: Nunito, sans-serif; }
   .top { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: #fff;
          border-bottom: 1px solid #ece7dc; font-size: 13px; color: #9a9384; position: relative; z-index: 2; }
@@ -67,7 +67,8 @@
   .ask .txt { text-align: center; white-space: nowrap; margin-inline: calc(var(--c) * -2); }
   .ph .ask .txt { white-space: normal; margin-inline: 0; }
   /* телефон: клетка мельче, клавиши шире и выше клеточной сетки — палец должен попадать */
-  .ph .keys { grid-template-columns: repeat(5, calc(var(--c) * 3.5)); grid-auto-rows: calc(var(--c) * 2.5); }
+  .ph .pill { height: calc(var(--c) * 3.5); }
+  .ph .keys { grid-template-columns: repeat(5, calc(var(--c) * 4.4)); grid-auto-rows: calc(var(--c) * 3); }
   .pill { display: flex; border-radius: 999px; overflow: hidden; border: 2.5px solid #a78bfa; background: #fff; height: calc(var(--c) * 2.5); margin-top: calc(var(--c) * .5); }
   .pill span { flex: 1; display: grid; place-items: center; font-size: calc(var(--fs) * 1.05); font-weight: 400; }
   .pill .dn { background: var(--less-soft); color: var(--less); }
@@ -86,8 +87,8 @@
 const q = new URLSearchParams(location.search);
 const L = ["land", "port", "ph"].includes(q.get("l")) ? q.get("l") : "land";
 const ST = ["read", "a", "dir", "b", "ans", "won"].includes(q.get("st")) ? q.get("st") : "read";
-// размеры экранов и клетки: планшет 5 мм ≈ 32 px, телефон — 20 px (решение владельца: «прими сам», 2026-12-15)
-const SIZE = { land: [1280, 800, 32], port: [800, 1180, 32], ph: [390, 760, 20] };
+// размеры экранов и клетки: планшет 5 мм ≈ 32 px, телефон — 16 px: пропорции «картинка : текст» как на планшете (владелец 2026-12-15)
+const SIZE = { land: [1280, 800, 32], port: [800, 1180, 32], ph: [390, 760, 16] };
 const [W, H, C] = SIZE[L];
 const screen = document.getElementById("screen"), paper = document.getElementById("paper");
 screen.classList.add(L); screen.style.width = W + "px"; screen.style.height = H + "px"; screen.style.setProperty("--c", C + "px");
@@ -141,7 +142,7 @@ const go = () => { const b = h("div", "btn go", "Решить задачу"); b.
 const STORY = {
   land: () => { place(sticker(), 1, 1, 17); place(story(), 1, 11, 21); },
   port: () => { place(sticker(), 5, 1, 15); place(story(), 2, 10, 21); },
-  ph:   () => { place(sticker(), 3.5, 0.5, 12); place(story(), 1, 7, 17.5); },
+  ph:   () => { place(sticker(), 1, 1, 22); place(story(), 1, 14, 22); },
 };
 const LAYOUT = {
   land: {
@@ -156,12 +157,12 @@ const LAYOUT = {
       place(txt("Решение:"), 2, 19, 10); place(example(), 3, 23); place(answer(), 2, 26, 21);
       place(pad(), 5, st === "won" ? 29 : 29, 15); },
   },
-  // телефон: клетка 20 px, пример мельче, чем на планшете (клетки 2×2.5 по 20 px ≈ на 30 % меньше прежнего)
+  // телефон: клетка 16 px, картинка во всю ширину, пример — клетки 2×3 (≈ на 30 % меньше прежнего)
   ph: {
-    read() { STORY.ph(); place(go(), 1, 29, 17.5); },
+    read() { STORY.ph(); const b = place(go(), 1, 38, 22); b.style.height = 3 * C + "px"; },
     solve() { STORY.ph();
-      place(example(), 1, 21); place(answer(), 1, 24, 17.5);
-      place(pad(), 1, st === "won" ? 27 : 26.5, 17.5); },
+      place(example(), 1, 25); place(answer(), 1, 28, 22);
+      const p = place(pad(), 1, st === "won" ? 32 : 31, 22); p.querySelectorAll(".btn").forEach(b => b.style.height = 3 * C + "px"); },
   },
 };
 function render() {
@@ -213,7 +214,7 @@ function fit() {
   const fs = Math.floor(C / cap);
   const r = screen.style;
   r.setProperty("--fs", fs + "px"); r.setProperty("--shift", "0px");
-  r.setProperty("--bf", Math.round(fs * 0.72) + "px");
+  r.setProperty("--bf", Math.max(18, Math.round(fs * 0.72)) + "px");
   // базовую линию меряем в самой вёрстке (нулевой inline-block стоит на базовой линии)
   // и ставим её на нижнюю линию строки (строка = 2 клетки; линия клетки — последний пиксель клетки)
   const t = h("div", "txt"), pr = h("p", "", `<i style="display:inline-block;width:0;height:0"></i>Ну`);
@@ -223,7 +224,7 @@ function fit() {
   ctx.font = `100px ${fam}`;
   // цифры примера: высота цифры ≈ 1.9 клетки, базовая линия на 2.5 клетки сверху
   ctx.font = `100px ${fam}`;
-  const EH = L === "ph" ? 2.5 : 3;
+  const EH = 3;
   const efs = Math.round(C * 1.9 * EH / 3 / (ctx.measureText("4").actualBoundingBoxAscent / 100));
   ctx.font = `${efs}px ${fam}`;
   // span со line-height 1: базовая линия на (1 − descent/em… ) — берём ascent «по строке» шрифта
