@@ -3,7 +3,7 @@
 // A notebook grid (cell C: 32px on a tablet, ≈16px on a phone), the picture is a sticker on it, all text is Nunito of one
 // size and one weight standing on the grid lines (a line = 2 cells, a capital = 1 cell), the example fills cells 2 × 3.
 // The picture and the problem stand on the same place while reading and solving (landscape: the left half; portrait and
-// phone: the top); «Решить задачу» and then the solution appear on the free place. Every block's size and gap is a whole
+// phone: the top); «Решить задачу» and then the solution («Решение:» on every screen) appear on the free place. Every block's size and gap is a whole
 // number of cells, so the flow of blocks stays on the grid.
 // The question hangs in a bubble over the cell being filled; «Стало больше или меньше?» with the pill stands on the
 // keypad's place. No red, no shaking: a wrong number greys for a moment, a wrong half of the pill greys,
@@ -27,7 +27,7 @@ const PORT = 600; // narrower than WIDE but from here: a portrait tablet — one
 const GRID = {
   land: { cols: 40, max: 32, rows: story => Math.max(22, 11 + story + 1) },
   port: { cols: 25, max: 32, rows: story => 10 + story + 18 },
-  ph: { cols: 24, max: 18, rows: story => 14 + story + 19 },
+  ph: { cols: 24, max: 18, rows: story => 14 + story + 21 },
 };
 const layoutOf = w => w >= WIDE ? "land" : w >= PORT ? "port" : "ph";
 function gridOf(w, h, layout, story) {

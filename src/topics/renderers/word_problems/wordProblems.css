@@ -88,10 +88,9 @@
 @keyframes wq-solve-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .wq-wp-sol { position: relative; }
 .wq-port .wq-sol-h { margin-top: var(--c); }
-.wq-ph .wq-sol-h { display: none; } /* phone: no «Решение:» — the example under the problem (mockup) */
+.wq-ph .wq-sol-h { margin-top: var(--c); } /* «Решение:» on every screen (owner 2026-12-16), the phone too */
 .wq-ex { position: relative; display: flex; margin-top: calc(var(--c) * 2); }
 .wq-port .wq-ex { margin-left: var(--c); }
-.wq-ph .wq-ex { margin-top: calc(var(--c) * 3); }
 .wq-land .wq-ans { margin-top: var(--c); }
 
 /* the example's cells: 2 × 3 (3 × 3 for a two-digit number) */
