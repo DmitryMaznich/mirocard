@@ -54,7 +54,7 @@
   .won .cell span { color: var(--ok); }
   .bub { position: absolute; bottom: calc(100% - var(--c) * var(--eh, 3) / 12); left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 3;
     background: var(--vio-bub); border: 2px solid var(--vio-ring); color: #5b21b6; border-radius: 14px; padding: 4px 14px; font-size: calc(var(--fs) * .78); }
-  .bub::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--vio-ring); }
+  .bub::after { content: ""; position: absolute; top: 100%; left: var(--tail, 50%); margin-left: -9px; border: 9px solid transparent; border-top-color: var(--vio-ring); }
 
   .ans b { font-weight: 400; color: var(--ok); }
 
@@ -136,22 +136,23 @@ const go = () => { const b = h("div", "btn go", "Решить задачу"); b.
 // раскладки в клетках: (колонка, строка, ширина). Слово «Задача» — на обоих экранах (владелец 2026-12-15).
 const LAYOUT = {
   land: {
-    read() { place(sticker(), 2, 3, 19); place(story(), 23, 3, 15); place(go(), 15, 19, 10); },
-    solve() { place(sticker(), 2, 1, 15); place(story(), 2, 10, 18);
+    // условие одной ширины на обоих экранах — строки ломаются одинаково
+    read() { place(sticker(), 2, 3, 18); place(story(), 22, 3, 16); place(go(), 15, 19, 10); },
+    solve() { place(sticker(), 2, 1, 15); place(story(), 2, 10, 16);
       place(txt("Решение:"), 22, 1, 16); place(example(), 22, 5); place(answer(), 22, 9, 16);
       place(pad(), 22, st === "won" ? 18 : 14, 15); },
   },
   port: {
     read() { place(sticker(), 2, 2, 21); place(story(), 2, 14, 21); place(go(), 7, 29, 11); },
-    solve() { place(sticker(), 6, 1, 13); place(story(), 2, 8.5, 21);
-      place(txt("Решение:"), 2, 17, 10); place(example(), 3, 21.5); place(answer(), 2, 24.5, 21);
+    solve() { place(sticker(), 6, 1, 13); place(story(), 2, 9, 21);
+      place(txt("Решение:"), 2, 18, 10); place(example(), 3, 22); place(answer(), 2, 25, 21);
       place(pad(), 5, st === "won" ? 30 : 28, 15); },
   },
   // телефон: отступы меньше, пример на ~30 % мельче (клетки 1.5×2 вместо 2×3)
   ph: {
-    read() { place(sticker(), 0.5, 0.5, 16.5); place(story(), 1, 9.5, 15.5); place(go(), 1, 28.5, 15.5); },
-    solve() { place(sticker(), 3.5, 0.5, 10); place(story(), 1, 5.5, 16);
-      place(example(), 1.5, 19.5); place(answer(), 1, 21.5, 15.5);
+    read() { place(sticker(), 0.5, 0.5, 16.5); place(story(), 1, 10, 16); place(go(), 1, 28.5, 15.5); },
+    solve() { place(sticker(), 3.5, 0.5, 10); place(story(), 1, 6, 16);
+      place(example(), 1, 20); place(answer(), 1, 22, 16);
       place(pad(), 1.25, st === "won" ? 26 : 24, 15); },
   },
 };
@@ -159,6 +160,18 @@ function render() {
   paper.innerHTML = "";
   screen.classList.toggle("reading", st === "read");
   LAYOUT[L][st === "read" ? "read" : "solve"]();
+  requestAnimationFrame(clampBubble);
+}
+// облачко не вылезает за край экрана: сдвигаем его, хвостик остаётся над клеткой
+function clampBubble() {
+  const b = paper.querySelector(".bub"); if (!b) return;
+  b.style.marginLeft = "0px"; b.style.removeProperty("--tail");
+  const k = screen.getBoundingClientRect().width / W, s = screen.getBoundingClientRect(), r = b.getBoundingClientRect();
+  const left = (r.left - s.left) / k, right = (r.right - s.left) / k, m = C * 0.5;
+  const dx = left < m ? m - left : right > W - m ? W - m - right : 0;
+  if (!dx) return;
+  b.style.marginLeft = dx + "px";
+  b.style.setProperty("--tail", `calc(50% - ${dx}px)`);
 }
 render();
 
@@ -180,21 +193,26 @@ paper.addEventListener("click", e => {
 // в решении: клик по примеру — следующий шаг (только для просмотра макета)
 paper.addEventListener("click", e => {
   if (!e.target.closest(".ex, .keys, .pill") || st === "read") return;
-  const order = ["a", "dir", "b", "ans", "won"]; st = order[Math.min(order.indexOf(st) + 1, 4)]; render(); fit();
+  const order = ["a", "dir", "b", "ans", "won"]; st = order[Math.min(order.indexOf(st) + 1, 4)]; render();
 });
 
 // буквы на линию: строка = 2 клетки, базовая линия на нижней линии строки; строчная «х» ≈ 0.6 клетки
 function fit() {
   const ctx = document.createElement("canvas").getContext("2d"), fam = "Nunito";
   ctx.font = `100px ${fam}`;
-  const xh = ctx.measureText("х").actualBoundingBoxAscent / 100;
-  const fs = Math.round(C * (L === "ph" ? 0.6 : 0.62) / xh);
-  ctx.font = `${fs}px ${fam}`;
-  const m = ctx.measureText("Ну"), LH = 2 * C;
-  const base = (LH - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+  // заглавная буква — ровно в одну клетку (как пишут в тетради), строчные ≈ ⅔ клетки
+  const cap = ctx.measureText("Н").actualBoundingBoxAscent / 100;
+  const fs = Math.floor(C / cap);
   const r = screen.style;
-  r.setProperty("--fs", fs + "px"); r.setProperty("--shift", (LH - base - 2) + "px");
+  r.setProperty("--fs", fs + "px"); r.setProperty("--shift", "0px");
   r.setProperty("--bf", Math.round(fs * 0.72) + "px");
+  // базовую линию меряем в самой вёрстке (нулевой inline-block стоит на базовой линии)
+  // и ставим её на нижнюю линию строки (строка = 2 клетки; линия клетки — последний пиксель клетки)
+  const t = h("div", "txt"), pr = h("p", "", `<i style="display:inline-block;width:0;height:0"></i>Ну`);
+  t.append(pr); t.style.cssText = "position:absolute;visibility:hidden"; paper.append(t);
+  const baseline = pr.querySelector("i").offsetTop; t.remove();
+  r.setProperty("--shift", (2 * C - 1 - baseline) + "px");
+  ctx.font = `100px ${fam}`;
   // цифры примера: высота цифры ≈ 1.9 клетки, базовая линия на 2.5 клетки сверху
   ctx.font = `100px ${fam}`;
   const EH = L === "ph" ? 2 : 3;
@@ -205,7 +223,7 @@ function fit() {
   const ebase = (efs - em) / 2 + e.fontBoundingBoxAscent;
   r.setProperty("--efs", efs + "px"); r.setProperty("--eshift", (2.5 * C * EH / 3 - ebase) + "px");
 }
-document.fonts.load("20px Nunito", "Ира4").then(fit);
+document.fonts.load("20px Nunito", "Ира4").then(() => { fit(); clampBubble(); });
 const scale = () => { const k = Math.min(1, innerWidth / W, innerHeight / H); screen.style.transform = `scale(${k})`; screen.style.marginBottom = (k - 1) * H + "px"; };
 addEventListener("resize", scale); scale();
 </script>
