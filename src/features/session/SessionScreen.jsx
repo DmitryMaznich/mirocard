@@ -150,7 +150,7 @@ export default function SessionScreen() {
   const OWNS_FEEDBACK_TYPES = new Set([
     "choose_action", "scene_function",
     "case_agreement", "verb_number", "verb_gender",
-    "numeral_agreement", "adjective_agreement", "possessive_agreement",
+    "numeral_agreement", "adjective_agreement", "possessive_agreement", "story_forms",
     "preposition_recognize", "preposition_place", "preposition_phrase",
     "operation_observe",
     // «Учим словенский»: a wrong tap only fades that option and shows the
@@ -357,15 +357,15 @@ export default function SessionScreen() {
   // tile of «Расставь по порядку») must not wipe the rows and tiles already done.
   const keepsComparisonProgressOnMistake = topicRecord.meta.renderer === "comparison"
     && (Array.isArray(currentTask?.items) || currentTask?.taskType === "order");
-  // A retry must retain whether the picture was opened for this question.
-  const keepsStorySupportOnMistake = currentTask?.type === "story_quiz";
+  // Keep the opened picture or the revealed word in place after a mistake.
+  const keepsReadingProgressOnMistake = ["story_quiz", "story_forms"].includes(currentTask?.type);
   const isNumberPath = currentTask?.type === "number_path";
   const rewardPerPath = isNumberPath && numberPathRewardPerCard(currentTask.size);
   const isWardrobe = isClothesSort && currentTask?.rule === "wardrobe";
-  const tapToAdvanceOnBoard = !isNumberPath && !gridDrawing && !isWardrobe && !isProducts && (isCorrectFeedback || isAdvanceGateActive);
+  const tapToAdvanceOnBoard = currentTask?.type !== "story_forms" && !isNumberPath && !gridDrawing && !isWardrobe && !isProducts && (isCorrectFeedback || isAdvanceGateActive);
   const rendererTaskKey = isProducts ? `${sessionState.id}:${taskIndex}`
     : isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
-    : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsStorySupportOnMistake
+    : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsReadingProgressOnMistake
       ? String(taskIndex)
       : `${taskIndex}_${sessionState.taskRetry ?? 0}`;
   const showStreak = !isWardrobe && !isKitchen && !rewardPerPath && shouldShowSessionStreak({

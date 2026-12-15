@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { generateTasks, makeProblem, settingsOf, stepOf } from "./engine.js";
 import { SCENES, SCENE_IDS, plural, storyLines, ITEMS } from "./scenes.js";
 
+const mulberry = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
 const cards = SCENE_IDS.map(id => ({ id, conceptId: id }));
 const mode = n => ({ type: `word_problem_step${n}`, params: { actions: { default: "mixed" } } });
 const change = { type: "word_problem_change", params: { support: { default: "s1" }, actions: { default: "mixed" }, numbers: { default: "10" }, extra: { default: "off" }, answer: { default: "number" } } };
@@ -77,13 +80,25 @@ describe("word_problems story", () => {
     expect(plural(3, ITEMS.duck.unit)).toBe("утки");
     expect(plural(5, ITEMS.duck.unit)).toBe("уток");
     const one = storyLines({ scene: "stickers", op: "+", a: 2, b: 1, x: 7, step: 1 });
-    expect(one[1]).toEqual(["Подруга дала ей ещё ", { tok: "b", value: 1 }, " наклейку."]);
+    expect(one[1]).toEqual(["Дима дал ей ещё ", { tok: "b", value: 1 }, " наклейку."]);
   });
 
   it("has a cut-out sprite outline for every item", () => {
     for (const item of Object.values(ITEMS)) {
       expect(item.aspect).toBeGreaterThan(0.3);
       expect(item.sil).toMatch(/^M-?\d/);
+    }
+  });
+
+  it("stickers: the two children never have equal piles (owner 2026-12-14)", () => {
+    for (let i = 0; i < 400; i++) {
+      const rand = mulberry(i + 1);
+      for (const max of [5, 10]) {
+        const p = makeProblem("stickers", "+", { max }, rand);
+        expect(p.a).not.toBe(p.b);
+        const m = makeProblem("stickers", "−", { max }, rand);
+        expect(m.b).not.toBe(m.a - m.b);
+      }
     }
   });
 });

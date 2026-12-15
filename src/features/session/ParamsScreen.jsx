@@ -2026,9 +2026,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   // generic text picker creates a loop, because that picker deliberately skips
   // itself for this combined-stories mode. Go home instead so another topic can
   // be chosen.
-  const modeBackScreen = isShortStories
-    ? "home"
-    : allModes.length <= 1 ? (isReading ? "texts" : "home") : "modes";
+  const modeBackScreen = isShortStories || allModes.length > 1 ? "modes" : isReading ? "texts" : "home";
 
   if (!topicRecord || !mode) {
     return (

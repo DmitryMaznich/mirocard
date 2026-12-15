@@ -70,17 +70,17 @@ export const SCENES = {
     q: op => `Сколько уток ${op === "+" ? "стало" : "осталось"} в пруду?`, lbl: op => op === "+" ? "Сколько приплыло?" : "Сколько уплыло?",
   },
   stickers: {
-    item: "sticker", k: 1.1, bg: "bg_stickers", transfer: true, names: [[118, 28, "Ира"], [282, 28, "подруга"]],
+    item: "sticker", k: 1.1, bg: "bg_stickers", transfer: true, names: [[118, 30, "Ира", "ira"], [282, 30, "Дима", "dima"]],
     slots: [...row(range(5, 30, 35), 88), ...row(range(5, 30, 35), 140)],
     slotsR: [...row(range(5, 232, 35), 88), ...row(range(5, 232, 35), 140)],
     extra: x => `Ире ${x} ${plural(x, YEARS)}.`,
-    text: (a, b, op, N, A) => [`У Иры ${V(a, ["была", "было", "было"])} {a} ${N(a)}.`, op === "+" ? `Подруга дала ей ещё {b} ${A(b)}.` : `Ира дала подруге {b} ${A(b)}.`],
-    q: op => `Сколько наклеек ${op === "+" ? "стало" : "осталось"} у Иры?`, lbl: op => op === "+" ? "Сколько дала подруга?" : "Сколько дала Ира?",
+    text: (a, b, op, N, A) => [`У Иры ${V(a, ["была", "было", "было"])} {a} ${N(a)}.`, op === "+" ? `Дима дал ей ещё {b} ${A(b)}.` : `Ира дала Диме {b} ${A(b)}.`],
+    q: op => `Сколько наклеек ${op === "+" ? "стало" : "осталось"} у Иры?`, lbl: op => op === "+" ? "Сколько дал Дима?" : "Сколько дала Ира?",
   },
 };
 
 export const SCENE_IDS = Object.keys(SCENES);
-export const sceneImages = () => [...new Set(Object.values(SCENES).flatMap(s => [s.bg, s.front, s.item].filter(Boolean)))]
+export const sceneImages = () => [...new Set(Object.values(SCENES).flatMap(s => [s.bg, s.front, s.item, ...(s.names ?? []).map(n => n[3])].filter(Boolean)))]
   .map(name => `media/scenes/${name}.webp`);
 
 /* The story as lines of parts: strings and {tok: "a" | "b" | "x", value} for the tappable numbers. */

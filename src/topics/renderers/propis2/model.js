@@ -156,7 +156,7 @@ export function rowParams(row) {
 
 // Does the engine's own rule (no explicit repeat) multiply this text across the row?
 export function multipliesByDefault(text, glyphMap) {
-  const toks = String(text ?? "").trim().split(/\s+/).filter(Boolean);
+  const toks = String(text ?? "").normalize("NFC").trim().split(/\s+/).filter(Boolean);
   if (!toks.length) return false;
   if (toks.length === 1) return glyphMap.get(toks[0])?.repeatContinuous === true
     || (!glyphMap.has(toks[0]) && wideTokenToLabels(toks[0], glyphMap).length > 1);
@@ -246,7 +246,7 @@ export function replaceSymbol(page, selectedId, tile) {
 
 // Spaces of a sample row: one is the usual gap between symbols, each further space adds a slant cell (the "_N" pseudo token the
 // engine understands, as in running text).
-const sampleSpacing = (text) => String(text ?? "").trim().replace(/\s+/g, (m) => (m.length > 1 ? ` _${m.length - 1} ` : " "));
+const sampleSpacing = (text) => String(text ?? "").normalize("NFC").trim().replace(/\s+/g, (m) => (m.length > 1 ? ` _${m.length - 1} ` : " "));
 
 export function rowToLine(row) {
   if (row?.kind === "blank") return "";
@@ -621,7 +621,7 @@ export function moveRow(rows, index, delta) {
 // must say so). Same longest-match walk as wideTokenToLabels, so the verdicts agree.
 export function findUnsupported(text, glyphMap) {
   const out = [];
-  for (const token of String(text ?? "").split(/\s+/).filter(Boolean)) {
+  for (const token of String(text ?? "").normalize("NFC").split(/\s+/).filter(Boolean)) {
     if ((token.includes("+") && !token.includes("№")) || glyphMap.has(token)) continue;
     let i = 0;
     while (i < token.length) {
@@ -641,7 +641,7 @@ export function findUnsupported(text, glyphMap) {
 export function findOutsideRow(text, glyphMap) {
   const bad = outsideRowLabels(glyphMap);
   const out = [];
-  for (const token of String(text ?? "").split(/\s+/).filter(Boolean)) {
+  for (const token of String(text ?? "").normalize("NFC").split(/\s+/).filter(Boolean)) {
     if (token.includes("+") || glyphMap.has(token)) { if (bad.has(token) && !out.includes(token)) out.push(token); continue; }
     let i = 0;
     while (i < token.length) {

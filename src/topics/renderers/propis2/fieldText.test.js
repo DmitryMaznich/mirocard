@@ -133,6 +133,10 @@ describe("full-page editor text", () => {
 });
 
 describe("pasted text", () => {
+  it("composes letters with diacritics before inserting the text", () => {
+    const text = "Čaša, šola, žoga. Žiga, Špela, Ćirić, Üna.";
+    expect(cleanPastedText(text.normalize("NFD"))).toBe(text);
+  });
   it("line breaks of any kind are Enter; tabs / wide spaces a space; invisible marks dropped; indent and runs of spaces gone", () => {
     expect(cleanPastedText("  Мама\tмыла\u00A0\u00A0раму.  \r\nПапа\u2028сын")).toBe("Мама мыла раму.\nПапа\nсын");
     expect(cleanPastedText("ко\u00ADшка\u200B идёт\uFEFF")).toBe("кошка идёт");

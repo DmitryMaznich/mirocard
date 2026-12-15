@@ -6,7 +6,8 @@ import { getTopicTitle } from "@/shared/utils/format";
 import { generateTasks, tokenizeReadingLine } from "./engine";
 import { getLineText, storyQuizSearchHint, StoryQuizTargetText, useStoryQuizChoice } from "./storyQuizText";
 import MicroStoryReader from "./MicroStoryReader";
-import { StoryPictures, StoryPictureSupport } from "./StoryPictures";
+import { StoryFrame, StoryPictures, StoryPictureSupport } from "./StoryPictures";
+import FillBlankTask from "../word_agreement/FillBlankTask";
 import { parseRecipeTxt, resolveStepOwners, applyPortions, applyFireEmoji, stepPortionsMultiplier, computeStepSegments, formatPortionsPhrase, parseTimerMinutesFromText, buildTimerLabel, applyOptionSelections, applyOptionValueConditional, filterStepsByOptions } from "./parseRecipeTxt";
 import { useTimer } from "@/features/timer/TimerContext";
 import { getRecipeSettings, getRecipeOverrideForMode, getRawRecipeTxt, pullRecipeKvFromServer, getShoppingOrder, saveShoppingOrder, applyShoppingOrder, getStoveHeatMapping, getRecipeOptionSelections } from "@/core/groupStore";
@@ -18,6 +19,7 @@ import RewardVideoModal from "@/shared/components/RewardVideoModal";
 import { getSafeCodeConfig, appendSafeCodeLog } from "@/core/groupStore";
 import "./reading.css";
 import "./microStories.css";
+import "../word_agreement/WordAgreement.css";
 
 const UNDERSTAND_BUTTONS = [
   { value: "independent", label: "Сам", mod: "easy" },
@@ -1786,7 +1788,17 @@ const TASK_RENDERERS = {
   read_poem_book:      ReadPoemBookTask,
 };
 
-export default function ReadingRenderer({ task, topicId, sessionParams, soundEnabled, playFeedback, onMistake, onCorrect, onIncorrect, onAdvance, onPrevious, onQualityAnswer, onClose }) {
+export default function ReadingRenderer({ task, topicId, sessionParams, soundEnabled, playFeedback, playTopicFile, onMistake, onCorrect, onIncorrect, onAdvance, onPrevious, onQualityAnswer, onClose, onCardShown, onTap }) {
+  if (task?.type === "story_forms") {
+    return (
+      <div className="session-body reading-body story-forms">
+        <StoryFrame topicId={topicId} frame={task.frame} />
+        <FillBlankTask key={task.card.id} task={task} topicId={topicId} playTopicFile={playTopicFile}
+          onCorrect={onCorrect} onMistake={onMistake} onAdvance={onAdvance} onCardShown={onCardShown}
+          onTap={onTap} showNextOnCorrect />
+      </div>
+    );
+  }
   const TaskRenderer = TASK_RENDERERS[task?.type];
   if (!TaskRenderer) return <div className="session-body">Неизвестный тип задания: {task?.type}</div>;
   return (
