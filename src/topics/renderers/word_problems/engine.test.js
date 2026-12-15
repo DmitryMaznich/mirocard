@@ -103,7 +103,7 @@ describe("word_problems story", () => {
   });
 });
 
-describe("the extra number (owner 2026-12-15: varied facts, not always the age)", () => {
+describe("the extra number (owner 2026-12-16: things in the same place, several per scene)", () => {
   it("is a believable fact of the scene, never a, b or the answer, first or second line", () => {
     const seen = new Set(), pos = new Set();
     for (let i = 0; i < 600; i++) {
