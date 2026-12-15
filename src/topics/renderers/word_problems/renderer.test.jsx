@@ -32,7 +32,8 @@ const go = () => click([...host.querySelectorAll(".wq-go")].pop());
 describe("word_problems renderer", () => {
   it("step 1: numbers from the text, the pill brings the sign, the answer ends the task", async () => {
     const cb = await show(task(1));
-    expect($(".wq-wp-h").textContent).toBe("Решение:");
+    expect($(".wq-sol-h").textContent).toBe("Решение:");
+    expect($(".wq-wp-h").textContent).toBe("Задача"); // the problem keeps its heading while solving
     expect($(".wq-bub").textContent).toBe("Сколько было?");
     expect($(".wq-wp-scene svg image")).not.toBeNull();
     expect($('[data-tok="a"]').tagName).toBe("B"); // numbers in the text are not buttons (0.4.1): typed on the keypad
@@ -60,19 +61,22 @@ describe("word_problems renderer", () => {
     expect(cb.onCorrect).not.toHaveBeenCalled();
     type(5); go();
     expect(cb.onCorrect).toHaveBeenCalledWith("basket", "basket");
-    expect($(".wq-ans").textContent).toContain("5 груш.");
+    expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("5 груш.");
     go();
     expect(cb.onAdvance).toHaveBeenCalled();
   });
 
-  it("first the problem alone: «Задача», text, picture and «Решить задачу», no example and no keys", async () => {
+  it("first the problem alone: «Задача», text, picture and «Решить задачу», no example and no keys; the problem stays put", async () => {
     await show(task(1), { keepReading: true });
-    expect($(".wq-read .wq-wp-h").textContent).toBe("Задача");
-    expect($(".wq-read .wq-wp-scene svg")).not.toBeNull();
+    expect($(".wq-reading .wq-wp-h").textContent).toBe("Задача");
+    const scene = $(".wq-reading .wq-wp-scene svg"), text = $(".wq-wp-text");
+    expect(scene).not.toBeNull();
     expect($(".wq-ex")).toBeNull();
     expect($("[data-digit]")).toBeNull();
     click($(".wq-read-go"));
-    expect($(".wq-read")).toBeNull();
+    expect($(".wq-reading")).toBeNull();
+    expect($(".wq-wp-scene svg")).toBe(scene); // the same nodes: the picture and the text do not move or redraw
+    expect($(".wq-wp-text")).toBe(text);
     expect($(".wq-bub").textContent).toBe("Сколько было?");
   });
 
@@ -86,12 +90,12 @@ describe("word_problems renderer", () => {
     expect($('[data-word="груши"]').className).toContain("wq-hint");
     click($('[data-word="груши"]'));
     expect(cb.onCorrect).toHaveBeenCalledTimes(1);
-    expect($(".wq-ans").textContent).toContain("3 груши.");
+    expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("3 груши.");
   });
 
   it("one mode: «Только знак» with the word answer and the extra number", async () => {
     const cb = await show({ type: "word_problem_change", step: 3, word: true, extra: true, scene: "basket", op: "+", a: 2, b: 1, x: 6, conceptId: "basket", cardId: "basket" });
-    expect(host.querySelectorAll(".wq-wp-text p:not(.wq-wp-q)")).toHaveLength(3);
+    expect(host.querySelectorAll(".wq-wp-text .wq-ln")).toHaveLength(3);
     type(2); click($('[data-sign="+"]')); type(1); type(3); go();
     expect(cb.onCorrect).not.toHaveBeenCalled();
     click($('[data-word="груши"]'));

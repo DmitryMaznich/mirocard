@@ -1,7 +1,7 @@
 // «Задачи» (word_problems): standalone page with the real renderer inside the app's session chrome and global CSS,
 // without account bootstrap — for screenshots and review. Pictures come from tools/word_problems/media/scenes.
 //   node scripts/preview-word-problems.mjs [out.html]      (default docs/design/word-problems-preview.html)
-// URL parameters of the page: ?step=1..5&scene=basket&op=−&a=7&b=2&x=6 (missing ones are generated).
+// URL parameters of the page: ?step=1..5&scene=basket&op=−&a=7&b=2&x=6 (missing ones are generated); &demo=1 — the setup preview frame.
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,6 +44,8 @@ function Preview() {
   const [n, setN] = useState(0), [done, setDone] = useState(false);
   const t = useMemo(() => task(n, q), [n]);
   window.__wq = { task: t, done };
+  // ?demo=1: the setup screen's still frame (TaskPreview draws it at 390px)
+  if (q.get("demo")) return <div style={{ width: 390, background: "#f6f3ec" }}><WordProblems task={t} topicId="word_problems" loadTopicFileUrl={async (_id, p) => url(p)} interactionDisabled demo sessionStatus="idle" /></div>;
   return <div className="session-screen"><div className="session-header-wrap session-header-wrap--compact">
     <SessionHeader topicTitle="Задачи" modeTitle="Было — изменилось — стало" showProgress={false} evaluation="auto" answerStatus={undefined} onClose={() => {}} onOpenModeSettings={() => {}} />
   </div><div className="session-renderer-wrap">

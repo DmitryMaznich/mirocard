@@ -87,7 +87,7 @@ export const SCENES = {
 };
 
 export const SCENE_IDS = Object.keys(SCENES);
-export const sceneImages = () => [...new Set(Object.values(SCENES).flatMap(s => [s.bg, s.front, s.item, ...(s.names ?? []).map(n => n[3])].filter(Boolean)))]
+export const sceneImages = () => [...new Set(Object.values(SCENES).flatMap(s => [s.bg, s.front, s.item].filter(Boolean)))]
   .map(name => `media/scenes/${name}.webp`);
 
 /* The story as lines of parts: strings and {tok: "a" | "b" | "x", value} for the tappable numbers. */

@@ -1,10 +1,12 @@
 // «Задачи» (word_problems): the solving screen. Mechanics agreed with the owner — docs/word-problems-review.md.
-// Deck 0.6.0 (2026-12-11): picture (2 : 1) → text → «Решение:» → one big example on an even grid → «Ответ:» a line below;
-// the question hangs in a bubble over the cell being filled («Сколько было?», «Стало больше или меньше?» with the pill,
-// «Сколько взяла?», «Сколько осталось?»), the cell blinks violet 4 times. Mockup docs/mockups/word-problems-hints-2026-12-11/.
-// Before solving the child only reads: «Задача», the text with the picture and «Решить задачу» (0.7.0, owner 2026-12-14);
-// «Стало больше или меньше?» with the pill stands on the keypad's place, the sign's cell is lit without a bubble.
-// Numbers are typed on the keypad. No red, no shaking: a wrong number greys for a moment, a wrong half of the pill greys,
+// Deck 0.9.0 (2026-12-15): «тетрадь и наклейка» — the design accepted on docs/mockups/word-problems-sticker-2026-12-15/nunito.html.
+// A notebook grid (cell C: 32px on a tablet, ≈16px on a phone), the picture is a sticker on it, all text is Nunito of one
+// size and one weight standing on the grid lines (a line = 2 cells, a capital = 1 cell), the example fills cells 2 × 3.
+// The picture and the problem stand on the same place while reading and solving (landscape: the left half; portrait and
+// phone: the top); «Решить задачу» and then the solution appear on the free place. Every block's size and gap is a whole
+// number of cells, so the flow of blocks stays on the grid.
+// The question hangs in a bubble over the cell being filled; «Стало больше или меньше?» with the pill stands on the
+// keypad's place. No red, no shaking: a wrong number greys for a moment, a wrong half of the pill greys,
 // a wrong answer plays «стало» and numbers the items one by one.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { stepOf } from "./engine.js";
@@ -15,8 +17,51 @@ import "./wordProblems.css";
 const cx = (...names) => names.filter(Boolean).map(n => `wq-${n}`).join(" ");
 const ERASE = <svg viewBox="0 0 32 32"><path d="M11 7 H27 a2 2 0 0 1 2 2 V23 a2 2 0 0 1 -2 2 H11 L3 16Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" /><path d="M15 12 L22 20 M22 12 L15 20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>;
 const KEYS = ["1", "2", "3", "4", "5", "erase", "6", "7", "8", "9", "0"];
-const WIDE = 820; // px of the renderer's own width: two columns (tablet) from here
-const PORT = 600; // narrower than WIDE but from here: a portrait tablet — tablet sizes, one column, text beside the picture
+const WIDE = 820; // px of the renderer's own width: two columns (landscape tablet) from here
+const PORT = 600; // narrower than WIDE but from here: a portrait tablet — one column, tablet cells
+// The grid of each layout: cells across, the largest cell, and the rows the whole screen needs for a problem of
+// `story` rows (2 a line) — the cell shrinks so that the problem and the solution fit without scrolling. The lines of
+// the problem break the same way at any cell (the text and its width both scale with the cell).
+// landscape: the sticker 10 rows, the problem; the right half ≈ 21 rows; portrait: the sticker 9, the problem, the solution
+// 17 (heading, example, answer, keys); phone: the sticker 13, the problem, the solution 18 (taller keys)
+const GRID = {
+  land: { cols: 40, max: 32, rows: story => Math.max(22, 11 + story + 1) },
+  port: { cols: 25, max: 32, rows: story => 10 + story + 18 },
+  ph: { cols: 24, max: 18, rows: story => 14 + story + 19 },
+};
+const layoutOf = w => w >= WIDE ? "land" : w >= PORT ? "port" : "ph";
+function gridOf(w, h, layout, story) {
+  const g = GRID[layout];
+  const c = Math.max(12, Math.min(g.max, Math.floor(w / g.cols) || g.max, h ? Math.floor(h / g.rows(story)) : Infinity));
+  return { c, rows: h ? Math.floor(h / c) : 0, x0: Math.max(0, Math.floor((Math.floor(w / c) - g.cols) / 2)) };
+}
+// Letters on the lines (as on the mockup): a capital is one cell, the baseline sits on the line under the 2-cell row;
+// the example's digits are ≈ 1.9 cells tall with the baseline 2.5 cells down the 3-cell row. The baselines are measured
+// in the page itself (a zero-size inline-block stands on the baseline).
+function capRatio() {
+  if (typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent)) return 0.72;
+  const ctx = document.createElement("canvas").getContext?.("2d");
+  if (!ctx) return 0.72;
+  ctx.font = "100px Nunito";
+  return ctx.measureText("Н").actualBoundingBoxAscent / 100 || 0.72;
+}
+function baselineOf(host, fontSize, lineHeight) {
+  const probe = document.createElement("div");
+  probe.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;font:400 ${fontSize}px Nunito,sans-serif;line-height:${lineHeight}px;white-space:nowrap`;
+  probe.innerHTML = '<i style="display:inline-block;width:0;height:0"></i>Ну4';
+  host.append(probe);
+  const y = probe.firstChild.offsetTop;
+  probe.remove();
+  return y;
+}
+function typeMetrics(host, c) {
+  const cap = capRatio();
+  const fs = Math.floor(c / cap), efs = Math.round(c * 1.9 / cap);
+  const base = baselineOf(host, fs, 2 * c), ebase = baselineOf(host, efs, efs);
+  return { "--fs": `${fs}px`, "--shift": `${base ? 2 * c - 1 - base : Math.round(c - 1 - 0.33 * fs)}px`,
+    "--bf": `${Math.max(16, Math.round(fs * 0.72))}px`, "--efs": `${efs}px`,
+    "--eshift": `${ebase ? 2.5 * c - ebase : Math.round(2.5 * c - 0.83 * efs)}px` };
+}
 
 /* Pictures of the task's scene as URLs (blob: from the installed deck). */
 function useScenePictures(scene, topicId, loadTopicFileUrl) {
@@ -65,6 +110,8 @@ const glue = parts => parts.reduce((out, part) => {
   } else out.push(part);
   return out;
 }, []);
+// a one-letter word («у», «в», «и», «с») never ends a line: it is glued to the next word
+const nbsp = text => text.replace(/(^|[\s\u00a0])([А-Яа-яЁё])\s(?=\S)/g, "$1$2\u00a0").replace(/(^|[\s\u00a0])([А-Яа-яЁё])\s(?=\S)/g, "$1$2\u00a0");
 const dirOf = op => op === "+" ? "up" : "down";
 const demoState = (task, step) => step === 1
   ? { ...fresh(), v: { a: String(task.a), dir: dirOf(task.op), sign: task.op }, used: { a: true }, active: "b" }
@@ -82,23 +129,44 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   // first the child only reads the problem (owner 2026-12-14): «Задача», the text and the picture, one button «Решить задачу»
   const [reading, setReading] = useState(!demo);
   const [counting, setCounting] = useState(false);
-  const [layout, setLayout] = useState("ph"); // "tab" | "port" | "ph"
-  const wide = layout === "tab";
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const layout = layoutOf(box.w); // "land" | "port" | "ph"
+  const [story, setStory] = useState(8); // rows of the problem's text («Задача», 2–3 lines, the question)
+  const grid = gridOf(box.w, demo ? 0 : box.h, layout, story);
+  const [type, setType] = useState(null); // CSS lengths of the letters on the grid (typeMetrics)
   const root = useRef(null), sceneBox = useRef(null), timers = useRef([]);
   const urls = useScenePictures(task.scene, topicId, loadTopicFileUrl);
   const lines = useMemo(() => storyLines({ ...task, step, extra: task.extra ?? legacy >= 3 }), [task, step, legacy]);
-  const svg = useMemo(() => urls ? sceneSVG(task, urls) : "", [task, urls]);
+  // one object for the same picture: React 19 rewrites innerHTML whenever the dangerouslySetInnerHTML object changes,
+  // which would redraw the scene (items back to «было») on every keypress
+  const svg = useMemo(() => ({ __html: urls ? sceneSVG(task, urls) : "" }), [task, urls]);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   useLayoutEffect(() => {
     const el = root.current; if (!el) return undefined;
-    const measure = () => setLayout(el.clientWidth >= WIDE ? "tab" : el.clientWidth >= PORT ? "port" : "ph");
+    const measure = () => setBox(prev => prev.w === el.clientWidth && prev.h === el.clientHeight ? prev : { w: el.clientWidth, h: el.clientHeight });
     measure();
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
     ro?.observe(el);
     return () => ro?.disconnect();
   }, []);
+  // the letters' size and baselines for this cell, again once Nunito has loaded
+  useLayoutEffect(() => {
+    const el = root.current; if (!el) return undefined;
+    let live = true;
+    setType(typeMetrics(el, grid.c));
+    document.fonts?.load?.("20px Nunito", "Ира4")?.then(() => { if (live && root.current) setType(typeMetrics(root.current, grid.c)); }).catch(() => {});
+    return () => { live = false; };
+  }, [grid.c]);
+  // the problem's height in rows; it only grows for one problem, so the cell can't swing between two sizes
+  const textBox = useRef(null);
+  useLayoutEffect(() => {
+    const t = textBox.current;
+    if (!t || !type || !t.offsetHeight) return;
+    const rows = Math.round(t.offsetHeight / grid.c);
+    if (rows > story) setStory(rows);
+  }, [type, grid.c, lines, story]);
   // items follow the phase; «ещё раз» goes back to «было» and plays again
   useEffect(() => { playScene(sceneBox.current, phase); }, [phase, svg]);
   // the scene node can be re-created (phone ↔ tablet layout, a re-render of the session):
@@ -107,7 +175,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const sceneRef = node => { if (node && node !== sceneBox.current) playScene(node, phaseNow.current); sceneBox.current = node; };
   // phone: keep the current step (or the answer) in view inside the scroll area, without moving the page
   useEffect(() => {
-    const R = root.current, sc = R?.querySelector(".wq-wp-scroll");
+    const R = root.current, sc = R?.querySelector(".wq-paper");
     if (!sc) return;
     const t = st.solved || st.wordStage ? R.querySelector(".wq-ans") : R.querySelector(".wq-bub") || R.querySelector(".wq-ex .wq-fld.wq-on");
     if (!t) return;
@@ -224,13 +292,12 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     return (
       <button type="button" key={k} data-k={k} aria-label={k}
         className={cx("fld", on && "on", !!v && "set", k === "sign" && st.arrive && "arrive", st.wrongK === k && "nope")}
-        onClick={() => focusField(k)}>{v}</button>
+        onClick={() => focusField(k)}><span>{v}</span></button>
     );
   };
-  // Deck 0.6.0 (owner 2026-12-11, docs/mockups/word-problems-hints-2026-12-11/): one big example on an even grid — every
-  // position (number, sign, «=») is a cell of the same width, a typed number takes the cell's place, nothing moves.
-  // No labels over the cells: a bubble with the question hangs over the cell being filled and moves on with the input;
-  // over the sign on steps 1–2 it holds the «меньше | больше» pill. Step 4: no bubble.
+  // One example in the grid's cells (2 × 3 each, 3 wide for a two-digit number of this task — known before the input, so
+  // nothing moves): a dashed slot for each number and the sign, «=» in its own cell, a typed number stands like a written one.
+  // A bubble with the question hangs over the cell being filled and moves on with the input. Step 4: no bubble.
   const bubbleText = !demo && step <= 3 && !st.solved && !st.wordStage && ({
     a: "Сколько было?",
     sign: "Какой знак?",
@@ -238,78 +305,65 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     ans: task.op === "+" ? "Сколько стало?" : "Сколько осталось?",
   })[st.active];
   const bubbleAt = st.active === "dir" ? "sign" : st.active;
-  const exRef = useRef(null), bubRef = useRef(null), headRef = useRef(null);
-  // the bubble over its cell, inside the line's width; off the «Решение:» heading: first moved right (the tail stays
-  // over the cell, at least 30px from the bubble's edge), then — if it still would cover it — the line goes down
+  const exRef = useRef(null), bubRef = useRef(null);
+  // the bubble over its cell; it never leaves the screen (half a cell from the edge) — the tail stays over the cell
   useLayoutEffect(() => {
-    const ex = exRef.current, b = bubRef.current;
-    if (!ex) return;
-    ex.style.removeProperty("--wq-push");
-    if (!b) return;
+    const ex = exRef.current, b = bubRef.current, R = root.current;
+    if (!ex || !b || !R) return;
     const cell = ex.querySelector(`[data-cell="${bubbleAt}"]`);
     if (!cell) return;
-    const cxm = cell.offsetLeft + cell.offsetWidth / 2, w = b.offsetWidth;
-    let left = Math.max(0, Math.min(cxm - w / 2, ex.clientWidth - w));
-    const head = headRef.current;
-    let push = 0;
-    if (head) {
-      const hr = head.getBoundingClientRect(), er = ex.getBoundingClientRect(), br = b.getBoundingClientRect();
-      const k = ex.offsetWidth ? er.width / ex.offsetWidth : 1; // the setup preview is scaled
-      const headRight = (hr.right - er.left) / k + 14;
-      const overlapY = (hr.bottom - br.top) / k + 4;
-      if (overlapY > 0 && left < headRight) {
-        left = Math.max(left, Math.min(headRight, cxm - 30));
-        if (left < headRight) push = overlapY;
-      }
-    }
+    const k = ex.offsetWidth ? ex.getBoundingClientRect().width / ex.offsetWidth : 1; // the setup preview is scaled
+    const exLeft = (ex.getBoundingClientRect().left - R.getBoundingClientRect().left) / k;
+    const cxm = cell.offsetLeft + cell.offsetWidth / 2, w = b.offsetWidth, m = grid.c / 2;
+    const left = Math.max(m - exLeft, Math.min(cxm - w / 2, R.clientWidth - m - exLeft - w));
     b.style.left = `${left}px`;
     b.style.setProperty("--wq-tail", `${cxm - left}px`);
-    if (push) ex.style.setProperty("--wq-push", `${push}px`);
-  }, [bubbleText, bubbleAt, layout, st.pos, st.hint]);
+  }, [bubbleText, bubbleAt, layout, grid.c, type]);
 
-  const cell = (k, child) => <span className={cx("c")} data-cell={k}>{child}</span>;
+  const wideCell = k => (k === "a" || k === "b" || k === "ans") && String(k === "ans" ? answer : task[k]).length > 1;
+  const cell = (k, child, slot = true) => (
+    <span className={cx("c", slot && "slot", wideCell(k) && "c3")} data-cell={k}>{child}</span>
+  );
   const line = (
-    <div ref={exRef} className={cx("ex", bubbleText && "has-bub")}>
+    <div ref={exRef} className={cx("ex")}>
       {cell("a", fld("a"))}
       {cell("sign", fld("sign"))}
       {cell("b", fld("b"))}
-      {cell("eq", <span className={cx("eqs")}>=</span>)}
+      {cell("eq", <span className={cx("eqs")}><span>=</span></span>, false)}
       {cell("ans", fld("ans"))}
-      {bubbleText && (
-        <div ref={bubRef} className={cx("bub")}>
-          <span className={cx("bub-t")}>{bubbleText}</span>
-        </div>
-      )}
+      {bubbleText && <div ref={bubRef} className={cx("bub")}>{bubbleText}</div>}
     </div>
   );
 
   const sceneEl = (
-    <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
-      <div ref={sceneRef} dangerouslySetInnerHTML={{ __html: svg }} />
-      <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
+    <div className={cx("sticker")}>
+      <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
+        <div ref={sceneRef} dangerouslySetInnerHTML={svg} />
+        <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>
+      </div>
     </div>
   );
+  // «Задача», the text running on (one paragraph, the sentences are spans) and the question on its own line
   const textEl = (
-    <div className={cx("wp-text")}>
-      {lines.map((parts, i) => (
-        <p key={i}>{glue(parts).map((part, j) => typeof part === "string" ? part : (
+    <div ref={textBox} className={cx("txt", "wp-text")}>
+      <p className={cx("wp-h")}>Задача</p>
+      <p>{lines.map((parts, i) => (
+        <span key={i} className={cx("ln")}>{i ? " " : ""}{glue(parts).map((part, j) => typeof part === "string" ? nbsp(part) : (
           <span key={j} className={cx("nw")}><b data-tok={part.tok}
-            className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</b>{part.after}</span>
-        ))}</p>
-      ))}
-      <p className={cx("wp-q")}>{S.q(task.op)}</p>
+            className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</b>{part.after && nbsp(part.after)}</span>
+        ))}</span>
+      ))}</p>
+      <p className={cx("wp-q")}>{nbsp(S.q(task.op))}</p>
     </div>
   );
-  const story = <div className={cx("wp-story")}>{sceneEl}{textEl}</div>;
   const sol = (
     <div className={cx("wp-sol", st.solved && "win", st.wordStage && !st.solved && "word")}>
-      <div className={cx("wp-h")}><span ref={headRef}>Решение:</span></div>
+      <div className={cx("txt", "sol-h")}><p className={cx("wp-h")}>Решение:</p></div>
       {line}
-      <div className={cx("ans")}>
-        <span className={cx("wp-h")}>Ответ:</span>
-        <span className={cx("ans-v")}><span>{answer} {word
+      <div className={cx("txt", "ans")}>
+        <p><span className={cx("wp-h")}>Ответ:</span> <span className={cx("ans-v")}>{answer}{" "}{word
           ? <span className={cx("wslot", st.active === "word" && !st.solved && "on")}>{st.v.word ? `${st.v.word}.` : ""}</span>
-          : `${rightWord}.`}</span></span>
+          : `${rightWord}.`}</span></p>
       </div>
     </div>
   );
@@ -318,7 +372,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     <div className={cx("wp-pad")} onClick={e => e.stopPropagation()}>
       {!st.solved && a === "dir" ? (
         <div className={cx("ask")}>
-          <div className={cx("ask-t")}>Стало больше или меньше?</div>
+          <div className={cx("txt", "ask-t")}><p>Стало больше или меньше?</p></div>
           <Pill pos={st.pos} hint={st.hint} onChoose={chooseDir} />
         </div>
       ) : st.solved ? <button type="button" className={cx("go")} disabled={interactionDisabled} onClick={() => onAdvance?.()}>Дальше</button>
@@ -327,33 +381,30 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
             className={cx("key", "word", st.nopeWord === w && "nope", st.wordHint === w && "hint")}>{w}</button>))}</div>
         : a === "sign" ? <div className={cx("signs")}>{["+", "−"].map(s => (
           <button type="button" key={s} data-sign={s} onClick={() => pressSign(s)} className={cx("key", "sign", st.signHint === s && "hint")}>{s}</button>))}</div>
-        : <>
-          <div className={cx("digits", a === "dir" && "wait")}>{KEYS.map(d => d === "erase"
+        : <div className={cx("digits", a === "dir" && "wait")}>
+          {KEYS.map(d => d === "erase"
             ? <button type="button" key={d} aria-label="Стереть" className={cx("key", "erase")} onClick={() => digit("erase")}>{ERASE}</button>
-            : <button type="button" key={d} data-digit={d} className={cx("key")} onClick={() => digit(d)}>{d}</button>)}</div>
+            : <button type="button" key={d} data-digit={d} className={cx("key")} onClick={() => digit(d)}>{d}</button>)}
           {(a === "ans" || step >= 4) && <button type="button" className={cx("go")} disabled={!st.v.ans || interactionDisabled} onClick={check}>Проверить</button>}
-        </>}
+        </div>}
     </div>
   );
-  const read = (
-    <div className={cx("read")}>
-      <div className={cx("read-body")}>
-        <div className={cx("read-text")}>
-          <div className={cx("wp-h")}>Задача</div>
-          {textEl}
-        </div>
-        {sceneEl}
-      </div>
-      <button type="button" className={cx("go", "read-go")} disabled={interactionDisabled} onClick={() => setReading(false)}>Решить задачу</button>
-    </div>
-  );
+  // The picture and the problem are the same nodes in both states (nothing moves, the scene is not redrawn);
+  // the right part / the part below holds «Решить задачу» first, then the solution and the keys.
+  const vars = { "--c": `${grid.c}px`, "--rows": grid.rows, "--x0": grid.x0, ...type };
   return (
-    <div ref={root} className={cx("wp", layout === "ph" ? "ph" : "tab", layout === "port" && "port", demo && "demo", reading && "reading")} data-step={step} aria-hidden={demo || undefined}>
-      {reading ? read : <div className={cx("wp-body", "solving")}>
-        {wide
-          ? <><div className={cx("wp-left")}>{story}</div><div className={cx("wp-right")}>{sol}{pad}</div></>
-          : <><div className={cx("wp-scroll")}>{story}{sol}</div>{pad}</>}
-      </div>}
+    <div ref={root} style={vars} data-step={step} aria-hidden={demo || undefined}
+      className={cx("wp", layout, demo && "demo", reading && "reading", !type && "unset")}>
+      <div className={cx("paper")}>
+        <div className={cx("sheet")}>
+          <div className={cx("left")}>{sceneEl}{textEl}</div>
+          <div className={cx("right")}>
+            {reading
+              ? <button type="button" className={cx("go", "read-go")} disabled={interactionDisabled} onClick={() => setReading(false)}>Решить задачу</button>
+              : <div className={cx("solving")}>{sol}{pad}</div>}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
