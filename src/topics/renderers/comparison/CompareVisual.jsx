@@ -1,3 +1,4 @@
+import { lessonText } from "./lesson.js";
 import { useState, useEffect, useRef, useMemo } from "react";
 import DotGroup from "./DotGroup";
 import { getVerdict } from "./engine";
@@ -9,9 +10,8 @@ import { getTopicTitle } from "@/shared/utils/format";
 const LEFT_COLOR  = "#3b82f6";
 const RIGHT_COLOR = "#f97316";
 
-function sideLabel(side, value, visualMode) {
-  const where = side === "left" ? "Слева" : "Справа";
-  return visualMode === "numbers" ? `${where} число ${value}` : `${where} точек: ${value}`;
+function sideLabel(task, side, value, visualMode) {
+  return lessonText(task, `visual.${side}.${visualMode}`, { value });
 }
 
 // One-to-one pairing before the "where's more" judgement: the child taps
@@ -20,7 +20,8 @@ function sideLabel(side, value, visualMode) {
 // "more" — not just a bigger pile, but a pile with leftovers after every
 // possible pair is gone. Tapping the whole column (not individual dots,
 // which are visually interchangeable) keeps the target big and forgiving.
-function PairingStage({ left, right, onDone }) {
+function PairingStage({ task, onDone }) {
+  const { left, right } = task;
   const [usedLeft,  setUsedLeft]  = useState(0);
   const [usedRight, setUsedRight] = useState(0);
   const [revealing, setRevealing] = useState(false);
@@ -62,14 +63,14 @@ function PairingStage({ left, right, onDone }) {
 
   return (
     <div className="compare-sides">
-      <button type="button" className="compare-side compare-side--dots" aria-label={sideLabel("left", left, "dots")} onClick={() => tapSide("left")}>
+      <button type="button" className="compare-side compare-side--dots" aria-label={sideLabel(task, "left", left, "dots")} onClick={() => tapSide("left")}>
         <div className="compare-pairing-col">
           {dotClasses(left).map((cls, i) => (
             <div key={i} className={`dot compare-pairing-dot ${cls}`} style={{ background: LEFT_COLOR }} />
           ))}
         </div>
       </button>
-      <button type="button" className="compare-side compare-side--dots" aria-label={sideLabel("right", right, "dots")} onClick={() => tapSide("right")}>
+      <button type="button" className="compare-side compare-side--dots" aria-label={sideLabel(task, "right", right, "dots")} onClick={() => tapSide("right")}>
         <div className="compare-pairing-col">
           {dotClasses(right).map((cls, i) => (
             <div key={i} className={`dot compare-pairing-dot ${cls}`} style={{ background: RIGHT_COLOR }} />
@@ -209,10 +210,10 @@ export default function CompareVisual({ task, mode, sessionStatus, taskRetry = 0
       <div className="compare-instruction">{task.instruction ?? getTopicTitle(mode.ui.instruction)}</div>
       {task.equalHint && !isPairing && <div className="compare-instruction-hint">{task.equalHint}</div>}
       {isPairing && !pairingDone ? (
-        <PairingStage left={task.left} right={task.right} onDone={() => setPairingDone(true)} />
+        <PairingStage task={task} onDone={() => setPairingDone(true)} />
       ) : (
         <div className="compare-sides">
-          <button className={sideClass("left")} disabled={isAnswered} aria-label={sideLabel("left", task.left, isNumbers ? "numbers" : "dots")} onClick={() => handleSide(true)}>
+          <button className={sideClass("left")} disabled={isAnswered} aria-label={sideLabel(task, "left", task.left, isNumbers ? "numbers" : "dots")} onClick={() => handleSide(true)}>
             <SideContent value={task.left} color={LEFT_COLOR} visualMode={isPairing ? "dots" : visualMode} showHint={showHints} pts={pts?.left} />
           </button>
           {/* Deliberately an empty amber square, no «=» and no caption: the
@@ -224,10 +225,10 @@ export default function CompareVisual({ task, mode, sessionStatus, taskRetry = 0
               style={{ alignSelf: "center" }}
               disabled={isAnswered}
               onClick={handleEqual}
-              aria-label="Поровну"
+              aria-label={lessonText(task, "equal")}
             />
           )}
-          <button className={sideClass("right")} disabled={isAnswered} aria-label={sideLabel("right", task.right, isNumbers ? "numbers" : "dots")} onClick={() => handleSide(false)}>
+          <button className={sideClass("right")} disabled={isAnswered} aria-label={sideLabel(task, "right", task.right, isNumbers ? "numbers" : "dots")} onClick={() => handleSide(false)}>
             <SideContent value={task.right} color={RIGHT_COLOR} visualMode={isPairing ? "dots" : visualMode} showHint={showHints} pts={pts?.right} />
           </button>
         </div>

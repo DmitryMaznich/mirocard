@@ -1,3 +1,4 @@
+import { lessonText } from "./lesson.js";
 import { useId, useRef, useState } from "react";
 
 // «Расставь по порядку»'s hint: a number line shaped as a wedge. Magnitude
@@ -54,7 +55,7 @@ export function flagRows(xs) {
   });
 }
 
-export default function WedgeScale({ min, max, direction, numbers = [], mark = null }) {
+export default function WedgeScale({ min, max, direction, numbers = [], mark = null, label = lessonText(null, "wedge.label") }) {
   const asc = direction !== "desc";
   const span = Math.max(1, max - min);
   const [value, setValue] = useState(asc ? min : max);
@@ -136,7 +137,7 @@ export default function WedgeScale({ min, max, direction, numbers = [], mark = n
       className="apply-wedge"
       role="slider"
       tabIndex={0}
-      aria-label="Шкала чисел"
+      aria-label={label}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}

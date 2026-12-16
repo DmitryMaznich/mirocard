@@ -42,6 +42,7 @@
 .croc-draw-sign-layout .croc-put-sign-num { min-width: 0; font-size: clamp(64px, 14vw, 112px); }
 
 /* ── Compare Visual / cfn ────────────────────────────────────────── */
+.cmp-language { display: contents; }
 .compare-body {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 20px; flex: 1; min-height: 0; padding: 16px;

@@ -1,3 +1,4 @@
+import { lessonText } from "./lesson.js";
 import { useEffect, useState } from "react";
 
 // Which of the three answers ("a" | "equal" | "b") is actually correct for
@@ -121,7 +122,7 @@ export default function CompareRealLife({ task, topicId, loadTopicFileUrl, onCor
             which case/preposition applies depends on askKind, which this
             component doesn't need to know about. */}
         <button type="button" disabled={locked} className={`cfn-btn${wrongPick === "a" ? " cfn-btn--wrong" : ""}`} onClick={() => handleAnswer("a")}>{task.labelA}</button>
-        <button type="button" disabled={locked} className={`cfn-btn${wrongPick === "equal" ? " cfn-btn--wrong" : ""}`} onClick={() => handleAnswer("equal")}>Поровну</button>
+        <button type="button" disabled={locked} className={`cfn-btn${wrongPick === "equal" ? " cfn-btn--wrong" : ""}`} onClick={() => handleAnswer("equal")}>{lessonText(task, "equal")}</button>
         <button type="button" disabled={locked} className={`cfn-btn${wrongPick === "b" ? " cfn-btn--wrong" : ""}`} onClick={() => handleAnswer("b")}>{task.labelB}</button>
       </div>
     </div>

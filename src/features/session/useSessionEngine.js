@@ -162,7 +162,10 @@ export function buildGeneratedSessionState({
 
   let languageContext = null;
   if (topicRecord.languageContract) {
-    try { languageContext = createContentContext(topicRecord, mode, sessionParams); }
+    // The catalog can insert navigation entries into an installed topic.
+    // They lead to settings or another topic and do not deliver lesson material.
+    const materialModes = topicRecord.modes.filter(({ type }) => type !== "topic_link");
+    try { languageContext = createContentContext({ ...topicRecord, modes: materialModes }, mode, sessionParams); }
     catch { return null; } // Invalid/unavailable material must never start with a fallback.
   }
   const contentArgs = languageContext ? [languageContext, topicRecord.languageResources.content[languageContext.contentLanguage]] : [];

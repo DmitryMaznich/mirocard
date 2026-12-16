@@ -6,6 +6,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { openDb, kv } from "@/core/db";
 import InfoModal from "@/shared/components/InfoModal";
+import { getTopicTitle } from "@/shared/utils/format";
 import { getTopicRecord, importTopic, listTopicRecords } from "./topicLoader";
 import { RELEASE_TOPIC_COPY } from "./releaseTopicCopy";
 
@@ -32,10 +33,13 @@ describe("release topic copy", () => {
       expect(record.meta.about.goals.length, deck.id).toBeGreaterThan(0);
       expect(record.modes.length, deck.id).toBeGreaterThan(0);
       for (const mode of record.modes) {
-        expect(mode.methodology?.summary?.length, `${deck.id}/${mode.id} summary`).toBeGreaterThan(20);
-        expect(mode.methodology?.text?.length, `${deck.id}/${mode.id} text`).toBeGreaterThan(20);
-        expect(mode.methodology?.goal?.length, `${deck.id}/${mode.id} goal`).toBeGreaterThan(20);
-        expect(mode.methodology.goal, `${deck.id}/${mode.id}`).not.toContain("переносит навык в занятие");
+        const method = mode.methodology;
+        const summary = getTopicTitle(method?.summary ?? (method?.uiLocalized ? method.text : ""));
+        const goal = getTopicTitle(mode.ui?.goal ?? method?.goal);
+        expect(summary.length, `${deck.id}/${mode.id} summary`).toBeGreaterThan(20);
+        expect(getTopicTitle(method?.text).length, `${deck.id}/${mode.id} text`).toBeGreaterThan(20);
+        expect(goal.length, `${deck.id}/${mode.id} goal`).toBeGreaterThan(20);
+        expect(goal, `${deck.id}/${mode.id}`).not.toContain("переносит навык в занятие");
       }
     }
   }, 30000);

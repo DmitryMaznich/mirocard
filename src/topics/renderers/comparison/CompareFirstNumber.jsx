@@ -1,13 +1,10 @@
+import { lessonText } from "./lesson.js";
 import { useState, useEffect, useRef } from "react";
 import { getVerdict } from "./engine";
 import { CrocTip } from "./CompareSign";
 
 const SIGN    = { less: "<", equal: "=", more: ">" };
-const OPTIONS = [
-  { value: "less",  label: "Меньше", sign: "<" },
-  { value: "equal", label: "Равно",  sign: "=" },
-  { value: "more",  label: "Больше", sign: ">" },
-];
+const OPTIONS = ["less", "equal", "more"];
 
 function MultiMode({ task, onCorrect, onMistake, playFeedback }) {
   const items = task.items;
@@ -51,7 +48,7 @@ function MultiMode({ task, onCorrect, onMistake, playFeedback }) {
 
   return (
     <div className="compare-body">
-      <div className="compare-instruction">Сравни первое число</div>
+      <div className="compare-instruction">{lessonText(task, "first.short")}</div>
       <div className="cfn-multi">
         {items.map((item, i) => (
           <div key={i} className={`cfn-multi-row${focusIndex === i ? " cfn-multi-row--active" : ""}`}>
@@ -65,15 +62,15 @@ function MultiMode({ task, onCorrect, onMistake, playFeedback }) {
       </div>
       <div className="cfn-multi-divider" />
       <div className="cfn-options">
-        {OPTIONS.map((opt) => (
+        {OPTIONS.map((value) => (
           <button
-            key={opt.value}
+            key={value}
             className="cfn-btn"
             disabled={allDone}
-            onClick={() => handleAnswer(opt.value)}
+            onClick={() => handleAnswer(value)}
           >
-            <span className="cfn-btn-sign">{opt.sign}</span>
-            <span className="cfn-btn-label">{opt.label}</span>
+            <span className="cfn-btn-sign">{SIGN[value]}</span>
+            <span className="cfn-btn-label">{lessonText(task, `relation.${value}`)}</span>
           </button>
         ))}
       </div>
@@ -105,14 +102,14 @@ function SingleMode({ task, taskRetry, onCorrect, onIncorrect, onAdvance }) {
   const stage = (
     <div className="cfn-stage">
       <div className="cfn-card cfn-card--first">
-        {showLabels && <div className="cfn-label">первое</div>}
+        {showLabels && <div className="cfn-label">{lessonText(task, "first.label")}</div>}
         <div className="cfn-number">{task.left}</div>
       </div>
       <div className={`cfn-bridge${solved ? " cfn-bridge--shown" : ""}`}>
         {solved ? SIGN[correct] : "?"}
       </div>
       <div className="cfn-card cfn-card--second">
-        {showLabels && <div className="cfn-label">второе</div>}
+        {showLabels && <div className="cfn-label">{lessonText(task, "second.label")}</div>}
         <div className="cfn-number">{task.right}</div>
       </div>
     </div>
@@ -121,7 +118,7 @@ function SingleMode({ task, taskRetry, onCorrect, onIncorrect, onAdvance }) {
   if (solved) {
     return (
       <button className="session-full-tap cfn-result-tap" onClick={(e) => { e.stopPropagation(); onAdvance(); }}>
-        <div className="compare-instruction">Сравни первое число со вторым:</div>
+        <div className="compare-instruction">{lessonText(task, "first.prompt")}</div>
         {stage}
         <div className="compare-verdict cfn-verdict-reveal">
           {getVerdict({ ...task, wordsVerdict: true })}
@@ -132,20 +129,20 @@ function SingleMode({ task, taskRetry, onCorrect, onIncorrect, onAdvance }) {
 
   return (
     <div className="compare-body">
-      {taskRetry > 0 && !result && <CrocTip ask="more" />}
-      <div className="compare-instruction">Сравни первое число со вторым:</div>
+      {taskRetry > 0 && !result && <CrocTip ask="more" task={task} />}
+      <div className="compare-instruction">{lessonText(task, "first.prompt")}</div>
       {stage}
       <div className="cfn-multi-divider" />
       <div className="cfn-options">
-        {OPTIONS.map((opt) => (
+        {OPTIONS.map((value) => (
           <button
-            key={opt.value}
-            className={`cfn-btn${result === "wrong" && picked === opt.value ? " cfn-btn--wrong" : ""}`}
+            key={value}
+            className={`cfn-btn${result === "wrong" && picked === value ? " cfn-btn--wrong" : ""}`}
             disabled={Boolean(result)}
-            onClick={() => handleAnswer(opt.value)}
+            onClick={() => handleAnswer(value)}
           >
-            <span className="cfn-btn-sign">{opt.sign}</span>
-            <span className="cfn-btn-label">{opt.label}</span>
+            <span className="cfn-btn-sign">{SIGN[value]}</span>
+            <span className="cfn-btn-label">{lessonText(task, `relation.${value}`)}</span>
           </button>
         ))}
       </div>
