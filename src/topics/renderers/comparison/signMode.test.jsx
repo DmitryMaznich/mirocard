@@ -21,6 +21,7 @@ function render(task) {
 const text = () => container.textContent;
 const sides = () => container.querySelectorAll(".compare-side");
 const equalButton = () => container.querySelector(".croc-tap-btn");
+const artPose = () => container.querySelector(".compare-croc-stage")?.dataset.pose;
 
 describe("Сравнение — «Вводим знак — Крокодил»", () => {
   it("equal pairs are asked the same way as the others", () => {
@@ -41,9 +42,10 @@ describe("Сравнение — «Вводим знак — Крокодил»"
   it("a correct tap opens the crocodile and reads the record", () => {
     render({ left: 3, right: 7, question: "more", ask: "more", showEqual: false });
     expect(text()).toContain("пасть к большему");
+    expect(artPose()).toBe("closed");
     act(() => sides()[1].click());
     expect(calls).toEqual({ right: 1, wrong: 0 });
-    expect(container.querySelector(".compare-croc-sign")).toBeNull();
+    expect(artPose()).toBe("open-right");
     expect(text()).toContain("3 меньше 7");
   });
 
@@ -52,14 +54,18 @@ describe("Сравнение — «Вводим знак — Крокодил»"
     expect(text()).toContain("Нажми на меньшее число");
     expect(text()).toContain("уголок показывает на меньшее");
     act(() => sides()[1].click());
+    expect(artPose()).toBe("open-left");
     expect(text()).toContain("8 больше 2");
   });
 
   it("with = on, the crocodile answers «поровну» on every pair and the wording gives nothing away", () => {
     render({ left: 4, right: 4, question: "equal", ask: "more", showEqual: true });
     expect(text()).toContain("Нажми на большее число");
+    expect(artPose()).toBe("closed");
     act(() => equalButton().click());
     expect(calls).toEqual({ right: 1, wrong: 0 });
+    expect(artPose()).toBe("equal");
+    expect(container.querySelector(".compare-croc-stage").textContent).toBe("Поровну");
     expect(text()).toContain("4 = 4");
     act(() => root.unmount()); container.remove();
 
@@ -67,6 +73,7 @@ describe("Сравнение — «Вводим знак — Крокодил»"
     expect(text()).toContain("Нажми на большее число");
     act(() => equalButton().click());
     expect(calls).toEqual({ right: 0, wrong: 1 });
+    expect(artPose()).toBe("closed");
   });
 
   it("a number tapped on an equal pair is a mistake", () => {

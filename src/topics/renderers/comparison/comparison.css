@@ -112,6 +112,76 @@
 .compare-croc-tip__text { margin: 0; color: #1b5e20; font-size: clamp(13px, 2.8vw, 17px); font-weight: 600; line-height: 1.35; }
 .compare-croc-tip__text strong { color: #2e7d32; font-size: 1.12em; font-weight: 800; }
 
+.compare-croc-stage {
+  box-sizing: border-box;
+  display: grid;
+  flex-shrink: 0;
+  justify-items: center;
+  gap: 4px;
+  width: min(100%, 430px);
+  padding: 8px 16px 13px;
+  border: 1px solid #cfe2b8;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 50% 25%, #f9fbed 0%, #edf5db 82%);
+  text-align: center;
+}
+.compare-croc-stage__art {
+  width: clamp(145px, 46vw, 190px);
+  aspect-ratio: 64 / 55;
+}
+.compare-croc-stage__sprite {
+  width: 100%;
+  height: 100%;
+  background: url("./crocodile.webp?inline") no-repeat left center / 300% 100%;
+}
+.compare-croc-stage[data-pose^="open"] .compare-croc-stage__sprite {
+  background-position: center;
+}
+.compare-croc-stage[data-pose="open-left"] .compare-croc-stage__sprite {
+  transform: scaleX(-1);
+}
+.compare-croc-stage[data-pose="equal"] .compare-croc-stage__sprite {
+  background-position: right center;
+}
+.compare-croc-stage:not([data-pose="closed"]) .compare-croc-stage__art {
+  animation: croc-reveal 220ms ease-out both;
+}
+@keyframes croc-reveal {
+  from { opacity: 0.6; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .compare-croc-stage:not([data-pose="closed"]) .compare-croc-stage__art { animation: none; }
+}
+@media (orientation: portrait) and (max-height: 610px) {
+  .compare-body--croc { gap: 10px; padding: 8px 12px; }
+  .compare-croc-stage { padding: 4px 12px 8px; }
+  .compare-croc-stage__art { width: clamp(100px, 23vh, 132px); }
+  .compare-body--croc .compare-instruction { font-size: clamp(18px, 5.5vw, 22px); }
+  .compare-body--croc .compare-instruction-hint { margin: 0; font-size: clamp(14px, 4.1vw, 17px); text-align: center; }
+  .compare-body--croc .compare-verdict { margin: 0; font-size: clamp(18px, 5.5vw, 22px); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .compare-body.compare-body--croc {
+    display: grid;
+    grid-template-columns: minmax(140px, 220px) minmax(0, 420px);
+    grid-template-areas: "art instruction" "art hint" "art choices" "art verdict";
+    align-content: center;
+    align-items: center;
+    column-gap: clamp(12px, 4vw, 36px);
+    row-gap: 4px;
+  }
+  .compare-croc-stage { grid-area: art; padding: 4px 12px 8px; }
+  .compare-croc-stage__art { width: clamp(94px, 32vh, 150px); }
+  .compare-body--croc .compare-instruction { grid-area: instruction; font-size: clamp(18px, 5.5vh, 24px); }
+  .compare-body--croc .compare-instruction-hint { grid-area: hint; margin: 0; font-size: clamp(14px, 4.2vh, 17px); text-align: center; }
+  .compare-body--croc .compare-sign-row { grid-area: choices; max-width: none; }
+  .compare-body--croc .compare-verdict { grid-area: verdict; margin: 0; font-size: clamp(18px, 5.5vh, 24px); }
+  .compare-body--croc .compare-side--number { width: clamp(78px, 26vh, 132px); height: clamp(78px, 26vh, 132px); }
+  .compare-body--croc .compare-big-number { font-size: clamp(44px, 14vh, 68px); }
+  .compare-body--croc .compare-croc-area svg { width: clamp(64px, 25vh, 92px); height: auto; }
+}
+
 .compare-verdict {
   font-size: clamp(22px, 4vw, 34px); font-weight: 800; text-align: center; color: #2d6fb5;
   margin-top: 8px; animation: fadeIn 0.3s ease;
