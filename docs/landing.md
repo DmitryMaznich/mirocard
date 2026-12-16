@@ -1,8 +1,9 @@
 # Лендинг mironium.com
 
 Статический сайт в `landing/`, отдельный Railway-сервис `mironium-landing` (см. CLAUDE.md, раздел
-«Landing page»). Сейчас **закрыт**: все адреса, кроме юридических, переадресуют в приложение
-(`LANDING_REDIRECT` в `landing/server.mjs`). Новый вариант страницы («вариант A», три языка RU/EN/SL)
+«Landing page»). **Открыт с 2026-12-16** (`LANDING_REDIRECT` на Railway-сервисе `mironium-landing` — пустая строка; удалить
+переменную = снова переадресация в приложение, см. `landing/server.mjs`). Пока платные тарифы на паузе,
+страница в режиме «Сейчас бесплатно». Новый вариант страницы («вариант A», три языка RU/EN/SL)
 лежит в git с 2026-12-10, до этого он был только на компьютере владельца и в артефакте для телефона
 (https://claude.ai/artifact/Nrx3P5546usAHcBsUssnLd).
 
@@ -80,7 +81,7 @@ cd landing && node -e "global.window={};require('./page-a.i18n.js');const d=wind
    `data-paid-only` / `data-free-only`. **В день запуска оплаты** поставить `window.LANDING_FREE_NOW = false`.
    На проверку Paddle подавать сайт уже с подпиской (`false`), иначе он не увидит условий оплаты.
 3. Вычитать словенский текст (носитель языка).
-4. Снять переадресацию: на Railway-сервисе `mironium-landing` задать переменную окружения
+4. ~~Снять переадресацию~~ — сделано 2026-12-16: на Railway-сервисе `mironium-landing` задать переменную окружения
    `LANDING_REDIRECT` пустой строкой (код менять не нужно).
 5. Проверить mironium.com: страница, шрифты, видео-награда в Safari на iPhone, ссылки футера.
 
