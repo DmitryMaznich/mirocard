@@ -62,8 +62,8 @@ export function shouldOpenSubscription(account, subscription) {
 }
 
 // Back from the subscription screen returns to where it was opened from
-// (account screen, topic catalogue); anything else goes home.
-const SUBSCRIPTION_BACK_SCREENS = ["account", "topics"];
+// (account screen, topic catalogue, help); anything else goes home.
+const SUBSCRIPTION_BACK_SCREENS = ["account", "topics", "help"];
 
 export function subscriptionBackScreen(previousScreen) {
   return SUBSCRIPTION_BACK_SCREENS.includes(previousScreen) ? previousScreen : "home";

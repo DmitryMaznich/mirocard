@@ -1451,6 +1451,8 @@ button {
 
 .subscription-footer { flex-shrink: 0; padding: 14px 16px calc(16px + var(--app-safe-bottom, 0px)); }
 .subscription-cta { width: 100%; }
+.subscription-help { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: #6b7573; text-align: center; }
+.subscription-help a { color: var(--teal-2, #2f7d70); font-weight: 800; }
 .subscription-disclaimer { margin: 0 0 10px; font-size: 12px; line-height: 1.4; color: #6b7573; text-align: center; }
 .subscription-consent { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4; color: #4a5450; cursor: pointer; }
 .subscription-consent input { margin-top: 2px; flex-shrink: 0; }

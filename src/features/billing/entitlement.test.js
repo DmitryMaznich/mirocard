@@ -39,6 +39,7 @@ describe("back from the subscription screen", () => {
     const { subscriptionBackScreen } = await import("./entitlement.js");
     expect(subscriptionBackScreen("account")).toBe("account");
     expect(subscriptionBackScreen("topics")).toBe("topics");
+    expect(subscriptionBackScreen("help")).toBe("help");
     expect(subscriptionBackScreen("home")).toBe("home");
     expect(subscriptionBackScreen("checkout-return")).toBe("home");
     expect(subscriptionBackScreen(null)).toBe("home");

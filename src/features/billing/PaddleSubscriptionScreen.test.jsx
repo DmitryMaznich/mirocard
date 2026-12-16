@@ -178,6 +178,8 @@ describe("PaddleSubscriptionScreen", () => {
     await mount();
     expect(container.textContent).toContain("Отменена — доступ до");
     expect(container.textContent).toContain("Платить сейчас не нужно");
+    const help = container.querySelector(".subscription-help a");
+    expect(help.getAttribute("href")).toBe("mailto:hello@mironium.com?subject=%D0%9E%D0%BF%D0%BB%D0%B0%D1%82%D0%B0");
     await act(async () => container.querySelector(".subscription-cta").click());
     expect(post).toHaveBeenCalledWith("/billing/resume", {});
     await act(async () => {});
