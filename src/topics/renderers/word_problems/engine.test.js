@@ -126,7 +126,7 @@ describe("«Как изменилось?» and «Сколько всего?» (o
   const total = { type: "word_problem_total", params: {} };
   const words = l => l.map(p => typeof p === "string" ? p : `[${p.tok}:${p.value}]`).join("");
 
-  it("delta: the change is unknown, «стало» is in the text and never 1", () => {
+  it("delta: the change is unknown, solved by subtraction, «стало» never 1", () => {
     const tasks = generateTasks(delta, cards, 600, {}, null, null, mulberry(7));
     for (const t of tasks) {
       const c = t.op === "+" ? t.a + t.b : t.a - t.b;
@@ -134,10 +134,11 @@ describe("«Как изменилось?» and «Сколько всего?» (o
       expect(t.answer).toBe(t.b);
       expect(c).toBeGreaterThanOrEqual(2);
       const text = storyLines(t).map(words).join(" ");
-      expect(text).toContain(`[a:${t.a}]`);
-      expect(text).toContain(`[ans:${c}]`);
+      // solved by subtraction, the bigger number first: стало − было / было − осталось
+      expect(text).toContain(t.op === "+" ? `[a:${c}]` : `[a:${t.a}]`);
+      expect(text).toContain(t.op === "+" ? `[b:${t.a}]` : `[b:${c}]`);
       expect(text.toLowerCase()).toContain("несколько");
-      expect(text).not.toContain("[b:");
+      expect(text).not.toContain("[ans:");
     }
     expect(new Set(tasks.map(t => t.scene)).size).toBe(SCENE_IDS.length);
     expect(new Set(tasks.map(t => t.op))).toEqual(new Set(["+", "−"]));

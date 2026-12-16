@@ -113,14 +113,17 @@ const glue = parts => parts.reduce((out, part) => {
 // a one-letter word («у», «в», «и», «с») never ends a line: it is glued to the next word
 const nbsp = text => text.replace(/(^|[\s\u00a0])([А-Яа-яЁё])\s(?=\S)/g, "$1$2\u00a0").replace(/(^|[\s\u00a0])([А-Яа-яЁё])\s(?=\S)/g, "$1$2\u00a0");
 const dirOf = op => op === "+" ? "up" : "down";
-// «сколько всего» with the sign set by itself (step 1): «+» stands in the example from the start — nothing changes in
-// the story, so there is no «больше / меньше» to choose; the child types the two groups and the sum
-const totalSignFirst = (kind, step) => kind === "total" && step === 1;
-const freshFor = (kind, step) => totalSignFirst(kind, step) ? { ...fresh(), v: { sign: "+" } } : fresh();
-const demoState = (task, step, kind) => kind === "total"
-  ? { ...fresh(), v: { a: String(task.a), ...(step === 1 && { sign: "+" }) }, used: { a: true }, active: step === 1 ? "b" : "sign" }
+// The sign of the solution: «сколько всего» is always «+», «как изменилось» always «−» (the bigger number minus the smaller:
+// стало − было, было − осталось — an action, not an equation with an unknown, owner 2026-12-16); only «сколько стало»
+// follows the story. In the first two kinds there is no «больше / меньше» to choose: on step 1 the sign stands by itself.
+const signOf = (kind, op) => kind === "total" ? "+" : kind === "delta" ? "−" : op;
+const fixedSign = kind => kind === "total" || kind === "delta";
+const signFirst = (kind, step) => fixedSign(kind) && step === 1;
+const freshFor = (kind, step, op) => signFirst(kind, step) ? { ...fresh(), v: { sign: signOf(kind, op) } } : fresh();
+const demoState = (task, step, kind, vals) => fixedSign(kind)
+  ? { ...fresh(), v: { a: String(vals.a), ...(step === 1 && { sign: signOf(kind, task.op) }) }, used: { a: true }, active: step === 1 ? "b" : "sign" }
   : step === 1
-  ? { ...fresh(), v: { a: String(task.a), dir: dirOf(task.op), sign: task.op }, used: { a: true }, active: kind === "delta" ? "ans" : "b" }
+  ? { ...fresh(), v: { a: String(task.a), dir: dirOf(task.op), sign: task.op }, used: { a: true }, active: "b" }
   : { ...fresh(), v: { a: String(task.a), ...(step === 2 && { dir: dirOf(task.op) }) }, used: { a: true }, active: "sign" };
 
 export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, interactionDisabled, onCorrect, onStreakReset, onAdvance, demo = false }) {
@@ -128,17 +131,20 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const step = Math.min(4, task.step ?? legacy);
   const word = task.word ?? legacy === 5;
   const S = SCENES[task.scene], I = ITEMS[S.item];
-  // the kind of problem (engine.js): result a ± b = □, delta a ± □ = c («как изменилось»), total a + b = □ («сколько всего»)
+  // the kind of problem (engine.js): result a ± b = □, delta — the change by subtraction («как изменилось»:
+  // стало − было = □ when it grew, было − осталось = □ when it shrank), total a + b = □ («сколько всего»)
   const kind = task.kind ?? kindOf(task.type);
   const c = task.op === "+" ? task.a + task.b : task.a - task.b;
-  const vals = { a: task.a, b: task.b, ans: c }; // the cells' right numbers — the same for every kind
-  const target = kind === "delta" ? "b" : "ans"; // the cell of the answer: checked on «Проверить», not digit by digit
-  const answer = vals[target];
-  // «как изменилось»: «стало» is known from the text and comes before the unknown change
-  const order = kind === "total" ? (step === 1 ? ["a", "b", "ans"] : ["a", "sign", "b", "ans"])
-    : kind === "delta" ? (step <= 2 ? ["a", "dir", "sign", "ans", "b"] : ["a", "sign", "ans", "b"])
+  // the cells' right numbers; in «как изменилось» the bigger number of the text comes first
+  const vals = kind === "delta"
+    ? (task.op === "+" ? { a: c, b: task.a, ans: task.b } : { a: task.a, b: c, ans: task.b })
+    : { a: task.a, b: task.b, ans: c };
+  const target = "ans"; // the cell of the answer: checked on «Проверить», not digit by digit
+  const answer = vals.ans;
+  const rightSign = signOf(kind, task.op);
+  const order = fixedSign(kind) ? (step === 1 ? ["a", "b", "ans"] : ["a", "sign", "b", "ans"])
     : step <= 2 ? ["a", "dir", "sign", "b", "ans"] : ["a", "sign", "b", "ans"];
-  const [st, setSt] = useState(() => demo ? demoState(task, step, kind) : freshFor(kind, step));
+  const [st, setSt] = useState(() => demo ? demoState(task, step, kind, vals) : freshFor(kind, step, task.op));
   const [phase, setPhase] = useState("before");
   // first the child only reads the problem (owner 2026-12-14): «Задача», the text and the picture, one button «Решить задачу»
   const [reading, setReading] = useState(!demo);
@@ -217,7 +223,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   }
   function pressSign(s) {
     if (locked || st.active !== "sign") return;
-    if (step <= 3 && s !== task.op) { set({ signHint: task.op }); return; }
+    if (step <= 3 && s !== rightSign) { set({ signHint: rightSign }); return; }
     const v = { ...st.v, sign: s };
     set({ v, signHint: null, active: nextOf(v) });
   }
@@ -249,7 +255,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     later(() => set(prev => ({ v: { ...prev.v, [k]: "" }, wrongK: null, nope: null })), 700);
   }
   function focusField(k) {
-    if (locked || st.wordStage || k === "dir" || (k === "sign" && (step === 1 || totalSignFirst(kind, step)))) return;
+    if (locked || st.wordStage || k === "dir" || (k === "sign" && step === 1)) return;
     set({ active: k, here: null });
   }
   function solve() {
@@ -260,7 +266,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   }
   function check() {
     if (locked || st.wordStage || !st.v[target]) return;
-    const want = { a: String(vals.a), sign: task.op, b: String(vals.b), ans: String(vals.ans) };
+    const want = { a: String(vals.a), sign: rightSign, b: String(vals.b), ans: String(vals.ans) };
     const wrong = ["a", "sign", "b", "ans"].filter(k => st.v[k] !== want[k]);
     if (!wrong.length) {
       if (word) { // the example is right — now the word of the answer

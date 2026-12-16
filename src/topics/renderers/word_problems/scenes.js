@@ -118,7 +118,8 @@ export const sceneImages = () => [...new Set(Object.values(SCENES).flatMap(s => 
   .map(name => `media/scenes/${name}.webp`);
 
 /* The story as lines of parts: strings and {tok, value} for the numbers of the text; tok is the example's cell the number
-   goes to — "a", "b", "ans" («как изменилось»: «стало c» goes to the last cell) — or "x" (the extra number). */
+   goes to — "a", "b", "ans" — or "x" (the extra number). «Как изменилось» is solved by subtraction, the bigger number first:
+   стало − было (c → "a", a → "b") when it grew, было − осталось (a → "a", c → "b") when it shrank. */
 export function storyLines({ scene, op, a, b, x, xi = 0, xpos = 0, step, extra, kind = "result" }) {
   const S = SCENES[scene], I = ITEMS[S.item];
   const N = n => plural(n, I.unit), A = n => plural(n, I.acc || I.unit);
@@ -140,7 +141,8 @@ export function storyLines({ scene, op, a, b, x, xi = 0, xpos = 0, step, extra, 
     : kind === "delta" ? [S.text(a, b, op, N, A)[0], S.delta.change(op),
       S.delta.now ? `${S.delta.now} {c} ${N(c)}.` : `${op === "+" ? "Стало" : "Осталось"} {c} ${N(c)}.`]
     : S.text(a, b, op, N, A);
-  const lines = texts.map(line => split(line, [["{a}", "a", a], ["{b}", "b", b], ["{c}", "ans", c]]));
+  const toks = kind === "delta" ? (op === "+" ? ["b", "b", "a"] : ["a", "b", "b"]) : ["a", "b", "ans"];
+  const lines = texts.map(line => split(line, [["{a}", toks[0], a], ["{b}", toks[1], b], ["{c}", toks[2], c]]));
   // the extra line stands first or after the first line (xpos), never after the question
   if (extra ?? step >= 3) lines.splice(xpos ? 1 : 0, 0, split((S.extras[xi] ?? S.extras[0])[0](x), [[String(x), "x", x]]));
   return lines;
@@ -154,5 +156,7 @@ export function questionOf({ scene, op, kind = "result" }) {
 export function bubblesOf({ scene, op, kind = "result" }) {
   const S = SCENES[scene];
   if (kind === "total") return { a: S.total.lbl[0], sign: "Какой знак?", b: S.total.lbl[1], ans: "Сколько всего?" };
+  if (kind === "delta") return op === "+" ? { a: "Сколько стало?", sign: "Какой знак?", b: "Сколько было?", ans: S.lbl(op) }
+    : { a: "Сколько было?", sign: "Какой знак?", b: "Сколько осталось?", ans: S.lbl(op) };
   return { a: "Сколько было?", sign: "Какой знак?", b: S.lbl(op), ans: op === "+" ? "Сколько стало?" : "Сколько осталось?" };
 }

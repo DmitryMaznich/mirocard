@@ -815,14 +815,14 @@
     },
     {
       "id": "word_problems",
-      "version": "0.10.0",
+      "version": "0.10.1",
       "title": {
         "ru": "Задачи"
       },
       "description": {
         "ru": "Текстовые задачи в пределах 5 или 10, три режима по тому, что неизвестно: «Сколько стало?», «Как изменилось?», «Сколько всего?»; у каждого — шкала сложности, лишнее число, ответ словом."
       },
-      "url": "./decks/word_problems_v0.10.0.zip",
+      "url": "./decks/word_problems_v0.10.1.zip",
       "renderer": "word_problems",
       "status": "individual",
       "assignedOnly": true,
