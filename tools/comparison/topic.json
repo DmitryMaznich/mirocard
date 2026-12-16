@@ -1,71 +1,9 @@
 {
   "meta": {
     "id": "comparison",
-    "version": "2.58.0",
+    "version": "2.57.0",
     "renderer": "comparison",
-    "title": {
-      "ru": "Сравнение",
-      "en": "Comparison",
-      "sl": "Primerjanje"
-    },
-    "minAppVersion": "1.1.366",
-    "avatar": "media/avatar.svg",
-    "description": {
-      "ru": "Режимы сравнения количеств и чисел: зрительный выбор большей стороны, знакомство со знаками <, > и =, рисование и постановка знака, сравнение чисел в заданном порядке, подбор числа по условию и задачи с персонажами и предметами, включая «Всем хватает?» — сопоставление один к одному в жизни. Контрольные по сравнению — в теме «Листы по математике».",
-      "en": "Compare quantities and numbers, choose and draw comparison signs, put numbers in order, and find out whether there is enough for everyone in everyday scenes.",
-      "sl": "Primerjaj količine in števila, izberi in nariši znake za primerjanje, razvrsti števila ter v vsakdanjih prizorih ugotovi, ali je dovolj za vse."
-    },
-    "materialLanguages": [
-      "ru",
-      "en",
-      "sl"
-    ],
-    "about": {
-      "translations": {
-        "en": {
-          "description": "Compare quantities and numbers, choose and draw comparison signs, put numbers in order, and find out whether there is enough for everyone in everyday scenes.",
-          "goals": [
-            "Tell whether one group has more, fewer or the same number of items.",
-            "Read, choose and draw comparison signs.",
-            "Order numbers and compare quantities in everyday situations.",
-            "Match objects one to one and explain whether anything is missing or left over."
-          ],
-          "finalGoal": "The child compares the first number with the second, chooses the correct sign and explains the comparison.",
-          "flow": [
-            "Start with visual comparisons, then introduce the crocodile and the comparison signs.",
-            "After practising with pairs of numbers, choose numbers to complete comparisons, put them in order and compare real objects."
-          ]
-        },
-        "sl": {
-          "description": "Primerjaj količine in števila, izberi in nariši znake za primerjanje, razvrsti števila ter v vsakdanjih prizorih ugotovi, ali je dovolj za vse.",
-          "goals": [
-            "Prepoznati, v kateri skupini je predmetov več, manj ali enako.",
-            "Prebrati, izbrati in narisati primerjalni znak.",
-            "Razvrstiti števila in primerjati količine v vsakdanjih situacijah.",
-            "Povezati predmete po parih in pojasniti, ali česa zmanjka ali kaj ostane."
-          ],
-          "finalGoal": "Otrok primerja prvo število z drugim, izbere pravilen znak in primerjavo pojasni z besedami.",
-          "flow": [
-            "Začnite s primerjanjem na oko, nato uvedite krokodila in primerjalne znake.",
-            "Po vaji s pari števil naj otrok poišče ustrezno število, razvrsti števila in primerja predmete."
-          ]
-        }
-      },
-      "description": "Режимы сравнения количеств и чисел: зрительный выбор большей стороны, знакомство со знаками <, > и =, рисование и постановка знака, сравнение чисел в заданном порядке, подбор числа по условию и задачи с персонажами и предметами, включая «Всем хватает?» — сопоставление один к одному в жизни. Контрольные по сравнению — в теме «Листы по математике».",
-      "goals": [
-        "Различать, где больше, меньше или поровну, сначала без знака, затем в числовой записи.",
-        "Выбирать или рисовать знак между числами и проговаривать отношение первого числа ко второму.",
-        "Подбирать число по условию, упорядочивать несколько чисел и сравнивать количество предметов у персонажей.",
-        "Сопоставлять один к одному в бытовой ситуации и называть, кому не хватает или что лишнее."
-      ],
-      "finalGoal": "Ребёнок сравнивает два числа в заданном порядке, ставит верный знак и объясняет результат фразой «первое число больше, меньше или равно второму».",
-      "flow": [
-        "Начните со зрительного сравнения без символов; затем введите знак и его направление.",
-        "После работы с готовыми парами переходите к подбору числа, упорядочиванию и сюжетным заданиям."
-      ],
-      "text": "Режимы сравнения количеств и чисел: зрительный выбор большей стороны, знакомство со знаками <, > и =, рисование и постановка знака, сравнение чисел в заданном порядке, подбор числа по условию и задачи с персонажами и предметами, включая «Всем хватает?» — сопоставление один к одному в жизни. Контрольные по сравнению — в теме «Листы по математике»."
-    },
-    "copyHash": "9a7ae7a09215e99a"
+    "title": "Сравнение"
   },
   "modes": [
     {
@@ -73,19 +11,7 @@
       "type": "compare_visual",
       "evaluation": "auto",
       "defaultCardId": "compare_easy",
-      "ui": {
-        "title": "1. Сравни и нажми. Без знака",
-        "instruction": {
-          "ru": "Нажми на сторону, где больше",
-          "en": "Tap the side with more",
-          "sl": "Pritisni na stran, kjer je več pik"
-        },
-        "goal": {
-          "ru": "Ребёнок зрительно различает больше, меньше и равно без опоры на знак сравнения.",
-          "en": "The child recognises which group has more, fewer or the same number of items by looking or matching dots.",
-          "sl": "Otrok s primerjanjem na pogled ali povezovanjem pik ugotovi, v kateri skupini je predmetov več, manj ali enako."
-        }
-      },
+      "ui": { "title": "1. Сравни и нажми. Без знака", "instruction": "Нажми на сторону, где больше" },
       "methodology": {
         "text": "Первая ступень: ребёнок сравнивает количества и нажимает на сторону, где больше, — без знаков. Варианты идут по порядку. «Пары»: ребёнок соединяет точки по одной с каждой стороны; где остались лишние — там больше, лишних нет — поровну. Считать не нужно, поэтому пары работают даже при разнице в одну точку. «Точки»: сравнение на глаз, только при большой разнице. «Точки + цифра»: связываем количество с числом, до 20. «Только цифры»: мостик ко второй ступени. В «Точках» и «Точках + цифра» точки можно класть рядами, вразброс или ловушкой. Вразброс количество уже не угадать по узору. Ловушка проверяет сохранение количества: где точек меньше, они бывают крупнее и разбросаны шире, и ребёнок должен выбирать по количеству, а не по тому, где «больше краски».",
         "tips": [
@@ -95,53 +21,17 @@
           "«Точки + цифра» связывают количество с числом: пусть ребёнок посчитает точки и сверит с цифрой. Здесь можно идти до 20.",
           "«Только цифры» — переход к ступени 2 «Крокодил»: количество уже не нарисовано, его надо представить по цифре.",
           "Используйте указательный жест: сначала пусть покажет пальцем, где больше, и только потом нажимает.",
-          "«Как лежат точки»: Рядами → Вразброс → Ловушка. Вразброс давайте, когда ряды даются легко. Ловушку — когда вразброс ребёнок отвечает уверенно. В ловушке подвох в половине заданий, в том числе «поровну», которое выглядит неравным; кнопка «поровну» включается сама. После ошибки точки встают в ряды одного размера, и повтор идёт рядами: проговорите вместе, где на самом деле больше."
+        "«Как лежат точки»: Рядами → Вразброс → Ловушка. Вразброс давайте, когда ряды даются легко. Ловушку — когда вразброс ребёнок отвечает уверенно. В ловушке подвох в половине заданий, в том числе «поровну», которое выглядит неравным; кнопка «поровну» включается сама. После ошибки точки встают в ряды одного размера, и повтор идёт рядами: проговорите вместе, где на самом деле больше."
         ],
         "duration": "3–5 мин"
-      },
-      "contentKeys": [
-        "relation.less",
-        "relation.equal",
-        "relation.more",
-        "equal",
-        "verdict.less",
-        "verdict.equal",
-        "verdict.more",
-        "visual.left.numbers",
-        "visual.right.numbers",
-        "visual.left.dots",
-        "visual.right.dots",
-        "visual.numbers.more",
-        "visual.numbers.less",
-        "visual.pairing.more",
-        "visual.pairing.less",
-        "visual.dots.more",
-        "visual.dots.less",
-        "visual.dots_numbers.more",
-        "visual.dots_numbers.less",
-        "visual.equal.numbers",
-        "visual.equal.dots"
-      ],
-      "params": {}
+      }
     },
     {
       "id": "compare_sign",
       "type": "compare_sign",
       "evaluation": "auto",
       "defaultCardId": "compare_medium",
-      "ui": {
-        "title": "2. Вводим знак — Крокодил",
-        "instruction": {
-          "ru": "Нажми на большее число",
-          "en": "Tap the greater number",
-          "sl": "Pritisni na večje število"
-        },
-        "goal": {
-          "ru": "Ребёнок связывает знак с большим числом и понимает направление раскрытия знака.",
-          "en": "The child learns how a comparison sign points towards the smaller number and opens towards the greater one.",
-          "sl": "Otrok razume, da konica znaka kaže proti manjšemu številu, odprti del pa proti večjemu."
-        }
-      },
+      "ui": { "title": "2. Вводим знак — Крокодил", "instruction": "Нажми на большее число" },
       "methodology": {
         "text": "Вторая ступень: вводим знак через образ крокодила. Пасть открыта к большему числу, острый уголок смотрит на меньшее. Раскрытая пасть крокодила по форме похожа на знак. Фраза после ответа читает запись слева направо: «3 < 7» — «три меньше семи». Так ребёнок сразу учится не только находить большее, но и читать знак.",
         "tips": [
@@ -152,60 +42,21 @@
           "При ошибке не подсказывайте сразу ответ: спросите «Где больше?» и дайте сравнить ещё раз."
         ],
         "duration": "3–5 мин"
-      },
-      "contentKeys": [
-        "relation.less",
-        "relation.equal",
-        "relation.more",
-        "equal",
-        "verdict.less",
-        "verdict.equal",
-        "verdict.more",
-        "croc.more",
-        "croc.less",
-        "croc.equal",
-        "croc.tip.more.start",
-        "croc.tip.more.end",
-        "croc.tip.less.start",
-        "croc.tip.less.end"
-      ],
-      "params": {}
+      }
     },
     {
       "id": "compare_evaluate",
       "type": "compare_evaluate",
       "evaluation": "auto",
       "defaultCardId": "compare_hard",
-      "ui": {
-        "title": "3. Сравни и поставь знак",
-        "instruction": {
-          "ru": "Поставь правильный знак между числами",
-          "en": "Put the correct sign between the numbers",
-          "sl": "Med števili postavi pravilen znak"
-        },
-        "goal": {
-          "ru": "Ребёнок самостоятельно сравнивает пару чисел и узнаёт нужный знак среди трёх — уже без крокодила; направление знака зависит от того, какое число стоит слева.",
-          "en": "The child compares the numbers in order and chooses the correct sign independently.",
-          "sl": "Otrok primerja števili v danem vrstnem redu in sam izbere pravilen znak."
-        }
-      },
+      "ui": { "title": "3. Сравни и поставь знак", "instruction": "Поставь правильный знак между числами" },
       "params": {
         "style": {
           "type": "enum",
-          "values": [
-            "sign",
-            "verbal"
-          ],
-          "labels": {
-            "ru": {
-              "sign": "Символы < = >",
-              "verbal": "Слова Больше / Меньше / Равно"
-            }
-          },
+          "values": ["sign", "verbal"],
+          "labels": { "ru": { "sign": "Символы < = >", "verbal": "Слова Больше / Меньше / Равно" } },
           "default": "sign",
-          "label": {
-            "ru": "Тип ответа"
-          }
+          "label": { "ru": "Тип ответа" }
         }
       },
       "methodology": {
@@ -217,50 +68,14 @@
           "Следующая ступень «Нарисуй знак»: ребёнок, который уже узнаёт знак среди трёх, пишет его сам. После неё «Сравни первое и второе» добавит чтение записи вслух полной фразой."
         ],
         "duration": "5–10 мин"
-      },
-      "contentKeys": [
-        "relation.less",
-        "relation.equal",
-        "relation.more",
-        "equal",
-        "verdict.less",
-        "verdict.equal",
-        "verdict.more",
-        "croc.tip.more.start",
-        "croc.tip.more.end",
-        "croc.tip.less.start",
-        "croc.tip.less.end",
-        "evaluate.prompt",
-        "first.prompt",
-        "first.short",
-        "first.label",
-        "second.label",
-        "place.hundreds",
-        "place.tens",
-        "place.ones",
-        "place.noHundreds",
-        "place.same",
-        "place.different"
-      ]
+      }
     },
     {
       "id": "compare_draw_sign",
       "type": "compare_draw_sign",
       "evaluation": "auto",
       "defaultCardId": "compare_hard",
-      "ui": {
-        "title": "4. Нарисуй знак",
-        "instruction": {
-          "ru": "Нарисуй правильный знак пальцем",
-          "en": "Draw the correct sign with your finger",
-          "sl": "S prstom nariši pravilen znak"
-        },
-        "goal": {
-          "ru": "Ребёнок уже узнаёт знак среди трёх, а теперь воспроизводит его сам — рисует пальцем.",
-          "en": "The child recalls the correct comparison sign and draws it independently.",
-          "sl": "Otrok se spomni pravilnega primerjalnega znaka in ga sam nariše."
-        }
-      },
+      "ui": { "title": "4. Нарисуй знак", "instruction": "Нарисуй правильный знак пальцем" },
       "methodology": {
         "text": "Четвёртая ступень: ребёнок уже узнаёт знак среди трёх, теперь пишет его сам — пальцем на экране. Сначала узнавание, потом воспроизведение: так рисовать легче, и ребёнок рисует знак, который уже понимает. Моторное воспроизведение укрепляет память знака и готовит руку к письму. Хорошо работает на планшете.",
         "tips": [
@@ -271,51 +86,16 @@
           "При нарушениях мелкой моторики допустимо сначала помочь рукой ребёнка один-два раза, потом отпустить."
         ],
         "duration": "2–4 мин"
-      },
-      "contentKeys": [
-        "relation.less",
-        "relation.equal",
-        "relation.more",
-        "equal",
-        "verdict.less",
-        "verdict.equal",
-        "verdict.more",
-        "croc.tip.more.start",
-        "croc.tip.more.end",
-        "croc.tip.less.start",
-        "croc.tip.less.end",
-        "draw.prompt",
-        "draw.retry",
-        "draw.area"
-      ],
-      "params": {}
+      }
     },
     {
       "id": "compare_first_number",
       "type": "compare_first_number",
       "evaluation": "auto",
       "defaultCardId": "compare_medium",
-      "ui": {
-        "title": "5. Сравни первое и второе",
-        "instruction": {
-          "ru": "Сравни первое число со вторым",
-          "en": "Compare the first number with the second",
-          "sl": "Primerjaj prvo število z drugim"
-        },
-        "goal": {
-          "ru": "Ребёнок сравнивает числа в заданном порядке — первое со вторым, как в математической записи, — проговаривая отношение вслух полной фразой в медленном темпе.",
-          "en": "The child compares the first number with the second and explains the comparison in a full sentence.",
-          "sl": "Otrok primerja prvo število z drugim in primerjavo pojasni s celo povedjo."
-        }
-      },
+      "ui": { "title": "5. Сравни первое и второе", "instruction": "Сравни первое число со вторым" },
       "params": {
-        "showLabels": {
-          "type": "boolean",
-          "default": true,
-          "label": {
-            "ru": "Подписи «Первое» и «Второе»"
-          }
-        }
+        "showLabels": { "type": "boolean", "default": true, "label": { "ru": "Подписи «Первое» и «Второе»" } }
       },
       "methodology": {
         "text": "Мостик к настоящему математическому оперированию: ребёнок читает запись вслух как отношение первого числа ко второму — так, как она записана, слева направо, а не просто ищет, где больше. Ребёнок проговаривает это отношение вслух полной фразой в медленном темпе, прежде чем перейти к следующему примеру — пауза закрепляет фразу «Три меньше семи» в самостоятельной речи ребёнка.",
@@ -326,60 +106,21 @@
           "Используйте эту ступень после «Нарисуй знак», когда сам знак уже даётся уверенно — здесь добавляется чтение записи «первое, затем второе» и обязательное проговаривание вслух. После ошибки над примером появляется напоминание про крокодила; фраза и знак показываются только после верного ответа."
         ],
         "duration": "5–8 мин"
-      },
-      "contentKeys": [
-        "relation.less",
-        "relation.equal",
-        "relation.more",
-        "equal",
-        "verdict.less",
-        "verdict.equal",
-        "verdict.more",
-        "croc.tip.more.start",
-        "croc.tip.more.end",
-        "croc.tip.less.start",
-        "croc.tip.less.end",
-        "first.prompt",
-        "first.short",
-        "first.label",
-        "second.label"
-      ]
+      }
     },
     {
       "id": "compare_apply",
       "type": "compare_apply",
       "evaluation": "auto",
       "defaultCardId": "compare_hard",
-      "ui": {
-        "title": "6. Применяем сравнение",
-        "instruction": {
-          "ru": "Выбери число или расставь по порядку",
-          "en": "Choose a number or put the numbers in order",
-          "sl": "Izberi število ali razvrsti števila po vrsti"
-        },
-        "goal": {
-          "ru": "Ребёнок применяет сравнение активно: сам называет число, подходящее под условие, или упорядочивает несколько чисел — вместо того чтобы просто оценивать готовую пару.",
-          "en": "The child finds a number that makes a comparison true or orders several numbers by size.",
-          "sl": "Otrok poišče število, ki ustreza pogoju, ali razvrsti več števil po velikosti."
-        }
-      },
+      "ui": { "title": "6. Применяем сравнение", "instruction": "Выбери число или расставь по порядку" },
       "params": {
         "taskType": {
           "type": "enum",
-          "values": [
-            "generate",
-            "order"
-          ],
-          "labels": {
-            "ru": {
-              "generate": "Выбери число",
-              "order": "Расставь по порядку"
-            }
-          },
+          "values": ["generate", "order"],
+          "labels": { "ru": { "generate": "Выбери число", "order": "Расставь по порядку" } },
           "default": "generate",
-          "label": {
-            "ru": "Тип задания"
-          }
+          "label": { "ru": "Тип задания" }
         }
       },
       "methodology": {
@@ -388,96 +129,27 @@
           "Используйте после «Сравни и поставь знак» и «Сравни первое и второе» — здесь оба навыка объединяются в самостоятельное действие.",
           "«Выбери число»: если ребёнок выбирает число не в ту сторону (меньше вместо больше), не поправляйте сразу — пусть увидит тряску и попробует ещё раз. Если трудно, нажмите «Подсказка»: сначала появится клин с отмеченным числом из задания. Ребёнок ведёт ползунок, числа плиток оставляют флажки, и видно, какие из них по толстую сторону от отметки (больше), а какие по тонкую (меньше). Если и это не помогло, «Ещё подсказка»: у каждой плитки можно нарисовать знак и проверить её. Звёзды при этом не сгорают. После верного ответа прочитайте запись вслух: «Девять больше шести».",
           "«Расставь по порядку»: начинайте с трёх чисел; когда ребёнок уверенно упорядочивает тройки, сначала поднимайте уровень (диапазон чисел), а количество чисел (до пяти) добавляйте последним.",
-          "«Расставь по порядку», подсказка-клин: шкала сужается к меньшим числам и расширяется к большим, а число над ползунком растёт вместе с величиной. Клин повёрнут как ступеньки. Пусть ребёнок проведёт ползунок по клину: каждое число из лотка, мимо которого он прошёл, оставит зелёный флажок. Потом спросите, какой флажок ближе к узкому концу, и пусть он сам перетащит числа. Подсказка ничего не ставит за ребёнка."
+        "«Расставь по порядку», подсказка-клин: шкала сужается к меньшим числам и расширяется к большим, а число над ползунком растёт вместе с величиной. Клин повёрнут как ступеньки. Пусть ребёнок проведёт ползунок по клину: каждое число из лотка, мимо которого он прошёл, оставит зелёный флажок. Потом спросите, какой флажок ближе к узкому концу, и пусть он сам перетащит числа. Подсказка ничего не ставит за ребёнка."
         ],
         "duration": "5–8 мин"
-      },
-      "contentKeys": [
-        "relation.less",
-        "relation.equal",
-        "relation.more",
-        "equal",
-        "verdict.less",
-        "verdict.equal",
-        "verdict.more",
-        "draw.area",
-        "apply.choose",
-        "apply.order",
-        "apply.more",
-        "apply.less",
-        "apply.drag",
-        "hint.show",
-        "hint.more",
-        "hint.hide",
-        "wedge.label"
-      ]
+      }
     },
     {
       "id": "compare_test",
       "type": "compare_evaluate",
       "evaluation": "auto",
       "defaultCardId": "compare_hard",
-      "ui": {
-        "title": "7. Контрольная работа",
-        "instruction": {
-          "ru": "Реши примеры один за другим",
-          "en": "Solve the comparisons one at a time",
-          "sl": "Primerjave reši eno za drugo"
-        },
-        "goal": {
-          "ru": "Ребёнок без подсказок и похвалы по ходу решает лист примеров — смесь всех ступеней до выбранного числа, с «равно» и ловушками; итог показывает, какие примеры решены с первого раза.",
-          "en": "The child compares the numbers on the sheet independently and can see which comparisons were correct on the first attempt.",
-          "sl": "Otrok samostojno reši primerjave na listu in vidi, katere je pravilno rešil v prvem poskusu."
-        }
-      },
+      "ui": { "title": "7. Контрольная работа", "instruction": "Реши примеры один за другим" },
       "params": {
         "style": {
           "type": "enum",
-          "values": [
-            "sign",
-            "verbal"
-          ],
-          "labels": {
-            "ru": {
-              "sign": "Символы < = >",
-              "verbal": "Слова Больше / Меньше / Равно"
-            }
-          },
+          "values": ["sign", "verbal"],
+          "labels": { "ru": { "sign": "Символы < = >", "verbal": "Слова Больше / Меньше / Равно" } },
           "default": "sign",
-          "label": {
-            "ru": "Тип ответа"
-          }
+          "label": { "ru": "Тип ответа" }
         },
-        "testRange": {
-          "type": "enum",
-          "values": [
-            10,
-            20,
-            100,
-            1000
-          ],
-          "labels": {
-            "ru": {
-              "10": "до 10",
-              "20": "до 20",
-              "100": "до 100",
-              "1000": "до 1000"
-            }
-          },
-          "default": 20,
-          "label": {
-            "ru": "Числа до"
-          }
-        },
-        "examplesCount": {
-          "type": "number",
-          "min": 4,
-          "max": 10,
-          "default": 8,
-          "label": {
-            "ru": "Примеров в контрольной"
-          }
-        }
+        "testRange": { "type": "enum", "values": [10, 20, 100, 1000], "labels": { "ru": { "10": "до 10", "20": "до 20", "100": "до 100", "1000": "до 1000" } }, "default": 20, "label": { "ru": "Числа до" } },
+        "examplesCount": { "type": "number", "min": 4, "max": 10, "default": 8, "label": { "ru": "Примеров в контрольной" } }
       },
       "methodology": {
         "text": "Финальная проверка: каждый лист — отдельная контрольная. Ребёнок решает примеры подряд без похвалы после каждого, как на настоящей контрольной. На листе смесь всех ступеней до выбранного числа: в контрольной «до 100» есть и примеры до 10 и до 20, а больше всего — двузначных. На каждом листе есть пары на «равно»; с «до 100» — ловушки вроде 47 и 74, с «до 1000» — ловушки разрядов (305 и 350, 99 и 100). Неверный знак не принимается, ребёнок исправляет его сам. В конце на листе итог: зелёным — решённые с первого раза, жёлтым — исправленные, и строка «С первого раза: 7 из 8». После нажатия — следующий лист; занятие идёт, пока не набрана награда или взрослый его не завершит.",
@@ -487,41 +159,14 @@
           "Не хвалите и не подсказывайте по ходу — дайте закончить лист. Разберите жёлтые строки после итога: какой это был пример и в чём ошибка (направление знака, «равно», разряды)."
         ],
         "duration": "5–10 мин"
-      },
-      "contentKeys": [
-        "relation.less",
-        "relation.equal",
-        "relation.more",
-        "equal",
-        "verdict.less",
-        "verdict.equal",
-        "verdict.more",
-        "evaluate.prompt",
-        "first.prompt",
-        "first.short",
-        "first.label",
-        "test.firstTry",
-        "test.score"
-      ]
+      }
     },
     {
       "id": "compare_real_life",
       "type": "compare_real_life",
       "evaluation": "auto",
       "defaultCardId": "compare_medium",
-      "ui": {
-        "title": "8. Сравни в жизни",
-        "instruction": {
-          "ru": "У кого больше?",
-          "en": "Who has more?",
-          "sl": "Kdo ima več?"
-        },
-        "goal": {
-          "ru": "Ребёнок переносит навык сравнения в бытовую ситуацию с персонажами и предметами, проговаривая полную фразу о том, у кого больше.",
-          "en": "The child compares quantities in a familiar situation and explains who has more, fewer or the same amount.",
-          "sl": "Otrok primerja količine v znanem prizoru in pove, kdo ima česa več, manj ali enako."
-        }
-      },
+      "ui": { "title": "8. Сравни в жизни", "instruction": "У кого больше?" },
       "methodology": {
         "text": "Перенос навыка в реальную коммуникацию: вместо абстрактных чисел или точек — картинка из жизни (у Пети и Маши яблоки в вазах, пуговицы на рубашке и на пальто, в двух поездах вагоны). Числа не написаны: ребёнок смотрит и пересчитывает сам, а потом нажимает на имя того, у кого больше, или «Поровну». На каждой картинке предметы пересчитаны вручную, так что ответ ребёнка, который честно посчитал, всегда совпадает с правильным. После ответа ребёнок обязательно проговаривает (или слушает, а потом повторяет) полную фразу — «У Маши больше яблок, чем у Пети». Самая трудная часть режима — опция «Всем хватает?»: через одну идут карточки, где ребёнок на глаз отвечает, всем ли хватает («Всем детям хватает стульев?» — «Хватает / Не хватает»). Если ответ неверный, он проверяет себя — даёт каждому по предмету и видит, кому не хватило, — и отвечает ещё раз. Затем ребёнок отвечает, почему: над кнопками «Потому что…», а кнопки его продолжают — «…детей больше», «…стульев больше», «…детей и стульев поровну». Верный ответ всегда один и складывается в предложение «Потому что детей больше». Текста-вывода на экране нет: проговаривает взрослый. Это капстоун лестницы: не проверка нового навыка, а его применение в ситуации, где сравнение действительно нужно в жизни.",
         "tips": [
@@ -532,252 +177,12 @@
           "«Всем хватает?»: включайте, когда сцены идут уверенно. Ребёнок отвечает на глаз; расставлять предметы приходится только после неверного ответа — это проверка, а не обязательный шаг. После выбора «почему» проговорите вместе полной фразой: «Морковок не хватает, потому что кроликов больше, чем морковок» — Синонимов вроде «морковок меньше» в кнопках нет намеренно: верный ответ один, так проще ребёнку с РАС; «меньше» можно проговорить устно, когда ответ уже дан. Если ребёнок выбрал «Кроликов меньше», а не хватает — пусть посмотрит на тех, кто остался без морковки. «Кого больше» говорим, только когда обе стороны живые (кошки и собаки); если хоть одна сторона — предметы, «чего больше»."
         ],
         "duration": "5–10 мин"
-      },
-      "contentKeys": [
-        "relation.less",
-        "relation.equal",
-        "relation.more",
-        "equal",
-        "verdict.less",
-        "verdict.equal",
-        "verdict.more",
-        "enough.character",
-        "enough.object",
-        "enough.because",
-        "enough.why",
-        "enough.check",
-        "enough.yes",
-        "enough.no",
-        "scene.item.apples",
-        "scene.item.candies",
-        "scene.item.cars",
-        "scene.item.balloons",
-        "scene.item.pencils",
-        "scene.item.water",
-        "scene.item.porridge",
-        "scene.item.legs",
-        "scene.item.windows",
-        "scene.item.petals",
-        "scene.item.train",
-        "scene.item.floors",
-        "scene.item.stairs",
-        "scene.item.sails",
-        "scene.item.buttons",
-        "scene.item.wings",
-        "scene.question.who.more",
-        "scene.question.who.less",
-        "scene.question.what.more",
-        "scene.question.what.less",
-        "scene.question.where.more",
-        "scene.question.where.less",
-        "scene.question.mass.more",
-        "scene.question.mass.less",
-        "scene.verdict.more.short",
-        "scene.verdict.less.short",
-        "scene.verdict.more.item",
-        "scene.verdict.less.item",
-        "scene.verdict.more.full",
-        "scene.verdict.less.full",
-        "scene.verdict.mass.more.short",
-        "scene.verdict.mass.less.short",
-        "scene.verdict.mass.more.item",
-        "scene.verdict.mass.less.item",
-        "scene.verdict.mass.more.full",
-        "scene.verdict.mass.less.full",
-        "scene.verdict.equal.short",
-        "scene.verdict.equal.item",
-        "scene.verdict.equal.full",
-        "scene.verdict.mass.equal.item",
-        "scene.verdict.mass.equal.full",
-        "enough.chairs.who",
-        "enough.chairs.thing",
-        "enough.chairs.prompt",
-        "enough.chairs.match",
-        "enough.cups.who",
-        "enough.cups.thing",
-        "enough.cups.prompt",
-        "enough.cups.match",
-        "enough.dogs.who",
-        "enough.dogs.thing",
-        "enough.dogs.prompt",
-        "enough.dogs.match",
-        "enough.rabbits.who",
-        "enough.rabbits.thing",
-        "enough.rabbits.prompt",
-        "enough.rabbits.match",
-        "enough.cars.who",
-        "enough.cars.thing",
-        "enough.cars.prompt",
-        "enough.cars.match",
-        "enough.hats.who",
-        "enough.hats.thing",
-        "enough.hats.prompt",
-        "enough.hats.match",
-        "enough.question.yes",
-        "enough.question.no",
-        "enough.reason.whoMore",
-        "enough.reason.thingMore",
-        "enough.reason.same",
-        "scene.name.apples_petya_masha.a",
-        "scene.name.apples_petya_masha.b",
-        "scene.name.apples_lyosha_ksyusha.a",
-        "scene.name.apples_lyosha_ksyusha.b",
-        "scene.name.candies_kostya_anya.a",
-        "scene.name.candies_kostya_anya.b",
-        "scene.name.candies_roma_nastya.a",
-        "scene.name.candies_roma_nastya.b",
-        "scene.name.cars_vanya_sonya.a",
-        "scene.name.cars_vanya_sonya.b",
-        "scene.name.cars_tima_vika.a",
-        "scene.name.cars_tima_vika.b",
-        "scene.name.balloons_dima_kira.a",
-        "scene.name.balloons_dima_kira.b",
-        "scene.name.balloons_seva_polina.a",
-        "scene.name.balloons_seva_polina.b",
-        "scene.name.pencils_egor_ira.a",
-        "scene.name.pencils_egor_ira.b",
-        "scene.name.pencils_maxim_liza.a",
-        "scene.name.pencils_maxim_liza.b",
-        "scene.name.water_artem_dasha.a",
-        "scene.name.water_artem_dasha.b",
-        "scene.name.water_grisha_lyuba.a",
-        "scene.name.water_grisha_lyuba.b",
-        "scene.name.porridge_matvey_vera.a",
-        "scene.name.porridge_matvey_vera.b",
-        "scene.name.porridge_styopa_olya.a",
-        "scene.name.porridge_styopa_olya.b",
-        "scene.name.apples_kirill_alisa.a",
-        "scene.name.apples_kirill_alisa.b",
-        "scene.name.candies_misha_yulya.a",
-        "scene.name.candies_misha_yulya.b",
-        "scene.name.cars_danil_zlata.a",
-        "scene.name.cars_danil_zlata.b",
-        "scene.name.balloons_rodion_alina.a",
-        "scene.name.balloons_rodion_alina.b",
-        "scene.name.pencils_nikita_sofia.a",
-        "scene.name.pencils_nikita_sofia.b",
-        "scene.name.water_bogdan_marina.a",
-        "scene.name.water_bogdan_marina.b",
-        "scene.name.porridge_ilya_milana.a",
-        "scene.name.porridge_ilya_milana.b",
-        "scene.name.legs_boy_dog.a",
-        "scene.name.legs_boy_dog.b",
-        "scene.name.windows_house_building.a",
-        "scene.name.windows_house_building.b",
-        "scene.name.petals_tulip_daisy.a",
-        "scene.name.petals_tulip_daisy.b",
-        "scene.name.train_cars_equal.a",
-        "scene.name.train_cars_equal.b",
-        "scene.name.floors_cottage_skyscraper.a",
-        "scene.name.floors_cottage_skyscraper.b",
-        "scene.name.stairs_small_tall.a",
-        "scene.name.stairs_small_tall.b",
-        "scene.name.sails_boat_ship.a",
-        "scene.name.sails_boat_ship.b",
-        "scene.name.buttons_shirt_coat.a",
-        "scene.name.buttons_shirt_coat.b",
-        "scene.name.wings_bird_butterfly.a",
-        "scene.name.wings_bird_butterfly.b"
-      ],
-      "params": {}
+      }
     }
   ],
   "cards": [
-    {
-      "id": "compare_easy",
-      "conceptId": "compare_easy",
-      "primary": true,
-      "label": "Ступень 1 — наглядное сравнение"
-    },
-    {
-      "id": "compare_medium",
-      "conceptId": "compare_medium",
-      "primary": true,
-      "label": "Ступень 2 — знак «Крокодил»"
-    },
-    {
-      "id": "compare_hard",
-      "conceptId": "compare_hard",
-      "primary": true,
-      "label": "Ступень 3–6 — знак и самостоятельная оценка"
-    }
-  ],
-  "languageContract": {
-    "schemaVersion": 1,
-    "ui": {
-      "ru": "ui/ru.json",
-      "en": "ui/en.json",
-      "sl": "ui/sl.json"
-    },
-    "packages": {
-      "ru": {
-        "packageId": "comparison.ru",
-        "version": "1.0.0",
-        "file": "content/ru.json",
-        "modeIds": [
-          "compare_visual",
-          "compare_sign",
-          "compare_evaluate",
-          "compare_draw_sign",
-          "compare_first_number",
-          "compare_apply",
-          "compare_test",
-          "compare_real_life"
-        ],
-        "audio": "none",
-        "download": {
-          "url": "./decks/languages/comparison/ru_v1.0.0.zip",
-          "bytes": 2967,
-          "sha256": "68dd870dab6fd4d16e839297541fa4b1f6962795f371bd698f11ea56837a5601"
-        }
-      },
-      "en": {
-        "packageId": "comparison.en",
-        "version": "1.0.0",
-        "file": "content/en.json",
-        "modeIds": [
-          "compare_visual",
-          "compare_sign",
-          "compare_evaluate",
-          "compare_draw_sign",
-          "compare_first_number",
-          "compare_apply",
-          "compare_test",
-          "compare_real_life"
-        ],
-        "audio": "none",
-        "download": {
-          "url": "./decks/languages/comparison/en_v1.0.0.zip",
-          "bytes": 2513,
-          "sha256": "011cd2f001092e4c41a6fad664938eec3e61323ea640ba845649cb3fe634d41a"
-        }
-      },
-      "sl": {
-        "packageId": "comparison.sl",
-        "version": "1.0.0",
-        "file": "content/sl.json",
-        "modeIds": [
-          "compare_visual",
-          "compare_sign",
-          "compare_evaluate",
-          "compare_draw_sign",
-          "compare_first_number",
-          "compare_apply",
-          "compare_test",
-          "compare_real_life"
-        ],
-        "audio": "none",
-        "download": {
-          "url": "./decks/languages/comparison/sl_v1.0.0.zip",
-          "bytes": 2645,
-          "sha256": "364ed630348ecbf0217ebb0ea25061e0c89219920c055808faa1851a0ae2836e"
-        }
-      }
-    },
-    "selectionScope": "topic",
-    "delivery": {
-      "version": 1,
-      "coreUrl": "./decks/comparison_v2.58.0.zip"
-    }
-  }
+    { "id": "compare_easy",   "conceptId": "compare_easy",   "primary": true, "label": "Ступень 1 — наглядное сравнение" },
+    { "id": "compare_medium", "conceptId": "compare_medium", "primary": true, "label": "Ступень 2 — знак «Крокодил»" },
+    { "id": "compare_hard",   "conceptId": "compare_hard",   "primary": true, "label": "Ступень 3–6 — знак и самостоятельная оценка" }
+  ]
 }

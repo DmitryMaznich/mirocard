@@ -16,7 +16,6 @@ import TopicLanguageDialog from "./TopicLanguageDialog.jsx";
 import { importTopicArchive } from "./topicArchiveImport.js";
 import ParamsScreen from "@/features/session/ParamsScreen.jsx";
 import { resolveModeSelection, buildGeneratedSessionState } from "@/features/session/useSessionEngine";
-import { importTopic } from "@/topics/topicLoader";
 
 vi.mock("@/core/syncApi", () => ({ pushOp: vi.fn(), flushQueue: vi.fn() }));
 vi.mock("@/features/timer/TimerContext", () => ({ useTimer: () => ({ markSessionStart: vi.fn() }) }));
@@ -81,39 +80,6 @@ it("downloads only the selected language and reuses core and each cached package
   const offline = await installTopicLanguage(entry, "sl", "1.0.2676");
   expect(fetchMock).not.toHaveBeenCalled();
   expect(remainingDownloadBytes(offline, entry.languageDownload, "sl")).toBe(0);
-});
-
-it("updates the public Comparison topic in place and starts existing learner settings in English", async () => {
-  const comparison = catalog.decks.find((deck) => deck.id === "comparison");
-  const old = await readFile(resolve("public/decks/comparison_v2.57.1.zip"));
-  const existing = await importTopic(db, old, "1.1.365");
-  const link = { params: { level: 4, question: "less" } };
-  await dbModule.kv.set(db, "studentTopicLinks", { one_comparison: link });
-  const files = [comparison.languageDownload.core, comparison.languageDownload.languages.en];
-  for (const { url } of files) archives.set(url.slice(1), await readFile(resolve("public", url.slice(2))));
-
-  await expect(importTopic(db, archives.get(comparison.url.slice(1)), "1.1.365"))
-    .rejects.toMatchObject({ code: "app_too_old", minAppVersion: "1.1.366" });
-  const installed = await installTopicLanguage(comparison, "en", "1.1.366");
-  expect(urls()).toEqual(files.map(({ url }) => url.slice(1)));
-  expect(installed.meta.id).toBe(existing.meta.id);
-  expect(installed.modes.map(({ id }) => id)).toEqual(existing.modes.map(({ id }) => id));
-  expect(Object.keys(installed.languageResources.content)).toEqual(["en"]);
-  expect(await dbModule.kv.get(db, "studentTopicLinks")).toEqual({ one_comparison: link });
-  expect(await dbModule.topics.getFile(db, "comparison", "media/scenes/apples_petya_masha.jpg")).not.toBeNull();
-
-  const mode = installed.modes.find(({ id }) => id === "compare_sign");
-  expect(mode.ui.title).toMatchObject({ en: "2. Meet the crocodile", sl: "2. Spoznaj krokodila" });
-  expect(mode.methodology.text.sl).toContain("krokodilom");
-  const selected = resolveModeSelection(installed, mode, { ...link, params: { ...link.params, topicContentLanguage: "en" } }, false, null);
-  const session = buildGeneratedSessionState({ topicRecord: installed, mode, link, activeStudentId: "one", activeTopicId: comparison.id, ...selected });
-  expect(session.statistics.conditions.languageContext.contentLanguage).toBe("en");
-  expect(session.tasks[0]).toMatchObject({ ask: "less", instruction: "Tap the smaller number" });
-
-  const rollback = await importTopic(db, old, "1.1.366");
-  expect(rollback.meta).toMatchObject({ id: "comparison", version: existing.meta.version });
-  expect(rollback.languageContract).toBeUndefined();
-  expect(await dbModule.kv.get(db, "studentTopicLinks")).toEqual({ one_comparison: link });
 });
 
 for (const ui of ["ru", "sl"]) {
