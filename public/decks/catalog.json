@@ -887,14 +887,14 @@
     },
     {
       "id": "word_problems",
-      "version": "0.11.0",
+      "version": "0.11.1",
       "title": {
         "ru": "Задачи"
       },
       "description": {
         "ru": "Текстовые задачи в пределах 5 или 10, четыре режима по тому, что неизвестно: «Сколько стало?», «Сколько всего?», «Как изменилось?», «Сколько было?»; у каждого — шкала сложности, лишнее число, ответ словом."
       },
-      "url": "./decks/word_problems_v0.11.0.zip",
+      "url": "./decks/word_problems_v0.11.1.zip",
       "renderer": "word_problems",
       "status": "individual",
       "assignedOnly": true,

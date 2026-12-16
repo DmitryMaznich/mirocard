@@ -191,6 +191,17 @@ describe("word_problems renderer", () => {
     expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("6 уток.");
   });
 
+  it("the picture never shows the unknown before the answer", async () => {
+    // «как изменилось», Дима дал: his mat is empty before, the 3 stickers appear as they fly
+    await show({ type: "word_problem_delta", kind: "delta", step: 1, scene: "stickers", op: "+", a: 1, b: 3, x: 6, conceptId: "stickers", cardId: "stickers" });
+    const hidden = [...host.querySelectorAll(".wq-it")].filter(g => g.dataset.b.split(",")[2] === "0");
+    expect(hidden).toHaveLength(3);
+    // «сколько было», уплыли: the outlines of what left show only with the numbers after a wrong answer
+    await show({ type: "word_problem_start", kind: "start", step: 1, scene: "pond", op: "−", a: 6, b: 2, x: 7, conceptId: "pond", cardId: "pond" });
+    expect(host.querySelectorAll(".wq-gh")).toHaveLength(2);
+    expect(host.querySelectorAll(".wq-gh.wq-ghc")).toHaveLength(2);
+  });
+
   it("«Сколько всего?»: two groups, the sign stands by itself on step 1, the sum is the answer", async () => {
     const cb = await show({ type: "word_problem_total", kind: "total", step: 1, scene: "stickers", op: "+", a: 3, b: 4, x: 6, conceptId: "stickers", cardId: "stickers" });
     expect($(".wq-wp-q").textContent.replace(/\s/g, " ")).toBe("Сколько всего наклеек у Иры и Димы?");

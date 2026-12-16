@@ -22,7 +22,9 @@ export function sceneSVG({ scene, op, a, b, kind = "result" }, urls) {
     const [bx, by, bo = 1, br = 0] = from, [ax, ay, ao = 1, ar = 0] = to;
     its.push(`<g class="wq-it" data-a="${ax},${ay},${ao},${ar}" data-b="${bx},${by},${bo},${br}" style="${T(bx, by, br)};opacity:${bo};transition-delay:${n * 0.09}s"><g transform="scale(${k})">${draw}</g></g>`);
   };
-  const gh = ([x, y]) => ghs.push(`<g class="wq-gh" style="${T(x, y)}"><path transform="scale(${k})" d="${sil}" fill="rgba(255,255,255,.45)" stroke="#73807d" stroke-width="1.7" stroke-dasharray="4 3.2" stroke-linejoin="round"/></g>`);
+  // «сколько было»: the outlines of the items that left would let the child count the answer — they show only after a wrong
+  // answer, with the numbers (class wq-ghc)
+  const gh = ([x, y]) => ghs.push(`<g class="wq-gh${kind === "start" ? " wq-ghc" : ""}" style="${T(x, y)}"><path transform="scale(${k})" d="${sil}" fill="rgba(255,255,255,.45)" stroke="#73807d" stroke-width="1.7" stroke-dasharray="4 3.2" stroke-linejoin="round"/></g>`);
   const moved = []; // «как изменилось»: the items that came or went — numbered after a wrong answer
   if (kind === "total") { // two groups at once, nothing moves; a wrong answer numbers them all, the first group first
     const all = S.total.slots ?? (S.transfer ? [...P, ...S.slotsR] : P), [[a0], [b0]] = S.total.zones;
@@ -30,7 +32,8 @@ export function sceneSVG({ scene, op, a, b, kind = "result" }, urls) {
     for (let j = 0; j < b; j++) { it(all[b0 + j], all[b0 + j], 0); finals.push(all[b0 + j]); }
   } else if (S.transfer) {
     const L = P, R = S.slotsR;
-    if (op === "+") { for (let i = 0; i < a; i++) { it(L[i], L[i], 0); finals.push(L[i]); } for (let j = 0; j < b; j++) { it(R[j], L[a + j], j); gh(R[j]); finals.push(L[a + j]); moved.push(L[a + j]); } }
+    // «как изменилось»: Dima's pile is the unknown — before the answer his mat is empty, the stickers appear as they fly
+    if (op === "+") { for (let i = 0; i < a; i++) { it(L[i], L[i], 0); finals.push(L[i]); } for (let j = 0; j < b; j++) { it(kind === "delta" ? [R[j][0], R[j][1], 0] : R[j], L[a + j], j); gh(R[j]); finals.push(L[a + j]); moved.push(L[a + j]); } }
     else { for (let i = 0; i < a - b; i++) { it(L[i], L[i], 0); finals.push(L[i]); } for (let j = 0; j < b; j++) { it(L[a - b + j], R[j], j); gh(L[a - b + j]); moved.push(R[j]); } }
   } else if (op === "+") {
     for (let i = 0; i < a; i++) { it(P[i], P[i], 0); finals.push(P[i]); }
