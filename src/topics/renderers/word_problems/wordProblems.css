@@ -183,3 +183,8 @@
 .wq-wp.wq-demo .wq-ans-v { opacity: .55; transition: none; }
 /* a two-digit number in its 3-cell: a little smaller, on the same baseline (a line-height-1 baseline ≈ .83 of the size) */
 .wq-wp .wq-c3 .wq-fld > span { font-size: calc(var(--efs) * .86); top: calc(var(--eshift) + var(--efs) * .116); }
+/* «? — сколько …»: what the two-action solution looks for (0.11.0) — the word is written, not an answer */
+.wq-what .wq-wslot { color: inherit; }
+.wq-wp .wq-what { margin-top: var(--c); }
+.wq-ask .wq-words { margin-top: calc(var(--c) * .5); gap: calc(var(--c) * .3); flex-wrap: nowrap; }
+.wq-wp .wq-ask .wq-key.wq-word { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: calc(var(--fs) * .68); }

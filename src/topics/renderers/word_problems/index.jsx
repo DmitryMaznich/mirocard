@@ -95,7 +95,7 @@ function Pill({ pos, hint, onChoose }) {
 }
 
 const fresh = () => ({ v: {}, active: "a", used: {}, here: null, nope: null, hint: null, pos: null, signHint: null, arrive: false,
-  solved: false, wrongK: null, wordStage: false, wordMiss: 0, nopeWord: null, wordHint: null });
+  solved: false, wrongK: null, wordStage: false, wordMiss: 0, nopeWord: null, wordHint: null, nopeWhat: null, whatHint: null });
 
 // `demo`: a still frame for the setup screen's preview — the text without the picture, the solution, the keys row.
 // The frame is the moment the settings differ most: «было» taken from the text; with the circle it is already moved,
@@ -139,22 +139,31 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   // a ± x = c, then x = big − small = □; start («сколько было»): x ± b = c, then x = c ∓ b = □
   const kind = task.kind ?? kindOf(task.type);
   const c = task.op === "+" ? task.a + task.b : task.a - task.b;
+  // two actions («как изменилось», «сколько было», owner 2026-12-16): first «? — сколько …» — what we look for, the child
+  // picks the word on buttons (было / прилетело / стало); then the story as an equation with «?» for the unknown (not x:
+  // the child does not know Latin letters yet), then «?» is found
+  const two = kind === "delta" || kind === "start";
+  const changeWord = S.lbl(task.op).replace(/^Сколько\s+/, "").replace(/\?$/, "");
+  const whatWords = two ? ["было", changeWord, task.op === "+" ? "стало" : "осталось"] : [];
+  const whatRight = kind === "start" ? "было" : changeWord;
   // the right content of every field of the example (lines: LINES)
-  const want = kind === "delta"
+  const want0 = kind === "delta"
     ? { a: String(task.a), sign: task.op, c: String(c), p: String(Math.max(task.a, c)), sign2: "−", q: String(Math.min(task.a, c)), ans: String(task.b) }
     : kind === "start"
     ? { sign: task.op, b: String(task.b), c: String(c), p: String(c), sign2: task.op === "+" ? "−" : "+", q: String(task.b), ans: String(task.a) }
     : { a: String(task.a), sign: signOf(kind, task.op), b: String(task.b), ans: String(c) };
-  const NUMS = Object.keys(want).filter(k => !k.startsWith("sign"));
+  const want = two ? { what: whatRight, ...want0 } : want0;
+  const NUMS = Object.keys(want).filter(k => !k.startsWith("sign") && k !== "what");
   const xLine = ["x", "eq", "p", "sign2", "q", "eq", "ans"];
   const LINES = kind === "delta" ? [["a", "sign", "x", "eq", "c"], xLine] : kind === "start" ? [["x", "sign", "b", "eq", "c"], xLine] : [["a", "sign", "b", "eq", "ans"]];
   const target = "ans"; // the cell of the answer: checked on «Проверить», not digit by digit
   const answer = Number(want.ans);
   const order = kind === "total" ? (step === 1 ? ["a", "b", "ans"] : ["a", "sign", "b", "ans"])
-    : kind === "delta" ? [...(step <= 2 ? ["a", "dir", "sign"] : ["a", "sign"]), "c", "p", "sign2", "q", "ans"]
-    : kind === "start" ? [...(step <= 2 ? ["dir", "sign"] : ["sign"]), "b", "c", "p", "sign2", "q", "ans"]
+    : kind === "delta" ? ["what", ...(step <= 2 ? ["a", "dir", "sign"] : ["a", "sign"]), "c", "p", "sign2", "q", "ans"]
+    : kind === "start" ? ["what", ...(step <= 2 ? ["dir", "sign"] : ["sign"]), "b", "c", "p", "sign2", "q", "ans"]
     : step <= 2 ? ["a", "dir", "sign", "b", "ans"] : ["a", "sign", "b", "ans"];
-  const [st, setSt] = useState(() => demo ? demoState(task, step, kind) : freshFor(kind, step, order));
+  const withWhat = d => two ? { ...d, v: { what: whatRight, ...d.v } } : d;
+  const [st, setSt] = useState(() => demo ? withWhat(demoState(task, step, kind)) : freshFor(kind, step, order));
   // «сколько было»: the picture stands as «стало» — «было» would show the answer; «ещё раз» is not there
   const [phase, setPhase] = useState(kind === "start" ? "after" : "before");
   // first the child only reads the problem (owner 2026-12-14): «Задача», the text and the picture, one button «Решить задачу»
@@ -163,7 +172,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const [box, setBox] = useState({ w: 0, h: 0 });
   const layout = layoutOf(box.w); // "land" | "port" | "ph"
   const [story, setStory] = useState(8); // rows of the problem's text («Задача», 2–3 lines, the question)
-  const grid = gridOf(box.w, demo ? 0 : box.h, layout, story, LINES.length > 1 ? 4 : 0);
+  const grid = gridOf(box.w, demo ? 0 : box.h, layout, story, two ? 6 : 0);
   const [type, setType] = useState(null); // CSS lengths of the letters on the grid (typeMetrics)
   const root = useRef(null), sceneBox = useRef(null), timers = useRef([]);
   const urls = useScenePictures(task.scene, topicId, loadTopicFileUrl);
@@ -312,6 +321,16 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     set({ v: { ...st.v, word: w } });
     solve();
   }
+  function pickWhat(w) {
+    if (locked || st.active !== "what") return;
+    if (w !== whatRight) { // greys for a moment; on steps 1–3 the right word is outlined
+      set({ nopeWhat: w, whatHint: step <= 3 ? whatRight : null });
+      later(() => set({ nopeWhat: null }), 700);
+      return;
+    }
+    const v = { ...st.v, what: w };
+    set({ v, whatHint: null, active: nextOf(v) });
+  }
   function again() {
     setCounting(false);
     setPhase("before");
@@ -355,7 +374,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     return (
       <div key={n} ref={here ? exRef : undefined} className={cx("ex")}>
         {keys.map((k, i) => <span key={i} className={cx("c", k !== "eq" && k !== "x" && "slot", wideCell(k) && "c3")} data-cell={k}>
-          {k === "eq" ? fixed("=") : k === "x" ? fixed("x") : fld(k)}</span>)}
+          {k === "eq" ? fixed("=") : k === "x" ? fixed("?") : fld(k)}</span>)}
         {here && bubbleText && <div ref={bubRef} className={cx("bub")}>{bubbleText}</div>}
       </div>
     );
@@ -385,6 +404,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const sol = (
     <div className={cx("wp-sol", st.solved && "win", st.wordStage && !st.solved && "word")}>
       <div className={cx("txt", "sol-h")}><p className={cx("wp-h")}>Решение:</p></div>
+      {two && <div className={cx("txt", "what")}><p>? — сколько <span className={cx("wslot", st.active === "what" && "on")}>{st.v.what ?? ""}</span></p></div>}
       {line}
       <div className={cx("txt", "ans")}>
         <p><span className={cx("wp-h")}>Ответ:</span> <span className={cx("ans-v")}>{answer}{" "}{word
@@ -402,6 +422,12 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
           <Pill pos={st.pos} hint={st.hint} onChoose={chooseDir} />
         </div>
       ) : st.solved ? <button type="button" className={cx("go")} disabled={interactionDisabled} onClick={() => onAdvance?.()}>Дальше</button>
+        : a === "what" ? <div className={cx("ask")}>
+          <div className={cx("txt", "ask-t")}><p>Что ищем?</p></div>
+          <div className={cx("words")}>{whatWords.map(w => (
+            <button type="button" key={w} data-what={w} onClick={() => pickWhat(w)}
+              className={cx("key", "word", st.nopeWhat === w && "nope", st.whatHint === w && "hint")}>{w}</button>))}</div>
+        </div>
         : a === "word" ? <div className={cx("words")}>{words.map(w => (
           <button type="button" key={w} data-word={w} onClick={() => pickWord(w)}
             className={cx("key", "word", st.nopeWord === w && "nope", st.wordHint === w && "hint")}>{w}</button>))}</div>
