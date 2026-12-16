@@ -421,6 +421,9 @@
 @media (max-width:900px){.custom{grid-template-columns:1fr}}
 
 /* «Сейчас бесплатно»: подпись над ценами */
-.plans__later{margin:0 0 14px;text-align:center;font:900 15px/1.3 var(--sans);color:var(--teal-2);letter-spacing:.02em}
+.plans__later{margin:0 0 24px;text-align:center;font:900 15px/1.3 var(--sans);color:var(--teal-2);letter-spacing:.02em}
 [hidden]{display:none!important}
 .receipt:has(> [hidden]){grid-template-columns:1fr}
+.receipt .ticks b{font-weight:900;color:var(--ink)}
+.receipt:has(> [hidden]) .ticks{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+@media (max-width:700px){.receipt:has(> [hidden]) .ticks{grid-template-columns:1fr}}
