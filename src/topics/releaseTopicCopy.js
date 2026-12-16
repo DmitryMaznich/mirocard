@@ -132,6 +132,36 @@ export const RELEASE_TOPIC_COPY = {
       goals: ["Различать, где больше, меньше или поровну, сначала без знака, затем в числовой записи.", "Выбирать или рисовать знак между числами и проговаривать отношение первого числа ко второму.", "Подбирать число по условию, упорядочивать несколько чисел и сравнивать количество предметов у персонажей.", "Сопоставлять один к одному в бытовой ситуации и называть, кому не хватает или что лишнее."],
       finalGoal: "Ребёнок сравнивает два числа в заданном порядке, ставит верный знак и объясняет результат фразой «первое число больше, меньше или равно второму».",
       flow: ["Начните со зрительного сравнения без символов; затем введите знак и его направление.", "После работы с готовыми парами переходите к подбору числа, упорядочиванию и сюжетным заданиям."],
+      translations: {
+        en: {
+          description: "Compare quantities and numbers. Choose the side with more, learn and draw the signs <, > and =, order numbers, and solve everyday problems, including “Is there enough for everyone?”. Comparison checks are in Math Worksheets.",
+          goals: [
+            "Recognise more, fewer and equal amounts, first visually and then with written numbers.",
+            "Choose or draw a comparison sign and explain how the first number relates to the second.",
+            "Find a number that fits a condition, order numbers and compare quantities in pictures.",
+            "Match items one to one and say who needs another item or what is left over.",
+          ],
+          finalGoal: "The child compares two numbers in the given order, writes the correct sign and says whether the first number is greater than, less than or equal to the second.",
+          flow: [
+            "Start by comparing quantities visually, then introduce the sign and its direction.",
+            "After comparing pairs, move on to finding numbers, ordering them and solving everyday problems.",
+          ],
+        },
+        sl: {
+          description: "Primerjajte količine in števila. Izberite stran, kjer je česa več, spoznajte in narišite znake <, > in =, razvrstite števila ter rešujte naloge iz vsakdanjega življenja, tudi »Je dovolj za vse?«. Preverjanja primerjanja so v temi Matematični delovni listi.",
+          goals: [
+            "Ugotoviti, kje je česa več, manj ali enako, najprej na pogled in nato z zapisanimi števili.",
+            "Izbrati ali narisati primerjalni znak in povedati, v kakšnem odnosu je prvo število do drugega.",
+            "Poiskati število, ki ustreza pogoju, razvrstiti števila in primerjati količine na slikah.",
+            "Prirejati predmete po načelu ena proti ena ter povedati, komu kaj manjka ali kaj ostane.",
+          ],
+          finalGoal: "Otrok primerja števili v danem vrstnem redu, zapiše pravilen znak in pove, ali je prvo število večje, manjše ali enako drugemu.",
+          flow: [
+            "Začnite s primerjanjem količin na pogled, nato predstavite znak in njegovo smer.",
+            "Po primerjanju parov preidite na iskanje in razvrščanje števil ter naloge iz vsakdanjega življenja.",
+          ],
+        },
+      },
     },
   },
   math_houses: {

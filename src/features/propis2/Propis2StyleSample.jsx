@@ -7,7 +7,7 @@ import { samplePath, toCubicPathD } from "@/handwriting/pathGeometry.js";
 // the style's letters, its join between them, its slant, capitals only where the style writes only capitals (`script.caps`) — and cropped to
 // the ink. No ruling: at this size the lines would be noise. With `text`, that text instead (the «Копии» panel: the row's letter written
 // three times joined, as «Слитно» will write it).
-const SAMPLE = { cyrillic: "ан", latin: "an" };
+const SAMPLE = { cyrillic: /* i18n: lesson content */ "ан", latin: "an" };
 const snap = (_r, x) => x;
 
 function strokesOf(text, map) {

@@ -1,31 +1,25 @@
 import Modal from "@/shared/components/Modal";
 import Button from "@/shared/components/Button";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 
 export default function FirefoxInstallGuideModal({ visible, onClose }) {
+  const { t } = useUiTranslation();
   if (!visible) return null;
 
   return (
     <Modal
-      title="Установка через Firefox"
+      title={t("installGuide.firefox.title")}
       onClose={onClose}
-      actions={<Button variant="secondary" onClick={onClose}>Понятно</Button>}
+      actions={<Button variant="secondary" onClick={onClose}>{t("common.understood")}</Button>}
     >
       <ol>
-        <li>Дождитесь загрузки приложения в обычной, не приватной вкладке Firefox.</li>
-        <li>Откройте меню Firefox ⋮ и выберите «Установить».</li>
-        <li>Подтвердите добавление значка и запускайте Mironium с этого значка.</li>
+        <li>{t("installGuide.firefox.tab")}</li>
+        <li>{t("installGuide.firefox.install")}</li>
+        <li>{t("installGuide.firefox.open")}</li>
       </ol>
-      <p>Приложение должно открываться без адресной строки и вкладок Firefox.</p>
-      <p>
-        Если доступно только «Добавить на домашний экран» и значок открывает обычную
-        вкладку, Firefox создал ссылку. Обновите Firefox, перезагрузите страницу и
-        проверьте, появился ли пункт «Установить». Если он появился, удалите старый
-        значок-ссылку и установите приложение заново.
-      </p>
-      <p>
-        Если пункт «Установить» не появился, сообщите нам версию Firefox и модель
-        телефона. Для установки также можно использовать Chrome или Samsung Internet.
-      </p>
+      <p>{t("installGuide.firefox.check")}</p>
+      <p>{t("installGuide.firefox.shortcut")}</p>
+      <p>{t("installGuide.firefox.help")}</p>
     </Modal>
   );
 }

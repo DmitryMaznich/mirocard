@@ -17,6 +17,10 @@ import { importTopicArchive } from "./topicArchiveImport.js";
 import ParamsScreen from "@/features/session/ParamsScreen.jsx";
 import { resolveModeSelection, buildGeneratedSessionState } from "@/features/session/useSessionEngine";
 import { importTopic } from "@/topics/topicLoader";
+import InfoModal from "@/shared/components/InfoModal.jsx";
+import ModeMethodology from "@/shared/components/ModeMethodology.jsx";
+import SessionSummary from "@/features/session/SessionSummary.jsx";
+import { getTopicTitle } from "@/shared/utils/format.js";
 
 vi.mock("@/core/syncApi", () => ({ pushOp: vi.fn(), flushQueue: vi.fn() }));
 vi.mock("@/features/timer/TimerContext", () => ({ useTimer: () => ({ markSessionStart: vi.fn() }) }));
@@ -196,6 +200,44 @@ it("keeps the selected language when starting a public Comparison lesson from se
     topicRecord: record, mode, link, activeStudentId: "one", activeTopicId: comparison.id, ...selection,
   });
   expect(session.tasks[0].languageContext.contentLanguage).toBe("sl");
+});
+
+it.each(["sl", "en"])("renders Comparison help, lesson settings and results in %s", async (language) => {
+  const comparison = catalog.decks.find(({ id }) => id === "comparison");
+  for (const { url } of [comparison.languageDownload.core, comparison.languageDownload.languages.sl]) {
+    archives.set(url.slice(1), await readFile(resolve("public", url.slice(2))));
+  }
+  const record = await installTopicLanguage(comparison, "sl", "1.1.366");
+  setUiLanguage(language);
+  useAppStore.setState({ students: [{ id: "one", name: "Ana" }] });
+  const assertLocalized = () => {
+    expect(host.textContent.trim()).not.toBe("");
+    expect(host.textContent).not.toMatch(/[А-ЯЁа-яё]/);
+    for (const element of host.querySelectorAll("[aria-label], [title]")) {
+      expect(element.getAttribute("aria-label") ?? element.getAttribute("title")).not.toMatch(/[А-ЯЁа-яё]/);
+    }
+  };
+  await act(async () => root.render(<InfoModal title={getTopicTitle(record.meta.title, language)}
+    about={record.meta.about} modes={record.modes} onClose={vi.fn()} />));
+  assertLocalized();
+  for (const mode of record.modes.filter(({ type }) => type !== "topic_link")) {
+    await act(async () => root.render(<ModeMethodology mode={mode} />));
+    assertLocalized();
+    useAppStore.setState({
+      activeTopicId: comparison.id, activeModeId: mode.id, topicRecords: [record],
+      studentTopicLinks: { one_comparison: { params: { topicContentLanguage: "sl" }, videoRewardEnabled: false } },
+    });
+    await act(async () => root.render(<ParamsScreen key={mode.id} />));
+    assertLocalized();
+  }
+  await act(async () => useAppStore.setState({ sessions: [{
+    id: "comparison-summary", studentId: "one", topicId: comparison.id, modeId: "compare_visual",
+    conceptIds: ["compare_easy"], paramsSnapshot: { voice: false },
+    mistakes: [{ conceptId: "compare_easy", cardId: "compare_easy", count: 1 }],
+  }] }));
+  await act(async () => root.render(<SessionSummary />));
+  await act(async () => host.querySelector(".summary-details__toggle").click());
+  assertLocalized();
 });
 
 it("manual core import waits for selection and fetches only a language package", async () => {

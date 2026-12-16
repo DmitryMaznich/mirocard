@@ -310,8 +310,8 @@ export default function SessionScreen() {
     return (
       <div className="session-screen">
         <div className="screen-center" style={{ gap: 16, padding: 24, textAlign: "center" }}>
-          <div>{topicRecord?.languageContract ? t("setup.contentLanguageRequired") : "Нет данных для сессии"}</div>
-          <button className="btn btn--secondary" onClick={() => setScreen(topicRecord?.languageContract ? "params" : "home")}><BackArrowIcon size={16} /> {topicRecord?.languageContract ? t("nav.settings") : "На главную"}</button>
+          <div>{t(topicRecord?.languageContract ? "setup.contentLanguageRequired" : "session.noData")}</div>
+          <button className="btn btn--secondary" onClick={() => setScreen(topicRecord?.languageContract ? "params" : "home")}><BackArrowIcon size={16} /> {t(topicRecord?.languageContract ? "nav.settings" : "session.goHome")}</button>
         </div>
       </div>
     );
@@ -396,7 +396,7 @@ export default function SessionScreen() {
       {sessionExitPromptOpen && (
         <SessionExitPrompt onContinue={closeSessionExitPrompt} onFinish={handleFinishSession} />
       )}
-      {sessionSaveError && !deckExhausted && <div role="alert" style={{ padding: "12px 16px" }}>{sessionSaveError}</div>}
+      {sessionSaveError && !deckExhausted && <div role="alert" style={{ padding: "12px 16px" }}>{t(sessionSaveError)}</div>}
       {!isDailyOrientation && <div className={`session-header-wrap${(mode.evaluation === "none" || isClothesSort || ownAnswerFeedback) ? " session-header-wrap--compact" : ""}`}>
         <SessionHeader
           topicTitle={topicTitle}
@@ -476,26 +476,23 @@ export default function SessionScreen() {
           />
         </div>
       ) : !rendererReady ? (
-        <div className="screen-center">Загрузка…</div>
+        <div className="screen-center">{t("common.loading")}</div>
       ) : !Renderer ? (
         <div className="screen-center">
-          Обновите тему «{getTopicTitle(topicRecord.meta.title) || topicRecord.meta.id}» до актуальной версии —
-          рендерер недоступен.
+          {t("session.updateTopic", { title: topicTitle })}
         </div>
       ) : sessionState?.tasks.length === 0 ? (
         <div className="screen-center" style={{ gap: 16, padding: 24, textAlign: "center" }}>
-          <div>{topicRecord.meta.id === "word_formation_soup" && sessionParams.materialSet === "transfer"
-            ? "Для выбранного набора нет подготовленных заданий на новые сочетания."
-            : "Для выбранных понятий нет подходящих предложений."}</div>
-          <div>{topicRecord.meta.id === "word_formation_soup"
-            ? "Выберите другую категорию или знакомые сочетания в настройках занятия."
-            : "Попробуйте выбрать другие понятия."}</div>
+          <div>{t(topicRecord.meta.id === "word_formation_soup" && sessionParams.materialSet === "transfer"
+            ? "session.noTransferTasks" : "session.noMatchingSentences")}</div>
+          <div>{t(topicRecord.meta.id === "word_formation_soup"
+            ? "session.chooseDifferentCategory" : "session.chooseDifferentConcepts")}</div>
           <button className="btn btn--secondary" style={{ marginTop: 8 }} onClick={() => setScreen(topicRecord.meta.id === "word_formation_soup" ? "params" : "concepts")}>
-            <BackArrowIcon size={16} /> {topicRecord.meta.id === "word_formation_soup" ? "Назад к настройкам" : "Назад к понятиям"}
+            <BackArrowIcon size={16} /> {t(topicRecord.meta.id === "word_formation_soup" ? "session.backToSettings" : "session.backToConcepts")}
           </button>
         </div>
       ) : (
-        <div className="screen-center">Неизвестный рендерер: {topicRecord.meta.renderer}</div>
+        <div className="screen-center">{t("session.unknownRenderer", { renderer: topicRecord.meta.renderer })}</div>
       )}
 
       {showStandaloneGate && (
@@ -503,8 +500,8 @@ export default function SessionScreen() {
           className={`session-fb-overlay session-fb-overlay--gate${isAdvanceReady ? " session-fb-overlay--ready" : ""}`}
           onClick={isAdvanceReady ? requestAdvance : undefined}
         >
-          {isAdvanceReady ? "Можно продолжить" : "Ждём подтверждения"}
-          {isAdvanceReady && <span className="session-fb-overlay__hint">Нажмите, чтобы продолжить</span>}
+          {t(isAdvanceReady ? "session.readyToContinue" : "session.waitingForConfirmation")}
+          {isAdvanceReady && <span className="session-fb-overlay__hint">{t("session.tapToContinue")}</span>}
         </div>
       )}
 
@@ -518,7 +515,7 @@ export default function SessionScreen() {
           onDismiss={clearRewardPending}
           showSeriesStars={!isWardrobe && !isKitchen}
           continueLabel={isWardrobe ? t("common.close") : undefined}
-          title={isWardrobe || isKitchen ? t("session.wardrobeDone") : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
+          title={isWardrobe || isKitchen ? t("session.wardrobeDone") : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? t("session.blockDone") : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : t("session.streak", { count: 5 * answersPerStar })}
         />
       )}
 
@@ -526,14 +523,14 @@ export default function SessionScreen() {
         <div className="deck-exhausted-overlay">
           <div className="deck-exhausted-dialog">
             <div className="deck-exhausted-dialog__icon">🎉</div>
-            <div className="deck-exhausted-dialog__title">Вы прошли все карточки!</div>
-            {sessionSaveError && <div role="alert">{sessionSaveError}</div>}
+            <div className="deck-exhausted-dialog__title">{t("session.deckDone")}</div>
+            {sessionSaveError && <div role="alert">{t(sessionSaveError)}</div>}
             <div className="deck-exhausted-dialog__actions">
               <button className="deck-exhausted-dialog__btn" onClick={() => handleRestartDeck().catch(openSessionExitPrompt)}>
-                Начать снова
+                {t("session.restart")}
               </button>
               <button className="deck-exhausted-dialog__btn deck-exhausted-dialog__btn--finish" onClick={() => handleFinishDeck().catch(openSessionExitPrompt)}>
-                Завершить
+                {t("session.finish")}
               </button>
             </div>
           </div>
