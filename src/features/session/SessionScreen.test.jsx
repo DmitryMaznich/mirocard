@@ -35,6 +35,12 @@ describe("shouldPreferBundledRenderer", () => {
   it("keeps supporting dynamic renderers for other topics", () => {
     expect(shouldPreferBundledRenderer("flashcards")).toBe(false);
   });
+
+  it("uses the current crocodile for the official topic even with a cached renderer", () => {
+    expect(shouldPreferBundledRenderer("comparison", "compare_sign", "comparison")).toBe(true);
+    expect(shouldPreferBundledRenderer("comparison", "compare_sign", "my-comparison")).toBe(false);
+    expect(shouldPreferBundledRenderer("comparison", "compare_visual", "comparison")).toBe(false);
+  });
   it('uses the current paper drawing flow with cached topic renderers', () => {
     expect(shouldPreferBundledRenderer('drawing', 'drawing_steps')).toBe(true);
     expect(shouldPreferBundledRenderer('drawing', 'drawing_first_lines')).toBe(false);

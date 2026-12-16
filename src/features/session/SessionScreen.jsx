@@ -48,11 +48,11 @@ export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer,
   return true;
 }
 
-// This renderer is maintained by the application itself.  Older versions of
-// its ZIP used to ship a renderer.js; if one remains in IndexedDB it must not
-// override the current bundled component after the topic has been updated.
-export function shouldPreferBundledRenderer(renderer, modeType) {
+// These app-owned modes use the current component even when IndexedDB still
+// holds an older topic renderer.
+export function shouldPreferBundledRenderer(renderer, modeType, topicId) {
   return modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
+    (topicId === "comparison" && renderer === "comparison" && modeType === "compare_sign") ||
     (renderer === "drawing" && (modeType === "drawing_steps" || modeType === FIGURE_GRID_MODE));
 }
 
@@ -286,16 +286,16 @@ export default function SessionScreen() {
   );
   useEffect(() => {
     if (!topicRecord) return;
-    const { renderer: rendererId } = topicRecord.meta;
+    const { id: topicId, renderer: rendererId } = topicRecord.meta;
 
-    if (shouldPreferBundledRenderer(rendererId, mode?.type)) {
+    if (shouldPreferBundledRenderer(rendererId, mode?.type, topicId)) {
       setRenderer(() => RENDERER_REGISTRY[rendererId] ?? null);
       setRendererReady(true);
       return undefined;
     }
 
     let active = true;
-    loadRenderer(topicRecord.meta.id)
+    loadRenderer(topicId)
       .then((DynamicRenderer) => {
         if (active) setRenderer(() => DynamicRenderer ?? RENDERER_REGISTRY[rendererId] ?? null);
       })
