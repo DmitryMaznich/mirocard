@@ -116,7 +116,7 @@ describe("word_problems renderer", () => {
     expect($(".wq-wp-text").textContent).toContain("Прилетели ещё несколько птичек.");
     expect(host.querySelectorAll(".wq-ex")).toHaveLength(2);
     expect($('.wq-ex [data-cell="x"]').textContent).toBe("x");
-    expect($('[data-k="sign2"]').textContent).toBe("−"); // the x line's sign stands by itself on step 1
+    expect($('[data-k="sign2"]').textContent).toBe(""); // the x line's sign is always the child's
     type(4);
     click($('.wq-pill [data-dir="up"]'));
     expect($('[data-k="sign"]').textContent).toBe("+"); // the equation follows the story
@@ -127,6 +127,7 @@ describe("word_problems renderer", () => {
     expect(tok("c").className).toContain("wq-here");
     later(800);
     type(7);
+    click($('.wq-signs [data-sign="−"]'));
     expect($(".wq-bub").textContent).toBe("Сколько было?");
     type(4);
     expect($(".wq-bub").textContent).toBe("Сколько прилетело?");
@@ -156,6 +157,28 @@ describe("word_problems renderer", () => {
     expect($(".wq-bub").textContent).toBe("Сколько улетело?");
     type(3); go();
     expect(cb.onCorrect).toHaveBeenCalledWith("branch", "branch");
+  });
+
+  it("«Сколько было?» (уплыли): x − 2 = 4, then x = 4 + 2 — the child picks «+»", async () => {
+    const cb = await show({ type: "word_problem_start", kind: "start", step: 1, scene: "pond", op: "−", a: 6, b: 2, x: 7, conceptId: "pond", cardId: "pond" });
+    expect($(".wq-wp-q").textContent.replace(/\s/g, " ")).toBe("Сколько уток плавало в пруду сначала?");
+    expect($(".wq-wp-text").textContent.replace(/\s/g, " ")).toContain("В пруду плавали несколько уток.");
+    expect($(".wq-again")).toBeNull();
+    expect($(".wq-ask")).not.toBeNull(); // «стало больше или меньше?» first
+    click($('.wq-pill [data-dir="down"]'));
+    expect($('[data-k="sign"]').textContent).toBe("−");
+    expect($(".wq-bub").textContent).toBe("Сколько уплыло?");
+    type(2);
+    expect($(".wq-bub").textContent).toBe("Сколько осталось?");
+    type(4); type(4);
+    click($('.wq-signs [data-sign="−"]'));
+    expect($('.wq-signs [data-sign="+"]').className).toContain("wq-hint");
+    click($('.wq-signs [data-sign="+"]'));
+    type(2);
+    expect($(".wq-bub").textContent).toBe("Сколько было?");
+    type(6); go();
+    expect(cb.onCorrect).toHaveBeenCalledWith("pond", "pond");
+    expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("6 уток.");
   });
 
   it("«Сколько всего?»: two groups, the sign stands by itself on step 1, the sum is the answer", async () => {

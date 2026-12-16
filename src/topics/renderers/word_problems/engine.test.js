@@ -145,6 +145,22 @@ describe("«Как изменилось?» and «Сколько всего?» (o
     expect(new Set(tasks.map(t => t.op))).toEqual(new Set(["+", "−"]));
   });
 
+  it("start: «было» is unknown (x), the change and «стало» are in the text", () => {
+    const start = { type: "word_problem_start", params: { actions: { default: "mixed" } } };
+    const tasks = generateTasks(start, cards, 400, {}, null, null, mulberry(5));
+    for (const t of tasks) {
+      const c = t.op === "+" ? t.a + t.b : t.a - t.b;
+      expect(t.kind).toBe("start");
+      expect(t.answer).toBe(t.a);
+      expect(c).toBeGreaterThanOrEqual(2);
+      const text = storyLines(t).map(words).join(" ");
+      expect(text).toContain(`[b:${t.b}]`);
+      expect(text).toContain(`[c:${c}]`);
+      expect(text).not.toContain("[a:");
+      expect(text.toLowerCase()).toContain("несколько");
+    }
+  });
+
   it("total: two groups that fit their places, only scenes with two places, only «+»", () => {
     const tasks = generateTasks(total, cards, 600, {}, null, null, mulberry(11));
     for (const t of tasks) {

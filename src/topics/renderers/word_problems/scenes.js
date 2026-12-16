@@ -50,6 +50,7 @@ export const SCENES = {
       op === "+" ? `${V(b, ["Прилетела", "Прилетели", "Прилетели"])} ещё {b} ${N(b)}.` : `${V(b, ["Улетела", "Улетели", "Улетели"])} {b} ${N(b)}.`],
     q: op => `Сколько птичек ${op === "+" ? "стало" : "осталось"} на ветках?`, lbl: op => op === "+" ? "Сколько прилетело?" : "Сколько улетело?",
     delta: { change: op => op === "+" ? "Прилетели ещё несколько птичек." : "Несколько птичек улетели.", q: op => `Сколько птичек ${op === "+" ? "прилетело" : "улетело"}?` },
+    start: { first: "На ветках сидели несколько птичек.", q: "Сколько птичек сидело на ветках сначала?" },
     // «сколько всего»: the upper branch and the lower one (the first five places and the last five)
     total: { caps: [5, 5], zones: [[0, 5], [5, 10]], text: (a, b, N) => [`На верхней ветке ${V(a, ["сидела", "сидели", "сидели"])} {a} ${N(a)}.`, `На нижней ветке ${V(b, ["сидела", "сидели", "сидели"])} {b} ${N(b)}.`],
       q: "Сколько всего птичек на ветках?", lbl: ["Сколько на верхней ветке?", "Сколько на нижней ветке?"] },
@@ -62,6 +63,7 @@ export const SCENES = {
     text: (a, b, op, N, A) => [`В корзине ${V(a, ["была", "было", "было"])} {a} ${N(a)}.`, op === "+" ? `Мама положила ещё {b} ${A(b)}.` : `Маша взяла {b} ${A(b)}.`],
     q: op => `Сколько груш ${op === "+" ? "стало" : "осталось"} в корзине?`, lbl: op => op === "+" ? "Сколько положила?" : "Сколько взяла?",
     delta: { change: op => op === "+" ? "Мама положила ещё несколько груш." : "Маша взяла несколько груш.", q: op => op === "+" ? "Сколько груш положила мама?" : "Сколько груш взяла Маша?" },
+    start: { first: "В корзине было несколько груш.", q: "Сколько груш было в корзине сначала?" },
   },
   shelf: {
     item: "cube", k: 0.9, bg: "bg_shelf", exit: [0, -220, 0], enter: [0, -210, 0],
@@ -71,6 +73,7 @@ export const SCENES = {
     text: (a, b, op, N) => [`На полке ${V(a, ["стоял", "стояли", "стояли"])} {a} ${N(a)}.`, op === "+" ? `Миша поставил ещё {b} ${N(b)}.` : `Миша взял {b} ${N(b)}.`],
     q: op => `Сколько кубиков ${op === "+" ? "стало" : "осталось"} на полке?`, lbl: op => op === "+" ? "Сколько поставил?" : "Сколько взял?",
     delta: { change: op => op === "+" ? "Миша поставил ещё несколько кубиков." : "Миша взял несколько кубиков.", q: op => op === "+" ? "Сколько кубиков поставил Миша?" : "Сколько кубиков взял Миша?" },
+    start: { first: "На полке стояли несколько кубиков.", q: "Сколько кубиков стояло на полке сначала?" },
   },
   plate: {
     item: "cookie", k: 1, bg: "bg_plate", exit: [0, -210, 0], enter: [0, -200, 0],
@@ -80,6 +83,7 @@ export const SCENES = {
     text: (a, b, op, N) => [`На тарелке было {a} ${N(a)}.`, op === "+" ? `Бабушка положила ещё {b} ${N(b)}.` : `Оля съела {b} ${N(b)}.`],
     q: op => `Сколько печений ${op === "+" ? "стало" : "осталось"} на тарелке?`, lbl: op => op === "+" ? "Сколько положила?" : "Сколько съела?",
     delta: { change: op => op === "+" ? "Бабушка положила ещё несколько печений." : "Оля съела несколько печений.", q: op => op === "+" ? "Сколько печений положила бабушка?" : "Сколько печений съела Оля?" },
+    start: { first: "На тарелке было несколько печений.", q: "Сколько печений было на тарелке сначала?" },
   },
   pond: {
     item: "duck", k: 1.15, bg: "bg_pond", exit: [330, 0, 0], enter: [-330, 0, 0],
@@ -90,6 +94,7 @@ export const SCENES = {
       op === "+" ? `${V(b, ["Приплыла", "Приплыли", "Приплыли"])} ещё {b} ${N(b)}.` : `${V(b, ["Уплыла", "Уплыли", "Уплыли"])} {b} ${N(b)}.`],
     q: op => `Сколько уток ${op === "+" ? "стало" : "осталось"} в пруду?`, lbl: op => op === "+" ? "Сколько приплыло?" : "Сколько уплыло?",
     delta: { change: op => op === "+" ? "Приплыли ещё несколько уток." : "Несколько уток уплыли.", q: op => `Сколько уток ${op === "+" ? "приплыло" : "уплыло"}?` },
+    start: { first: "В пруду плавали несколько уток.", q: "Сколько уток плавало в пруду сначала?" },
     // «сколько всего»: ducks by the reeds (top left, by the shore) and in the middle of the pond (right), own places
     total: { caps: [5, 5], slots: [...row([42, 92, 142], 98), ...row([62, 112], 146), ...row([238, 290, 342], 128), ...row([262, 314], 176)], zones: [[0, 5], [5, 10]],
       text: (a, b, N) => [`У камышей ${V(a, ["плавала", "плавали", "плавали"])} {a} ${N(a)}.`, `Посреди пруда ${V(b, ["плавала", "плавали", "плавали"])} {b} ${N(b)}.`],
@@ -106,6 +111,7 @@ export const SCENES = {
     text: (a, b, op, N, A) => [`У Иры ${V(a, ["была", "было", "было"])} {a} ${N(a)}.`, op === "+" ? `Дима дал ей ещё {b} ${A(b)}.` : `Ира дала Диме {b} ${A(b)}.`],
     q: op => `Сколько наклеек ${op === "+" ? "стало" : "осталось"} у Иры?`, lbl: op => op === "+" ? "Сколько дал Дима?" : "Сколько дала Ира?",
     delta: { change: op => op === "+" ? "Дима дал ей ещё несколько наклеек." : "Ира дала Диме несколько наклеек.", now: "Теперь у Иры", q: op => op === "+" ? "Сколько наклеек дал Дима?" : "Сколько наклеек дала Ира?" },
+    start: { first: "У Иры было несколько наклеек.", q: "Сколько наклеек было у Иры сначала?" },
     // «сколько всего»: Ира's mat and Дима's mat
     total: { caps: [9, 9], zones: [[0, 10], [10, 20]], text: (a, b, N) => [`У Иры {a} ${N(a)}.`, `У Димы {b} ${N(b)}.`],
       q: "Сколько всего наклеек у Иры и Димы?", lbl: ["Сколько у Иры?", "Сколько у Димы?"] },
@@ -139,8 +145,10 @@ export function storyLines({ scene, op, a, b, x, xi = 0, xpos = 0, step, extra, 
   const texts = kind === "total" ? S.total.text(a, b, N)
     : kind === "delta" ? [S.text(a, b, op, N, A)[0], S.delta.change(op),
       S.delta.now ? `${S.delta.now} {c} ${N(c)}.` : `${op === "+" ? "Стало" : "Осталось"} {c} ${N(c)}.`]
+    : kind === "start" ? [S.start.first, S.text(a, b, op, N, A)[1],
+      S.delta.now ? `${S.delta.now} {c} ${N(c)}.` : `${op === "+" ? "Стало" : "Осталось"} {c} ${N(c)}.`]
     : S.text(a, b, op, N, A);
-  const lines = texts.map(line => split(line, [["{a}", "a", a], ["{b}", "b", b], ["{c}", kind === "delta" ? "c" : "ans", c]]));
+  const lines = texts.map(line => split(line, [["{a}", "a", a], ["{b}", "b", b], ["{c}", kind === "delta" || kind === "start" ? "c" : "ans", c]]));
   // the extra line stands first or after the first line (xpos), never after the question
   if (extra ?? step >= 3) lines.splice(xpos ? 1 : 0, 0, split((S.extras[xi] ?? S.extras[0])[0](x), [[String(x), "x", x]]));
   return lines;
@@ -149,11 +157,16 @@ export function storyLines({ scene, op, a, b, x, xi = 0, xpos = 0, step, extra, 
 /* The question under the problem and the bubbles over the example's cells, by the kind of problem. */
 export function questionOf({ scene, op, kind = "result" }) {
   const S = SCENES[scene];
-  return kind === "total" ? S.total.q : kind === "delta" ? S.delta.q(op) : S.q(op);
+  return kind === "total" ? S.total.q : kind === "delta" ? S.delta.q(op) : kind === "start" ? S.start.q : S.q(op);
 }
 export function bubblesOf({ scene, op, kind = "result" }) {
   const S = SCENES[scene];
   if (kind === "total") return { a: S.total.lbl[0], sign: "Какой знак?", b: S.total.lbl[1], ans: "Сколько всего?" };
+  // «сколько было»: x ± b = стало, then x = стало ∓ b
+  if (kind === "start") {
+    const now = op === "+" ? "Сколько стало?" : "Сколько осталось?";
+    return { sign: "Какой знак?", b: S.lbl(op), c: now, p: now, sign2: "Какой знак?", q: S.lbl(op), ans: "Сколько было?" };
+  }
   // «как изменилось»: the equation (было ± x = стало), then x = the bigger − the smaller
   if (kind === "delta") {
     const now = op === "+" ? "Сколько стало?" : "Сколько осталось?";

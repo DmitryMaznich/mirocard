@@ -39,7 +39,8 @@ export function sceneSVG({ scene, op, a, b, kind = "result" }, urls) {
     for (let i = 0; i < a - b; i++) { it(P[i], P[i], 0); finals.push(P[i]); }
     for (let j = 0; j < b; j++) { const [x, y] = P[a - b + j]; it([x, y, 1, 0], [x + S.exit[0], y + S.exit[1], 0, S.exit[2]], j); gh(P[a - b + j]); moved.push(P[a - b + j]); }
   }
-  const badges = (kind === "delta" ? moved : finals).map(([x, y], i) => `<g class="wq-bd" style="${T(x, y - I.h * k / 2)};transition-delay:${0.9 + i * 0.35}s"><circle r="10.5" fill="#fff" stroke="#2f7d72" stroke-width="2"/><text y="4.6" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#1d2a3a">${i + 1}</text></g>`).join("");
+  // «сколько было»: the items there were at first (the places 0…a; those that left stand as outlines)
+  const badges = (kind === "delta" ? moved : kind === "start" ? P.slice(0, a) : finals).map(([x, y], i) => `<g class="wq-bd" style="${T(x, y - I.h * k / 2)};transition-delay:${0.9 + i * 0.35}s"><circle r="10.5" fill="#fff" stroke="#2f7d72" stroke-width="2"/><text y="4.6" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#1d2a3a">${i + 1}</text></g>`).join("");
   const img = name => urls[name] ? `<image href="${esc(urls[name])}" width="400" height="200" preserveAspectRatio="none"/>` : "";
   // name plaques on the table's front edge, under the mats: regular weight, small (deck 0.9.0 — the picture is quiet)
   const names = (S.names ?? []).map(([x, y, t]) => `<rect x="${x - 27}" y="${y - 9}" width="54" height="17" rx="4" fill="#fffdf8" stroke="#d8c8ae" stroke-width="1"/>`

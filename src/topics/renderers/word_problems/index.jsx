@@ -111,21 +111,24 @@ const glue = parts => parts.reduce((out, part) => {
   } else out.push(part);
   return out;
 }, []);
-// a one-letter word («у», «в», «и», «с») never ends a line: it is glued to the next word
+// a one-letter word («у», «в», «и», «с») never ends a line: it is glued to the next word; a number of the text is glued to
+// the word before it too («Осталось 4 утки» never breaks before «4»)
 const nbsp = text => text.replace(/(^|[\s\u00a0])([А-Яа-яЁё])\s(?=\S)/g, "$1$2\u00a0").replace(/(^|[\s\u00a0])([А-Яа-яЁё])\s(?=\S)/g, "$1$2\u00a0");
 const dirOf = op => op === "+" ? "up" : "down";
-// The sign of the example: «сколько всего» is always «+», otherwise it follows the story. «Как изменилось» is solved in
-// two actions (owner 2026-12-16): the story as an equation with x (4 + x = 7, 7 − x = 4), then x is found:
-// x = the bigger − the smaller = □ — its sign (`sign2`) is always «−».
+// The sign of the example: «сколько всего» is always «+», otherwise it follows the story. «Как изменилось» and «Сколько
+// было» are solved in two actions (owner 2026-12-16): the story as an equation with x (4 + x = 7, x − 2 = 4), then x is
+// found (x = 7 − 4, x = 4 + 2). The sign of the x line is always the child's (owner: it can be «+» or «−»).
 const signOf = (kind, op) => kind === "total" ? "+" : op;
-// what stands in the example by itself: «+» of «сколько всего» on step 1; «−» of the x line on steps 1–2
-const presetFor = (kind, step) => kind === "total" && step === 1 ? { sign: "+" } : kind === "delta" && step <= 2 ? { sign2: "−" } : {};
-const freshFor = (kind, step) => ({ ...fresh(), v: presetFor(kind, step) });
+// what stands in the example by itself: only «+» of «сколько всего» on step 1
+const presetFor = (kind, step) => kind === "total" && step === 1 ? { sign: "+" } : {};
+const freshFor = (kind, step, order) => { const v = presetFor(kind, step); return { ...fresh(), v, active: order.find(k => !v[k]) }; };
 const demoState = (task, step, kind) => kind === "total"
   ? { ...fresh(), v: { a: String(task.a), ...(step === 1 && { sign: "+" }) }, used: { a: true }, active: step === 1 ? "b" : "sign" }
+  : kind === "start"
+  ? { ...fresh(), v: { ...(step <= 2 && { dir: dirOf(task.op) }), ...(step === 1 && { sign: task.op }) }, active: step === 1 ? "b" : "sign" }
   : step === 1
-  ? { ...fresh(), v: { a: String(task.a), dir: dirOf(task.op), sign: task.op, ...presetFor(kind, step) }, used: { a: true }, active: kind === "delta" ? "c" : "b" }
-  : { ...fresh(), v: { a: String(task.a), ...(step === 2 && { dir: dirOf(task.op) }), ...presetFor(kind, step) }, used: { a: true }, active: "sign" };
+  ? { ...fresh(), v: { a: String(task.a), dir: dirOf(task.op), sign: task.op }, used: { a: true }, active: kind === "delta" ? "c" : "b" }
+  : { ...fresh(), v: { a: String(task.a), ...(step === 2 && { dir: dirOf(task.op) }) }, used: { a: true }, active: "sign" };
 
 export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, interactionDisabled, onCorrect, onStreakReset, onAdvance, demo = false }) {
   const legacy = stepOf(task.type);
@@ -133,22 +136,27 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const word = task.word ?? legacy === 5;
   const S = SCENES[task.scene], I = ITEMS[S.item];
   // the kind of problem (engine.js): result a ± b = □, total a + b = □ («сколько всего»), delta («как изменилось»):
-  // a ± x = c, then x = big − small = □
+  // a ± x = c, then x = big − small = □; start («сколько было»): x ± b = c, then x = c ∓ b = □
   const kind = task.kind ?? kindOf(task.type);
   const c = task.op === "+" ? task.a + task.b : task.a - task.b;
   // the right content of every field of the example (lines: LINES)
   const want = kind === "delta"
     ? { a: String(task.a), sign: task.op, c: String(c), p: String(Math.max(task.a, c)), sign2: "−", q: String(Math.min(task.a, c)), ans: String(task.b) }
+    : kind === "start"
+    ? { sign: task.op, b: String(task.b), c: String(c), p: String(c), sign2: task.op === "+" ? "−" : "+", q: String(task.b), ans: String(task.a) }
     : { a: String(task.a), sign: signOf(kind, task.op), b: String(task.b), ans: String(c) };
   const NUMS = Object.keys(want).filter(k => !k.startsWith("sign"));
-  const LINES = kind === "delta" ? [["a", "sign", "x", "eq", "c"], ["x", "eq", "p", "sign2", "q", "eq", "ans"]] : [["a", "sign", "b", "eq", "ans"]];
+  const xLine = ["x", "eq", "p", "sign2", "q", "eq", "ans"];
+  const LINES = kind === "delta" ? [["a", "sign", "x", "eq", "c"], xLine] : kind === "start" ? [["x", "sign", "b", "eq", "c"], xLine] : [["a", "sign", "b", "eq", "ans"]];
   const target = "ans"; // the cell of the answer: checked on «Проверить», not digit by digit
   const answer = Number(want.ans);
   const order = kind === "total" ? (step === 1 ? ["a", "b", "ans"] : ["a", "sign", "b", "ans"])
-    : kind === "delta" ? (step <= 2 ? ["a", "dir", "sign", "c", "p", "q", "ans"] : ["a", "sign", "c", "p", "sign2", "q", "ans"])
+    : kind === "delta" ? [...(step <= 2 ? ["a", "dir", "sign"] : ["a", "sign"]), "c", "p", "sign2", "q", "ans"]
+    : kind === "start" ? [...(step <= 2 ? ["dir", "sign"] : ["sign"]), "b", "c", "p", "sign2", "q", "ans"]
     : step <= 2 ? ["a", "dir", "sign", "b", "ans"] : ["a", "sign", "b", "ans"];
-  const [st, setSt] = useState(() => demo ? demoState(task, step, kind) : freshFor(kind, step));
-  const [phase, setPhase] = useState("before");
+  const [st, setSt] = useState(() => demo ? demoState(task, step, kind) : freshFor(kind, step, order));
+  // «сколько было»: the picture stands as «стало» — «было» would show the answer; «ещё раз» is not there
+  const [phase, setPhase] = useState(kind === "start" ? "after" : "before");
   // first the child only reads the problem (owner 2026-12-14): «Задача», the text and the picture, one button «Решить задачу»
   const [reading, setReading] = useState(!demo);
   const [counting, setCounting] = useState(false);
@@ -260,7 +268,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     later(() => set(prev => ({ v: { ...prev.v, [k]: "" }, wrongK: null, nope: null })), 700);
   }
   function focusField(k) {
-    if (locked || st.wordStage || k === "dir" || k === "x" || (k === "sign" && step === 1) || (k === "sign2" && step <= 2)) return;
+    if (locked || st.wordStage || k === "dir" || k === "x" || (k === "sign" && step === 1)) return;
     set({ active: k, here: null });
   }
   function solve() {
@@ -357,7 +365,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     <div className={cx("sticker")}>
       <div className={cx("wp-scene", phase === "after" && "after", counting && "count")}>
         <div ref={sceneRef} dangerouslySetInnerHTML={svg} />
-        {kind !== "total" && <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>}
+        {kind !== "total" && kind !== "start" && <button type="button" className={cx("again")} onClick={again}>↻ ещё раз</button>}
       </div>
     </div>
   );
@@ -366,7 +374,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     <div ref={textBox} className={cx("txt", "wp-text")}>
       <p className={cx("wp-h")}>Задача</p>
       <p>{lines.map((parts, i) => (
-        <span key={i} className={cx("ln")}>{i ? " " : ""}{glue(parts).map((part, j) => typeof part === "string" ? nbsp(part) : (
+        <span key={i} className={cx("ln")}>{i ? " " : ""}{glue(parts).map((part, j, all) => typeof part === "string" ? nbsp(j + 1 < all.length ? part.replace(/\s+$/, "\u00a0") : part) : (
           <span key={j} className={cx("nw")}><b data-tok={part.tok}
             className={cx("tok", st.used[part.tok] && "used", st.here === part.tok && "here", st.nope === part.tok && "nope")}>{part.value}</b>{part.after && nbsp(part.after)}</span>
         ))}</span>

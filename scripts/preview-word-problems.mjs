@@ -34,12 +34,12 @@ function task(n, q) {
   const step = Number(q.get("step") ?? 0);
   const opts = step ? { step: Math.min(step, 4), word: step === 5, extra: step >= 3 }
     : { step: Number((q.get("support") ?? "s1").slice(1)), word: q.get("answer") === "word", extra: q.get("extra") === "on", max: Number(q.get("numbers") ?? 10) };
-  const kind = q.get("kind") ?? "result"; // result | delta («Как изменилось?») | total («Сколько всего?»)
+  const kind = q.get("kind") ?? "result"; // result | delta («Как изменилось?») | total («Сколько всего?») | start («Сколько было?»)
   const ids = kind === "total" ? TOTAL_SCENE_IDS : SCENE_IDS;
   const scene = q.get("scene") ?? ids[n % ids.length], op = q.get("op") ?? (n % 2 ? "+" : "−");
   const t = makeProblem(scene, op, { ...opts, kind });
   for (const k of ["a", "b", "x"]) if (q.get(k)) t[k] = Number(q.get(k));
-  t.answer = kind === "delta" ? t.b : t.op === "+" ? t.a + t.b : t.a - t.b;
+  t.answer = kind === "delta" ? t.b : kind === "start" ? t.a : t.op === "+" ? t.a + t.b : t.a - t.b;
   return { ...t, type: "word_problem_change", conceptId: scene, cardId: scene };
 }
 function Preview() {

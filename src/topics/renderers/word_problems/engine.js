@@ -7,6 +7,7 @@ import { SCENES } from "./scenes.js";
 //   result  «Сколько стало?»   (type word_problem_change, the first mode):  было a, изменилось на b, стало ?   a ± b = □
 //   delta   «Как изменилось?»  (type word_problem_delta):  было a, изменилось на несколько, стало c       a ± □ = c
 //   total   «Сколько всего?»   (type word_problem_total):  two groups a and b at once, no change            a + b = □
+//   start   «Сколько было?»    (type word_problem_start):  было несколько, изменилось на b, стало c       x ± b = c
 // The task carries `kind`; a, b and the sign are the same numbers for all three (c = a ± b), only the unknown moves.
 // The first mode «было — изменилось — стало» (type word_problem_change). Its difficulty is the «Сложность» table
 // (param `difficulty`, type "levels", deck 0.4.0): rows five / ten (one of), sign, nocircle, extra, bare, word.
@@ -17,7 +18,7 @@ import { SCENES } from "./scenes.js";
 //   answer   number / word (after the example, the word of the answer: груша / груши / груш).
 // The old per-step types word_problem_step<N> (deck 0.2.x) still map onto these settings.
 
-export const KINDS = { word_problem_change: "result", word_problem_delta: "delta", word_problem_total: "total" };
+export const KINDS = { word_problem_change: "result", word_problem_delta: "delta", word_problem_total: "total", word_problem_start: "start" };
 export const kindOf = type => KINDS[type] ?? "result";
 export const stepOf = type => Number(/word_problem_step(\d)$/.exec(type ?? "")?.[1] ?? 1);
 const pick = (params, mode, key, fallback) => params[key] ?? mode.params?.[key]?.default ?? fallback;
@@ -61,11 +62,11 @@ export function makeProblem(scene, op, opts, random = Math.random) {
       else { a = rnd(2, 5, random); b = rnd(1, a - 1, random); }
     } else if (op === "+") { a = rnd(2, 7, random); b = rnd(1, Math.min(4, 10 - a), random); }
     else { a = rnd(4, 10, random); b = rnd(1, Math.min(5, a - 1), random); }
-    const c = op === "+" ? a + b : a - b, answer = kind === "delta" ? b : c;
+    const c = op === "+" ? a + b : a - b, answer = kind === "delta" ? b : kind === "start" ? a : c;
     // two children (stickers, owner 2026-12-14): their piles are never equal — «было» Ира 2 and Дима 2 was ambiguous
     const twoEqual = SCENES[scene]?.transfer && kind !== "total" && (op === "+" ? a === b : b === a - b);
     // «как изменилось»: «осталось» is never 1 (Осталась 1 птичка / Остался 1 кубик — the verb would change with the item)
-    const oneLeft = kind === "delta" && c < 2;
+    const oneLeft = (kind === "delta" || kind === "start") && c < 2;
     if ((!smallAnswer || answer <= 4) && !twoEqual && !oneLeft) break;
   }
   // the extra number: one of the scene's facts, a number in its range that is none of a, b, the answer
@@ -76,7 +77,7 @@ export function makeProblem(scene, op, opts, random = Math.random) {
   const xs = free(extras[xi]);
   const x = xs[Math.floor(random() * xs.length)];
   const xpos = random() < 0.5 ? 0 : 1;
-  return { scene, op, a, b, x, xi, xpos, kind, step: o.step, word: o.word, extra: o.extra, answer: kind === "delta" ? b : c };
+  return { scene, op, a, b, x, xi, xpos, kind, step: o.step, word: o.word, extra: o.extra, answer: kind === "delta" ? b : kind === "start" ? a : c };
 }
 
 export function generateTasks(mode, cards, size, params = {}, _context, _pack, random = Math.random) {
@@ -110,6 +111,6 @@ export function previewTask(mode, params = {}) {
       type: mode.type, conceptId: "branch", cardId: "branch", index: 0 };
   }
   const a = o.max === 5 ? 5 : 7;
-  return { scene: "basket", op: "−", a, b: 2, x: 6, answer: kind === "delta" ? 2 : a - 2, kind, step: o.step, word: o.word, extra: o.extra,
+  return { scene: "basket", op: "−", a, b: 2, x: 6, answer: kind === "delta" ? 2 : kind === "start" ? a : a - 2, kind, step: o.step, word: o.word, extra: o.extra,
     type: mode.type, conceptId: "basket", cardId: "basket", index: 0 };
 }

@@ -1981,33 +1981,33 @@
     {
       "id": "word_problems",
       "title": "Задачи",
-      "version": "0.10.1",
+      "version": "0.11.0",
       "renderer": "word_problems",
       "sources": [
-        "public/decks/word_problems_v0.10.1.zip",
+        "public/decks/word_problems_v0.11.0.zip",
         "src/topics/renderers/word_problems",
         "tools/word_problems/topic.json"
       ],
       "bundle": {
-        "version": "0.10.1",
-        "url": "./decks/word_problems_v0.10.1.zip",
+        "version": "0.11.0",
+        "url": "./decks/word_problems_v0.11.0.zip",
         "title": "Задачи",
-        "description": "Текстовые задачи в пределах 10, три режима по тому, что неизвестно: «Сколько стало?», «Сколько всего?», «Как изменилось?». Числа из текста набирают на клавишах.",
+        "description": "Текстовые задачи в пределах 10, четыре режима по тому, что неизвестно: «Сколько стало?», «Сколько всего?», «Как изменилось?», «Сколько было?». Числа из текста набирают на клавишах.",
         "renderer": "word_problems",
-        "modes": 3,
+        "modes": 4,
         "cards": 6
       },
       "builtin": false,
       "catalogEntry": {
         "id": "word_problems",
-        "version": "0.10.1",
+        "version": "0.11.0",
         "title": {
           "ru": "Задачи"
         },
         "description": {
-          "ru": "Текстовые задачи в пределах 5 или 10, три режима по тому, что неизвестно: «Сколько стало?», «Сколько всего?», «Как изменилось?»; у каждого — шкала сложности, лишнее число, ответ словом."
+          "ru": "Текстовые задачи в пределах 5 или 10, четыре режима по тому, что неизвестно: «Сколько стало?», «Сколько всего?», «Как изменилось?», «Сколько было?»; у каждого — шкала сложности, лишнее число, ответ словом."
         },
-        "url": "./decks/word_problems_v0.10.1.zip",
+        "url": "./decks/word_problems_v0.11.0.zip",
         "renderer": "word_problems",
         "status": "individual",
         "assignedOnly": true,
