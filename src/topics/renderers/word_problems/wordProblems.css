@@ -188,3 +188,6 @@
 .wq-wp .wq-what { margin-top: var(--c); }
 .wq-ask .wq-words { margin-top: calc(var(--c) * .5); gap: calc(var(--c) * .3); flex-wrap: nowrap; }
 .wq-wp .wq-ask .wq-key.wq-word { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: calc(var(--fs) * .68); }
+/* «сколько было»: no outlines of what left (they would give the answer away) — only with the numbers after a wrong answer */
+.wq-wp-scene.wq-after .wq-gh.wq-ghc { opacity: 0; }
+.wq-wp-scene.wq-after.wq-count .wq-gh.wq-ghc { opacity: 1; }

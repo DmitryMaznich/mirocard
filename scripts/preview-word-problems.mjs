@@ -63,7 +63,9 @@ createRoot(document.getElementById("root")).render(<Preview />);
     resolve: { alias: { "@": path.join(repo, "src") } },
     build: { outDir: path.join(scratch, "compiled"), emptyOutDir: true, assetsInlineLimit: 10_000_000 } });
   await fs.mkdir(path.dirname(result), { recursive: true });
-  await fs.copyFile(path.join(scratch, "compiled", "index.html"), result);
+  // the inlined styles go before <meta charset> and push it past the first 1024 bytes — a file:// page then reads as Latin-1
+  const page = await fs.readFile(path.join(scratch, "compiled", "index.html"), "utf8");
+  await fs.writeFile(result, page.replace('<html lang="ru">', '<html lang="ru"><meta charset="utf-8">'));
   console.log(result);
 } finally {
   const resolved = path.resolve(scratch);
