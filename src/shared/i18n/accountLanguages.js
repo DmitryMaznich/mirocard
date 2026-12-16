@@ -8,7 +8,11 @@ const validPatch = (patch) => patch && Object.keys(patch).length > 0 &&
 
 // One durable, account-scoped operation. A newer local choice replaces its
 // payload; an old response can acknowledge only its own operation ID.
-export function createAccountLanguages({ storage, applyLanguage, request, makeId = () => crypto.randomUUID() }) {
+// Accounts created from this day on start in the browser's language (the one
+// the first launch showed); older accounts keep their stored default.
+export const BROWSER_LANGUAGE_ACCOUNTS_FROM = "2026-12-16";
+
+export function createAccountLanguages({ storage, applyLanguage, request, browserLanguage = () => null, makeId = () => crypto.randomUUID() }) {
   let records = {};
   try {
     const raw = JSON.parse(storage?.getItem(ACCOUNT_LANGUAGES_KEY) ?? "{}");
@@ -136,7 +140,7 @@ export function createAccountLanguages({ storage, applyLanguage, request, makeId
       if (!isLessonLanguage(language)) return;
       if (context) queue({ cardLanguage: language });
     },
-    reconcile({ accountId, token, settings } = {}) {
+    reconcile({ accountId, token, settings, accountCreatedAt } = {}) {
       if (!accountId || !token) return;
       if (context?.accountId !== accountId || context.token !== token) {
         context = { accountId, token };
@@ -151,8 +155,15 @@ export function createAccountLanguages({ storage, applyLanguage, request, makeId
       }
       // Only an account with no explicit preference adopts a guest selection.
       // consume it once, so switching accounts cannot copy another user's choice.
-      const guest = guestChoice;
+      let guest = guestChoice;
       guestChoice = null;
+      // No choice yet on a new account: keep the browser's language rather
+      // than snap to the stored default.
+      const created = Date.parse(accountCreatedAt ?? "");
+      if (!guest && Number.isFinite(created) && created >= Date.parse(BROWSER_LANGUAGE_ACCOUNTS_FROM)) {
+        const detected = browserLanguage();
+        if (isUiLanguage(detected) && detected !== value.uiLanguage) guest = detected;
+      }
       try { storage?.removeItem("mironium.guestUiLanguage"); } catch { /* memory fallback */ }
       if (guest && value.revision === 0 && !value.pending) queue({ uiLanguage: guest }, true);
       else { save(); apply(value); void flush(); }

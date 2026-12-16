@@ -12,8 +12,29 @@
     try { localStorage.setItem(KEY, v); } catch (e) { /* приватный режим — не страшно */ }
   }
 
+  // Язык браузера, если человек ещё не выбирал сам (выбор кнопкой запоминается и главнее).
+  // Только navigator.languages: никаких запросов наружу и ничего не сохраняем.
+  var RU_LIKE = ['ru', 'uk', 'be', 'kk'];
+  function detect() {
+    var list = [];
+    try { list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language]; } catch (e) { /* нет navigator */ }
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (dict[code]) return code;
+      if (RU_LIKE.indexOf(code) >= 0 && dict.ru) return 'ru';
+    }
+    return dict.en ? 'en' : 'ru';
+  }
+
   function apply(lang) {
-    var t = dict[lang] || dict.ru;
+    var base = dict[lang] || dict.ru;
+    // «Сейчас бесплатно»: free-for-now texts over the subscription ones (page-a.i18n.js)
+    var free = window.LANDING_FREE_NOW ? ((window.HERO_I18N_FREE || {})[lang] || {}) : {};
+    var t = {};
+    for (var k in base) t[k] = base[k];
+    for (var f in free) t[f] = free[f];
+    document.querySelectorAll('[data-paid-only]').forEach(function (el) { el.hidden = !!window.LANDING_FREE_NOW; });
+    document.querySelectorAll('[data-free-only]').forEach(function (el) { el.hidden = !window.LANDING_FREE_NOW; });
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var v = t[el.getAttribute('data-i18n')];
@@ -42,6 +63,8 @@
   }
 
   window.heroT = function (key) {
+    var free = window.LANDING_FREE_NOW ? ((window.HERO_I18N_FREE || {})[window.HERO_LANG] || {}) : {};
+    if (free[key] != null) return free[key];
     var t = dict[window.HERO_LANG] || dict.ru;
     return t[key] != null ? t[key] : key;
   };
@@ -52,6 +75,6 @@
       b.addEventListener('click', function () { write(b.dataset.lang); apply(b.dataset.lang); });
     });
     var saved = read();
-    apply(dict[saved] ? saved : 'ru');
+    apply(dict[saved] ? saved : detect());
   });
 })();

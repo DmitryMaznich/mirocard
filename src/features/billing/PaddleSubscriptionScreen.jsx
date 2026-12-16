@@ -8,6 +8,8 @@ import { getPlanLabel, formatPeriodEnd, daysLeft, isUnlimitedPlan } from "./plan
 import { openPaddleCheckout, closePaddleCheckout } from "./paddleCheckout";
 import { legalLanguageFor } from "../../../shared/ui-languages.mjs";
 
+const SUPPORT_EMAIL = "hello@mironium.com";
+
 // Auto-renewing Paddle subscription (docs/monetization-eu-plan.md, mockups
 // docs/mockups/billing-2026-11-07/billing-v01.html, screens 1 and 4–6).
 // Which view shows is decided by Paddle's state as our server last heard it
@@ -69,6 +71,7 @@ export default function PaddleSubscriptionScreen() {
   const [error, setError] = useState(null);
   const [trialDays, setTrialDays] = useState(null); // null while loading
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [resumed, setResumed] = useState(false); // «Подписка возобновлена» after the resume button
   const legalLanguage = legalLanguageFor(language);
 
   useEffect(() => { setPendingCheckoutPlan?.(null); }, [setPendingCheckoutPlan]);
@@ -152,6 +155,7 @@ export default function PaddleSubscriptionScreen() {
     try {
       await api.post("/billing/resume", {});
       await refresh();
+      setResumed(true);
     } catch {
       setError("resume");
     } finally {
@@ -164,6 +168,7 @@ export default function PaddleSubscriptionScreen() {
   const inTrial = view === "active" && provider?.status === "trialing";
   const withTrial = trialDays > 0;
   const termsHref = legalLanguage === "ru" ? "/terms" : `/${legalLanguage}/terms`;
+  const helpHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tr("billing.p.helpSubject"))}`;
   const errorText = error && {
     already: tr("billing.p.alreadySubscribed"),
     unavailable: tr("billing.p.unavailable"),
@@ -183,6 +188,7 @@ export default function PaddleSubscriptionScreen() {
       <div className="subscription-body">
         {view === "active" && (
           <>
+            {resumed && <p className="subscription-notice" role="status">{tr("billing.p.resumed", { date: formatPeriodEnd(provider.currentPeriodEnd) })}</p>}
             <div className="subscription-status">
               <span className="subscription-status__label">{tr("billing.p.subLabel", { plan: getPlanLabel(provider.plan) })}</span>
               {inTrial ? (
@@ -266,11 +272,19 @@ export default function PaddleSubscriptionScreen() {
           </>
         )}
         {view === "canceled" && (
-          <button type="button" className="btn btn-primary subscription-cta" disabled={busy} onClick={resume}>{tr("billing.p.resume")}</button>
+          <>
+            <p className="subscription-disclaimer">{tr("billing.p.resumeHint", { date: formatPeriodEnd(provider.scheduledCancelAt ?? provider.currentPeriodEnd) })}</p>
+            <button type="button" className="btn btn-primary subscription-cta" disabled={busy} onClick={resume}>{tr("billing.p.resume")}</button>
+          </>
         )}
         {view === "past_due" && (
           <button type="button" className="btn btn-primary subscription-cta" onClick={() => portal("updatePaymentMethodUrl")}>{tr("billing.p.updateCard")}</button>
         )}
+        <p className="subscription-help">
+          {tr("billing.p.help")} <a href={helpHref}>{tr("billing.p.helpWrite")}</a>
+          {" · "}
+          <a href={termsHref} target="_blank" rel="noopener noreferrer">{tr("billing.p.subscriptionTerms")}</a>
+        </p>
       </div>
     </div>
   );
