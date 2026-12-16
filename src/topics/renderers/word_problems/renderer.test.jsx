@@ -109,4 +109,52 @@ describe("word_problems renderer", () => {
     expect($('.wq-ex [data-k="a"]').textContent).toBe("7");
     expect($('.wq-ex [data-k="sign"]').className).toContain("wq-on"); // moved on by itself
   });
+
+  it("«Как изменилось?»: было, знак, стало from the text, then the change is the answer", async () => {
+    const cb = await show({ type: "word_problem_delta", kind: "delta", step: 1, scene: "branch", op: "+", a: 4, b: 3, x: 6, conceptId: "branch", cardId: "branch" });
+    expect($(".wq-wp-q").textContent).toBe("Сколько птичек прилетело?");
+    expect($(".wq-wp-text").textContent).toContain("Прилетели ещё несколько птичек.");
+    type(4);
+    click($('.wq-pill [data-dir="up"]'));
+    expect($('[data-k="sign"]').textContent).toBe("+");
+    expect($(".wq-bub").textContent).toBe("Сколько стало?"); // «стало» is known: it comes before the change
+    type(5); // not 7: greys and the right number lights in the text
+    expect(tok("ans").className).toContain("wq-here");
+    later(800);
+    type(7);
+    expect($(".wq-bub").textContent).toBe("Сколько прилетело?");
+    expect($('[data-k="b"]').className).toContain("wq-on");
+    type(2); go(); // wrong: counted on the scene, not solved
+    expect(cb.onStreakReset).toHaveBeenCalled();
+    expect($(".wq-wp-scene").className).toContain("wq-count");
+    type(3); go();
+    expect(cb.onCorrect).toHaveBeenCalledWith("branch", "branch");
+    expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("3 птички.");
+  });
+
+  it("«Сколько всего?»: two groups, the sign stands by itself on step 1, the sum is the answer", async () => {
+    const cb = await show({ type: "word_problem_total", kind: "total", step: 1, scene: "stickers", op: "+", a: 3, b: 4, x: 6, conceptId: "stickers", cardId: "stickers" });
+    expect($(".wq-wp-q").textContent.replace(/\s/g, " ")).toBe("Сколько всего наклеек у Иры и Димы?");
+    expect($('[data-k="sign"]').textContent).toBe("+");
+    expect($(".wq-ask")).toBeNull();
+    expect($(".wq-bub").textContent).toBe("Сколько у Иры?");
+    type(3);
+    expect($(".wq-bub").textContent).toBe("Сколько у Димы?");
+    type(4);
+    expect($(".wq-bub").textContent).toBe("Сколько всего?");
+    type(7); go();
+    expect(cb.onCorrect).toHaveBeenCalledTimes(1);
+    expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("7 наклеек.");
+  });
+
+  it("«Сколько всего?» from step 2: the child sets the sign", async () => {
+    await show({ type: "word_problem_total", kind: "total", step: 3, scene: "branch", op: "+", a: 2, b: 3, x: 6, conceptId: "branch", cardId: "branch" });
+    expect($('[data-k="sign"]').textContent).toBe("");
+    type(2);
+    expect($(".wq-bub").textContent).toBe("Какой знак?");
+    click($('[data-sign="−"]'));
+    expect($('[data-sign="+"]').className).toContain("wq-hint");
+    click($('[data-sign="+"]'));
+    expect($(".wq-bub").textContent).toBe("Сколько на нижней ветке?");
+  });
 });

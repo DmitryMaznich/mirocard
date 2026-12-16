@@ -1981,33 +1981,33 @@
     {
       "id": "word_problems",
       "title": "Задачи",
-      "version": "0.9.2",
+      "version": "0.10.0",
       "renderer": "word_problems",
       "sources": [
-        "public/decks/word_problems_v0.9.2.zip",
+        "public/decks/word_problems_v0.10.0.zip",
         "src/topics/renderers/word_problems",
         "tools/word_problems/topic.json"
       ],
       "bundle": {
-        "version": "0.9.2",
-        "url": "./decks/word_problems_v0.9.2.zip",
+        "version": "0.10.0",
+        "url": "./decks/word_problems_v0.10.0.zip",
         "title": "Задачи",
-        "description": "Текстовые задачи «было — изменилось — стало» в пределах 10: числа из текста набирают на клавишах, «больше или меньше» — на ползунке.",
+        "description": "Текстовые задачи в пределах 10, три режима по тому, что неизвестно: «Сколько стало?», «Как изменилось?», «Сколько всего?». Числа из текста набирают на клавишах.",
         "renderer": "word_problems",
-        "modes": 1,
+        "modes": 3,
         "cards": 6
       },
       "builtin": false,
       "catalogEntry": {
         "id": "word_problems",
-        "version": "0.9.2",
+        "version": "0.10.0",
         "title": {
           "ru": "Задачи"
         },
         "description": {
-          "ru": "Текстовые задачи «было — изменилось — стало» в пределах 5 или 10: один режим с настройкой сложности — подсказки, действия, лишнее число, ответ словом; шесть сцен."
+          "ru": "Текстовые задачи в пределах 5 или 10, три режима по тому, что неизвестно: «Сколько стало?», «Как изменилось?», «Сколько всего?»; у каждого — шкала сложности, лишнее число, ответ словом."
         },
-        "url": "./decks/word_problems_v0.9.2.zip",
+        "url": "./decks/word_problems_v0.10.0.zip",
         "renderer": "word_problems",
         "status": "individual",
         "assignedOnly": true,
@@ -2016,7 +2016,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-11T12:20:29+00:00"
+      "sourceUpdatedAt": "2026-12-15T19:10:38+00:00"
     },
     {
       "id": "written_letters",
