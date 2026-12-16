@@ -110,16 +110,21 @@ describe("word_problems renderer", () => {
     expect($('.wq-ex [data-k="sign"]').className).toContain("wq-on"); // moved on by itself
   });
 
-  it("«Как изменилось?» (прилетели): стало − было = прилетело, the sign «−» stands by itself", async () => {
+  it("«Как изменилось?» (прилетели): 4 + x = 7, then x = 7 − 4 = 3", async () => {
     const cb = await show({ type: "word_problem_delta", kind: "delta", step: 1, scene: "branch", op: "+", a: 4, b: 3, x: 6, conceptId: "branch", cardId: "branch" });
     expect($(".wq-wp-q").textContent).toBe("Сколько птичек прилетело?");
     expect($(".wq-wp-text").textContent).toContain("Прилетели ещё несколько птичек.");
-    expect($('[data-k="sign"]').textContent).toBe("−");
-    expect($(".wq-ask")).toBeNull(); // no «больше / меньше»
-    expect($(".wq-bub").textContent).toBe("Сколько стало?"); // the bigger number first
-    type(4); // «было» first: greys, «стало» lights in the text
-    expect(tok("a").textContent).toBe("7");
-    expect(tok("a").className).toContain("wq-here");
+    expect(host.querySelectorAll(".wq-ex")).toHaveLength(2);
+    expect($('.wq-ex [data-cell="x"]').textContent).toBe("x");
+    expect($('[data-k="sign2"]').textContent).toBe("−"); // the x line's sign stands by itself on step 1
+    type(4);
+    click($('.wq-pill [data-dir="up"]'));
+    expect($('[data-k="sign"]').textContent).toBe("+"); // the equation follows the story
+    expect($(".wq-bub").textContent).toBe("Сколько стало?");
+    type(7);
+    expect($(".wq-bub").textContent).toBe("Сколько стало?"); // x = 7 …
+    type(4); // not the bigger number: greys, «7» lights in the text
+    expect(tok("c").className).toContain("wq-here");
     later(800);
     type(7);
     expect($(".wq-bub").textContent).toBe("Сколько было?");
@@ -134,8 +139,13 @@ describe("word_problems renderer", () => {
     expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("3 птички.");
   });
 
-  it("«Как изменилось?» (улетели, step 3): было − осталось, the child picks «−»", async () => {
+  it("«Как изменилось?» (улетели, step 3): 7 − x = 4, x = 7 − 4, both signs picked by the child", async () => {
     const cb = await show({ type: "word_problem_delta", kind: "delta", step: 3, scene: "branch", op: "−", a: 7, b: 3, x: 6, conceptId: "branch", cardId: "branch" });
+    expect($(".wq-bub").textContent).toBe("Сколько было?");
+    type(7);
+    click($('.wq-signs [data-sign="−"]'));
+    expect($(".wq-bub").textContent).toBe("Сколько осталось?");
+    type(4);
     expect($(".wq-bub").textContent).toBe("Сколько было?");
     type(7);
     click($('.wq-signs [data-sign="+"]'));

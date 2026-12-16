@@ -24,15 +24,16 @@ const PORT = 600; // narrower than WIDE but from here: a portrait tablet — one
 // the problem break the same way at any cell (the text and its width both scale with the cell).
 // landscape: the sticker 10 rows, the problem; the right half ≈ 21 rows; portrait: the sticker 9, the problem, the solution
 // 17 (heading, example, answer, keys); phone: the sticker 13, the problem, the solution 18 (taller keys)
+// `more`: rows of a second line of the solution («как изменилось»: the equation, then x).
 const GRID = {
-  land: { cols: 40, max: 32, rows: story => Math.max(22, 11 + story + 1) },
-  port: { cols: 25, max: 32, rows: story => 10 + story + 18 },
-  ph: { cols: 24, max: 18, rows: story => 14 + story + 21 },
+  land: { cols: 40, max: 32, rows: (story, more) => Math.max(22 + more, 11 + story + 1) },
+  port: { cols: 25, max: 32, rows: (story, more) => 10 + story + 18 + more },
+  ph: { cols: 24, max: 18, rows: (story, more) => 14 + story + 21 + more },
 };
 const layoutOf = w => w >= WIDE ? "land" : w >= PORT ? "port" : "ph";
-function gridOf(w, h, layout, story) {
+function gridOf(w, h, layout, story, more = 0) {
   const g = GRID[layout];
-  const c = Math.max(12, Math.min(g.max, Math.floor(w / g.cols) || g.max, h ? Math.floor(h / g.rows(story)) : Infinity));
+  const c = Math.max(12, Math.min(g.max, Math.floor(w / g.cols) || g.max, h ? Math.floor(h / g.rows(story, more)) : Infinity));
   return { c, rows: h ? Math.floor(h / c) : 0, x0: Math.max(0, Math.floor((Math.floor(w / c) - g.cols) / 2)) };
 }
 // Letters on the lines (as on the mockup): a capital is one cell, the baseline sits on the line under the 2-cell row;
@@ -113,38 +114,40 @@ const glue = parts => parts.reduce((out, part) => {
 // a one-letter word («у», «в», «и», «с») never ends a line: it is glued to the next word
 const nbsp = text => text.replace(/(^|[\s\u00a0])([А-Яа-яЁё])\s(?=\S)/g, "$1$2\u00a0").replace(/(^|[\s\u00a0])([А-Яа-яЁё])\s(?=\S)/g, "$1$2\u00a0");
 const dirOf = op => op === "+" ? "up" : "down";
-// The sign of the solution: «сколько всего» is always «+», «как изменилось» always «−» (the bigger number minus the smaller:
-// стало − было, было − осталось — an action, not an equation with an unknown, owner 2026-12-16); only «сколько стало»
-// follows the story. In the first two kinds there is no «больше / меньше» to choose: on step 1 the sign stands by itself.
-const signOf = (kind, op) => kind === "total" ? "+" : kind === "delta" ? "−" : op;
-const fixedSign = kind => kind === "total" || kind === "delta";
-const signFirst = (kind, step) => fixedSign(kind) && step === 1;
-const freshFor = (kind, step, op) => signFirst(kind, step) ? { ...fresh(), v: { sign: signOf(kind, op) } } : fresh();
-const demoState = (task, step, kind, vals) => fixedSign(kind)
-  ? { ...fresh(), v: { a: String(vals.a), ...(step === 1 && { sign: signOf(kind, task.op) }) }, used: { a: true }, active: step === 1 ? "b" : "sign" }
+// The sign of the example: «сколько всего» is always «+», otherwise it follows the story. «Как изменилось» is solved in
+// two actions (owner 2026-12-16): the story as an equation with x (4 + x = 7, 7 − x = 4), then x is found:
+// x = the bigger − the smaller = □ — its sign (`sign2`) is always «−».
+const signOf = (kind, op) => kind === "total" ? "+" : op;
+// what stands in the example by itself: «+» of «сколько всего» on step 1; «−» of the x line on steps 1–2
+const presetFor = (kind, step) => kind === "total" && step === 1 ? { sign: "+" } : kind === "delta" && step <= 2 ? { sign2: "−" } : {};
+const freshFor = (kind, step) => ({ ...fresh(), v: presetFor(kind, step) });
+const demoState = (task, step, kind) => kind === "total"
+  ? { ...fresh(), v: { a: String(task.a), ...(step === 1 && { sign: "+" }) }, used: { a: true }, active: step === 1 ? "b" : "sign" }
   : step === 1
-  ? { ...fresh(), v: { a: String(task.a), dir: dirOf(task.op), sign: task.op }, used: { a: true }, active: "b" }
-  : { ...fresh(), v: { a: String(task.a), ...(step === 2 && { dir: dirOf(task.op) }) }, used: { a: true }, active: "sign" };
+  ? { ...fresh(), v: { a: String(task.a), dir: dirOf(task.op), sign: task.op, ...presetFor(kind, step) }, used: { a: true }, active: kind === "delta" ? "c" : "b" }
+  : { ...fresh(), v: { a: String(task.a), ...(step === 2 && { dir: dirOf(task.op) }), ...presetFor(kind, step) }, used: { a: true }, active: "sign" };
 
 export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, interactionDisabled, onCorrect, onStreakReset, onAdvance, demo = false }) {
   const legacy = stepOf(task.type);
   const step = Math.min(4, task.step ?? legacy);
   const word = task.word ?? legacy === 5;
   const S = SCENES[task.scene], I = ITEMS[S.item];
-  // the kind of problem (engine.js): result a ± b = □, delta — the change by subtraction («как изменилось»:
-  // стало − было = □ when it grew, было − осталось = □ when it shrank), total a + b = □ («сколько всего»)
+  // the kind of problem (engine.js): result a ± b = □, total a + b = □ («сколько всего»), delta («как изменилось»):
+  // a ± x = c, then x = big − small = □
   const kind = task.kind ?? kindOf(task.type);
   const c = task.op === "+" ? task.a + task.b : task.a - task.b;
-  // the cells' right numbers; in «как изменилось» the bigger number of the text comes first
-  const vals = kind === "delta"
-    ? (task.op === "+" ? { a: c, b: task.a, ans: task.b } : { a: task.a, b: c, ans: task.b })
-    : { a: task.a, b: task.b, ans: c };
+  // the right content of every field of the example (lines: LINES)
+  const want = kind === "delta"
+    ? { a: String(task.a), sign: task.op, c: String(c), p: String(Math.max(task.a, c)), sign2: "−", q: String(Math.min(task.a, c)), ans: String(task.b) }
+    : { a: String(task.a), sign: signOf(kind, task.op), b: String(task.b), ans: String(c) };
+  const NUMS = Object.keys(want).filter(k => !k.startsWith("sign"));
+  const LINES = kind === "delta" ? [["a", "sign", "x", "eq", "c"], ["x", "eq", "p", "sign2", "q", "eq", "ans"]] : [["a", "sign", "b", "eq", "ans"]];
   const target = "ans"; // the cell of the answer: checked on «Проверить», not digit by digit
-  const answer = vals.ans;
-  const rightSign = signOf(kind, task.op);
-  const order = fixedSign(kind) ? (step === 1 ? ["a", "b", "ans"] : ["a", "sign", "b", "ans"])
+  const answer = Number(want.ans);
+  const order = kind === "total" ? (step === 1 ? ["a", "b", "ans"] : ["a", "sign", "b", "ans"])
+    : kind === "delta" ? (step <= 2 ? ["a", "dir", "sign", "c", "p", "q", "ans"] : ["a", "sign", "c", "p", "sign2", "q", "ans"])
     : step <= 2 ? ["a", "dir", "sign", "b", "ans"] : ["a", "sign", "b", "ans"];
-  const [st, setSt] = useState(() => demo ? demoState(task, step, kind, vals) : freshFor(kind, step, task.op));
+  const [st, setSt] = useState(() => demo ? demoState(task, step, kind) : freshFor(kind, step));
   const [phase, setPhase] = useState("before");
   // first the child only reads the problem (owner 2026-12-14): «Задача», the text and the picture, one button «Решить задачу»
   const [reading, setReading] = useState(!demo);
@@ -152,7 +155,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   const [box, setBox] = useState({ w: 0, h: 0 });
   const layout = layoutOf(box.w); // "land" | "port" | "ph"
   const [story, setStory] = useState(8); // rows of the problem's text («Задача», 2–3 lines, the question)
-  const grid = gridOf(box.w, demo ? 0 : box.h, layout, story);
+  const grid = gridOf(box.w, demo ? 0 : box.h, layout, story, LINES.length > 1 ? 4 : 0);
   const [type, setType] = useState(null); // CSS lengths of the letters on the grid (typeMetrics)
   const root = useRef(null), sceneBox = useRef(null), timers = useRef([]);
   const urls = useScenePictures(task.scene, topicId, loadTopicFileUrl);
@@ -222,18 +225,21 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     set({ v, hint: null, pos: null, arrive: step === 1, active: nextOf(v) });
   }
   function pressSign(s) {
-    if (locked || st.active !== "sign") return;
-    if (step <= 3 && s !== rightSign) { set({ signHint: rightSign }); return; }
-    const v = { ...st.v, sign: s };
+    const k = st.active;
+    if (locked || !k?.startsWith("sign")) return;
+    if (step <= 3 && s !== want[k]) { set({ signHint: want[k] }); return; }
+    const v = { ...st.v, [k]: s };
     set({ v, signHint: null, active: nextOf(v) });
   }
   // The numbers of the problem are typed on the keypad, as the answer is (owner 2026-12-10: tapping them in the text
   // confused the child). Steps 1–3 check each digit at once: right — next field; a wrong number greys for a moment,
   // empties, and the right number lights up in the text. Step 4 checks everything on «Проверить».
   const textNums = useMemo(() => lines.flat().filter(part => typeof part !== "string"), [lines]);
+  // the number of the text a field takes: its own mark (a, b, c) or, in the x line, the same number again
+  const tokOf = k => textNums.find(n => n.tok === k)?.tok ?? textNums.find(n => n.tok !== "x" && String(n.value) === want[k])?.tok ?? k;
   function digit(d) {
     const k = st.active;
-    if (locked || st.wrongK || !["a", "b", "ans"].includes(k)) return;
+    if (locked || st.wrongK || !NUMS.includes(k)) return;
     const cur = st.v[k] || "";
     const val = d === "erase" ? "" : (cur.length >= 2 ? "" : cur) + d;
     if (k === target || d === "erase") { set({ v: { ...st.v, [k]: val } }); return; }
@@ -243,19 +249,18 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
       set({ v, active: longer ? k : nextOf(v) });
       return;
     }
-    const want = String(vals[k]);
-    if (val === want) {
+    if (val === want[k]) {
       const v = { ...st.v, [k]: val };
-      set({ v, used: { ...st.used, [k]: true }, active: nextOf(v), here: null, nope: null });
+      set({ v, used: { ...st.used, [tokOf(k)]: true }, active: nextOf(v), here: null, nope: null });
       return;
     }
-    if (want.startsWith(val)) { set({ v: { ...st.v, [k]: val } }); return; }
+    if (want[k].startsWith(val)) { set({ v: { ...st.v, [k]: val } }); return; }
     const hit = textNums.find(n => String(n.value) === val);
-    set({ v: { ...st.v, [k]: val }, wrongK: k, nope: hit ? hit.tok : null, here: k });
+    set({ v: { ...st.v, [k]: val }, wrongK: k, nope: hit && hit.tok !== tokOf(k) ? hit.tok : null, here: tokOf(k) });
     later(() => set(prev => ({ v: { ...prev.v, [k]: "" }, wrongK: null, nope: null })), 700);
   }
   function focusField(k) {
-    if (locked || st.wordStage || k === "dir" || (k === "sign" && step === 1)) return;
+    if (locked || st.wordStage || k === "dir" || k === "x" || (k === "sign" && step === 1) || (k === "sign2" && step <= 2)) return;
     set({ active: k, here: null });
   }
   function solve() {
@@ -266,8 +271,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
   }
   function check() {
     if (locked || st.wordStage || !st.v[target]) return;
-    const want = { a: String(vals.a), sign: rightSign, b: String(vals.b), ans: String(vals.ans) };
-    const wrong = ["a", "sign", "b", "ans"].filter(k => st.v[k] !== want[k]);
+    const wrong = Object.keys(want).filter(k => st.v[k] !== want[k]);
     if (!wrong.length) {
       if (word) { // the example is right — now the word of the answer
         set({ wordStage: true, active: "word" });
@@ -280,7 +284,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     }
     onStreakReset?.(task.conceptId, task.cardId);
     const v = { ...st.v }, used = { ...st.used };
-    wrong.forEach(k => { v[k] = ""; if (k === "a" || k === "b") delete used[k]; });
+    wrong.forEach(k => { v[k] = ""; if (k !== target && NUMS.includes(k)) delete used[tokOf(k)]; });
     set({ v, used, active: wrong[0] });
     if (wrong.length === 1 && wrong[0] === target) { // the screen shows how: the change plays, the items are counted
       setCounting(true);
@@ -335,20 +339,19 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
     b.style.setProperty("--wq-tail", `${cxm - left}px`);
   }, [bubbleText, bubbleAt, layout, grid.c, type]);
 
-  const wideCell = k => (k === "a" || k === "b" || k === "ans") && String(vals[k]).length > 1;
-  const cell = (k, child, slot = true) => (
-    <span className={cx("c", slot && "slot", wideCell(k) && "c3")} data-cell={k}>{child}</span>
-  );
-  const line = (
-    <div ref={exRef} className={cx("ex")}>
-      {cell("a", fld("a"))}
-      {cell("sign", fld("sign"))}
-      {cell("b", fld("b"))}
-      {cell("eq", <span className={cx("eqs")}><span>=</span></span>, false)}
-      {cell("ans", fld("ans"))}
-      {bubbleText && <div ref={bubRef} className={cx("bub")}>{bubbleText}</div>}
-    </div>
-  );
+  const wideCell = k => NUMS.includes(k) && want[k].length > 1;
+  // a fixed sign of the line («=», x) stands like a written one
+  const fixed = text => <span className={cx("eqs")}><span>{text}</span></span>;
+  const line = LINES.map((keys, n) => {
+    const here = keys.includes(bubbleAt);
+    return (
+      <div key={n} ref={here ? exRef : undefined} className={cx("ex")}>
+        {keys.map((k, i) => <span key={i} className={cx("c", k !== "eq" && k !== "x" && "slot", wideCell(k) && "c3")} data-cell={k}>
+          {k === "eq" ? fixed("=") : k === "x" ? fixed("x") : fld(k)}</span>)}
+        {here && bubbleText && <div ref={bubRef} className={cx("bub")}>{bubbleText}</div>}
+      </div>
+    );
+  });
 
   const sceneEl = (
     <div className={cx("sticker")}>
@@ -394,7 +397,7 @@ export default function WordProblemsRenderer({ task, topicId, loadTopicFileUrl, 
         : a === "word" ? <div className={cx("words")}>{words.map(w => (
           <button type="button" key={w} data-word={w} onClick={() => pickWord(w)}
             className={cx("key", "word", st.nopeWord === w && "nope", st.wordHint === w && "hint")}>{w}</button>))}</div>
-        : a === "sign" ? <div className={cx("signs")}>{["+", "−"].map(s => (
+        : a?.startsWith("sign") ? <div className={cx("signs")}>{["+", "−"].map(s => (
           <button type="button" key={s} data-sign={s} onClick={() => pressSign(s)} className={cx("key", "sign", st.signHint === s && "hint")}>{s}</button>))}</div>
         : <div className={cx("digits", a === "dir" && "wait")}>
           {KEYS.map(d => d === "erase"
