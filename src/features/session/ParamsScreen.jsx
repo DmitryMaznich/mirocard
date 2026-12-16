@@ -1433,7 +1433,7 @@ function getModeTitle(mode) {
 }
 
 function getModeInstruction(mode) {
-  return getTopicTitle(mode?.ui?.instruction);
+  return mode?.methodology?.uiLocalized ? setupText(mode.ui?.instruction) : getTopicTitle(mode?.ui?.instruction);
 }
 
 

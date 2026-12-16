@@ -1,3 +1,4 @@
+import { lessonText } from "./lesson.js";
 import { useEffect, useRef, useState } from "react";
 import { DndContext, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors, useDraggable, useDroppable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
@@ -101,7 +102,7 @@ function GenerateStage({ task, answered, onAnswer, playFeedback }) {
               ].filter(Boolean).join(" ")}>
                 <span className="apply-hint-tile-num">{n}</span>
                 <div className="apply-hint-tile-pad">
-                  <DrawingSignPad
+                  <DrawingSignPad label={lessonText(task, "draw.area")}
                     taskKey={`${task.conceptId}-hinttile-${i}`}
                     onSignRecognized={(sign, clearCanvas) => handleHintSign(i, n, sign, clearCanvas)}
                     disabled={hintDone[i]}
@@ -129,29 +130,29 @@ function GenerateStage({ task, answered, onAnswer, playFeedback }) {
       </div>
       {isCorrectPick && (
         <div className="compare-verdict">
-          {getVerdict({ type: "compare_sign", left: task.options[pickedIdx], right: task.value })}
+          {getVerdict({ ...task, type: "compare_sign", left: task.options[pickedIdx], right: task.value })}
         </div>
       )}
       {!answered && hintStep === 1 && (
-        <WedgeScale min={task.min} max={task.max} direction="asc" numbers={task.options} mark={task.value} />
+        <WedgeScale label={lessonText(task, "wedge.label")} min={task.min} max={task.max} direction="asc" numbers={task.options} mark={task.value} />
       )}
       {!answered && (
         <div className="apply-hint-row">
           {hintStep === 0 ? (
             <button type="button" className="apply-hint-btn" onClick={() => setHintStep(1)}>
               <span className="apply-hint-btn-icon" aria-hidden="true">💡</span>
-              Подсказка
+              {lessonText(task, "hint.show")}
             </button>
           ) : (
             <>
               {hintStep === 1 && (
                 <button type="button" className="apply-hint-btn" onClick={() => setHintStep(2)}>
                   <span className="apply-hint-btn-icon" aria-hidden="true">💡</span>
-                  Ещё подсказка
+                  {lessonText(task, "hint.more")}
                 </button>
               )}
               <button type="button" className="apply-hint-btn" onClick={() => setHintStep(0)}>
-                Убрать подсказку
+                {lessonText(task, "hint.hide")}
               </button>
             </>
           )}
@@ -333,13 +334,13 @@ function OrderStage({ task, answered, onAnswer, onMistake }) {
           : <div key={idx} className="apply-order-cell" />
         )}
       </div>
-      {(!showHint || answered) && <div className="apply-order-tray-caption">перетащи число в нужное место</div>}
+      {(!showHint || answered) && <div className="apply-order-tray-caption">{lessonText(task, "apply.drag")}</div>}
       {!answered && (
         <>
-          {showHint && <WedgeScale min={task.min} max={task.max} direction={task.direction} numbers={task.numbers} />}
+          {showHint && <WedgeScale label={lessonText(task, "wedge.label")} min={task.min} max={task.max} direction={task.direction} numbers={task.numbers} />}
           <button type="button" className="apply-hint-btn" onClick={() => setShowHint((v) => !v)}>
             <span className="apply-hint-btn-icon" aria-hidden="true">💡</span>
-            {showHint ? "Убрать подсказку" : "Подсказка"}
+            {lessonText(task, showHint ? "hint.hide" : "hint.show")}
           </button>
         </>
       )}

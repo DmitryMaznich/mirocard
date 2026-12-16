@@ -169,21 +169,93 @@
     },
     {
       "id": "comparison",
-      "version": "2.57.1",
+      "version": "2.58.0",
       "title": {
         "ru": "Сравнение",
-        "en": "Comparison"
+        "en": "Comparison",
+        "sl": "Primerjanje"
       },
       "description": {
         "ru": "Режимы сравнения количеств и чисел: зрительный выбор большей стороны, знакомство со знаками <, > и =, рисование и постановка знака, сравнение чисел в заданном порядке, подбор числа по условию и задачи с персонажами и предметами, включая «Всем хватает?» — сопоставление один к одному в жизни. Контрольные по сравнению — в теме «Листы по математике».",
-        "en": "Eight modes: compare quantities and numbers, choose or draw <, >, and =, order numbers, and compare objects in short stories, and match one to one in everyday scenes."
+        "en": "Compare quantities and numbers, choose and draw comparison signs, put numbers in order, and find out whether there is enough for everyone in everyday scenes.",
+        "sl": "Primerjaj količine in števila, izberi in nariši znake za primerjanje, razvrsti števila ter v vsakdanjih prizorih ugotovi, ali je dovolj za vse."
       },
-      "url": "./decks/comparison_v2.57.1.zip",
+      "url": "./decks/comparison_v2.58.0.zip",
       "status": "release",
       "access": "free",
       "materialLanguages": [
-        "ru"
-      ]
+        "ru",
+        "en",
+        "sl"
+      ],
+      "languageDownload": {
+        "schemaVersion": 1,
+        "core": {
+          "url": "./decks/comparison_v2.58.0.zip",
+          "version": "2.58.0",
+          "bytes": 2436125,
+          "sha256": "e1c2b20445f676dea78688d904c5d765d37c3d7dc5be0bad1976cab9b6557af9"
+        },
+        "languages": {
+          "ru": {
+            "url": "./decks/languages/comparison/ru_v1.0.0.zip",
+            "bytes": 2967,
+            "sha256": "68dd870dab6fd4d16e839297541fa4b1f6962795f371bd698f11ea56837a5601",
+            "language": "ru",
+            "packageId": "comparison.ru",
+            "version": "1.0.0",
+            "modeIds": [
+              "compare_visual",
+              "compare_sign",
+              "compare_evaluate",
+              "compare_draw_sign",
+              "compare_first_number",
+              "compare_apply",
+              "compare_test",
+              "compare_real_life"
+            ],
+            "audio": "none"
+          },
+          "en": {
+            "url": "./decks/languages/comparison/en_v1.0.0.zip",
+            "bytes": 2513,
+            "sha256": "011cd2f001092e4c41a6fad664938eec3e61323ea640ba845649cb3fe634d41a",
+            "language": "en",
+            "packageId": "comparison.en",
+            "version": "1.0.0",
+            "modeIds": [
+              "compare_visual",
+              "compare_sign",
+              "compare_evaluate",
+              "compare_draw_sign",
+              "compare_first_number",
+              "compare_apply",
+              "compare_test",
+              "compare_real_life"
+            ],
+            "audio": "none"
+          },
+          "sl": {
+            "url": "./decks/languages/comparison/sl_v1.0.0.zip",
+            "bytes": 2645,
+            "sha256": "364ed630348ecbf0217ebb0ea25061e0c89219920c055808faa1851a0ae2836e",
+            "language": "sl",
+            "packageId": "comparison.sl",
+            "version": "1.0.0",
+            "modeIds": [
+              "compare_visual",
+              "compare_sign",
+              "compare_evaluate",
+              "compare_draw_sign",
+              "compare_first_number",
+              "compare_apply",
+              "compare_test",
+              "compare_real_life"
+            ],
+            "audio": "none"
+          }
+        }
+      }
     },
     {
       "id": "comparison_language_pilot",

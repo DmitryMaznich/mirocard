@@ -930,19 +930,25 @@ function buildFlashcardModes(meta, existingModes) {
 // The checks moved to «Листы по математике» (owner, 2026-11-16): in a topic's mode list a
 // link (`type: "topic_link"`, ParamsScreen → TopicLinkScreen) stands where the old check stood
 // (`replaces`, see placeTopicLinks); the old mode stays `retired` so saved plans and history resolve.
-function testsLinkMode({ id, replaces, title, icon, heading, text, about }) {
+function testsLinkMode({ id, replaces, title, icon, heading, text, about, translations }) {
+  const localized = (field, ru) => translations
+    ? { ru, ...Object.fromEntries(Object.entries(translations).map(([code, value]) => [code, value[field]])) }
+    : ru;
+  const goal = "Взрослый проверяет, решает ли ребёнок задания сам, без подсказок режимов темы.";
   return {
     id,
     type: "topic_link",
     evaluation: "none",
     hideConceptPicker: true,
     replaces,
-    ui: { title, instruction: "В теме «Листы по математике»", icon },
-    link: { topicId: "math_tests", title: "Листы по математике", heading, text },
+    ui: { title: localized("title", title), instruction: localized("instruction", "В теме «Листы по математике»"),
+      ...(translations ? { goal: localized("goal", goal) } : {}), icon },
+    link: { topicId: "math_tests", title: { ru: "Листы по математике", en: "Math Worksheets" },
+      heading: localized("heading", heading), text: localized("text", text) },
     methodology: {
       summary: `Переход в тему «Листы по математике» — ${about}.`,
       text: `${heading}: в теме «Листы по математике» готовые листы и конструктор, решение на экране или на распечатанном листе. Если тема не установлена, откроется каталог с ней.`,
-      goal: "Взрослый проверяет, решает ли ребёнок задания сам, без подсказок режимов темы.",
+      goal,
     },
     params: {},
   };
@@ -1045,6 +1051,20 @@ const DEFAULT_MODES = {
       id: "compare_tests_link", replaces: "compare_test", title: "7. Контрольная работа", icon: "media/icons/comparison_test.svg",
       about: "контрольные по сравнению", heading: "Контрольные по сравнению — в отдельной теме",
       text: "В теме «Листы по математике» — готовые листы «Сравни до 10», «до 20», «до 100», «до 1000» (с ловушками 47 и 74, 305 и 350, 99 и 100) и конструктор: сравни числа, пример и число, два примера. Лист решают на экране или распечатывают.",
+      translations: {
+        en: {
+          title: "7. Comparison check", instruction: "In Math Worksheets",
+          heading: "Comparison checks in Math Worksheets",
+          text: "Use ready-made sheets for numbers up to 10, 20, 100 or 1,000, or create your own exercises. Complete the sheet on screen or print it.",
+          goal: "Check whether the child can compare numbers independently.",
+        },
+        sl: {
+          title: "7. Preverjanje primerjanja", instruction: "V temi Matematični delovni listi",
+          heading: "Preverjanje primerjanja v temi Matematični delovni listi",
+          text: "Uporabite pripravljene liste za števila do 10, 20, 100 ali 1000 ali sestavite svoje naloge. List rešite na zaslonu ali ga natisnite.",
+          goal: "Preverite, ali otrok samostojno primerja števila.",
+        },
+      },
     }),
     { id: "compare_test",         type: "compare_evaluate",     evaluation: "auto", retired: true, ui: { title: "7. Контрольная работа",      instruction: "Реши примеры один за другим",                icon: "media/icons/comparison_test.svg" } },
     { id: "compare_real_life",    type: "compare_real_life",    evaluation: "auto", ui: { title: "8. Сравни в жизни",          instruction: "У кого больше?",                             icon: "media/icons/comparison_real_life.svg" } },
@@ -2212,6 +2232,7 @@ function normalizeTopicAbout(about, renderer) {
 }
 
 function normalizeModeText(mode, renderer) {
+  if (mode.methodology?.uiLocalized || mode.type === "topic_link") return mode;
   const ui = mode.ui ?? {};
   const withUi = {
     ...mode,
@@ -2338,6 +2359,9 @@ function mergeDefaultModesKeepOrder(manifestModes = [], defaultModes = []) {
   const merged = manifestModes.map((mode) => {
     const def = defaultById.get(mode.id);
     if (!def) return mode;
+    if (mode.methodology?.uiLocalized) {
+      return { ...def, ...mode, ui: { ...def.ui, ...mode.ui } };
+    }
     return {
       ...def,
       ...mode,

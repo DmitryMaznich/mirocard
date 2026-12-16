@@ -30,6 +30,8 @@ export default function ComparisonRenderer({ task, mode, sessionStatus, taskRetr
   if (!Component) return null;
   const component = <Component task={task} mode={mode} sessionStatus={sessionStatus} taskRetry={taskRetry} topicId={topicId} loadTopicFileUrl={loadTopicFileUrl} onCorrect={onCorrect} onIncorrect={onIncorrect} onMistake={onMistake} onStreakReset={onStreakReset} onAdvance={onAdvance} playFeedback={playFeedback} />;
   // Level 5 «По разрядам»: the second try of a pair comes with the numbers by places.
-  if (!task.placeHint || taskRetry < 1) return component;
-  return <div className="cmp-with-place-hint">{component}<PlaceHint left={task.left} right={task.right} /></div>;
+  const body = task.placeHint && taskRetry > 0
+    ? <div className="cmp-with-place-hint">{component}<PlaceHint left={task.left} right={task.right} task={task} /></div>
+    : component;
+  return task.languageContext ? <div className="cmp-language" lang={task.languageContext.contentLanguage}>{body}</div> : body;
 }

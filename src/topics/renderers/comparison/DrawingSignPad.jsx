@@ -29,7 +29,7 @@ function syncCanvasResolution(canvas) {
   ctx.strokeStyle = "#2d6fb5";
 }
 
-export default function DrawingSignPad({ taskKey, onSignRecognized, disabled, shake }) {
+export default function DrawingSignPad({ taskKey, onSignRecognized, disabled, shake, label }) {
   const canvasRef    = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [overlaySign, setOverlaySign] = useState(null);
@@ -120,6 +120,7 @@ export default function DrawingSignPad({ taskKey, onSignRecognized, disabled, sh
       <canvas
         ref={canvasRef}
         className="draw-sign-canvas"
+        aria-label={label}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

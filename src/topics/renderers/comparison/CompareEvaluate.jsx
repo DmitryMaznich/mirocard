@@ -1,15 +1,12 @@
+import { lessonText } from "./lesson.js";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { getVerdict } from "./engine";
 import { CrocTip } from "./CompareSign";
 
 const SIGN_CHAR = { less: "<", equal: "=", more: ">" };
-const OPTIONS = [
-  { value: "less",  label: "Меньше" },
-  { value: "equal", label: "Равно"  },
-  { value: "more",  label: "Больше" },
-];
+const OPTIONS = ["less", "equal", "more"];
 
-function Buttons({ style, correct, answered, solved, onAnswer }) {
+function Buttons({ task, style, correct, answered, solved, onAnswer }) {
   const [shake, setShake] = useState(null);
 
   function handle(value) {
@@ -24,15 +21,15 @@ function Buttons({ style, correct, answered, solved, onAnswer }) {
   if (style === "verbal") {
     return (
       <div className="cfn-options">
-        {OPTIONS.map((opt) => (
+        {OPTIONS.map((value) => (
           <button
-            key={opt.value}
-            className={["cfn-btn", shake === opt.value && "cfn-btn--wrong", solved && correct === opt.value && "cfn-btn--correct"].filter(Boolean).join(" ")}
+            key={value}
+            className={["cfn-btn", shake === value && "cfn-btn--wrong", solved && correct === value && "cfn-btn--correct"].filter(Boolean).join(" ")}
             disabled={answered}
-            onClick={() => handle(opt.value)}
+            onClick={() => handle(value)}
           >
-            <span className="cfn-btn-sign">{SIGN_CHAR[opt.value]}</span>
-            <span className="cfn-btn-label">{opt.label}</span>
+            <span className="cfn-btn-sign">{SIGN_CHAR[value]}</span>
+            <span className="cfn-btn-label">{lessonText(task, `relation.${value}`)}</span>
           </button>
         ))}
       </div>
@@ -40,7 +37,7 @@ function Buttons({ style, correct, answered, solved, onAnswer }) {
   }
   return (
     <div className="croc-put-sign-btns">
-      {OPTIONS.map(({ value }) => (
+      {OPTIONS.map((value) => (
         <button
           key={value}
           className={[
@@ -58,14 +55,14 @@ function Buttons({ style, correct, answered, solved, onAnswer }) {
   );
 }
 
-function MultiButtons({ style, disabled, onAnswer }) {
+function MultiButtons({ task, style, disabled, onAnswer }) {
   if (style === "verbal") {
     return (
       <div className="cfn-options">
-        {OPTIONS.map((opt) => (
-          <button key={opt.value} className="cfn-btn" disabled={disabled} onClick={() => onAnswer(opt.value)}>
-            <span className="cfn-btn-sign">{SIGN_CHAR[opt.value]}</span>
-            <span className="cfn-btn-label">{opt.label}</span>
+        {OPTIONS.map((value) => (
+          <button key={value} className="cfn-btn" disabled={disabled} onClick={() => onAnswer(value)}>
+            <span className="cfn-btn-sign">{SIGN_CHAR[value]}</span>
+            <span className="cfn-btn-label">{lessonText(task, `relation.${value}`)}</span>
           </button>
         ))}
       </div>
@@ -73,7 +70,7 @@ function MultiButtons({ style, disabled, onAnswer }) {
   }
   return (
     <div className="croc-put-sign-btns">
-      {OPTIONS.map(({ value }) => (
+      {OPTIONS.map((value) => (
         <button key={value} className="croc-put-sign-btn" disabled={disabled} onClick={() => onAnswer(value)}>
           {SIGN_CHAR[value]}
         </button>
@@ -90,7 +87,7 @@ function SingleMode({ task, taskRetry, onCorrect, onIncorrect, onAdvance }) {
   const showLabels = task.showLabels;
   const style      = task.style ?? "sign";
   const instruction = task.instruction ?? (
-    showLabels ? "Сравни первое число со вторым:" : "Поставь правильный знак между числами"
+    lessonText(task, showLabels ? "first.prompt" : "evaluate.prompt")
   );
 
   function handleAnswer(value) {
@@ -111,14 +108,14 @@ function SingleMode({ task, taskRetry, onCorrect, onIncorrect, onAdvance }) {
   const stage = showLabels ? (
     <div className="cfn-stage">
       <div className="cfn-card cfn-card--first">
-        <div className="cfn-label">первое</div>
+        <div className="cfn-label">{lessonText(task, "first.label")}</div>
         <div className="cfn-number">{task.left}</div>
       </div>
       <div className={`cfn-bridge${solved ? " cfn-bridge--shown" : ""}`}>
         {solved ? SIGN_CHAR[correct] : "?"}
       </div>
       <div className="cfn-card cfn-card--second">
-        <div className="cfn-label">второе</div>
+        <div className="cfn-label">{lessonText(task, "second.label")}</div>
         <div className="cfn-number">{task.right}</div>
       </div>
     </div>
@@ -146,11 +143,11 @@ function SingleMode({ task, taskRetry, onCorrect, onIncorrect, onAdvance }) {
 
   return (
     <div className="compare-body">
-      {crocReminder && <CrocTip ask="more" />}
+      {crocReminder && <CrocTip ask="more" task={task} />}
       <div className="compare-instruction">{instruction}</div>
       {stage}
       <div className="cfn-multi-divider" />
-      <Buttons style={style} correct={correct} answered={answered} solved={solved} onAnswer={handleAnswer} />
+      <Buttons task={task} style={style} correct={correct} answered={answered} solved={solved} onAnswer={handleAnswer} />
       {verdict && !showLabels && <div className="compare-verdict">{verdict}</div>}
     </div>
   );
@@ -261,7 +258,7 @@ function MultiMode({ task, onCorrect, onMistake, playFeedback }) {
       className="compare-body compare-body--multi"
       style={{ "--multi-count": items.length, "--multi-rows": multiRows, "--multi-list-h": listHeight != null ? `${listHeight}px` : undefined }}
     >
-      <div ref={instrRef} className="compare-instruction">{task.instruction ?? "Поставь правильный знак между числами"}</div>
+      <div ref={instrRef} className="compare-instruction">{task.instruction ?? lessonText(task, "evaluate.prompt")}</div>
       <div className="cfn-multi">
         {items.map((item, i) => (
           <div key={i} className={`cfn-multi-row${focusIndex === i ? " cfn-multi-row--active" : ""}`}>
@@ -277,10 +274,10 @@ function MultiMode({ task, onCorrect, onMistake, playFeedback }) {
       <div ref={buttonsRef} className="cfn-multi-buttons-wrap">
         {testDone ? (
           <div className="cfn-test-summary" aria-live="polite">
-            С первого раза: <strong>{items.length - missed.size} из {items.length}</strong>
+            {lessonText(task, "test.firstTry")} <strong>{lessonText(task, "test.score", { correct: items.length - missed.size, total: items.length })}</strong>
           </div>
         ) : (
-          <MultiButtons style={style} disabled={focusIndex >= items.length} onAnswer={handleAnswer} />
+          <MultiButtons task={task} style={style} disabled={focusIndex >= items.length} onAnswer={handleAnswer} />
         )}
       </div>
     </div>
