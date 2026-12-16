@@ -26,6 +26,8 @@ export const DIALOG_BASELINE_PATH = join(ROOT, "src/shared/i18n/untranslated-dia
 const SCOPE = ["src/features", "src/shared/components", "src/App.jsx", "src/core"];
 const DIALOG_SCOPE = [...SCOPE, "src/topics/renderers"];
 const CYRILLIC = /[А-Яа-яЁё]/;
+const DIALOG_SOURCE = /Modal|Dialog|Prompt|Sheet|Drawer|dialog|modal|action-sheet|\b(?:alert|confirm|prompt)\b/;
+const ENCODED_TEXT = /\\[ux]|&#/;
 const SKIP_KEYS = new Set(["loc", "start", "end", "leadingComments", "trailingComments", "innerComments", "extra"]);
 
 function isDialog(node) {
@@ -67,7 +69,7 @@ export function findUntranslatedLiterals(source) {
   return matches;
 }
 
-export function auditUntranslatedLiterals(scopes = SCOPE) {
+export function auditUntranslatedLiterals(scopes = SCOPE, { dialogOnly = false } = {}) {
   const files = scopes.flatMap((scope) => {
     const path = join(ROOT, scope);
     if (statSync(path).isFile()) return [scope];
@@ -75,9 +77,14 @@ export function auditUntranslatedLiterals(scopes = SCOPE) {
       .filter((entry) => entry.isFile())
       .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)));
   }).filter((file) => /\.(jsx?|mjs)$/.test(file) && !/\.(test|spec)\./.test(file)).sort();
-  return Object.fromEntries(files
-    .map((file) => [file, findUntranslatedLiterals(readFileSync(join(ROOT, file), "utf8"))])
-    .filter(([, matches]) => matches.length > 0));
+  const audit = {};
+  for (const file of files) {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    if (!ENCODED_TEXT.test(source) && (!CYRILLIC.test(source) || (dialogOnly && !DIALOG_SOURCE.test(source)))) continue;
+    const matches = findUntranslatedLiterals(source).filter(({ dialog }) => !dialogOnly || dialog);
+    if (matches.length > 0) audit[file] = matches;
+  }
+  return audit;
 }
 
 export function scanUntranslatedLiterals(audit = auditUntranslatedLiterals()) {
@@ -89,9 +96,7 @@ function dialogFingerprint(text) {
 }
 
 export function auditDialogLiterals() {
-  return Object.fromEntries(Object.entries(auditUntranslatedLiterals(DIALOG_SCOPE))
-    .map(([file, matches]) => [file, matches.filter(({ dialog }) => dialog)])
-    .filter(([, matches]) => matches.length > 0));
+  return auditUntranslatedLiterals(DIALOG_SCOPE, { dialogOnly: true });
 }
 
 export function findNewDialogLiterals(audit, baseline) {

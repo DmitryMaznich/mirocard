@@ -7,6 +7,8 @@ import FirefoxInstallGuideModal from "./FirefoxInstallGuideModal";
 import IosInstallGuideModal from "./IosInstallGuideModal";
 
 it.each(["sl", "en"])("renders the installation guides in %s", async (language) => {
+  const previousActEnvironment = globalThis.IS_REACT_ACT_ENVIRONMENT;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
@@ -30,5 +32,6 @@ it.each(["sl", "en"])("renders the installation guides in %s", async (language) 
     await act(async () => root.unmount());
     host.remove();
     setUiLanguage("ru");
+    globalThis.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
   }
 });

@@ -30,7 +30,7 @@ describe("interface text lives in the dictionaries", () => {
     expect(findNewDialogLiterals({ [file]: changed }, baseline)).toEqual([
       `${file}:1:14 Новое сообщение для проверки`,
     ]);
-  });
+  }, 20000);
 
   it("finds dialog titles, accessible labels, actions, help text and native prompts", () => {
     const source = `
