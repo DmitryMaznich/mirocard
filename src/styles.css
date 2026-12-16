@@ -1396,6 +1396,7 @@ button {
 /* ─── Billing (src/features/billing/*) ─────────────────────────────────── */
 
 .subscription-body { flex: 1; overflow-y: auto; padding: 6px 16px 0; }
+.subscription-notice { margin: 6px 0 4px; padding: 10px 14px; border-radius: 12px; background: #4a9b8f; color: #fff; font-weight: 800; font-size: 14px; line-height: 1.35; }
 .subscription-status { display: flex; flex-direction: column; gap: 3px; margin: 6px 0 18px; padding: 14px 16px; border-radius: 16px; background: #eef7f4; border: 1.5px solid #4a9b8f; }
 .subscription-status__label { font-size: 12px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #4a9b8f; }
 .subscription-status__value { font-size: 15px; font-weight: 800; color: #1f2d2a; }

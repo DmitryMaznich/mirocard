@@ -69,6 +69,7 @@ export default function PaddleSubscriptionScreen() {
   const [error, setError] = useState(null);
   const [trialDays, setTrialDays] = useState(null); // null while loading
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [resumed, setResumed] = useState(false); // «Подписка возобновлена» after the resume button
   const legalLanguage = legalLanguageFor(language);
 
   useEffect(() => { setPendingCheckoutPlan?.(null); }, [setPendingCheckoutPlan]);
@@ -152,6 +153,7 @@ export default function PaddleSubscriptionScreen() {
     try {
       await api.post("/billing/resume", {});
       await refresh();
+      setResumed(true);
     } catch {
       setError("resume");
     } finally {
@@ -183,6 +185,7 @@ export default function PaddleSubscriptionScreen() {
       <div className="subscription-body">
         {view === "active" && (
           <>
+            {resumed && <p className="subscription-notice" role="status">{tr("billing.p.resumed", { date: formatPeriodEnd(provider.currentPeriodEnd) })}</p>}
             <div className="subscription-status">
               <span className="subscription-status__label">{tr("billing.p.subLabel", { plan: getPlanLabel(provider.plan) })}</span>
               {inTrial ? (
@@ -266,7 +269,10 @@ export default function PaddleSubscriptionScreen() {
           </>
         )}
         {view === "canceled" && (
-          <button type="button" className="btn btn-primary subscription-cta" disabled={busy} onClick={resume}>{tr("billing.p.resume")}</button>
+          <>
+            <p className="subscription-disclaimer">{tr("billing.p.resumeHint", { date: formatPeriodEnd(provider.scheduledCancelAt ?? provider.currentPeriodEnd) })}</p>
+            <button type="button" className="btn btn-primary subscription-cta" disabled={busy} onClick={resume}>{tr("billing.p.resume")}</button>
+          </>
         )}
         {view === "past_due" && (
           <button type="button" className="btn btn-primary subscription-cta" onClick={() => portal("updatePaymentMethodUrl")}>{tr("billing.p.updateCard")}</button>

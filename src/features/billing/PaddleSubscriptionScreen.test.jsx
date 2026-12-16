@@ -84,7 +84,7 @@ describe("PaddleSubscriptionScreen", () => {
     });
     await mount();
 
-    expect(container.textContent).toContain("Тестовый режим Paddle");
+    expect(container.textContent).toContain("Тестовый режим: деньги не списываются");
     const plans = container.querySelectorAll(".plan");
     expect(plans).toHaveLength(3);
     expect(plans[0].getAttribute("aria-checked")).toBe("true");
@@ -177,10 +177,12 @@ describe("PaddleSubscriptionScreen", () => {
     const post = vi.spyOn(apiModule.api, "post").mockImplementation(async () => { current = resumed; return resumed.provider; });
     await mount();
     expect(container.textContent).toContain("Отменена — доступ до");
+    expect(container.textContent).toContain("Платить сейчас не нужно");
     await act(async () => container.querySelector(".subscription-cta").click());
     expect(post).toHaveBeenCalledWith("/billing/resume", {});
     await act(async () => {});
     expect(container.textContent).toContain("Активна");
+    expect(container.querySelector(".subscription-notice").textContent).toContain("Подписка возобновлена. Следующее списание");
   });
 
   it("a failed renewal asks to update the card", async () => {
