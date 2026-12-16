@@ -1,5 +1,5 @@
 import { UI_MESSAGES } from "./messages.js";
-import { isKnownUiLanguage, localeFor, publishedUiLanguages, SOURCE_UI_LANGUAGE, uiFallbackChain, uiLanguageEntry } from "../../../shared/ui-languages.mjs";
+import { isKnownUiLanguage, localeFor, publishedUiLanguages, uiFallbackChain, uiLanguageEntry, uiLanguageForBrowser } from "../../../shared/ui-languages.mjs";
 
 // Synchronous boot copy; account preferences are reconciled separately.
 export const UI_LANGUAGE_STORAGE_KEY = "mironium.uiLanguage";
@@ -46,11 +46,22 @@ export function translateUiMessage(language, key, values = {}) {
   return message.replace(/\{\{(\w+)\}\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
 }
 
-export function createUiLanguageController({ storage, root } = {}) {
+// The browser's preferred languages, most preferred first.
+export function readBrowserLanguages(nav = globalThis.navigator) {
+  try {
+    if (Array.isArray(nav?.languages) && nav.languages.length) return [...nav.languages];
+    return nav?.language ? [nav.language] : [];
+  } catch { return []; }
+}
+
+// A first launch (nothing saved on this device) opens in the browser's
+// language; a saved device choice or the account's language wins over it.
+export function createUiLanguageController({ storage, root, browserLanguages = [] } = {}) {
   let stored = null;
   try { stored = storage?.getItem(UI_LANGUAGE_STORAGE_KEY); } catch { /* blocked storage */ }
   let explicitChoice = isUiLanguage(stored);
-  let snapshot = Object.freeze({ language: explicitChoice ? stored : SOURCE_UI_LANGUAGE, saved: true });
+  const browserLanguage = uiLanguageForBrowser(browserLanguages);
+  let snapshot = Object.freeze({ language: explicitChoice ? stored : browserLanguage, saved: true });
   const listeners = new Set();
   const choiceListeners = new Set();
 
@@ -81,6 +92,7 @@ export function createUiLanguageController({ storage, root } = {}) {
 
   return {
     getSnapshot: () => snapshot,
+    browserLanguage: () => browserLanguage,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -102,7 +114,8 @@ export function createUiLanguageController({ storage, root } = {}) {
 
 let storage;
 try { storage = globalThis.localStorage; } catch { /* unavailable in private/embedded contexts */ }
-const controller = createUiLanguageController({ storage, root: globalThis.document?.documentElement });
+const controller = createUiLanguageController({ storage, root: globalThis.document?.documentElement, browserLanguages: readBrowserLanguages() });
+export const getBrowserUiLanguage = controller.browserLanguage;
 export const getUiLanguageSnapshot = controller.getSnapshot;
 export const subscribeUiLanguage = controller.subscribe;
 export const setUiLanguage = controller.setLanguage;

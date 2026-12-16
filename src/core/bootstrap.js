@@ -345,7 +345,7 @@ export function applyBootstrapToStore(raw) {
   const account = "account" in raw ? bootstrap.account : current.account;
   const token = "token" in raw ? bootstrap.token : current.token;
   if (account?.id && token) {
-    accountLanguages.reconcile({ accountId: account.id, token, settings: bootstrap.settings });
+    accountLanguages.reconcile({ accountId: account.id, token, settings: bootstrap.settings, accountCreatedAt: account.createdAt });
   } else hydrateUiLanguage(bootstrap.settings?.uiLanguage);
   const resumeContext = bootstrap.activeSession?.context ?? bootstrap.lastContext;
 
