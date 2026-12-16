@@ -17,10 +17,11 @@ body{font-family:"Nunito",sans-serif;color:#fff;position:relative;
 .kicker{margin-top:56px;display:inline-flex;align-items:center;gap:16px;background:rgba(255,255,255,.16);
   border:2px solid rgba(255,255,255,.28);border-radius:999px;padding:14px 30px 14px 22px;font-size:34px;font-weight:800}
 .dot{width:20px;height:20px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 8px rgba(251,191,36,.28)}
-h1{margin-top:30px;font-size:100px;line-height:.98;font-weight:900;letter-spacing:-2px}
+h1{margin-top:60px;font-size:100px;line-height:.98;font-weight:900;letter-spacing:-2px}
 h1 em{font-style:normal;color:#fbbf24}
 .lead{margin-top:28px;font-size:42px;line-height:1.28;font-weight:700;max-width:860px;color:#eef8f5}
 .lead b{color:#fde68a}
+.more{display:block;margin-top:18px;font-size:36px;font-weight:700;color:#cfe9e3}
 .stage{position:absolute;left:0;right:0;top:975px;height:620px}
 .shot{position:absolute;width:350px;border-radius:38px;border:12px solid #1c2b29;background:#1c2b29;
   box-shadow:0 40px 80px rgba(10,40,36,.45);overflow:hidden}
@@ -40,7 +41,6 @@ h1 em{font-style:normal;color:#fbbf24}
 <div class="grid"></div>
 <div class="wrap">
   <img class="logo" src="../../landing/mironium-logo-white.svg" alt="Mironium">
-  <div class="kicker"><span class="dot"></span><span data-t="kicker"></span></div>
   <h1 data-t="h1"></h1>
   <p class="lead" data-t="lead"></p>
 </div>
@@ -55,10 +55,10 @@ h1 em{font-style:normal;color:#fbbf24}
 <script>
 const T={
  ru:{kicker:"Мы запустились",h1:"Мы сделали сайт для <em>Mironium</em>!",
-     lead:"Занятия для детей <b>с особенностями развития</b>: счёт, письмо, чтение, речь. На телефоне, планшете и компьютере.",
+     lead:"Занятия на счёт, письмо, чтение, понимание, рисование, адаптированные для детей <b>с особенностями развития</b>. На планшете, телефоне и компьютере.<span class=\"more\">На мобильных устройствах устанавливается прямо из браузера.</span>",
      sticker:"Сейчас<br>бесплатно<small>без карты</small>"},
  sl:{kicker:"Začeli smo",h1:"Naredili smo spletno stran za <em>Mironium</em>!",
-     lead:"Vaje za otroke <b>s posebnimi potrebami</b>: štetje, pisanje, branje, govor. Na telefonu, tablici in računalniku.",
+     lead:"Vaje za štetje, pisanje, branje, razumevanje in risanje, prilagojene otrokom <b>s posebnimi potrebami</b>. Na tablici, telefonu in računalniku.<span class=\"more\">Na mobilne naprave se namesti kar iz brskalnika.</span>",
      sticker:"Zdaj<br>brezplačno<small>brez kartice</small>"}};
 const lang=new URLSearchParams(location.search).get("lang")||"ru";
 document.documentElement.lang=lang;
