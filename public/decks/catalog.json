@@ -193,8 +193,8 @@
         "core": {
           "url": "./decks/comparison_v2.58.1.zip",
           "version": "2.58.1",
-          "bytes": 2519695,
-          "sha256": "0e3a5a741c5a76e286148607b0eef40d39831c7fea5ea6aaa9410b509e4dee69"
+          "bytes": 2519746,
+          "sha256": "bdd4f3dfc3f00ccf491e9eb8a3d910c8ac1a987cf71d8048a67d4e290f4144da"
         },
         "languages": {
           "ru": {

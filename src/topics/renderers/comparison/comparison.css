@@ -153,6 +153,14 @@
 @media (prefers-reduced-motion: reduce) {
   .compare-croc-stage:not([data-pose="closed"]) .compare-croc-stage__art { animation: none; }
 }
+@media (orientation: portrait) and (max-height: 610px) {
+  .compare-body--croc { gap: 10px; padding: 8px 12px; }
+  .compare-croc-stage { padding: 4px 12px 8px; }
+  .compare-croc-stage__art { width: clamp(100px, 23vh, 132px); }
+  .compare-body--croc .compare-instruction { font-size: clamp(18px, 5.5vw, 22px); }
+  .compare-body--croc .compare-instruction-hint { margin: 0; font-size: clamp(14px, 4.1vw, 17px); text-align: center; }
+  .compare-body--croc .compare-verdict { margin: 0; font-size: clamp(18px, 5.5vw, 22px); }
+}
 @media (orientation: landscape) and (max-height: 520px) {
   .compare-body.compare-body--croc {
     display: grid;
