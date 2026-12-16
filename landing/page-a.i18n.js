@@ -291,7 +291,7 @@ window.HERO_I18N_FREE = {
     priLead: 'Все темы и все ученики доступны без оплаты и без карты. Подписку мы запустим позже и предупредим заранее. Ученики и статистика при этом сохранятся.',
     priLater: 'Цены после запуска подписки',
     priNote: 'Сейчас платить ничего не нужно. Когда появится подписка, первые 15 дней будут бесплатными.',
-    finLead: 'Сейчас бесплатно, без карты.',
+    finH2: 'Начните заниматься сегодня.', finLead: 'Сейчас бесплатно, без карты.',
   },
   en: {
     _desc: 'Short learning sessions at home for children with developmental differences: counting, writing, reading, speech. Your child works on their own, and a favourite video is the reward for a streak of tasks. Free for now.',
@@ -300,7 +300,7 @@ window.HERO_I18N_FREE = {
     priLead: 'All topics and all students are available with no payment and no card. We will launch the subscription later and let you know in advance. Your students and their progress will be kept.',
     priLater: 'Prices once the subscription launches',
     priNote: 'There is nothing to pay now. When the subscription launches, the first 15 days will be free.',
-    finLead: 'Free for now, no card needed.',
+    finH2: 'Start practising today.', finLead: 'Free for now, no card needed.',
   },
   sl: {
     _desc: 'Kratke vaje doma za otroke z razvojnimi posebnostmi: štetje, pisanje, branje, govor. Otrok vadi sam, najljubši posnetek pa je nagrada za serijo nalog. Zaenkrat brezplačno.',
@@ -309,6 +309,6 @@ window.HERO_I18N_FREE = {
     priLead: 'Vse teme in vsi učenci so na voljo brez plačila in brez kartice. Naročnino bomo uvedli pozneje in vas o tem vnaprej obvestili. Učenci in statistika se bodo ohranili.',
     priLater: 'Cene po uvedbi naročnine',
     priNote: 'Zdaj vam ni treba plačati ničesar. Ko bo naročnina na voljo, bo prvih 15 dni brezplačnih.',
-    finLead: 'Zaenkrat brezplačno, brez kartice.',
+    finH2: 'Začnite vaditi še danes.', finLead: 'Zaenkrat brezplačno, brez kartice.',
   },
 };
