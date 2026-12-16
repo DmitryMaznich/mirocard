@@ -169,8 +169,8 @@ describe("word_problems renderer", () => {
 
   it("«Сколько было?» (уплыли): ? − 2 = 4, then ? = 4 + 2 — the child picks «+»", async () => {
     const cb = await show({ type: "word_problem_start", kind: "start", step: 1, scene: "pond", op: "−", a: 6, b: 2, x: 7, conceptId: "pond", cardId: "pond" });
-    expect($(".wq-wp-q").textContent.replace(/\s/g, " ")).toBe("Сколько уток плавало в пруду сначала?");
-    expect($(".wq-wp-text").textContent.replace(/\s/g, " ")).toContain("В пруду плавали несколько уток.");
+    expect($(".wq-wp-q").textContent.replace(/\s/g, " ")).toBe("Сколько уток плавало в озере сначала?");
+    expect($(".wq-wp-text").textContent.replace(/\s/g, " ")).toContain("В озере плавали несколько уток.");
     expect($(".wq-again")).toBeNull();
     expect([...host.querySelectorAll("[data-what]")].map(b => b.textContent)).toEqual(["было", "уплыло", "осталось"]);
     click($('[data-what="было"]'));

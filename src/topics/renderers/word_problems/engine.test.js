@@ -80,7 +80,7 @@ describe("word_problems story", () => {
     expect(plural(3, ITEMS.duck.unit)).toBe("утки");
     expect(plural(5, ITEMS.duck.unit)).toBe("уток");
     const one = storyLines({ scene: "stickers", op: "+", a: 2, b: 1, x: 7, step: 1 });
-    expect(one[1]).toEqual(["Дима дал ей ещё ", { tok: "b", value: 1 }, " наклейку."]);
+    expect(one[1]).toEqual(["Дима дал Ире ещё ", { tok: "b", value: 1 }, " наклейку."]);
   });
 
   it("has a cut-out sprite outline for every item", () => {
