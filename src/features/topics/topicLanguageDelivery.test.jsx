@@ -92,7 +92,9 @@ it("updates the public Comparison topic in place and starts existing learner set
   const files = [comparison.languageDownload.core, comparison.languageDownload.languages.en];
   for (const { url } of files) archives.set(url.slice(1), await readFile(resolve("public", url.slice(2))));
 
-  const installed = await installTopicLanguage(comparison, "en", "1.1.365");
+  await expect(importTopic(db, archives.get(comparison.url.slice(1)), "1.1.365"))
+    .rejects.toMatchObject({ code: "app_too_old", minAppVersion: "1.1.366" });
+  const installed = await installTopicLanguage(comparison, "en", "1.1.366");
   expect(urls()).toEqual(files.map(({ url }) => url.slice(1)));
   expect(installed.meta.id).toBe(existing.meta.id);
   expect(installed.modes.map(({ id }) => id)).toEqual(existing.modes.map(({ id }) => id));
@@ -107,6 +109,11 @@ it("updates the public Comparison topic in place and starts existing learner set
   const session = buildGeneratedSessionState({ topicRecord: installed, mode, link, activeStudentId: "one", activeTopicId: comparison.id, ...selected });
   expect(session.statistics.conditions.languageContext.contentLanguage).toBe("en");
   expect(session.tasks[0]).toMatchObject({ ask: "less", instruction: "Tap the smaller number" });
+
+  const rollback = await importTopic(db, old, "1.1.366");
+  expect(rollback.meta).toMatchObject({ id: "comparison", version: existing.meta.version });
+  expect(rollback.languageContract).toBeUndefined();
+  expect(await dbModule.kv.get(db, "studentTopicLinks")).toEqual({ one_comparison: link });
 });
 
 for (const ui of ["ru", "sl"]) {
