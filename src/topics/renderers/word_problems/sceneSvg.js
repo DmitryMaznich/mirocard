@@ -14,7 +14,7 @@ function itemMarkup(id, url) {
 const silhouette = id => ITEMS[id].sil.replace(/-?\d*\.?\d+/g, n => (n * ITEMS[id].h).toFixed(1));
 
 /* urls: { [pictureName]: url } — names as in scenes.js (bg_branch, bird …) */
-export function sceneSVG({ scene, op, a, b }, urls) {
+export function sceneSVG({ scene, op, a, b, kind = "result" }, urls) {
   const S = SCENES[scene], I = ITEMS[S.item], P = S.slots, k = S.k || 1;
   const draw = itemMarkup(S.item, urls[S.item]), sil = silhouette(S.item);
   const its = [], ghs = [], finals = [];
@@ -23,30 +23,27 @@ export function sceneSVG({ scene, op, a, b }, urls) {
     its.push(`<g class="wq-it" data-a="${ax},${ay},${ao},${ar}" data-b="${bx},${by},${bo},${br}" style="${T(bx, by, br)};opacity:${bo};transition-delay:${n * 0.09}s"><g transform="scale(${k})">${draw}</g></g>`);
   };
   const gh = ([x, y]) => ghs.push(`<g class="wq-gh" style="${T(x, y)}"><path transform="scale(${k})" d="${sil}" fill="rgba(255,255,255,.45)" stroke="#73807d" stroke-width="1.7" stroke-dasharray="4 3.2" stroke-linejoin="round"/></g>`);
-  if (S.transfer) {
+  const moved = []; // «как изменилось»: the items that came or went — numbered after a wrong answer
+  if (kind === "total") { // two groups at once, nothing moves; a wrong answer numbers them all, the first group first
+    const all = S.total.slots ?? (S.transfer ? [...P, ...S.slotsR] : P), [[a0], [b0]] = S.total.zones;
+    for (let i = 0; i < a; i++) { it(all[a0 + i], all[a0 + i], 0); finals.push(all[a0 + i]); }
+    for (let j = 0; j < b; j++) { it(all[b0 + j], all[b0 + j], 0); finals.push(all[b0 + j]); }
+  } else if (S.transfer) {
     const L = P, R = S.slotsR;
-    if (op === "+") { for (let i = 0; i < a; i++) { it(L[i], L[i], 0); finals.push(L[i]); } for (let j = 0; j < b; j++) { it(R[j], L[a + j], j); gh(R[j]); finals.push(L[a + j]); } }
-    else { for (let i = 0; i < a - b; i++) { it(L[i], L[i], 0); finals.push(L[i]); } for (let j = 0; j < b; j++) { it(L[a - b + j], R[j], j); gh(L[a - b + j]); } }
+    if (op === "+") { for (let i = 0; i < a; i++) { it(L[i], L[i], 0); finals.push(L[i]); } for (let j = 0; j < b; j++) { it(R[j], L[a + j], j); gh(R[j]); finals.push(L[a + j]); moved.push(L[a + j]); } }
+    else { for (let i = 0; i < a - b; i++) { it(L[i], L[i], 0); finals.push(L[i]); } for (let j = 0; j < b; j++) { it(L[a - b + j], R[j], j); gh(L[a - b + j]); moved.push(R[j]); } }
   } else if (op === "+") {
     for (let i = 0; i < a; i++) { it(P[i], P[i], 0); finals.push(P[i]); }
-    for (let j = 0; j < b; j++) { const [x, y] = P[a + j]; it([x + S.enter[0], y + S.enter[1], 0, S.enter[2]], [x, y, 1, 0], j); finals.push(P[a + j]); }
+    for (let j = 0; j < b; j++) { const [x, y] = P[a + j]; it([x + S.enter[0], y + S.enter[1], 0, S.enter[2]], [x, y, 1, 0], j); finals.push(P[a + j]); moved.push(P[a + j]); }
   } else {
     for (let i = 0; i < a - b; i++) { it(P[i], P[i], 0); finals.push(P[i]); }
-    for (let j = 0; j < b; j++) { const [x, y] = P[a - b + j]; it([x, y, 1, 0], [x + S.exit[0], y + S.exit[1], 0, S.exit[2]], j); gh(P[a - b + j]); }
+    for (let j = 0; j < b; j++) { const [x, y] = P[a - b + j]; it([x, y, 1, 0], [x + S.exit[0], y + S.exit[1], 0, S.exit[2]], j); gh(P[a - b + j]); moved.push(P[a - b + j]); }
   }
-  const badges = finals.map(([x, y], i) => `<g class="wq-bd" style="${T(x, y - I.h * k / 2)};transition-delay:${0.9 + i * 0.35}s"><circle r="10.5" fill="#fff" stroke="#2f7d72" stroke-width="2"/><text y="4.6" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#1d2a3a">${i + 1}</text></g>`).join("");
+  const badges = (kind === "delta" ? moved : finals).map(([x, y], i) => `<g class="wq-bd" style="${T(x, y - I.h * k / 2)};transition-delay:${0.9 + i * 0.35}s"><circle r="10.5" fill="#fff" stroke="#2f7d72" stroke-width="2"/><text y="4.6" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#1d2a3a">${i + 1}</text></g>`).join("");
   const img = name => urls[name] ? `<image href="${esc(urls[name])}" width="400" height="200" preserveAspectRatio="none"/>` : "";
-  // name plaques over the mats' white cards; with a portrait: a round face on the left, the name on the right
-  const names = (S.names ?? []).map(([x, y, t, face]) => {
-    const pic = face && urls[face];
-    const txt = (tx, fs) => `<text x="${tx}" y="${y + fs * 0.36}" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="${fs}" fill="#3b3024">${esc(t)}</text>`;
-    if (!pic) return `<rect x="${x - 34}" y="${y - 13}" width="68" height="22" rx="5" fill="#fffdf8" stroke="#d8c8ae" stroke-width="1.2"/>${txt(x, 13)}`;
-    const id = `wq-face-${face}`;
-    return `<rect x="${x - 48}" y="${y - 19}" width="96" height="38" rx="19" fill="#fffdf8" stroke="#d8c8ae" stroke-width="1.2"/>`
-      + `<clipPath id="${id}"><circle cx="${x - 29}" cy="${y}" r="16"/></clipPath>`
-      + `<image href="${esc(pic)}" x="${x - 45}" y="${y - 16}" width="32" height="32" clip-path="url(#${id})"/>`
-      + `<circle cx="${x - 29}" cy="${y}" r="16" fill="none" stroke="#d8c8ae" stroke-width="1"/>${txt(x + 12, 14)}`;
-  }).join("");
+  // name plaques on the table's front edge, under the mats: regular weight, small (deck 0.9.0 — the picture is quiet)
+  const names = (S.names ?? []).map(([x, y, t]) => `<rect x="${x - 27}" y="${y - 9}" width="54" height="17" rx="4" fill="#fffdf8" stroke="#d8c8ae" stroke-width="1"/>`
+    + `<text x="${x}" y="${y + 4}" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="400" font-size="12" fill="#3b3024">${esc(t)}</text>`).join("");
   return `<svg viewBox="0 0 400 200" aria-hidden="true"><rect width="400" height="200" fill="#efe9dd"/>${img(S.bg)}${names}${ghs.join("")}${its.join("")}${S.front ? img(S.front) : ""}${badges}</svg>`;
 }
 
@@ -60,4 +57,4 @@ export function playScene(el, phase) {
   });
 }
 
-export const scenePictures = scene => { const S = SCENES[scene]; return [S.bg, S.front, S.item, ...(S.names ?? []).map(n => n[3])].filter(Boolean); };
+export const scenePictures = scene => { const S = SCENES[scene]; return [S.bg, S.front, S.item].filter(Boolean); };

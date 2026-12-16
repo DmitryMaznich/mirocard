@@ -102,3 +102,63 @@ describe("word_problems story", () => {
     }
   });
 });
+
+describe("the extra number (owner 2026-12-16: things in the same place, several per scene)", () => {
+  it("is a believable fact of the scene, never a, b or the answer, first or second line", () => {
+    const seen = new Set(), pos = new Set();
+    for (let i = 0; i < 600; i++) {
+      const scene = SCENE_IDS[i % SCENE_IDS.length];
+      const t = makeProblem(scene, i % 2 ? "+" : "−", { step: 3, extra: true }, mulberry(i + 7));
+      const [, lo, hi] = SCENES[scene].extras[t.xi];
+      expect(t.x).toBeGreaterThanOrEqual(lo); expect(t.x).toBeLessThanOrEqual(hi);
+      expect([t.a, t.b, t.answer]).not.toContain(t.x);
+      const lines = storyLines(t).map(l => l.map(p => typeof p === "string" ? p : p.value).join(""));
+      expect(lines.findIndex(l => l.includes(String(t.x)) && !l.includes("{"))).toBeGreaterThanOrEqual(0);
+      seen.add(`${scene}:${t.xi}`); pos.add(t.xpos);
+    }
+    expect(seen.size).toBe(SCENE_IDS.reduce((n, s) => n + SCENES[s].extras.length, 0));
+    expect([...pos].sort()).toEqual([0, 1]);
+  });
+});
+
+describe("«Как изменилось?» and «Сколько всего?» (owner 2026-12-16)", () => {
+  const delta = { type: "word_problem_delta", params: { actions: { default: "mixed" } } };
+  const total = { type: "word_problem_total", params: {} };
+  const words = l => l.map(p => typeof p === "string" ? p : `[${p.tok}:${p.value}]`).join("");
+
+  it("delta: the change is unknown (x), «стало» is in the text and never 1", () => {
+    const tasks = generateTasks(delta, cards, 600, {}, null, null, mulberry(7));
+    for (const t of tasks) {
+      const c = t.op === "+" ? t.a + t.b : t.a - t.b;
+      expect(t.kind).toBe("delta");
+      expect(t.answer).toBe(t.b);
+      expect(c).toBeGreaterThanOrEqual(2);
+      const text = storyLines(t).map(words).join(" ");
+      // the equation was ± x = стало: «было» → a, «стало» → c, the change is not in the text
+      expect(text).toContain(`[a:${t.a}]`);
+      expect(text).toContain(`[c:${c}]`);
+      expect(text.toLowerCase()).toContain("несколько");
+      expect(text).not.toContain("[b:");
+      expect(text).not.toContain("[ans:");
+    }
+    expect(new Set(tasks.map(t => t.scene)).size).toBe(SCENE_IDS.length);
+    expect(new Set(tasks.map(t => t.op))).toEqual(new Set(["+", "−"]));
+  });
+
+  it("total: two groups that fit their places, only scenes with two places, only «+»", () => {
+    const tasks = generateTasks(total, cards, 600, {}, null, null, mulberry(11));
+    for (const t of tasks) {
+      const S = SCENES[t.scene];
+      expect(S.total).toBeTruthy();
+      expect(t.op).toBe("+");
+      expect(t.answer).toBe(t.a + t.b);
+      expect(t.answer).toBeLessThanOrEqual(10);
+      expect(t.a).toBeLessThanOrEqual(S.total.caps[0]);
+      expect(t.b).toBeLessThanOrEqual(S.total.caps[1]);
+      const text = storyLines(t).map(words).join(" ");
+      expect(text).toContain(`[a:${t.a}]`);
+      expect(text).toContain(`[b:${t.b}]`);
+    }
+    expect(new Set(tasks.map(t => t.scene))).toEqual(new Set(["branch", "pond", "stickers"]));
+  });
+});

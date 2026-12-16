@@ -32,7 +32,8 @@ const go = () => click([...host.querySelectorAll(".wq-go")].pop());
 describe("word_problems renderer", () => {
   it("step 1: numbers from the text, the pill brings the sign, the answer ends the task", async () => {
     const cb = await show(task(1));
-    expect($(".wq-wp-h").textContent).toBe("Решение:");
+    expect($(".wq-sol-h").textContent).toBe("Решение:");
+    expect($(".wq-wp-h").textContent).toBe("Задача"); // the problem keeps its heading while solving
     expect($(".wq-bub").textContent).toBe("Сколько было?");
     expect($(".wq-wp-scene svg image")).not.toBeNull();
     expect($('[data-tok="a"]').tagName).toBe("B"); // numbers in the text are not buttons (0.4.1): typed on the keypad
@@ -60,19 +61,22 @@ describe("word_problems renderer", () => {
     expect(cb.onCorrect).not.toHaveBeenCalled();
     type(5); go();
     expect(cb.onCorrect).toHaveBeenCalledWith("basket", "basket");
-    expect($(".wq-ans").textContent).toContain("5 груш.");
+    expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("5 груш.");
     go();
     expect(cb.onAdvance).toHaveBeenCalled();
   });
 
-  it("first the problem alone: «Задача», text, picture and «Решить задачу», no example and no keys", async () => {
+  it("first the problem alone: «Задача», text, picture and «Решить задачу», no example and no keys; the problem stays put", async () => {
     await show(task(1), { keepReading: true });
-    expect($(".wq-read .wq-wp-h").textContent).toBe("Задача");
-    expect($(".wq-read .wq-wp-scene svg")).not.toBeNull();
+    expect($(".wq-reading .wq-wp-h").textContent).toBe("Задача");
+    const scene = $(".wq-reading .wq-wp-scene svg"), text = $(".wq-wp-text");
+    expect(scene).not.toBeNull();
     expect($(".wq-ex")).toBeNull();
     expect($("[data-digit]")).toBeNull();
     click($(".wq-read-go"));
-    expect($(".wq-read")).toBeNull();
+    expect($(".wq-reading")).toBeNull();
+    expect($(".wq-wp-scene svg")).toBe(scene); // the same nodes: the picture and the text do not move or redraw
+    expect($(".wq-wp-text")).toBe(text);
     expect($(".wq-bub").textContent).toBe("Сколько было?");
   });
 
@@ -86,12 +90,12 @@ describe("word_problems renderer", () => {
     expect($('[data-word="груши"]').className).toContain("wq-hint");
     click($('[data-word="груши"]'));
     expect(cb.onCorrect).toHaveBeenCalledTimes(1);
-    expect($(".wq-ans").textContent).toContain("3 груши.");
+    expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("3 груши.");
   });
 
   it("one mode: «Только знак» with the word answer and the extra number", async () => {
     const cb = await show({ type: "word_problem_change", step: 3, word: true, extra: true, scene: "basket", op: "+", a: 2, b: 1, x: 6, conceptId: "basket", cardId: "basket" });
-    expect(host.querySelectorAll(".wq-wp-text p:not(.wq-wp-q)")).toHaveLength(3);
+    expect(host.querySelectorAll(".wq-wp-text .wq-ln")).toHaveLength(3);
     type(2); click($('[data-sign="+"]')); type(1); type(3); go();
     expect(cb.onCorrect).not.toHaveBeenCalled();
     click($('[data-word="груши"]'));
@@ -104,5 +108,79 @@ describe("word_problems renderer", () => {
     type(7);
     expect($('.wq-ex [data-k="a"]').textContent).toBe("7");
     expect($('.wq-ex [data-k="sign"]').className).toContain("wq-on"); // moved on by itself
+  });
+
+  it("«Как изменилось?» (прилетели): 4 + x = 7, then x = 7 − 4 = 3", async () => {
+    const cb = await show({ type: "word_problem_delta", kind: "delta", step: 1, scene: "branch", op: "+", a: 4, b: 3, x: 6, conceptId: "branch", cardId: "branch" });
+    expect($(".wq-wp-q").textContent).toBe("Сколько птичек прилетело?");
+    expect($(".wq-wp-text").textContent).toContain("Прилетели ещё несколько птичек.");
+    expect(host.querySelectorAll(".wq-ex")).toHaveLength(2);
+    expect($('.wq-ex [data-cell="x"]').textContent).toBe("x");
+    expect($('[data-k="sign2"]').textContent).toBe("−"); // the x line's sign stands by itself on step 1
+    type(4);
+    click($('.wq-pill [data-dir="up"]'));
+    expect($('[data-k="sign"]').textContent).toBe("+"); // the equation follows the story
+    expect($(".wq-bub").textContent).toBe("Сколько стало?");
+    type(7);
+    expect($(".wq-bub").textContent).toBe("Сколько стало?"); // x = 7 …
+    type(4); // not the bigger number: greys, «7» lights in the text
+    expect(tok("c").className).toContain("wq-here");
+    later(800);
+    type(7);
+    expect($(".wq-bub").textContent).toBe("Сколько было?");
+    type(4);
+    expect($(".wq-bub").textContent).toBe("Сколько прилетело?");
+    expect($('[data-k="ans"]').className).toContain("wq-on");
+    type(2); go(); // wrong: counted on the scene, not solved
+    expect(cb.onStreakReset).toHaveBeenCalled();
+    expect($(".wq-wp-scene").className).toContain("wq-count");
+    type(3); go();
+    expect(cb.onCorrect).toHaveBeenCalledWith("branch", "branch");
+    expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("3 птички.");
+  });
+
+  it("«Как изменилось?» (улетели, step 3): 7 − x = 4, x = 7 − 4, both signs picked by the child", async () => {
+    const cb = await show({ type: "word_problem_delta", kind: "delta", step: 3, scene: "branch", op: "−", a: 7, b: 3, x: 6, conceptId: "branch", cardId: "branch" });
+    expect($(".wq-bub").textContent).toBe("Сколько было?");
+    type(7);
+    click($('.wq-signs [data-sign="−"]'));
+    expect($(".wq-bub").textContent).toBe("Сколько осталось?");
+    type(4);
+    expect($(".wq-bub").textContent).toBe("Сколько было?");
+    type(7);
+    click($('.wq-signs [data-sign="+"]'));
+    expect($('.wq-signs [data-sign="−"]').className).toContain("wq-hint");
+    click($('.wq-signs [data-sign="−"]'));
+    expect($(".wq-bub").textContent).toBe("Сколько осталось?");
+    type(4);
+    expect($(".wq-bub").textContent).toBe("Сколько улетело?");
+    type(3); go();
+    expect(cb.onCorrect).toHaveBeenCalledWith("branch", "branch");
+  });
+
+  it("«Сколько всего?»: two groups, the sign stands by itself on step 1, the sum is the answer", async () => {
+    const cb = await show({ type: "word_problem_total", kind: "total", step: 1, scene: "stickers", op: "+", a: 3, b: 4, x: 6, conceptId: "stickers", cardId: "stickers" });
+    expect($(".wq-wp-q").textContent.replace(/\s/g, " ")).toBe("Сколько всего наклеек у Иры и Димы?");
+    expect($('[data-k="sign"]').textContent).toBe("+");
+    expect($(".wq-ask")).toBeNull();
+    expect($(".wq-bub").textContent).toBe("Сколько у Иры?");
+    type(3);
+    expect($(".wq-bub").textContent).toBe("Сколько у Димы?");
+    type(4);
+    expect($(".wq-bub").textContent).toBe("Сколько всего?");
+    type(7); go();
+    expect(cb.onCorrect).toHaveBeenCalledTimes(1);
+    expect($(".wq-ans").textContent.replace(/\s/g, " ")).toContain("7 наклеек.");
+  });
+
+  it("«Сколько всего?» from step 2: the child sets the sign", async () => {
+    await show({ type: "word_problem_total", kind: "total", step: 3, scene: "branch", op: "+", a: 2, b: 3, x: 6, conceptId: "branch", cardId: "branch" });
+    expect($('[data-k="sign"]').textContent).toBe("");
+    type(2);
+    expect($(".wq-bub").textContent).toBe("Какой знак?");
+    click($('[data-sign="−"]'));
+    expect($('[data-sign="+"]').className).toContain("wq-hint");
+    click($('[data-sign="+"]'));
+    expect($(".wq-bub").textContent).toBe("Сколько на нижней ветке?");
   });
 });
