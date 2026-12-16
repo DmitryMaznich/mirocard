@@ -68,7 +68,6 @@ export default function HelpScreen() {
     // Payment questions only where the subscription screens are shown at all.
     ...(showsPaidPlans(account) ? [
       { q: tr("help.cancelQuestion"), a: tr("help.cancelAnswer"), linkScreen: "subscription", linkLabel: tr("help.openSubscription") },
-      { q: tr("help.refundQuestion"), a: tr("help.refundAnswer", { email: SUPPORT_EMAIL }) },
       { q: tr("help.chargeQuestion"), a: tr("help.chargeAnswer"), linkScreen: "subscription", linkLabel: tr("help.openSubscription") },
     ] : []),
   ];

@@ -168,7 +168,6 @@ export default function PaddleSubscriptionScreen() {
   const inTrial = view === "active" && provider?.status === "trialing";
   const withTrial = trialDays > 0;
   const termsHref = legalLanguage === "ru" ? "/terms" : `/${legalLanguage}/terms`;
-  const refundsHref = legalLanguage === "ru" ? "/refunds" : `/${legalLanguage}/refunds`;
   const helpHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tr("billing.p.helpSubject"))}`;
   const errorText = error && {
     already: tr("billing.p.alreadySubscribed"),
@@ -284,7 +283,7 @@ export default function PaddleSubscriptionScreen() {
         <p className="subscription-help">
           {tr("billing.p.help")} <a href={helpHref}>{tr("billing.p.helpWrite")}</a>
           {" · "}
-          <a href={refundsHref} target="_blank" rel="noopener noreferrer">{tr("billing.p.refundTerms")}</a>
+          <a href={termsHref} target="_blank" rel="noopener noreferrer">{tr("billing.p.subscriptionTerms")}</a>
         </p>
       </div>
     </div>
