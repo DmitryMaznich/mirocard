@@ -24,7 +24,7 @@ export default function ModeMethodology({ mode }) {
     || localize(mode?.ui?.instruction)
   );
   const settings = mode?.methodology?.uiLocalized
-    ? (mode.methodology.settings ?? []).map(localize)
+    ? (mode.methodology.settings ?? []).flatMap((setting) => localize(setting).split("\n").filter(Boolean))
     : buildModeSettings(mode);
   const goal = getModeGoal(mode);
   const tips = toTextList(mode?.methodology?.tips);

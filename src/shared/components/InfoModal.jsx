@@ -16,7 +16,8 @@ function toTextList(value) {
 }
 
 export default function InfoModal({ title, about, modes, onClose }) {
-  const { t } = useUiTranslation();
+  const { t, language } = useUiTranslation();
+  about = about?.translations?.[language] ?? about;
   const legacyLines = toTextList(Array.isArray(about) ? about : (about?.ru ?? about?.en));
   const description = getText(about?.description ?? about?.text) || legacyLines[0] || "";
   const goals = toTextList(about?.goals);
@@ -24,7 +25,12 @@ export default function InfoModal({ title, about, modes, onClose }) {
   const explicitWorkSteps = toTextList(about?.flow ?? about?.tips);
   const workSteps = explicitWorkSteps.length > 0 ? explicitWorkSteps : legacyLines.slice(1);
   const duration = getText(about?.duration);
-  const modesWithSummary = (modes ?? []).filter((mode) => getModeSummary(mode) || getModeGoal(mode));
+  const summary = (mode) => {
+    if (mode.methodology?.uiLocalized) return getTopicTitle(mode.methodology.text, language);
+    if (mode.type === "topic_link" && typeof mode.link?.text === "object") return getTopicTitle(mode.link.text, language);
+    return getModeSummary(mode);
+  };
+  const modesWithSummary = (modes ?? []).filter((mode) => summary(mode) || getModeGoal(mode));
   const isEmpty = !description && goals.length === 0 && !finalGoal && workSteps.length === 0 && modesWithSummary.length === 0;
 
   return (
@@ -76,7 +82,7 @@ export default function InfoModal({ title, about, modes, onClose }) {
             <div key={mode.id} className="info-modal-mode-item">
               <div className="info-modal-mode-title">{setupText(mode.ui?.title) || mode.id}</div>
               <div className="info-modal-mode-summary">
-                {getModeSummary(mode)}
+                {summary(mode)}
               </div>
               {getModeGoal(mode) && (
                 <div className="info-modal-mode-goal">{t("info.goal", { goal: getModeGoal(mode) })}</div>

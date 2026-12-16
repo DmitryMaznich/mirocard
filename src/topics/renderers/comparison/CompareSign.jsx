@@ -1,19 +1,19 @@
+import { lessonText } from "./lesson.js";
 import { useState, useEffect } from "react";
 import CrocSign from "./CrocSign";
 import { getVerdict } from "./engine";
 
 // The tip follows what is asked: the open mouth faces the bigger number, the
 // sharp corner points at the smaller one — the same sign seen from each side.
-export function CrocTip({ ask }) {
+export function CrocTip({ ask, task }) {
+  const direction = ask === "less" ? "less" : "more";
   return (
     <div className="compare-croc-tip">
       <div className="compare-croc-tip__icon">
         <CrocSign state="closed" size={52} />
       </div>
       <p className="compare-croc-tip__text">
-        {ask === "less"
-          ? <>Острый уголок показывает на <strong>меньшее</strong></>
-          : <>Крокодил открывает пасть к <strong>большему</strong></>}
+        {lessonText(task, `croc.tip.${direction}.start`)}<strong>{lessonText(task, `croc.tip.${direction}.end`)}</strong>
       </p>
     </div>
   );
@@ -40,7 +40,7 @@ export default function CompareSign({ task, sessionStatus, onCorrect, onIncorrec
   const isEqualTask = task.left === task.right;
   // Older tasks (cached before 2.39.0) carry no `ask`; their equal pairs ask "больше".
   const ask = task.ask ?? (task.question === "less" ? "less" : "more");
-  const instruction = ask === "less" ? "Нажми на меньшее число" : "Нажми на большее число";
+  const instruction = lessonText(task, `croc.${ask}`);
 
   function wrong(target) {
     setAnswered(true);
@@ -72,9 +72,9 @@ export default function CompareSign({ task, sessionStatus, onCorrect, onIncorrec
 
   return (
     <div className="compare-body">
-      <CrocTip ask={ask} />
+      <CrocTip ask={ask} task={task} />
       <div className="compare-instruction">{instruction}</div>
-      {task.showEqual && <div className="compare-instruction-hint">Если поровну — нажми на крокодила</div>}
+      {task.showEqual && <div className="compare-instruction-hint">{lessonText(task, "croc.equal")}</div>}
       <div className="compare-sign-row">
         <button className={numberClass("left")} disabled={isAnswered} onClick={() => handleNumberTap(true)}>
           <div className="compare-big-number">{task.left}</div>
@@ -88,7 +88,7 @@ export default function CompareSign({ task, sessionStatus, onCorrect, onIncorrec
             className={`compare-croc-area croc-tap-btn${shake === "equal" ? " compare-side--shake" : ""}`}
             disabled={isAnswered}
             onClick={handleEqualTap}
-            aria-label="Поровну"
+            aria-label={lessonText(task, "equal")}
           >
             <CrocSign state={crocState} />
           </button>
