@@ -1,25 +1,24 @@
 import Modal from "@/shared/components/Modal";
 import Button from "@/shared/components/Button";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 
 export default function AndroidInstallGuideModal({ visible, onClose }) {
+  const { t } = useUiTranslation();
   if (!visible) return null;
 
   return (
     <Modal
-      title="Установка на Android"
+      title={t("installGuide.android.title")}
       onClose={onClose}
-      actions={<Button variant="secondary" onClick={onClose}>Понятно</Button>}
+      actions={<Button variant="secondary" onClick={onClose}>{t("common.understood")}</Button>}
     >
       <ol>
-        <li>Откройте Mironium в обычной, не приватной вкладке браузера.</li>
-        <li>Дождитесь загрузки страницы и откройте меню браузера.</li>
-        <li>Выберите «Установить приложение» или «Добавить на главный экран», затем «Установить», если браузер предлагает этот вариант.</li>
-        <li>Запускайте Mironium с появившегося значка.</li>
+        <li>{t("installGuide.android.tab")}</li>
+        <li>{t("installGuide.android.menu")}</li>
+        <li>{t("installGuide.android.install")}</li>
+        <li>{t("installGuide.android.open")}</li>
       </ol>
-      <p>
-        Если значок открывает обычную вкладку, браузер добавил ссылку. Для запуска
-        в отдельном окне попробуйте установку через Chrome или Samsung Internet.
-      </p>
+      <p>{t("installGuide.android.shortcut")}</p>
     </Modal>
   );
 }

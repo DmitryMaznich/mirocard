@@ -9,8 +9,8 @@ import { legalLanguageFor, localeFor, pickUiText, publishedUiLanguages, UI_FALLB
 const PLURAL = /_(zero|one|two|few|many|other)$/;
 // Strings that quote Russian lesson material on purpose (the material of these
 // topics is Russian whatever the interface language): an example sentence for
-// the sentence puzzle, the spoken answer of «Сравнение».
-const QUOTES_RUSSIAN_MATERIAL = new Set(["setup.sentenceExample", "setup.verbalHint"]);
+// the sentence puzzle.
+const QUOTES_RUSSIAN_MATERIAL = new Set(["setup.sentenceExample"]);
 const placeholders = (text) => [...String(text).matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join(",");
 
 function expectedKeys(source) {

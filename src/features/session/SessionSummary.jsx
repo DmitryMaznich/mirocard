@@ -14,6 +14,8 @@ import RewardVideoModal from "@/shared/components/RewardVideoModal";
 import { effectiveRewardSettings } from "../../../shared/reward-policy.mjs";
 import { letterWorks } from "./printLettersWorks.js";
 import { endVideoAvailable } from "./endVideo.js";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
+import { translateUiMessage } from "@/shared/i18n/uiLanguage.js";
 
 const ASSESSMENT_LABELS = {
   independent: "Сам",
@@ -28,9 +30,11 @@ const ASSESSMENT_LABELS = {
   easy: "Легко",
 };
 
-function getPraiseText(isReading) {
-  return isReading ? "Молодец, ты прочитал!" : "Молодец, ты справился!";
-}
+const COMPARISON_CONCEPT_LABELS = {
+  compare_easy: "summary.comparisonVisual",
+  compare_medium: "summary.comparisonSign",
+  compare_hard: "summary.comparisonIndependent",
+};
 
 function speak(text) {
   if (!window.speechSynthesis) return;
@@ -49,6 +53,7 @@ export default function SessionSummary() {
 }
 
 function LegacySessionSummary() {
+  const { t, language } = useUiTranslation();
   const setScreen         = useAppStore((s) => s.setScreen);
   const sessions          = useAppStore((s) => s.sessions);
   const topicRecords      = useAppStore((s) => s.topicRecords);
@@ -70,14 +75,16 @@ function LegacySessionSummary() {
   const isReading   = topicRecord?.meta.renderer === "reading";
   const isMyPeople  = topicRecord?.meta.renderer === "my_people";
   const isEvaluated = session?.percentCorrect !== null && session?.percentCorrect !== undefined;
-  const praiseText  = getPraiseText(isReading);
+  const praiseKey = isReading ? "summary.readingPraise" : "summary.praise";
+  const comparison = topicRecord?.meta.id === "comparison";
 
   // A place-value check opens its result for the adult straight away.
   const isPlaceValueCheck = sessionMode?.type === "pv_test";
   const [detailsOpen, setDetailsOpen] = useState(isPlaceValueCheck);
 
   // A mode run with "Озвучка" off stays silent here too.
-  const voiceOff = session?.paramsSnapshot?.voice === false;
+  const voiceOff = session?.paramsSnapshot?.voice === false
+    || session?.statistics?.conditions?.languageContext?.audio === "none";
   // «Пишу на экране»: the end of the lesson is «Мои буквы» alone — no «Молодец, ты справился» and no
   // spoken praise (owner, 2026-11-04: «он, получается, нам не нужен»)
   const lettersOnly = letterWorks(session).length > 0;
@@ -91,23 +98,31 @@ function LegacySessionSummary() {
 
   useEffect(() => {
     if (!hasSession || voiceOff || lettersOnly) return;
-    const timer = setTimeout(() => speak(praiseText), 600);
+    const timer = setTimeout(() => speak(translateUiMessage("ru", praiseKey)), 600);
     return () => {
       clearTimeout(timer);
       window.speechSynthesis?.cancel();
     };
-  }, [praiseText, hasSession, voiceOff, lettersOnly]); // once per opened summary, not on every sync
+  }, [praiseKey, hasSession, voiceOff, lettersOnly]); // once per opened summary, not on every sync
 
   if (!session) {
     return (
       <div className="screen">
-        <div className="screen-center">Нет данных о сессии</div>
+        <div className="screen-center">{t("session.noData")}</div>
       </div>
     );
   }
 
   const progressAfter = computeProgressAfterSession(sessions, session);
   const sessionStudent = students.find((student) => student.id === session.studentId) ?? null;
+
+  function conceptLabel(conceptId, card) {
+    if (isMyPeople) return myPeopleLabel(conceptId);
+    if (comparison && Object.hasOwn(COMPARISON_CONCEPT_LABELS, conceptId)) {
+      return t(COMPARISON_CONCEPT_LABELS[conceptId]);
+    }
+    return card?.label ?? conceptId;
+  }
 
   function myPeopleLabel(conceptId) {
     if (String(conceptId).startsWith("about_q:")) return aboutMeQuestionLabel(conceptId, sessionStudent);
@@ -161,7 +176,7 @@ function LegacySessionSummary() {
       {/* Celebration block */}
       {!lettersOnly && <div className="summary-celebration">
         <div className="summary-topic-label">
-          {getTopicTitle(topicRecord?.meta.title) || session.topicId}
+          {getTopicTitle(topicRecord?.meta.title, language) || session.topicId}
           {sessionText ? ` · ${getTopicTitle(sessionText.title)}` : ""}
           {session.modeId === CLOTHES_SORT && ` · ${clothesSortMode.ui.title} · ${sortVariantLabels[getSortVariant(session.paramsSnapshot)]}`}
           {session.topicId === "word_formation_soup" && session.paramsSnapshot?.materialSet === "transfer" ? " · Новые сочетания: перенос" : ""}
@@ -173,7 +188,7 @@ function LegacySessionSummary() {
 
         <div className="summary-check">✓</div>
 
-        <div className="summary-praise">{praiseText}</div>
+        <div className="summary-praise">{t(praiseKey)}</div>
       </div>}
 
       {/* «Печатные буквы» → «Пишу на экране»: the letters the child wrote, with «Сохранить в PDF» */}
@@ -184,7 +199,7 @@ function LegacySessionSummary() {
       {showEndVideo && endVideo !== "watched" && (
         <div className="summary-end-video">
           <button type="button" className="reward-modal__btn reward-modal__btn--watch" onClick={() => setEndVideo("open")}>
-            🎬 Смотреть видео
+            🎬 {t("session.watchVideo")}
           </button>
         </div>
       )}
@@ -194,20 +209,20 @@ function LegacySessionSummary() {
           studentId={student.id}
           settingsOverride={effectiveRewardSettings(student.rewardSettings)}
           onDismiss={() => setEndVideo("watched")}
-          title="Всё занятие пройдено!"
-          continueLabel="Закрыть"
+          title={t("summary.lessonDone")}
+          continueLabel={t("common.close")}
         />
       )}
 
       {/* Actions */}
       <div className="summary-actions">
-        <Button variant="secondary" onClick={handleRepeat}>Ещё раз</Button>
+        <Button variant="secondary" onClick={handleRepeat}>{t("summary.repeat")}</Button>
         <button
           className="summary-finish-btn"
           onClick={() => setScreen("home")}
           onContextMenu={(e) => e.preventDefault()}
         >
-          <span className="summary-finish-btn__label">Завершить</span>
+          <span className="summary-finish-btn__label">{t("session.finish")}</span>
         </button>
       </div>
 
@@ -217,7 +232,7 @@ function LegacySessionSummary() {
           className="summary-details__toggle"
           onClick={() => setDetailsOpen((v) => !v)}
         >
-          {detailsOpen ? "▲" : "▼"} Результаты
+          {detailsOpen ? "▲" : "▼"} {t("summary.results")}
         </button>
 
         {detailsOpen && (
@@ -233,21 +248,21 @@ function LegacySessionSummary() {
             ) : (
               <div className="summary-score-compact">
                 {isReading
-                  ? getTopicTitle(sessionMode?.ui?.title) || session.modeId
-                  : `${session.conceptIds?.length ?? 0} карточек`}
+                  ? getTopicTitle(sessionMode?.ui?.title, language) || session.modeId
+                  : t("summary.cards", { count: session.conceptIds?.length ?? 0 })}
               </div>
             )}
 
             {session.mistakes?.length > 0 && (
               <div className="summary-section">
-                <div className="summary-section-title">Ошибки</div>
+                <div className="summary-section-title">{t("summary.mistakes")}</div>
                 <ul className="summary-mistakes">
                   {session.mistakes.map((m, i) => {
                     const card = topicRecord?.cards.find((c) => c.id === m.cardId);
                     return (
                       <li key={i} className="summary-mistake-item">
                         <ConceptDot level={progressAfter[m.conceptId] ?? 0} />
-                        {isMyPeople ? myPeopleLabel(m.conceptId) : (card?.label ?? m.conceptId)}
+                        {conceptLabel(m.conceptId, card)}
                         {m.count > 1 ? ` × ${m.count}` : ""}
                       </li>
                     );
@@ -258,7 +273,7 @@ function LegacySessionSummary() {
 
             {session.assessments?.length > 0 && (
               <div className="summary-section">
-                <div className="summary-section-title">Оценки</div>
+                <div className="summary-section-title">{t("summary.assessments")}</div>
                 <ul className="summary-progress-list">
                   {session.assessments.map((assessment, i) => (
                     <li key={i} className="summary-progress-item">
@@ -273,14 +288,14 @@ function LegacySessionSummary() {
 
             {!isReading && session.conceptIds?.length > 0 && (
               <div className="summary-section">
-                <div className="summary-section-title">Прогресс</div>
+                <div className="summary-section-title">{t("summary.progress")}</div>
                 <ul className="summary-progress-list">
                   {session.conceptIds.map((cid) => {
                     const card = topicRecord?.cards.find((c) => c.conceptId === cid && c.primary);
                     return (
                       <li key={cid} className="summary-progress-item">
                         <ConceptDot level={progressAfter[cid] ?? 0} />
-                        {isMyPeople ? myPeopleLabel(cid) : (card?.label ?? cid)}
+                        {conceptLabel(cid, card)}
                       </li>
                     );
                   })}

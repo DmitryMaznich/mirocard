@@ -465,7 +465,7 @@ export function useSessionEngine() {
         setActiveModeId(candidateId);
         setSessionState(newState);
       }).catch(() => {
-        if (!cancelled) setSessionSaveError("Не удалось сохранить результаты. Попробуйте ещё раз.");
+        if (!cancelled) setSessionSaveError("session.saveError");
       });
       return () => { cancelled = true; };
     }
@@ -608,7 +608,7 @@ export function useSessionEngine() {
       });
     };
     checkpointRef.current = save;
-    save().catch(() => setSessionSaveError("Не удалось сохранить промежуточный результат. Не закрывайте занятие."));
+    save().catch(() => setSessionSaveError("session.checkpointError"));
     return undefined;
   // Settings are frozen in the session's conditions; their live object is recreated on render.
   // eslint-disable-next-line react-hooks/exhaustive-deps

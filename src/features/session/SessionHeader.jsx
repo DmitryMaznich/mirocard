@@ -1,4 +1,5 @@
 import StarBar from "@/shared/components/StarBar";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { useOnlineStatus } from "@/shared/hooks/useOnlineStatus";
 import { getTonguePillState } from "./tonguePillState";
 
@@ -36,13 +37,14 @@ export default function SessionHeader({
   onOpenModeSettings,
   answerStatus,
 }) {
+  const { t } = useUiTranslation();
   const isOnline = useOnlineStatus();
 
   const pillState = getTonguePillState({ answerStatus });
   const pillAriaLabel =
-    pillState.mode === "correct" ? "Правильно, открыть настройки режима"
-    : pillState.mode === "incorrect" ? "Неправильно, открыть настройки режима"
-    : "Открыть настройки режима";
+    pillState.mode === "correct" ? t("session.correctSettingsAria")
+    : pillState.mode === "incorrect" ? t("session.incorrectSettingsAria")
+    : t("session.settingsAria");
 
   const rightCluster = (
     <div className="session-topbar-right">
@@ -58,11 +60,11 @@ export default function SessionHeader({
       <span
         className={`session-network-status${isOnline ? "" : " session-network-status--offline"}`}
         role="status"
-        aria-label={isOnline ? "Есть подключение к интернету" : "Нет подключения к интернету"}
+        aria-label={t(isOnline ? "session.online" : "session.offline")}
       >
         <NetworkStatusIcon online={isOnline} />
       </span>
-      <button className="session-finish-btn" onClick={onClose}>✕</button>
+      <button className="session-finish-btn" onClick={onClose} aria-label={t("session.finish")}>✕</button>
     </div>
   );
 

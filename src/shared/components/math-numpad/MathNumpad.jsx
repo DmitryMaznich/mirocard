@@ -1,8 +1,9 @@
 import { useRef } from "react";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import "./mathNumpad.css";
 
-const SIGN_KEYS = [{ v: "add", label: "+", aria: "Плюс" }, { v: "subtract", label: "−", aria: "Минус" }];
-const CMP_KEYS = [{ v: "<", label: "<", aria: "Меньше" }, { v: "=", label: "=", aria: "Равно" }, { v: ">", label: ">", aria: "Больше" }];
+const SIGN_KEYS = [{ v: "add", label: "+", aria: "numpad.plus" }, { v: "subtract", label: "−", aria: "numpad.minus" }];
+const CMP_KEYS = [{ v: "<", label: "<", aria: "numpad.less" }, { v: "=", label: "=", aria: "numpad.equal" }, { v: ">", label: ">", aria: "numpad.more" }];
 // The keypad (owner, 2026-12-01: modern keys, pictograms instead of words, no «↑ сверху» — a mark over a column
 // is reached by a tap on its cell). Fixed places: the digits as a ten-frame, 1 2 3 4 5 / 6 7 8 9 0 (Nunito,
 // upright — Primo is the sheet's); then the sign block if the sheet has signs (+ − / < = >); then the two
@@ -23,6 +24,7 @@ const IconErase = () => (
   </svg>
 );
 export default function MathNumpad({ kind, kinds, onDigit, onSign, onErase, onNext, entryKey }) {
+  const { t } = useUiTranslation();
   const last = useRef({ id: null, entryKey: null, at: -Infinity });
   // called from a click only; the time is the event's own
   function press(e, id, fn, arg) {
@@ -35,7 +37,7 @@ export default function MathNumpad({ kind, kinds, onDigit, onSign, onErase, onNe
   const showSign = kinds.has("sign");
   const signs = [...(showSign ? SIGN_KEYS.map((k) => ({ ...k, kind: "sign" })) : []), ...(showCmp ? CMP_KEYS.map((k) => ({ ...k, kind: "cmp" })) : [])];
   return (
-    <div className={`mt-pad${onErase || onNext ? "" : " mt-pad--without-actions"}${kind !== "num" ? " is-sign" : ""}`} role="group" aria-label="Клавиатура">
+    <div className={`mt-pad${onErase || onNext ? "" : " mt-pad--without-actions"}${kind !== "num" ? " is-sign" : ""}`} role="group" aria-label={t("numpad.keyboard")}>
       <div className="mt-pad-digits">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => (
           <button key={d} type="button" className="mt-key mt-key--digit" disabled={kind !== "num"} onClick={(e) => press(e, `d${d}`, onDigit, String(d))}>{d}</button>
@@ -44,13 +46,13 @@ export default function MathNumpad({ kind, kinds, onDigit, onSign, onErase, onNe
       {signs.length > 0 && (
         <div className="mt-pad-signs" style={{ "--mt-sign-cols": Math.min(signs.length, 3) }}>
           {signs.map((k) => (
-            <button key={k.v} type="button" className={`mt-key mt-key--sign${kind === k.kind ? " is-active" : ""}`} disabled={kind !== k.kind} onClick={(e) => press(e, `s${k.v}`, onSign, k.v)} aria-label={k.aria}>{k.label}</button>
+            <button key={k.v} type="button" className={`mt-key mt-key--sign${kind === k.kind ? " is-active" : ""}`} disabled={kind !== k.kind} onClick={(e) => press(e, `s${k.v}`, onSign, k.v)} aria-label={t(k.aria)}>{k.label}</button>
           ))}
         </div>
       )}
       {(onErase || onNext) && <div className="mt-pad-side">
-        {onErase && <button type="button" className="mt-key mt-key--erase" onClick={(e) => press(e, "erase", onErase)} aria-label="Стереть" title="Стереть"><IconErase /></button>}
-        {onNext && <button type="button" className="mt-key mt-key--next" onClick={(e) => press(e, "next", onNext)} aria-label="Дальше" title="Дальше"><IconNext /></button>}
+        {onErase && <button type="button" className="mt-key mt-key--erase" onClick={(e) => press(e, "erase", onErase)} aria-label={t("numpad.erase")} title={t("numpad.erase")}><IconErase /></button>}
+        {onNext && <button type="button" className="mt-key mt-key--next" onClick={(e) => press(e, "next", onNext)} aria-label={t("numpad.next")} title={t("numpad.next")}><IconNext /></button>}
       </div>}
     </div>
   );
