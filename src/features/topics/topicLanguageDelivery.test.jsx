@@ -172,6 +172,32 @@ it("mode parameters no longer contain language controls after a topic is selecte
   expect(host.querySelector('[role="alert"]')).toBeNull();
 });
 
+it("keeps the selected language when starting a public Comparison lesson from settings", async () => {
+  const comparison = catalog.decks.find(({ id }) => id === "comparison");
+  for (const { url } of [comparison.languageDownload.core, comparison.languageDownload.languages.sl]) {
+    archives.set(url.slice(1), await readFile(resolve("public", url.slice(2))));
+  }
+  const record = await installTopicLanguage(comparison, "sl", "1.1.366");
+  useAppStore.setState({
+    screen: "params",
+    topicRecords: [record],
+    activeTopicId: comparison.id,
+    studentTopicLinks: { one_comparison: { params: { topicContentLanguage: "sl" }, videoRewardEnabled: false } },
+  });
+  await act(async () => root.render(<ParamsScreen />));
+  await act(async () => findButton("Начать занятие").click());
+  const { screen, studentTopicLinks } = useAppStore.getState();
+  expect(screen).toBe("session");
+  const link = studentTopicLinks.one_comparison;
+  expect(link.params.topicContentLanguage).toBe("sl");
+  const mode = record.modes.find(({ id }) => id === "compare_visual");
+  const selection = resolveModeSelection(record, mode, link, false, null);
+  const session = buildGeneratedSessionState({
+    topicRecord: record, mode, link, activeStudentId: "one", activeTopicId: comparison.id, ...selection,
+  });
+  expect(session.tasks[0].languageContext.contentLanguage).toBe("sl");
+});
+
 it("manual core import waits for selection and fetches only a language package", async () => {
   let promise;
   await act(async () => { promise = importTopicArchive(db, coreBytes, "1.0.2676"); root.render(<TopicLanguageDialog />); });
