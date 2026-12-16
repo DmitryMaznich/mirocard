@@ -13,7 +13,14 @@
   }
 
   function apply(lang) {
-    var t = dict[lang] || dict.ru;
+    var base = dict[lang] || dict.ru;
+    // «Сейчас бесплатно»: free-for-now texts over the subscription ones (page-a.i18n.js)
+    var free = window.LANDING_FREE_NOW ? ((window.HERO_I18N_FREE || {})[lang] || {}) : {};
+    var t = {};
+    for (var k in base) t[k] = base[k];
+    for (var f in free) t[f] = free[f];
+    document.querySelectorAll('[data-paid-only]').forEach(function (el) { el.hidden = !!window.LANDING_FREE_NOW; });
+    document.querySelectorAll('[data-free-only]').forEach(function (el) { el.hidden = !window.LANDING_FREE_NOW; });
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var v = t[el.getAttribute('data-i18n')];
@@ -42,6 +49,8 @@
   }
 
   window.heroT = function (key) {
+    var free = window.LANDING_FREE_NOW ? ((window.HERO_I18N_FREE || {})[window.HERO_LANG] || {}) : {};
+    if (free[key] != null) return free[key];
     var t = dict[window.HERO_LANG] || dict.ru;
     return t[key] != null ? t[key] : key;
   };

@@ -278,3 +278,37 @@ window.HERO_I18N = {
     footPaddle: 'Plačila obdeluje Paddle.com - prodajalec (Merchant of Record) za vsa naročila. © 2026 Mironium.',
   }
 };
+// «Сейчас бесплатно» (2026-12-16): while paid plans are paused in the app, the page says the app is
+// free and shows the prices as «after the subscription launches». These texts replace the paid ones;
+// [data-paid-only] blocks are hidden, [data-free-only] shown. To switch to the subscription texts set
+// LANDING_FREE_NOW = false (docs/landing.md, «Перед открытием»).
+window.LANDING_FREE_NOW = true;
+window.HERO_I18N_FREE = {
+  ru: {
+    _desc: 'Короткие занятия дома для детей с особенностями развития: счёт, письмо, чтение, речь. Ребёнок занимается сам, а любимое видео - награда за серию заданий. Сейчас бесплатно.',
+    ctaMain: 'Начать бесплатно', ctaPriceLine: 'Сейчас приложение бесплатное · <a href="#price">о подписке</a>',
+    priH2: 'Сейчас Mironium бесплатный.',
+    priLead: 'Все темы и все ученики доступны без оплаты и без карты. Подписку мы запустим позже и предупредим заранее. Ученики и статистика при этом сохранятся.',
+    priLater: 'Цены после запуска подписки',
+    priNote: 'Сейчас платить ничего не нужно. Когда появится подписка, первые 15 дней будут бесплатными.',
+    finLead: 'Сейчас бесплатно, без карты.', incH: 'Что есть в Mironium',
+  },
+  en: {
+    _desc: 'Short learning sessions at home for children with developmental differences: counting, writing, reading, speech. Your child works on their own, and a favourite video is the reward for a streak of tasks. Free for now.',
+    ctaMain: 'Start for free', ctaPriceLine: 'The app is free for now · <a href="#price">about the subscription</a>',
+    priH2: 'Mironium is free for now.',
+    priLead: 'All topics and all students are available with no payment and no card. We will launch the subscription later and let you know in advance. Your students and their progress will be kept.',
+    priLater: 'Prices once the subscription launches',
+    priNote: 'There is nothing to pay now. When the subscription launches, the first 15 days will be free.',
+    finLead: 'Free for now, no card needed.', incH: 'What Mironium includes',
+  },
+  sl: {
+    _desc: 'Kratke vaje doma za otroke z razvojnimi posebnostmi: štetje, pisanje, branje, govor. Otrok vadi sam, najljubši posnetek pa je nagrada za serijo nalog. Zaenkrat brezplačno.',
+    ctaMain: 'Začnite brezplačno', ctaPriceLine: 'Aplikacija je zaenkrat brezplačna · <a href="#price">o naročnini</a>',
+    priH2: 'Mironium je zaenkrat brezplačen.',
+    priLead: 'Vse teme in vsi učenci so na voljo brez plačila in brez kartice. Naročnino bomo uvedli pozneje in vas o tem vnaprej obvestili. Učenci in statistika se bodo ohranili.',
+    priLater: 'Cene po uvedbi naročnine',
+    priNote: 'Zdaj vam ni treba plačati ničesar. Ko bo naročnina na voljo, bo prvih 15 dni brezplačnih.',
+    finLead: 'Zaenkrat brezplačno, brez kartice.', incH: 'Kaj vključuje Mironium',
+  },
+};
