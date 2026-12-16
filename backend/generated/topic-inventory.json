@@ -182,16 +182,16 @@
         "en": "Comparison",
         "sl": "Primerjanje"
       },
-      "version": "2.58.0",
+      "version": "2.58.1",
       "renderer": "comparison",
       "sources": [
-        "public/decks/comparison_v2.58.0.zip",
+        "public/decks/comparison_v2.58.1.zip",
         "src/topics/renderers/comparison",
         "tools/comparison/topic.json"
       ],
       "bundle": {
-        "version": "2.58.0",
-        "url": "./decks/comparison_v2.58.0.zip",
+        "version": "2.58.1",
+        "url": "./decks/comparison_v2.58.1.zip",
         "title": {
           "ru": "Сравнение",
           "en": "Comparison",
@@ -205,7 +205,7 @@
       "builtin": false,
       "catalogEntry": {
         "id": "comparison",
-        "version": "2.58.0",
+        "version": "2.58.1",
         "title": {
           "ru": "Сравнение",
           "en": "Comparison",
@@ -216,7 +216,7 @@
           "en": "Compare quantities and numbers, choose and draw comparison signs, put numbers in order, and find out whether there is enough for everyone in everyday scenes.",
           "sl": "Primerjaj količine in števila, izberi in nariši znake za primerjanje, razvrsti števila ter v vsakdanjih prizorih ugotovi, ali je dovolj za vse."
         },
-        "url": "./decks/comparison_v2.58.0.zip",
+        "url": "./decks/comparison_v2.58.1.zip",
         "status": "release",
         "access": "free",
         "materialLanguages": [
@@ -227,10 +227,10 @@
         "languageDownload": {
           "schemaVersion": 1,
           "core": {
-            "url": "./decks/comparison_v2.58.0.zip",
-            "version": "2.58.0",
-            "bytes": 2436125,
-            "sha256": "e1c2b20445f676dea78688d904c5d765d37c3d7dc5be0bad1976cab9b6557af9"
+            "url": "./decks/comparison_v2.58.1.zip",
+            "version": "2.58.1",
+            "bytes": 2519695,
+            "sha256": "0e3a5a741c5a76e286148607b0eef40d39831c7fea5ea6aaa9410b509e4dee69"
           },
           "languages": {
             "ru": {
@@ -293,7 +293,7 @@
           }
         }
       },
-      "sourceUpdatedAt": "2026-12-16T13:24:17Z"
+      "sourceUpdatedAt": "2026-12-16T14:56:02Z"
     },
     {
       "id": "comparison_language_pilot",
