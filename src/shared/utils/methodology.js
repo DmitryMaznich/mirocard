@@ -1,4 +1,5 @@
 import { getTopicTitle } from "@/shared/utils/format";
+import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
 
 function getLocalizedText(value) {
   return getTopicTitle(value);
@@ -60,6 +61,7 @@ export function buildModeSettings(mode) {
 }
 
 export function getModeGoal(mode) {
+  if (mode?.ui?.goal) return getTopicTitle(mode.ui.goal, getUiLanguage());
   return getLocalizedText(mode?.methodology?.goal ?? mode?.methodology?.finalGoal);
 }
 

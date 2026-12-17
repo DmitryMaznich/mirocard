@@ -4,9 +4,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { openDb } from "@/core/db";
 import { importTopic, getTopicRecord } from "@/topics/topicLoader";
 import PrintPageView from "@/handwriting/PrintPageView";
+import { getPathEndpoints } from "@/handwriting/pathGeometry.js";
+import { canJoinRepeatedLetter, layoutWideLinesIntoRows } from "@/handwriting/wordEngine.js";
 import { buildGlyphMap, buildPageTask } from "./pageTask.js";
 import { topicAlphabet } from "./alphabet.js";
-import { analyzePage, deckPapers, kitToLibraryItems, rowsPerPage } from "./model.js";
+import { analyzePage, deckPapers, kitToLibraryItems, newRow, rowsPerPage, rowToLine } from "./model.js";
 import { generateTasks } from "./engine.js";
 import { deckLanguages, languageView, pickLanguage, offeredLanguages, fixLegacyNotebookLangs, mostUsedLang, LEGACY_LANG_CUTOFF } from "./languages.js";
 import { applyVariant } from "../../../../scripts/lib/propis2-variant.mjs";
@@ -26,6 +28,48 @@ const [multi, ru, bg, tried] = await Promise.all([install("propis2"), install("p
 // (`tried`: «Прописи: латиница» 0.12.4, the try-out of every alphabet in one topic the owner checked before it became «Прописи» 0.8.0,
 // 2026-11-24 — since then the copybook letters are the redrawn ones (letter parts, «Штрихи»), no longer v0.5.11's)
 const page = (rec, lines, grid) => renderToStaticMarkup(<PrintPageView task={buildPageTask({ topicRecord: rec, lines, grid })} bare />);
+
+it("joins copies of lowercase letters across all five alphabets and styles with joins", () => {
+  const checked = new Set();
+  for (const language of multi.languages) for (const style of language.styles ?? [null]) {
+    const view = languageView(multi, language.id, style?.id);
+    const map = buildGlyphMap(view);
+    for (const letter of topicAlphabet(view).lower) {
+      if (!canJoinRepeatedLetter(letter, map)) continue;
+      checked.add(language.id);
+      const { joinedRepeat, segments: [segment] } = layoutWideLinesIntoRows([`${letter.repeat(3)}#J`], map, undefined, false).placed[0];
+      expect(joinedRepeat).toBe(letter);
+      expect(segment.strokes[0].dashed).toBeFalsy();
+      expect(segment.strokes.some(stroke => stroke.dashed)).toBe(true);
+      const { strokes } = segment.trajectory;
+      expect(strokes.some(stroke => stroke.continuous)).toBe(true);
+      for (let i = 1; i < strokes.length; i++) {
+        if (!strokes[i].continuous) continue;
+        const { end } = getPathEndpoints(strokes[i - 1].d);
+        const { start } = getPathEndpoints(strokes[i].d);
+        expect(Math.hypot(start[0] - end[0], start[1] - end[1]), `${language.id}/${style?.id}: ${letter}`).toBeLessThan(0.01);
+      }
+    }
+  }
+  expect([...checked].sort()).toEqual(["bg", "en", "kk", "ru", "sl"]);
+});
+
+it.each([["ru", "cursive", "л"], ["ru", "cursive", "и"], ["en", "playwrite_us_trad", "c"]])(
+  "keeps the first %s/%s/%s solid and honours each practice copy setting", (lang, style, text) => {
+    const map = buildGlyphMap(languageView(multi, lang, style));
+    const row = (repeat, copies) => layoutWideLinesIntoRows([rowToLine(newRow({ text, joinRepeats: true, repeat, copies }))], map).placed[0];
+    for (const [repeat, copies] of [["all", "dash"], ["all", "solid"], ["fade", "dash"]]) {
+      const { word, segments: [segment] } = row(repeat, copies);
+      expect(word.length).toBeGreaterThan(3);
+      expect(word).toBe(text.repeat(word.length));
+      const [model, ...practice] = segment.strokes;
+      expect(model.opacity).toBeUndefined();
+      expect(practice.every(stroke => stroke.opacity !== undefined && Boolean(stroke.dashed) === (copies === "dash"))).toBe(true);
+      if (repeat === "fade") expect(practice.at(-1).opacity).toBeLessThan(practice[0].opacity);
+    }
+    expect(row("one", "dash").segments[0].strokes.every(stroke => !stroke.dashed)).toBe(true);
+  },
+);
 
 describe("propis2 Kazakh word notebooks (variant.json kits, 2026-11-02)", () => {
   it("two notebooks of words, a page per letter, every word a model and its fading copies; every symbol drawn, every row fits", () => {

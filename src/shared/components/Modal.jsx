@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 export default function Modal({
   title,
@@ -8,15 +9,16 @@ export default function Modal({
   showCloseButton = true,
 }) {
   const { t } = useUiTranslation();
+  const titleId = useId();
   function handleOverlayClick(e) {
     if (closeOnOverlay && e.target === e.currentTarget) onClose?.();
   }
 
   return (
     <div className="modal-overlay" onClick={handleOverlayClick}>
-      <div className="modal-content" role="dialog" aria-modal="true">
+      <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined}>
         <div className="modal-header">
-          {title && <div className="modal-title">{title}</div>}
+          {title && <div className="modal-title" id={titleId}>{title}</div>}
           {showCloseButton && (
             <button className="modal-close" type="button" onClick={onClose} aria-label={t("common.close")}>
               ×

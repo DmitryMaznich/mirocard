@@ -15,7 +15,7 @@ vi.mock("@/core/linkUtils", () => ({ persistStudentTopicLink: vi.fn() }));
 vi.mock("@/features/timer/TimerContext", () => ({ useTimer: () => ({ markSessionStart: vi.fn() }) }));
 
 const db = await openDb("link-" + Math.random());
-await importTopic(db, await readFile("public/decks/column_addition_v1.3.3.zip"));
+await importTopic(db, await readFile("public/decks/column_addition_v1.3.4.zip"));
 const column = await getTopicRecord(db, "column_addition");
 const initial = useAppStore.getState();
 let root, host;
@@ -38,7 +38,7 @@ it("the mode list: the link instead of the old check (kept as retired)", () => {
 it("«Сравнение» and «Плюс и минус»: the link stands where the old check stood", async () => {
   for (const [file, id, linkId, before, after] of [
     ["comparison_v2.57.1.zip", "comparison", "compare_tests_link", "compare_apply", "compare_real_life"],
-    ["addition_subtraction_v1.9.5.zip", "addition_subtraction", "operation_tests_link", "operation_chain", "operation_missing_term"],
+    ["addition_subtraction_v1.9.6.zip", "addition_subtraction", "operation_tests_link", "operation_chain", "operation_missing_term"],
   ]) {
     await importTopic(db, await readFile(`public/decks/${file}`));
     const listed = (await getTopicRecord(db, id)).modes.filter(isPickableMode).map((m) => m.id);

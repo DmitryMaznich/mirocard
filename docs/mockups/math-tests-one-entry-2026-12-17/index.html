@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Листы по математике: один вход, экран листа — макет v2</title>
+<!-- v2 (2026-12-17): спокойнее — шрифт приложения Nunito, настоящие листы (SheetSvg, sheets.js),
+     меньше рамок и плашек, иерархия типографикой. Функции те же, что в v1. -->
+<style>
+  @font-face { font-family: Nunito; font-weight: 600; src: url(fonts/nunito-cyrillic-600-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+  @font-face { font-family: Nunito; font-weight: 600; src: url(fonts/nunito-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-22FF; }
+  @font-face { font-family: Nunito; font-weight: 700; src: url(fonts/nunito-cyrillic-700-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+  @font-face { font-family: Nunito; font-weight: 700; src: url(fonts/nunito-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-22FF; }
+  @font-face { font-family: Nunito; font-weight: 800; src: url(fonts/nunito-cyrillic-800-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+  @font-face { font-family: Nunito; font-weight: 800; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-22FF; }
+  @font-face { font-family: Nunito; font-weight: 900; src: url(fonts/nunito-cyrillic-900-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+  @font-face { font-family: Nunito; font-weight: 900; src: url(fonts/nunito-latin-900-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-22FF; }
+
+  /* токены темы math_tests + приложения */
+  :root {
+    --ink:#28323c; --muted:#6b7a77; --faint:#94a19e;
+    --teal:#4a9b8f; --teal-d:#2a6b60; --teal-s:#e5f2ef;
+    --bg:#fdfcf9; --desk:#ece7db; --line:#e6e0d2; --head:#1c3634;
+    --amber:#e8962e; --amber-s:#fdf1de; --red:#c04040;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 600 16px/1.35 Nunito, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+  .screen { display: none; flex-direction: column; height: 100vh; position: relative; }
+  .screen.on { display: flex; }
+
+  /* шапка — как в приложении */
+  header { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 8px 8px; background: var(--head); color: #fff; }
+  header h1 { flex: 1; margin: 0 4px; font-size: 18px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hbtn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: #fff; }
+  .hbtn:hover { background: rgba(255,255,255,.1); }
+
+  /* ===== главная ===== */
+  .home-in { flex: 1 1 auto; overflow-y: auto; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 20px 32px; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 14px; background: #efeadf; gap: 2px; }
+  .seg button { white-space: nowrap; min-height: 40px; padding: 0 18px; border: 0; border-radius: 11px; background: transparent; font-weight: 800; color: var(--muted); }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(40,50,60,.12), 0 1px 0 rgba(40,50,60,.06); }
+  .seg i { font-style: normal; font-weight: 700; color: var(--faint); margin-left: 6px; }
+  .toprow { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .toprow .sp { flex: 1; }
+  .new { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 13px; background: var(--teal); color: #fff; font-weight: 900; box-shadow: 0 3px 0 var(--teal-d); }
+  .new:active { transform: translateY(3px); box-shadow: none; }
+
+  .h2 { margin: 0 0 10px; font-size: 13px; font-weight: 800; letter-spacing: .02em; color: var(--muted); }
+  .resume { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin-bottom: 28px; }
+  .rcard { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border: 0; border-radius: 16px; background: #fff; text-align: left; box-shadow: 0 1px 2px rgba(40,50,60,.08), 0 0 0 1px var(--line); }
+  .rcard .mini { width: 44px; flex: 0 0 auto; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px #e3ddd0; background: #fff; }
+  .rcard .mini svg { display: block; width: 100%; height: auto; }
+  .rcard .tx { flex: 1; min-width: 0; }
+  .rcard b { display: block; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rcard small { display: block; font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .bar { display: block; height: 5px; border-radius: 3px; background: #eee8dc; margin-top: 7px; overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: 3px; background: var(--amber); }
+  .rcard .go-ic { color: var(--teal-d); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 26px 20px; }
+  .card { border: 0; padding: 0; background: none; text-align: left; display: flex; flex-direction: column; gap: 3px; }
+  .paper { display: block; aspect-ratio: 210/297; border-radius: 4px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(40,50,60,.1), 0 6px 16px -6px rgba(40,50,60,.18), 0 0 0 1px #e8e2d5; margin-bottom: 9px; transition: transform .15s, box-shadow .15s; }
+  .paper svg { display: block; width: 100%; height: 100%; }
+  .card:hover .paper { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(40,50,60,.1), 0 12px 24px -8px rgba(40,50,60,.25), 0 0 0 1px #ddd6c6; }
+  .card .t { font-weight: 900; font-size: 15.5px; line-height: 1.25; }
+  .card .m { font-size: 13px; color: var(--muted); }
+  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #a5671a; }
+  .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+  .st.done { color: var(--teal-d); } .st.done::before { background: var(--teal); }
+
+  /* ===== экран листа ===== */
+  .sheet { flex: 1 1 auto; min-height: 0; display: flex; }
+  .desk { flex: 1 1 auto; overflow-y: auto; background: var(--desk); padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .desk .paper { width: min(100%, 540px); margin: 0; flex: 0 0 auto; box-shadow: 0 1px 2px rgba(40,50,60,.12), 0 10px 30px -10px rgba(40,50,60,.3); border-radius: 3px; }
+  .pane { flex: 0 0 380px; background: #fff; display: flex; flex-direction: column; box-shadow: -1px 0 0 var(--line); }
+  .pane-in { flex: 1 1 auto; overflow-y: auto; padding: 24px 24px 12px; }
+  .over { font-size: 13px; font-weight: 800; color: var(--muted); }
+  .pane h2 { margin: 4px 0 18px; font-size: 26px; line-height: 1.15; font-weight: 900; letter-spacing: -.01em; }
+  .last { display: flex; align-items: baseline; gap: 10px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .last .big { font-size: 30px; font-weight: 900; color: var(--teal-d); letter-spacing: -.02em; }
+  .last .big small { font-size: 17px; color: var(--faint); font-weight: 800; }
+  .last p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.3; }
+  .last.none p { font-size: 15px; }
+
+  .rows { margin: 6px 0 0; }
+  .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 2px; border: 0; background: none; border-bottom: 1px solid var(--line); text-align: left; }
+  .row .k { flex: 1; font-weight: 800; }
+  .row .v { color: var(--teal-d); font-weight: 900; }
+  .row svg { color: var(--faint); width: 18px; height: 18px; transition: transform .15s; }
+  .row.open svg { transform: rotate(90deg); }
+  .opts { display: none; padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+  .opts.on { display: block; }
+  .opts .seg { display: flex; } .opts .seg button { flex: 1; padding: 0 6px; font-size: 14.5px; }
+  .opts p { margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); }
+  .who { margin: 10px 2px 0; font-size: 12.5px; color: var(--faint); }
+
+  .tools { display: flex; gap: 8px; margin-top: 22px; }
+  .tool { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 0; border-radius: 13px; background: var(--teal-s); color: var(--teal-d); font-weight: 900; }
+  .tool:hover { background: #d8ece7; }
+  .tool .lk { width: 15px; height: 15px; opacity: .55; stroke-width: 2.4; }
+
+  .foot { flex: 0 0 auto; padding: 14px 24px calc(16px + var(--safe-b)); background: #fff; box-shadow: 0 -1px 0 var(--line); }
+  .prog { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13.5px; }
+  .prog b { font-weight: 900; color: #a5671a; white-space: nowrap; }
+  .prog .bar { flex: 1; margin: 0; height: 6px; }
+  .prog span.n { color: var(--muted); white-space: nowrap; }
+  .btns { display: flex; gap: 10px; }
+  .primary, .second { min-height: 56px; border-radius: 16px; font-size: 18px; font-weight: 900; }
+  .primary { flex: 1; border: 0; background: var(--teal); color: #fff; box-shadow: 0 4px 0 var(--teal-d); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .second { flex: 0 0 auto; padding: 0 18px; border: 0; background: #fff; color: var(--teal-d); box-shadow: inset 0 0 0 2px #cfe3de, 0 4px 0 #cfe3de; }
+  .primary:active, .second:active { transform: translateY(4px); box-shadow: none; }
+  .second:active { box-shadow: inset 0 0 0 2px #cfe3de; }
+
+  /* меню ⋯ */
+  .menu { position: absolute; right: 10px; top: 56px; width: 240px; background: #fff; border-radius: 14px; box-shadow: 0 12px 32px rgba(28,54,52,.22), 0 0 0 1px rgba(28,54,52,.06); padding: 6px; z-index: 5; display: none; }
+  .menu.on { display: block; }
+  .menu button { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 10px; background: none; font-weight: 700; text-align: left; }
+  .menu button:hover { background: #f6f2ea; }
+  .menu button svg { color: var(--muted); width: 20px; height: 20px; }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
+  .menu .del, .menu .del svg { color: var(--red); }
+  .menu .lk { margin-left: auto; width: 15px; height: 15px; opacity: .5; }
+
+  /* PIN */
+  .pin { position: fixed; inset: 0; background: rgba(28,54,52,.45); display: none; align-items: center; justify-content: center; z-index: 9; }
+  .pin.on { display: flex; }
+  .pin-box { width: 300px; background: #fff; border-radius: 22px; padding: 22px 20px 18px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .pin-box h3 { margin: 0 0 4px; font-weight: 900; }
+  .pin-box p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; background: #e6e0d2; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .keys button { min-height: 52px; border-radius: 14px; border: 0; background: #f4f0e7; font-size: 21px; font-weight: 800; }
+
+  /* телефон */
+  @media (max-width: 760px) {
+    .wrap { padding: 14px 14px 28px; }
+    .toprow { margin-bottom: 18px; } .seg button { padding: 0 10px; font-size: 15px; } .seg i { margin-left: 4px; }
+    .new { padding: 0 12px 0 10px; }
+    .resume { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 20px 14px; }
+    .sheet { flex-direction: column; overflow-y: auto; }
+    .desk { flex: 0 0 auto; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 18px 20px; gap: 14px; align-items: flex-start; scroll-snap-type: x mandatory; }
+    .desk .paper { width: 46vw; scroll-snap-align: center; }
+    .pane { flex: 1 0 auto; box-shadow: none; }
+    .pane-in { overflow: visible; padding: 18px 18px 8px; }
+    .pane h2 { font-size: 23px; margin-bottom: 14px; }
+    .foot { position: sticky; bottom: 0; padding: 12px 16px calc(14px + var(--safe-b)); }
+    .second { padding: 0 14px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></symbol>
+  <symbol id="paper" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 14l2 2 4-4"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+</svg>
+
+<!-- ========== ГЛАВНАЯ ========== -->
+<section class="screen on" id="home">
+  <header><button class="hbtn" aria-label="Назад"><svg class="i"><use href="#back"/></svg></button><h1>Листы по математике</h1></header>
+  <div class="home-in"><div class="wrap">
+    <div class="toprow">
+      <div class="seg"><button class="on">Мои листы<i>5</i></button><button>Готовые<i>24</i></button></div>
+      <span class="sp"></span>
+      <button class="new"><svg class="i"><use href="#plus"/></svg>Новый</button>
+    </div>
+    <p class="h2">Решение не закончено</p>
+    <div class="resume" id="resume"></div>
+    <p class="h2">Мои листы</p>
+    <div class="grid" id="grid"></div>
+  </div></div>
+</section>
+
+<!-- ========== ЛИСТ ========== -->
+<section class="screen" id="sheet">
+  <header>
+    <button class="hbtn" aria-label="Назад" onclick="go('home')"><svg class="i"><use href="#back"/></svg></button>
+    <h1 id="sh-h"></h1>
+    <button class="hbtn" aria-label="Ещё" onclick="document.getElementById('menu').classList.toggle('on')"><svg class="i"><use href="#more"/></svg></button>
+  </header>
+  <div class="menu" id="menu">
+    <button><svg class="i"><use href="#copy"/></svg>Сделать копию</button>
+    <button><svg class="i"><use href="#paper"/></svg>Решено на бумаге</button>
+    <hr>
+    <button class="del" onclick="pin()"><svg class="i"><use href="#trash"/></svg>Удалить<svg class="i lk"><use href="#lock"/></svg></button>
+  </div>
+  <div class="sheet">
+    <div class="desk" id="desk"></div>
+    <div class="pane">
+      <div class="pane-in">
+        <div class="over" id="sh-o"></div>
+        <h2 id="sh-t"></h2>
+        <div class="last" id="sh-last"></div>
+        <div class="rows">
+          <button class="row" onclick="tog(this)"><span class="k">Проверка</span><span class="v">сразу</span><svg class="i"><use href="#chev"/></svg></button>
+          <div class="opts"><div class="seg"><button class="on">сразу</button><button>после блока</button><button>в конце</button></div></div>
+          <button class="row" onclick="tog(this)"><span class="k">Видео</span><span class="v">от 90%</span><svg class="i"><use href="#chev"/></svg></button>
+          <div class="opts"><div class="seg"><button>70%</button><button>80%</button><button class="on">90%</button><button>всё</button></div><p>Считаются ответы, верные с первого раза.</p></div>
+        </div>
+        <p class="who">Настройки Миши — на всех листах</p>
+        <div class="tools">
+          <button class="tool" onclick="pin()"><svg class="i"><use href="#pen"/></svg>Изменить<svg class="i lk"><use href="#lock"/></svg></button>
+          <button class="tool"><svg class="i"><use href="#dl"/></svg>PDF</button>
+        </div>
+      </div>
+      <div class="foot" id="foot"></div>
+    </div>
+  </div>
+  <div class="pin" id="pin" onclick="if(event.target===this)this.classList.remove('on')">
+    <div class="pin-box"><h3>Для взрослого</h3><p>Введите PIN, чтобы изменить или удалить лист</p><div class="dots"><i></i><i></i><i></i><i></i></div>
+      <div class="keys"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button></button><button>0</button><button>⌫</button></div></div>
+  </div>
+</section>
+
+<script src="sheets.js"></script>
+<script>
+const S = window.SHEET_SVG;
+const SHEETS = {
+  a: { id: "dailyA", over: "А4 · 2 страницы · 42 примера", last: [38, 42, "вчера"], draft: [24, 42] },
+  b: { id: "column100", over: "А4 · 1 страница · 12 примеров", last: [9, 12, "14 декабря"], draft: [12, 12, "проверено, есть ошибки"] },
+  c: { id: "compare20", over: "А4 · 1 страница · 18 примеров", last: null, draft: null },
+  d: { id: "chains20", over: "А4 · 1 страница", last: [20, 20, "10 декабря"], draft: null },
+  e: { id: "columnCopy100", over: "А4 · 1 страница", last: null, draft: null },
+};
+const paper = (id, p = 0) => `<span class="paper">${S[id].pages[p]}</span>`;
+const pct = (d) => Math.round(100 * d[0] / d[1]);
+const dtext = (d) => d[2] || `заполнено ${d[0]} из ${d[1]}`;
+
+document.getElementById("resume").innerHTML = Object.entries(SHEETS).filter(([, s]) => s.draft).map(([k, s]) =>
+  `<button class="rcard" onclick="go('sheet','${k}')"><span class="mini">${S[s.id].pages[0]}</span><span class="tx"><b>${S[s.id].title}</b><small>${dtext(s.draft)}</small><span class="bar"><span style="width:${pct(s.draft)}%"></span></span></span><svg class="i go-ic"><use href="#chev"/></svg></button>`).join("");
+document.getElementById("grid").innerHTML = Object.entries(SHEETS).map(([k, s]) =>
+  `<button class="card" onclick="go('sheet','${k}')">${paper(s.id)}<span class="t">${S[s.id].title}</span>${
+    s.draft ? `<span class="st">решение не закончено</span>` : s.last ? `<span class="m">${s.last[0]} из ${s.last[1]} · ${s.last[2]}</span>` : `<span class="m">ещё не решали</span>`}</button>`).join("");
+
+function tog(row) { row.classList.toggle("open"); row.nextElementSibling.classList.toggle("on"); }
+function go(id, k) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id));
+  document.getElementById("menu").classList.remove("on");
+  if (id !== "sheet") return;
+  const s = SHEETS[k], t = S[s.id].title;
+  document.getElementById("sh-h").textContent = t;
+  document.getElementById("sh-t").textContent = t;
+  document.getElementById("sh-o").textContent = s.over;
+  document.getElementById("desk").innerHTML = S[s.id].pages.map((_, i) => paper(s.id, i)).join("");
+  const last = document.getElementById("sh-last");
+  last.className = "last" + (s.last ? "" : " none");
+  last.innerHTML = s.last
+    ? `<span class="big">${s.last[0]}<small> / ${s.last[1]}</small></span><p>с первого раза<br>в последний раз, ${s.last[2]}</p>`
+    : `<p>Этот лист ещё не решали</p>`;
+  document.getElementById("foot").innerHTML = s.draft
+    ? `<div class="prog"><b>Решение не закончено</b><span class="bar"><span style="width:${pct(s.draft)}%"></span></span><span class="n">${s.draft[2] ? "есть ошибки" : `${s.draft[0]} из ${s.draft[1]}`}</span></div>
+       <div class="btns"><button class="second">Начать сначала</button><button class="primary">Продолжить</button></div>`
+    : `<div class="btns"><button class="primary"><svg class="i"><use href="#play"/></svg>Решать</button></div>`;
+}
+function pin() { document.getElementById("menu").classList.remove("on"); document.getElementById("pin").classList.add("on"); }
+const q = new URLSearchParams(location.search);
+if (q.get("sheet")) go("sheet", q.get("sheet"));
+if (q.get("open")) document.querySelectorAll(".row")[+q.get("open")].click();
+if (q.get("menu")) document.getElementById("menu").classList.add("on");
+</script>
+</body>
+</html>

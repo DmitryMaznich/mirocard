@@ -1,0 +1,84 @@
+[
+  {
+    "id": "doll_alina",
+    "storyId": "micro_alina_doll",
+    "frame": 0,
+    "skill": "case",
+    "sentence": "Мама подарила {blank} куклу.",
+    "answer": "Алине",
+    "options": ["Алине", "Алину", "Алиной", "Алина"],
+    "question": "Кому?",
+    "context": "У Алины сегодня день рождения.",
+    "sourceCard": "alina_dat"
+  },
+  {
+    "id": "ball_chair_direction",
+    "storyId": "micro_ball",
+    "frame": 0,
+    "skill": "case",
+    "sentence": "Мяч закатился под {blank}.",
+    "answer": "стул",
+    "options": ["стул", "стула", "стулом", "стуле"],
+    "question": "Куда закатился мяч?"
+  },
+  {
+    "id": "doll_bow",
+    "storyId": "micro_alina_doll",
+    "frame": 0,
+    "skill": "case",
+    "sentence": "На {blank} был жёлтый бант.",
+    "answer": "кукле",
+    "options": ["кукле", "куклу", "куклы", "кукла"],
+    "question": "На чём был бант?"
+  },
+  {
+    "id": "watering_into_can",
+    "storyId": "micro_watering",
+    "frame": 0,
+    "skill": "case",
+    "sentence": "Аня налила воду в {blank}.",
+    "answer": "лейку",
+    "options": ["лейку", "лейка", "лейке", "лейкой"],
+    "question": "Куда Аня налила воду?"
+  },
+  {
+    "id": "doll_on_sofa",
+    "storyId": "micro_alina_doll",
+    "frame": 1,
+    "skill": "case",
+    "sentence": "Алина положила {blank} на диван.",
+    "answer": "куклу",
+    "options": ["куклу", "кукла", "куклы", "кукле"],
+    "question": "Что Алина положила на диван?"
+  },
+  {
+    "id": "napkin_tool",
+    "storyId": "micro_napkin",
+    "frame": 1,
+    "skill": "case",
+    "sentence": "Папа вытер стол {blank}.",
+    "answer": "салфеткой",
+    "options": ["салфеткой", "салфетка", "салфетку", "салфетке"],
+    "question": "Чем папа вытер стол?"
+  },
+  {
+    "id": "doll_possessive",
+    "storyId": "micro_alina_doll",
+    "frame": 1,
+    "skill": "possessive",
+    "sentence": "Алина надела на {blank} куклу кофту.",
+    "answer": "свою",
+    "options": ["свою", "свой", "свои", "своё"],
+    "question": "На чью куклу Алина надела кофту?"
+  },
+  {
+    "id": "tower_new",
+    "storyId": "micro_tower",
+    "frame": 1,
+    "skill": "adjective",
+    "sentence": "Петя построил {blank} башню.",
+    "answer": "новую",
+    "options": ["новую", "новый", "новое", "новые"],
+    "question": "Какую башню построил Петя?"
+  }
+]

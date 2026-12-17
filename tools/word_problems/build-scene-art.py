@@ -32,7 +32,9 @@ BG_W = 1200
 SPRITES = {"bird": "bird_1", "pear": "pear_1", "cookie": "cookie_1", "duck": "duck_1", "cube": "cube_r3", "sticker": "sticker_r1"}
 # scene -> (draft, top of the 2:1 crop as a fraction of the spare height: 0 = top, 1 = bottom)
 BGS = {"branch": ("bg_branch_1", 0.5), "basket": ("bg_basket_1", 0.6), "shelf": ("bg_shelf_r1", 0.5),
-       "plate": ("bg_plate_2", 0.7), "pond": ("bg_pond_1", 0.6), "stickers": ("bg_table2_2", 0.5)}
+       "plate": ("bg_plate_2", 0.7), "pond": ("bg_pond_1", 0.6), "stickers": ("kids_behind_1", 0.0)}
+# portraits of the stickers scene's children: draft -> square face crop, drawn in a circle (owner 2026-12-14)
+PORTRAITS = {}  # 0.8.1: the children are in the background picture itself (kids_behind_1); was {"ira": "ira_2", "dima": "dima_3"}
 over = {}
 for a in sys.argv[2:]:
     k, v = a.split("=")
@@ -114,7 +116,20 @@ def basket_front(im):
     return {"rim": BASKET_RIM}
 
 
+def cut_portrait(name, draft):
+    im = load(draft)
+    w, h = im.size
+    ink = im.convert("L").point(lambda v: 255 if v < 235 else 0)
+    l, top, r, b = ink.getbbox()
+    side = int(w * 0.62)
+    cx = (l + r) // 2 if r - l < side else w // 2
+    x0, y0 = max(0, cx - side // 2), max(0, top - int(side * 0.05))
+    im.crop((x0, y0, x0 + side, y0 + side)).resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, f"{name}.webp"), quality=88)
+
+
 os.makedirs(OUT, exist_ok=True)
+for name, draft in PORTRAITS.items():
+    cut_portrait(name, draft)
 meta = {"sprites": {}, "backgrounds": {}}
 for item, draft in SPRITES.items():
     meta["sprites"][item] = cut_sprite(item, draft)

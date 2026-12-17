@@ -165,6 +165,7 @@ export const IconLetterFrame = () => S(<><rect x="3" y="3" width="18" height="18
 
 export const IconEditPage = () => S(<><path d="M4 20l5.5-1.2L19.8 8.5a2 2 0 000-2.8l-1.5-1.5a2 2 0 00-2.8 0L5.2 14.5z" /><path d="M13 6.7l4.3 4.3" /></>); // pencil: unlock the kit page layout, keep the rows
 
+export const IconPage = () => S(<><rect x="5" y="3" width="14" height="18" rx="2" strokeWidth="1.8" /><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5" strokeWidth="1.8" /></>); // a sheet: the page tab
 export const IconFitPage = () => S(<><rect x="8" y="6" width="8" height="12" rx="1.2" strokeWidth="1.4" /><path d="M3 7.5V3h4.5M16.5 3H21v4.5M21 16.5V21h-4.5M7.5 21H3v-4.5" strokeWidth="1.7" /></>); // the whole page in the frame
 export const IconFitWidth = () => S(<><rect x="7" y="4" width="10" height="16" rx="1.5" strokeWidth="1.4" /><path d="M2.5 12h6M2.5 12l2.2-2.2M2.5 12l2.2 2.2M21.5 12h-6M21.5 12l-2.2-2.2M21.5 12l-2.2 2.2" strokeWidth="1.7" /></>); // the page as wide as the canvas
 export const IconSpread = () => S(<><rect x="2" y="6" width="7.5" height="11" rx="1.3" /><path d="M10.6 11.5h3M12.2 9.9l1.6 1.6-1.6 1.6" strokeWidth="1.6" /><path d="M18 3.5h4v11.5" strokeWidth="1.4" opacity=".5" /><path d="M16.4 5h4v11.5" strokeWidth="1.4" opacity=".75" /><rect x="14.8" y="6.5" width="5.6" height="11.5" rx="1.1" fill="currentColor" fillOpacity=".12" /></>); // a setting of this row / page onto the rest: one sheet → the stack (2026-11-24: the four arrows read as «move»)

@@ -11,7 +11,7 @@ const mode = (summary, text, goal) => ({ summary, text, goal });
 export const RELEASE_TOPIC_COPY = {
   reading_short_stories: {
     about: {
-      description: "Первая ступень — 15 микрорассказов по 4–5 предложений с четырьмя постоянными героями и двумя иллюстрациями. Рассказы идут по трём уровням: цепочка действий, проблема и решение, двое участников. Сначала лёгкие вопросы на поиск ответа в тексте, затем вопросы на понимание того же события и вопрос для разговора со взрослым. Прежние 12 рассказов доступны отдельно.",
+      description: "Короткие иллюстрированные рассказы по 4–5 предложений. В чтении ребёнок отвечает на вопросы о событиях. В тренировке форм он выбирает слово для предложения по знакомому кадру. Прежние рассказы подлиннее доступны отдельно.",
       goals: [
         "Находить имя главного героя и понимать, кто что сделал в коротком рассказе.",
         "Находить подтверждение ответа в тексте и отвечать на вопрос о событии словами, указанием или действием.",
@@ -21,9 +21,14 @@ export const RELEASE_TOPIC_COPY = {
     },
     modes: {
       read_stories: mode(
-        "Совместное чтение 15 микрорассказов с постоянными героями и двумя кадрами события.",
+        "Совместное чтение микрорассказов с двумя кадрами события.",
         "Выберите микрорассказы первой ступени или прежние рассказы подлиннее. Микрорассказ состоит из 4–5 предложений и двух кадров: на развороте крупный кадр меняется по ходу текста, нажатое предложение подсвечивается, рассказ можно прочитать голосом. Рассказы выбираются на полке по уровням или по герою. При необходимости взрослый читает вслух: задача занятия — понять событие. Кнопка «Вопросы» открывает вопросы по одному: ребёнок нажимает одно слово в тексте и подтверждает выбор кнопкой «Ответить» внизу экрана. Каждое слово — отдельная одинаковая кнопка, поэтому по виду текста не видно, где ответ; засчитывается любое значимое слово ответа («стул» за «под стул»), после этого подсвечивается вся фраза. Выбор можно изменить. Вопрос звучит голосом и показан как реплика героя; на детском экране нет поясняющего текста. В конце рассказа найденные ответы выстраиваются цепочкой — опора для пересказа. Число попыток, первый ответ, помощь картинкой и пример ответа на вопрос для разговора — в слое взрослого (замок в углу). К каждому микрорассказу подготовлены пять–шесть вопросов на поиск, два вопроса на понимание и вопрос для разговора. Вопросы на понимание можно отключить в параметрах. Доступен обычный и слоговой текст.",
         "Ребёнок узнаёт главного героя и понимает последовательность действий с необходимой поддержкой взрослого."
+      ),
+      story_forms: mode(
+        "Предложения с пропусками и кадры из знакомых рассказов.",
+        "Выберите смешанную серию или падежи. Ребёнок смотрит на кадр и выбирает форму из четырёх вариантов. Правильное слово сразу встаёт в предложение. После ответа можно прочитать фразу целиком, затем нажать «Дальше» и перейти к следующему заданию.",
+        "Ребёнок выбирает форму слова по действию на картинке и по связи слов в предложении."
       ),
       story_quiz: mode(
         "Начни с имени героя: сначала вопросы на поиск, потом на понимание, все ответы есть в тексте. Картинки — по запросу.",
@@ -127,6 +132,36 @@ export const RELEASE_TOPIC_COPY = {
       goals: ["Различать, где больше, меньше или поровну, сначала без знака, затем в числовой записи.", "Выбирать или рисовать знак между числами и проговаривать отношение первого числа ко второму.", "Подбирать число по условию, упорядочивать несколько чисел и сравнивать количество предметов у персонажей.", "Сопоставлять один к одному в бытовой ситуации и называть, кому не хватает или что лишнее."],
       finalGoal: "Ребёнок сравнивает два числа в заданном порядке, ставит верный знак и объясняет результат фразой «первое число больше, меньше или равно второму».",
       flow: ["Начните со зрительного сравнения без символов; затем введите знак и его направление.", "После работы с готовыми парами переходите к подбору числа, упорядочиванию и сюжетным заданиям."],
+      translations: {
+        en: {
+          description: "Compare quantities and numbers. Choose the side with more, learn and draw the signs <, > and =, order numbers, and solve everyday problems, including “Is there enough for everyone?”. Comparison checks are in Math Worksheets.",
+          goals: [
+            "Recognise more, fewer and equal amounts, first visually and then with written numbers.",
+            "Choose or draw a comparison sign and explain how the first number relates to the second.",
+            "Find a number that fits a condition, order numbers and compare quantities in pictures.",
+            "Match items one to one and say who needs another item or what is left over.",
+          ],
+          finalGoal: "The child compares two numbers in the given order, writes the correct sign and says whether the first number is greater than, less than or equal to the second.",
+          flow: [
+            "Start by comparing quantities visually, then introduce the sign and its direction.",
+            "After comparing pairs, move on to finding numbers, ordering them and solving everyday problems.",
+          ],
+        },
+        sl: {
+          description: "Primerjajte količine in števila. Izberite stran, kjer je česa več, spoznajte in narišite znake <, > in =, razvrstite števila ter rešujte naloge iz vsakdanjega življenja, tudi »Je dovolj za vse?«. Preverjanja primerjanja so v temi Matematični delovni listi.",
+          goals: [
+            "Ugotoviti, kje je česa več, manj ali enako, najprej na pogled in nato z zapisanimi števili.",
+            "Izbrati ali narisati primerjalni znak in povedati, v kakšnem odnosu je prvo število do drugega.",
+            "Poiskati število, ki ustreza pogoju, razvrstiti števila in primerjati količine na slikah.",
+            "Prirejati predmete po načelu ena proti ena ter povedati, komu kaj manjka ali kaj ostane.",
+          ],
+          finalGoal: "Otrok primerja števili v danem vrstnem redu, zapiše pravilen znak in pove, ali je prvo število večje, manjše ali enako drugemu.",
+          flow: [
+            "Začnite s primerjanjem količin na pogled, nato predstavite znak in njegovo smer.",
+            "Po primerjanju parov preidite na iskanje in razvrščanje števil ter naloge iz vsakdanjega življenja.",
+          ],
+        },
+      },
     },
   },
   math_houses: {

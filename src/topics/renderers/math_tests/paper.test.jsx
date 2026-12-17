@@ -52,7 +52,7 @@ describe("«Сделано на бумаге»", () => {
     expect(rec.correctCount).toBeNull();
   });
 
-  it("is in «Решить лист» (⋯ on a sheet), not in the constructor", async () => {
+  it("is in the sheet screen's ⋯ menu, not in the constructor", async () => {
     window.localStorage.clear();
     useAppStore.setState({ students: [{ id: "s1", rewardVideos: [] }], activeStudentId: "s1" });
     globalThis.ResizeObserver ??= class { observe() {} disconnect() {} };
@@ -60,21 +60,18 @@ describe("«Сделано на бумаге»", () => {
     const el = document.createElement("div");
     document.body.appendChild(el);
     const root = createRoot(el);
-    await act(async () => root.render(<MathTestsRenderer task={generateTasks({ type: "solve" })[0]} accountKv={null} onBack={() => {}} onSessionResult={onSessionResult} />));
-    await act(async () => el.querySelector(".mt-card-more").click());
-    await act(async () => button(el, "Решён на бумаге").click());
+    await act(async () => root.render(<MathTestsRenderer task={generateTasks()[0]} accountKv={null} onBack={() => {}} onSessionResult={onSessionResult} />));
+    await act(async () => [...el.querySelectorAll("[role=tab]")].find((b) => b.textContent.startsWith("Готовые")).click());
+    await act(async () => el.querySelector('[aria-label="Открыть «Каждый день А»"]').click());
+    await act(async () => el.querySelector('[aria-label="Ещё"]').click());
+    await act(async () => button(el, "Решено на бумаге").click());
     await act(async () => button(el, "Записать").click());
     expect(onSessionResult).toHaveBeenCalledTimes(1);
     expect(onSessionResult.mock.calls[0][0].paper).toBe(true);
+    // the constructor's toolbar has no «На бумаге»
+    await act(async () => [...el.querySelectorAll(".mt-sh-tool")].find((b) => b.textContent.startsWith("Изменить")).click());
+    expect(el.querySelector('[data-testid="math-tests-editor"]')).not.toBeNull();
+    expect(el.textContent).not.toContain("На бумаге");
     act(() => root.unmount());
-    // the constructor's toolbar has no «На бумаге» any more
-    const el2 = document.createElement("div");
-    document.body.appendChild(el2);
-    const root2 = createRoot(el2);
-    await act(async () => root2.render(<MathTestsRenderer task={generateTasks({ type: "constructor" })[0]} accountKv={null} onBack={() => {}} onSessionResult={() => {}} />));
-    await act(async () => [...el2.querySelectorAll("[role=tab]")].find((b) => b.textContent.startsWith("Готовые")).click());
-    await act(async () => el2.querySelector('[aria-label="Открыть «Каждый день А»"]').click());
-    expect(el2.textContent).not.toContain("На бумаге");
-    act(() => root2.unmount());
   });
 });

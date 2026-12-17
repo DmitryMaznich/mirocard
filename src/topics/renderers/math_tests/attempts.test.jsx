@@ -63,12 +63,18 @@ describe("math_tests: numbers per attempt", () => {
     const el = document.createElement("div");
     document.body.appendChild(el);
     const root = createRoot(el);
-    await act(async () => root.render(<MathTestsRenderer task={generateTasks({ type: "solve" })[0]} accountKv={null} onBack={() => {}} onSessionResult={() => {}} />));
-    const open = (title) => act(async () => el.querySelector(`[aria-label="Решать «${title}»"]`).click());
+    await act(async () => root.render(<MathTestsRenderer task={generateTasks()[0]} accountKv={null} onBack={() => {}} onSessionResult={() => {}} />));
+    const open = async (title) => {
+      const tab = [...el.querySelectorAll("[role=tab]")].find((b) => b.textContent.startsWith("Готовые"));
+      if (tab) await act(async () => tab.click());
+      await act(async () => el.querySelector(`[aria-label="Открыть «${title}»"]`).click());
+      await act(async () => (button(el, "Продолжить") ?? button(el, "Решать")).click());
+    };
     const leave = async () => {
       await act(async () => { interceptBack(); });
       const out = button(el, "Выйти");
       if (out) await act(async () => out.click());
+      await act(async () => { interceptBack(); }); // the sheet's screen → the list
     };
 
     await open("Проверочная до 10");

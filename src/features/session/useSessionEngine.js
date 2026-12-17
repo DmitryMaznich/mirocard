@@ -162,7 +162,10 @@ export function buildGeneratedSessionState({
 
   let languageContext = null;
   if (topicRecord.languageContract) {
-    try { languageContext = createContentContext(topicRecord, mode, sessionParams); }
+    // The catalog can insert navigation entries into an installed topic.
+    // They lead to settings or another topic and do not deliver lesson material.
+    const materialModes = topicRecord.modes.filter(({ type }) => type !== "topic_link");
+    try { languageContext = createContentContext({ ...topicRecord, modes: materialModes }, mode, sessionParams); }
     catch { return null; } // Invalid/unavailable material must never start with a fallback.
   }
   const contentArgs = languageContext ? [languageContext, topicRecord.languageResources.content[languageContext.contentLanguage]] : [];
@@ -305,7 +308,7 @@ export function useSessionEngine() {
   // Legacy confirmation handlers remain dormant; pacing belongs to this student.
   const adultConfirmAdvance = false;
   const flow = normalizeLessonFlow(students.find(s => s.id === activeStudentId)?.lessonFlow);
-  const tapToAdvance = flow.advance === "tap";
+  const tapToAdvance = activeModeId === "story_forms" || flow.advance === "tap";
   const autoAdvanceDelay = flow.delaySeconds;
 
   const setActiveModeId = useAppStore((s) => s.setActiveModeId);
@@ -462,7 +465,7 @@ export function useSessionEngine() {
         setActiveModeId(candidateId);
         setSessionState(newState);
       }).catch(() => {
-        if (!cancelled) setSessionSaveError("Не удалось сохранить результаты. Попробуйте ещё раз.");
+        if (!cancelled) setSessionSaveError("session.saveError");
       });
       return () => { cancelled = true; };
     }
@@ -605,7 +608,7 @@ export function useSessionEngine() {
       });
     };
     checkpointRef.current = save;
-    save().catch(() => setSessionSaveError("Не удалось сохранить промежуточный результат. Не закрывайте занятие."));
+    save().catch(() => setSessionSaveError("session.checkpointError"));
     return undefined;
   // Settings are frozen in the session's conditions; their live object is recreated on render.
   // eslint-disable-next-line react-hooks/exhaustive-deps

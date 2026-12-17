@@ -9,6 +9,7 @@
  *   NODE_USE_ENV_PROXY=1 node tools/word_problems/generate-scene-art.mjs --only=bg_branch,bird
  *   NODE_USE_ENV_PROXY=1 node tools/word_problems/generate-scene-art.mjs --tries=3
  *   NODE_USE_ENV_PROXY=1 node tools/word_problems/generate-scene-art.mjs --ref=bird_1.png   # style reference
+ *   NODE_USE_ENV_PROXY=1 node tools/word_problems/generate-scene-art.mjs --only=kids_behind --cartoon  # flat style
  *
  * Drafts go to tools/word_problems/scenes/drafts/raw/<id>_<k>.png|jpg. Sprites are drawn on a flat
  * background and cut out afterwards (alpha), backgrounds are cropped to 2:1.
@@ -26,6 +27,7 @@ const arg = n => process.argv.find(a => a.startsWith(`--${n}=`))?.split("=")[1];
 const ONLY = arg("only");
 const TRIES = Number(arg("tries") ?? 2);
 const REF = arg("ref");
+const CARTOON_STYLE = process.argv.includes("--cartoon"); // flat outlined style of «Сравни в жизни» instead of gouache
 
 const STYLE = `Style: a calm children's picture-book illustration, gentle gouache-like painting with soft
 texture, muted warm palette, soft daylight from the upper left, very soft shadows, clean simple shapes,
@@ -43,7 +45,36 @@ shadow, no floor, no gradient, no vignette. The object itself must contain no pu
 It will be repeated up to ten times in a row, so it must be simple, symmetric enough, clearly
 readable when small (about 40 pixels), in one calm colour, with no pattern or decoration.`;
 
+// Portraits of the two children of the stickers scene (owner 2026-12-14: «подруга» is too hard a word; two named
+// children with a face each). Drawn on flat white, cut into a circle that sits over each mat's name card.
+const PORTRAIT = `This is a PORTRAIT sprite: one child, head and shoulders only, facing the viewer, centred, the head
+filling about 60% of the picture height, on a perfectly flat, uniform pure white (#FFFFFF) background with no shadow,
+no gradient and no other objects. Calm, friendly, neutral face with a slight closed-mouth smile, eyes looking at the
+viewer, no exaggerated cartoon features, no big anime eyes, realistic child proportions. Plain one-colour clothes with
+no print, no text and no logos. It will be shown small (about 80 pixels) in a circle, so the face must read clearly.`;
+// Stickers scene with the two children in the picture itself (owner 2026-12-15: no portrait icons on top —
+// real cartoon children standing at the table, like «Сравни в жизни» of the comparison topic).
+// The mats stay EMPTY and large: the engine puts the stickers on them; names are drawn by the app.
+const KIDS = `This is a BACKGROUND layer with two children. Wide landscape composition, camera in front of the table and
+slightly above it, so the table top is clearly visible as a large flat surface. On the table lie two plain pastel
+play mats, the left one soft pale yellow, the right one soft pale green, each about a third of the picture wide,
+with a clear gap between them. The mats are completely EMPTY and evenly lit (the app will place small stickers on
+them later): nothing on them, no hands on them, no shadows of the children across them.
+The girl, Ira: about 7 years old, light-brown shoulder-length hair, plain soft-yellow sweater.
+The boy, Dima: about 7 years old, short dark-brown hair, plain soft-blue sweater.
+Both calm and friendly, a slight closed-mouth smile, looking at their own mat. No other people, no text, no name cards.`;
+const CARTOON = `Style: flat vector children's-book illustration, thick clean outlines, warm storybook palette, soft flat
+shading, simple friendly character design like a modern European picture book, no text, no letters, no watermark.`;
 const PIECES = {
+  kids_behind: { aspect: "16:9", text: `${KIDS}
+Ira stands BEHIND the table on the left, right behind the yellow mat; Dima stands behind the table on the right,
+right behind the green mat. Each child is visible from the waist up above the far edge of the table, hands resting
+on the far table edge beyond the mat. The mats are in the foreground half of the table.` },
+  kids_sides: { aspect: "16:9", text: `${KIDS}
+Ira stands at the LEFT END of the table, next to the yellow mat, seen full height or from the knees up, turned three
+quarters towards the table; Dima stands at the RIGHT END of the table, next to the green mat, the same way. The
+children take the outer edges of the picture, the table with both mats fills the middle.` },
+
   bg_branch: { aspect: "16:9", text: `${BG}
 A soft pale-blue sky with one or two faint clouds. Two long horizontal tree branches cross the whole
 picture from left to right: one at about 45% of the height, one at about 85% of the height, plain
@@ -83,6 +114,10 @@ no icing.` },
   duck:    { aspect: "1:1", text: `${SPRITE}
 A small yellow duckling floating, in profile facing right, simple rounded shape, orange beak, the lower
 edge flat as if it sits on water (no water drawn).` },
+  ira:     { aspect: "1:1", text: `${PORTRAIT}
+The child: a girl of about 7, light-brown shoulder-length hair, plain soft-yellow sweater.` },
+  dima:    { aspect: "1:1", text: `${PORTRAIT}
+The child: a boy of about 7, short dark-brown hair, plain soft-blue sweater.` },
   sticker: { aspect: "1:1", text: `${SPRITE}
 One flat paper sticker in the shape of a five-pointed star, clear lemon yellow (no orange at all), matte,
 painted in the same soft gouache picture-book manner (not glossy, not 3D), with a thin light-grey die-cut
@@ -90,7 +125,7 @@ border.` },
 };
 
 function refPart(file) {
-  const p = path.join(RAW, file);
+  const p = [path.join(RAW, file), path.join(RAW, "..", file)].find(f => fs.existsSync(f));
   return { inline_data: { mime_type: p.endsWith(".jpg") ? "image/jpeg" : "image/png", data: fs.readFileSync(p).toString("base64") } };
 }
 
@@ -121,9 +156,9 @@ await Promise.all(ids.map(async id => {
   const refText = REF ? "The reference image shows the style to match exactly (painting technique, palette, light).\n\n" : "";
   for (let k = 1; k <= TRIES; k++) {
     try {
-      const parts = [...(REF ? [refPart(REF)] : []), { text: `${refText}${STYLE}\n\n${piece.text}` }];
+      const parts = [...(REF ? [refPart(REF)] : []), { text: `${refText}${CARTOON_STYLE ? CARTOON : STYLE}\n\n${piece.text}` }];
       const { buf, ext } = await callGemini(parts, piece.aspect);
-      const file = path.join(RAW, `${id}_${k}.${ext}`);
+      const file = path.join(RAW, `${id}${CARTOON_STYLE ? "_c" : ""}_${k}.${ext}`);
       fs.writeFileSync(file, buf);
       console.log(`✓ ${path.relative(process.cwd(), file)}`);
     } catch (e) { console.log(`✗ ${id}_${k}: ${e.message}`); }

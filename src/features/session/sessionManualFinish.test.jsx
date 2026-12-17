@@ -6,6 +6,7 @@ import { getDb, kv } from "@/core/db";
 import { flushQueue } from "@/core/syncApi";
 import { useSessionEngine } from "./useSessionEngine";
 import SessionExitPrompt from "./SessionExitPrompt";
+import { setUiLanguage } from "@/shared/i18n/uiLanguage.js";
 
 vi.mock("@/core/syncApi", () => ({ flushQueue: vi.fn().mockResolvedValue(undefined), pushOp: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@/topics/renderers/engineRegistry", () => ({
@@ -38,7 +39,29 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
+  setUiLanguage("ru");
   vi.restoreAllMocks();
+});
+
+it.each([
+  ["sl", "Zaključite vajo?", "Ali želite zaključiti vajo?", "Nadaljuj", "Zaključi", "Shranjujemo…"],
+  ["en", "End the lesson?", "Are you sure you want to end the lesson?", "Continue", "Finish", "Saving…"],
+])("renders the finish dialog and save failure in %s", async (language, title, question, resume, finish, saving) => {
+  setUiLanguage(language);
+  let rejectSave;
+  const onFinish = vi.fn(() => new Promise((_, reject) => { rejectSave = reject; }));
+  await act(async () => root.render(<SessionExitPrompt onContinue={vi.fn()} onFinish={onFinish} />));
+  const dialog = host.querySelector('[role="dialog"]');
+  const [continueButton, finishButton] = dialog.querySelectorAll("button");
+  expect(dialog.textContent).toContain(title);
+  expect(dialog.textContent).toContain(question);
+  expect(continueButton.textContent).toBe(resume);
+  expect(finishButton.textContent).toBe(finish);
+  await act(async () => finishButton.click());
+  expect(finishButton.textContent).toBe(saving);
+  await act(async () => rejectSave(new Error("storage failed")));
+  expect(dialog.querySelector('[role="alert"]').textContent).not.toMatch(/[А-ЯЁа-яё]/);
+  expect(finishButton.textContent).toBe(finish);
 });
 
 function EngineHost() {

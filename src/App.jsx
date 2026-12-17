@@ -64,6 +64,7 @@ import LessonPlanHistoryScreen from "@/features/lessonPlan/LessonPlanHistoryScre
 import SubscriptionScreen from "@/features/billing/SubscriptionScreen";
 import CheckoutRedirectScreen from "@/features/billing/CheckoutRedirectScreen";
 import CheckoutReturnScreen from "@/features/billing/CheckoutReturnScreen";
+import { showsPaidPlans, shouldOpenSubscription, wasSubscriptionOffered, markSubscriptionOffered } from "@/features/billing/entitlement";
 
 function BootScreen() { const { t } = useUiTranslation(); return <div className="screen-center">{t("common.loading")}</div>; }
 function NotFoundScreen() { const { t } = useUiTranslation(); return <div className="screen-center">{t("common.notFound")}</div>; }
@@ -315,6 +316,7 @@ export default function App() {
                 archivedTopicIds: serverBootstrap.archivedTopicIds ?? [],
           erasedStudentIds: serverBootstrap.erasedStudentIds ?? [],
           subscription: serverBootstrap.subscription,
+          providerSubscription: serverBootstrap.providerSubscription,
                 settings: serverBootstrap.settings,
                 students: merged,
                 ownedTopics: serverBootstrap.ownedTopics,
@@ -347,6 +349,26 @@ export default function App() {
     }
   }, [screen, pendingCheckoutPlan, setScreen]);
 
+  // No access yet → the subscription screen opens by itself once per account
+  // (shouldOpenSubscription, wasSubscriptionOffered); afterwards only the
+  // user's own tap opens it. Asks the server, not the cached bootstrap, so a
+  // subscription bought on another device never sends anyone to the plans.
+  const subscriptionOfferedFor = useRef(null);
+  useEffect(() => {
+    if (screen !== "home" || !account?.id || subscriptionOfferedFor.current === account.id) return;
+    if (!showsPaidPlans(account) || wasSubscriptionOffered(account.id)) return;
+    subscriptionOfferedFor.current = account.id;
+    api.get("/billing/subscription")
+      .then((subscription) => {
+        useAppStore.setState({ subscription });
+        if (shouldOpenSubscription(account, subscription) && useAppStore.getState().screen === "home") {
+          markSubscriptionOffered(account.id);
+          setScreen("subscription");
+        }
+      })
+      .catch(() => {});
+  }, [screen, account, setScreen]);
+
   // Re-sync from server whenever the tab becomes visible or every 20 s while active.
   // This ensures Device B picks up changes made on Device A even if the tab never hides.
   useEffect(() => {
@@ -378,6 +400,7 @@ export default function App() {
           archivedTopicIds: serverBootstrap.archivedTopicIds ?? [],
           erasedStudentIds: serverBootstrap.erasedStudentIds ?? [],
           subscription: serverBootstrap.subscription,
+          providerSubscription: serverBootstrap.providerSubscription,
           settings: serverBootstrap.settings,
           students: merged,
           ownedTopics: serverBootstrap.ownedTopics,

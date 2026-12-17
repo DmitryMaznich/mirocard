@@ -3,12 +3,6 @@ export const FIGURE_GRID_MODE = 'drawing_figure_grid';
 export const FIGURE_GRID_TITLE = 'Учимся делить лист';
 export const MAX_GRID_LINES = 3;
 export const FIGURE_GRID_COLORS = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
-export const FIGURE_GRID_FORM_SETS = {
-  circles: 'Круги',
-  simple: 'Круги, овалы и треугольники',
-  mixed: 'Разные фигуры',
-  face: 'Лицо и фигуры',
-};
 
 const defaultColors = FIGURE_GRID_COLORS.slice(0, 3);
 const defaults = {
@@ -25,43 +19,35 @@ const defaults = {
 const moreCells = { ...defaults, verticalLines: 2, horizontalLines: 2, figureCount: 4, formSet: 'simple' };
 export const FIGURE_GRID_PRESETS = [
   {
-    id: 'divide', label: '1. Четыре равные части',
-    hint: 'Найдите середину верхнего края для вертикальной линии и середину левого края для горизонтальной. Сравните четыре части листа.',
+    id: 'divide',
     options: defaults,
   },
   {
-    id: 'first', label: '2. Круг с зазором',
-    hint: 'Круг примерно посередине клетки. Между ним и линиями остаётся место.',
+    id: 'first',
     options: { ...defaults, figureCount: 1 },
   },
   {
-    id: 'touch', label: '3. Круг на линии',
-    hint: 'Круг того же размера. Теперь он касается нижней линии клетки, как мяч на полу.',
+    id: 'touch',
     options: { ...defaults, figureCount: 1, placement: 'bottom' },
   },
   {
-    id: 'sizes', label: '4. Большой и маленький круг',
-    hint: 'Два круга рядом. На листе должно быть видно, какой круг больше.',
+    id: 'sizes',
     options: { ...defaults, figureCount: 2, varySize: true },
   },
   {
-    id: 'forms', label: '5. Круг, овал и треугольник',
-    hint: 'Посмотрите на различия: круг одинаковый в ширину и высоту, овал вытянут, у треугольника есть углы.',
+    id: 'forms',
     options: { ...defaults, figureCount: 3, formSet: 'simple' },
   },
   {
-    id: 'more', label: '6. Больше клеток',
-    hint: 'Фигуры уже знакомы. Попросите ребёнка показать нужную клетку на листе перед тем, как рисовать.',
+    id: 'more',
     options: moreCells,
   },
   {
-    id: 'colors', label: '7. Контур и цвет',
-    hint: 'Сначала закончите контуры. Затем показ подскажет, какую фигуру и каким карандашом раскрасить.',
+    id: 'colors',
     options: { ...moreCells, coloring: true, colors: defaultColors.slice(0, 2) },
   },
   {
-    id: 'face', label: '8. Лицо по частям',
-    hint: 'Крупный овал становится головой. Добавляйте детали по одной: глаза выше носа, рот ниже.',
+    id: 'face',
     options: { ...defaults, figureCount: 1, formSet: 'face' },
   },
 ];
@@ -72,6 +58,7 @@ const formSets = {
   mixed: ['circle', 'oval', 'triangle', 'square', 'diamond', 'rectangle'],
   face: ['face', 'circle', 'oval', 'triangle', 'square'],
 };
+export const FIGURE_GRID_FORM_SET_IDS = Object.keys(formSets);
 
 function boundedInteger(value, min, max, fallback) {
   return Number.isInteger(value) ? Math.min(max, Math.max(min, value)) : fallback;

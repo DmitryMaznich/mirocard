@@ -316,9 +316,13 @@ export function normalizeBootstrap(raw = {}) {
   return {
     token: raw.token ?? null,
     account: raw.account ?? null,
-    // Paddle's state rides on the access object, as GET /billing/subscription returns it.
-    subscription: raw.subscription && raw.providerSubscription
-      ? { ...raw.subscription, provider: raw.providerSubscription }
+    // Paddle's state rides on the access object, as GET /billing/subscription returns it
+    // (subscriptionWithProvider in backend/lib/billing-subscriptions.mjs): a live Paddle
+    // subscription without active access still shows, so it can be managed or cancelled.
+    subscription: raw.providerSubscription
+      ? (raw.subscription
+        ? { ...raw.subscription, provider: raw.providerSubscription }
+        : { plan: raw.providerSubscription.plan, status: "inactive", currentPeriodEnd: null, cancelAtPeriodEnd: false, provider: raw.providerSubscription })
       : (raw.subscription ?? null),
     settings: raw.settings ?? null,
     students: Array.isArray(raw.students) ? raw.students.map(migrateStudentPeople) : [],
@@ -341,7 +345,7 @@ export function applyBootstrapToStore(raw) {
   const account = "account" in raw ? bootstrap.account : current.account;
   const token = "token" in raw ? bootstrap.token : current.token;
   if (account?.id && token) {
-    accountLanguages.reconcile({ accountId: account.id, token, settings: bootstrap.settings });
+    accountLanguages.reconcile({ accountId: account.id, token, settings: bootstrap.settings, accountCreatedAt: account.createdAt });
   } else hydrateUiLanguage(bootstrap.settings?.uiLanguage);
   const resumeContext = bootstrap.activeSession?.context ?? bootstrap.lastContext;
 

@@ -28,22 +28,37 @@ FONTS = {
 
 # what a notebook's texts can hold: Latin, Cyrillic (the whole block U+0400–045F), digits and the usual punctuation (« » © № · – — …); DM Serif writes only «Mironium»
 TEXT = set(chr(c) for c in range(0x20, 0x7F)) | set(chr(c) for c in range(0x400, 0x460)) | set("«»©№·–—…‐’“”„")  # the whole Cyrillic block: Bulgarian ѝ Ѝ (propis2_bg) too
+# the Latin letters of the app's languages beyond ASCII (2026-12-17, math_tests in Slovenian: a sheet's «Izračunaj», «Vstavi znak»
+# printed with holes before) — Slovenian č š ž, and ć đ of the neighbours, so a Croatian or Serbian Latin name prints too
+TEXT |= set("čšžćđČŠŽĆĐ")
 LATIN = set(chr(c) for c in range(0x20, 0x7F))
 DIGITS = set("0123456789 ")
 
-out = {}
-for name, file in FONTS.items():
-    f = TTFont(SRC / file)
+# letters the subset TTFs above lack, from the same Nunito's latin-ext cut (@fontsource/nunito, OFL; copied beside them)
+EXTRA = {f"Nunito-{w}": f"Nunito-{w}-latin-ext.woff" for w in (400, 700, 800, 900)}
+
+
+def outlines(f, keep, glyphs):
     gs = f.getGlyphSet()
-    hhea = f["hhea"]
-    glyphs = {}
-    keep = DIGITS if name == "Primo" else LATIN if name.startswith("DMSerif") else TEXT
     for code, gname in sorted(f.getBestCmap().items()):
-        if chr(code) not in keep:
+        if chr(code) not in keep or chr(code) in glyphs:
             continue
         pen = SVGPathPen(gs, ntos=lambda v: str(round(v)))
         gs[gname].draw(pen)
         glyphs[chr(code)] = [gs[gname].width, pen.getCommands()]
+
+
+out = {}
+for name, file in FONTS.items():
+    f = TTFont(SRC / file)
+    hhea = f["hhea"]
+    glyphs = {}
+    keep = DIGITS if name == "Primo" else LATIN if name.startswith("DMSerif") else TEXT
+    outlines(f, keep, glyphs)
+    if name in EXTRA:
+        extra = TTFont(SRC / EXTRA[name])
+        assert extra["head"].unitsPerEm == f["head"].unitsPerEm
+        outlines(extra, keep, glyphs)
     out[name] = {"upm": f["head"].unitsPerEm, "ascent": hhea.ascent, "descent": -hhea.descent, "glyphs": glyphs}
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps({"fonts": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

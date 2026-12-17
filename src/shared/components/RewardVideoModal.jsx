@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { pickStoredRewardVideoId, preloadRewardVideoRotation } from "@/shared/utils/rewardVideoPicker";
 import { formatRewardTime } from "@/shared/utils/format";
 import { recordRewardVideoView } from "@/core/rewardVideoViews";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 
 
 function blockInteraction(event) {
@@ -18,10 +19,11 @@ export default function RewardVideoModal({
   studentId,
   settingsOverride,
   onDismiss,
-  title = "Молодец! 🎉",
+  title,
   showSeriesStars = true,
-  continueLabel = "Продолжать занятие",
+  continueLabel,
 }) {
+  const { t } = useUiTranslation();
   const currentSettings = useRewardSettings(studentId);
   // A promised prize keeps its duration even if a remote device edits the student.
   const [rewardSettings] = useState(() => settingsOverride ?? currentSettings);
@@ -77,7 +79,7 @@ export default function RewardVideoModal({
       setPlayerReady(false);
       playerRef.current = null;
       if (!window.YT?.Player) document.getElementById("reward-youtube-api")?.remove();
-      setPlaybackError("Не удалось загрузить видео. Закройте его и попробуйте ещё раз.");
+      setPlaybackError(true);
     };
     function handlePlayerState(event) {
       if (disposed || !watchRequestedRef.current) return;
@@ -203,12 +205,12 @@ export default function RewardVideoModal({
         onTouchEnd={isPlaying ? blockInteraction : undefined}
         onWheel={blockInteraction}
       >
-        <button className="video-reward-close" onClick={onDismiss} aria-label="Закрыть">✕</button>
+        <button className="video-reward-close" onClick={onDismiss} aria-label={t("common.close")}>✕</button>
         <div className="video-reward-frame">
           <div ref={playerHostRef} />
           {isPlaying && <div className="video-reward-blocker" aria-hidden="true" />}
         </div>
-        {videoId && playbackError && <div role="alert" style={{ color: "#fff", padding: 12 }}>{playbackError}</div>}
+        {videoId && playbackError && <div role="alert" style={{ color: "#fff", padding: 12 }}>{t("session.videoError")}</div>}
         <div className="video-reward-progress">
           <div
             className="video-reward-progress__bar"
@@ -221,14 +223,14 @@ export default function RewardVideoModal({
         <div className="reward-modal-overlay" onClick={onDismiss}>
           <div className="reward-modal" onClick={(e) => e.stopPropagation()}>
             <div className="reward-modal__stars" aria-hidden="true">{showSeriesStars ? "⭐⭐⭐⭐⭐" : "🏆"}</div>
-            <div className="reward-modal__title">{title}</div>
-            {playbackError && <div role="alert">{playbackError}</div>}
+            <div className="reward-modal__title">{title ?? t("session.rewardTitle")}</div>
+            {playbackError && <div role="alert">{t("session.videoError")}</div>}
             <div className="reward-modal__actions">
               <button className="reward-modal__btn reward-modal__btn--watch" onClick={handleWatch} disabled={!playerReady}>
-                {playerReady ? "🎬 Смотреть видео" : playbackError ? "Видео недоступно" : "Загрузка видео…"}
+                {playerReady ? `🎬 ${t("session.watchVideo")}` : t(playbackError ? "session.videoUnavailable" : "session.videoLoading")}
               </button>
               <button className="reward-modal__btn reward-modal__btn--continue" onClick={onDismiss}>
-                {continueLabel}
+                {continueLabel ?? t("session.keepPlaying")}
               </button>
             </div>
           </div>

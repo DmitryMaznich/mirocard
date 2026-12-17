@@ -88,6 +88,7 @@ process.env.PAYWALL_ENFORCED = "1";
 const { router, db } = await import("../server.mjs");
 const { findAccountByEmailAny, activateAccount } = await import("../lib/account-repository.mjs");
 const { setAccountFeatureFlags } = await import("../lib/account-repository.mjs");
+const { grantTrialSubscription } = await import("../lib/billing-repository.mjs");
 
 const server = createServer(router);
 await new Promise((resolve) => server.listen(0, resolve));
@@ -95,7 +96,9 @@ const base = `http://127.0.0.1:${server.address().port}`;
 test.after(() => server.close());
 
 let registerSeq = 0;
-async function registerAndLogin({ allAccess = false, catalogAllAccess = false } = {}) {
+// entitled: the account holds active access (a subscription, here a plain
+// entitlement row) -- registration alone gives none since 2026-12-14.
+async function registerAndLogin({ allAccess = false, catalogAllAccess = false, entitled = true } = {}) {
   registerSeq += 1;
   const email = `paywall-test-${registerSeq}@example.test`;
   const password = "correct horse battery staple";
@@ -117,6 +120,7 @@ async function registerAndLogin({ allAccess = false, catalogAllAccess = false } 
     ...(catalogAllAccess ? ["catalog_all_access"] : []),
   ];
   if (flags.length > 0) setAccountFeatureFlags(db, account.id, flags);
+  if (entitled) grantTrialSubscription(db, account.id);
 
   const loginRes = await fetch(`${base}/api/auth/login`, {
     method: "POST",
@@ -179,7 +183,16 @@ test("unauthenticated request for /api/decks/:id/download returns 401", async ()
   assert.equal(res.status, 401);
 });
 
-test("a freshly registered account (7-day trial) can claim and download a paid deck", async () => {
+test("a freshly registered account has no access until it subscribes", async () => {
+  const { token } = await registerAndLogin({ entitled: false });
+  const claimRes = await fetch(`${base}/api/decks/paid_deck/claim`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  assert.equal((await claimRes.json()).status, "locked");
+});
+
+test("an account with active access can claim and download a paid deck", async () => {
   const { token } = await registerAndLogin();
 
   const claimRes = await fetch(`${base}/api/decks/paid_deck/claim`, {

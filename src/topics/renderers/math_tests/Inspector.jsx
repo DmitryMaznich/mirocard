@@ -4,21 +4,26 @@ import ColumnOperandsParam from "@/features/session/ColumnOperandsParam.jsx";
 import { regroupActions, regroupAnyOn, toggleRegroup } from "../column_addition/engine.js";
 import { normalizeColumn } from "./column.js";
 import MaskEditor from "./MaskEditor.jsx";
+import { sheetText } from "./sheetText.js";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 
-const REGROUP_LABELS = { carry: "Перенос", borrow: "Заём", any: "вперемешку" };
+const REGROUP_LABELS = { carry: "mathTests.insp.carry", borrow: "mathTests.insp.borrow", any: "mathTests.insp.mixed" };
 
-function Field({ field, block, onPatch, onFill, preview }) {
+// `field.label` is a key of the interface dictionary (blocks.js)
+function Field({ field, block, onPatch, onFill, preview, lang }) {
+  const { t: tr } = useUiTranslation();
+  const label = tr(field.label);
   const value = block[field.key];
   if (field.kind === "stepper") {
     return (
       <div className="mt-field">
-        <span className="mt-field-label">{field.label}</span>
+        <span className="mt-field-label">{label}</span>
         <div className="mt-stepper">
-          <button type="button" aria-label="Меньше" disabled={value <= field.min} onClick={() => onPatch({ [field.key]: value - 1 })}>−</button>
+          <button type="button" aria-label={tr("mathTests.less")} disabled={value <= field.min} onClick={() => onPatch({ [field.key]: value - 1 })}>−</button>
           <b aria-live="polite">{value}</b>
-          <button type="button" aria-label="Больше" disabled={value >= field.max} onClick={() => onPatch({ [field.key]: value + 1 })}>+</button>
+          <button type="button" aria-label={tr("mathTests.more")} disabled={value >= field.max} onClick={() => onPatch({ [field.key]: value + 1 })}>+</button>
         </div>
-        {field.fill && onFill && <button type="button" className="mt-fill-btn" onClick={onFill} title="Столько примеров, чтобы блок занял страницу до конца">До конца страницы</button>}
+        {field.fill && onFill && <button type="button" className="mt-fill-btn" onClick={onFill} title={tr("mathTests.insp.fillPageTip")}>{tr("mathTests.insp.fillPage")}</button>}
       </div>
     );
   }
@@ -27,8 +32,8 @@ function Field({ field, block, onPatch, onFill, preview }) {
     return (
       <div className="mt-field mt-field--operands">
         <ColumnOperandsParam
-          label={field.label}
-          labelNode={<span className="mt-field-label">{field.label}</span>}
+          label={label}
+          labelNode={<span className="mt-field-label">{label}</span>}
           value={value}
           operation={block.ops === "both" ? "mixed" : block.ops}
           regroup={{ carry: b.carry, borrow: b.borrow }}
@@ -41,7 +46,7 @@ function Field({ field, block, onPatch, onFill, preview }) {
     );
   }
   // «Пример»: the mask editor (mask.js, MaskEditor.jsx)
-  if (field.kind === "mask") return <MaskEditor block={block} onPatch={onPatch} preview={preview} />;
+  if (field.kind === "mask") return <MaskEditor block={block} onPatch={onPatch} preview={preview} lang={lang} />;
   // «Перенос / заём» of the «Столбик» trainer (ParamsScreen RegroupParam): «Перенос» and «Заём» switch
   // on and off, «вперемешку» mixes; the button the sign has no use for is off
   if (field.kind === "regroup") {
@@ -53,8 +58,8 @@ function Field({ field, block, onPatch, onFill, preview }) {
     const pressed = { carry: !anyOn && regroup.carry === "with", borrow: !anyOn && regroup.borrow === "with", any: anyOn };
     return (
       <div className="mt-field mt-field--seg">
-        <span className="mt-field-label">{field.label}</span>
-        <div className="mt-seg mt-seg--toggles" role="group" aria-label={field.label}>
+        <span className="mt-field-label">{label}</span>
+        <div className="mt-seg mt-seg--toggles" role="group" aria-label={label}>
           {["carry", "borrow", "any"].map((k) => (
             <button
               key={k}
@@ -64,7 +69,7 @@ function Field({ field, block, onPatch, onFill, preview }) {
               disabled={k !== "any" && !actions.includes(k)}
               onClick={() => onPatch(toggleRegroup(regroup, operation, k))}
             >
-              {REGROUP_LABELS[k]}
+              {tr(REGROUP_LABELS[k])}
             </button>
           ))}
         </div>
@@ -74,7 +79,7 @@ function Field({ field, block, onPatch, onFill, preview }) {
   if (field.kind === "toggle") {
     return (
       <label className="mt-field mt-field--toggle">
-        <span className="mt-field-label">{field.label}</span>
+        <span className="mt-field-label">{label}</span>
         <input type="checkbox" checked={Boolean(value)} onChange={(e) => onPatch({ [field.key]: e.target.checked })} />
       </label>
     );
@@ -82,8 +87,8 @@ function Field({ field, block, onPatch, onFill, preview }) {
   const options = field.options(block);
   return (
     <div className="mt-field mt-field--seg">
-      <span className="mt-field-label">{field.label}</span>
-      <div className="mt-seg" role="radiogroup" aria-label={field.label}>
+      <span className="mt-field-label">{label}</span>
+      <div className="mt-seg" role="radiogroup" aria-label={label}>
         {options.map((o) => (
           <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === value} className={o.value === value ? "is-on" : ""} onClick={() => onPatch({ [field.key]: o.value })}>{o.label}</button>
         ))}
@@ -94,12 +99,14 @@ function Field({ field, block, onPatch, onFill, preview }) {
 
 // The panel of the selected block (right side; at the bottom on a phone): its name and instruction,
 // then the settings its kind declares (blocks.js `fields`), then the block's own tools.
-export default function Inspector({ block, index, count, onPatch, onDuplicate, onMove, onRemove, onFill, preview = null, compact = false }) {
+// `lang` — the sheet's language: the name and the instruction are shown as they will be printed
+export default function Inspector({ block, index, count, onPatch, onDuplicate, onMove, onRemove, onFill, preview = null, compact = false, lang = "ru" }) {
+  const { t: tr } = useUiTranslation();
   if (!block) {
     return (
       <div className="mt-insp mt-insp--empty">
-        <p><b>Нажмите на блок на листе</b> — здесь появятся его настройки.</p>
-        <p>«Блок» в панели сверху добавляет новое задание в конец листа.</p>
+        <p><b>{tr("mathTests.insp.pickBlock")}</b> {tr("mathTests.insp.pickBlockTail")}</p>
+        <p>{tr("mathTests.insp.addHint")}</p>
       </div>
     );
   }
@@ -111,30 +118,30 @@ export default function Inspector({ block, index, count, onPatch, onDuplicate, o
       <div className="mt-insp-head">
         <span className="mt-insp-no">{index + 1}</span>
         <div className="mt-insp-kind">
-          <b>{kind.title}</b>
-          <span>{built.items.length} заданий · {answers} ответов</span>
+          <b>{sheetText(lang, kind.title)}</b>
+          <span>{tr("mathTests.insp.counts", { items: built.items.length, answers })}</span>
         </div>
       </div>
-      <div className="mt-insp-acts" role="group" aria-label="Блок">
-        <button type="button" onClick={onDuplicate} title="Копия блока"><IconCopy /><span>Копия</span></button>
-        <button type="button" onClick={() => onMove(-1)} disabled={index <= 0} title="Выше"><IconUp /><span>Выше</span></button>
-        <button type="button" onClick={() => onMove(1)} disabled={index >= count - 1} title="Ниже"><IconDown /><span>Ниже</span></button>
-        <button type="button" className="is-danger" onClick={onRemove} title="Удалить блок"><IconTrash /><span>Удалить</span></button>
+      <div className="mt-insp-acts" role="group" aria-label={tr("mathTests.editor.blockGroup")}>
+        <button type="button" onClick={onDuplicate} title={tr("mathTests.insp.copyTip")}><IconCopy /><span>{tr("mathTests.insp.copy")}</span></button>
+        <button type="button" onClick={() => onMove(-1)} disabled={index <= 0} title={tr("mathTests.insp.up")}><IconUp /><span>{tr("mathTests.insp.up")}</span></button>
+        <button type="button" onClick={() => onMove(1)} disabled={index >= count - 1} title={tr("mathTests.insp.down")}><IconDown /><span>{tr("mathTests.insp.down")}</span></button>
+        <button type="button" className="is-danger" onClick={onRemove} title={tr("mathTests.insp.deleteTip")}><IconTrash /><span>{tr("mathTests.insp.delete")}</span></button>
       </div>
       <label className="mt-text">
-        <span className="mt-field-label">Название</span>
-        <input value={block.title} placeholder={block.label || kind.title} onChange={(e) => onPatch({ title: e.target.value }, { typing: true })} />
+        <span className="mt-field-label">{tr("mathTests.insp.name")}</span>
+        <input value={block.title} placeholder={blockTitle({ ...block, title: "" }, lang)} onChange={(e) => onPatch({ title: e.target.value }, { typing: true })} />
       </label>
       <label className="mt-text">
-        <span className="mt-field-label">Инструкция</span>
-        <input value={block.instruction} placeholder={typeof kind.instruction === "function" ? kind.instruction(block) : kind.instruction} onChange={(e) => onPatch({ instruction: e.target.value }, { typing: true })} />
+        <span className="mt-field-label">{tr("mathTests.insp.instruction")}</span>
+        <input value={block.instruction} placeholder={blockInstruction({ ...block, instruction: "" }, lang)} onChange={(e) => onPatch({ instruction: e.target.value }, { typing: true })} />
       </label>
-      {kind.fields.map((f) => <Field key={f.key} field={f} block={block} onPatch={onPatch} onFill={onFill} preview={preview} />)}
+      {kind.fields.map((f) => <Field key={f.key} field={f} block={block} onPatch={onPatch} onFill={onFill} preview={preview} lang={lang} />)}
       <label className="mt-field mt-field--toggle">
-        <span className="mt-field-label">С новой страницы</span>
+        <span className="mt-field-label">{tr("mathTests.insp.newPage")}</span>
         <input type="checkbox" checked={Boolean(block.pageBreak)} onChange={(e) => onPatch({ pageBreak: e.target.checked })} disabled={index === 0} />
       </label>
-      <p className="mt-insp-note">На листе: «{blockTitle(block)}» — {blockInstruction(block).toLowerCase()}.</p>
+      <p className="mt-insp-note">{tr("mathTests.insp.onSheet", { title: blockTitle(block, lang), instruction: blockInstruction(block, lang).toLowerCase() })}</p>
     </div>
   );
 }

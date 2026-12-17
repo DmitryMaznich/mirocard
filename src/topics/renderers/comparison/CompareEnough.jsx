@@ -1,3 +1,4 @@
+import { lessonText } from "./lesson.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // «Всем хватает?» — the hardest cards of «Сравни в жизни» (an option of that
@@ -164,7 +165,7 @@ export default function CompareEnough({ task, topicId, loadTopicFileUrl, onCorre
           // Mover characters (cups, cars) leave their place when paired.
           if (moverIsWho) {
             return (
-              <Tap key={w} className={cls} {...tapProps((e) => tapMover(w, e), !canTap || k >= 0, `Персонаж ${w + 1}`)}
+              <Tap key={w} className={cls} {...tapProps((e) => tapMover(w, e), !canTap || k >= 0, lessonText(task, "enough.character", { value: w + 1 }))}
                 style={{ visibility: k >= 0 ? "hidden" : "visible" }}>
                 {whoImg(path)}
               </Tap>
@@ -200,7 +201,7 @@ export default function CompareEnough({ task, topicId, loadTopicFileUrl, onCorre
           }
           return (
             <Tap key={i} className={`enough-thing${spare ? " enough-thing--spare" : ""}`}
-              {...tapProps((e) => tapMover(i, e), !canTap || k >= 0, `Предмет ${i + 1}`)}
+              {...tapProps((e) => tapMover(i, e), !canTap || k >= 0, lessonText(task, "enough.object", { value: i + 1 }))}
               style={{ visibility: k >= 0 ? "hidden" : "visible" }}>
               {thingImg}
             </Tap>
@@ -217,7 +218,7 @@ export default function CompareEnough({ task, topicId, loadTopicFileUrl, onCorre
   const chosenWhy = (task.whyOptions ?? []).find((o) => o.id === picked.why && right.why.includes(o.id));
   const whyButtons = (
     <>
-    <div className="enough-because">{chosenWhy ? `Потому что ${chosenWhy.label}.` : "Потому что…"}</div>
+    <div className="enough-because">{chosenWhy ? lessonText(task, "enough.because", { reason: chosenWhy.label }) : lessonText(task, "enough.why")}</div>
     <div className="enough-why-grid">
       {(task.whyOptions ?? []).map((o) => {
         const cls = `${optionClass("why", o.id)}${o.id === "same" ? " enough-why-same" : ""}`;
@@ -240,15 +241,15 @@ export default function CompareEnough({ task, topicId, loadTopicFileUrl, onCorre
     );
   }
 
-  const heading = step === "match" ? `Проверь: ${task.matchHint[0].toLowerCase()}${task.matchHint.slice(1)}` : step === "why" ? task.whyQuestion : task.enoughQuestion;
+  const heading = step === "match" ? lessonText(task, "enough.check", { hint: task.matchHint[0].toLowerCase() + task.matchHint.slice(1) }) : step === "why" ? task.whyQuestion : task.enoughQuestion;
   return (
     <div className="compare-body enough-body">
       <div className="compare-instruction">{heading}</div>
       {board}
       {(step === "enough" || step === "again") && (
         <div className="cfn-options enough-options">
-          <button type="button" className={optionClass(step, "yes")} onClick={() => answer(step, "yes")}>Хватает</button>
-          <button type="button" className={optionClass(step, "no")} onClick={() => answer(step, "no")}>Не хватает</button>
+          <button type="button" className={optionClass(step, "yes")} onClick={() => answer(step, "yes")}>{lessonText(task, "enough.yes")}</button>
+          <button type="button" className={optionClass(step, "no")} onClick={() => answer(step, "no")}>{lessonText(task, "enough.no")}</button>
         </div>
       )}
       {step === "why" && whyButtons}

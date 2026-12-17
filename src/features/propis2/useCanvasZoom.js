@@ -64,9 +64,9 @@ export function useCanvasZoom({ colRef, boxRef, fitW, widthW, wholeW = 0 }) {
   };
   const zoomIn = () => toZ(z * STEP);
   const zoomOut = () => toZ(z / STEP);
-  const fit = () => setPref({ mode: "fit" });
+  const fit = (keep = true) => setPref({ mode: "fit" }, undefined, keep !== false);
   const toWidth = () => setPref({ mode: "width" });
-  const toWhole = () => setPref({ mode: "whole" });
+  const toWhole = (keep = true) => setPref({ mode: "whole" }, undefined, keep !== false);
 
   // a computer: Ctrl + wheel (a touchpad's pinch comes as that too) zooms around the pointer
   const live = useRef({ z, toZ });

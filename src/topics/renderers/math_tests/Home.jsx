@@ -1,178 +1,114 @@
-import { useEffect, useMemo, useState } from "react";
-import { CHECK_MODES, VIDEO_BARS } from "./checkMode.js";
+import { useMemo, useState } from "react";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import SheetSvg from "./SheetSvg";
-import PaperDialog from "./PaperDialog";
-import { layoutTest, blanksOf } from "./layout.js";
-import { LIBRARY, libraryPreview, structureOf } from "./store.js";
+import { layoutTest } from "./layout.js";
+import { LIBRARY, libraryPreview } from "./store.js";
+import { draftProgress } from "./sheetInfo.js";
+import { IconPlus } from "./icons";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
+import { localeFor } from "@/shared/i18n/uiLanguage.js";
+import { sheetText, sheetTitle, sheetLangFor } from "./sheetText.js";
 
-const THUMB_W = 168; // px
-
-function Thumb({ test }) {
+function Paper({ test, className = "mt-paper" }) {
   const layout = useMemo(() => layoutTest(test), [test]);
-  return (
-    <span className="mt-thumb" style={{ width: THUMB_W, height: THUMB_W * (layout.grid.h / layout.grid.w) }}>
-      <SheetSvg layout={layout} pageIndex={0} test={test} scale={THUMB_W / layout.grid.w} />
-    </span>
-  );
+  return <span className={className}><SheetSvg layout={layout} pageIndex={0} test={test} scale={1} /></span>;
 }
 
-const dateOf = (ts) => new Date(ts).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+const IconChev = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
 
-function summary(test) {
-  const layout = layoutTest(test);
-  const n = blanksOf(layout).filter((b) => !b.aux).length;
-  const blocks = test.blocks.length;
-  const bw = blocks % 10 === 1 && blocks % 100 !== 11 ? "блок" : [2, 3, 4].includes(blocks % 10) && ![12, 13, 14].includes(blocks % 100) ? "блока" : "блоков";
-  return `${blocks} ${bw} · ${n} ответов · ${layout.pages.length > 1 ? `${layout.pages.length} стр. ` : ""}${test.format === "a5" ? "А5" : "А4"}`;
-}
-
-// «Мои контрольные» and «Готовые листы»: the entry of the topic. `solving` — the mode «Решить
-// контрольную»: a tap opens a sheet for solving, no «Новая контрольная», no copy/delete menu, and a
-// ready sheet is solved as it is (not copied into «Мои контрольные»).
-export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, onDelete, onDuplicate, solving = false, drafts = [], onContinueDraft, onDropDraft, onPaperDone, dropped = [], onRestoreDraft, checkMode = "now", onCheckMode, videoBar = 90, onVideoBar }) {
-  const [tab, setTab] = useState("mine");
-  const [menuFor, setMenuFor] = useState(null);
-  // «Решён на бумаге» (2026-12-06, from the constructor): the adult records a printed sheet the child solved
-  const [paperFor, setPaperFor] = useState(null);
-  const paperItem = (t) => (
-    <div className="mt-card-menu" role="menu">
-      <button type="button" role="menuitem" onClick={() => { setMenuFor(null); setPaperFor(t); }}>Решён на бумаге</button>
-    </div>
-  );
-  useEffect(() => { if (!loading && tests.length === 0) setTab(solving ? "library" : "mine"); }, [loading, tests.length, solving]);
-  const previews = useMemo(() => LIBRARY.map((e) => ({ entry: e, test: libraryPreview(e) })), []);
+// The entry of the topic (one entry since 2026-12-17, like «Прописи»): «Мои листы» / «Готовые», the solvings left
+// unfinished on top. A tap on a sheet opens its screen (SheetScreen) — solving, editing, PDF and the rest are there.
+export default function Home({ tests, loading, onBack, onNew, onOpen, onFromLibrary, drafts = [], onOpenDraft, dropped = [], onRestoreDraft }) {
+  const [chosenTab, setTab] = useState(null);
+  // no sheets of one's own yet: «Готовые» first
+  const tab = chosenTab ?? (!loading && tests.length === 0 ? "library" : "mine");
+  const { t: tr, language } = useUiTranslation();
+  const lang = sheetLangFor(language);
+  const dateOf = (ts) => new Date(ts).toLocaleDateString(localeFor(language), { day: "numeric", month: "long" });
+  // ready sheets in the app's language: their names and notes from sheetText.js
+  const previews = useMemo(() => LIBRARY.map((e) => ({ entry: e, test: libraryPreview(e, lang) })), [lang]);
+  const draftOf = useMemo(() => Object.fromEntries(drafts.map((d) => [d.test.id, d])), [drafts]);
+  // a sheet's name in its own language (a saved «Новый лист» shows as «Nov list» on a Slovenian sheet)
+  const nameOf = (t) => (t?.title ? sheetTitle(t.lang, t.title) : "");
+  const titleOf = (d) => nameOf(tests.find((t) => t.id === d.test.id)) || nameOf(d.test) || tr("mathTests.sheet");
 
   return (
     <div className="screen mt-root mt-home" data-testid="math-tests-home">
       <div className="screen-header mt-header">
-        <button className="back-btn" onClick={onBack} aria-label="Назад"><BackArrowIcon /></button>
-        <h1 className="mt-header-title">{solving ? "Решить лист" : "Листы по математике"}</h1>
+        <button className="back-btn" onClick={onBack} aria-label={tr("mathTests.back")}><BackArrowIcon /></button>
+        <h1 className="mt-header-title">{tr("mathTests.title")}</h1>
       </div>
-      <div className="mt-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "mine"} className={tab === "mine" ? "is-on" : ""} onClick={() => setTab("mine")}>Мои листы<span className="mt-tab-n">{tests.length}</span></button>
-        <button type="button" role="tab" aria-selected={tab === "library"} className={tab === "library" ? "is-on" : ""} onClick={() => setTab("library")}>Готовые листы<span className="mt-tab-n">{LIBRARY.length}</span></button>
-      </div>
-      <div className="mt-home-body">
-        {solving && onCheckMode && (
-          // the adult's choice, kept for this student (checkMode.js); the child can't change it while solving
-          <div className="mt-check-mode">
-            <span className="mt-field-label">Проверка</span>
-            <div className="mt-seg" role="radiogroup" aria-label="Проверка">
-              {CHECK_MODES.map((m) => (
-                <button key={m.id} type="button" role="radio" aria-checked={checkMode === m.id} className={checkMode === m.id ? "is-on" : ""} onClick={() => onCheckMode(m.id)}>{m.label}</button>
-              ))}
-            </div>
-            {onVideoBar && <>
-              {/* the reward video only for this share right at the first try (owner, 2026-12-09) */}
-              <span className="mt-field-label">Видео — если верно с первого раза</span>
-              <div className="mt-seg" role="radiogroup" aria-label="Видео — если верно с первого раза">
-                {VIDEO_BARS.map((v) => (
-                  <button key={v} type="button" role="radio" aria-checked={videoBar === v} className={videoBar === v ? "is-on" : ""} onClick={() => onVideoBar(v)}>{v === 100 ? "всё" : `от ${v}%`}</button>
-                ))}
-              </div>
-            </>}
+      <div className="mt-home-body"><div className="mt-home-wrap">
+        <div className="mt-home-top">
+          <div className="mt-seg mt-home-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === "mine"} className={tab === "mine" ? "is-on" : ""} onClick={() => setTab("mine")}>{tr("mathTests.home.mine")}<span className="mt-tab-n">{tests.length}</span></button>
+            <button type="button" role="tab" aria-selected={tab === "library"} className={tab === "library" ? "is-on" : ""} onClick={() => setTab("library")}>{tr("mathTests.home.library")}<span className="mt-tab-n">{LIBRARY.length}</span></button>
           </div>
-        )}
-        {solving && dropped.map((d) => (
-          <div key={`x${d.test.id}`} className="mt-draft mt-draft--dropped" role="status">
-            <div className="mt-draft-text">
-              <span className="mt-card-group">Сброшено</span>
-              <b>{tests.find((t) => t.id === d.test.id)?.title || d.test.title || "Контрольная"}</b>
-            </div>
-            <button type="button" className="mt-ghost-btn" onClick={() => onRestoreDraft?.(d)}>Вернуть</button>
+          <span className="mt-home-sp" />
+          <button type="button" className="mt-home-new" onClick={onNew}><IconPlus />{tr("mathTests.home.new")}</button>
+        </div>
+
+        {dropped.map((d) => (
+          <div key={`x${d.test.id}`} className="mt-dropped" role="status">
+            <span>{tr("mathTests.home.dropped")} <b>{titleOf(d)}</b></span>
+            <button type="button" onClick={() => onRestoreDraft?.(d)}>{tr("mathTests.home.restore")}</button>
           </div>
         ))}
-        {solving && drafts.slice(0, 3).map((d) => (
-          // a sheet left half-solved (Back, a reload, another test opened): it goes on from where it
-          // stopped, with the same numbers (draft.js) — one per test
-          <div key={d.test.id} className="mt-draft" role="status">
-            <div className="mt-draft-text">
-              <span className="mt-card-group">{d.marks ? "Проверено, есть ошибки" : "Не дорешано"}</span>
-              <b>{tests.find((t) => t.id === d.test.id)?.title || d.test.title || "Контрольная"}</b>
-            </div>
-            <button type="button" className="mt-ghost-btn mt-draft-drop" onClick={() => onDropDraft?.(d)}>Сбросить</button>
-            <button type="button" className="mt-solve-btn" onClick={() => onContinueDraft(d)}>Продолжить</button>
-          </div>
-        ))}
-        {tab === "mine" ? (
-          <div className="mt-cards">
-            {!solving && (
-              <button type="button" className="mt-card mt-card--new" onClick={onNew}>
-                <span className="mt-new-plus" aria-hidden="true">+</span>
-                Новый лист
-              </button>
-            )}
-            {solving && !loading && tests.length === 0 && (
-              <p className="mt-muted mt-lib-hint">Своих листов пока нет — соберите лист в «Конструкторе листов» или откройте готовый.</p>
-            )}
-            {tests.map((t) => {
-              const draft = !solving && drafts.find((d) => d.test.id === t.id);
+        {drafts.length > 0 && <>
+          <p className="mt-home-h">{tr("mathTests.unfinished")}</p>
+          <div className="mt-resume">
+            {drafts.slice(0, 4).map((d) => {
+              const p = draftProgress(d);
               return (
-                <div key={t.id} className="mt-card">
-                  {/* the picture and its caption are one framed button: a tap on a caption never opens the card below it (owner, 2026-12-03) */}
-                  <button type="button" className="mt-card-open" onClick={() => onOpen(t)} aria-label={`${solving ? "Решать" : "Открыть"} «${t.title}»`}>
-                    <Thumb test={t} />
-                    <span className="mt-card-meta">
-                      {draft && <span className="mt-card-draft" title="Ученик начал решать и не закончил. Если изменить лист, следующее решение начнётся заново.">{draft.marks ? "Проверена, есть ошибки" : "Не дорешана"}</span>}
-                      <b>{t.title || "Без названия"}</b>
-                      <span>{summary(t)}</span>
-                      {t.basedOn && <span className="mt-card-base">на основе: {t.basedOn}</span>}
-                      <span>
-                        {dateOf(t.updatedAt)}
-                        {t.lastResult ? <> · решено <b className="mt-card-score">{t.lastResult.right} из {t.lastResult.total}</b></> : null}
-                      </span>
-                      {t.lastResult?.structure && t.lastResult.structure !== structureOf(t) && <span className="mt-card-changed" title="Последний результат — по прежнему листу">изменена после решения</span>}
-                    </span>
-                  </button>
-                  <button type="button" className="mt-card-more" aria-label="Ещё" onClick={() => setMenuFor(menuFor === t.id ? null : t.id)}>⋯</button>
-                  {solving && menuFor === t.id && paperItem(t)}
-                  {!solving && menuFor === t.id && (
-                    <div className="mt-card-menu" role="menu">
-                      <button type="button" role="menuitem" onClick={() => { setMenuFor(null); onDuplicate(t); }}>Копия</button>
-                      <button type="button" role="menuitem" className="is-danger" onClick={() => { setMenuFor(null); if (window.confirm(`Удалить «${t.title}»?`)) onDelete(t); }}>Удалить</button>
-                    </div>
-                  )}
-                </div>
+                <button key={d.test.id} type="button" className="mt-resume-card" onClick={() => onOpenDraft(d)} aria-label={tr("mathTests.home.unfinishedOf", { title: titleOf(d) })}>
+                  <Paper test={d.test} className="mt-resume-mini" />
+                  <span className="mt-resume-tx">
+                    <b>{titleOf(d)}</b>
+                    <small>{p.checked ? tr("mathTests.home.checkedWithMistakes") : tr("mathTests.home.filled", { filled: p.filled, total: p.total })}</small>
+                    {!p.checked && <span className="mt-sh-bar"><span style={{ width: `${Math.round((100 * p.filled) / Math.max(1, p.total))}%` }} /></span>}
+                  </span>
+                  <IconChev />
+                </button>
               );
             })}
-            {loading && <span className="mt-muted">Загружаю…</span>}
           </div>
+        </>}
+
+        {tab === "mine" ? (
+          <>
+            {drafts.length > 0 && <p className="mt-home-h">{tr("mathTests.home.mine")}</p>}
+            {!loading && tests.length === 0 && <p className="mt-muted mt-lib-hint">{tr("mathTests.home.empty")}</p>}
+            <div className="mt-grid">
+              {tests.map((t) => (
+                <button key={t.id} type="button" className="mt-gcard" onClick={() => onOpen(t)} aria-label={tr("mathTests.home.open", { title: nameOf(t) })}>
+                  <Paper test={t} />
+                  <span className="mt-gcard-t">{nameOf(t) || tr("mathTests.untitled")}</span>
+                  {draftOf[t.id] ? <span className="mt-gcard-st">{tr("mathTests.home.unfinishedShort")}</span>
+                    : t.lastResult ? <span className="mt-gcard-m">{tr("mathTests.home.result", { right: t.lastResult.right, total: t.lastResult.total, date: dateOf(t.lastResult.at) })}</span>
+                      : <span className="mt-gcard-m">{tr("mathTests.home.notSolved")}</span>}
+                </button>
+              ))}
+              {loading && <span className="mt-muted">{tr("mathTests.home.loading")}</span>}
+            </div>
+          </>
         ) : (
           <>
-            <p className="mt-muted mt-lib-hint">{solving ? "Нажмите на лист — он откроется для решения." : "Откройте готовый лист, чтобы посмотреть, напечатать или решить. В «Мои листы» он попадёт, только если вы что-то в нём измените."}</p>
-            <div className="mt-cards">
+            {drafts.length > 0 && <p className="mt-home-h">{tr("mathTests.home.libraryTitle")}</p>}
+            <div className="mt-grid">
               {previews.map(({ entry, test }) => (
-                <div key={entry.id} className="mt-card">
-                  <button type="button" className="mt-card-open" onClick={() => onFromLibrary(entry)} aria-label={`${solving ? "Решать" : "Открыть"} «${entry.title}»`}>
-                    <Thumb test={test} />
-                    <span className="mt-card-meta">
-                      <span className="mt-card-group">{entry.group}</span>
-                      <b>{entry.title}</b>
-                      <span>{entry.note}</span>
-                    </span>
-                  </button>
-                  {solving && onPaperDone && <button type="button" className="mt-card-more" aria-label="Ещё" onClick={() => setMenuFor(menuFor === entry.id ? null : entry.id)}>⋯</button>}
-                  {solving && menuFor === entry.id && paperItem(test)}
-                </div>
+                <button key={entry.id} type="button" className="mt-gcard" onClick={() => onFromLibrary(entry)} aria-label={tr("mathTests.home.open", { title: test.title })}>
+                  <Paper test={test} />
+                  <span className="mt-gcard-g">{sheetText(lang, entry.group)}</span>
+                  <span className="mt-gcard-t">{test.title}</span>
+                  {draftOf[test.id] ? <span className="mt-gcard-st">{tr("mathTests.home.unfinishedShort")}</span> : entry.note ? <span className="mt-gcard-m">{sheetText(lang, entry.note)}</span> : null}
+                </button>
               ))}
-              {!solving && <div className="mt-card mt-card--soon">
-                <span className="mt-card-group">Задачи · скоро</span>
-                <b>Задачи в одно действие</b>
-                <span>с картинкой и коротким текстом</span>
-              </div>}
             </div>
           </>
         )}
-      </div>
-      {paperFor && (
-        <PaperDialog
-          test={paperFor}
-          total={blanksOf(layoutTest(paperFor)).filter((b) => !b.aux).length}
-          onClose={() => setPaperFor(null)}
-          onRecord={(mistakes) => onPaperDone?.(paperFor, blanksOf(layoutTest(paperFor)).filter((b) => !b.aux).length, mistakes)}
-        />
-      )}
+      </div></div>
     </div>
   );
 }

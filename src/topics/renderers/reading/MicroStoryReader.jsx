@@ -224,9 +224,13 @@ export default function MicroStoryReader({ task, topicId, textStyle, onAdvance, 
       <div className="msr-spread">
         {frames.length > 0 && <div className="msr-frame">
           <StoryFrame key={frames[shownFrame].file} topicId={topicId} frame={frames[shownFrame]} />
-          {frames.length > 1 && <div className="msr-frame__dots">
-            {frames.map((frame, i) => <button type="button" key={frame.file} aria-label={`Картинка ${i + 1}`} className={i === shownFrame ? "is-on" : ""} onClick={() => { setActiveLine(null); setFrameIndex(i); }} />)}
-          </div>}
+          {frames.length > 1 && <input className="msr-frame__slider" type="range"
+            min={1} max={frames.length} step={1} value={shownFrame + 1}
+            aria-label="Кадр рассказа" aria-valuetext={`Кадр ${shownFrame + 1} из ${frames.length}`}
+            onChange={(event) => {
+              setActiveLine(null);
+              setFrameIndex(Number(event.target.value) - 1);
+            }} />}
         </div>}
         <div className="msr-page">
           <h2 className="msr-title">{getTopicTitle(text.title)}</h2>

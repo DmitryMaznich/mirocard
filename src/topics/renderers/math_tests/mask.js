@@ -9,7 +9,12 @@
 //       { k: "any" }            any digit; 0 never leads a number (and a one-place number is never 0)
 //       { k: "all" }            «0–9»: any digit, the 0 too, even in front (305 = 300 + 0 + 5)
 //       { k: "d", d, f }        the digit d; f "ge" / "le" makes it a bound (≥ d / ≤ d)
-//       { k: "opt" }            «или нет»: the highest place is there or not (7 and 47 on one sheet)
+//       { k: "opt", lo?, hi? }  «или нет»: the highest place is there or not (7 and 47 on one sheet); when there,
+//                               its digit is lo…hi (1…9 if not given)
+//       { k: "r", lo, hi }      a digit from lo to hi — the editor's two-thumb bar (owner, 2026-12-12); the lead place
+//                               of a longer number never 0, a one-place number may be 0 when lo is 0 (5 + 0, 7 − 7 = 0).
+//                               The editor writes «any» / «d» when the span is exactly that; «all» and «d» with f are
+//                               older masks, read as they always were
 //     { t: "sign", s, rg }      s: "+" "−" "±" (an action, ± — either) or "=" "≶" (a relation, one per example);
 //                               rg — «через десяток» of an action: "none" | "with" | "any"
 //   seeks — indexes of the rows the child writes (windows). A number window keeps its cells: they are the
@@ -18,6 +23,7 @@
 // A number is never 0 unless its cells allow it on purpose (a fixed 0 in the units, or «0–9» everywhere).
 import { makeRng } from "../addition_subtraction/worksheet/sections.js";
 import { columnItem } from "./column.js";
+import { translateUi } from "../../../shared/i18n/uiLanguage.js";
 
 // relations: «=»; «≶» — the child puts > < or =; «>» «<» — the sign is given, the child writes a number that
 // makes it true (7 > ☐: any smaller number counts)
@@ -30,7 +36,8 @@ export const REGROUP = ["none", "with", "any"];
 
 export const cAny = () => ({ k: "any" });
 export const cAll = () => ({ k: "all" });
-export const cOpt = () => ({ k: "opt" });
+export const cOpt = (lo = 1, hi = 9) => (lo === 1 && hi === 9 ? { k: "opt" } : { k: "opt", lo, hi });
+export const cRange = (lo, hi) => ({ k: "r", lo, hi });
 export const cDig = (d, f = null) => ({ k: "d", d, f });
 export const num = (...cells) => ({ t: "num", cells });
 export const sign = (s, rg = "any") => ({ t: "sign", s, ...(ACT.has(s) ? { rg } : {}) });
@@ -41,7 +48,12 @@ const digitsOf = (v) => String(Math.max(0, Math.floor(v))).length;
 // ───────────── normalize ─────────────
 function normCell(c, lead) {
   if (c?.k === "all") return cAll();
-  if (c?.k === "opt" && lead) return cOpt();
+  const okD = (d) => Number.isInteger(d) && d >= 0 && d <= 9;
+  if (c?.k === "opt" && lead) return okD(c.lo) && okD(c.hi) && c.lo >= 1 && c.lo <= c.hi ? cOpt(c.lo, c.hi) : cOpt();
+  if (c?.k === "r" && okD(c.lo) && okD(c.hi) && c.lo <= c.hi) {
+    const lo = lead ? Math.max(1, c.lo) : c.lo;
+    return lo <= c.hi ? cRange(lo, c.hi) : cAny();
+  }
   if (c?.k === "d" && Number.isInteger(c.d) && c.d >= 0 && c.d <= 9) return cDig(c.d, c.f === "ge" || c.f === "le" ? c.f : null);
   return cAny();
 }
@@ -116,7 +128,8 @@ function terms(m) {
 
 // ───────────── numbers of a row ─────────────
 function cellDigits(c, lead, single) {
-  if (c.k === "opt") return [null, ...range(1, 9)];
+  if (c.k === "opt") return [null, ...range(c.lo ?? 1, c.hi ?? 9)];
+  if (c.k === "r") return range(lead ? Math.max(1, c.lo) : c.lo, c.hi);
   if (c.k === "all") return range(0, 9);
   let ds = c.k === "any" ? range(0, 9) : c.f === "le" ? range(0, c.d) : c.f === "ge" ? range(c.d, 9) : [c.d];
   if (c.k === "any" || c.f) ds = ds.filter((d) => d !== 0 || !(lead || single));
@@ -136,11 +149,23 @@ export function rowValues(row) {
     acc = next;
   });
   const units = row.cells[n - 1];
-  const zeroOk = (units.k === "d" && units.d === 0 && !units.f) || row.cells.every((c) => c.k === "all" || (c.k === "d" && c.d === 0 && !c.f));
+  const zeroOk = (units.k === "d" && units.d === 0 && !units.f) || row.cells.every((c) => c.k === "all" || (c.k === "r" && c.lo === 0) || (c.k === "d" && c.d === 0 && !c.f));
   const out = [...new Set(acc)].filter((v) => v > 0 || zeroOk).sort((a, b) => a - b);
   if (valCache.size > 500) valCache.clear();
   valCache.set(key, out);
   return out;
+}
+
+// the editor's bar: the digits a cell takes as [lo, hi] (whatever kind it is stored as), and back
+export function cellSpan(c, lead, single) {
+  const ds = cellDigits(c, lead, single).filter((d) => d !== null);
+  return ds.length ? [ds[0], ds[ds.length - 1]] : [lead || single ? 1 : 0, 9];
+}
+export function cellOfSpan(lo, hi, lead, single, opt = false) {
+  if (opt) return cOpt(lo, hi);
+  if (lo === hi) return cDig(lo);
+  if (lo === (lead || single ? 1 : 0) && hi === 9) return cAny();
+  return cRange(lo, hi);
 }
 
 // with «=»: the range each number can take given the others — how many places it may have
@@ -207,9 +232,9 @@ export function chainOk(m) {
 }
 export function formWhyNot(m) {
   return {
-    line: relSign(m) ? "" : "Нужен знак «=» или «≶»",
-    chain: chainOk(m) ? "" : "Цепочкой — несколько действий подряд и ищем ответ: «5 + 3 − 2 = ☐»",
-    column: columnOk(m) ? "" : "Столбиком — одно действие и ищем ответ: «47 + 38 = ☐»",
+    line: relSign(m) ? "" : translateUi("mathTests.mask.whyLine"),
+    chain: chainOk(m) ? "" : translateUi("mathTests.mask.whyChain"),
+    column: columnOk(m) ? "" : translateUi("mathTests.mask.whyColumn"),
   };
 }
 export const formOf = (m, form) => (FORMS.includes(form) && !formWhyNot(m)[form] ? form : "line");
@@ -245,10 +270,10 @@ function side(m, from, to, nums, ops) {
 export function generate(maskIn, count, seed) {
   const m = fixSeeks(maskIn);
   const rel = relSign(m);
-  if (!rel) return { items: [], why: "Добавьте знак «=» или «≶» — без него пример не закончен." };
+  if (!rel) return { items: [], why: translateUi("mathTests.mask.whyNoRel") };
   const r = relIndex(m), last = m.rows.length - 1;
-  if (r === 0 || r === last) return { items: [], why: "Знаку отношения нужны обе части." };
-  for (const row of m.rows) if (row.t === "num" && !rowValues(row).length) return { items: [], why: "У какого-то числа нет ни одного значения — проверьте клетки." };
+  if (r === 0 || r === last) return { items: [], why: translateUi("mathTests.mask.whyRelSides") };
+  for (const row of m.rows) if (row.t === "num" && !rowValues(row).length) return { items: [], why: translateUi("mathTests.mask.whyNoValues") };
   const rng = makeRng(seed ?? 1);
   const pick = (a) => a[Math.floor(rng() * a.length)];
   const sol = solvedIndex(m);
@@ -307,11 +332,11 @@ export function generate(maskIn, count, seed) {
       if (generate(loose, 1, seed).items.length) {
         const none = strict.every((row) => row.rg === "none");
         return { items: [], why: none
-          ? "Без перехода через десяток таких примеров нет. Нажмите ↷10 у знака — «с переходом» или «как выпадет»."
-          : "С переходом через десяток таких примеров нет. Нажмите ↷10 у знака — «как выпадет» или «без перехода»." };
+          ? translateUi("mathTests.mask.whyNoneEmpty")
+          : translateUi("mathTests.mask.whyWithEmpty") };
       }
     }
-    return { items: [], why: "С такими клетками примеров нет — ослабьте какую-нибудь клетку." };
+    return { items: [], why: translateUi("mathTests.mask.whyEmpty") };
   }
   return { items, why: "" };
 }
@@ -424,10 +449,10 @@ export const MASK_PRESETS = [
   { id: "cmp2", group: "compare", title: "Сравни два примера", sample: "4 + 6 ○ 8 + 2", mask: { rows: [num(cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny()), sign("±"), num(cAny())], seeks: [3] } },
   // «Реши в столбик» as masks (2026-11-30): перенос / заём — the sign's «через десяток»; «новый разряд» — the answer's
   // cells (one more, «или нет» in front — it may come; as wide as the numbers — it never does)
-  { id: "col100", group: "column", title: "Столбик до 100", sample: "47 + 38 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
-  { id: "col100carry", group: "column", title: "Столбик с переносом и заёмом", sample: "56 − 29 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
-  { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285 столбиком", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
-  { id: "col0", group: "column", title: "Столбик с нулём", sample: "305 − 47 столбиком", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "col100", group: "column", title: "Столбик до 100", sample: "47 + 38", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "col100carry", group: "column", title: "Столбик с переносом и заёмом", sample: "56 − 29", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "col0", group: "column", title: "Столбик с нулём", sample: "305 − 47", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
   { id: "place", group: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
   { id: "place0", group: "place", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },
 ];

@@ -8,6 +8,7 @@
 // source for what the child sees and what is printed.
 import { PRIMO_DIGITS } from "./primoDigits.js";
 import { buildBlock, blockTitle, blockInstruction } from "./blocks.js";
+import { sheetText, sheetTitle, normalizeSheetLang } from "./sheetText.js";
 import { NUNITO_900 } from "./nunitoWidths.js";
 
 // width of a text in Nunito 900 at `size` (the block's name on the frame)
@@ -21,7 +22,7 @@ export function textWidth900(s, size) {
 // on a phone a long one («Реши столбиком, переносы и займы пиши сверху») runs over the frame in one line,
 // so it breaks by words, a row of the grid per line
 export function instructionLines(block, grid) {
-  const words = blockInstruction(block).split(/\s+/).filter(Boolean);
+  const words = blockInstruction(block, grid.lang).split(/\s+/).filter(Boolean);
   const room = grid.cols - 4;
   const lines = [];
   for (const w of words) {
@@ -47,7 +48,7 @@ export function gridOf(test) {
   const cell = (PAPERS[test.paper] ?? PAPERS.cell).cell;
   const cols = Math.floor((f.w - 2 * MARGIN) / cell);
   const rows = Math.floor((f.h - 2 * MARGIN) / cell);
-  return { w: f.w, h: f.h, cell, cols, rows, ox: (f.w - cols * cell) / 2, oy: (f.h - rows * cell) / 2 };
+  return { w: f.w, h: f.h, cell, cols, rows, ox: (f.w - cols * cell) / 2, oy: (f.h - rows * cell) / 2, lang: normalizeSheetLang(test.lang) };
 }
 
 const tokenWidth = (t, bw) => (t.t === "num" ? String(t.v).length : t.t === "arrow" ? 3 : t.t === "blank" ? (t.kind === "num" || !t.kind ? bw : 1) : 1);
@@ -213,7 +214,7 @@ function layoutScreen(test, screenCols, maxScreenCols) {
   const need = minScreenCols(test);
   const columnNeed = Math.max(12, ...(test.blocks ?? []).flatMap((b) => buildBlock(b).items.filter((it) => it.grid).map((it) => it.grid.w + 4)));
   const cols = Math.max(columnNeed, need <= maxScreenCols ? Math.max(screenCols, need) : Math.max(screenCols, maxScreenCols));
-  const grid = { cell, cols, rows: 0, ox: cell * 0.5, oy: cell * 0.5, screen: true };
+  const grid = { cell, cols, rows: 0, ox: cell * 0.5, oy: cell * 0.5, screen: true, lang: normalizeSheetLang(test.lang) };
   const page = { index: 0, blocks: [] };
   let r = 2; // no title and no «Имя / Дата» on the screen: the header above shows the test's name
   let no = 0;
@@ -368,14 +369,15 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
 
   // the header of the first page
   if (pageIndex === 0 && !grid.screen) {
-    const title = (answerTitle ? "Ответы · " : "") + (test.title || "Лист по математике");
+    const L = grid.lang;
+    const title = (answerTitle ? `${sheetText(L, "Ответы")} · ` : "") + sheetTitle(L, test.title || "Лист по математике");
     text(title, X(1), Y(2) - cell * 0.22, cell * 1.05, { weight: 900 });
     if (test.nameLine !== false && !answerTitle) {
       const y = Y(4) - cell * 0.22;
-      text("Имя", X(1), y, cell * 0.7, { weight: 700, fill: COLORS.muted });
+      text(sheetText(grid.lang, "Имя"), X(1), y, cell * 0.7, { weight: 700, fill: COLORS.muted });
       out.push({ k: "line", x1: X(3.2), y1: Y(4) - cell * 0.12, x2: X(Math.floor(grid.cols * 0.62)), y2: Y(4) - cell * 0.12, stroke: COLORS.muted, w: 0.25 });
       const dc = Math.floor(grid.cols * 0.66);
-      text("Дата", X(dc), y, cell * 0.7, { weight: 700, fill: COLORS.muted });
+      text(sheetText(grid.lang, "Дата"), X(dc), y, cell * 0.7, { weight: 700, fill: COLORS.muted });
       out.push({ k: "line", x1: X(dc + 2.4), y1: Y(4) - cell * 0.12, x2: X(grid.cols - 1), y2: Y(4) - cell * 0.12, stroke: COLORS.muted, w: 0.25 });
     }
   }
@@ -386,7 +388,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     // the number and the name on the frame's top line, the line broken under them (like a legend);
     // only the instruction stays inside
     let titleSize = cell * 0.72;
-    const title = blockTitle(block) + (b.cont ? " (продолжение)" : "");
+    const title = blockTitle(block, grid.lang) + (b.cont ? ` (${sheetText(grid.lang, "продолжение")})` : "");
     const fy = Y(r0);
     const tx = X(2) + cell * 0.7;
     // on a narrow screen a long name gets smaller instead of running over the frame

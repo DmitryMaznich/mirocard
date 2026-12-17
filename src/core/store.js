@@ -7,7 +7,10 @@ import { withMyLanguages } from "@/topics/renderers/propis2/myLanguagesView.js";
 export const useAppStore = create((set) => ({
   // ─── Navigation ────────────────────────────────────────────────────────────
   screen: "boot",
-  setScreen: (screen) => set({ screen }),
+  // previousScreen: where the user came from, for screens whose back button
+  // should return there (the subscription screen: account or topic catalogue).
+  previousScreen: null,
+  setScreen: (screen) => set((state) => (state.screen === screen ? { screen } : { screen, previousScreen: state.screen })),
   topicLanguageRequest: null,
   setTopicLanguageRequest: (topicLanguageRequest) => set({ topicLanguageRequest }),
   // Where a session launched from a non-standard entry point (e.g. the

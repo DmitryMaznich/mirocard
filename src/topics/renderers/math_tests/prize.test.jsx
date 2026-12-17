@@ -46,6 +46,11 @@ describe("math_tests: the video at the end", () => {
     await act(async () => button(el, "Проверить").click());
     expect(button(el, "Смотреть видео")).toBeUndefined();
     expect(el.textContent).toContain("Видео — когда верно с первого раза");
+    // the adult may still give it, behind the PIN (a slip of the finger isn't a wrong answer)
+    await act(async () => button(el, "включить видео по PIN").click());
+    expect(el.querySelector("[data-testid=video]")).toBeNull();
+    await act(async () => el.querySelector("[data-testid=pin]").click());
+    expect(el.querySelector("[data-testid=video]")).not.toBeNull();
     act(() => root.unmount());
   });
 
