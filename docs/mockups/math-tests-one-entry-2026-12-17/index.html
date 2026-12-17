@@ -27,6 +27,7 @@
   .tabs i { font-style: normal; font-size: 13px; opacity: .75; margin-left: 4px; }
   .body { flex: 1 1 auto; overflow-y: auto; padding: 16px 14px 24px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  @media (max-width: 520px) { .drafts { flex-wrap: wrap; } .drafts b.cap { flex-basis: 100%; } }
   @media (max-width: 520px) { .cards { grid-template-columns: 1fr 1fr; gap: 12px; } .tabs button { flex: 1; padding: 0 8px; } }
   .card { border: 1.5px solid #d6e0dd; border-radius: 16px; background: #fff; padding: 10px; cursor: pointer; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px #0001; }
   .card:hover { border-color: var(--teal); }
@@ -67,6 +68,11 @@
   .lock { font-size: 13px; opacity: .7; }
   .acts--top { margin: 0 0 10px; }
   .fresh { display: block; margin: 8px auto 0; border: 0; background: none; font: inherit; font-size: 13px; color: #3b6fd8; text-decoration: underline; cursor: pointer; }
+  .pair { display: flex; gap: 8px; }
+  .pair .again { flex: 0 0 38%; min-height: 56px; border-radius: 16px; border: 2px solid var(--teal-d); background: #fff; color: var(--teal-d); font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; }
+  .pair .solve { flex: 1; }
+  .solve small { display: block; font-size: 13px; font-weight: 700; opacity: .85; }
+  .gonote { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
   .note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
   .menu { position: absolute; right: 14px; top: 58px; width: 230px; background: #fff; border-radius: 14px; box-shadow: 0 8px 24px #0003; padding: 6px; z-index: 5; display: none; }
   .menu.on { display: block; }
@@ -99,23 +105,23 @@
 <section class="screen on" id="home">
   <header><button class="hbtn" aria-label="Назад">←</button><h1>Листы по математике</h1></header>
   <div class="drafts">
-    <b class="cap">Не дорешано</b>
-    <div class="draft"><span>Каждый день А<small>заполнено 24 из 42</small></span><button onclick="go('sheet')">Продолжить</button></div>
-    <div class="draft"><span>Столбик до 100<small>проверено, есть ошибки</small></span><button onclick="go('sheet')">Продолжить</button></div>
+    <b class="cap">Решение не закончено</b>
+    <div class="draft"><span>Каждый день А<small>заполнено 24 из 42</small></span><button onclick="go('sheet','a')">Продолжить</button></div>
+    <div class="draft"><span>Столбик до 100<small>проверено, есть ошибки</small></span><button onclick="go('sheet','b')">Продолжить</button></div>
   </div>
   <div class="tabs"><button class="on">Мои листы<i>5</i></button><button>Готовые<i>24</i></button></div>
   <div class="body">
     <div class="cards">
       <button class="card card--new"><span>＋</span>Новый лист</button>
-      <button class="card" onclick="go('sheet')">
+      <button class="card" onclick="go('sheet','a')">
         <div class="thumb"><div class="tt">Каждый день А</div><div class="bl"><span>85−73=</span><span>14+31=</span><span>84−33=</span></div><div class="bl"><span>85+7=</span><span>46−8=</span><span>43+7=</span><span>51−8=</span><span>58+3=</span><span>61−9=</span></div><div class="bl"><span>540+420=</span><span>80+830=</span></div></div>
-        <span class="t">Каждый день А</span><span class="m">решено <b>38 из 42</b> · вчера</span><span class="tag">не дорешан</span>
+        <span class="t">Каждый день А</span><span class="m">решено <b>38 из 42</b> · вчера</span><span class="tag">решение не закончено</span>
       </button>
-      <button class="card" onclick="go('sheet')">
+      <button class="card" onclick="go('sheet','b')">
         <div class="thumb"><div class="tt">Столбик до 100</div><div class="bl"><span>47+38</span><span>56−29</span><span>63+18</span><span>72−45</span></div></div>
-        <span class="t">Столбик до 100</span><span class="m">решено <b>9 из 12</b> · 14 дек</span>
+        <span class="t">Столбик до 100</span><span class="m">решено <b>9 из 12</b> · 14 дек</span><span class="tag">решение не закончено</span>
       </button>
-      <button class="card" onclick="go('sheet')">
+      <button class="card" onclick="go('sheet','c')">
         <div class="thumb"><div class="tt">Сравни числа</div><div class="bl"><span>47○45</span><span>36○63</span><span>80○79</span></div></div>
         <span class="t">Сравни числа</span><span class="m">ещё не решали</span>
       </button>
@@ -125,7 +131,7 @@
 
 <!-- ========== SHEET ========== -->
 <section class="screen rel" id="sheet">
-  <header><button class="hbtn" aria-label="Назад" onclick="go('home')">←</button><h1>Каждый день А</h1><button class="hbtn" aria-label="Ещё" onclick="document.getElementById('menu').classList.toggle('on')">⋯</button></header>
+  <header><button class="hbtn" aria-label="Назад" onclick="go('home')">←</button><h1 id="sh-h">Каждый день А</h1><button class="hbtn" aria-label="Ещё" onclick="document.getElementById('menu').classList.toggle('on')">⋯</button></header>
   <div class="menu" id="menu">
     <button>Копия</button>
     <button>Решено на бумаге</button>
@@ -144,8 +150,8 @@
     </div>
     <div class="side">
       <div class="side-in">
-        <h2>Каждый день А</h2>
-        <div class="meta">2 страницы · 10 блоков · 42 примера<br>последний раз: <b>38 из 42</b> с первого раза, вчера</div>
+        <h2 id="sh-t">Каждый день А</h2>
+        <div class="meta" id="sh-m"></div>
         <div class="set">
           <p class="lbl">Проверка</p>
           <div class="seg"><button class="on">сразу</button><button>после блока</button><button>в конце</button></div>
@@ -160,8 +166,7 @@
           <button class="act" onclick="pin()">✎ Изменить <span class="lock">🔒</span></button>
           <button class="act">PDF</button>
         </div>
-        <button class="solve">Продолжить решать <small style="font-weight:700;opacity:.85">· 24 из 42</small></button>
-        <button class="fresh">начать заново, с новыми числами</button>
+        <div id="sh-go"></div>
       </div>
     </div>
   </div>
@@ -172,7 +177,24 @@
 </section>
 
 <script>
-function go(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); document.getElementById('menu').classList.remove('on'); }
+const SHEETS = {
+  a: { t: "Каждый день А", meta: "2 страницы · 10 блоков · 42 примера<br>последний раз: <b>38 из 42</b> с первого раза, вчера", draft: "заполнено 24 из 42" },
+  b: { t: "Столбик до 100", meta: "1 страница · 2 блока · 12 примеров<br>последний раз: <b>9 из 12</b> с первого раза, 14 дек", draft: "проверено, есть ошибки" },
+  c: { t: "Сравни числа", meta: "1 страница · 1 блок · 6 примеров<br>ещё не решали", draft: null },
+};
+function go(id, k) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
+  document.getElementById('menu').classList.remove('on');
+  if (id !== 'sheet') return;
+  const s = SHEETS[k || 'c'];
+  document.getElementById('sh-h').textContent = s.t;
+  document.getElementById('sh-t').textContent = s.t;
+  document.getElementById('sh-m').innerHTML = s.meta;
+  document.getElementById('sh-go').innerHTML = s.draft
+    ? `<div class="pair"><button class="again">Начать сначала</button><button class="solve">Продолжить<small>${s.draft}</small></button></div><p class="gonote">«Начать сначала» — новые числа; начатое решение не сохранится.</p>`
+    : `<button class="solve">Решать</button>`;
+}
+go('home');
 function pin() { document.getElementById('menu').classList.remove('on'); document.getElementById('pin').classList.add('on'); }
 </script>
 </body>
