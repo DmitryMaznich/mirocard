@@ -285,7 +285,7 @@ ignored in some sandboxes, use Playwright instead when a screenshot's exact widt
 
 ## Листы по математике (math_tests) — new topic (started 2026-11-11)
 
-Renamed from «Контрольные по математике» on 2026-12-08 (owner: a trainer first, tests too) — deck 0.2.1, modes «Конструктор листов» / «Решить лист»; the id `math_tests` and file names keep «tests».
+Renamed from «Контрольные по математике» on 2026-12-08 (owner: a trainer first, tests too); the id `math_tests` and file names keep «tests». Since deck 0.3.0 (2026-12-17) **one entry, no modes**: the list → the sheet screen (`SheetScreen.jsx`: «Решать» / «Продолжить» + «Начать сначала», «Изменить» and «Удалить» behind the adult PIN) — doc section «Один вход и экран листа».
 
 Test-sheet constructor like `print_letters` (canvas, blocks, block panel, PDF) plus «Решать на экране»
 (keypad, check all at once, «Исправить ошибки», video prize). Renderer is bundled with the app (the deck ZIP

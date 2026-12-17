@@ -19,8 +19,8 @@ describe("math_tests: the latest topic", () => {
     const el = document.createElement("div");
     document.body.appendChild(el);
     const root = createRoot(el);
-    await act(async () => root.render(<MathTestsRenderer task={generateTasks({ type: "solve" })[0]} accountKv={null} onBack={() => {}} onSessionResult={() => {}} />));
-    expect(readTopicVisit("s1")).toMatchObject({ topicId: "math_tests", modeId: "solve" });
+    await act(async () => root.render(<MathTestsRenderer task={generateTasks()[0]} accountKv={null} onBack={() => {}} onSessionResult={() => {}} />));
+    expect(readTopicVisit("s1")).toMatchObject({ topicId: "math_tests", modeId: "constructor" });
     act(() => root.unmount());
   });
 });
