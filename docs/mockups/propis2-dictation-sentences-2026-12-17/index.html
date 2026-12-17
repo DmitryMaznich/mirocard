@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Диктант предложений — макет со звуком</title>
+<meta name="claude:search" content="Интерактивный макет экрана диктанта предложений для детских прописей: большой круг проигрывает предложение целиком, под ним строка пустых плиток-слов, которые подсвечиваются по ходу диктовки и проигрывают отдельное слово по нажатию. Справа панель настроек взрослого: диктовка по словам, повторное чтение, время на букву, знаки, ширина плиток, лимит повторов.">
+<style>
+  :root { --bg:#fdfcf9; --ink:#28323c; --muted:#8b93a1; --teal:#4a9b8f; --dark:#2a6b60; --soft:#e5f2ef; --line:#cfe3de; --wait:#cfe0dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 Nunito, system-ui, sans-serif; }
+  .wrap { max-width:1180px; margin:auto; padding:18px 20px 40px; display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:20px; align-items:start; }
+  @media (max-width:900px) { .wrap { grid-template-columns:1fr; } }
+  h1 { font-size:21px; margin:0 0 4px; }
+  .lead { color:#4b5563; margin:0 0 14px; font-size:15px; }
+
+  /* the child's screen */
+  .screen { background:#fff; border:1px solid #ece6d8; border-radius:24px; padding:22px 20px 26px; display:flex; flex-direction:column; align-items:center; min-height:600px; }
+  .head { font-weight:800; font-size:20px; }
+  .level { color:var(--muted); font-size:14px; margin-top:-2px; }
+  .cells { display:flex; gap:6px; margin:12px 0 4px; }
+  .cell { width:30px; height:30px; border-radius:7px; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:var(--dark); }
+  .cell.done { background:var(--teal); border-color:var(--teal); }
+  .cell.now { border-color:var(--dark); background:var(--soft); }
+
+  .voice { position:relative; margin-top:18px; width:220px; height:220px; display:flex; align-items:center; justify-content:center; transition:transform .25s, opacity .25s; }
+  .write .voice { transform:scale(.92); opacity:.75; }
+  .ripple { position:absolute; inset:15px; border-radius:50%; background:var(--teal); opacity:0; }
+  .speaking .ripple { animation:r 1600ms ease-out infinite; }
+  @keyframes r { 0%{transform:scale(1);opacity:.35} 100%{transform:scale(1.45);opacity:0} }
+  .diktor { --d:190px; position:relative; width:var(--d); height:var(--d); border-radius:50%; border:none; cursor:pointer;
+    background:radial-gradient(circle at 35% 28%, #5fb3a6 0%, var(--teal) 45%, var(--dark) 100%);
+    box-shadow:0 11px 23px rgba(42,107,96,.3), inset 0 -6px 0 rgba(0,0,0,.12), 0 0 0 8px rgba(74,155,143,.1);
+    display:flex; align-items:center; justify-content:center; gap:10px; }
+  .diktor:disabled { cursor:default; }
+  .bar { width:11px; height:28%; border-radius:999px; background:#f0fbf8; opacity:.85; }
+  .bar:nth-child(2), .bar:nth-child(3) { height:40%; }
+  .speaking.whole .bar { animation:b 900ms ease-in-out infinite; }
+  .bar:nth-child(2){animation-delay:140ms}.bar:nth-child(3){animation-delay:280ms}.bar:nth-child(4){animation-delay:420ms}
+  @keyframes b { 0%,100%{transform:scaleY(.55)} 50%{transform:scaleY(1.3)} }
+
+  .dots { display:flex; gap:6px; height:12px; margin-top:6px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--teal); }
+  .dot.used { background:#e3ebe9; }
+
+  /* the sentence as word tiles: width by letters, no letters shown (it is a dictation) */
+  .tiles { margin-top:26px; display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:12px 12px; max-width:100%; }
+  .tile { --a:16px; height:46px; width:calc((0.9 + var(--n)) * var(--a)); border-radius:10px; border:none; cursor:pointer; background:var(--teal);
+          box-shadow:0 4px 0 var(--dark); transition:background .15s, transform .15s, box-shadow .15s; position:relative; }
+  .tile.equal { width:64px; }
+  .tile:disabled { cursor:default; }
+  .tile.now { background:var(--dark); transform:translateY(-6px) scale(1.06); box-shadow:0 10px 0 #1e4f47; }
+  .tile.cap::before { content:""; position:absolute; left:6px; top:-9px; width:12px; height:5px; border-radius:3px; background:#f0a63a; }
+  .seq .tile:not(.now):not(.done) { background:var(--wait); box-shadow:0 4px 0 #b6cdc8; }
+  .seq .tile.done { background:var(--teal); opacity:.55; }
+  .sign { width:30px; height:46px; display:flex; align-items:flex-end; justify-content:center; font-size:34px; font-weight:900; color:var(--teal); line-height:1; padding-bottom:2px; }
+  .sign.now { color:var(--dark); transform:translateY(-6px); }
+  .sign .period { width:14px; height:14px; border-radius:50%; background:currentColor; margin-bottom:4px; }
+
+  .stage-label { margin-top:18px; min-height:24px; font-size:14px; color:var(--muted); }
+  .next { margin-top:auto; padding:14px 34px; border:none; border-radius:16px; background:var(--teal); color:#fff; font:inherit; font-size:18px; font-weight:800; box-shadow:0 4px 0 var(--dark); cursor:pointer; }
+  .next:disabled { background:#d9e4e1; box-shadow:0 4px 0 #c3d1cd; cursor:default; }
+  .answer { margin-top:12px; font-size:15px; color:#4b5563; min-height:22px; }
+
+  /* the adult's panel */
+  .panel { background:#fff; border:1px solid #ece6d8; border-radius:20px; padding:16px; }
+  .panel h2 { font-size:16px; margin:0 0 10px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #f1ede4; font-size:15px; }
+  .row:last-child { border-bottom:none; }
+  .row small { display:block; color:var(--muted); font-size:12.5px; line-height:1.3; }
+  .row input[type=range] { width:120px; }
+  .seg { display:flex; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; }
+  .seg button { border:none; background:#fff; padding:5px 9px; font:inherit; font-size:13px; cursor:pointer; }
+  .seg button.on { background:var(--teal); color:#fff; }
+  .toggle { width:44px; height:26px; border-radius:13px; background:#d6dfdd; border:none; position:relative; cursor:pointer; flex:none; }
+  .toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; }
+  .toggle.on { background:var(--teal); }
+  .toggle.on::after { left:21px; }
+  .notes { margin-top:16px; font-size:14px; color:#4b5563; }
+  .notes li { margin:4px 0; }
+  .show { margin-top:8px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>Диктант: предложения — макет со звуком</h1>
+    <p class="lead">Звук настоящий (голос диктанта). Нажмите на круг — предложение начнётся. Порядок: целиком → по словам с паузой на запись →
+      ещё раз целиком. После этого любую плитку можно нажать — прозвучит одно это слово.</p>
+    <div class="screen" id="screen">
+      <div class="head">Диктант</div>
+      <div class="level">Предложения</div>
+      <div class="cells" id="cells"></div>
+      <div class="voice" id="voice">
+        <div class="ripple"></div>
+        <button class="diktor" id="diktor" aria-label="Послушать предложение"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="stage-label" id="stage">Нажмите на круг, чтобы начать</div>
+      <div class="answer" id="answer"></div>
+      <button class="next" id="next" disabled>Дальше</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Настройки взрослого</h2>
+    <div class="row"><div>Диктовать по словам<small>После целого — слово, пауза на запись, следующее</small></div><button class="toggle on" data-k="bywords"></button></div>
+    <div class="row"><div>Перечитать в конце<small>Предложение ещё раз целиком, для проверки</small></div><button class="toggle on" data-k="reread"></button></div>
+    <div class="row"><div>Подсветка слов, когда звучит целиком</div><button class="toggle on" data-k="follow"></button></div>
+    <div class="row"><div>Время на букву<small>Пауза на запись = 1 с + это × букв</small></div><div><input type="range" min="0.3" max="1.5" step="0.1" value="0.7" id="perLetter"> <span id="perLetterV">0,7 с</span></div></div>
+    <div class="row"><div>Голос называет знак в конце</div><button class="toggle on" data-k="punct"></button></div>
+    <div class="row"><div>«С заглавной буквы» перед именем<small>Оранжевая метка на плитке имени</small></div><button class="toggle on" data-k="capital"></button></div>
+    <div class="row"><div>Ширина плиток</div><div class="seg" id="width"><button class="on" data-v="len">По длине</button><button data-v="equal">Одинаковые</button></div></div>
+    <div class="row"><div>Можно повторить</div><div class="seg" id="limit"><button data-v="3">3</button><button data-v="5" class="on">5</button><button data-v="inf">∞</button></div></div>
+    <div class="row"><div>Показать ответ (для взрослого)</div><button class="toggle" data-k="answer"></button></div>
+    <ul class="notes">
+      <li>Предлог — отдельная плитка («на», «у», «в»): видно, что это отдельное слово.</li>
+      <li>Повтор круга и повтор слова берут из одного лимита (точки под кругом).</li>
+      <li>Пока идёт диктовка по словам, плитки не нажимаются; текущая поднята, написанные бледнеют.</li>
+      <li>Записи: 4 предложения и 15 слов, голос диктанта (ElevenLabs). Подсветка при чтении целиком — по разметке времени слов из той же записи, она приблизительная.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const A = (k) => `audio/${k}.mp3`;
+// t: when each word starts inside the whole-sentence clip (seconds, from the recording's word timings)
+const SENTENCES = [
+  { clip: "s1", sign: ".", text: "Кот спит на окне.", words: [["Кот","kot",0.07],["спит","spit",0.47],["на","na",0.91],["окне","okne",1.03]] },
+  { clip: "s2", sign: ".", text: "У Миши есть собака.", words: [["У","u",0.18],["Миши","mishi",0.30],["есть","est",0.75],["собака","sobaka",0.99]] },
+  { clip: "s3", sign: "?", text: "Где мой мяч?", words: [["Где","gde",0.20],["мой","moy",0.45],["мяч","myach",0.73]] },
+  { clip: "s4", sign: ".", text: "Вова идёт в школу.", words: [["Вова","vova",0.25],["идёт","idet",0.77],["в","v",1.09],["школу","shkolu",1.17]] },
+];
+const NAMES = new Set(["Миши", "Вова"]);
+const opt = { bywords: true, reread: true, follow: true, punct: true, capital: true, answer: false, width: "len", limit: 5, perLetter: 0.7 };
+
+// all clips are loaded up front (in the app: the current and the next sentence, dictationAudioEngine.js)
+const cache = {};
+const keys = ["punct_period", "punct_question", "cue_capital", ...SENTENCES.flatMap((s) => [s.clip, ...s.words.map((w) => "w_" + w[1])])];
+for (const k of keys) { const a = new Audio(A(k)); a.preload = "auto"; cache[k] = a; }
+
+let index = 0, used = 0, running = false, started = false, token = 0;
+const $ = (id) => document.getElementById(id);
+const sleep = (ms, my) => new Promise((r) => setTimeout(r, ms)).then(() => { if (my !== token) throw "stop"; });
+
+function play(key, my, onTime) {
+  return new Promise((resolve) => {
+    const a = cache[key]; a.pause(); a.currentTime = 0;
+    let raf = 0;
+    const tick = () => { if (onTime) onTime(a.currentTime); raf = requestAnimationFrame(tick); };
+    a.onplaying = () => { setSpeaking(true); if (onTime) tick(); };
+    a.onended = a.onerror = () => { cancelAnimationFrame(raf); setSpeaking(false); resolve(); };
+    a.play().catch(() => { setSpeaking(false); resolve(); });
+  }).then(() => { if (my !== token) throw "stop"; });
+}
+function setSpeaking(on) { $("voice").classList.toggle("speaking", on); }
+function setWhole(on) { $("voice").classList.toggle("whole", on); }
+function setPhase(p) { $("screen").classList.toggle("write", p === "write"); }
+function stage(t) { $("stage").textContent = t; }
+
+function render() {
+  const s = SENTENCES[index];
+  $("cells").innerHTML = SENTENCES.map((_, i) => `<div class="cell ${i < index ? "done" : i === index ? "now" : ""}">${i === index ? i + 1 : ""}</div>`).join("");
+  const lim = opt.limit === "inf" ? null : opt.limit;
+  $("dots").innerHTML = lim == null ? "" : Array.from({ length: lim }, (_, i) => `<span class="dot ${i < used ? "used" : ""}"></span>`).join("");
+  $("tiles").innerHTML = s.words.map(([w], i) =>
+    `<button class="tile ${opt.width === "equal" ? "equal" : ""} ${opt.capital && NAMES.has(w) ? "cap" : ""}" data-i="${i}" style="--n:${w.length}" aria-label="Слово ${i + 1}"></button>`).join("")
+    + `<span class="sign" id="sign">${s.sign === "?" ? "?" : '<i class="period"></i>'}</span>`;
+  $("tiles").querySelectorAll(".tile").forEach((b) => b.onclick = () => tapWord(+b.dataset.i));
+  $("answer").textContent = opt.answer ? s.text : "";
+  lock(running);
+}
+function lock(on) {
+  running = on;
+  $("next").disabled = on || !started;
+  $("diktor").disabled = on || !canRepeat();
+  $("tiles").querySelectorAll(".tile").forEach((b) => b.disabled = on || !started || !canRepeat());
+}
+const canRepeat = () => !started || opt.limit === "inf" || used < opt.limit;
+function mark(i, cls) { $("tiles").querySelectorAll(".tile").forEach((b, j) => b.classList.toggle(cls, j === i)); }
+function markDone(upto) { $("tiles").querySelectorAll(".tile").forEach((b, j) => b.classList.toggle("done", j < upto)); }
+function markSign(on) { $("sign").classList.toggle("now", on); }
+
+async function whole(my) {
+  const s = SENTENCES[index];
+  setWhole(true);
+  await play(s.clip, my, opt.follow ? (t) => {
+    let i = -1; s.words.forEach((w, j) => { if (t >= w[2] - 0.03) i = j; }); mark(i, "now");
+  } : null);
+  setWhole(false); mark(-1, "now");
+}
+
+async function runSentence() {
+  const my = ++token; lock(true); started = true; setPhase("listen");
+  const s = SENTENCES[index];
+  try {
+    stage("1 · Слушай предложение целиком");
+    await whole(my);
+    await sleep(900, my);
+    if (opt.bywords) {
+      $("tiles").classList.add("seq");
+      for (let i = 0; i < s.words.length; i++) {
+        const [w, k] = s.words[i];
+        stage("2 · Пиши по словам");
+        mark(i, "now"); markDone(i); setPhase("listen");
+        if (opt.capital && NAMES.has(w)) { await play("cue_capital", my); await sleep(250, my); }
+        await play("w_" + k, my);
+        setPhase("write");
+        await sleep(1000 + opt.perLetter * 1000 * w.length, my);
+      }
+      mark(-1, "now"); markDone(s.words.length);
+      if (opt.punct) { setPhase("listen"); markSign(true); await play(s.sign === "?" ? "punct_question" : "punct_period", my); markSign(false); setPhase("write"); await sleep(1500, my); }
+      $("tiles").classList.remove("seq"); markDone(0);
+    }
+    if (opt.reread) { setPhase("listen"); stage("3 · Проверь: предложение ещё раз"); await whole(my); }
+    setPhase("write");
+    stage("Можно нажать на круг или на любое слово — послушать ещё раз");
+  } catch (e) { if (e !== "stop") throw e; return; }
+  lock(false); render();
+}
+
+async function tapWord(i) {
+  if (running || !canRepeat()) return;
+  used++; const my = ++token; lock(true); render(); lock(true);
+  const [w, k] = SENTENCES[index].words[i];
+  try {
+    setPhase("listen"); mark(i, "now");
+    if (opt.capital && NAMES.has(w)) { await play("cue_capital", my); await sleep(250, my); }
+    await play("w_" + k, my);
+    mark(-1, "now"); setPhase("write");
+  } catch (e) { if (e !== "stop") throw e; return; }
+  lock(false); render();
+}
+
+$("diktor").onclick = async () => {
+  if (running) return;
+  if (!started) { runSentence(); return; }
+  if (!canRepeat()) return;
+  used++; const my = ++token; lock(true); render(); lock(true);
+  try { setPhase("listen"); await whole(my); setPhase("write"); } catch (e) { if (e !== "stop") throw e; return; }
+  lock(false); render();
+};
+$("next").onclick = () => {
+  if (running) return;
+  if (index + 1 >= SENTENCES.length) { index = 0; } else index++;
+  used = 0; started = false; render(); runSentence();
+};
+
+document.querySelectorAll(".toggle").forEach((t) => t.onclick = () => { opt[t.dataset.k] = !opt[t.dataset.k]; t.classList.toggle("on", opt[t.dataset.k]); if (!running) render(); });
+for (const id of ["width", "limit"]) $(id).querySelectorAll("button").forEach((b) => b.onclick = () => {
+  $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  opt[id] = id === "limit" && b.dataset.v !== "inf" ? +b.dataset.v : b.dataset.v; if (!running) render();
+});
+$("perLetter").oninput = (e) => { opt.perLetter = +e.target.value; $("perLetterV").textContent = String(opt.perLetter).replace(".", ",") + " с"; };
+render();
+</script>
+</body>
+</html>
