@@ -3,7 +3,7 @@ import { generateLetterTasks } from "../../../handwriting/letters/lettersEngine.
 import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY } from "../../../handwriting/dictationAudio.js";
 import { cardLetters, topicAlphabet } from "./alphabet.js";
 import { buildGlyphMap } from "./pageTask.js";
-import { filterByTags } from "@/shared/utils/tagFilter";
+import { selectByTags } from "@/shared/utils/tagFilter";
 import { deckLanguages, languageView, pickLanguage, pickStyle } from "./languages.js";
 
 // `propis2`. The constructor is the topic's home screen (src/features/propis2), its session only hands the renderer one "page" task.
@@ -60,9 +60,8 @@ function dictationTask(topicRecord, sessionParams, mode) {
   const syllablesOn = level === "words" && sessionParams?.syllables !== false;
   if (level === "words") {
     // the tag cloud (`wordTags`, 2026-12-11): only the words of the picked tags; fewer words than «Максимум в диктанте» — a shorter dictation
-    // and without the words taken out one by one («Слова», `wordExcluded`, kept whatever the tags are)
-    const excluded = new Set(sessionParams?.wordExcluded ?? []);
-    const words = filterByTags(topicRecord?.words ?? [], mode?.params?.wordTags?.groups, sessionParams?.wordTags ?? null).filter((w) => !excluded.has(w.id));
+    // minus the words taken out by hand, plus the words added by hand («Слова»: `wordExcluded`, `wordIncluded`, kept whatever the tags are)
+    const words = selectByTags(topicRecord?.words ?? [], mode?.params?.wordTags?.groups, sessionParams?.wordTags ?? null, sessionParams?.wordExcluded, sessionParams?.wordIncluded);
     pool = words.map((w) => ({ key: wordDictationKey(w), display: w.word, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
   } else if (level === "texts") {
     pool = (topicRecord?.texts ?? []).map((t) => ({

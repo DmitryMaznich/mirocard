@@ -79,7 +79,7 @@ import DictationNumbersParam from "./DictationNumbersParam.jsx";
 import TopicLinkScreen from "./TopicLinkScreen.jsx";
 import { regroupActions, regroupAnyOn, resolveOperands, resolveRegroup, toggleRegroup } from "@/topics/renderers/column_addition/engine.js";
 import { resolveDictationParams } from "@/topics/renderers/addition_subtraction/dictation.js";
-import { filterByTags } from "@/shared/utils/tagFilter";
+import { selectByTags, toggleWord } from "@/shared/utils/tagFilter";
 
 // `showWhen: { key: value }` — or a list of values, any of which shows the setting
 // («Перенос» for «+» and «любой»: `{ operation: ["add", "mixed"] }`)
@@ -917,33 +917,67 @@ function CheckBlock({ title, items }) {
   );
 }
 
-// `tag_cloud` (propis2 word dictation, 2026-12-11): the tags of `topicRecord[def.source]` items in groups, all on by default (value
-// null); a tap toggles a tag, «Снять все» starts from none. The count of the items the picked tags let through (filterByTags) is shown
-// live; a tag no item has is not shown.
-function TagCloudParam({ label, groups, items, value, onChange, info, onShowInfo, excluded = [] }) {
+// `tag_cloud` + `item_picker` (propis2 word dictation; owner 2026-12-11, 2026-12-17) pick one set of words together. A tag is a filter
+// (all on by default = null; within a group tags add up, groups narrow each other, filterByTags); the word list holds every word, and a
+// tap on a word takes it out of or adds it to what the tags let through (`excludeParam` / `includeParam`, kept when the tags change).
+// A tag shows how many of its words are picked (all: «35», some: «7/35»). «Все» / «Снять все» in either accordion reset all three.
+// Both fold to one line.
+function useWordSelection(def, params, setParams, mode, topicRecord) {
+  const tagKey = def.type === "tag_cloud" ? def.key : def.tagsParam;
+  const tagDef = mode.params?.[tagKey] ?? {};
+  const exKey = tagDef.excludeParam;
+  const incKey = tagDef.includeParam;
+  const words = topicRecord?.[tagDef.source] ?? [];
+  const state = {
+    words,
+    groups: tagDef.groups ?? [],
+    selected: params[tagKey] ?? tagDef.default ?? null,
+    excluded: exKey ? params[exKey] ?? [] : [],
+    included: incKey ? params[incKey] ?? [] : [],
+  };
+  const picked = new Set(selectByTags(words, state.groups, state.selected, state.excluded, state.included).map((w) => w.id));
+  const patch = (next) => setParams((p) => ({
+    ...p,
+    ...("selected" in next ? { [tagKey]: next.selected } : {}),
+    ...(exKey && "excluded" in next ? { [exKey]: next.excluded } : {}),
+    ...(incKey && "included" in next ? { [incKey]: next.included } : {}),
+  }));
+  return {
+    ...state,
+    picked,
+    setTags: (selected) => patch({ selected }),
+    toggleWord: (id) => patch(toggleWord(id, state)),
+    all: () => patch({ selected: null, excluded: [], included: [] }),
+    none: () => patch({ selected: [], excluded: [], included: [] }),
+  };
+}
+
+function TagCloudParam({ label, sel, info, onShowInfo }) {
   const { t: tr } = useUiTranslation();
-  // an accordion (owner, 2026-12-11): folded to one line with what is picked and how many words match, opened only to change it
   const [open, setOpen] = useState(false);
+  const { groups, words, selected: value, picked } = sel;
   const allIds = groups.flatMap((g) => g.tags.map((t) => t.id));
-  const picked = new Set(value ?? allIds);
-  const off = new Set(excluded); // words taken out one by one (`item_picker`) do not count
-  const count = filterByTags(items, groups, value).filter((item) => !off.has(item.id)).length;
+  const on = new Set(value ?? allIds);
   const used = new Map();
-  for (const item of items) for (const id of item.tags ?? []) used.set(id, (used.get(id) ?? 0) + 1);
+  const got = new Map();
+  for (const w of words) for (const id of w.tags ?? []) {
+    used.set(id, (used.get(id) ?? 0) + 1);
+    if (picked.has(w.id)) got.set(id, (got.get(id) ?? 0) + 1);
+  }
   const toggle = (id) => {
-    const next = picked.has(id) ? [...picked].filter((x) => x !== id) : [...picked, id];
-    onChange(next.length === allIds.length ? null : allIds.filter((x) => next.includes(x)));
+    const next = on.has(id) ? [...on].filter((x) => x !== id) : [...on, id];
+    sel.setTags(next.length === allIds.length ? null : allIds.filter((x) => next.includes(x)));
   };
   const labelOf = new Map(groups.flatMap((g) => g.tags.map((t) => [t.id, setupText(t.label)])));
-  const pickedLabels = (value ?? []).map((id) => labelOf.get(id)).filter(Boolean);
+  const onLabels = (value ?? []).map((id) => labelOf.get(id)).filter(Boolean);
   const summary = value == null ? tr("setup.tagsAllPicked")
     : !value.length ? tr("setup.tagsNonePicked")
-    : pickedLabels.length > 4 ? `${pickedLabels.slice(0, 4).join(", ")} …` : pickedLabels.join(", ");
+    : onLabels.length > 4 ? `${onLabels.slice(0, 4).join(", ")} …` : onLabels.join(", ");
   return (
     <div className={`param-row param-row--block param-tag-cloud${open ? " param-tag-cloud--open" : ""}`}>
       <div className="param-tag-cloud__head">
         <ParamLabel label={label} info={info} onShowInfo={onShowInfo} />
-        <span className="param-tag-cloud__count">{tr("setup.tagsMatching", { count })}</span>
+        <span className="param-tag-cloud__count">{tr("setup.tagsMatching", { count: picked.size })}</span>
       </div>
       <button type="button" className="param-tag-cloud__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className="param-tag-cloud__summary">{summary}</span>
@@ -952,8 +986,8 @@ function TagCloudParam({ label, groups, items, value, onChange, info, onShowInfo
       {open && (
         <>
           <div className="param-tag-cloud__actions">
-            <button type="button" className="link-btn" onClick={() => onChange(null)}>{tr("setup.tagsAll")}</button>
-            <button type="button" className="link-btn" onClick={() => onChange([])}>{tr("setup.tagsNone")}</button>
+            <button type="button" className="link-btn" onClick={sel.all}>{tr("setup.tagsAll")}</button>
+            <button type="button" className="link-btn" onClick={sel.none}>{tr("setup.tagsNone")}</button>
           </div>
           {groups.map((g) => {
             const tags = g.tags.filter((t) => used.has(t.id));
@@ -962,11 +996,17 @@ function TagCloudParam({ label, groups, items, value, onChange, info, onShowInfo
               <div key={g.id} className="param-tag-cloud__group">
                 <div className="param-tag-cloud__group-label">{setupText(g.label)}</div>
                 <div className="param-tag-cloud__tags">
-                  {tags.map((t) => (
-                    <button key={t.id} type="button" aria-pressed={picked.has(t.id)} className={`param-tag${picked.has(t.id) ? " param-tag--on" : ""}`} onClick={() => toggle(t.id)}>
-                      {setupText(t.label)}<span className="param-tag__n">{used.get(t.id)}</span>
-                    </button>
-                  ))}
+                  {tags.map((t) => {
+                    const total = used.get(t.id);
+                    const n = got.get(t.id) ?? 0;
+                    // a switched-on tag shows any shortfall, «0/35» too; a switched-off one only words added by hand
+                    const partial = n < total && (on.has(t.id) || n > 0);
+                    return (
+                      <button key={t.id} type="button" aria-pressed={on.has(t.id)} className={`param-tag${on.has(t.id) ? " param-tag--on" : ""}${partial ? " param-tag--partial" : ""}`} onClick={() => toggle(t.id)}>
+                        {setupText(t.label)}<span className="param-tag__n">{partial ? `${n}/${total}` : total}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -977,24 +1017,15 @@ function TagCloudParam({ label, groups, items, value, onChange, info, onShowInfo
   );
 }
 
-// `item_picker` (propis2 word dictation, 2026-12-11): the items the tag cloud (`def.tagsParam`) lets through, as chips under their first
-// letter, all on; a tap takes one out (or back). The value is the list of ids taken out, kept whatever the tags are later: a word taken
-// out stays out of every set until it is put back. Folded like the cloud.
-function ItemPickerParam({ label, items, value, onChange, info, onShowInfo }) {
+function ItemPickerParam({ label, sel, labelField, info, onShowInfo }) {
   const { t: tr } = useUiTranslation();
   const [open, setOpen] = useState(false);
-  const off = new Set(value ?? []);
-  const onCount = items.filter((item) => !off.has(item.id)).length;
-  const toggle = (id) => onChange(off.has(id) ? [...off].filter((x) => x !== id) : [...off, id]);
-  const setAll = (on) => {
-    const ids = new Set(items.map((item) => item.id));
-    onChange(on ? [...off].filter((x) => !ids.has(x)) : [...new Set([...off, ...ids])]);
-  };
+  const { words, picked } = sel;
   const byLetter = new Map();
-  for (const item of [...items].sort((a, b) => a.label.localeCompare(b.label, "ru"))) {
-    const letter = item.label[0].toUpperCase();
+  for (const w of [...words].sort((a, b) => String(a[labelField]).localeCompare(String(b[labelField]), "ru"))) {
+    const letter = String(w[labelField])[0].toUpperCase();
     if (!byLetter.has(letter)) byLetter.set(letter, []);
-    byLetter.get(letter).push(item);
+    byLetter.get(letter).push(w);
   }
   return (
     <div className={`param-row param-row--block param-tag-cloud${open ? " param-tag-cloud--open" : ""}`}>
@@ -1002,22 +1033,22 @@ function ItemPickerParam({ label, items, value, onChange, info, onShowInfo }) {
         <ParamLabel label={label} info={info} onShowInfo={onShowInfo} />
       </div>
       <button type="button" className="param-tag-cloud__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className="param-tag-cloud__summary">{onCount === items.length ? tr("setup.itemsAll", { count: items.length }) : tr("setup.itemsSome", { on: onCount, count: items.length })}</span>
+        <span className="param-tag-cloud__summary">{picked.size === words.length ? tr("setup.itemsAll", { count: words.length }) : tr("setup.itemsSome", { on: picked.size, count: words.length })}</span>
         <span className="param-tag-cloud__chevron" aria-hidden="true" />
       </button>
       {open && (
         <>
           <div className="param-tag-cloud__actions">
-            <button type="button" className="link-btn" onClick={() => setAll(true)}>{tr("setup.tagsAll")}</button>
-            <button type="button" className="link-btn" onClick={() => setAll(false)}>{tr("setup.tagsNone")}</button>
+            <button type="button" className="link-btn" onClick={sel.all}>{tr("setup.tagsAll")}</button>
+            <button type="button" className="link-btn" onClick={sel.none}>{tr("setup.tagsNone")}</button>
           </div>
           {[...byLetter].map(([letter, list]) => (
             <div key={letter} className="param-item-picker__letter">
               <span className="param-item-picker__head" aria-hidden="true">{letter}</span>
               <div className="param-tag-cloud__tags">
-                {list.map((item) => (
-                  <button key={item.id} type="button" aria-pressed={!off.has(item.id)} className={`param-tag${off.has(item.id) ? "" : " param-tag--on"}`} onClick={() => toggle(item.id)}>
-                    {item.label}
+                {list.map((w) => (
+                  <button key={w.id} type="button" aria-pressed={picked.has(w.id)} className={`param-tag${picked.has(w.id) ? " param-tag--on" : ""}`} onClick={() => sel.toggleWord(w.id)}>
+                    {w[labelField]}
                   </button>
                 ))}
               </div>
@@ -1027,6 +1058,16 @@ function ItemPickerParam({ label, items, value, onChange, info, onShowInfo }) {
       )}
     </div>
   );
+}
+
+// Wrappers: a hook may not be called inside the params loop's conditional branches.
+function WordTagsParam({ def, params, setParams, mode, topicRecord, ...rest }) {
+  const sel = useWordSelection(def, params, setParams, mode, topicRecord);
+  return <TagCloudParam sel={sel} {...rest} />;
+}
+function WordPickerParam({ def, params, setParams, mode, topicRecord, ...rest }) {
+  const sel = useWordSelection(def, params, setParams, mode, topicRecord);
+  return <ItemPickerParam sel={sel} labelField={def.labelField ?? "label"} {...rest} />;
 }
 
 // Two-segment switch: left side is a text label (the "off" state), right side is a
@@ -2540,32 +2581,17 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
               />
             );
           }
-          if (def.type === "tag_cloud") {
+          if (def.type === "tag_cloud" || def.type === "item_picker") {
+            const Param = def.type === "tag_cloud" ? WordTagsParam : WordPickerParam;
             return (
-              <TagCloudParam
+              <Param
                 key={key}
+                def={{ ...def, key }}
+                params={params}
+                setParams={setParams}
+                mode={mode}
+                topicRecord={topicRecord}
                 label={setupText(def.label) || key}
-                groups={def.groups ?? []}
-                items={topicRecord?.[def.source] ?? []}
-                value={params[key] ?? def.default ?? null}
-                excluded={def.excludeParam ? params[def.excludeParam] ?? [] : []}
-                onChange={(v) => setParams((p) => ({ ...p, [key]: v }))}
-                info={setupInfo(def.info)}
-                onShowInfo={setActiveInfo}
-              />
-            );
-          }
-          if (def.type === "item_picker") {
-            const tagDef = mode.params?.[def.tagsParam];
-            const source = topicRecord?.[def.source] ?? [];
-            const passed = tagDef ? filterByTags(source, tagDef.groups, params[def.tagsParam] ?? tagDef.default ?? null) : source;
-            return (
-              <ItemPickerParam
-                key={key}
-                label={setupText(def.label) || key}
-                items={passed.map((item) => ({ id: item.id, label: item[def.labelField ?? "label"] }))}
-                value={params[key] ?? def.default ?? []}
-                onChange={(v) => setParams((p) => ({ ...p, [key]: v }))}
                 info={setupInfo(def.info)}
                 onShowInfo={setActiveInfo}
               />
