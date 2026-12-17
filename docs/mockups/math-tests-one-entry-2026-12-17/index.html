@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Листы по математике: один вход, экран листа — макет</title>
+<style>
+  :root { --ink:#28323c; --muted:#6b7a77; --teal:#4a9b8f; --teal-d:#2a6b60; --teal-s:#e5f2ef; --line:#d9e2df; --strip:#f3efe6; --head:#1f3a34; --orange:#f4a340; --red:#c2410c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 16px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #faf8f3; }
+  .screen { display: none; flex-direction: column; height: 100vh; }
+  .screen.on { display: flex; }
+  header { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--head); color: #fff; }
+  header h1 { flex: 1; margin: 0; font-size: 19px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hbtn { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; }
+  /* home */
+  .drafts { flex: 0 0 auto; padding: 10px 14px; background: #fff7e8; border-bottom: 1px solid #f0e1c2; display: flex; gap: 10px; overflow-x: auto; }
+  .drafts b.cap { flex: 0 0 auto; align-self: center; font-size: 13px; color: #9a6a1d; }
+  .draft { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border-radius: 12px; background: #fff; border: 1.5px solid #f0d9ab; }
+  .draft span { font-size: 14px; }
+  .draft small { display: block; color: var(--muted); font-size: 12px; }
+  .draft button { height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: var(--orange); color: #fff; font-weight: 900; cursor: pointer; }
+  .tabs { flex: 0 0 auto; display: flex; gap: 6px; padding: 12px 14px; background: var(--strip); border-bottom: 1px solid var(--line); }
+  .tabs button { min-height: 46px; padding: 0 18px; border-radius: 14px; border: 2px solid #cfdcd9; background: #fff; font: inherit; font-weight: 900; color: #3f4b48; cursor: pointer; }
+  .tabs button.on { background: var(--teal); border-color: var(--teal-d); color: #fff; box-shadow: 0 3px 0 var(--teal-d); }
+  .tabs i { font-style: normal; font-size: 13px; opacity: .75; margin-left: 4px; }
+  .body { flex: 1 1 auto; overflow-y: auto; padding: 16px 14px 24px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  @media (max-width: 520px) { .cards { grid-template-columns: 1fr 1fr; gap: 12px; } .tabs button { flex: 1; padding: 0 8px; } }
+  .card { border: 1.5px solid #d6e0dd; border-radius: 16px; background: #fff; padding: 10px; cursor: pointer; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px #0001; }
+  .card:hover { border-color: var(--teal); }
+  .card .t { font-weight: 900; font-size: 15px; }
+  .card .m { font-size: 12.5px; color: var(--muted); }
+  .card .m b { color: var(--teal-d); }
+  .card .tag { align-self: flex-start; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 8px; background: #fff1d6; color: #9a6a1d; }
+  .card--new { align-items: center; justify-content: center; border: 2px dashed #b9d3cd; color: var(--teal-d); font-weight: 900; min-height: 200px; background: #fbfdfc; }
+  .card--new span { font-size: 40px; line-height: 1; }
+  /* a sheet thumbnail */
+  .thumb { aspect-ratio: 210 / 297; border-radius: 6px; background: #fff linear-gradient(#e6eef5 1px, transparent 1px) 0 0 / 7px 7px, #fff; box-shadow: inset 0 0 0 1px #e3e8ea; padding: 10% 8%; font-family: "Segoe Print", "Comic Sans MS", cursive; font-size: 8px; color: #333; overflow: hidden; }
+  .thumb .tt { font-family: system-ui; font-weight: 900; font-size: 8.5px; margin-bottom: 6px; }
+  .thumb .bl { border: 1px solid #9aa; border-radius: 3px; padding: 3px 4px; margin-bottom: 5px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px 4px; }
+  /* sheet screen */
+  .sheet { flex: 1 1 auto; min-height: 0; display: flex; }
+  .pages { flex: 1 1 auto; overflow-y: auto; padding: 18px; background: #e9e4d8; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .page { width: min(100%, 520px); aspect-ratio: 210/297; background: #fff linear-gradient(#e6eef5 1px, transparent 1px) 0 0 / 13px 13px; box-shadow: 0 2px 8px #0002; padding: 6% 7%; font-family: "Segoe Print", "Comic Sans MS", cursive; font-size: 15px; }
+  .page .tt { font-family: system-ui; font-weight: 900; font-size: 17px; margin-bottom: 4px; }
+  .page .nm { font-family: system-ui; font-size: 11px; color: #777; margin-bottom: 12px; }
+  .page .bl { border: 1.5px solid #6e7b7a; border-radius: 8px; padding: 8px 10px 10px; margin-bottom: 12px; }
+  .page .bl h4 { margin: 0 0 6px; font-family: system-ui; font-size: 11px; }
+  .page .ex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; }
+  .side { flex: 0 0 360px; border-left: 1px solid var(--line); background: #fff; display: flex; flex-direction: column; }
+  .side-in { flex: 1 1 auto; overflow-y: auto; padding: 16px; }
+  .side h2 { margin: 0 0 4px; font-size: 20px; }
+  .meta { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+  .meta b { color: var(--teal-d); }
+  .set { border-radius: 14px; background: var(--teal-s); padding: 12px; margin-bottom: 14px; }
+  .set .lbl { font-size: 12.5px; font-weight: 800; color: var(--teal-d); margin: 0 0 6px; }
+  .set .who { font-size: 12px; color: var(--muted); margin: -2px 0 10px; }
+  .seg { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
+  .seg button { flex: 1 1 auto; min-height: 38px; padding: 0 8px; border-radius: 10px; border: 1.5px solid #cfdcd9; background: #fff; font: inherit; font-size: 13.5px; font-weight: 800; color: #3f4b48; cursor: pointer; }
+  .seg button.on { background: var(--teal); border-color: var(--teal-d); color: #fff; }
+  .go { flex: 0 0 auto; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: #fff; }
+  .solve { width: 100%; min-height: 56px; border-radius: 16px; border: 2px solid var(--teal-d); background: var(--teal); color: #fff; font: inherit; font-size: 19px; font-weight: 900; box-shadow: 0 3px 0 var(--teal-d); cursor: pointer; }
+  .acts { display: flex; gap: 8px; margin-top: 10px; }
+  .act { flex: 1; min-height: 46px; border-radius: 13px; border: 2px solid var(--teal-d); background: #fff; color: var(--teal-d); font: inherit; font-weight: 900; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .lock { font-size: 13px; opacity: .7; }
+  .acts--top { margin: 0 0 10px; }
+  .fresh { display: block; margin: 8px auto 0; border: 0; background: none; font: inherit; font-size: 13px; color: #3b6fd8; text-decoration: underline; cursor: pointer; }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .menu { position: absolute; right: 14px; top: 58px; width: 230px; background: #fff; border-radius: 14px; box-shadow: 0 8px 24px #0003; padding: 6px; z-index: 5; display: none; }
+  .menu.on { display: block; }
+  .menu button { width: 100%; min-height: 44px; text-align: left; padding: 0 12px; border: 0; border-radius: 10px; background: none; font: inherit; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .menu button:hover { background: #f4f1ea; }
+  .menu .del { color: var(--red); }
+  @media (max-width: 760px) {
+    .sheet { flex-direction: column; }
+    .pages { flex: 0 0 auto; max-height: 38vh; padding: 12px; }
+    .page { width: 72%; font-size: 9px; }
+    .page .tt { font-size: 11px; } .page .bl { padding: 5px 6px 6px; margin-bottom: 6px; } .page .bl h4 { font-size: 8px; }
+    .side { flex: 1 1 auto; min-height: 0; border-left: 0; border-top: 1px solid var(--line); }
+  }
+  /* PIN */
+  .pin { position: fixed; inset: 0; background: #0006; display: none; align-items: center; justify-content: center; z-index: 9; }
+  .pin.on { display: flex; }
+  .pin-box { width: 300px; background: #fff; border-radius: 18px; padding: 18px; text-align: center; }
+  .pin-box h3 { margin: 0 0 4px; }
+  .pin-box p { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+  .dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 14px; }
+  .dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--teal-d); }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .keys button { min-height: 50px; border-radius: 12px; border: 0; background: #f4f1ea; font: inherit; font-size: 20px; font-weight: 900; }
+  .rel { position: relative; }
+</style>
+</head>
+<body>
+
+<!-- ========== HOME ========== -->
+<section class="screen on" id="home">
+  <header><button class="hbtn" aria-label="Назад">←</button><h1>Листы по математике</h1></header>
+  <div class="drafts">
+    <b class="cap">Не дорешано</b>
+    <div class="draft"><span>Каждый день А<small>заполнено 24 из 42</small></span><button onclick="go('sheet')">Продолжить</button></div>
+    <div class="draft"><span>Столбик до 100<small>проверено, есть ошибки</small></span><button onclick="go('sheet')">Продолжить</button></div>
+  </div>
+  <div class="tabs"><button class="on">Мои листы<i>5</i></button><button>Готовые<i>24</i></button></div>
+  <div class="body">
+    <div class="cards">
+      <button class="card card--new"><span>＋</span>Новый лист</button>
+      <button class="card" onclick="go('sheet')">
+        <div class="thumb"><div class="tt">Каждый день А</div><div class="bl"><span>85−73=</span><span>14+31=</span><span>84−33=</span></div><div class="bl"><span>85+7=</span><span>46−8=</span><span>43+7=</span><span>51−8=</span><span>58+3=</span><span>61−9=</span></div><div class="bl"><span>540+420=</span><span>80+830=</span></div></div>
+        <span class="t">Каждый день А</span><span class="m">решено <b>38 из 42</b> · вчера</span><span class="tag">не дорешан</span>
+      </button>
+      <button class="card" onclick="go('sheet')">
+        <div class="thumb"><div class="tt">Столбик до 100</div><div class="bl"><span>47+38</span><span>56−29</span><span>63+18</span><span>72−45</span></div></div>
+        <span class="t">Столбик до 100</span><span class="m">решено <b>9 из 12</b> · 14 дек</span>
+      </button>
+      <button class="card" onclick="go('sheet')">
+        <div class="thumb"><div class="tt">Сравни числа</div><div class="bl"><span>47○45</span><span>36○63</span><span>80○79</span></div></div>
+        <span class="t">Сравни числа</span><span class="m">ещё не решали</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SHEET ========== -->
+<section class="screen rel" id="sheet">
+  <header><button class="hbtn" aria-label="Назад" onclick="go('home')">←</button><h1>Каждый день А</h1><button class="hbtn" aria-label="Ещё" onclick="document.getElementById('menu').classList.toggle('on')">⋯</button></header>
+  <div class="menu" id="menu">
+    <button>Копия</button>
+    <button>Решено на бумаге</button>
+    <button class="del" onclick="pin()">Удалить <span class="lock">🔒</span></button>
+  </div>
+  <div class="sheet">
+    <div class="pages">
+      <div class="page">
+        <div class="tt">Каждый день А</div><div class="nm">Имя ____________________ Дата _______</div>
+        <div class="bl"><h4>① Разминка</h4><div class="ex"><span>85 − 73 =</span><span>14 + 31 =</span><span>84 − 33 =</span></div></div>
+        <div class="bl"><h4>② Через десяток</h4><div class="ex"><span>85 + 7 =</span><span>46 − 8 =</span><span>43 + 7 =</span><span>51 − 8 =</span><span>58 + 3 =</span><span>61 − 9 =</span><span>68 + 6 =</span><span>81 − 8 =</span><span>63 + 9 =</span></div></div>
+        <div class="bl"><h4>③ Круглые числа</h4><div class="ex"><span>540 + 420 =</span><span>80 + 830 =</span><span>610 − 350 =</span></div></div>
+        <div class="bl"><h4>④ Минус один</h4><div class="ex"><span>300 − 1 =</span><span>900 − 1 =</span><span>800 − 1 =</span></div></div>
+      </div>
+      <div class="page"><div class="tt">Страница 2</div></div>
+    </div>
+    <div class="side">
+      <div class="side-in">
+        <h2>Каждый день А</h2>
+        <div class="meta">2 страницы · 10 блоков · 42 примера<br>последний раз: <b>38 из 42</b> с первого раза, вчера</div>
+        <div class="set">
+          <p class="lbl">Проверка</p>
+          <div class="seg"><button class="on">сразу</button><button>после блока</button><button>в конце</button></div>
+          <p class="lbl">Видео — если верно с первого раза</p>
+          <div class="seg"><button>от 70%</button><button>от 80%</button><button class="on">от 90%</button><button>всё</button></div>
+          <p class="who">Для ученика, на всех листах</p>
+        </div>
+        <p class="note">У готового листа «Изменить» делает копию в «Мои листы» при первой правке.</p>
+      </div>
+      <div class="go">
+        <div class="acts acts--top">
+          <button class="act" onclick="pin()">✎ Изменить <span class="lock">🔒</span></button>
+          <button class="act">PDF</button>
+        </div>
+        <button class="solve">Продолжить решать <small style="font-weight:700;opacity:.85">· 24 из 42</small></button>
+        <button class="fresh">начать заново, с новыми числами</button>
+      </div>
+    </div>
+  </div>
+  <div class="pin" id="pin" onclick="if(event.target===this)this.classList.remove('on')">
+    <div class="pin-box"><h3>Для взрослого</h3><p>Изменить или удалить лист — введите PIN</p><div class="dots"><i></i><i></i><i></i><i></i></div>
+      <div class="keys"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button></button><button>0</button><button>⌫</button></div></div>
+  </div>
+</section>
+
+<script>
+function go(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); document.getElementById('menu').classList.remove('on'); }
+function pin() { document.getElementById('menu').classList.remove('on'); document.getElementById('pin').classList.add('on'); }
+</script>
+</body>
+</html>
