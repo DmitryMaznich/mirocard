@@ -110,6 +110,16 @@ Sanity-check the rebuilt ZIP actually contains your change before pushing: `unzi
 
 **The ZIP only contains the renderer's own entry graph — not `engine.js` if nothing else in the renderer imports it.** `tools/<id>/build.mjs` bundles exactly `src/topics/renderers/<id>/index.jsx` and whatever it transitively imports (the `*.jsx`/`.css` UI). Task *generation* (`engine.js`'s `generateTasks`) is registered separately in `src/topics/renderers/engineRegistry.js` and runs from the **main app bundle** via `ENGINE_REGISTRY`, regardless of which renderer ZIP is installed — `index.jsx` typically doesn't import its own topic's `engine.js` at all (the task object arrives as a prop, already built). So a change confined to `engine.js` (or a data module only `engine.js` imports, e.g. `comparison`'s `realLifeScenes.js`) needs **only** the normal `package.json` version bump + push — no deck-zip rebuild, and rebuilding one anyway just re-packages identical renderer code under a new, misleading version number. Only rebuild the zip when the change actually touches a file the renderer's `index.jsx` imports (its own `*.jsx`/`.css`). Confirmed 2026-08-28: `unzip`-inspecting `tools/comparison/dist/renderer` after adding scenes to `realLifeScenes.js` showed zero trace of the new data — expected, not a bug, because `CompareRealLife.jsx` never imports `engine.js`.
 
+### CI (GitHub Actions) — keep `main` green
+
+Every push to `main` runs `.github/workflows/ci.yml`; a failure emails the owner after every push. It was red from 2026-12-01 to 2026-12-17 for three avoidable reasons — check these before pushing:
+
+- **A topic with catalog status `release` needs a goal on every mode** (`methodology.goal` or `ui.goal`, > 20 chars) — `src/topics/releaseTopicCopy.test.js`. Opening a topic to all (or adding a mode to an open one) without goals breaks CI.
+- **After editing `src/topics/releaseTopicCopy.js`, re-sync the deck ZIPs:** `node scripts/sync-release-topic-copy.mjs --write` (patches only `topic.json`, bumps the deck's patch version and the catalog); then `git rm` the old ZIPs, fix tests that read them by filename, update `backend/generated/topic-inventory.json`. `--check` lists stale decks.
+- **UI dictionaries: `ru` and `sl` must have the same keys** (`tests/localization/ui-language.test.mjs`) — for plurals write all five forms `_one _two _few _many _other` in both, even the ones a language never uses.
+
+Before pushing run `npx vitest run` and `node tests/localization/ui-language.test.mjs`. Check the run: `gh api "repos/DmitryMaznich/mirocard/actions/runs?per_page=1&branch=main"`.
+
 ### Docker image (Railway)
 
 `Dockerfile` is two-stage: the build stage installs everything and runs `npm run build`; the final image gets only `dist/`, `backend/` (with its own `node_modules`), `scripts/`, `src/` and `package.json` — exactly what `node backend/server.mjs` reads at runtime. If the backend starts importing or reading a file outside those paths, add it to the final stage or the server won't start on Railway. `.dockerignore` keeps `.git`, `docs/`, `landing/`, `test-fixtures/` etc. out of the build context; the git SHA comes from Railway's `RAILWAY_GIT_COMMIT_SHA` (`scripts/git-sha.mjs` falls back to it). A normal deploy pushes ~130 MB (mostly `dist/`), the whole image is ~580 MB including the Node base.
