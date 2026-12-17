@@ -8,6 +8,9 @@ import SheetSvg from "./SheetSvg.jsx";
 import RangeBar from "./RangeBar.jsx";
 import { layoutTest } from "./layout.js";
 import { IconRefresh } from "./icons";
+import { translateUi } from "../../../shared/i18n/uiLanguage.js";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
+import { sheetText } from "./sheetText.js";
 
 // «Пример» of «Листы по математике»: the mask editor (owner, 2026-11-30; the live prototype is
 // docs/mockups/math-tests-constructor-2026-11-30/index.html). The example is written on a notebook page
@@ -23,8 +26,9 @@ const TickIcon = () => (
 const R_MIN = 30;
 
 const REGROUP_NEXT = { none: "with", with: "any", any: "none" };
-const REGROUP_TIP = { none: "Без перехода через десяток", with: "Только с переходом через десяток", any: "Переход через десяток — как выпадет" };
-const PLACE = ["единицы", "десятки", "сотни", "тысячи"];
+// interface text: keys of src/shared/i18n/mathTestsMessages.js
+const REGROUP_TIP = { none: "mathTests.mask.regroupNone", with: "mathTests.mask.regroupWith", any: "mathTests.mask.regroupAny" };
+const PLACE = (i) => translateUi(`mathTests.mask.place${i}`);
 
 // an arc jumping over «10»: to the right for «+», to the left for «−», both ways for «±»
 function TenArc({ dir }) {
@@ -70,22 +74,23 @@ function CellInner({ c, lead }) {
 }
 // the span in words, over the bar
 function spanWords(lo, hi, low, single) {
-  if (lo === hi) return `только ${lo}`;
+  if (lo === hi) return translateUi("mathTests.mask.only", { n: lo });
   const zero = single && lo === 0;
-  if (lo === low && hi === 9) return zero ? "любая, и 0 тоже" : "любая";
-  if (hi === 9) return `${lo} и больше`;
-  if (lo === low) return `${hi} и меньше${zero ? ", и 0" : ""}`;
-  return `от ${lo} до ${hi}`;
+  if (lo === low && hi === 9) return translateUi(zero ? "mathTests.mask.anyZero" : "mathTests.mask.any");
+  if (hi === 9) return translateUi("mathTests.mask.andMore", { n: lo });
+  if (lo === low) return translateUi(zero ? "mathTests.mask.andLessZero" : "mathTests.mask.andLess", { n: hi });
+  return translateUi("mathTests.mask.fromTo", { lo, hi });
 }
 
 // how an example of this block looks: a few of them, large, right under the mask — a parent sees at once what a
 // change of the mask does (owner, 2026-12-09: the look of the example, not a piece of the sheet; the sheet is there)
 // «Другой пример» rolls other numbers for the sample only — the sheet keeps its own (a look at the kind, not a
 // change of the sheet)
-const FORM_OPTIONS = [["line", "строкой"], ["chain", "цепочкой"], ["column", "столбиком"]];
-const FORM_NO = { chain: "только для нескольких действий", column: "только для одного действия с ответом" };
-const COLS_OPTIONS = [["auto", "авто"], [1, "1"], [2, "2"], [3, "3"]]; // the chip draws a «columns» icon before it
+const FORM_OPTIONS = [["line", "mathTests.opt.line"], ["chain", "mathTests.opt.chain"], ["column", "mathTests.opt.column"]];
+const FORM_NO = { chain: "mathTests.mask.formChainOnly", column: "mathTests.mask.formColumnOnly" };
+const COLS_OPTIONS = [["auto", "mathTests.opt.auto"], [1, "1"], [2, "2"], [3, "3"]]; // the chip draws a «columns» icon before it
 function ExampleSamples({ preview, blockId, width, form, why, cols, onPatch }) {
+  const { t: tr } = useUiTranslation();
   const [salt, setSalt] = useState(0);
   const { test } = preview;
   const layout = useMemo(() => {
@@ -115,19 +120,19 @@ function ExampleSamples({ preview, blockId, width, form, why, cols, onPatch }) {
   return (
     <div className="mx-sample">
       <div className="mx-sample-h">
-        <span className="mx-sample-t">Вид примера</span>
+        <span className="mx-sample-t">{tr("mathTests.mask.view")}</span>
         <div className="mx-sample-ctl">
-          <label className="mx-pick" title={["Запись на листе", ...Object.entries(FORM_NO).filter(([v]) => why[v]).map(([v, t]) => `${FORM_OPTIONS.find((o) => o[0] === v)[1]} — ${t}`)].join(". ")}>
-            <select aria-label="Запись на листе" value={form} onChange={(e) => onPatch({ form: e.target.value })}>
-              {FORM_OPTIONS.map(([v, t]) => <option key={v} value={v} disabled={Boolean(why[v])} title={why[v] || undefined}>{t}</option>)}
+          <label className="mx-pick" title={[tr("mathTests.mask.form"), ...Object.entries(FORM_NO).filter(([v]) => why[v]).map(([v, t]) => `${tr(FORM_OPTIONS.find((o) => o[0] === v)[1])} — ${tr(t)}`)].join(". ")}>
+            <select aria-label={tr("mathTests.mask.form")} value={form} onChange={(e) => onPatch({ form: e.target.value })}>
+              {FORM_OPTIONS.map(([v, t]) => <option key={v} value={v} disabled={Boolean(why[v])} title={why[v] || undefined}>{tr(t)}</option>)}
             </select>
           </label>
-          <label className="mx-pick mx-pick--cols" title="Сколько столбцов примеров на листе">
-            <select aria-label="Столбцы" value={String(cols)} onChange={(e) => onPatch({ cols: e.target.value === "auto" ? "auto" : Number(e.target.value) })}>
-              {COLS_OPTIONS.map(([v, t]) => <option key={v} value={String(v)}>{t}</option>)}
+          <label className="mx-pick mx-pick--cols" title={tr("mathTests.mask.colsTip")}>
+            <select aria-label={tr("mathTests.mask.cols")} value={String(cols)} onChange={(e) => onPatch({ cols: e.target.value === "auto" ? "auto" : Number(e.target.value) })}>
+              {COLS_OPTIONS.map(([v, t]) => <option key={v} value={String(v)}>{v === "auto" ? tr(t) : t}</option>)}
             </select>
           </label>
-        <button type="button" className="mx-sample-more" onClick={() => setSalt((x) => x + 1)} title="Другой пример — только здесь, лист не меняется" aria-label="Другой пример"><IconRefresh /></button>
+        <button type="button" className="mx-sample-more" onClick={() => setSalt((x) => x + 1)} title={tr("mathTests.mask.anotherTip")} aria-label={tr("mathTests.mask.another")}><IconRefresh /></button>
         </div>
       </div>
       <div className="mx-sample-row">
@@ -139,7 +144,9 @@ function ExampleSamples({ preview, blockId, width, form, why, cols, onPatch }) {
   );
 }
 
-export default function MaskEditor({ block, onPatch, preview = null }) {
+// `lang` — the sheet's language: the names of the ready masks as they will be printed
+export default function MaskEditor({ block, onPatch, preview = null, lang = "ru" }) {
+  const { t: tr } = useUiTranslation();
   const boxRef = useRef(null);
   const [avail, setAvail] = useState(0);
   useLayoutEffect(() => {
@@ -194,7 +201,7 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
       const on = sel?.kind === "sign" && sel.row === i;
       items.push(
         <button key={`s${i}`} type="button" className={`mx-chip${isRel ? " mx-chip--rel" : ""}${isSeek(m, i) ? " mx-chip--seek" : ""}${on ? " is-sel" : ""}`}
-          style={{ left: R * 1.5, top: y }} onClick={() => setSel(on ? null : { kind: "sign", row: i })} aria-label={`Знак ${row.s}`}>
+          style={{ left: R * 1.5, top: y }} onClick={() => setSel(on ? null : { kind: "sign", row: i })} aria-label={tr("mathTests.mask.sign", { s: row.s })}>
           {isSeek(m, i) ? "?" : row.s}
         </button>,
       );
@@ -202,7 +209,7 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
         const mode = row.rg ?? "any";
         items.push(
           <button key={`r${i}`} type="button" className={`mx-rg mx-rg--${mode}`} style={{ left: R * 0.5 - R * 0.39, top: y }}
-            title={`${REGROUP_TIP[mode]} — нажмите, чтобы сменить`} aria-label={REGROUP_TIP[mode]}
+            title={tr("mathTests.mask.tapToChange", { tip: tr(REGROUP_TIP[mode]) })} aria-label={tr(REGROUP_TIP[mode])}
             onClick={() => { const rows = rowsCopy(); rows[i].rg = REGROUP_NEXT[mode]; set(rows); }}>
             <TenIcon dir={dirOf(row.s)} mode={mode} />
           </button>,
@@ -218,18 +225,18 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
     const grown = growRows(m, i);
     if (grown) {
       items.push(
-        <button key={`a${i}`} type="button" className="mx-cell mx-cell--add" style={{ left: (units - n) * R, top }} title="Добавить разряд" aria-label="Добавить разряд"
+        <button key={`a${i}`} type="button" className="mx-cell mx-cell--add" style={{ left: (units - n) * R, top }} title={tr("mathTests.mask.addPlace")} aria-label={tr("mathTests.mask.addPlace")}
           onClick={() => { set(grown); setSel({ kind: "cell", row: i, cell: 0 }); }} />,
       );
     }
     row.cells.forEach((c, j) => {
       const tooLong = lim[i] && n - j > maxLen;
-      if (tooLong) warns.push(`Число ${k + 1}: больше ${maxLen === 1 ? "одной цифры" : `${maxLen} цифр`} здесь быть не может — лишний разряд красный.`);
+      if (tooLong) warns.push(maxLen === 1 ? tr("mathTests.mask.tooLongOne", { no: k + 1 }) : tr("mathTests.mask.tooLong", { no: k + 1, max: maxLen }));
       const on = sel?.kind === "cell" && sel.row === i && sel.cell === j;
       items.push(
         <button key={`c${i}-${j}`} type="button" className={`mx-cell mx-cell--${cellClass(c)}${win ? " mx-cell--win" : ""}${tooLong ? " mx-cell--bad" : ""}${on ? " is-sel" : ""}`}
           style={{ left: (units - (n - 1 - j)) * R, top }} onClick={() => setSel(on ? null : { kind: "cell", row: i, cell: j })}
-          aria-label={`Число ${k + 1}, ${PLACE[n - 1 - j]}`}>
+          aria-label={tr("mathTests.mask.cellOf", { no: k + 1, place: PLACE(n - 1 - j) })}>
           <CellInner c={c} lead={j === 0 && n > 1} />
         </button>,
       );
@@ -237,7 +244,7 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
     if ((rel === "=" || INEQ.has(rel)) && can.has(i)) {
       items.push(
         <button key={`t${i}`} type="button" className={`mx-tog${win ? " is-on" : ""}`} style={{ left: togCol * R + R / 2, top: top + R / 2 }}
-          title="Поле ввода: это число пишет ребёнок" aria-pressed={win} aria-label="Поле ввода: это число пишет ребёнок"
+          title={tr("mathTests.mask.window")} aria-pressed={win} aria-label={tr("mathTests.mask.window")}
           onClick={() => {
             let seeks;
             if (m.seeks.some((s) => m.rows[s].t === "sign")) seeks = [i];
@@ -249,8 +256,8 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
     }
   });
   const endY = (k + 2) * R;
-  items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title="Добавить знак и число" aria-label="Добавить знак и число" onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
-  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R + R / 2 - R * 0.9, width: R * 1.8, top: R * 0.25 }}>поле<br />ввода</span>);
+  items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title={tr("mathTests.mask.addSign")} aria-label={tr("mathTests.mask.addSign")} onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
+  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R + R / 2 - R * 0.9, width: R * 1.8, top: R * 0.25 }}>{tr("mathTests.mask.windowHead")}</span>);
 
   // ── the picker under the page ──
   let picker = null;
@@ -268,20 +275,20 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
     const canSeek = sel.kind === "sign" && rel === "=" && ACT.has(row.s);
     picker = (
       <div className="mx-picker">
-        <div className="mx-picker-t">{sel.kind === "add" ? "Следующий знак" : "Знак"}: + − ± (вперемешку) · = · ≶ (знак ставит ребёнок) · &gt; &lt; (знак дан, ребёнок пишет число){relUsed ? ". Знак = или ≶ в примере уже есть" : ""}</div>
+        <div className="mx-picker-t">{tr(sel.kind === "add" ? "mathTests.mask.nextSign" : "mathTests.mask.signWord")}: {tr("mathTests.mask.signHelp")}{relUsed ? tr("mathTests.mask.relUsed") : ""}</div>
         <div className="mx-tiles">
           {["+", "−", "±", "=", "≶", ">", "<"].map((g) => (
             <button key={g} type="button" className={`mx-tile mx-tile--sign${row?.s === g ? " is-on" : ""}`} disabled={REL.has(g) && relUsed} onClick={() => pickSign(g)}>{g}</button>
           ))}
-          {sel.kind === "sign" && <button type="button" className="mx-tile mx-tile--del" onClick={() => { set(rowsCopy().slice(0, sel.row), m.seeks.filter((s) => s < sel.row)); setSel(null); }}>убрать знак и всё ниже</button>}
+          {sel.kind === "sign" && <button type="button" className="mx-tile mx-tile--del" onClick={() => { set(rowsCopy().slice(0, sel.row), m.seeks.filter((s) => s < sel.row)); setSel(null); }}>{tr("mathTests.mask.dropSign")}</button>}
         </div>
         {canSeek && (
           <div className="mx-signseek">
             <button type="button" className={`mx-tile${isSeek(m, sel.row) ? " is-win" : ""}`}
               onClick={() => { const rows = rowsCopy(); const on = isSeek(m, sel.row); if (!on) rows[sel.row].s = "±"; set(rows, on ? [] : [sel.row]); }}>
-              ? ставит ребёнок
+              {tr("mathTests.mask.childSets")}
             </button>
-            <span>{isSeek(m, sel.row) ? "знак — поле ввода: + или − выпадает по очереди" : "знак пишет ребёнок"}</span>
+            <span>{tr(isSeek(m, sel.row) ? "mathTests.mask.signWindow" : "mathTests.mask.signChild")}</span>
           </div>
         )}
       </div>
@@ -302,16 +309,16 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
     const vals = rowValues(row);
     picker = (
       <div className="mx-picker mx-picker--cell">
-        <div className="mx-picker-t">{isSeek(m, sel.row) ? "Поле ввода" : `Число ${nth}`}, {PLACE[n - 1 - sel.cell]}{lead && hiLead < 9 ? ` — больше ${hiLead} здесь не бывает` : ""}</div>
+        <div className="mx-picker-t">{isSeek(m, sel.row) ? tr("mathTests.mask.windowCap") : tr("mathTests.mask.number", { no: nth })}, {PLACE(n - 1 - sel.cell)}{lead && hiLead < 9 ? tr("mathTests.mask.notHere", { n: hiLead }) : ""}</div>
         <div className="mx-range-say">{spanWords(lo, hi, multiLead ? 1 : single ? 1 : 0, single)}</div>
         <RangeBar key={`${sel.row}-${sel.cell}`} lo={lo} hi={hi} min={low} max={lead ? hiLead : 9} onChange={(a, b) => putSpan(a, b)} />
         <div className="mx-tiles mx-range-chips">
-          <button type="button" className={`mx-tile${lo === (multiLead || single ? 1 : 0) && hi === Math.min(9, lead ? hiLead : 9) ? " is-on" : ""}`} onClick={() => putSpan(multiLead || single ? 1 : 0, 9)}>любая</button>
-          {multiLead && <button type="button" className={`mx-tile${isOpt ? " is-on" : ""}`} onClick={() => putSpan(lo, hi, !isOpt)}>или нет</button>}
-          {multiLead && <button type="button" className="mx-tile mx-tile--del" onClick={() => { const rows = rowsCopy(); rows[sel.row].cells.splice(sel.cell, 1); set(rows); setSel(null); }}>убрать разряд</button>}
+          <button type="button" className={`mx-tile${lo === (multiLead || single ? 1 : 0) && hi === Math.min(9, lead ? hiLead : 9) ? " is-on" : ""}`} onClick={() => putSpan(multiLead || single ? 1 : 0, 9)}>{tr("mathTests.mask.any")}</button>
+          {multiLead && <button type="button" className={`mx-tile${isOpt ? " is-on" : ""}`} onClick={() => putSpan(lo, hi, !isOpt)}>{tr("mathTests.mask.orNot")}</button>}
+          {multiLead && <button type="button" className="mx-tile mx-tile--del" onClick={() => { const rows = rowsCopy(); rows[sel.row].cells.splice(sel.cell, 1); set(rows); setSel(null); }}>{tr("mathTests.mask.dropPlace")}</button>}
         </div>
-        {vals.length > 0 && <div className="mx-range-vals">{isSeek(m, sel.row) ? "Ответ" : `Число ${nth}`} на листе: <b>{vals[0] === vals[vals.length - 1] ? vals[0] : `${vals[0]} … ${vals[vals.length - 1]}`}</b>{isOpt ? " (старшего разряда может не быть)" : ""}</div>}
-        <div className="mx-range-hint">{multiLead ? "0 в начале числа не бывает: если разряда может не быть — «или нет»." : single ? "Левый ползунок на 0 — в листе будут примеры с нулём." : "Тап по цифре — к ней едет ближайший ползунок, двойной тап — только эта цифра."}</div>
+        {vals.length > 0 && <div className="mx-range-vals">{isSeek(m, sel.row) ? tr("mathTests.mask.answer") : tr("mathTests.mask.number", { no: nth })} {tr("mathTests.mask.onSheet")} <b>{vals[0] === vals[vals.length - 1] ? vals[0] : `${vals[0]} … ${vals[vals.length - 1]}`}</b>{isOpt ? tr("mathTests.mask.mayLack") : ""}</div>}
+        <div className="mx-range-hint">{tr(multiLead ? "mathTests.mask.hintLead" : single ? "mathTests.mask.hintSingle" : "mathTests.mask.hintBar")}</div>
       </div>
     );
   }
@@ -320,14 +327,14 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
   return (
     <div className="mx" ref={boxRef}>
       <details className="mx-typical">
-        <summary>Типовые задачи <span>начать с готового примера</span></summary>
+        <summary>{tr("mathTests.mask.presets")} <span>{tr("mathTests.mask.presetsHint")}</span></summary>
         {PRESET_GROUPS.map((g) => (
         <div key={g.id} className="mx-presets">
-          <span className="mx-presets-g">{g.title}</span>
+          <span className="mx-presets-g">{sheetText(lang, g.title)}</span>
           {MASK_PRESETS.filter((p) => p.group === g.id).map((p) => (
             <button key={p.id} type="button" className={`mx-preset${block.preset === p.id ? " is-on" : ""}`}
               onClick={(e) => { const next = fixSeeks(normalizeMask(p.mask)); onPatch({ mask: next, form: p.form ?? "line", preset: p.id, label: p.title }); setSel(null); e.currentTarget.closest("details").open = false; }}>
-              <b>{p.title}</b><span>{p.sample}</span>
+              <b>{sheetText(lang, p.title)}</b><span>{p.form === "column" ? `${p.sample} ${tr("mathTests.opt.column")}` : p.sample}</span>
             </button>
           ))}
         </div>
@@ -344,37 +351,37 @@ export default function MaskEditor({ block, onPatch, preview = null }) {
         {picker}
         {preview && <ExampleSamples preview={preview} blockId={block.id} width={avail} form={form} why={why} cols={block.cols ?? "auto"} onPatch={onPatch} />}
         <details className="mx-legend" ref={legendRef}>
-          <summary><span>Обозначения</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win" /></span></summary>
+          <summary><span>{tr("mathTests.mask.legend")}</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win" /></span></summary>
           <div className="mx-lgd">
-            <h4>Клетка — цифра в разряде</h4>
+            <h4>{tr("mathTests.mask.lgCell")}</h4>
             <div className="mx-lgd-grid">
-              <div><i className="mx-m mx-m--any" /><span>любая<small>0 — не в начале числа и не само число</small></span></div>
-              <div><i className="mx-m mx-m--fix">7</i><span>только эта</span></div>
-              <div><i className="mx-m mx-m--lim"><b>≥</b>5</i><span>от и до<small>≥5 — 5 и больше, ≤3 — 3 и меньше, 3–7</small></span></div>
-              <div><i className="mx-m mx-m--opt" /><span>или нет<small>старший разряд — то есть, то нет</small></span></div>
-              <div><i className="mx-m mx-m--add" /><span>добавить разряд</span></div>
+              <div><i className="mx-m mx-m--any" /><span>{tr("mathTests.mask.lgAny")}<small>{tr("mathTests.mask.lgAnyNote")}</small></span></div>
+              <div><i className="mx-m mx-m--fix">7</i><span>{tr("mathTests.mask.lgFix")}</span></div>
+              <div><i className="mx-m mx-m--lim"><b>≥</b>5</i><span>{tr("mathTests.mask.lgRange")}<small>{tr("mathTests.mask.lgRangeNote")}</small></span></div>
+              <div><i className="mx-m mx-m--opt" /><span>{tr("mathTests.mask.lgOpt")}<small>{tr("mathTests.mask.lgOptNote")}</small></span></div>
+              <div><i className="mx-m mx-m--add" /><span>{tr("mathTests.mask.lgAdd")}</span></div>
             </div>
-            <h4>Знак</h4>
+            <h4>{tr("mathTests.mask.lgSign")}</h4>
             <div className="mx-lgd-grid">
-              <div><i className="mx-m mx-m--chip">±</i><span>действие<small>+ − или ± вперемешку</small></span></div>
-              <div><i className="mx-m mx-m--rel">=</i><span>отношение<small>= или ≶, одно на пример</small></span></div>
-              <div><i className="mx-m mx-m--addchip" /><span>добавить знак и число</span></div>
+              <div><i className="mx-m mx-m--chip">±</i><span>{tr("mathTests.mask.lgOp")}<small>{tr("mathTests.mask.lgOpNote")}</small></span></div>
+              <div><i className="mx-m mx-m--rel">=</i><span>{tr("mathTests.mask.lgRel")}<small>{tr("mathTests.mask.lgRelNote")}</small></span></div>
+              <div><i className="mx-m mx-m--addchip" /><span>{tr("mathTests.mask.lgAddSign")}</span></div>
               <div />
-              <div><i className="mx-m mx-rg mx-rg--none"><TenIcon /></i><span>без перехода<small>через десяток</small></span></div>
-              <div><i className="mx-m mx-rg mx-rg--with"><TenIcon /></i><span>с переходом<small>через десяток</small></span></div>
-              <div><i className="mx-m mx-rg mx-rg--any"><TenIcon mode="any" /></i><span>как выпадет</span></div>
-              <div><i className="mx-m mx-rg mx-rg--with"><TenIcon dir="l" /></i><span>дуга по знаку<small>«+» вправо, «−» влево, «±» в обе</small></span></div>
+              <div><i className="mx-m mx-rg mx-rg--none"><TenIcon /></i><span>{tr("mathTests.mask.lgNone")}<small>{tr("mathTests.mask.lgThroughTen")}</small></span></div>
+              <div><i className="mx-m mx-rg mx-rg--with"><TenIcon /></i><span>{tr("mathTests.mask.lgWith")}<small>{tr("mathTests.mask.lgThroughTen")}</small></span></div>
+              <div><i className="mx-m mx-rg mx-rg--any"><TenIcon mode="any" /></i><span>{tr("mathTests.mask.lgAnyWay")}</span></div>
+              <div><i className="mx-m mx-rg mx-rg--with"><TenIcon dir="l" /></i><span>{tr("mathTests.mask.lgArc")}<small>{tr("mathTests.mask.lgArcNote")}</small></span></div>
             </div>
-            <h4>Поле ввода — пишет ребёнок</h4>
+            <h4>{tr("mathTests.mask.lgWindowHead")}</h4>
             <div className="mx-lgd-grid">
-              <div><i className="mx-m mx-m--tog"><TickIcon /></i><span>поле ввода<small>у числа; можно несколько</small></span></div>
-              <div><i className="mx-m mx-m--win" /><span>клетки поля ввода<small>форма ответа, ребёнок её не видит</small></span></div>
+              <div><i className="mx-m mx-m--tog"><TickIcon /></i><span>{tr("mathTests.mask.lgWindow")}<small>{tr("mathTests.mask.lgWindowNote")}</small></span></div>
+              <div><i className="mx-m mx-m--win" /><span>{tr("mathTests.mask.lgWindowCells")}<small>{tr("mathTests.mask.lgWindowCellsNote")}</small></span></div>
             </div>
           </div>
         </details>
       </div>
       {[...new Set(warns)].map((w) => <p key={w} className="mx-warn">{w}</p>)}
-      {built.why ? <p className="mx-warn">{built.why}</p> : fresh < block.count ? <p className="mx-note">Разных примеров нашлось только {fresh} — на листе они повторяются.</p> : null}
+      {built.why ? <p className="mx-warn">{built.why}</p> : fresh < block.count ? <p className="mx-note">{tr("mathTests.mask.repeats", { n: fresh })}</p> : null}
 
     </div>
   );

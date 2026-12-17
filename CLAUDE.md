@@ -289,7 +289,7 @@ Renamed from «Контрольные по математике» on 2026-12-08 
 
 Test-sheet constructor like `print_letters` (canvas, blocks, block panel, PDF) plus «Решать на экране»
 (keypad, check all at once, «Исправить ошибки», video prize). Renderer is bundled with the app (the deck ZIP
-holds only `topic.json`). **Read `docs/math-tests.md` first.**
+holds only `topic.json`). **Read `docs/math-tests.md` first.** Languages (deck 0.3.1): interface in `src/shared/i18n/mathTestsMessages.js`; the text printed on a sheet in the sheet's own language `test.lang` via `sheetText.js` — doc section «Языки».
 
 ## Глаголы (verbs_v2) — methodology rework planned
 

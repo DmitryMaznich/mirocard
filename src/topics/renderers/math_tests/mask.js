@@ -23,6 +23,7 @@
 // A number is never 0 unless its cells allow it on purpose (a fixed 0 in the units, or «0–9» everywhere).
 import { makeRng } from "../addition_subtraction/worksheet/sections.js";
 import { columnItem } from "./column.js";
+import { translateUi } from "../../../shared/i18n/uiLanguage.js";
 
 // relations: «=»; «≶» — the child puts > < or =; «>» «<» — the sign is given, the child writes a number that
 // makes it true (7 > ☐: any smaller number counts)
@@ -231,9 +232,9 @@ export function chainOk(m) {
 }
 export function formWhyNot(m) {
   return {
-    line: relSign(m) ? "" : "Нужен знак «=» или «≶»",
-    chain: chainOk(m) ? "" : "Цепочкой — несколько действий подряд и ищем ответ: «5 + 3 − 2 = ☐»",
-    column: columnOk(m) ? "" : "Столбиком — одно действие и ищем ответ: «47 + 38 = ☐»",
+    line: relSign(m) ? "" : translateUi("mathTests.mask.whyLine"),
+    chain: chainOk(m) ? "" : translateUi("mathTests.mask.whyChain"),
+    column: columnOk(m) ? "" : translateUi("mathTests.mask.whyColumn"),
   };
 }
 export const formOf = (m, form) => (FORMS.includes(form) && !formWhyNot(m)[form] ? form : "line");
@@ -269,10 +270,10 @@ function side(m, from, to, nums, ops) {
 export function generate(maskIn, count, seed) {
   const m = fixSeeks(maskIn);
   const rel = relSign(m);
-  if (!rel) return { items: [], why: "Добавьте знак «=» или «≶» — без него пример не закончен." };
+  if (!rel) return { items: [], why: translateUi("mathTests.mask.whyNoRel") };
   const r = relIndex(m), last = m.rows.length - 1;
-  if (r === 0 || r === last) return { items: [], why: "Знаку отношения нужны обе части." };
-  for (const row of m.rows) if (row.t === "num" && !rowValues(row).length) return { items: [], why: "У какого-то числа нет ни одного значения — проверьте клетки." };
+  if (r === 0 || r === last) return { items: [], why: translateUi("mathTests.mask.whyRelSides") };
+  for (const row of m.rows) if (row.t === "num" && !rowValues(row).length) return { items: [], why: translateUi("mathTests.mask.whyNoValues") };
   const rng = makeRng(seed ?? 1);
   const pick = (a) => a[Math.floor(rng() * a.length)];
   const sol = solvedIndex(m);
@@ -331,11 +332,11 @@ export function generate(maskIn, count, seed) {
       if (generate(loose, 1, seed).items.length) {
         const none = strict.every((row) => row.rg === "none");
         return { items: [], why: none
-          ? "Без перехода через десяток таких примеров нет. Нажмите ↷10 у знака — «с переходом» или «как выпадет»."
-          : "С переходом через десяток таких примеров нет. Нажмите ↷10 у знака — «как выпадет» или «без перехода»." };
+          ? translateUi("mathTests.mask.whyNoneEmpty")
+          : translateUi("mathTests.mask.whyWithEmpty") };
       }
     }
-    return { items: [], why: "С такими клетками примеров нет — ослабьте какую-нибудь клетку." };
+    return { items: [], why: translateUi("mathTests.mask.whyEmpty") };
   }
   return { items, why: "" };
 }
@@ -448,10 +449,10 @@ export const MASK_PRESETS = [
   { id: "cmp2", group: "compare", title: "Сравни два примера", sample: "4 + 6 ○ 8 + 2", mask: { rows: [num(cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny()), sign("±"), num(cAny())], seeks: [3] } },
   // «Реши в столбик» as masks (2026-11-30): перенос / заём — the sign's «через десяток»; «новый разряд» — the answer's
   // cells (one more, «или нет» in front — it may come; as wide as the numbers — it never does)
-  { id: "col100", group: "column", title: "Столбик до 100", sample: "47 + 38 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
-  { id: "col100carry", group: "column", title: "Столбик с переносом и заёмом", sample: "56 − 29 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
-  { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285 столбиком", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
-  { id: "col0", group: "column", title: "Столбик с нулём", sample: "305 − 47 столбиком", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "col100", group: "column", title: "Столбик до 100", sample: "47 + 38", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "col100carry", group: "column", title: "Столбик с переносом и заёмом", sample: "56 − 29", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "col0", group: "column", title: "Столбик с нулём", sample: "305 − 47", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
   { id: "place", group: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
   { id: "place0", group: "place", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },
 ];

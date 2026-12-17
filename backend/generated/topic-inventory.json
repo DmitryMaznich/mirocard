@@ -842,20 +842,22 @@
       "id": "math_tests",
       "title": {
         "ru": "Листы по математике",
+        "sl": "Matematični delovni listi",
         "en": "Math Worksheets"
       },
-      "version": "0.3.0",
+      "version": "0.3.1",
       "renderer": "math_tests",
       "sources": [
-        "public/decks/math_tests_v0.3.0.zip",
+        "public/decks/math_tests_v0.3.1.zip",
         "src/topics/renderers/math_tests",
         "tools/math_tests/topic.json"
       ],
       "bundle": {
-        "version": "0.3.0",
-        "url": "./decks/math_tests_v0.3.0.zip",
+        "version": "0.3.1",
+        "url": "./decks/math_tests_v0.3.1.zip",
         "title": {
           "ru": "Листы по математике",
+          "sl": "Matematični delovni listi",
           "en": "Math Worksheets"
         },
         "description": "Листы по математике для тренировки, повторения слабых мест и проверки: взрослый собирает лист из блоков-заданий (плюс и минус, сравнение, примеры в столбик), у каждого блока свои настройки. Лист печатается в PDF или решается прямо на экране с цифровой клавиатурой и проверкой.",
@@ -866,20 +868,24 @@
       "builtin": false,
       "catalogEntry": {
         "id": "math_tests",
-        "version": "0.3.0",
-        "url": "./decks/math_tests_v0.3.0.zip",
+        "version": "0.3.1",
+        "url": "./decks/math_tests_v0.3.1.zip",
         "title": {
           "ru": "Листы по математике",
+          "sl": "Matematični delovni listi",
           "en": "Math Worksheets"
         },
         "description": {
           "ru": "Листы по математике для тренировки, повторения слабых мест и проверки: конструктор из блоков (плюс и минус, сравнение, примеры в столбик) со своими настройками, цифры по клеткам как в тетради, и решение на экране — ребёнок решает лист с клавиатурой, проверкой и видеопризом. Лист печатается в PDF с ответами.",
+          "sl": "Delovni listi iz matematike za vajo, ponavljanje šibkih točk in preverjanje: sestavite list iz sklopov (seštevanje in odštevanje, primerjanje, pisno računanje), števke v karo kot v zvezku; list natisnete v PDF z rešitvami ali ga otrok rešuje na zaslonu s tipkovnico, preverjanjem in video nagrado.",
           "en": "Math worksheet builder for practice, review and tests: blocks of addition and subtraction tasks, digits in notebook cells; print to PDF or solve on screen with a keypad and a check."
         },
         "status": "release",
         "access": "paid",
         "materialLanguages": [
-          "ru"
+          "ru",
+          "sl",
+          "en"
         ]
       },
       "sourceUpdatedAt": "2026-12-11T06:56:12+00:00"

@@ -6,9 +6,9 @@
 // Chosen by the adult over the list in «Решить контрольную» and kept per student, on this device and in the account
 // (`math_tests:check:<studentId>`, newer wins). The child can't change it on the solving screen.
 export const CHECK_MODES = [
-  { id: "now", label: "Сразу" },
-  { id: "block", label: "После блока" },
-  { id: "end", label: "В конце" },
+  { id: "now", key: "mathTests.check.now" }, // «Сразу»
+  { id: "block", key: "mathTests.check.block" }, // «После блока»
+  { id: "end", key: "mathTests.check.end" }, // «В конце»
 ];
 export const DEFAULT_CHECK = "now";
 const KEY = "mirocard:math_tests:check";

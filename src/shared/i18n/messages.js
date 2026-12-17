@@ -4,6 +4,7 @@ import { PARKING_MESSAGES } from "./parkingMessages.js";
 import { SETTINGS_MESSAGES } from "./settingsMessages.js";
 import { AUTH_MESSAGES } from "./authMessages.js";
 import { PROPIS2_EDITOR_MESSAGES } from "./propis2EditorMessages.js";
+import { MATH_TESTS_MESSAGES } from "./mathTestsMessages.js";
 import { TOPIC_LANGUAGE_MESSAGES } from "./topicLanguageMessages.js";
 import { LESSON_SETUP_MESSAGES } from "./lessonSetupMessages.js";
 import { MATH_TRAINER_MESSAGES } from "./mathTrainerMessages.js";
@@ -113,6 +114,7 @@ export const UI_MESSAGES = {
     ...SETTINGS_MESSAGES.ru,
     ...AUTH_MESSAGES.ru,
     ...PROPIS2_EDITOR_MESSAGES.ru,
+    ...MATH_TESTS_MESSAGES.ru,
     ...DAILY_ORIENTATION_MESSAGES.ru,
     ...SESSION_MESSAGES.ru,
     ...FIGURE_GRID_MESSAGES.ru,
@@ -214,6 +216,7 @@ export const UI_MESSAGES = {
     ...SETTINGS_MESSAGES.sl,
     ...AUTH_MESSAGES.sl,
     ...PROPIS2_EDITOR_MESSAGES.sl,
+    ...MATH_TESTS_MESSAGES.sl,
     ...DAILY_ORIENTATION_MESSAGES.sl,
     ...SESSION_MESSAGES.sl,
     ...FIGURE_GRID_MESSAGES.sl,
@@ -309,6 +312,7 @@ export const UI_MESSAGES = {
     ...SETTINGS_MESSAGES.en,
     ...AUTH_MESSAGES.en,
     ...PROPIS2_EDITOR_MESSAGES.en,
+    ...MATH_TESTS_MESSAGES.en,
     ...DAILY_ORIENTATION_MESSAGES.en,
     ...SESSION_MESSAGES.en,
     ...FIGURE_GRID_MESSAGES.en,

@@ -417,55 +417,6 @@
     "ea436160209026c9",
     "eed2d16362e1ad4a"
   ],
-  "src/topics/renderers/math_tests/Home.jsx": [
-    "e5e1e8cf48760221"
-  ],
-  "src/topics/renderers/math_tests/PaperDialog.jsx": [
-    "039d1d9bd44e25bb",
-    "2b5ecd9aec09b1fb",
-    "432dad241905e10a",
-    "432dad241905e10a",
-    "458db18cf6df783b",
-    "4c77a6d7a69baf59",
-    "613047a5258c4759",
-    "800145dc9a2f7586",
-    "86818a5bbe2b6423",
-    "a02c04cbdcaad9b4",
-    "a02c04cbdcaad9b4",
-    "a27e323ca9b176cc",
-    "a7a4033657e89fc9",
-    "b2b39a08e78ec199"
-  ],
-  "src/topics/renderers/math_tests/PdfDialog.jsx": [
-    "05874c57a1590297",
-    "05874c57a1590297",
-    "2db15581e0922a93",
-    "54420d09debf7658",
-    "712e3db8a1249d8f",
-    "7998193956eb211f",
-    "7cc3baa9c2b15e1f",
-    "8e753d98f691b0ac",
-    "91fc35f12d86fef8",
-    "9dd17a3f78371c3d",
-    "a7a4033657e89fc9",
-    "afc3b22d8726ddaf",
-    "afc3b22d8726ddaf",
-    "b132aa95ea3d6e5e",
-    "d33256798da4dc95",
-    "dd805fc012eb7cca",
-    "dd805fc012eb7cca",
-    "e3ed53c75f0a36aa",
-    "eb9408d4a32ac2fc",
-    "eba5e827ea817262",
-    "ee619e3b7c1a5a0a"
-  ],
-  "src/topics/renderers/math_tests/SolveView.jsx": [
-    "0d3daa93097b3716",
-    "0d3daa93097b3716",
-    "205a41c79d018c58",
-    "5690c2e63b9da5a0",
-    "7e3b58734488cf40"
-  ],
   "src/topics/renderers/print_letters/BlockPickerButton.jsx": [
     "295fba31bc9f50e2",
     "2d04883965439440",

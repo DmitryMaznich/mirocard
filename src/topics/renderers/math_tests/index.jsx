@@ -11,6 +11,8 @@ import { loadDrafts, saveDraft, clearDraft, syncDrafts, draftHasWork, draftSolve
 import { setBackInterceptor } from "@/shared/navigation/backInterceptor";
 import { useAppStore } from "@/core/store";
 import { loadCheckMode, loadVideoBar, saveCheckSettings, syncCheckSettings } from "./checkMode.js";
+import { sheetText, sheetTitle, sheetLangFor } from "./sheetText.js";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 
 const HISTORY_MAX = 80;
 const TYPING_MERGE_MS = 1200;
@@ -35,6 +37,9 @@ export default function MathTestsRenderer({ accountKv, onBack, onSessionResult }
   const solveBack = useRef(null); // SolveView's own answer to the system Back
   const [drafts, setDrafts] = useState(() => loadDrafts());
   const studentId = useAppStore((s) => s.activeStudentId) ?? null;
+  // a new sheet and the ready ones are in the app's language (sheetText.js); a saved sheet keeps its own `lang`
+  const { language } = useUiTranslation();
+  const sheetLang = sheetLangFor(language);
   // the topic opened is the student's latest on «Продолжить» even when nothing is solved (a sheet built or printed is
   // not a lesson) — like the «Прописи» constructor (owner, 2026-12-07: the topic did not stay in the recent ones)
   useEffect(() => { saveTopicVisit(studentId, { topicId: "math_tests", modeId: "constructor" }); }, [studentId]);
@@ -94,8 +99,8 @@ export default function MathTestsRenderer({ accountKv, onBack, onSessionResult }
 
   const sheetTest = useMemo(() => {
     if (!sheetRef) return null;
-    return tests.find((x) => x.id === sheetRef.id) ?? (sheetRef.entry ? libraryTest(sheetRef.entry) : sheetRef.fallback ?? null);
-  }, [sheetRef, tests]);
+    return tests.find((x) => x.id === sheetRef.id) ?? (sheetRef.entry ? libraryTest(sheetRef.entry, sheetLang) : sheetRef.fallback ?? null);
+  }, [sheetRef, tests, sheetLang]);
   function openSheet(ref) {
     setSheetRef(ref);
     setTest(null);
@@ -230,7 +235,7 @@ export default function MathTestsRenderer({ accountKv, onBack, onSessionResult }
   function recordPaper(t, total, mistakes) {
     const at = Date.now();
     const counted = mistakes != null;
-    onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: t.id, testTitle: t.title, attempt: null, locked: t.locked, mistakes: [], sheet: sheetSnapshot(t) });
+    onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: t.id, testTitle: sheetTitle(t.lang, t.title), attempt: null, locked: t.locked, mistakes: [], sheet: sheetSnapshot(t) });
     if (!counted || !tests.some((x) => x.id === t.id)) return;
     const saved = saveTest({ ...t, lastResult: { right: total - mistakes, total, at, paper: true, structure: structureOf(t) } }, accountKv);
     setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
@@ -238,7 +243,7 @@ export default function MathTestsRenderer({ accountKv, onBack, onSessionResult }
 
   if (screen === "solve" && test && attempt) {
     // the attempt's numbers, the test's own name and switches
-    const sheet = { ...attempt.test, title: test.title, videoPrize: test.videoPrize };
+    const sheet = { ...attempt.test, title: test.title, lang: test.lang, videoPrize: test.videoPrize };
     return (
       <SolveView
         key={`${test.id}:${attempt.test.attempt ?? 0}`}
@@ -255,7 +260,7 @@ export default function MathTestsRenderer({ accountKv, onBack, onSessionResult }
         }}
         onBack={leaveSolve}
         onResult={(r) => {
-          onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: test.title, attempt: attempt.test.attempt ?? null, locked: test.locked, sheet: sheetSnapshot(attempt.test) });
+          onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: sheetTitle(test.lang, test.title), attempt: attempt.test.attempt ?? null, locked: test.locked, sheet: sheetSnapshot(attempt.test) });
           solveStartedAt.current = Date.now();
           // a ready sheet solved in «Решить контрольную» is not one of «Мои контрольные»: nothing to save
           if (!tests.some((x) => x.id === test.id)) return;
@@ -305,10 +310,10 @@ export default function MathTestsRenderer({ accountKv, onBack, onSessionResult }
         onEdit={() => {
           // a ready sheet: edited as a copy, saved into «Мои листы» at its first change
           editFrom.current = sheetRef;
-          openTest(entry ? testFromLibrary(entry) : t);
+          openTest(entry ? testFromLibrary(entry, sheetLang) : t);
         }}
         onCopy={() => {
-          const base = entry ? testFromLibrary(entry) : { ...t, id: newId("t"), title: `${t.title} (копия)`, blocks: t.blocks.map((b) => ({ ...b, id: newId(), seed: newSeed() })), lastResult: null };
+          const base = entry ? testFromLibrary(entry, sheetLang) : { ...t, id: newId("t"), title: `${t.title} (${sheetText(t.lang, "копия")})`, blocks: t.blocks.map((b) => ({ ...b, id: newId(), seed: newSeed() })), lastResult: null };
           const copy = normalizeTest({ ...base, title: entry ? firstSaveTitle(base, tests) : uniqueTitle(base.title, tests), updatedAt: Date.now() });
           const saved = saveTest(copy, accountKv);
           setTests((list) => [saved, ...list]);
@@ -332,7 +337,7 @@ export default function MathTestsRenderer({ accountKv, onBack, onSessionResult }
         openSheet(own ? { id: own.id } : entry ? { id: d.test.id, entry } : { id: d.test.id, fallback: normalizeTest({ ...d.test, locked: true }) });
       }}
       onBack={onBack}
-      onNew={() => create(newTest())}
+      onNew={() => create(newTest({ lang: sheetLang }))}
       onOpen={(t) => openSheet({ id: t.id })}
       onFromLibrary={(entry) => openSheet({ id: `lib:${entry.id}`, entry })}
     />

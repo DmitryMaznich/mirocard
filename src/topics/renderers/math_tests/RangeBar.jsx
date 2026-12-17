@@ -4,6 +4,7 @@
 // reach (a lead place has no 0, a place with a limit from «=» no larger digits). The span is kept here while a thumb
 // moves and handed up when the finger lifts — a step of a drag doesn't re-lay the sheet.
 import { useRef, useState } from "react";
+import { translateUi } from "../../../shared/i18n/uiLanguage.js";
 
 const DIGITS = Array.from({ length: 10 }, (_, d) => d);
 
@@ -61,7 +62,7 @@ export default function RangeBar({ lo, hi, min = 0, max = 9, onChange }) {
 
   return (
     <div className="mx-range" ref={bar} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-      role="group" aria-label={a === b ? `только ${a}` : `от ${a} до ${b}`}>
+      role="group" aria-label={a === b ? translateUi("mathTests.mask.only", { n: a }) : translateUi("mathTests.mask.fromTo", { lo: a, hi: b })}>
       <div className="mx-range-track" />
       <div className="mx-range-fill" style={{ left: pos(a), width: `calc(${pos(b)} - ${pos(a)})` }} />
       {DIGITS.map((d) => (

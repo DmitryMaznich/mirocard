@@ -1,10 +1,11 @@
 {
   "meta": {
     "id": "math_tests",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "renderer": "math_tests",
     "title": {
       "ru": "Листы по математике",
+      "sl": "Matematični delovni listi",
       "en": "Math Worksheets"
     },
     "avatar": "media/avatar_math_tests.svg",

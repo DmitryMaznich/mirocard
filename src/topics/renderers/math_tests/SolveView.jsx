@@ -10,6 +10,8 @@ import { blockTitle, isAnswerRight } from "./blocks.js";
 import { eqHolds } from "./mask.js";
 import { usePdfSaver } from "./PdfDialog";
 import { makeTestPdf, pdfFileName } from "./pdf.js";
+import { sheetTitle, sheetFileTitle } from "./sheetText.js";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { NARROW_QUERY, useMediaQuery } from "./hooks.js";
 import { IconBack, IconVideo } from "./icons";
 
@@ -30,6 +32,7 @@ const SIGN_VALUES = { sign: ["add", "subtract"], cmp: ["<", ">", "="] };
 // `backRef.current` — what the system Back does here (index.jsx's back interceptor): it never leaves
 // a half-solved sheet at once, it asks first (and the work is kept either way).
 export default function SolveView({ test, onBack, onResult, initial = null, onProgress, backRef, checkMode = "end", videoBar = 90 }) {
+  const { t: tr, language } = useUiTranslation();
   const narrow = useMediaQuery(NARROW_QUERY);
   const canvasRef = useRef(null);
   const [width, setWidth] = useState(() => (typeof window !== "undefined" ? Math.min(window.innerWidth, 1100) : 800));
@@ -403,10 +406,10 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
     const rows = [];
     for (const p of layout.pages) for (const b of p.blocks) {
       const keys = graded.filter((x) => x.blockId === b.block.id).map((x) => x.key);
-      rows.push({ no: b.no, title: blockTitle(b.block), right: keys.filter((k) => marks[k] === "right" && !(k in first)).length, total: keys.length });
+      rows.push({ no: b.no, title: blockTitle(b.block, test.lang), right: keys.filter((k) => marks[k] === "right" && !(k in first)).length, total: keys.length });
     }
     return rows;
-  }, [marks, layout, graded, first]);
+  }, [marks, layout, graded, first, test.lang]);
 
   const childPdf = usePdfSaver();
   const focusKind = byKey[focus]?.kind === "mark" ? "num" : byKey[focus]?.kind ?? "num";
@@ -418,39 +421,39 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
 
   const prizeButton = prize === "ready" && (
     <button type="button" className="mt-prize" onClick={() => {
-      if (videoBonus.request({ title: "Лист решён — молодец!", onComplete: () => setPrize("used"), onCancel: () => setPrize("ready") })) setPrize("watching");
-    }}><IconVideo />Смотреть видео</button>
+      if (videoBonus.request({ title: tr("mathTests.solvedWellDone"), onComplete: () => setPrize("used"), onCancel: () => setPrize("ready") })) setPrize("watching");
+    }}><IconVideo />{tr("mathTests.watchVideo")}</button>
   );
   const scoreCard = checked && (
     <div className="mt-score">
-      <span className="mt-score-cap">Верно с первого раза</span>
-      <b className="mt-score-num">{right} <span>из {graded.length}</span></b>
-      <span className="mt-score-sub">{right === graded.length ? "Без ошибок!" : `Ошибок: ${graded.length - right}`}</span>
+      <span className="mt-score-cap">{tr("mathTests.solve.firstTry")}</span>
+      <b className="mt-score-num">{right} <span>{tr("mathTests.solve.of", { total: graded.length })}</span></b>
+      <span className="mt-score-sub">{right === graded.length ? tr("mathTests.solve.noMistakes") : tr("mathTests.solve.mistakes", { n: graded.length - right })}</span>
       {prizeButton}
-      {prize === "locked" && <span className="mt-prize-need">Видео — когда верно с первого раза {Math.ceil((videoBar * graded.length) / 100)} из {graded.length}</span>}
+      {prize === "locked" && <span className="mt-prize-need">{tr("mathTests.solve.videoNeed", { need: Math.ceil((videoBar * graded.length) / 100), total: graded.length })}</span>}
       {/* the adult may still give the video — a slip of the finger isn't a wrong answer (owner, 2026-12-14); a plain
           blue link behind the PIN, not the earned orange button */}
       {prize === "locked" && <button type="button" className="mt-prize-adult" onClick={() => {
-        if (videoBonus.request({ title: "Видео", onComplete: () => setPrize("used"), onCancel: () => setPrize("locked") })) setPrize("watching");
-      }}>включить видео по PIN</button>}
+        if (videoBonus.request({ title: tr("mathTests.video"), onComplete: () => setPrize("used"), onCancel: () => setPrize("locked") })) setPrize("watching");
+      }}>{tr("mathTests.solve.videoByPin")}</button>}
     </div>
   );
 
   return (
     <div className={`screen mt-root mt-solve${narrow ? " mt-solve--phone" : ""}${checked ? " is-checked" : ""}`} data-testid="math-tests-solve">
       <div className="screen-header mt-header">
-        <button className="back-btn" onClick={requestExit} aria-label="Выйти из листа"><IconBack /></button>
+        <button className="back-btn" onClick={requestExit} aria-label={tr("mathTests.solve.leave")}><IconBack /></button>
         <div className="mt-solve-title">
-          <b>{test.title || "Лист"}</b>
-          {!checked && <span className="mt-progress"><span className={`mt-progress-bar${zone ? ` is-${zone}` : ""}`} data-zone={zone ?? undefined} title={zone === "lost" ? "Видео на этом листе уже не получится" : zone === "edge" ? "Ещё одна ошибка — и видео не будет" : undefined}><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? "" : "заполнено "}{filled} из {graded.length}{!narrow && live ? ` · проверка ${checkMode === "now" ? "сразу" : "после блока"}` : ""}</span>}
-          {checked && <span className="mt-progress">{live ? "с первого раза" : "верно"} {right} из {graded.length}</span>}
+          <b>{test.title ? sheetTitle(test.lang, test.title) : tr("mathTests.sheet")}</b>
+          {!checked && <span className="mt-progress"><span className={`mt-progress-bar${zone ? ` is-${zone}` : ""}`} data-zone={zone ?? undefined} title={zone === "lost" ? tr("mathTests.solve.lost") : zone === "edge" ? tr("mathTests.solve.edge") : undefined}><span style={{ width: `${graded.length ? (filled / graded.length) * 100 : 0}%` }} /></span>{narrow ? tr("mathTests.sheet.progress", { filled, total: graded.length }) : tr("mathTests.home.filled", { filled, total: graded.length })}{!narrow && live ? ` · ${tr(checkMode === "now" ? "mathTests.solve.checkNow" : "mathTests.solve.checkBlock")}` : ""}</span>}
+          {checked && <span className="mt-progress">{tr(live ? "mathTests.solve.firstTryShort" : "mathTests.solve.right")} {tr("mathTests.sheet.progress", { filled: right, total: graded.length })}</span>}
         </div>
-        {!checked && <button type="button" className="mt-solve-btn" onClick={check} disabled={filled === 0}>Проверить</button>}
+        {!checked && <button type="button" className="mt-solve-btn" onClick={check} disabled={filled === 0}>{tr("mathTests.solve.check")}</button>}
         {checked && !narrow && <>
-          <button type="button" className="mt-ghost-btn" disabled={childPdf.job?.status === "making"} onClick={() => (childPdf.job?.status === "ready" ? childPdf.save() : childPdf.job?.status === "saved" && childPdf.canOpen ? childPdf.open() : childPdf.make(pdfFileName(`${test.title} — решение`), () => makeTestPdf(test, { values, marks })))}>
-            {childPdf.job?.status === "making" ? "Готовлю PDF…" : childPdf.job?.status === "ready" ? "Сохранить PDF" : childPdf.job?.status === "saved" && childPdf.canOpen ? "Открыть PDF" : "PDF с решением"}
+          <button type="button" className="mt-ghost-btn" disabled={childPdf.job?.status === "making"} onClick={() => (childPdf.job?.status === "ready" ? childPdf.save() : childPdf.job?.status === "saved" && childPdf.canOpen ? childPdf.open() : childPdf.make(pdfFileName(tr("mathTests.pdf.solutionFile", { title: sheetFileTitle(test) }), language), () => makeTestPdf(test, { values, marks })))}>
+            {tr(childPdf.job?.status === "making" ? "mathTests.pdf.making" : childPdf.job?.status === "ready" ? "mathTests.pdf.save" : childPdf.job?.status === "saved" && childPdf.canOpen ? "mathTests.pdf.open" : "mathTests.pdf.withSolution")}
           </button>
-          {anyWrong && <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>}
+          {anyWrong && <button type="button" className="mt-solve-btn" onClick={fixErrors}>{tr("mathTests.solve.fix")}</button>}
         </>}
       </div>
 
@@ -478,26 +481,26 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
           <aside className="mt-result-side">
             {scoreCard}
             <div className="mt-result-blocks">
-              <b>По заданиям</b>
+              <b>{tr("mathTests.solve.byBlock")}</b>
               {perBlock.map((r) => (
                 <div key={r.no} className="mt-result-row">
                   <span>{r.no}. {r.title}</span>
-                  <b className={r.right === r.total ? "is-ok" : "is-bad"}>{r.right} из {r.total}</b>
+                  <b className={r.right === r.total ? "is-ok" : "is-bad"}>{tr("mathTests.sheet.progress", { filled: r.right, total: r.total })}</b>
                 </div>
               ))}
             </div>
-            <p className="mt-muted">Зелёная клетка — верно. Красная клетка и красная точка слева — ошибка. «Исправить ошибки» откроет только неверные клетки.</p>
+            <p className="mt-muted">{tr("mathTests.solve.legend")}</p>
           </aside>
         )}
       </div>
 
       {asking && (
-        <div className="mt-modal" role="dialog" aria-modal="true" aria-label="Выйти из листа?">
+        <div className="mt-modal" role="dialog" aria-modal="true" aria-label={tr("mathTests.solve.leaveQ")}>
           <div className="mt-modal-card mt-exit-card">
-            <h2>Выйти из листа?</h2>
-            <p>Всё, что написано, сохранится — потом можно продолжить с этого места.</p>
-            <button type="button" className="mt-solve-btn mt-exit-stay" onClick={() => setAsking(false)}>Решать дальше</button>
-            <button type="button" className="mt-ghost-btn mt-exit-leave" onClick={() => { setAsking(false); onBack(); }}>Выйти</button>
+            <h2>{tr("mathTests.solve.leaveQ")}</h2>
+            <p>{tr("mathTests.solve.leaveNote")}</p>
+            <button type="button" className="mt-solve-btn mt-exit-stay" onClick={() => setAsking(false)}>{tr("mathTests.solve.stay")}</button>
+            <button type="button" className="mt-ghost-btn mt-exit-leave" onClick={() => { setAsking(false); onBack(); }}>{tr("mathTests.solve.leaveBtn")}</button>
             {/* no «Сбросить» here (owner, 2026-12-06): the child pressed it by chance at the end of a sheet and lost it
                 all; a sheet is dropped only by the adult, on the list, and can be brought back */}
           </div>
@@ -506,7 +509,7 @@ export default function SolveView({ test, onBack, onResult, initial = null, onPr
       {!checked && <MathNumpad kind={focusKind} kinds={kinds} onDigit={typeDigit} onSign={typeSign} onErase={erase} onNext={goNext} />}
       {checked && narrow && anyWrong && (
         <div className="mt-phone-actions">
-          <button type="button" className="mt-solve-btn" onClick={fixErrors}>Исправить ошибки</button>
+          <button type="button" className="mt-solve-btn" onClick={fixErrors}>{tr("mathTests.solve.fix")}</button>
         </div>
       )}
       {videoBonus.modal}
