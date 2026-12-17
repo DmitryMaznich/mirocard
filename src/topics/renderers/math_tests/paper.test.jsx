@@ -70,7 +70,6 @@ describe("«Сделано на бумаге»", () => {
     expect(onSessionResult.mock.calls[0][0].paper).toBe(true);
     // the constructor's toolbar has no «На бумаге»
     await act(async () => [...el.querySelectorAll(".mt-sh-tool")].find((b) => b.textContent.startsWith("Изменить")).click());
-    await act(async () => el.querySelector("[data-testid=pin]").click());
     expect(el.querySelector('[data-testid="math-tests-editor"]')).not.toBeNull();
     expect(el.textContent).not.toContain("На бумаге");
     act(() => root.unmount());

@@ -17,7 +17,7 @@ import { IconCopy, IconPaperDone, IconTrash, IconLock, IconPdf, IconSolve } from
 // The sheet screen (owner, 2026-12-17: one entry like «Прописи», no «Конструктор» / «Решить лист» modes): a tap on a
 // sheet of the list opens it here — the sheet itself, the last result, the student's check settings and what to do:
 // «Решать» (never started) or «Продолжить» + «Начать сначала» (a solving left unfinished; restarting asks nothing —
-// the dropped solving can be brought back). «Изменить» and «Удалить» are behind the adult PIN; the settings are open.
+// the dropped solving can be brought back). «Удалить» is behind the adult PIN; «Изменить» and the settings are open (owner, 2026-12-17).
 // Mockup: docs/mockups/math-tests-one-entry-2026-12-17/.
 
 const dateOf = (ts, tr, language) => {
@@ -134,7 +134,7 @@ export default function SheetScreen({
             </div>
             <p className="mt-sh-who">{student?.name ? tr("mathTests.sheet.forStudent", { name: student.name }) : tr("mathTests.sheet.forAnyStudent")}</p>
             <div className="mt-sh-tools">
-              <button type="button" className="mt-sh-tool" onClick={() => pin.ask(onEdit)}><IconSolve />{tr("mathTests.sheet.edit")}<span className="mt-sh-lock"><IconLock /></span></button>
+              <button type="button" className="mt-sh-tool" onClick={onEdit}><IconSolve />{tr("mathTests.sheet.edit")}</button>
               <button type="button" className="mt-sh-tool" onClick={() => setPdf(true)}><IconPdf />PDF</button>
             </div>
             <p className="mt-sh-numbers">{tr(test.locked ? "mathTests.sheet.locked" : "mathTests.sheet.newNumbers")}</p>

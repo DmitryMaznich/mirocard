@@ -53,14 +53,13 @@ describe("math_tests: one entry (deck 0.3.0)", () => {
     expect(JSON.parse(window.localStorage.getItem("mirocard:math_tests:tests") ?? "[]")).toHaveLength(0);
   });
 
-  it("«Изменить» asks the adult PIN and opens the editor", async () => {
+  it("«Изменить» opens the editor without the PIN", async () => {
     window.localStorage.clear();
     const el = await mount(task(), vi.fn());
     await act(async () => tab(el, "Готовые").click());
     await act(async () => el.querySelector('[aria-label="Открыть «Разминка до 5»"]').click());
     await act(async () => [...el.querySelectorAll(".mt-sh-tool")].find((b) => b.textContent.startsWith("Изменить")).click());
-    expect(el.querySelector('[data-testid="math-tests-editor"]')).toBeNull();
-    await pin(el);
+    expect(el.querySelector("[data-testid=pin]")).toBeNull();
     expect(el.querySelector('[data-testid="math-tests-editor"]')).not.toBeNull();
   });
 
@@ -93,7 +92,6 @@ describe("math_tests: one entry (deck 0.3.0)", () => {
       await act(async () => tab(el, "Готовые").click());
       await act(async () => el.querySelector('[aria-label="Открыть «Каждый день А»"]').click());
       await act(async () => [...el.querySelectorAll(".mt-sh-tool")].find((b) => b.textContent.startsWith("Изменить")).click());
-      await pin(el);
     };
     await editDaily();
     await back(); // unchanged: back to the ready sheet's screen
