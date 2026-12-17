@@ -38,11 +38,19 @@ const dir = '/tmp/claude-0/s/613310458630/scratchpad/rec';
     (function step(now) { const t = Math.min(1, (now - t1) / ms); const to = window.__target(k); scrollTo(0, from + (to - from) * ease(t)); t < 1 ? requestAnimationFrame(step) : res(); })(t1);
   }), [k, ms]);
   await p.mouse.move(499, 5);
-  await p.waitForTimeout(1500);
-  await scroll('reward', 2500); await p.waitForTimeout(1000);
-  await scroll('topics', 3500); await p.waitForTimeout(1000);
-  await scroll('price', 2500); await p.waitForTimeout(1000);
-  await scroll('final', 2500); await p.waitForTimeout(800);
+  await p.waitForTimeout(1800);
+  // screen by screen, like a finger: ~80% of a screen per swipe, 1.1 s swipe, 1.6 s to read
+  for (let i = 0; i < 40; i++) {
+    const done = await p.evaluate(() => new Promise(res => {
+      const target = window.__target('final'); const from = scrollY;
+      if (from >= target - 2) return res(true);
+      const to = Math.min(target, from + Math.round(innerHeight * 0.8));
+      const ms = 1100, t1 = performance.now(); const ease = t => 1 - Math.pow(1 - t, 3);
+      (function step(now) { const t = Math.min(1, (now - t1) / ms); scrollTo(0, from + (to - from) * ease(t)); t < 1 ? requestAnimationFrame(step) : res(false); })(t1);
+    }));
+    if (done) break;
+    await p.waitForTimeout(1600);
+  }
   const box = await p.locator('.pill--sun').last().boundingBox();
   const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
   await p.evaluate(([x, y]) => {
