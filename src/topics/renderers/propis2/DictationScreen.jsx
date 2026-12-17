@@ -1,7 +1,8 @@
-import { Fragment, useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import DictationReview from "./DictationReview";
 import { dictationAudioUrl } from "../../../handwriting/dictationAudio";
 import { useDictationVoice } from "./useDictationVoice";
+import { preloadClips } from "./dictationAudioEngine";
 
 // «Диктант» in `propis2` (2026-10-29; until then the screen of `propis`, `propis/DictationView.jsx`). Same flow and audio, laid out for
 // the child who writes on paper, not on the screen:
@@ -45,7 +46,7 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
   const [index, setIndex] = useState(0);
   const [repeatsUsed, setRepeatsUsed] = useState(0);
   const [done, setDone] = useState(false);
-  const { isPlaying, speaking, clip, play } = useDictationVoice();
+  const { isPlaying, waiting, speaking, failed, clip, play } = useDictationVoice();
   const [voice, setVoice] = useState("word"); // what the player plays now: "word" (the item) or "syllables"
 
   const item = items[index];
@@ -70,6 +71,16 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
     play(syllables.map((a) => ({ url: dictationAudioUrl(a.key), pauseAfterMs: a.pauseAfterMs ?? 0 })));
   };
 
+  // The clips of this item and the next one are fetched and decoded ahead (dictationAudioEngine.js): on a weak tablet a word then sounds
+  // the moment it is asked for.
+  useEffect(() => {
+    const urlsOf = (it) => !it ? [] : [
+      ...(it.audio?.length ? it.audio.map((a) => a.key) : it.sentences?.length ? it.sentences.map((s) => s.key) : [it.key]),
+      ...(it.syllableAudio ?? []).map((a) => a.key),
+    ].map(dictationAudioUrl);
+    preloadClips([...urlsOf(items[index]), ...urlsOf(items[index + 1])]);
+  }, [items, index]);
+
   // Auto-play on a real item advance only (a mid-playback re-render must not restart it). A layout effect: the new item never paints
   // in the last item's silence.
   useLayoutEffect(() => {
@@ -78,18 +89,19 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
   }, [index]);
 
   const repeatLimit = task?.repeatLimit ?? null;
-  const canRepeat = repeatLimit == null || repeatsUsed < repeatLimit;
+  // a play that gave no sound (dictationAudioEngine.js) is not a listen: the repeat after it is free
+  const canRepeat = failed || repeatLimit == null || repeatsUsed < repeatLimit;
 
   // Both repeats -- the whole word (the circle) and «по слогам» -- take from the same limit (owner, 2026-10-29).
   function handleRepeat() {
     if (!canRepeat || isPlaying) return;
-    setRepeatsUsed((n) => n + 1);
+    if (!failed) setRepeatsUsed((n) => n + 1);
     setVoice("word");
     playCurrent();
   }
   function handleSyllables() {
     if (!canRepeat || isPlaying || !syllables.length) return;
-    setRepeatsUsed((n) => n + 1);
+    if (!failed) setRepeatsUsed((n) => n + 1);
     playSyllables();
   }
 
@@ -114,7 +126,7 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
 
   if (done) return <DictationReview task={task} onClose={onClose} Answers={Answers} />;
 
-  const phase = speaking || clip < 0 ? "listen" : "write";
+  const phase = speaking || waiting || clip < 0 ? "listen" : "write";
   const sentenceCount = item.sentences?.length ?? 0;
   const sentenceNow = voice === "word" && clip >= 0 ? (playbackItems[clip]?.sentence ?? 0) : 0;
   const sylNow = voice === "syllables" && isPlaying ? clip : -1; // the syllable that sounds (or last sounded) in «по слогам»
