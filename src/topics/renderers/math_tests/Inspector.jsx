@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BLOCK_KINDS, blockTitle, blockInstruction, buildBlock } from "./blocks.js";
 import { IconCopy, IconUp, IconDown, IconTrash } from "./icons";
 import ColumnOperandsParam from "@/features/session/ColumnOperandsParam.jsx";
@@ -8,6 +9,27 @@ import { sheetText } from "./sheetText.js";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 
 const REGROUP_LABELS = { carry: "mathTests.insp.carry", borrow: "mathTests.insp.borrow", any: "mathTests.insp.mixed" };
+
+// The number between − and + is typed straight in too (owner, 2026-12-18): taken on Enter or when the field is left,
+// kept within min…max; an empty or non-number entry puts the old value back.
+export function StepperInput({ value, min, max, label, onChange }) {
+  const [text, setText] = useState(null); // null: not being typed, shows the value
+  const commit = () => {
+    if (text === null) return;
+    const n = parseInt(text, 10);
+    setText(null);
+    if (Number.isFinite(n)) {
+      const v = Math.max(min, Math.min(max, n));
+      if (v !== value) onChange(v);
+    }
+  };
+  return (
+    <input className="mt-stepper-in" type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" aria-label={label}
+      value={text ?? String(value)} onFocus={(e) => { setText(String(value)); e.target.select(); }}
+      onChange={(e) => setText(e.target.value.replace(/\D/g, "").slice(0, 3))} onBlur={commit}
+      onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setText(null); e.currentTarget.blur(); } }} />
+  );
+}
 
 // `field.label` is a key of the interface dictionary (blocks.js)
 function Field({ field, block, onPatch, onFill, preview, lang }) {
@@ -20,7 +42,7 @@ function Field({ field, block, onPatch, onFill, preview, lang }) {
         <span className="mt-field-label">{label}</span>
         <div className="mt-stepper">
           <button type="button" aria-label={tr("mathTests.less")} disabled={value <= field.min} onClick={() => onPatch({ [field.key]: value - 1 })}>−</button>
-          <b aria-live="polite">{value}</b>
+          <StepperInput value={value} min={field.min} max={field.max} label={label} onChange={(v) => onPatch({ [field.key]: v })} />
           <button type="button" aria-label={tr("mathTests.more")} disabled={value >= field.max} onClick={() => onPatch({ [field.key]: value + 1 })}>+</button>
         </div>
         {field.fill && onFill && <button type="button" className="mt-fill-btn" onClick={onFill} title={tr("mathTests.insp.fillPageTip")}>{tr("mathTests.insp.fillPage")}</button>}
