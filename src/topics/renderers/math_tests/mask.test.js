@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES, cLink, linkDigit, relParts,
+  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES, cLink, linkDigit, relParts, cellName, linkFormula, parseFormula,
 } from "./mask.js";
 import { normalizeBlock, buildBlock } from "./blocks.js";
 import { layoutTest, blanksOf } from "./layout.js";
@@ -247,5 +247,45 @@ describe("math_tests mask links (a digit depends on a digit of another number)",
     expect(linkDigit("p9", 1)).toBeNull();
     expect(relParts("m0")).toBeNull(); // no zero (owner): an unknown relation reads as «any»
     expect(normalizeMask({ rows: [num(cAny()), sign("+"), num(cLink(0, 0, "p10")), sign("="), num(cAny())] }).rows[2].cells[0].k).toBe("any");
+  });
+});
+
+describe("math_tests mask coordinates and link formulas", () => {
+  // A: ☐☐  =  B: ☐0  +  C: ☐☐   (places numbered from the units: A2 — the tens of A)
+  const rows = () => normalizeMask({ rows: [num(cAny(), cAny()), sign("="), num(cLink(0, 1, "m3"), cDig(0)), sign("+"), num(cAny(), cAny())], seeks: [4] }).rows;
+
+  it("names cells by number letter and place from the units", () => {
+    const r = rows();
+    expect(cellName(r, 0, 1)).toBe("A2");
+    expect(cellName(r, 4, 0)).toBe("C1");
+    expect(linkFormula(r, r[2].cells[0])).toBe("A2 − 3");
+    expect(linkFormula(r, cLink(0, 0, "to10"))).toBe("10 − A1");
+    expect(linkFormula(r, cLink(0, 0, "p1"))).toBe("A1 + 1");
+    expect(linkFormula(r, cLink(0, 0))).toBe("A1");
+  });
+
+  it("a lead place added to a number renames no cell", () => {
+    const r = rows();
+    const grown = normalizeMask({ rows: [num(cAny(), ...r[0].cells), ...r.slice(1)], seeks: [4] }).rows;
+    expect(linkFormula(grown, grown[2].cells[0])).toBe("A2 − 3");
+  });
+
+  it("reads typed formulas, forgiving case, spaces, hyphens and Cyrillic А В С", () => {
+    const r = rows();
+    expect(parseFormula("a2-3", r, 4).cell).toEqual(cLink(0, 1, "m3"));
+    expect(parseFormula(" A 1 + 9 ", r, 4).cell).toEqual(cLink(0, 0, "p9"));
+    expect(parseFormula("А1", r, 4).cell).toEqual(cLink(0, 0, "eq"));
+    expect(parseFormula("10 – a2", r, 4).cell).toEqual(cLink(0, 1, "to10"));
+    expect(parseFormula("A1+0", r, 4).cell).toEqual(cLink(0, 0, "eq"));
+  });
+
+  it("says why a typed formula can't be", () => {
+    const r = rows();
+    expect(parseFormula("A2*3", r, 4).err).toBe("bad");
+    expect(parseFormula("A2+12", r, 4).err).toBe("big");
+    expect(parseFormula("D1", r, 4)).toEqual({ err: "none", name: "D1" });
+    expect(parseFormula("A3", r, 4)).toEqual({ err: "none", name: "A3" });
+    expect(parseFormula("C1", r, 4)).toEqual({ err: "own", name: "C1" });
+    expect(parseFormula("B2", r, 4)).toEqual({ err: "chain", name: "B2" });
   });
 });
