@@ -307,10 +307,19 @@
 @keyframes mx-ln-pulse { 50% { outline-color: rgba(122,79,208,.25); } }
 .mx-cell--src { outline: 2.5px solid var(--mx-ln); outline-offset: 2px; }
 .mx-tile.mx-tile--ln { display: inline-flex; align-items: center; gap: 6px; color: var(--mx-ln); background: var(--mx-ln-soft); }
-.mx-ln-say { display: flex; align-items: center; gap: 8px; color: var(--mx-ln) !important; }
+.mx-ln-say { margin-top: 2px; font-size: 15px; font-weight: 800; color: var(--mx-ln); }
+.mx-ln-nums { display: grid; grid-template-columns: repeat(9, minmax(0, 44px)); gap: 5px; margin: 0 0 8px; }
+.mx-ln-num { width: 100%; height: 40px; padding: 0; border: 0; border-radius: 10px; background: var(--mx-ln-soft); color: var(--mx-ln); font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.mx-ln-num.is-on { background: var(--mx-ln); color: #fff; }
+.mx-ln-bar { padding-top: 10px; padding-bottom: 10px; }
+.mx-ln-bar-row { display: flex; align-items: center; gap: 8px; color: var(--mx-ln); }
+.mx-ln-bar-row svg { flex: 0 0 auto; }
+.mx-ln-bar-t { flex: 1 1 auto; font-size: 15px; font-weight: 800; }
+.mx-ln-bar-x { flex: 0 0 auto; border: 0; background: none; padding: 6px 4px; font: inherit; font-size: 14px; font-weight: 800; color: var(--mt-muted); text-decoration: underline; cursor: pointer; }
+.mx-ln-bar-h { margin: 4px 0 0 26px; font-size: 12.5px; color: var(--mt-muted); }
 .mx-ln-from { display: inline-flex; align-items: center; gap: 4px; color: var(--mx-ln); font-weight: 800; vertical-align: middle; }
 .mx-ln-from svg { width: 15px; height: 15px; }
-.mx-ln-rels { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+.mx-ln-rels { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .mx-ln-rels .mx-tile.is-on { background: var(--mx-ln); color: #fff; }
 .mx-m--ln { background: #efe8fb; color: #7a4fd0; font-style: normal; font-weight: 900; font-size: 11px; }
 .mx-cell--opt { background: repeating-linear-gradient(135deg, var(--mt-teal-soft) 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 2px #bfe0d9; }

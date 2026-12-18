@@ -46,12 +46,20 @@ export const cOpt = (lo = 1, hi = 9) => (lo === 1 && hi === 9 ? { k: "opt" } : {
 export const cRange = (lo, hi) => ({ k: "r", lo, hi });
 export const cDig = (d, f = null) => ({ k: "d", d, f });
 export const num = (...cells) => ({ t: "num", cells });
-export const LINK_RELS = ["eq", "m1", "m2", "p1", "p2", "to10"];
+// a link's relation: "eq" the same, "to10" together they make 10, "p3" 3 more, "m3" 3 less (1…9; owner, 2026-12-18)
 export const cLink = (row, at, rel = "eq") => ({ k: "ln", row, at, rel });
-const REL_OF = { eq: (d) => d, m1: (d) => d - 1, m2: (d) => d - 2, p1: (d) => d + 1, p2: (d) => d + 2, to10: (d) => 10 - d };
-// the digit a link asks for, given the source's digit; null when there is none (7 − 2 below 0, 10 − 0)
+export function relParts(rel) {
+  if (rel === "eq" || rel === "to10") return { op: rel, n: 0 };
+  const x = /^([pm])([1-9])$/.exec(rel ?? "");
+  return x ? { op: x[1] === "p" ? "+" : "−", n: Number(x[2]) } : null;
+}
+export const relOf = (op, n = 1) => (op === "+" ? `p${n}` : op === "−" ? `m${n}` : op);
+export const isLinkRel = (rel) => relParts(rel) !== null;
+// the digit a link asks for, given the source's digit; null when there is none (7 − 9 below 0, 10 − 0)
 export function linkDigit(rel, d) {
-  const v = REL_OF[rel]?.(d);
+  const r = relParts(rel);
+  if (!r) return null;
+  const v = r.op === "eq" ? d : r.op === "to10" ? 10 - d : r.op === "+" ? d + r.n : d - r.n;
   return Number.isInteger(v) && v >= 0 && v <= 9 ? v : null;
 }
 export const sign = (s, rg = "any") => ({ t: "sign", s, ...(ACT.has(s) ? { rg } : {}) });
@@ -62,7 +70,7 @@ const digitsOf = (v) => String(Math.max(0, Math.floor(v))).length;
 // ───────────── normalize ─────────────
 function normCell(c, lead) {
   if (c?.k === "all") return cAll();
-  if (c?.k === "ln" && Number.isInteger(c.row) && Number.isInteger(c.at) && c.at >= 0 && LINK_RELS.includes(c.rel)) return cLink(c.row, c.at, c.rel);
+  if (c?.k === "ln" && Number.isInteger(c.row) && Number.isInteger(c.at) && c.at >= 0 && isLinkRel(c.rel)) return cLink(c.row, c.at, c.rel);
   const okD = (d) => Number.isInteger(d) && d >= 0 && d <= 9;
   if (c?.k === "opt" && lead) return okD(c.lo) && okD(c.hi) && c.lo >= 1 && c.lo <= c.hi ? cOpt(c.lo, c.hi) : cOpt();
   if (c?.k === "r" && okD(c.lo) && okD(c.hi) && c.lo <= c.hi) {

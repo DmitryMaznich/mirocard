@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES, cLink, LINK_RELS, linkDigit,
+  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES, cLink, linkDigit, relParts,
 } from "./mask.js";
 import { normalizeBlock, buildBlock } from "./blocks.js";
 import { layoutTest, blanksOf } from "./layout.js";
@@ -203,7 +203,7 @@ describe("math_tests mask links (a digit depends on a digit of another number)",
   const tens = (v) => Math.floor(v / 10) % 10;
 
   it("every example keeps the link, for every relation", () => {
-    for (const rel of ["m1", "m2", "to10"]) { // «same», +1, +2 can't hold here: 7☐ = 7☐ + ☐☐ has no examples
+    for (const rel of ["m1", "m2", "m5", "to10"]) { // «same», +1, +2 can't hold here: 7☐ = 7☐ + ☐☐ has no examples
       const { items } = generate(linked(rel), 12, 3);
       expect(items.length, rel).toBeGreaterThan(0);
       for (const it of items) {
@@ -221,7 +221,7 @@ describe("math_tests mask links (a digit depends on a digit of another number)",
     const { items } = generate(plus, 10, 4);
     expect(items.length).toBeGreaterThan(0);
     for (const it of items) expect(tens(it.nums[2])).toBe(tens(it.nums[0]) + 1);
-    expect(LINK_RELS).toContain("p1");
+    expect(relParts("p7")).toEqual({ op: "+", n: 7 });
   });
 
   it("a link to the solved (window) number is kept too", () => {
@@ -243,5 +243,9 @@ describe("math_tests mask links (a digit depends on a digit of another number)",
     expect(linkDigit("m1", 0)).toBeNull();
     expect(linkDigit("p2", 8)).toBeNull();
     expect(linkDigit("to10", 3)).toBe(7);
+    expect(linkDigit("m9", 9)).toBe(0);
+    expect(linkDigit("p9", 1)).toBeNull();
+    expect(relParts("m0")).toBeNull(); // no zero (owner): an unknown relation reads as «any»
+    expect(normalizeMask({ rows: [num(cAny()), sign("+"), num(cLink(0, 0, "p10")), sign("="), num(cAny())] }).rows[2].cells[0].k).toBe("any");
   });
 });
