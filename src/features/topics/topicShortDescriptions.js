@@ -47,6 +47,8 @@ const SHORT_DESCRIPTIONS = {
     print_materials: "Тетради и рабочие листы для печати",
     print_letters: "Листы для печати и письмо пальцем на экране",
     drawing: "Рисуем на бумаге по шагам за образцом",
+    math_tests: "Листы примеров: решать на экране и печатать",
+    products_basic: "Продукты: узнать, назвать, разложить по местам",
   },
   sl: {
     streak_tracker: "Štetje pravilnih odgovorov za vsako uro",
@@ -72,6 +74,10 @@ const SHORT_DESCRIPTIONS = {
     opposites: "Velik — majhen, poln — prazen",
     symmetry_draw: "Risanje po mreži in grafični narek",
     print_letters: "Tiskane črke: listi in pisanje na zaslon",
+    math_tests: "Delovni listi: reševanje na zaslonu in tisk",
+    products_basic: "Živila: prepoznati, poimenovati, pospraviti",
+    phonetic_analysis: "Glasovi v besedi in črke",
+    drawing: "Risanje na papir po korakih po vzorcu",
   },
 };
 
