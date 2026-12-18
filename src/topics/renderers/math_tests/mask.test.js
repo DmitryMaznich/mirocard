@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES,
+  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES, cLink, LINK_RELS, linkDigit,
 } from "./mask.js";
 import { normalizeBlock, buildBlock } from "./blocks.js";
 import { layoutTest, blanksOf } from "./layout.js";
@@ -194,5 +194,54 @@ describe("«добавить разряд»: another number grows with it (owner
       const m = normalizeMask(p.mask);
       m.rows.forEach((r, i) => { if (r.t === "num" && r.cells.length < MAX_PLACES) expect(growRows(m, i), `${p.title} #${i}`).not.toBeNull(); });
     }
+  });
+});
+
+describe("math_tests mask links (a digit depends on a digit of another number)", () => {
+  // ☐☐ = ☐0 + ☐☐ where the tens of the second number are one less than the tens of the first: 75 = 60 + 15
+  const linked = (rel) => normalizeMask({ rows: [num(cAny(), cAny()), sign("="), num(cLink(0, 1, rel), cDig(0)), sign("+"), num(cAny(), cAny())], seeks: [4] });
+  const tens = (v) => Math.floor(v / 10) % 10;
+
+  it("every example keeps the link, for every relation", () => {
+    for (const rel of ["m1", "m2", "to10"]) { // «same», +1, +2 can't hold here: 7☐ = 7☐ + ☐☐ has no examples
+      const { items } = generate(linked(rel), 12, 3);
+      expect(items.length, rel).toBeGreaterThan(0);
+      for (const it of items) {
+        const want = linkDigit(rel, tens(it.nums[0]));
+        expect(tens(it.nums[2]), `${rel} ${it.nums[0]} ${it.nums[2]}`).toBe(want);
+        expect(it.nums[0]).toBe(it.nums[2] + it.nums[4]);
+      }
+    }
+  });
+
+  it("«same» and +1: 75 = 72 + 3, 46 = 56 − 10", () => {
+    const same = normalizeMask({ rows: [num(cAny(), cAny()), sign("="), num(cLink(0, 1, "eq"), cAny()), sign("+"), num(cAny())], seeks: [4] });
+    for (const it of generate(same, 10, 4).items) expect(tens(it.nums[2])).toBe(tens(it.nums[0]));
+    const plus = normalizeMask({ rows: [num(cAny(), cAny()), sign("="), num(cLink(0, 1, "p1"), cAny()), sign("−"), num(cAny(), cAny())], seeks: [4] });
+    const { items } = generate(plus, 10, 4);
+    expect(items.length).toBeGreaterThan(0);
+    for (const it of items) expect(tens(it.nums[2])).toBe(tens(it.nums[0]) + 1);
+    expect(LINK_RELS).toContain("p1");
+  });
+
+  it("a link to the solved (window) number is kept too", () => {
+    const m = normalizeMask({ rows: [num(cAny(), cAny()), sign("+"), num(cLink(0, 0, "to10")), sign("="), num(cAny(), cAny())], seeks: [4] });
+    const { items } = generate(m, 10, 9);
+    expect(items.length).toBeGreaterThan(0);
+    for (const it of items) expect((it.nums[0] % 10) + it.nums[2]).toBe(10);
+  });
+
+  it("a broken link is read as «any»: own row, a missing place, a link to a link", () => {
+    const m = normalizeMask({ rows: [num(cLink(0, 0)), sign("+"), num(cLink(0, 5)), sign("+"), num(cLink(6, 0)), sign("+"), num(cLink(4, 0)), sign("="), num(cAny())], seeks: [] });
+    expect(m.rows[0].cells[0].k).toBe("any"); // its own number
+    expect(m.rows[2].cells[0].k).toBe("any"); // no such place
+    expect(m.rows[4].cells[0].k).toBe("any"); // points at a link (no chains)
+    expect(m.rows[6].cells[0]).toEqual(cLink(4, 0)); // of a mutual pair the second stays: it now points at a plain digit
+  });
+
+  it("linkDigit gives null outside 0…9", () => {
+    expect(linkDigit("m1", 0)).toBeNull();
+    expect(linkDigit("p2", 8)).toBeNull();
+    expect(linkDigit("to10", 3)).toBe(7);
   });
 });

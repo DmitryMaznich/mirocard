@@ -15,6 +15,12 @@
 //                               of a longer number never 0, a one-place number may be 0 when lo is 0 (5 + 0, 7 − 7 = 0).
 //                               The editor writes «any» / «d» when the span is exactly that; «all» and «d» with f are
 //                               older masks, read as they always were
+//       { k: "ln", row, at, rel } a link (owner, 2026-12-18): the digit follows the digit of another number of the
+//                               mask — mask row `row`, place `at` counted from the units (0 = units, so a place
+//                               added in front keeps it) — by `rel`: "eq" the same, "m1"/"m2" 1/2 less, "p1"/"p2"
+//                               1/2 more, "to10" the two make 10. No chains: the source is never a link itself.
+//                               An example where the rule can't hold (15: 1 − 1 = 0 in front) is not taken. Older code
+//                               reads an unknown cell as «any» — a sheet with links stays a sheet without them
 //     { t: "sign", s, rg }      s: "+" "−" "±" (an action, ± — either) or "=" "≶" (a relation, one per example);
 //                               rg — «через десяток» of an action: "none" | "with" | "any"
 //   seeks — indexes of the rows the child writes (windows). A number window keeps its cells: they are the
@@ -40,6 +46,14 @@ export const cOpt = (lo = 1, hi = 9) => (lo === 1 && hi === 9 ? { k: "opt" } : {
 export const cRange = (lo, hi) => ({ k: "r", lo, hi });
 export const cDig = (d, f = null) => ({ k: "d", d, f });
 export const num = (...cells) => ({ t: "num", cells });
+export const LINK_RELS = ["eq", "m1", "m2", "p1", "p2", "to10"];
+export const cLink = (row, at, rel = "eq") => ({ k: "ln", row, at, rel });
+const REL_OF = { eq: (d) => d, m1: (d) => d - 1, m2: (d) => d - 2, p1: (d) => d + 1, p2: (d) => d + 2, to10: (d) => 10 - d };
+// the digit a link asks for, given the source's digit; null when there is none (7 − 2 below 0, 10 − 0)
+export function linkDigit(rel, d) {
+  const v = REL_OF[rel]?.(d);
+  return Number.isInteger(v) && v >= 0 && v <= 9 ? v : null;
+}
 export const sign = (s, rg = "any") => ({ t: "sign", s, ...(ACT.has(s) ? { rg } : {}) });
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -48,6 +62,7 @@ const digitsOf = (v) => String(Math.max(0, Math.floor(v))).length;
 // ───────────── normalize ─────────────
 function normCell(c, lead) {
   if (c?.k === "all") return cAll();
+  if (c?.k === "ln" && Number.isInteger(c.row) && Number.isInteger(c.at) && c.at >= 0 && LINK_RELS.includes(c.rel)) return cLink(c.row, c.at, c.rel);
   const okD = (d) => Number.isInteger(d) && d >= 0 && d <= 9;
   if (c?.k === "opt" && lead) return okD(c.lo) && okD(c.hi) && c.lo >= 1 && c.lo <= c.hi ? cOpt(c.lo, c.hi) : cOpt();
   if (c?.k === "r" && okD(c.lo) && okD(c.hi) && c.lo <= c.hi) {
@@ -56,6 +71,13 @@ function normCell(c, lead) {
   }
   if (c?.k === "d" && Number.isInteger(c.d) && c.d >= 0 && c.d <= 9) return cDig(c.d, c.f === "ge" || c.f === "le" ? c.f : null);
   return cAny();
+}
+// the source cell of a link in `rows` (number row `i` holds it), or null when it can't be one
+export function linkSource(rows, i, c) {
+  const src = rows[c.row];
+  if (c.row === i || src?.t !== "num" || c.at >= src.cells.length) return null;
+  const sc = src.cells[src.cells.length - 1 - c.at];
+  return sc && sc.k !== "ln" ? sc : null;
 }
 export function normalizeMask(m) {
   const src = Array.isArray(m?.rows) && m.rows.length ? m.rows : [num(cAny()), sign("+"), num(cAny()), sign("="), num(cOpt(), cAny())];
@@ -75,6 +97,11 @@ export function normalizeMask(m) {
   }
   while (rows.length && rows[rows.length - 1].t === "sign") rows.pop();
   if (!rows.length) rows.push(num(cAny()));
+  // a link whose source is gone (its number or place removed), is its own number, or is a link itself → «any»
+  rows.forEach((r, i) => {
+    if (r.t !== "num") return;
+    r.cells = r.cells.map((c) => (c.k !== "ln" || linkSource(rows, i, c) ? c : cAny()));
+  });
   const mask = { rows, seeks: Array.isArray(m?.seeks) ? [...new Set(m.seeks.filter(Number.isInteger))].sort((a, b) => a - b) : [] };
   return fixSeeks(mask);
 }
@@ -131,6 +158,7 @@ function cellDigits(c, lead, single) {
   if (c.k === "opt") return [null, ...range(c.lo ?? 1, c.hi ?? 9)];
   if (c.k === "r") return range(lead ? Math.max(1, c.lo) : c.lo, c.hi);
   if (c.k === "all") return range(0, 9);
+  if (c.k === "ln") return range(lead || single ? 1 : 0, 9); // any digit here; the link is checked on the example
   let ds = c.k === "any" ? range(0, 9) : c.f === "le" ? range(0, c.d) : c.f === "ge" ? range(c.d, 9) : [c.d];
   if (c.k === "any" || c.f) ds = ds.filter((d) => d !== 0 || !(lead || single));
   return ds;
@@ -266,6 +294,36 @@ function side(m, from, to, nums, ops) {
   return { v, list: idx.map((i) => nums[i]), o, rg };
 }
 
+// ── links ──
+const digitAt = (v, at) => (v >= 10 ** at || at === 0 ? Math.floor(v / 10 ** at) % 10 : null);
+function linksOf(m) {
+  const out = [];
+  m.rows.forEach((r, i) => {
+    if (r.t !== "num") return;
+    r.cells.forEach((c, j) => { if (c.k === "ln") out.push({ row: i, at: r.cells.length - 1 - j, src: c.row, srcAt: c.at, rel: c.rel }); });
+  });
+  return out;
+}
+// the linked digits of the numbers drawn at random (not the one worked out) set from their sources; false when
+// a number can't be made (its lead would be 0, a source place is missing)
+function putLinks(m, links, nums, sol) {
+  for (const l of links) {
+    if (l.row === sol || l.src === sol) continue;
+    const d = digitAt(nums[l.src], l.srcAt);
+    const want = d === null ? null : linkDigit(l.rel, d);
+    if (want === null) return false;
+    const v = nums[l.row], have = digitAt(v, l.at);
+    if (have === null) return false;
+    nums[l.row] = v + (want - have) * 10 ** l.at;
+  }
+  for (const l of links) if (l.row !== sol && !rowValues(m.rows[l.row]).includes(nums[l.row])) return false;
+  return true;
+}
+const linksHold = (links, nums) => links.every((l) => {
+  const d = digitAt(nums[l.src], l.srcAt), have = digitAt(nums[l.row], l.at);
+  return d !== null && have !== null && linkDigit(l.rel, d) === have;
+});
+
 // `count` examples: [{ nums: {row: value}, ops: {row: "+"|"−"}, cmp: "<"|">"|"=" }]; `why` — when none
 export function generate(maskIn, count, seed) {
   const m = fixSeeks(maskIn);
@@ -279,6 +337,7 @@ export function generate(maskIn, count, seed) {
   const sol = solvedIndex(m);
   const seen = new Set(), items = [];
   const T = rel === "=" ? terms(m) : [];
+  const links = linksOf(m);
   // «±» alternates + and − from example to example (a check shouldn't come out all minus by chance);
   // when the turn's sign gives nothing for a while, either sign
   const flip = Math.floor(rng() * 2);
@@ -289,6 +348,7 @@ export function generate(maskIn, count, seed) {
       if (row.t === "sign") ops[i] = row.s !== "±" ? row.s : since < 300 ? ((items.length + i + flip) % 2 ? "+" : "−") : pick(["+", "−"]);
       else if (i !== sol) nums[i] = pick(rowValues(row));
     });
+    if (links.length && !putLinks(m, links, nums, sol)) continue;
     if (rel === "=") {
       let rest = 0, cx = 0;
       for (const t of T) {
@@ -302,6 +362,7 @@ export function generate(maskIn, count, seed) {
       if (!rowValues(m.rows[sol]).includes(x)) continue;
       nums[sol] = x;
     }
+    if (links.length && !linksHold(links, nums)) continue;
     const L = side(m, 0, r - 1, nums, ops), R = side(m, r + 1, last, nums, ops);
     if (L.v < 0 || R.v < 0) continue;
     if (!stepsOk(L.list, L.o, L.rg) || (R.o.length && !stepsOk(R.list, R.o, R.rg))) continue;

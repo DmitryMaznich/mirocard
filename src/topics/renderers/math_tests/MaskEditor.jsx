@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
-  formWhyNot, formOf, cAny, num, sign, growRows, cellSpan, cellOfSpan, rowValues,
+  formWhyNot, formOf, cAny, cLink, LINK_RELS, num, sign, growRows, cellSpan, cellOfSpan, rowValues,
 } from "./mask.js";
 import { buildBlock } from "./blocks.js";
 import SheetSvg from "./SheetSvg.jsx";
@@ -29,6 +29,14 @@ const REGROUP_NEXT = { none: "with", with: "any", any: "none" };
 // interface text: keys of src/shared/i18n/mathTestsMessages.js
 const REGROUP_TIP = { none: "mathTests.mask.regroupNone", with: "mathTests.mask.regroupWith", any: "mathTests.mask.regroupAny" };
 const PLACE = (i) => translateUi(`mathTests.mask.place${i}`);
+// a link: this digit depends on a digit of another number (owner, 2026-12-18; mockup math-tests-mask-links-2026-12-18)
+function LinkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </svg>
+  );
+}
 
 // an arc jumping over «10»: to the right for «+», to the left for «−», both ways for «±»
 function TenArc({ dir }) {
@@ -59,6 +67,7 @@ export function TenIcon({ dir = "r", mode = "with" }) {
 const dirOf = (s) => (s === "+" ? "r" : s === "−" ? "l" : "b");
 
 function cellClass(c) {
+  if (c.k === "ln") return "ln";
   return c.k === "any" ? "any" : c.k === "all" ? "all" : c.k === "opt" ? "opt" : c.k === "r" || c.f ? "lim" : "fix";
 }
 // a span in a cell: «≥5», «≤3», «3–7», one digit large; «любая» is the plain dot
@@ -66,6 +75,7 @@ function spanText(lo, hi, low) {
   return hi === 9 ? <><small>≥</small>{lo}</> : lo === low ? <><small>≤</small>{hi}</> : <small>{lo}–{hi}</small>;
 }
 function CellInner({ c, lead }) {
+  if (c.k === "ln") return <small className="mx-ln-t">{translateUi(`mathTests.mask.relShort.${c.rel}`)}</small>;
   if (c.k === "d") return c.f ? <><small>{c.f === "ge" ? "≥" : "≤"}</small>{c.d}</> : <>{c.d}</>;
   if (c.k === "all") return <small>0–9</small>;
   if (c.k === "r") return c.lo === c.hi ? <>{c.lo}</> : c.lo === 0 && c.hi === 9 ? <small>0–9</small> : spanText(c.lo, c.hi, lead ? 1 : 0);
@@ -160,6 +170,12 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
   }, []);
   const m = useMemo(() => fixSeeks(normalizeMask(block.mask)), [block.mask]);
   const [sel, setSel] = useState(null); // {kind: "cell", row, cell} | {kind: "sign", row} | {kind: "add"}
+  // picking the digit a cell depends on: the other numbers' digits light up, a tap links to it
+  // kept as the cell it was started for: another cell picked — the picking is over
+  const selKey = sel ? `${sel.kind}:${sel.row}:${sel.cell}` : "";
+  const [linkFor, setLinkFor] = useState("");
+  const linking = Boolean(selKey) && linkFor === selKey;
+  const setLinking = (on) => setLinkFor(on ? selKey : "");
   // a cell or a sign picked: the open legend folds, so the picker stands right under the paper (owner, 2026-12-02)
   const legendRef = useRef(null);
   useEffect(() => { if (sel && legendRef.current?.open) legendRef.current.open = false; }, [sel]);
@@ -194,6 +210,14 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
   const items = [];
   const warns = [];
   let k = -1;
+  const selCell = sel?.kind === "cell" ? m.rows[sel.row]?.cells?.[sel.cell] ?? null : null;
+  const nthOf = (row) => m.rows.slice(0, row + 1).filter((r) => r.t === "num").length;
+  const linkTo = (row, at) => {
+    const rows = rowsCopy();
+    rows[sel.row].cells[sel.cell] = cLink(row, at, selCell?.k === "ln" ? selCell.rel : "eq");
+    set(rows);
+    setLinking(false);
+  };
   m.rows.forEach((row, i) => {
     if (row.t === "sign") {
       const y = (k + 2) * R;
@@ -233,9 +257,13 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
       const tooLong = lim[i] && n - j > maxLen;
       if (tooLong) warns.push(maxLen === 1 ? tr("mathTests.mask.tooLongOne", { no: k + 1 }) : tr("mathTests.mask.tooLong", { no: k + 1, max: maxLen }));
       const on = sel?.kind === "cell" && sel.row === i && sel.cell === j;
+      const at = n - 1 - j;
+      const target = linking && selCell && i !== sel.row && c.k !== "ln";
+      const src = !linking && selCell?.k === "ln" && selCell.row === i && selCell.at === at;
       items.push(
-        <button key={`c${i}-${j}`} type="button" className={`mx-cell mx-cell--${cellClass(c)}${win ? " mx-cell--win" : ""}${tooLong ? " mx-cell--bad" : ""}${on ? " is-sel" : ""}`}
-          style={{ left: (units - (n - 1 - j)) * R, top }} onClick={() => setSel(on ? null : { kind: "cell", row: i, cell: j })}
+        <button key={`c${i}-${j}`} type="button" className={`mx-cell mx-cell--${cellClass(c)}${win ? " mx-cell--win" : ""}${tooLong ? " mx-cell--bad" : ""}${on ? " is-sel" : ""}${target ? " mx-cell--target" : ""}${src ? " mx-cell--src" : ""}`}
+          style={{ left: (units - (n - 1 - j)) * R, top }}
+          onClick={() => { if (linking) { if (target) linkTo(i, at); return; } setSel(on ? null : { kind: "cell", row: i, cell: j }); }}
           aria-label={tr("mathTests.mask.cellOf", { no: k + 1, place: PLACE(n - 1 - j) })}>
           <CellInner c={c} lead={j === 0 && n > 1} />
         </button>,
@@ -305,9 +333,35 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     const [lo, hi] = cellSpan(c, multiLead, single);
     const isOpt = c.k === "opt";
     const putSpan = (a, b, opt = isOpt) => put(cellOfSpan(a, Math.min(b, hiLead), multiLead, single, opt));
-    const nth = m.rows.slice(0, sel.row + 1).filter((r) => r.t === "num").length;
+    const nth = nthOf(sel.row);
     const vals = rowValues(row);
-    picker = (
+    const others = m.rows.some((r, i) => i !== sel.row && r.t === "num");
+    const title = <div className="mx-picker-t">{isSeek(m, sel.row) ? tr("mathTests.mask.windowCap") : tr("mathTests.mask.number", { no: nth })}, {PLACE(n - 1 - sel.cell)}{c.k === "ln" ? <> — <span className="mx-ln-from"><LinkIcon />{tr("mathTests.mask.linkFrom", { place: tr(`mathTests.mask.placeOf${Math.min(3, c.at)}`), no: nthOf(c.row) })}</span></> : ""}</div>;
+    if (linking) picker = (
+      <div className="mx-picker mx-picker--cell">
+        {title}
+        <div className="mx-range-say mx-ln-say"><LinkIcon />{tr("mathTests.mask.linkPick")}</div>
+        <div className="mx-range-hint">{tr("mathTests.mask.linkPickHint")}</div>
+        <div className="mx-tiles"><button type="button" className="mx-tile" onClick={() => setLinking(false)}>{tr("mathTests.mask.cancel")}</button></div>
+      </div>
+    );
+    else if (c.k === "ln") picker = (
+      <div className="mx-picker mx-picker--cell">
+        {title}
+        <div className="mx-range-say mx-ln-say">{tr(`mathTests.mask.rel.${c.rel}`)}</div>
+        <div className="mx-tiles mx-ln-rels">
+          {LINK_RELS.map((r) => (
+            <button key={r} type="button" className={`mx-tile${c.rel === r ? " is-on" : ""}`} title={tr(`mathTests.mask.rel.${r}`)} onClick={() => put(cLink(c.row, c.at, r))}>{tr(`mathTests.mask.relShort.${r}`)}</button>
+          ))}
+        </div>
+        <div className="mx-range-hint">{tr("mathTests.mask.linkHint")}</div>
+        <div className="mx-tiles">
+          <button type="button" className="mx-tile mx-tile--ln" onClick={() => setLinking(true)}><LinkIcon />{tr("mathTests.mask.relink")}</button>
+          <button type="button" className="mx-tile mx-tile--del" onClick={() => put(cAny())}>{tr("mathTests.mask.unlink")}</button>
+        </div>
+      </div>
+    );
+    else picker = (
       <div className="mx-picker mx-picker--cell">
         <div className="mx-picker-t">{isSeek(m, sel.row) ? tr("mathTests.mask.windowCap") : tr("mathTests.mask.number", { no: nth })}, {PLACE(n - 1 - sel.cell)}{lead && hiLead < 9 ? tr("mathTests.mask.notHere", { n: hiLead }) : ""}</div>
         <div className="mx-range-say">{spanWords(lo, hi, multiLead ? 1 : single ? 1 : 0, single)}</div>
@@ -316,6 +370,7 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
           <button type="button" className={`mx-tile${lo === (multiLead || single ? 1 : 0) && hi === Math.min(9, lead ? hiLead : 9) ? " is-on" : ""}`} onClick={() => putSpan(multiLead || single ? 1 : 0, 9)}>{tr("mathTests.mask.any")}</button>
           {multiLead && <button type="button" className={`mx-tile${isOpt ? " is-on" : ""}`} onClick={() => putSpan(lo, hi, !isOpt)}>{tr("mathTests.mask.orNot")}</button>}
           {multiLead && <button type="button" className="mx-tile mx-tile--del" onClick={() => { const rows = rowsCopy(); rows[sel.row].cells.splice(sel.cell, 1); set(rows); setSel(null); }}>{tr("mathTests.mask.dropPlace")}</button>}
+          {others && <button type="button" className="mx-tile mx-tile--ln" onClick={() => setLinking(true)}><LinkIcon />{tr("mathTests.mask.link")}</button>}
         </div>
         {vals.length > 0 && <div className="mx-range-vals">{isSeek(m, sel.row) ? tr("mathTests.mask.answer") : tr("mathTests.mask.number", { no: nth })} {tr("mathTests.mask.onSheet")} <b>{vals[0] === vals[vals.length - 1] ? vals[0] : `${vals[0]} … ${vals[vals.length - 1]}`}</b>{isOpt ? tr("mathTests.mask.mayLack") : ""}</div>}
         <div className="mx-range-hint">{tr(multiLead ? "mathTests.mask.hintLead" : single ? "mathTests.mask.hintSingle" : "mathTests.mask.hintBar")}</div>
@@ -360,6 +415,7 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
               <div><i className="mx-m mx-m--lim"><b>≥</b>5</i><span>{tr("mathTests.mask.lgRange")}<small>{tr("mathTests.mask.lgRangeNote")}</small></span></div>
               <div><i className="mx-m mx-m--opt" /><span>{tr("mathTests.mask.lgOpt")}<small>{tr("mathTests.mask.lgOptNote")}</small></span></div>
               <div><i className="mx-m mx-m--add" /><span>{tr("mathTests.mask.lgAdd")}</span></div>
+              <div><i className="mx-m mx-m--ln">−1</i><span>{tr("mathTests.mask.lgLink")}<small>{tr("mathTests.mask.lgLinkNote")}</small></span></div>
             </div>
             <h4>{tr("mathTests.mask.lgSign")}</h4>
             <div className="mx-lgd-grid">
