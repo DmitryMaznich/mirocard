@@ -2642,6 +2642,2967 @@
           "version": "b96cb2d6af19d4fc"
         },
         {
+          "id": "audio/propis-dictation/sent_n01.mp3",
+          "key": "sent_n01",
+          "path": "audio/propis-dictation/sent_n01.mp3",
+          "url": "/audio/propis-dictation/sent_n01.mp3",
+          "label": "sent_n01",
+          "category": "Прочее",
+          "version": "03bc4094b34fcd7d"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n02.mp3",
+          "key": "sent_n02",
+          "path": "audio/propis-dictation/sent_n02.mp3",
+          "url": "/audio/propis-dictation/sent_n02.mp3",
+          "label": "sent_n02",
+          "category": "Прочее",
+          "version": "59ecc69a9fc2b4bf"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n03.mp3",
+          "key": "sent_n03",
+          "path": "audio/propis-dictation/sent_n03.mp3",
+          "url": "/audio/propis-dictation/sent_n03.mp3",
+          "label": "sent_n03",
+          "category": "Прочее",
+          "version": "26bafabe6bcd9e68"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n04.mp3",
+          "key": "sent_n04",
+          "path": "audio/propis-dictation/sent_n04.mp3",
+          "url": "/audio/propis-dictation/sent_n04.mp3",
+          "label": "sent_n04",
+          "category": "Прочее",
+          "version": "1ce5fe2259e5f33e"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n05.mp3",
+          "key": "sent_n05",
+          "path": "audio/propis-dictation/sent_n05.mp3",
+          "url": "/audio/propis-dictation/sent_n05.mp3",
+          "label": "sent_n05",
+          "category": "Прочее",
+          "version": "545d4947d1079f95"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n06.mp3",
+          "key": "sent_n06",
+          "path": "audio/propis-dictation/sent_n06.mp3",
+          "url": "/audio/propis-dictation/sent_n06.mp3",
+          "label": "sent_n06",
+          "category": "Прочее",
+          "version": "2ceeaf574502d643"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n07.mp3",
+          "key": "sent_n07",
+          "path": "audio/propis-dictation/sent_n07.mp3",
+          "url": "/audio/propis-dictation/sent_n07.mp3",
+          "label": "sent_n07",
+          "category": "Прочее",
+          "version": "f0142ce07906f62a"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n08.mp3",
+          "key": "sent_n08",
+          "path": "audio/propis-dictation/sent_n08.mp3",
+          "url": "/audio/propis-dictation/sent_n08.mp3",
+          "label": "sent_n08",
+          "category": "Прочее",
+          "version": "d00be4e0b3afd517"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n09.mp3",
+          "key": "sent_n09",
+          "path": "audio/propis-dictation/sent_n09.mp3",
+          "url": "/audio/propis-dictation/sent_n09.mp3",
+          "label": "sent_n09",
+          "category": "Прочее",
+          "version": "984f84b64941cca3"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n10.mp3",
+          "key": "sent_n10",
+          "path": "audio/propis-dictation/sent_n10.mp3",
+          "url": "/audio/propis-dictation/sent_n10.mp3",
+          "label": "sent_n10",
+          "category": "Прочее",
+          "version": "9ed278dab1a3bb9d"
+        },
+        {
+          "id": "audio/propis-dictation/sent_n11.mp3",
+          "key": "sent_n11",
+          "path": "audio/propis-dictation/sent_n11.mp3",
+          "url": "/audio/propis-dictation/sent_n11.mp3",
+          "label": "sent_n11",
+          "category": "Прочее",
+          "version": "dc7946324bafaaea"
+        },
+        {
+          "id": "audio/propis-dictation/sw_автобусе.mp3",
+          "key": "sw_автобусе",
+          "path": "audio/propis-dictation/sw_автобусе.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B0%D0%B2%D1%82%D0%BE%D0%B1%D1%83%D1%81%D0%B5.mp3",
+          "label": "sw_автобусе",
+          "category": "Прочее",
+          "version": "61420816cbddb68a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_бабушки.mp3",
+          "key": "sw_бабушки",
+          "path": "audio/propis-dictation/sw_бабушки.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D0%B0%D0%B1%D1%83%D1%88%D0%BA%D0%B8.mp3",
+          "label": "sw_бабушки",
+          "category": "Прочее",
+          "version": "736f0d6a79cf0db0"
+        },
+        {
+          "id": "audio/propis-dictation/sw_бежит.mp3",
+          "key": "sw_бежит",
+          "path": "audio/propis-dictation/sw_бежит.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D0%B5%D0%B6%D0%B8%D1%82.mp3",
+          "label": "sw_бежит",
+          "category": "Прочее",
+          "version": "09daf0b8799b3e61"
+        },
+        {
+          "id": "audio/propis-dictation/sw_белый.mp3",
+          "key": "sw_белый",
+          "path": "audio/propis-dictation/sw_белый.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D0%B5%D0%BB%D1%8B%D0%B9.mp3",
+          "label": "sw_белый",
+          "category": "Прочее",
+          "version": "c187d67c613961ba"
+        },
+        {
+          "id": "audio/propis-dictation/sw_берегу.mp3",
+          "key": "sw_берегу",
+          "path": "audio/propis-dictation/sw_берегу.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D0%B5%D1%80%D0%B5%D0%B3%D1%83.mp3",
+          "label": "sw_берегу",
+          "category": "Прочее",
+          "version": "90c178e39f81f100"
+        },
+        {
+          "id": "audio/propis-dictation/sw_берём.mp3",
+          "key": "sw_берём",
+          "path": "audio/propis-dictation/sw_берём.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D0%B5%D1%80%D1%91%D0%BC.mp3",
+          "label": "sw_берём",
+          "category": "Прочее",
+          "version": "7f71680fba0a36cb"
+        },
+        {
+          "id": "audio/propis-dictation/sw_боится.mp3",
+          "key": "sw_боится",
+          "path": "audio/propis-dictation/sw_боится.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D0%BE%D0%B8%D1%82%D1%81%D1%8F.mp3",
+          "label": "sw_боится",
+          "category": "Прочее",
+          "version": "85751386848b503e"
+        },
+        {
+          "id": "audio/propis-dictation/sw_большим.mp3",
+          "key": "sw_большим",
+          "path": "audio/propis-dictation/sw_большим.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%BC.mp3",
+          "label": "sw_большим",
+          "category": "Прочее",
+          "version": "e77f9457020bdf26"
+        },
+        {
+          "id": "audio/propis-dictation/sw_большое.mp3",
+          "key": "sw_большое",
+          "path": "audio/propis-dictation/sw_большое.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B5.mp3",
+          "label": "sw_большое",
+          "category": "Прочее",
+          "version": "ad7af7a69f4cf55f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_будем.mp3",
+          "key": "sw_будем",
+          "path": "audio/propis-dictation/sw_будем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D1%83%D0%B4%D0%B5%D0%BC.mp3",
+          "label": "sw_будем",
+          "category": "Прочее",
+          "version": "94b8be83e8f91a99"
+        },
+        {
+          "id": "audio/propis-dictation/sw_будет.mp3",
+          "key": "sw_будет",
+          "path": "audio/propis-dictation/sw_будет.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D1%83%D0%B4%D0%B5%D1%82.mp3",
+          "label": "sw_будет",
+          "category": "Прочее",
+          "version": "3ba0048453b9717b"
+        },
+        {
+          "id": "audio/propis-dictation/sw_буквы.mp3",
+          "key": "sw_буквы",
+          "path": "audio/propis-dictation/sw_буквы.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D1%83%D0%BA%D0%B2%D1%8B.mp3",
+          "label": "sw_буквы",
+          "category": "Прочее",
+          "version": "60dc730877f02013"
+        },
+        {
+          "id": "audio/propis-dictation/sw_букет.mp3",
+          "key": "sw_букет",
+          "path": "audio/propis-dictation/sw_букет.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D1%83%D0%BA%D0%B5%D1%82.mp3",
+          "label": "sw_букет",
+          "category": "Прочее",
+          "version": "a645dde2754999d1"
+        },
+        {
+          "id": "audio/propis-dictation/sw_был.mp3",
+          "key": "sw_был",
+          "path": "audio/propis-dictation/sw_был.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D1%8B%D0%BB.mp3",
+          "label": "sw_был",
+          "category": "Прочее",
+          "version": "9a3cfd9ad48cc683"
+        },
+        {
+          "id": "audio/propis-dictation/sw_быть.mp3",
+          "key": "sw_быть",
+          "path": "audio/propis-dictation/sw_быть.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B1%D1%8B%D1%82%D1%8C.mp3",
+          "label": "sw_быть",
+          "category": "Прочее",
+          "version": "ca50521399fe7a23"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_воде.mp3",
+          "key": "sw_в_воде",
+          "path": "audio/propis-dictation/sw_в_воде.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D0%B2%D0%BE%D0%B4%D0%B5.mp3",
+          "label": "sw_в_воде",
+          "category": "Прочее",
+          "version": "06c549ed9c52dca8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_доме.mp3",
+          "key": "sw_в_доме",
+          "path": "audio/propis-dictation/sw_в_доме.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D0%B4%D0%BE%D0%BC%D0%B5.mp3",
+          "label": "sw_в_доме",
+          "category": "Прочее",
+          "version": "b34a02fcd315dde5"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_корзину.mp3",
+          "key": "sw_в_корзину",
+          "path": "audio/propis-dictation/sw_в_корзину.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D0%BA%D0%BE%D1%80%D0%B7%D0%B8%D0%BD%D1%83.mp3",
+          "label": "sw_в_корзину",
+          "category": "Прочее",
+          "version": "b6a02991824d83ac"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_лесу.mp3",
+          "key": "sw_в_лесу",
+          "path": "audio/propis-dictation/sw_в_лесу.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D0%BB%D0%B5%D1%81%D1%83.mp3",
+          "label": "sw_в_лесу",
+          "category": "Прочее",
+          "version": "8efbe8450b1a03da"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_мастерской.mp3",
+          "key": "sw_в_мастерской",
+          "path": "audio/propis-dictation/sw_в_мастерской.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D1%81%D0%BA%D0%BE%D0%B9.mp3",
+          "label": "sw_в_мастерской",
+          "category": "Прочее",
+          "version": "03af7a6b930afb6a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_парк.mp3",
+          "key": "sw_в_парк",
+          "path": "audio/propis-dictation/sw_в_парк.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D0%BF%D0%B0%D1%80%D0%BA.mp3",
+          "label": "sw_в_парк",
+          "category": "Прочее",
+          "version": "2d4cc1737335f028"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_парке.mp3",
+          "key": "sw_в_парке",
+          "path": "audio/propis-dictation/sw_в_парке.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D0%BF%D0%B0%D1%80%D0%BA%D0%B5.mp3",
+          "label": "sw_в_парке",
+          "category": "Прочее",
+          "version": "0568e9de286703dc"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_пруду.mp3",
+          "key": "sw_в_пруду",
+          "path": "audio/propis-dictation/sw_в_пруду.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D0%BF%D1%80%D1%83%D0%B4%D1%83.mp3",
+          "label": "sw_в_пруду",
+          "category": "Прочее",
+          "version": "28d4752c9dc62350"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_сад.mp3",
+          "key": "sw_в_сад",
+          "path": "audio/propis-dictation/sw_в_сад.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D1%81%D0%B0%D0%B4.mp3",
+          "label": "sw_в_сад",
+          "category": "Прочее",
+          "version": "051c4baf28083f8f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_саду.mp3",
+          "key": "sw_в_саду",
+          "path": "audio/propis-dictation/sw_в_саду.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D1%81%D0%B0%D0%B4%D1%83.mp3",
+          "label": "sw_в_саду",
+          "category": "Прочее",
+          "version": "c01fd8dab851f502"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_сапогах.mp3",
+          "key": "sw_в_сапогах",
+          "path": "audio/propis-dictation/sw_в_сапогах.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D1%81%D0%B0%D0%BF%D0%BE%D0%B3%D0%B0%D1%85.mp3",
+          "label": "sw_в_сапогах",
+          "category": "Прочее",
+          "version": "0a6b58a86c41c46d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_супе.mp3",
+          "key": "sw_в_супе",
+          "path": "audio/propis-dictation/sw_в_супе.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D1%81%D1%83%D0%BF%D0%B5.mp3",
+          "label": "sw_в_супе",
+          "category": "Прочее",
+          "version": "ee22fa0966b611d4"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_такую.mp3",
+          "key": "sw_в_такую",
+          "path": "audio/propis-dictation/sw_в_такую.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D1%82%D0%B0%D0%BA%D1%83%D1%8E.mp3",
+          "label": "sw_в_такую",
+          "category": "Прочее",
+          "version": "c6a0b5e8ccaf1859"
+        },
+        {
+          "id": "audio/propis-dictation/sw_в_школе.mp3",
+          "key": "sw_в_школе",
+          "path": "audio/propis-dictation/sw_в_школе.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2_%D1%88%D0%BA%D0%BE%D0%BB%D0%B5.mp3",
+          "label": "sw_в_школе",
+          "category": "Прочее",
+          "version": "bca91de93fcf5f61"
+        },
+        {
+          "id": "audio/propis-dictation/sw_варежки.mp3",
+          "key": "sw_варежки",
+          "path": "audio/propis-dictation/sw_варежки.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%B0%D1%80%D0%B5%D0%B6%D0%BA%D0%B8.mp3",
+          "label": "sw_варежки",
+          "category": "Прочее",
+          "version": "bef5885ffabec15d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_варит.mp3",
+          "key": "sw_варит",
+          "path": "audio/propis-dictation/sw_варит.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%B0%D1%80%D0%B8%D1%82.mp3",
+          "label": "sw_варит",
+          "category": "Прочее",
+          "version": "83916995648b4bde"
+        },
+        {
+          "id": "audio/propis-dictation/sw_весело.mp3",
+          "key": "sw_весело",
+          "path": "audio/propis-dictation/sw_весело.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%B5%D1%81%D0%B5%D0%BB%D0%BE.mp3",
+          "label": "sw_весело",
+          "category": "Прочее",
+          "version": "37084224e7741356"
+        },
+        {
+          "id": "audio/propis-dictation/sw_весёлые.mp3",
+          "key": "sw_весёлые",
+          "path": "audio/propis-dictation/sw_весёлые.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%B5%D1%81%D1%91%D0%BB%D1%8B%D0%B5.mp3",
+          "label": "sw_весёлые",
+          "category": "Прочее",
+          "version": "942bcbff206ec94d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ветру.mp3",
+          "key": "sw_ветру",
+          "path": "audio/propis-dictation/sw_ветру.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%B5%D1%82%D1%80%D1%83.mp3",
+          "label": "sw_ветру",
+          "category": "Прочее",
+          "version": "5cf48511f56c39fb"
+        },
+        {
+          "id": "audio/propis-dictation/sw_вечером.mp3",
+          "key": "sw_вечером",
+          "path": "audio/propis-dictation/sw_вечером.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%B5%D1%87%D0%B5%D1%80%D0%BE%D0%BC.mp3",
+          "label": "sw_вечером",
+          "category": "Прочее",
+          "version": "0efd781710726dc7"
+        },
+        {
+          "id": "audio/propis-dictation/sw_вещи.mp3",
+          "key": "sw_вещи",
+          "path": "audio/propis-dictation/sw_вещи.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%B5%D1%89%D0%B8.mp3",
+          "label": "sw_вещи",
+          "category": "Прочее",
+          "version": "b3a4259f88e504c8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_вкусно.mp3",
+          "key": "sw_вкусно",
+          "path": "audio/propis-dictation/sw_вкусно.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%BA%D1%83%D1%81%D0%BD%D0%BE.mp3",
+          "label": "sw_вкусно",
+          "category": "Прочее",
+          "version": "3a70277aa13f4a03"
+        },
+        {
+          "id": "audio/propis-dictation/sw_вкусный.mp3",
+          "key": "sw_вкусный",
+          "path": "audio/propis-dictation/sw_вкусный.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%BA%D1%83%D1%81%D0%BD%D1%8B%D0%B9.mp3",
+          "label": "sw_вкусный",
+          "category": "Прочее",
+          "version": "54b94dcafbd2b2e9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_вместе.mp3",
+          "key": "sw_вместе",
+          "path": "audio/propis-dictation/sw_вместе.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%BC%D0%B5%D1%81%D1%82%D0%B5.mp3",
+          "label": "sw_вместе",
+          "category": "Прочее",
+          "version": "b1c8f042e8d47ddb"
+        },
+        {
+          "id": "audio/propis-dictation/sw_во.mp3",
+          "key": "sw_во",
+          "path": "audio/propis-dictation/sw_во.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%BE.mp3",
+          "label": "sw_во",
+          "category": "Прочее",
+          "version": "dfb990ec891fd669"
+        },
+        {
+          "id": "audio/propis-dictation/sw_воздух.mp3",
+          "key": "sw_воздух",
+          "path": "audio/propis-dictation/sw_воздух.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%85.mp3",
+          "label": "sw_воздух",
+          "category": "Прочее",
+          "version": "c3f8e39902150839"
+        },
+        {
+          "id": "audio/propis-dictation/sw_вот.mp3",
+          "key": "sw_вот",
+          "path": "audio/propis-dictation/sw_вот.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D0%BE%D1%82.mp3",
+          "label": "sw_вот",
+          "category": "Прочее",
+          "version": "c38708802b6158a3"
+        },
+        {
+          "id": "audio/propis-dictation/sw_все.mp3",
+          "key": "sw_все",
+          "path": "audio/propis-dictation/sw_все.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D1%81%D0%B5.mp3",
+          "label": "sw_все",
+          "category": "Прочее",
+          "version": "0c7425ff22b5c1eb"
+        },
+        {
+          "id": "audio/propis-dictation/sw_всё.mp3",
+          "key": "sw_всё",
+          "path": "audio/propis-dictation/sw_всё.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D1%81%D1%91.mp3",
+          "label": "sw_всё",
+          "category": "Прочее",
+          "version": "7f020f9a2ccd7ac5"
+        },
+        {
+          "id": "audio/propis-dictation/sw_встаю.mp3",
+          "key": "sw_встаю",
+          "path": "audio/propis-dictation/sw_встаю.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D1%81%D1%82%D0%B0%D1%8E.mp3",
+          "label": "sw_встаю",
+          "category": "Прочее",
+          "version": "40f5b3947aa3daeb"
+        },
+        {
+          "id": "audio/propis-dictation/sw_встречает.mp3",
+          "key": "sw_встречает",
+          "path": "audio/propis-dictation/sw_встречает.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D1%81%D1%82%D1%80%D0%B5%D1%87%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_встречает",
+          "category": "Прочее",
+          "version": "fa5996ae31698b2f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_вся.mp3",
+          "key": "sw_вся",
+          "path": "audio/propis-dictation/sw_вся.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D1%81%D1%8F.mp3",
+          "label": "sw_вся",
+          "category": "Прочее",
+          "version": "bc8ecbbd096c4ffa"
+        },
+        {
+          "id": "audio/propis-dictation/sw_выходим.mp3",
+          "key": "sw_выходим",
+          "path": "audio/propis-dictation/sw_выходим.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B2%D1%8B%D1%85%D0%BE%D0%B4%D0%B8%D0%BC.mp3",
+          "label": "sw_выходим",
+          "category": "Прочее",
+          "version": "c0934cb333f67732"
+        },
+        {
+          "id": "audio/propis-dictation/sw_где.mp3",
+          "key": "sw_где",
+          "path": "audio/propis-dictation/sw_где.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D0%B4%D0%B5.mp3",
+          "label": "sw_где",
+          "category": "Прочее",
+          "version": "444e40e7d7bcdfbd"
+        },
+        {
+          "id": "audio/propis-dictation/sw_гладим.mp3",
+          "key": "sw_гладим",
+          "path": "audio/propis-dictation/sw_гладим.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC.mp3",
+          "label": "sw_гладим",
+          "category": "Прочее",
+          "version": "e902f2cb4a42a9d1"
+        },
+        {
+          "id": "audio/propis-dictation/sw_горку.mp3",
+          "key": "sw_горку",
+          "path": "audio/propis-dictation/sw_горку.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D0%BE%D1%80%D0%BA%D1%83.mp3",
+          "label": "sw_горку",
+          "category": "Прочее",
+          "version": "422c338e792a6167"
+        },
+        {
+          "id": "audio/propis-dictation/sw_городу.mp3",
+          "key": "sw_городу",
+          "path": "audio/propis-dictation/sw_городу.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D1%83.mp3",
+          "label": "sw_городу",
+          "category": "Прочее",
+          "version": "3ed96e4d8b62aa69"
+        },
+        {
+          "id": "audio/propis-dictation/sw_горячий.mp3",
+          "key": "sw_горячий",
+          "path": "audio/propis-dictation/sw_горячий.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D0%BE%D1%80%D1%8F%D1%87%D0%B8%D0%B9.mp3",
+          "label": "sw_горячий",
+          "category": "Прочее",
+          "version": "9d29d2d6e752861d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_грибы.mp3",
+          "key": "sw_грибы",
+          "path": "audio/propis-dictation/sw_грибы.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D1%80%D0%B8%D0%B1%D1%8B.mp3",
+          "label": "sw_грибы",
+          "category": "Прочее",
+          "version": "fe53029e1d760838"
+        },
+        {
+          "id": "audio/propis-dictation/sw_громко.mp3",
+          "key": "sw_громко",
+          "path": "audio/propis-dictation/sw_громко.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D1%80%D0%BE%D0%BC%D0%BA%D0%BE.mp3",
+          "label": "sw_громко",
+          "category": "Прочее",
+          "version": "ff2997fe2ca0877b"
+        },
+        {
+          "id": "audio/propis-dictation/sw_груши.mp3",
+          "key": "sw_груши",
+          "path": "audio/propis-dictation/sw_груши.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D1%80%D1%83%D1%88%D0%B8.mp3",
+          "label": "sw_груши",
+          "category": "Прочее",
+          "version": "8bed358562c83c28"
+        },
+        {
+          "id": "audio/propis-dictation/sw_грядки.mp3",
+          "key": "sw_грядки",
+          "path": "audio/propis-dictation/sw_грядки.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D1%80%D1%8F%D0%B4%D0%BA%D0%B8.mp3",
+          "label": "sw_грядки",
+          "category": "Прочее",
+          "version": "2b47ca2f3c5d4281"
+        },
+        {
+          "id": "audio/propis-dictation/sw_гуляем.mp3",
+          "key": "sw_гуляем",
+          "path": "audio/propis-dictation/sw_гуляем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D1%83%D0%BB%D1%8F%D0%B5%D0%BC.mp3",
+          "label": "sw_гуляем",
+          "category": "Прочее",
+          "version": "47825edeb259916a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_гулять.mp3",
+          "key": "sw_гулять",
+          "path": "audio/propis-dictation/sw_гулять.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D1%83%D0%BB%D1%8F%D1%82%D1%8C.mp3",
+          "label": "sw_гулять",
+          "category": "Прочее",
+          "version": "2c93e2916d550cf7"
+        },
+        {
+          "id": "audio/propis-dictation/sw_гуляют.mp3",
+          "key": "sw_гуляют",
+          "path": "audio/propis-dictation/sw_гуляют.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B3%D1%83%D0%BB%D1%8F%D1%8E%D1%82.mp3",
+          "label": "sw_гуляют",
+          "category": "Прочее",
+          "version": "afb32152b96f0a5a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_дачу.mp3",
+          "key": "sw_дачу",
+          "path": "audio/propis-dictation/sw_дачу.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%B0%D1%87%D1%83.mp3",
+          "label": "sw_дачу",
+          "category": "Прочее",
+          "version": "59aa9bd0f69293e4"
+        },
+        {
+          "id": "audio/propis-dictation/sw_двери.mp3",
+          "key": "sw_двери",
+          "path": "audio/propis-dictation/sw_двери.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%B2%D0%B5%D1%80%D0%B8.mp3",
+          "label": "sw_двери",
+          "category": "Прочее",
+          "version": "bc63a68c62e75bbb"
+        },
+        {
+          "id": "audio/propis-dictation/sw_дворе.mp3",
+          "key": "sw_дворе",
+          "path": "audio/propis-dictation/sw_дворе.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5.mp3",
+          "label": "sw_дворе",
+          "category": "Прочее",
+          "version": "21e4b25f4b041c48"
+        },
+        {
+          "id": "audio/propis-dictation/sw_двору.mp3",
+          "key": "sw_двору",
+          "path": "audio/propis-dictation/sw_двору.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%B2%D0%BE%D1%80%D1%83.mp3",
+          "label": "sw_двору",
+          "category": "Прочее",
+          "version": "ed7c8f9e9b98860e"
+        },
+        {
+          "id": "audio/propis-dictation/sw_делать.mp3",
+          "key": "sw_делать",
+          "path": "audio/propis-dictation/sw_делать.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%B5%D0%BB%D0%B0%D1%82%D1%8C.mp3",
+          "label": "sw_делать",
+          "category": "Прочее",
+          "version": "e0856dca14a03a6b"
+        },
+        {
+          "id": "audio/propis-dictation/sw_деревья.mp3",
+          "key": "sw_деревья",
+          "path": "audio/propis-dictation/sw_деревья.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D1%8C%D1%8F.mp3",
+          "label": "sw_деревья",
+          "category": "Прочее",
+          "version": "c3691a0df58d14d6"
+        },
+        {
+          "id": "audio/propis-dictation/sw_деревьях.mp3",
+          "key": "sw_деревьях",
+          "path": "audio/propis-dictation/sw_деревьях.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D1%8C%D1%8F%D1%85.mp3",
+          "label": "sw_деревьях",
+          "category": "Прочее",
+          "version": "207db415d0f8f82c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_детей.mp3",
+          "key": "sw_детей",
+          "path": "audio/propis-dictation/sw_детей.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%B5%D1%82%D0%B5%D0%B9.mp3",
+          "label": "sw_детей",
+          "category": "Прочее",
+          "version": "815103bb3a52efc9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_дети.mp3",
+          "key": "sw_дети",
+          "path": "audio/propis-dictation/sw_дети.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%B5%D1%82%D0%B8.mp3",
+          "label": "sw_дети",
+          "category": "Прочее",
+          "version": "6696aee5c0cabab5"
+        },
+        {
+          "id": "audio/propis-dictation/sw_дождя.mp3",
+          "key": "sw_дождя",
+          "path": "audio/propis-dictation/sw_дождя.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%BE%D0%B6%D0%B4%D1%8F.mp3",
+          "label": "sw_дождя",
+          "category": "Прочее",
+          "version": "4bc8c22bb7209295"
+        },
+        {
+          "id": "audio/propis-dictation/sw_дома.mp3",
+          "key": "sw_дома",
+          "path": "audio/propis-dictation/sw_дома.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%BE%D0%BC%D0%B0.mp3",
+          "label": "sw_дома",
+          "category": "Прочее",
+          "version": "3131b4579ae36cad"
+        },
+        {
+          "id": "audio/propis-dictation/sw_домой.mp3",
+          "key": "sw_домой",
+          "path": "audio/propis-dictation/sw_домой.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%BE%D0%BC%D0%BE%D0%B9.mp3",
+          "label": "sw_домой",
+          "category": "Прочее",
+          "version": "b8227b69209c365a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_дорожках.mp3",
+          "key": "sw_дорожках",
+          "path": "audio/propis-dictation/sw_дорожках.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%BE%D1%80%D0%BE%D0%B6%D0%BA%D0%B0%D1%85.mp3",
+          "label": "sw_дорожках",
+          "category": "Прочее",
+          "version": "23dcd053f0116773"
+        },
+        {
+          "id": "audio/propis-dictation/sw_доске.mp3",
+          "key": "sw_доске",
+          "path": "audio/propis-dictation/sw_доске.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D0%BE%D1%81%D0%BA%D0%B5.mp3",
+          "label": "sw_доске",
+          "category": "Прочее",
+          "version": "6cd428edb6166404"
+        },
+        {
+          "id": "audio/propis-dictation/sw_дружно.mp3",
+          "key": "sw_дружно",
+          "path": "audio/propis-dictation/sw_дружно.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D1%80%D1%83%D0%B6%D0%BD%D0%BE.mp3",
+          "label": "sw_дружно",
+          "category": "Прочее",
+          "version": "429aaa3a4fdc7c68"
+        },
+        {
+          "id": "audio/propis-dictation/sw_дует.mp3",
+          "key": "sw_дует",
+          "path": "audio/propis-dictation/sw_дует.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B4%D1%83%D0%B5%D1%82.mp3",
+          "label": "sw_дует",
+          "category": "Прочее",
+          "version": "e32b1c70738660ce"
+        },
+        {
+          "id": "audio/propis-dictation/sw_его.mp3",
+          "key": "sw_его",
+          "path": "audio/propis-dictation/sw_его.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B5%D0%B3%D0%BE.mp3",
+          "label": "sw_его",
+          "category": "Прочее",
+          "version": "f1adfe127b9dc508"
+        },
+        {
+          "id": "audio/propis-dictation/sw_едем.mp3",
+          "key": "sw_едем",
+          "path": "audio/propis-dictation/sw_едем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B5%D0%B4%D0%B5%D0%BC.mp3",
+          "label": "sw_едем",
+          "category": "Прочее",
+          "version": "c078c212e481ef81"
+        },
+        {
+          "id": "audio/propis-dictation/sw_едет.mp3",
+          "key": "sw_едет",
+          "path": "audio/propis-dictation/sw_едет.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B5%D0%B4%D0%B5%D1%82.mp3",
+          "label": "sw_едет",
+          "category": "Прочее",
+          "version": "40991bf6d1521449"
+        },
+        {
+          "id": "audio/propis-dictation/sw_едим.mp3",
+          "key": "sw_едим",
+          "path": "audio/propis-dictation/sw_едим.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B5%D0%B4%D0%B8%D0%BC.mp3",
+          "label": "sw_едим",
+          "category": "Прочее",
+          "version": "ee05926eb9196050"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ездим.mp3",
+          "key": "sw_ездим",
+          "path": "audio/propis-dictation/sw_ездим.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B5%D0%B7%D0%B4%D0%B8%D0%BC.mp3",
+          "label": "sw_ездим",
+          "category": "Прочее",
+          "version": "5d6522f92cbd56ff"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ей.mp3",
+          "key": "sw_ей",
+          "path": "audio/propis-dictation/sw_ей.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B5%D0%B9.mp3",
+          "label": "sw_ей",
+          "category": "Прочее",
+          "version": "e9b8a9db550073ab"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ёлку.mp3",
+          "key": "sw_ёлку",
+          "path": "audio/propis-dictation/sw_ёлку.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%91%D0%BB%D0%BA%D1%83.mp3",
+          "label": "sw_ёлку",
+          "category": "Прочее",
+          "version": "06a8fdda14fff415"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ему.mp3",
+          "key": "sw_ему",
+          "path": "audio/propis-dictation/sw_ему.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B5%D0%BC%D1%83.mp3",
+          "label": "sw_ему",
+          "category": "Прочее",
+          "version": "b533be51799569c7"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ест.mp3",
+          "key": "sw_ест",
+          "path": "audio/propis-dictation/sw_ест.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B5%D1%81%D1%82.mp3",
+          "label": "sw_ест",
+          "category": "Прочее",
+          "version": "07a71cbc3b0c6d6a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_есть.mp3",
+          "key": "sw_есть",
+          "path": "audio/propis-dictation/sw_есть.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B5%D1%81%D1%82%D1%8C.mp3",
+          "label": "sw_есть",
+          "category": "Прочее",
+          "version": "a2edb9229be7bd83"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ждут.mp3",
+          "key": "sw_ждут",
+          "path": "audio/propis-dictation/sw_ждут.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B6%D0%B4%D1%83%D1%82.mp3",
+          "label": "sw_ждут",
+          "category": "Прочее",
+          "version": "acba3b4cc7920560"
+        },
+        {
+          "id": "audio/propis-dictation/sw_жёлтые.mp3",
+          "key": "sw_жёлтые",
+          "path": "audio/propis-dictation/sw_жёлтые.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B6%D1%91%D0%BB%D1%82%D1%8B%D0%B5.mp3",
+          "label": "sw_жёлтые",
+          "category": "Прочее",
+          "version": "3014a80eb61f0229"
+        },
+        {
+          "id": "audio/propis-dictation/sw_живут.mp3",
+          "key": "sw_живут",
+          "path": "audio/propis-dictation/sw_живут.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B6%D0%B8%D0%B2%D1%83%D1%82.mp3",
+          "label": "sw_живут",
+          "category": "Прочее",
+          "version": "0118bbc4268376e8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_за.mp3",
+          "key": "sw_за",
+          "path": "audio/propis-dictation/sw_за.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B7%D0%B0.mp3",
+          "label": "sw_за",
+          "category": "Прочее",
+          "version": "2b05bf3a709e2fa0"
+        },
+        {
+          "id": "audio/propis-dictation/sw_завтракаем.mp3",
+          "key": "sw_завтракаем",
+          "path": "audio/propis-dictation/sw_завтракаем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B7%D0%B0%D0%B2%D1%82%D1%80%D0%B0%D0%BA%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_завтракаем",
+          "category": "Прочее",
+          "version": "9396d482d2823ae7"
+        },
+        {
+          "id": "audio/propis-dictation/sw_завтракаю.mp3",
+          "key": "sw_завтракаю",
+          "path": "audio/propis-dictation/sw_завтракаю.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B7%D0%B0%D0%B2%D1%82%D1%80%D0%B0%D0%BA%D0%B0%D1%8E.mp3",
+          "label": "sw_завтракаю",
+          "category": "Прочее",
+          "version": "6795db01efe88fb1"
+        },
+        {
+          "id": "audio/propis-dictation/sw_закат.mp3",
+          "key": "sw_закат",
+          "path": "audio/propis-dictation/sw_закат.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B7%D0%B0%D0%BA%D0%B0%D1%82.mp3",
+          "label": "sw_закат",
+          "category": "Прочее",
+          "version": "85aa2e8a42a108de"
+        },
+        {
+          "id": "audio/propis-dictation/sw_зимой.mp3",
+          "key": "sw_зимой",
+          "path": "audio/propis-dictation/sw_зимой.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B7%D0%B8%D0%BC%D0%BE%D0%B9.mp3",
+          "label": "sw_зимой",
+          "category": "Прочее",
+          "version": "0cadb8435fd93741"
+        },
+        {
+          "id": "audio/propis-dictation/sw_зонт.mp3",
+          "key": "sw_зонт",
+          "path": "audio/propis-dictation/sw_зонт.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B7%D0%BE%D0%BD%D1%82.mp3",
+          "label": "sw_зонт",
+          "category": "Прочее",
+          "version": "848e7773c1823aa5"
+        },
+        {
+          "id": "audio/propis-dictation/sw_и.mp3",
+          "key": "sw_и",
+          "path": "audio/propis-dictation/sw_и.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8.mp3",
+          "label": "sw_и",
+          "category": "Прочее",
+          "version": "4a11e0186b9e0580"
+        },
+        {
+          "id": "audio/propis-dictation/sw_играем.mp3",
+          "key": "sw_играем",
+          "path": "audio/propis-dictation/sw_играем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%B3%D1%80%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_играем",
+          "category": "Прочее",
+          "version": "123a39fb31b9f7ec"
+        },
+        {
+          "id": "audio/propis-dictation/sw_играет.mp3",
+          "key": "sw_играет",
+          "path": "audio/propis-dictation/sw_играет.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%B3%D1%80%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_играет",
+          "category": "Прочее",
+          "version": "1f0ad9f26bf22021"
+        },
+        {
+          "id": "audio/propis-dictation/sw_играть.mp3",
+          "key": "sw_играть",
+          "path": "audio/propis-dictation/sw_играть.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%B3%D1%80%D0%B0%D1%82%D1%8C.mp3",
+          "label": "sw_играть",
+          "category": "Прочее",
+          "version": "ed4cfb68b09ce74a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_играют.mp3",
+          "key": "sw_играют",
+          "path": "audio/propis-dictation/sw_играют.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%B3%D1%80%D0%B0%D1%8E%D1%82.mp3",
+          "label": "sw_играют",
+          "category": "Прочее",
+          "version": "af5dc36dff5931a8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_идём.mp3",
+          "key": "sw_идём",
+          "path": "audio/propis-dictation/sw_идём.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%B4%D1%91%D0%BC.mp3",
+          "label": "sw_идём",
+          "category": "Прочее",
+          "version": "31d9c03ab819550d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_идёт.mp3",
+          "key": "sw_идёт",
+          "path": "audio/propis-dictation/sw_идёт.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%B4%D1%91%D1%82.mp3",
+          "label": "sw_идёт",
+          "category": "Прочее",
+          "version": "bd454fcd5b5111d1"
+        },
+        {
+          "id": "audio/propis-dictation/sw_идут.mp3",
+          "key": "sw_идут",
+          "path": "audio/propis-dictation/sw_идут.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%B4%D1%83%D1%82.mp3",
+          "label": "sw_идут",
+          "category": "Прочее",
+          "version": "f6a13924b4a12116"
+        },
+        {
+          "id": "audio/propis-dictation/sw_из.mp3",
+          "key": "sw_из",
+          "path": "audio/propis-dictation/sw_из.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%B7.mp3",
+          "label": "sw_из",
+          "category": "Прочее",
+          "version": "f9c3915a0cc3b156"
+        },
+        {
+          "id": "audio/propis-dictation/sw_им.mp3",
+          "key": "sw_им",
+          "path": "audio/propis-dictation/sw_им.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%BC.mp3",
+          "label": "sw_им",
+          "category": "Прочее",
+          "version": "1356576a3dfcb745"
+        },
+        {
+          "id": "audio/propis-dictation/sw_иногда.mp3",
+          "key": "sw_иногда",
+          "path": "audio/propis-dictation/sw_иногда.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%BD%D0%BE%D0%B3%D0%B4%D0%B0.mp3",
+          "label": "sw_иногда",
+          "category": "Прочее",
+          "version": "0886754f1301b2a4"
+        },
+        {
+          "id": "audio/propis-dictation/sw_интересная.mp3",
+          "key": "sw_интересная",
+          "path": "audio/propis-dictation/sw_интересная.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D0%BD%D0%B0%D1%8F.mp3",
+          "label": "sw_интересная",
+          "category": "Прочее",
+          "version": "7024c74af55efa53"
+        },
+        {
+          "id": "audio/propis-dictation/sw_их.mp3",
+          "key": "sw_их",
+          "path": "audio/propis-dictation/sw_их.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D1%85.mp3",
+          "label": "sw_их",
+          "category": "Прочее",
+          "version": "f90417cc6c6cd566"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ищут.mp3",
+          "key": "sw_ищут",
+          "path": "audio/propis-dictation/sw_ищут.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%B8%D1%89%D1%83%D1%82.mp3",
+          "label": "sw_ищут",
+          "category": "Прочее",
+          "version": "474e89ed57a41f5c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_к_своей.mp3",
+          "key": "sw_к_своей",
+          "path": "audio/propis-dictation/sw_к_своей.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA_%D1%81%D0%B2%D0%BE%D0%B5%D0%B9.mp3",
+          "label": "sw_к_своей",
+          "category": "Прочее",
+          "version": "cf2a08dcb6b693a6"
+        },
+        {
+          "id": "audio/propis-dictation/sw_каждый.mp3",
+          "key": "sw_каждый",
+          "path": "audio/propis-dictation/sw_каждый.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9.mp3",
+          "label": "sw_каждый",
+          "category": "Прочее",
+          "version": "147031c136a5759a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_как.mp3",
+          "key": "sw_как",
+          "path": "audio/propis-dictation/sw_как.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%B0%D0%BA.mp3",
+          "label": "sw_как",
+          "category": "Прочее",
+          "version": "d24de83cd9421a69"
+        },
+        {
+          "id": "audio/propis-dictation/sw_картинки.mp3",
+          "key": "sw_картинки",
+          "path": "audio/propis-dictation/sw_картинки.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%B0%D1%80%D1%82%D0%B8%D0%BD%D0%BA%D0%B8.mp3",
+          "label": "sw_картинки",
+          "category": "Прочее",
+          "version": "7820f63cc9025cfa"
+        },
+        {
+          "id": "audio/propis-dictation/sw_катаются.mp3",
+          "key": "sw_катаются",
+          "path": "audio/propis-dictation/sw_катаются.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%B0%D1%82%D0%B0%D1%8E%D1%82%D1%81%D1%8F.mp3",
+          "label": "sw_катаются",
+          "category": "Прочее",
+          "version": "af9867b20b787355"
+        },
+        {
+          "id": "audio/propis-dictation/sw_качает.mp3",
+          "key": "sw_качает",
+          "path": "audio/propis-dictation/sw_качает.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%B0%D1%87%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_качает",
+          "category": "Прочее",
+          "version": "2d1b0883bbe86d02"
+        },
+        {
+          "id": "audio/propis-dictation/sw_клубок.mp3",
+          "key": "sw_клубок",
+          "path": "audio/propis-dictation/sw_клубок.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%BB%D1%83%D0%B1%D0%BE%D0%BA.mp3",
+          "label": "sw_клубок",
+          "category": "Прочее",
+          "version": "806955194777d158"
+        },
+        {
+          "id": "audio/propis-dictation/sw_книги.mp3",
+          "key": "sw_книги",
+          "path": "audio/propis-dictation/sw_книги.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8.mp3",
+          "label": "sw_книги",
+          "category": "Прочее",
+          "version": "63fa9e3e456fcec8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_книгу.mp3",
+          "key": "sw_книгу",
+          "path": "audio/propis-dictation/sw_книгу.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%BD%D0%B8%D0%B3%D1%83.mp3",
+          "label": "sw_книгу",
+          "category": "Прочее",
+          "version": "2b00d7067fad7165"
+        },
+        {
+          "id": "audio/propis-dictation/sw_корицей.mp3",
+          "key": "sw_корицей",
+          "path": "audio/propis-dictation/sw_корицей.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%BE%D1%80%D0%B8%D1%86%D0%B5%D0%B9.mp3",
+          "label": "sw_корицей",
+          "category": "Прочее",
+          "version": "ea1ae553b112926a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_корм.mp3",
+          "key": "sw_корм",
+          "path": "audio/propis-dictation/sw_корм.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%BE%D1%80%D0%BC.mp3",
+          "label": "sw_корм",
+          "category": "Прочее",
+          "version": "b0fff743b11387c3"
+        },
+        {
+          "id": "audio/propis-dictation/sw_кормим.mp3",
+          "key": "sw_кормим",
+          "path": "audio/propis-dictation/sw_кормим.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%BE%D1%80%D0%BC%D0%B8%D0%BC.mp3",
+          "label": "sw_кормим",
+          "category": "Прочее",
+          "version": "e776ec1240996041"
+        },
+        {
+          "id": "audio/propis-dictation/sw_кота.mp3",
+          "key": "sw_кота",
+          "path": "audio/propis-dictation/sw_кота.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D0%BE%D1%82%D0%B0.mp3",
+          "label": "sw_кота",
+          "category": "Прочее",
+          "version": "19e7842842dc875c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_красивые.mp3",
+          "key": "sw_красивые",
+          "path": "audio/propis-dictation/sw_красивые.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%80%D0%B0%D1%81%D0%B8%D0%B2%D1%8B%D0%B5.mp3",
+          "label": "sw_красивые",
+          "category": "Прочее",
+          "version": "467ffc01fdbbce3b"
+        },
+        {
+          "id": "audio/propis-dictation/sw_красивый.mp3",
+          "key": "sw_красивый",
+          "path": "audio/propis-dictation/sw_красивый.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%80%D0%B0%D1%81%D0%B8%D0%B2%D1%8B%D0%B9.mp3",
+          "label": "sw_красивый",
+          "category": "Прочее",
+          "version": "a4b81f365bcc0b5a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_красные.mp3",
+          "key": "sw_красные",
+          "path": "audio/propis-dictation/sw_красные.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D1%8B%D0%B5.mp3",
+          "label": "sw_красные",
+          "category": "Прочее",
+          "version": "30283f264f3340b5"
+        },
+        {
+          "id": "audio/propis-dictation/sw_крепкий.mp3",
+          "key": "sw_крепкий",
+          "path": "audio/propis-dictation/sw_крепкий.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%80%D0%B5%D0%BF%D0%BA%D0%B8%D0%B9.mp3",
+          "label": "sw_крепкий",
+          "category": "Прочее",
+          "version": "b5b2e14243a5021c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_кресле.mp3",
+          "key": "sw_кресле",
+          "path": "audio/propis-dictation/sw_кресле.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%80%D0%B5%D1%81%D0%BB%D0%B5.mp3",
+          "label": "sw_кресле",
+          "category": "Прочее",
+          "version": "a5783283c3b95e86"
+        },
+        {
+          "id": "audio/propis-dictation/sw_крошками.mp3",
+          "key": "sw_крошками",
+          "path": "audio/propis-dictation/sw_крошками.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%80%D0%BE%D1%88%D0%BA%D0%B0%D0%BC%D0%B8.mp3",
+          "label": "sw_крошками",
+          "category": "Прочее",
+          "version": "0080075dcf03576e"
+        },
+        {
+          "id": "audio/propis-dictation/sw_кружит.mp3",
+          "key": "sw_кружит",
+          "path": "audio/propis-dictation/sw_кружит.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%80%D1%83%D0%B6%D0%B8%D1%82.mp3",
+          "label": "sw_кружит",
+          "category": "Прочее",
+          "version": "e3b98cd5509aa7a9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_крыше.mp3",
+          "key": "sw_крыше",
+          "path": "audio/propis-dictation/sw_крыше.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%80%D1%8B%D1%88%D0%B5.mp3",
+          "label": "sw_крыше",
+          "category": "Прочее",
+          "version": "a0ddd750ec060aa4"
+        },
+        {
+          "id": "audio/propis-dictation/sw_кто.mp3",
+          "key": "sw_кто",
+          "path": "audio/propis-dictation/sw_кто.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%82%D0%BE.mp3",
+          "label": "sw_кто",
+          "category": "Прочее",
+          "version": "cf2b47f6c32e53f8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_куда.mp3",
+          "key": "sw_куда",
+          "path": "audio/propis-dictation/sw_куда.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%83%D0%B4%D0%B0.mp3",
+          "label": "sw_куда",
+          "category": "Прочее",
+          "version": "f04341c05f3a2382"
+        },
+        {
+          "id": "audio/propis-dictation/sw_кукла.mp3",
+          "key": "sw_кукла",
+          "path": "audio/propis-dictation/sw_кукла.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%83%D0%BA%D0%BB%D0%B0.mp3",
+          "label": "sw_кукла",
+          "category": "Прочее",
+          "version": "83b73de180aacbb2"
+        },
+        {
+          "id": "audio/propis-dictation/sw_купаемся.mp3",
+          "key": "sw_купаемся",
+          "path": "audio/propis-dictation/sw_купаемся.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%83%D0%BF%D0%B0%D0%B5%D0%BC%D1%81%D1%8F.mp3",
+          "label": "sw_купаемся",
+          "category": "Прочее",
+          "version": "9eabb5e277542c28"
+        },
+        {
+          "id": "audio/propis-dictation/sw_купила.mp3",
+          "key": "sw_купила",
+          "path": "audio/propis-dictation/sw_купила.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%83%D0%BF%D0%B8%D0%BB%D0%B0.mp3",
+          "label": "sw_купила",
+          "category": "Прочее",
+          "version": "cd436a3f11231389"
+        },
+        {
+          "id": "audio/propis-dictation/sw_куртки.mp3",
+          "key": "sw_куртки",
+          "path": "audio/propis-dictation/sw_куртки.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%83%D1%80%D1%82%D0%BA%D0%B8.mp3",
+          "label": "sw_куртки",
+          "category": "Прочее",
+          "version": "5aad66f7604e0231"
+        },
+        {
+          "id": "audio/propis-dictation/sw_кухне.mp3",
+          "key": "sw_кухне",
+          "path": "audio/propis-dictation/sw_кухне.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BA%D1%83%D1%85%D0%BD%D0%B5.mp3",
+          "label": "sw_кухне",
+          "category": "Прочее",
+          "version": "b9a9e7749cfefdd6"
+        },
+        {
+          "id": "audio/propis-dictation/sw_лает.mp3",
+          "key": "sw_лает",
+          "path": "audio/propis-dictation/sw_лает.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_лает",
+          "category": "Прочее",
+          "version": "6fedd5fa17b046a5"
+        },
+        {
+          "id": "audio/propis-dictation/sw_лежит.mp3",
+          "key": "sw_лежит",
+          "path": "audio/propis-dictation/sw_лежит.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D0%B5%D0%B6%D0%B8%D1%82.mp3",
+          "label": "sw_лежит",
+          "category": "Прочее",
+          "version": "26c85d5bfe72cffd"
+        },
+        {
+          "id": "audio/propis-dictation/sw_лепим.mp3",
+          "key": "sw_лепим",
+          "path": "audio/propis-dictation/sw_лепим.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D0%B5%D0%BF%D0%B8%D0%BC.mp3",
+          "label": "sw_лепим",
+          "category": "Прочее",
+          "version": "f34c74c7ad4667c2"
+        },
+        {
+          "id": "audio/propis-dictation/sw_летают.mp3",
+          "key": "sw_летают",
+          "path": "audio/propis-dictation/sw_летают.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D0%B5%D1%82%D0%B0%D1%8E%D1%82.mp3",
+          "label": "sw_летают",
+          "category": "Прочее",
+          "version": "6e656ff864fc8a31"
+        },
+        {
+          "id": "audio/propis-dictation/sw_летом.mp3",
+          "key": "sw_летом",
+          "path": "audio/propis-dictation/sw_летом.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D0%B5%D1%82%D0%BE%D0%BC.mp3",
+          "label": "sw_летом",
+          "category": "Прочее",
+          "version": "4a0a8f291aed5bd8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_листьев.mp3",
+          "key": "sw_листьев",
+          "path": "audio/propis-dictation/sw_листьев.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D0%B8%D1%81%D1%82%D1%8C%D0%B5%D0%B2.mp3",
+          "label": "sw_листьев",
+          "category": "Прочее",
+          "version": "71d35a8cd40e9fba"
+        },
+        {
+          "id": "audio/propis-dictation/sw_листья.mp3",
+          "key": "sw_листья",
+          "path": "audio/propis-dictation/sw_листья.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D0%B8%D1%81%D1%82%D1%8C%D1%8F.mp3",
+          "label": "sw_листья",
+          "category": "Прочее",
+          "version": "cd32522bc57454da"
+        },
+        {
+          "id": "audio/propis-dictation/sw_лису.mp3",
+          "key": "sw_лису",
+          "path": "audio/propis-dictation/sw_лису.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D0%B8%D1%81%D1%83.mp3",
+          "label": "sw_лису",
+          "category": "Прочее",
+          "version": "e27e5e2a24160ab6"
+        },
+        {
+          "id": "audio/propis-dictation/sw_лужи.mp3",
+          "key": "sw_лужи",
+          "path": "audio/propis-dictation/sw_лужи.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D1%83%D0%B6%D0%B8.mp3",
+          "label": "sw_лужи",
+          "category": "Прочее",
+          "version": "529bd3a30fd2ea1e"
+        },
+        {
+          "id": "audio/propis-dictation/sw_любит.mp3",
+          "key": "sw_любит",
+          "path": "audio/propis-dictation/sw_любит.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D1%8E%D0%B1%D0%B8%D1%82.mp3",
+          "label": "sw_любит",
+          "category": "Прочее",
+          "version": "afeee73d5c9b4fb4"
+        },
+        {
+          "id": "audio/propis-dictation/sw_люблю.mp3",
+          "key": "sw_люблю",
+          "path": "audio/propis-dictation/sw_люблю.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BB%D1%8E%D0%B1%D0%BB%D1%8E.mp3",
+          "label": "sw_люблю",
+          "category": "Прочее",
+          "version": "b395519a68b55551"
+        },
+        {
+          "id": "audio/propis-dictation/sw_мамой.mp3",
+          "key": "sw_мамой",
+          "path": "audio/propis-dictation/sw_мамой.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D0%B0%D0%BC%D0%BE%D0%B9.mp3",
+          "label": "sw_мамой",
+          "category": "Прочее",
+          "version": "3f8000e602278011"
+        },
+        {
+          "id": "audio/propis-dictation/sw_маши.mp3",
+          "key": "sw_маши",
+          "path": "audio/propis-dictation/sw_маши.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D0%B0%D1%88%D0%B8.mp3",
+          "label": "sw_маши",
+          "category": "Прочее",
+          "version": "61276403f5726784"
+        },
+        {
+          "id": "audio/propis-dictation/sw_мелькают.mp3",
+          "key": "sw_мелькают",
+          "path": "audio/propis-dictation/sw_мелькают.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D0%B5%D0%BB%D1%8C%D0%BA%D0%B0%D1%8E%D1%82.mp3",
+          "label": "sw_мелькают",
+          "category": "Прочее",
+          "version": "b5f816ec81d71e78"
+        },
+        {
+          "id": "audio/propis-dictation/sw_меня.mp3",
+          "key": "sw_меня",
+          "path": "audio/propis-dictation/sw_меня.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D0%B5%D0%BD%D1%8F.mp3",
+          "label": "sw_меня",
+          "category": "Прочее",
+          "version": "a335b6fbaabbce9a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_мне.mp3",
+          "key": "sw_мне",
+          "path": "audio/propis-dictation/sw_мне.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D0%BD%D0%B5.mp3",
+          "label": "sw_мне",
+          "category": "Прочее",
+          "version": "5a1dfd0d1105cd49"
+        },
+        {
+          "id": "audio/propis-dictation/sw_много.mp3",
+          "key": "sw_много",
+          "path": "audio/propis-dictation/sw_много.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE.mp3",
+          "label": "sw_много",
+          "category": "Прочее",
+          "version": "82637d15bcb89877"
+        },
+        {
+          "id": "audio/propis-dictation/sw_моем.mp3",
+          "key": "sw_моем",
+          "path": "audio/propis-dictation/sw_моем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D0%BE%D0%B5%D0%BC.mp3",
+          "label": "sw_моем",
+          "category": "Прочее",
+          "version": "f4968d53787a7499"
+        },
+        {
+          "id": "audio/propis-dictation/sw_моет.mp3",
+          "key": "sw_моет",
+          "path": "audio/propis-dictation/sw_моет.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D0%BE%D0%B5%D1%82.mp3",
+          "label": "sw_моет",
+          "category": "Прочее",
+          "version": "e19213237c0c5997"
+        },
+        {
+          "id": "audio/propis-dictation/sw_мы.mp3",
+          "key": "sw_мы",
+          "path": "audio/propis-dictation/sw_мы.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D1%8B.mp3",
+          "label": "sw_мы",
+          "category": "Прочее",
+          "version": "1dec8966d0bb5517"
+        },
+        {
+          "id": "audio/propis-dictation/sw_мягкая.mp3",
+          "key": "sw_мягкая",
+          "path": "audio/propis-dictation/sw_мягкая.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D1%8F%D0%B3%D0%BA%D0%B0%D1%8F.mp3",
+          "label": "sw_мягкая",
+          "category": "Прочее",
+          "version": "40ea60b5208949f9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_мягкий.mp3",
+          "key": "sw_мягкий",
+          "path": "audio/propis-dictation/sw_мягкий.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BC%D1%8F%D0%B3%D0%BA%D0%B8%D0%B9.mp3",
+          "label": "sw_мягкий",
+          "category": "Прочее",
+          "version": "2b73c803897826fa"
+        },
+        {
+          "id": "audio/propis-dictation/sw_на.mp3",
+          "key": "sw_на",
+          "path": "audio/propis-dictation/sw_на.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0.mp3",
+          "label": "sw_на",
+          "category": "Прочее",
+          "version": "c4b520b5df4717b9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_набухают.mp3",
+          "key": "sw_набухают",
+          "path": "audio/propis-dictation/sw_набухают.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0%D0%B1%D1%83%D1%85%D0%B0%D1%8E%D1%82.mp3",
+          "label": "sw_набухают",
+          "category": "Прочее",
+          "version": "11eff8edf6d7b3a8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_над.mp3",
+          "key": "sw_над",
+          "path": "audio/propis-dictation/sw_над.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0%D0%B4.mp3",
+          "label": "sw_над",
+          "category": "Прочее",
+          "version": "99616f4691c8f38c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_надеваем.mp3",
+          "key": "sw_надеваем",
+          "path": "audio/propis-dictation/sw_надеваем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0%D0%B4%D0%B5%D0%B2%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_надеваем",
+          "category": "Прочее",
+          "version": "15a08bbb6428954a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_накрывает.mp3",
+          "key": "sw_накрывает",
+          "path": "audio/propis-dictation/sw_накрывает.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_накрывает",
+          "category": "Прочее",
+          "version": "4219fab4aed27e05"
+        },
+        {
+          "id": "audio/propis-dictation/sw_наряжаем.mp3",
+          "key": "sw_наряжаем",
+          "path": "audio/propis-dictation/sw_наряжаем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0%D1%80%D1%8F%D0%B6%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_наряжаем",
+          "category": "Прочее",
+          "version": "4858b28821b3cf69"
+        },
+        {
+          "id": "audio/propis-dictation/sw_нас.mp3",
+          "key": "sw_нас",
+          "path": "audio/propis-dictation/sw_нас.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0%D1%81.mp3",
+          "label": "sw_нас",
+          "category": "Прочее",
+          "version": "589fcdea0e3c2ea4"
+        },
+        {
+          "id": "audio/propis-dictation/sw_наступила.mp3",
+          "key": "sw_наступила",
+          "path": "audio/propis-dictation/sw_наступила.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0%D1%81%D1%82%D1%83%D0%BF%D0%B8%D0%BB%D0%B0.mp3",
+          "label": "sw_наступила",
+          "category": "Прочее",
+          "version": "c974817ecff1b207"
+        },
+        {
+          "id": "audio/propis-dictation/sw_начинается.mp3",
+          "key": "sw_начинается",
+          "path": "audio/propis-dictation/sw_начинается.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0%D1%87%D0%B8%D0%BD%D0%B0%D0%B5%D1%82%D1%81%D1%8F.mp3",
+          "label": "sw_начинается",
+          "category": "Прочее",
+          "version": "370fa8aac8463bda"
+        },
+        {
+          "id": "audio/propis-dictation/sw_наша.mp3",
+          "key": "sw_наша",
+          "path": "audio/propis-dictation/sw_наша.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B0%D1%88%D0%B0.mp3",
+          "label": "sw_наша",
+          "category": "Прочее",
+          "version": "589b4343df267442"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ниток.mp3",
+          "key": "sw_ниток",
+          "path": "audio/propis-dictation/sw_ниток.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%B8%D1%82%D0%BE%D0%BA.mp3",
+          "label": "sw_ниток",
+          "category": "Прочее",
+          "version": "420dc3a234f884f1"
+        },
+        {
+          "id": "audio/propis-dictation/sw_новый.mp3",
+          "key": "sw_новый",
+          "path": "audio/propis-dictation/sw_новый.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%BE%D0%B2%D1%8B%D0%B9.mp3",
+          "label": "sw_новый",
+          "category": "Прочее",
+          "version": "c046bdfe4e858294"
+        },
+        {
+          "id": "audio/propis-dictation/sw_норке.mp3",
+          "key": "sw_норке",
+          "path": "audio/propis-dictation/sw_норке.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BD%D0%BE%D1%80%D0%BA%D0%B5.mp3",
+          "label": "sw_норке",
+          "category": "Прочее",
+          "version": "b9f2bce1a554032a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_обеда.mp3",
+          "key": "sw_обеда",
+          "path": "audio/propis-dictation/sw_обеда.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D0%B1%D0%B5%D0%B4%D0%B0.mp3",
+          "label": "sw_обеда",
+          "category": "Прочее",
+          "version": "93116be089bf1d17"
+        },
+        {
+          "id": "audio/propis-dictation/sw_обещает.mp3",
+          "key": "sw_обещает",
+          "path": "audio/propis-dictation/sw_обещает.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D0%B1%D0%B5%D1%89%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_обещает",
+          "category": "Прочее",
+          "version": "e035b09aa41b99de"
+        },
+        {
+          "id": "audio/propis-dictation/sw_овощей.mp3",
+          "key": "sw_овощей",
+          "path": "audio/propis-dictation/sw_овощей.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D0%B2%D0%BE%D1%89%D0%B5%D0%B9.mp3",
+          "label": "sw_овощей",
+          "category": "Прочее",
+          "version": "2911b18351ecf755"
+        },
+        {
+          "id": "audio/propis-dictation/sw_овощи.mp3",
+          "key": "sw_овощи",
+          "path": "audio/propis-dictation/sw_овощи.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D0%B2%D0%BE%D1%89%D0%B8.mp3",
+          "label": "sw_овощи",
+          "category": "Прочее",
+          "version": "29481562c962b3cf"
+        },
+        {
+          "id": "audio/propis-dictation/sw_одеваюсь.mp3",
+          "key": "sw_одеваюсь",
+          "path": "audio/propis-dictation/sw_одеваюсь.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D0%B4%D0%B5%D0%B2%D0%B0%D1%8E%D1%81%D1%8C.mp3",
+          "label": "sw_одеваюсь",
+          "category": "Прочее",
+          "version": "aba9c557531c6009"
+        },
+        {
+          "id": "audio/propis-dictation/sw_окном.mp3",
+          "key": "sw_окном",
+          "path": "audio/propis-dictation/sw_окном.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D0%BA%D0%BD%D0%BE%D0%BC.mp3",
+          "label": "sw_окном",
+          "category": "Прочее",
+          "version": "a4b79c7aa787527b"
+        },
+        {
+          "id": "audio/propis-dictation/sw_он.mp3",
+          "key": "sw_он",
+          "path": "audio/propis-dictation/sw_он.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D0%BD.mp3",
+          "label": "sw_он",
+          "category": "Прочее",
+          "version": "b5f9c422d5c538a2"
+        },
+        {
+          "id": "audio/propis-dictation/sw_она.mp3",
+          "key": "sw_она",
+          "path": "audio/propis-dictation/sw_она.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D0%BD%D0%B0.mp3",
+          "label": "sw_она",
+          "category": "Прочее",
+          "version": "8c87c2a094a90904"
+        },
+        {
+          "id": "audio/propis-dictation/sw_они.mp3",
+          "key": "sw_они",
+          "path": "audio/propis-dictation/sw_они.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D0%BD%D0%B8.mp3",
+          "label": "sw_они",
+          "category": "Прочее",
+          "version": "6017e4d4add5c218"
+        },
+        {
+          "id": "audio/propis-dictation/sw_осенью.mp3",
+          "key": "sw_осенью",
+          "path": "audio/propis-dictation/sw_осенью.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D1%81%D0%B5%D0%BD%D1%8C%D1%8E.mp3",
+          "label": "sw_осенью",
+          "category": "Прочее",
+          "version": "7f4d9054bb9abc3c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_остановка.mp3",
+          "key": "sw_остановка",
+          "path": "audio/propis-dictation/sw_остановка.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0.mp3",
+          "label": "sw_остановка",
+          "category": "Прочее",
+          "version": "c9f2a3903b7fa1d0"
+        },
+        {
+          "id": "audio/propis-dictation/sw_очень.mp3",
+          "key": "sw_очень",
+          "path": "audio/propis-dictation/sw_очень.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BE%D1%87%D0%B5%D0%BD%D1%8C.mp3",
+          "label": "sw_очень",
+          "category": "Прочее",
+          "version": "08439fe57ccbfc7c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_падает.mp3",
+          "key": "sw_падает",
+          "path": "audio/propis-dictation/sw_падает.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B0%D0%B4%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_падает",
+          "category": "Прочее",
+          "version": "e46696159315c9b8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_падают.mp3",
+          "key": "sw_падают",
+          "path": "audio/propis-dictation/sw_падают.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B0%D0%B4%D0%B0%D1%8E%D1%82.mp3",
+          "label": "sw_падают",
+          "category": "Прочее",
+          "version": "786452f7d05ae658"
+        },
+        {
+          "id": "audio/propis-dictation/sw_пахнет.mp3",
+          "key": "sw_пахнет",
+          "path": "audio/propis-dictation/sw_пахнет.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B0%D1%85%D0%BD%D0%B5%D1%82.mp3",
+          "label": "sw_пахнет",
+          "category": "Прочее",
+          "version": "3e2ef18c4335a436"
+        },
+        {
+          "id": "audio/propis-dictation/sw_первые.mp3",
+          "key": "sw_первые",
+          "path": "audio/propis-dictation/sw_первые.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B5%D1%80%D0%B2%D1%8B%D0%B5.mp3",
+          "label": "sw_первые",
+          "category": "Прочее",
+          "version": "eb565128ce6a60d7"
+        },
+        {
+          "id": "audio/propis-dictation/sw_перед.mp3",
+          "key": "sw_перед",
+          "path": "audio/propis-dictation/sw_перед.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B5%D1%80%D0%B5%D0%B4.mp3",
+          "label": "sw_перед",
+          "category": "Прочее",
+          "version": "0e8d4062dde9ca24"
+        },
+        {
+          "id": "audio/propis-dictation/sw_перемене.mp3",
+          "key": "sw_перемене",
+          "path": "audio/propis-dictation/sw_перемене.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%B5.mp3",
+          "label": "sw_перемене",
+          "category": "Прочее",
+          "version": "dff1585bf98710a3"
+        },
+        {
+          "id": "audio/propis-dictation/sw_песни.mp3",
+          "key": "sw_песни",
+          "path": "audio/propis-dictation/sw_песни.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B5%D1%81%D0%BD%D0%B8.mp3",
+          "label": "sw_песни",
+          "category": "Прочее",
+          "version": "1ad5f91392f16e46"
+        },
+        {
+          "id": "audio/propis-dictation/sw_песок.mp3",
+          "key": "sw_песок",
+          "path": "audio/propis-dictation/sw_песок.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B5%D1%81%D0%BE%D0%BA.mp3",
+          "label": "sw_песок",
+          "category": "Прочее",
+          "version": "790ed1bf511c6711"
+        },
+        {
+          "id": "audio/propis-dictation/sw_печёт.mp3",
+          "key": "sw_печёт",
+          "path": "audio/propis-dictation/sw_печёт.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B5%D1%87%D1%91%D1%82.mp3",
+          "label": "sw_печёт",
+          "category": "Прочее",
+          "version": "4b15d8953243ad28"
+        },
+        {
+          "id": "audio/propis-dictation/sw_пешком.mp3",
+          "key": "sw_пешком",
+          "path": "audio/propis-dictation/sw_пешком.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B5%D1%88%D0%BA%D0%BE%D0%BC.mp3",
+          "label": "sw_пешком",
+          "category": "Прочее",
+          "version": "35a682e0d342c5b3"
+        },
+        {
+          "id": "audio/propis-dictation/sw_пишет.mp3",
+          "key": "sw_пишет",
+          "path": "audio/propis-dictation/sw_пишет.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%B8%D1%88%D0%B5%D1%82.mp3",
+          "label": "sw_пишет",
+          "category": "Прочее",
+          "version": "3af6cc038095d6c0"
+        },
+        {
+          "id": "audio/propis-dictation/sw_плавает.mp3",
+          "key": "sw_плавает",
+          "path": "audio/propis-dictation/sw_плавает.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BB%D0%B0%D0%B2%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_плавает",
+          "category": "Прочее",
+          "version": "36d6aa9053edf59f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_плывут.mp3",
+          "key": "sw_плывут",
+          "path": "audio/propis-dictation/sw_плывут.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BB%D1%8B%D0%B2%D1%83%D1%82.mp3",
+          "label": "sw_плывут",
+          "category": "Прочее",
+          "version": "106bbee6ffa17b54"
+        },
+        {
+          "id": "audio/propis-dictation/sw_по.mp3",
+          "key": "sw_по",
+          "path": "audio/propis-dictation/sw_по.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE.mp3",
+          "label": "sw_по",
+          "category": "Прочее",
+          "version": "a81e5e94b2ebf7e6"
+        },
+        {
+          "id": "audio/propis-dictation/sw_погоду.mp3",
+          "key": "sw_погоду",
+          "path": "audio/propis-dictation/sw_погоду.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D0%B3%D0%BE%D0%B4%D1%83.mp3",
+          "label": "sw_погоду",
+          "category": "Прочее",
+          "version": "53f81a27d774bbf0"
+        },
+        {
+          "id": "audio/propis-dictation/sw_подарки.mp3",
+          "key": "sw_подарки",
+          "path": "audio/propis-dictation/sw_подарки.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D0%B4%D0%B0%D1%80%D0%BA%D0%B8.mp3",
+          "label": "sw_подарки",
+          "category": "Прочее",
+          "version": "5d5e6f70151ad727"
+        },
+        {
+          "id": "audio/propis-dictation/sw_подстилка.mp3",
+          "key": "sw_подстилка",
+          "path": "audio/propis-dictation/sw_подстилка.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D0%B4%D1%81%D1%82%D0%B8%D0%BB%D0%BA%D0%B0.mp3",
+          "label": "sw_подстилка",
+          "category": "Прочее",
+          "version": "3cd1a6884db175b7"
+        },
+        {
+          "id": "audio/propis-dictation/sw_поём.mp3",
+          "key": "sw_поём",
+          "path": "audio/propis-dictation/sw_поём.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D1%91%D0%BC.mp3",
+          "label": "sw_поём",
+          "category": "Прочее",
+          "version": "5518374d551ba13a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_пойдём.mp3",
+          "key": "sw_пойдём",
+          "path": "audio/propis-dictation/sw_пойдём.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D0%B9%D0%B4%D1%91%D0%BC.mp3",
+          "label": "sw_пойдём",
+          "category": "Прочее",
+          "version": "872997a3a7ff3b24"
+        },
+        {
+          "id": "audio/propis-dictation/sw_поливаем.mp3",
+          "key": "sw_поливаем",
+          "path": "audio/propis-dictation/sw_поливаем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D0%BB%D0%B8%D0%B2%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_поливаем",
+          "category": "Прочее",
+          "version": "f6158181e8440ab4"
+        },
+        {
+          "id": "audio/propis-dictation/sw_поливает.mp3",
+          "key": "sw_поливает",
+          "path": "audio/propis-dictation/sw_поливает.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D0%BB%D0%B8%D0%B2%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_поливает",
+          "category": "Прочее",
+          "version": "4e108367f1bf9f16"
+        },
+        {
+          "id": "audio/propis-dictation/sw_получается.mp3",
+          "key": "sw_получается",
+          "path": "audio/propis-dictation/sw_получается.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D1%81%D1%8F.mp3",
+          "label": "sw_получается",
+          "category": "Прочее",
+          "version": "9969bab63db973b3"
+        },
+        {
+          "id": "audio/propis-dictation/sw_помогает.mp3",
+          "key": "sw_помогает",
+          "path": "audio/propis-dictation/sw_помогает.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D0%BC%D0%BE%D0%B3%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_помогает",
+          "category": "Прочее",
+          "version": "3cf75492a98df78a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_помогать.mp3",
+          "key": "sw_помогать",
+          "path": "audio/propis-dictation/sw_помогать.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D0%BC%D0%BE%D0%B3%D0%B0%D1%82%D1%8C.mp3",
+          "label": "sw_помогать",
+          "category": "Прочее",
+          "version": "e769b94774e0e477"
+        },
+        {
+          "id": "audio/propis-dictation/sw_после.mp3",
+          "key": "sw_после",
+          "path": "audio/propis-dictation/sw_после.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D1%81%D0%BB%D0%B5.mp3",
+          "label": "sw_после",
+          "category": "Прочее",
+          "version": "4414e16512bc5b6b"
+        },
+        {
+          "id": "audio/propis-dictation/sw_посуду.mp3",
+          "key": "sw_посуду",
+          "path": "audio/propis-dictation/sw_посуду.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D1%81%D1%83%D0%B4%D1%83.mp3",
+          "label": "sw_посуду",
+          "category": "Прочее",
+          "version": "6bb87c80c1b23cbd"
+        },
+        {
+          "id": "audio/propis-dictation/sw_потом.mp3",
+          "key": "sw_потом",
+          "path": "audio/propis-dictation/sw_потом.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D1%82%D0%BE%D0%BC.mp3",
+          "label": "sw_потом",
+          "category": "Прочее",
+          "version": "e7dec0f2469a3c42"
+        },
+        {
+          "id": "audio/propis-dictation/sw_почки.mp3",
+          "key": "sw_почки",
+          "path": "audio/propis-dictation/sw_почки.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D1%87%D0%BA%D0%B8.mp3",
+          "label": "sw_почки",
+          "category": "Прочее",
+          "version": "a651d46210afc249"
+        },
+        {
+          "id": "audio/propis-dictation/sw_поют.mp3",
+          "key": "sw_поют",
+          "path": "audio/propis-dictation/sw_поют.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D1%8E%D1%82.mp3",
+          "label": "sw_поют",
+          "category": "Прочее",
+          "version": "1c11a7a12cda9bde"
+        },
+        {
+          "id": "audio/propis-dictation/sw_появятся.mp3",
+          "key": "sw_появятся",
+          "path": "audio/propis-dictation/sw_появятся.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D0%BE%D1%8F%D0%B2%D1%8F%D1%82%D1%81%D1%8F.mp3",
+          "label": "sw_появятся",
+          "category": "Прочее",
+          "version": "b84e7a27ab6650be"
+        },
+        {
+          "id": "audio/propis-dictation/sw_праздник.mp3",
+          "key": "sw_праздник",
+          "path": "audio/propis-dictation/sw_праздник.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%80%D0%B0%D0%B7%D0%B4%D0%BD%D0%B8%D0%BA.mp3",
+          "label": "sw_праздник",
+          "category": "Прочее",
+          "version": "dd8c0d401e82dd45"
+        },
+        {
+          "id": "audio/propis-dictation/sw_придёт.mp3",
+          "key": "sw_придёт",
+          "path": "audio/propis-dictation/sw_придёт.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%80%D0%B8%D0%B4%D1%91%D1%82.mp3",
+          "label": "sw_придёт",
+          "category": "Прочее",
+          "version": "e2b23a9da066c2f9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_прилетают.mp3",
+          "key": "sw_прилетают",
+          "path": "audio/propis-dictation/sw_прилетают.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%80%D0%B8%D0%BB%D0%B5%D1%82%D0%B0%D1%8E%D1%82.mp3",
+          "label": "sw_прилетают",
+          "category": "Прочее",
+          "version": "5d61ae585ed0b889"
+        },
+        {
+          "id": "audio/propis-dictation/sw_принёс.mp3",
+          "key": "sw_принёс",
+          "path": "audio/propis-dictation/sw_принёс.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%80%D0%B8%D0%BD%D1%91%D1%81.mp3",
+          "label": "sw_принёс",
+          "category": "Прочее",
+          "version": "e818b4af07984d38"
+        },
+        {
+          "id": "audio/propis-dictation/sw_прыгаем.mp3",
+          "key": "sw_прыгаем",
+          "path": "audio/propis-dictation/sw_прыгаем.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%80%D1%8B%D0%B3%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_прыгаем",
+          "category": "Прочее",
+          "version": "b8fa3f998e813c6f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_птицы.mp3",
+          "key": "sw_птицы",
+          "path": "audio/propis-dictation/sw_птицы.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%82%D0%B8%D1%86%D1%8B.mp3",
+          "label": "sw_птицы",
+          "category": "Прочее",
+          "version": "c54535a22269d39d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_пушистый.mp3",
+          "key": "sw_пушистый",
+          "path": "audio/propis-dictation/sw_пушистый.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%83%D1%88%D0%B8%D1%81%D1%82%D1%8B%D0%B9.mp3",
+          "label": "sw_пушистый",
+          "category": "Прочее",
+          "version": "80bc7cd6ff52f4c0"
+        },
+        {
+          "id": "audio/propis-dictation/sw_пчёлы.mp3",
+          "key": "sw_пчёлы",
+          "path": "audio/propis-dictation/sw_пчёлы.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%87%D1%91%D0%BB%D1%8B.mp3",
+          "label": "sw_пчёлы",
+          "category": "Прочее",
+          "version": "1736ecdae2d6ed25"
+        },
+        {
+          "id": "audio/propis-dictation/sw_пьём.mp3",
+          "key": "sw_пьём",
+          "path": "audio/propis-dictation/sw_пьём.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%8C%D1%91%D0%BC.mp3",
+          "label": "sw_пьём",
+          "category": "Прочее",
+          "version": "03c85a57574dae08"
+        },
+        {
+          "id": "audio/propis-dictation/sw_пьёт.mp3",
+          "key": "sw_пьёт",
+          "path": "audio/propis-dictation/sw_пьёт.mp3",
+          "url": "/audio/propis-dictation/sw_%D0%BF%D1%8C%D1%91%D1%82.mp3",
+          "label": "sw_пьёт",
+          "category": "Прочее",
+          "version": "405fef4eb02ab9da"
+        },
+        {
+          "id": "audio/propis-dictation/sw_радостным.mp3",
+          "key": "sw_радостным",
+          "path": "audio/propis-dictation/sw_радостным.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%80%D0%B0%D0%B4%D0%BE%D1%81%D1%82%D0%BD%D1%8B%D0%BC.mp3",
+          "label": "sw_радостным",
+          "category": "Прочее",
+          "version": "4a3c53a94f6b9eb1"
+        },
+        {
+          "id": "audio/propis-dictation/sw_радуют.mp3",
+          "key": "sw_радуют",
+          "path": "audio/propis-dictation/sw_радуют.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%80%D0%B0%D0%B4%D1%83%D1%8E%D1%82.mp3",
+          "label": "sw_радуют",
+          "category": "Прочее",
+          "version": "9c6c79cde54b33a6"
+        },
+        {
+          "id": "audio/propis-dictation/sw_разного.mp3",
+          "key": "sw_разного",
+          "path": "audio/propis-dictation/sw_разного.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%80%D0%B0%D0%B7%D0%BD%D0%BE%D0%B3%D0%BE.mp3",
+          "label": "sw_разного",
+          "category": "Прочее",
+          "version": "80b7964508afbfab"
+        },
+        {
+          "id": "audio/propis-dictation/sw_разные.mp3",
+          "key": "sw_разные",
+          "path": "audio/propis-dictation/sw_разные.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D0%B5.mp3",
+          "label": "sw_разные",
+          "category": "Прочее",
+          "version": "3c7a17013fc07936"
+        },
+        {
+          "id": "audio/propis-dictation/sw_растут.mp3",
+          "key": "sw_растут",
+          "path": "audio/propis-dictation/sw_растут.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%80%D0%B0%D1%81%D1%82%D1%83%D1%82.mp3",
+          "label": "sw_растут",
+          "category": "Прочее",
+          "version": "4dac40090b091707"
+        },
+        {
+          "id": "audio/propis-dictation/sw_рисует.mp3",
+          "key": "sw_рисует",
+          "path": "audio/propis-dictation/sw_рисует.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%80%D0%B8%D1%81%D1%83%D0%B5%D1%82.mp3",
+          "label": "sw_рисует",
+          "category": "Прочее",
+          "version": "192438be1f91e534"
+        },
+        {
+          "id": "audio/propis-dictation/sw_рядом.mp3",
+          "key": "sw_рядом",
+          "path": "audio/propis-dictation/sw_рядом.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%80%D1%8F%D0%B4%D0%BE%D0%BC.mp3",
+          "label": "sw_рядом",
+          "category": "Прочее",
+          "version": "7c93098d1a685b4e"
+        },
+        {
+          "id": "audio/propis-dictation/sw_с_братом.mp3",
+          "key": "sw_с_братом",
+          "path": "audio/propis-dictation/sw_с_братом.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81_%D0%B1%D1%80%D0%B0%D1%82%D0%BE%D0%BC.mp3",
+          "label": "sw_с_братом",
+          "category": "Прочее",
+          "version": "9a57043ac66df625"
+        },
+        {
+          "id": "audio/propis-dictation/sw_с_домом.mp3",
+          "key": "sw_с_домом",
+          "path": "audio/propis-dictation/sw_с_домом.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81_%D0%B4%D0%BE%D0%BC%D0%BE%D0%BC.mp3",
+          "label": "sw_с_домом",
+          "category": "Прочее",
+          "version": "bde0fc37c624bf13"
+        },
+        {
+          "id": "audio/propis-dictation/sw_с_кем.mp3",
+          "key": "sw_с_кем",
+          "path": "audio/propis-dictation/sw_с_кем.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81_%D0%BA%D0%B5%D0%BC.mp3",
+          "label": "sw_с_кем",
+          "category": "Прочее",
+          "version": "9c1fcb9e020509a9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_с_книгами.mp3",
+          "key": "sw_с_книгами",
+          "path": "audio/propis-dictation/sw_с_книгами.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81_%D0%BA%D0%BD%D0%B8%D0%B3%D0%B0%D0%BC%D0%B8.mp3",
+          "label": "sw_с_книгами",
+          "category": "Прочее",
+          "version": "f6dbb1b5904f0866"
+        },
+        {
+          "id": "audio/propis-dictation/sw_с_нами.mp3",
+          "key": "sw_с_нами",
+          "path": "audio/propis-dictation/sw_с_нами.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81_%D0%BD%D0%B0%D0%BC%D0%B8.mp3",
+          "label": "sw_с_нами",
+          "category": "Прочее",
+          "version": "51807747e97ffa9d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_с_собакой.mp3",
+          "key": "sw_с_собакой",
+          "path": "audio/propis-dictation/sw_с_собакой.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81_%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%BE%D0%B9.mp3",
+          "label": "sw_с_собакой",
+          "category": "Прочее",
+          "version": "20213d0f4060c34c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_с_уроками.mp3",
+          "key": "sw_с_уроками",
+          "path": "audio/propis-dictation/sw_с_уроками.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81_%D1%83%D1%80%D0%BE%D0%BA%D0%B0%D0%BC%D0%B8.mp3",
+          "label": "sw_с_уроками",
+          "category": "Прочее",
+          "version": "6a82c9ca6d975b19"
+        },
+        {
+          "id": "audio/propis-dictation/sw_с_яблоками.mp3",
+          "key": "sw_с_яблоками",
+          "path": "audio/propis-dictation/sw_с_яблоками.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81_%D1%8F%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0%D0%BC%D0%B8.mp3",
+          "label": "sw_с_яблоками",
+          "category": "Прочее",
+          "version": "71a85ef4cd867a6a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_сад.mp3",
+          "key": "sw_сад",
+          "path": "audio/propis-dictation/sw_сад.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B0%D0%B4.mp3",
+          "label": "sw_сад",
+          "category": "Прочее",
+          "version": "4da300258b6f5f73"
+        },
+        {
+          "id": "audio/propis-dictation/sw_садимся.mp3",
+          "key": "sw_садимся",
+          "path": "audio/propis-dictation/sw_садимся.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B0%D0%B4%D0%B8%D0%BC%D1%81%D1%8F.mp3",
+          "label": "sw_садимся",
+          "category": "Прочее",
+          "version": "a63f753322ab0677"
+        },
+        {
+          "id": "audio/propis-dictation/sw_санках.mp3",
+          "key": "sw_санках",
+          "path": "audio/propis-dictation/sw_санках.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B0%D0%BD%D0%BA%D0%B0%D1%85.mp3",
+          "label": "sw_санках",
+          "category": "Прочее",
+          "version": "27ca904954bb89a9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_свежий.mp3",
+          "key": "sw_свежий",
+          "path": "audio/propis-dictation/sw_свежий.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B2%D0%B5%D0%B6%D0%B8%D0%B9.mp3",
+          "label": "sw_свежий",
+          "category": "Прочее",
+          "version": "4a2d509b964aaaf5"
+        },
+        {
+          "id": "audio/propis-dictation/sw_свежим.mp3",
+          "key": "sw_свежим",
+          "path": "audio/propis-dictation/sw_свежим.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B2%D0%B5%D0%B6%D0%B8%D0%BC.mp3",
+          "label": "sw_свежим",
+          "category": "Прочее",
+          "version": "023ce261bfa46486"
+        },
+        {
+          "id": "audio/propis-dictation/sw_светит.mp3",
+          "key": "sw_светит",
+          "path": "audio/propis-dictation/sw_светит.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B2%D0%B5%D1%82%D0%B8%D1%82.mp3",
+          "label": "sw_светит",
+          "category": "Прочее",
+          "version": "361ee240dc1da82f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_своя.mp3",
+          "key": "sw_своя",
+          "path": "audio/propis-dictation/sw_своя.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B2%D0%BE%D1%8F.mp3",
+          "label": "sw_своя",
+          "category": "Прочее",
+          "version": "6ee5e738a814ee01"
+        },
+        {
+          "id": "audio/propis-dictation/sw_сегодня.mp3",
+          "key": "sw_сегодня",
+          "path": "audio/propis-dictation/sw_сегодня.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B5%D0%B3%D0%BE%D0%B4%D0%BD%D1%8F.mp3",
+          "label": "sw_сегодня",
+          "category": "Прочее",
+          "version": "b5f68da8629e62e9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_сидит.mp3",
+          "key": "sw_сидит",
+          "path": "audio/propis-dictation/sw_сидит.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B8%D0%B4%D0%B8%D1%82.mp3",
+          "label": "sw_сидит",
+          "category": "Прочее",
+          "version": "414ba0338183540f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_синее.mp3",
+          "key": "sw_синее",
+          "path": "audio/propis-dictation/sw_синее.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%B8%D0%BD%D0%B5%D0%B5.mp3",
+          "label": "sw_синее",
+          "category": "Прочее",
+          "version": "be18e7eb576d0e1b"
+        },
+        {
+          "id": "audio/propis-dictation/sw_сказку.mp3",
+          "key": "sw_сказку",
+          "path": "audio/propis-dictation/sw_сказку.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BA%D0%B0%D0%B7%D0%BA%D1%83.mp3",
+          "label": "sw_сказку",
+          "category": "Прочее",
+          "version": "a3b704f8861324e9"
+        },
+        {
+          "id": "audio/propis-dictation/sw_скоро.mp3",
+          "key": "sw_скоро",
+          "path": "audio/propis-dictation/sw_скоро.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BA%D0%BE%D1%80%D0%BE.mp3",
+          "label": "sw_скоро",
+          "category": "Прочее",
+          "version": "dbd605abfba65eb2"
+        },
+        {
+          "id": "audio/propis-dictation/sw_сладкие.mp3",
+          "key": "sw_сладкие",
+          "path": "audio/propis-dictation/sw_сладкие.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BB%D0%B0%D0%B4%D0%BA%D0%B8%D0%B5.mp3",
+          "label": "sw_сладкие",
+          "category": "Прочее",
+          "version": "ccc41efe81038e5d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_сливы.mp3",
+          "key": "sw_сливы",
+          "path": "audio/propis-dictation/sw_сливы.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BB%D0%B8%D0%B2%D1%8B.mp3",
+          "label": "sw_сливы",
+          "category": "Прочее",
+          "version": "956cc22a3f7ea4df"
+        },
+        {
+          "id": "audio/propis-dictation/sw_сломан.mp3",
+          "key": "sw_сломан",
+          "path": "audio/propis-dictation/sw_сломан.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BB%D0%BE%D0%BC%D0%B0%D0%BD.mp3",
+          "label": "sw_сломан",
+          "category": "Прочее",
+          "version": "37d2c2a9f79de06d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_смотрим.mp3",
+          "key": "sw_смотрим",
+          "path": "audio/propis-dictation/sw_смотрим.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B8%D0%BC.mp3",
+          "label": "sw_смотрим",
+          "category": "Прочее",
+          "version": "b13d4fc5f22e2797"
+        },
+        {
+          "id": "audio/propis-dictation/sw_снеговика.mp3",
+          "key": "sw_снеговика",
+          "path": "audio/propis-dictation/sw_снеговика.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BD%D0%B5%D0%B3%D0%BE%D0%B2%D0%B8%D0%BA%D0%B0.mp3",
+          "label": "sw_снеговика",
+          "category": "Прочее",
+          "version": "99279283e0176d6d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_снова.mp3",
+          "key": "sw_снова",
+          "path": "audio/propis-dictation/sw_снова.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BD%D0%BE%D0%B2%D0%B0.mp3",
+          "label": "sw_снова",
+          "category": "Прочее",
+          "version": "8b8706c13e5e47ef"
+        },
+        {
+          "id": "audio/propis-dictation/sw_сном.mp3",
+          "key": "sw_сном",
+          "path": "audio/propis-dictation/sw_сном.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BD%D0%BE%D0%BC.mp3",
+          "label": "sw_сном",
+          "category": "Прочее",
+          "version": "71d76436bc320c28"
+        },
+        {
+          "id": "audio/propis-dictation/sw_собаки.mp3",
+          "key": "sw_собаки",
+          "path": "audio/propis-dictation/sw_собаки.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B8.mp3",
+          "label": "sw_собаки",
+          "category": "Прочее",
+          "version": "febc1a941bcf1686"
+        },
+        {
+          "id": "audio/propis-dictation/sw_собираем.mp3",
+          "key": "sw_собираем",
+          "path": "audio/propis-dictation/sw_собираем.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BE%D0%B1%D0%B8%D1%80%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_собираем",
+          "category": "Прочее",
+          "version": "0174dd20401fdc06"
+        },
+        {
+          "id": "audio/propis-dictation/sw_собирается.mp3",
+          "key": "sw_собирается",
+          "path": "audio/propis-dictation/sw_собирается.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BE%D0%B1%D0%B8%D1%80%D0%B0%D0%B5%D1%82%D1%81%D1%8F.mp3",
+          "label": "sw_собирается",
+          "category": "Прочее",
+          "version": "a4daa43ec504e540"
+        },
+        {
+          "id": "audio/propis-dictation/sw_сок.mp3",
+          "key": "sw_сок",
+          "path": "audio/propis-dictation/sw_сок.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BE%D0%BA.mp3",
+          "label": "sw_сок",
+          "category": "Прочее",
+          "version": "e35a03ff4eff9f05"
+        },
+        {
+          "id": "audio/propis-dictation/sw_солнце.mp3",
+          "key": "sw_солнце",
+          "path": "audio/propis-dictation/sw_солнце.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BE%D0%BB%D0%BD%D1%86%D0%B5.mp3",
+          "label": "sw_солнце",
+          "category": "Прочее",
+          "version": "1faacbf76c87ca83"
+        },
+        {
+          "id": "audio/propis-dictation/sw_спасён.mp3",
+          "key": "sw_спасён",
+          "path": "audio/propis-dictation/sw_спасён.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BF%D0%B0%D1%81%D1%91%D0%BD.mp3",
+          "label": "sw_спасён",
+          "category": "Прочее",
+          "version": "7a259112cac809eb"
+        },
+        {
+          "id": "audio/propis-dictation/sw_спасибо.mp3",
+          "key": "sw_спасибо",
+          "path": "audio/propis-dictation/sw_спасибо.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BF%D0%B0%D1%81%D0%B8%D0%B1%D0%BE.mp3",
+          "label": "sw_спасибо",
+          "category": "Прочее",
+          "version": "2f914c534a507276"
+        },
+        {
+          "id": "audio/propis-dictation/sw_спать.mp3",
+          "key": "sw_спать",
+          "path": "audio/propis-dictation/sw_спать.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BF%D0%B0%D1%82%D1%8C.mp3",
+          "label": "sw_спать",
+          "category": "Прочее",
+          "version": "ee1deae0277a5660"
+        },
+        {
+          "id": "audio/propis-dictation/sw_спит.mp3",
+          "key": "sw_спит",
+          "path": "audio/propis-dictation/sw_спит.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D0%BF%D0%B8%D1%82.mp3",
+          "label": "sw_спит",
+          "category": "Прочее",
+          "version": "96c4d95a3f955ec3"
+        },
+        {
+          "id": "audio/propis-dictation/sw_стоит.mp3",
+          "key": "sw_стоит",
+          "path": "audio/propis-dictation/sw_стоит.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D1%82%D0%BE%D0%B8%D1%82.mp3",
+          "label": "sw_стоит",
+          "category": "Прочее",
+          "version": "301c0957b2fd0a3a"
+        },
+        {
+          "id": "audio/propis-dictation/sw_столе.mp3",
+          "key": "sw_столе",
+          "path": "audio/propis-dictation/sw_столе.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D1%82%D0%BE%D0%BB%D0%B5.mp3",
+          "label": "sw_столе",
+          "category": "Прочее",
+          "version": "2c8848d8ecd67d53"
+        },
+        {
+          "id": "audio/propis-dictation/sw_столом.mp3",
+          "key": "sw_столом",
+          "path": "audio/propis-dictation/sw_столом.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D1%82%D0%BE%D0%BB%D0%BE%D0%BC.mp3",
+          "label": "sw_столом",
+          "category": "Прочее",
+          "version": "bf0b3bc9c293b282"
+        },
+        {
+          "id": "audio/propis-dictation/sw_стучит.mp3",
+          "key": "sw_стучит",
+          "path": "audio/propis-dictation/sw_стучит.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%81%D1%82%D1%83%D1%87%D0%B8%D1%82.mp3",
+          "label": "sw_стучит",
+          "category": "Прочее",
+          "version": "b625c00c5abb489b"
+        },
+        {
+          "id": "audio/propis-dictation/sw_тает.mp3",
+          "key": "sw_тает",
+          "path": "audio/propis-dictation/sw_тает.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%82%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_тает",
+          "category": "Прочее",
+          "version": "c8511edebfb59ed2"
+        },
+        {
+          "id": "audio/propis-dictation/sw_там.mp3",
+          "key": "sw_там",
+          "path": "audio/propis-dictation/sw_там.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%82%D0%B0%D0%BC.mp3",
+          "label": "sw_там",
+          "category": "Прочее",
+          "version": "7d228febf9606670"
+        },
+        {
+          "id": "audio/propis-dictation/sw_теперь.mp3",
+          "key": "sw_теперь",
+          "path": "audio/propis-dictation/sw_теперь.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%82%D0%B5%D0%BF%D0%B5%D1%80%D1%8C.mp3",
+          "label": "sw_теперь",
+          "category": "Прочее",
+          "version": "0384216f8ba13993"
+        },
+        {
+          "id": "audio/propis-dictation/sw_тепло.mp3",
+          "key": "sw_тепло",
+          "path": "audio/propis-dictation/sw_тепло.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%82%D0%B5%D0%BF%D0%BB%D0%BE.mp3",
+          "label": "sw_тепло",
+          "category": "Прочее",
+          "version": "a9742298c09beaa1"
+        },
+        {
+          "id": "audio/propis-dictation/sw_тёплые.mp3",
+          "key": "sw_тёплые",
+          "path": "audio/propis-dictation/sw_тёплые.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%82%D1%91%D0%BF%D0%BB%D1%8B%D0%B5.mp3",
+          "label": "sw_тёплые",
+          "category": "Прочее",
+          "version": "a0e24a03c5ab7707"
+        },
+        {
+          "id": "audio/propis-dictation/sw_тёплый.mp3",
+          "key": "sw_тёплый",
+          "path": "audio/propis-dictation/sw_тёплый.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%82%D1%91%D0%BF%D0%BB%D1%8B%D0%B9.mp3",
+          "label": "sw_тёплый",
+          "category": "Прочее",
+          "version": "9be66f018358aead"
+        },
+        {
+          "id": "audio/propis-dictation/sw_тёплым.mp3",
+          "key": "sw_тёплым",
+          "path": "audio/propis-dictation/sw_тёплым.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%82%D1%91%D0%BF%D0%BB%D1%8B%D0%BC.mp3",
+          "label": "sw_тёплым",
+          "category": "Прочее",
+          "version": "654dc2a68fb4a755"
+        },
+        {
+          "id": "audio/propis-dictation/sw_тоже.mp3",
+          "key": "sw_тоже",
+          "path": "audio/propis-dictation/sw_тоже.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%82%D0%BE%D0%B6%D0%B5.mp3",
+          "label": "sw_тоже",
+          "category": "Прочее",
+          "version": "b900b19cdbeba635"
+        },
+        {
+          "id": "audio/propis-dictation/sw_у.mp3",
+          "key": "sw_у",
+          "path": "audio/propis-dictation/sw_у.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83.mp3",
+          "label": "sw_у",
+          "category": "Прочее",
+          "version": "894572545c631776"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ужинаем.mp3",
+          "key": "sw_ужинаем",
+          "path": "audio/propis-dictation/sw_ужинаем.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D0%B6%D0%B8%D0%BD%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_ужинаем",
+          "category": "Прочее",
+          "version": "a56d03b414bca6f4"
+        },
+        {
+          "id": "audio/propis-dictation/sw_улице.mp3",
+          "key": "sw_улице",
+          "path": "audio/propis-dictation/sw_улице.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D0%BB%D0%B8%D1%86%D0%B5.mp3",
+          "label": "sw_улице",
+          "category": "Прочее",
+          "version": "e6320d05c6d1f4ff"
+        },
+        {
+          "id": "audio/propis-dictation/sw_умеет.mp3",
+          "key": "sw_умеет",
+          "path": "audio/propis-dictation/sw_умеет.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D0%BC%D0%B5%D0%B5%D1%82.mp3",
+          "label": "sw_умеет",
+          "category": "Прочее",
+          "version": "47eb95b0670d1e15"
+        },
+        {
+          "id": "audio/propis-dictation/sw_умываюсь.mp3",
+          "key": "sw_умываюсь",
+          "path": "audio/propis-dictation/sw_умываюсь.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D0%BC%D1%8B%D0%B2%D0%B0%D1%8E%D1%81%D1%8C.mp3",
+          "label": "sw_умываюсь",
+          "category": "Прочее",
+          "version": "12e5439c8cf59f4e"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ура.mp3",
+          "key": "sw_ура",
+          "path": "audio/propis-dictation/sw_ура.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D1%80%D0%B0.mp3",
+          "label": "sw_ура",
+          "category": "Прочее",
+          "version": "effc5dcc2a59fff6"
+        },
+        {
+          "id": "audio/propis-dictation/sw_урока.mp3",
+          "key": "sw_урока",
+          "path": "audio/propis-dictation/sw_урока.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D1%80%D0%BE%D0%BA%D0%B0.mp3",
+          "label": "sw_урока",
+          "category": "Прочее",
+          "version": "78d0f7d0c89d043b"
+        },
+        {
+          "id": "audio/propis-dictation/sw_усталые.mp3",
+          "key": "sw_усталые",
+          "path": "audio/propis-dictation/sw_усталые.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D1%81%D1%82%D0%B0%D0%BB%D1%8B%D0%B5.mp3",
+          "label": "sw_усталые",
+          "category": "Прочее",
+          "version": "900f9da7a92ad051"
+        },
+        {
+          "id": "audio/propis-dictation/sw_уткой.mp3",
+          "key": "sw_уткой",
+          "path": "audio/propis-dictation/sw_уткой.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D1%82%D0%BA%D0%BE%D0%B9.mp3",
+          "label": "sw_уткой",
+          "category": "Прочее",
+          "version": "721e3def81a793b1"
+        },
+        {
+          "id": "audio/propis-dictation/sw_утром.mp3",
+          "key": "sw_утром",
+          "path": "audio/propis-dictation/sw_утром.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D1%82%D1%80%D0%BE%D0%BC.mp3",
+          "label": "sw_утром",
+          "category": "Прочее",
+          "version": "58efe51ca40fdb7f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_утята.mp3",
+          "key": "sw_утята",
+          "path": "audio/propis-dictation/sw_утята.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D1%82%D1%8F%D1%82%D0%B0.mp3",
+          "label": "sw_утята",
+          "category": "Прочее",
+          "version": "9618aaa55f492df4"
+        },
+        {
+          "id": "audio/propis-dictation/sw_учат.mp3",
+          "key": "sw_учат",
+          "path": "audio/propis-dictation/sw_учат.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D1%87%D0%B0%D1%82.mp3",
+          "label": "sw_учат",
+          "category": "Прочее",
+          "version": "2e5b20eef26f766c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_уютно.mp3",
+          "key": "sw_уютно",
+          "path": "audio/propis-dictation/sw_уютно.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%83%D1%8E%D1%82%D0%BD%D0%BE.mp3",
+          "label": "sw_уютно",
+          "category": "Прочее",
+          "version": "17089dbc4ffca7c2"
+        },
+        {
+          "id": "audio/propis-dictation/sw_хлебными.mp3",
+          "key": "sw_хлебными",
+          "path": "audio/propis-dictation/sw_хлебными.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%85%D0%BB%D0%B5%D0%B1%D0%BD%D1%8B%D0%BC%D0%B8.mp3",
+          "label": "sw_хлебными",
+          "category": "Прочее",
+          "version": "f4b5d9ea77497619"
+        },
+        {
+          "id": "audio/propis-dictation/sw_холодно.mp3",
+          "key": "sw_холодно",
+          "path": "audio/propis-dictation/sw_холодно.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%85%D0%BE%D0%BB%D0%BE%D0%B4%D0%BD%D0%BE.mp3",
+          "label": "sw_холодно",
+          "category": "Прочее",
+          "version": "2ea0377cad70ae1c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_холодный.mp3",
+          "key": "sw_холодный",
+          "path": "audio/propis-dictation/sw_холодный.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%85%D0%BE%D0%BB%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9.mp3",
+          "label": "sw_холодный",
+          "category": "Прочее",
+          "version": "7d1f2843ec941546"
+        },
+        {
+          "id": "audio/propis-dictation/sw_цвета.mp3",
+          "key": "sw_цвета",
+          "path": "audio/propis-dictation/sw_цвета.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%86%D0%B2%D0%B5%D1%82%D0%B0.mp3",
+          "label": "sw_цвета",
+          "category": "Прочее",
+          "version": "f3bedd247e8b2df6"
+        },
+        {
+          "id": "audio/propis-dictation/sw_цветами.mp3",
+          "key": "sw_цветами",
+          "path": "audio/propis-dictation/sw_цветами.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%86%D0%B2%D0%B5%D1%82%D0%B0%D0%BC%D0%B8.mp3",
+          "label": "sw_цветами",
+          "category": "Прочее",
+          "version": "92f4b9bd019c0a1f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_цветы.mp3",
+          "key": "sw_цветы",
+          "path": "audio/propis-dictation/sw_цветы.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%86%D0%B2%D0%B5%D1%82%D1%8B.mp3",
+          "label": "sw_цветы",
+          "category": "Прочее",
+          "version": "2efdfccbcb0383cb"
+        },
+        {
+          "id": "audio/propis-dictation/sw_чаем.mp3",
+          "key": "sw_чаем",
+          "path": "audio/propis-dictation/sw_чаем.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_чаем",
+          "category": "Прочее",
+          "version": "61dc2ceb20e3d73e"
+        },
+        {
+          "id": "audio/propis-dictation/sw_чай.mp3",
+          "key": "sw_чай",
+          "path": "audio/propis-dictation/sw_чай.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B0%D0%B9.mp3",
+          "label": "sw_чай",
+          "category": "Прочее",
+          "version": "7b3e655f684b4e6c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_часто.mp3",
+          "key": "sw_часто",
+          "path": "audio/propis-dictation/sw_часто.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B0%D1%81%D1%82%D0%BE.mp3",
+          "label": "sw_часто",
+          "category": "Прочее",
+          "version": "6700e5aa53f64475"
+        },
+        {
+          "id": "audio/propis-dictation/sw_через.mp3",
+          "key": "sw_через",
+          "path": "audio/propis-dictation/sw_через.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B5%D1%80%D0%B5%D0%B7.mp3",
+          "label": "sw_через",
+          "category": "Прочее",
+          "version": "7da81837a277f86f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_чинит.mp3",
+          "key": "sw_чинит",
+          "path": "audio/propis-dictation/sw_чинит.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B8%D0%BD%D0%B8%D1%82.mp3",
+          "label": "sw_чинит",
+          "category": "Прочее",
+          "version": "d94524986d731f23"
+        },
+        {
+          "id": "audio/propis-dictation/sw_чинить.mp3",
+          "key": "sw_чинить",
+          "path": "audio/propis-dictation/sw_чинить.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B8%D0%BD%D0%B8%D1%82%D1%8C.mp3",
+          "label": "sw_чинить",
+          "category": "Прочее",
+          "version": "e412a95b41ba356f"
+        },
+        {
+          "id": "audio/propis-dictation/sw_чистим.mp3",
+          "key": "sw_чистим",
+          "path": "audio/propis-dictation/sw_чистим.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B8%D1%81%D1%82%D0%B8%D0%BC.mp3",
+          "label": "sw_чистим",
+          "category": "Прочее",
+          "version": "2b97f658d4c7cca7"
+        },
+        {
+          "id": "audio/propis-dictation/sw_чистый.mp3",
+          "key": "sw_чистый",
+          "path": "audio/propis-dictation/sw_чистый.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B8%D1%81%D1%82%D1%8B%D0%B9.mp3",
+          "label": "sw_чистый",
+          "category": "Прочее",
+          "version": "8eb1bd62c939ac18"
+        },
+        {
+          "id": "audio/propis-dictation/sw_читаем.mp3",
+          "key": "sw_читаем",
+          "path": "audio/propis-dictation/sw_читаем.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B8%D1%82%D0%B0%D0%B5%D0%BC.mp3",
+          "label": "sw_читаем",
+          "category": "Прочее",
+          "version": "ec2f8d821071603e"
+        },
+        {
+          "id": "audio/propis-dictation/sw_читает.mp3",
+          "key": "sw_читает",
+          "path": "audio/propis-dictation/sw_читает.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B8%D1%82%D0%B0%D0%B5%D1%82.mp3",
+          "label": "sw_читает",
+          "category": "Прочее",
+          "version": "9e2ee90fec9ad343"
+        },
+        {
+          "id": "audio/propis-dictation/sw_читать.mp3",
+          "key": "sw_читать",
+          "path": "audio/propis-dictation/sw_читать.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D0%B8%D1%82%D0%B0%D1%82%D1%8C.mp3",
+          "label": "sw_читать",
+          "category": "Прочее",
+          "version": "96b7f2b6494b812d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_что.mp3",
+          "key": "sw_что",
+          "path": "audio/propis-dictation/sw_что.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%87%D1%82%D0%BE.mp3",
+          "label": "sw_что",
+          "category": "Прочее",
+          "version": "a12360fa0341b045"
+        },
+        {
+          "id": "audio/propis-dictation/sw_шапку.mp3",
+          "key": "sw_шапку",
+          "path": "audio/propis-dictation/sw_шапку.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%88%D0%B0%D0%BF%D0%BA%D1%83.mp3",
+          "label": "sw_шапку",
+          "category": "Прочее",
+          "version": "1277f8985fc4b25d"
+        },
+        {
+          "id": "audio/propis-dictation/sw_шарф.mp3",
+          "key": "sw_шарф",
+          "path": "audio/propis-dictation/sw_шарф.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%88%D0%B0%D1%80%D1%84.mp3",
+          "label": "sw_шарф",
+          "category": "Прочее",
+          "version": "898c2986b0ac9b72"
+        },
+        {
+          "id": "audio/propis-dictation/sw_шуршат.mp3",
+          "key": "sw_шуршат",
+          "path": "audio/propis-dictation/sw_шуршат.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%88%D1%83%D1%80%D1%88%D0%B0%D1%82.mp3",
+          "label": "sw_шуршат",
+          "category": "Прочее",
+          "version": "e1d200d241d1d08c"
+        },
+        {
+          "id": "audio/propis-dictation/sw_это.mp3",
+          "key": "sw_это",
+          "path": "audio/propis-dictation/sw_это.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%8D%D1%82%D0%BE.mp3",
+          "label": "sw_это",
+          "category": "Прочее",
+          "version": "4e358faf41b322ea"
+        },
+        {
+          "id": "audio/propis-dictation/sw_я.mp3",
+          "key": "sw_я",
+          "path": "audio/propis-dictation/sw_я.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%8F.mp3",
+          "label": "sw_я",
+          "category": "Прочее",
+          "version": "531378cf3ba151e8"
+        },
+        {
+          "id": "audio/propis-dictation/sw_яблоки.mp3",
+          "key": "sw_яблоки",
+          "path": "audio/propis-dictation/sw_яблоки.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%8F%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8.mp3",
+          "label": "sw_яблоки",
+          "category": "Прочее",
+          "version": "d35a8e378a461ab7"
+        },
+        {
+          "id": "audio/propis-dictation/sw_яблочный.mp3",
+          "key": "sw_яблочный",
+          "path": "audio/propis-dictation/sw_яблочный.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%8F%D0%B1%D0%BB%D0%BE%D1%87%D0%BD%D1%8B%D0%B9.mp3",
+          "label": "sw_яблочный",
+          "category": "Прочее",
+          "version": "0f180e5851d35a91"
+        },
+        {
+          "id": "audio/propis-dictation/sw_ягоды.mp3",
+          "key": "sw_ягоды",
+          "path": "audio/propis-dictation/sw_ягоды.mp3",
+          "url": "/audio/propis-dictation/sw_%D1%8F%D0%B3%D0%BE%D0%B4%D1%8B.mp3",
+          "label": "sw_ягоды",
+          "category": "Прочее",
+          "version": "16b3b2a86002c345"
+        },
+        {
           "id": "audio/propis-dictation/syl_а.mp3",
           "key": "syl_а",
           "path": "audio/propis-dictation/syl_а.mp3",
