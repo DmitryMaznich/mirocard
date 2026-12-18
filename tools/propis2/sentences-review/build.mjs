@@ -32,9 +32,25 @@ for (const t of topic.texts) {
     });
   });
 }
+// New sentences and their new word clips, staged in this folder until the sentence level is built (owner, 2026-12-18: names)
+const extra = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "extra.json"), "utf8"));
+const NEW_WORDS = new Set(extra.words.map((w) => w.w));
+for (const e of extra.sentences) {
+  fs.copyFileSync(path.join(import.meta.dirname, "audio", e.audio), path.join(out, "audio", e.audio));
+  const words = e.s.replace(/[.,!?…:;—«»"]/g, " ").split(/\s+/).filter(Boolean);
+  sentences.push({
+    id: e.id, text: "new", n: 0, s: e.s, audio: `audio/${e.audio}`, isNew: true,
+    len: words.length, prep: words.some((w) => PREP.has(w.toLowerCase())), name: true,
+    sign: e.s.trim().slice(-1), comma: e.s.includes(","), context: false, words: words.map((w) => w.toLowerCase()),
+  });
+}
+for (const e of extra.words) {
+  fs.copyFileSync(path.join(import.meta.dirname, "audio", e.audio), path.join(out, "audio", e.audio));
+  sentences.push({ id: e.audio.replace(/\.mp3$/, ""), text: "new", n: 0, s: `${e.w} — слово отдельно`, audio: `audio/${e.audio}`, isNew: true, isWord: true, len: 1, words: [] });
+}
 const counts = new Map();
 for (const s of sentences) for (const w of s.words) counts.set(w, (counts.get(w) ?? 0) + 1);
-const words = [...counts].sort((a, b) => a[0].localeCompare(b[0], "ru")).map(([w, n]) => ({ w, n, rec: recorded.has(w) }));
+const words = [...counts].sort((a, b) => a[0].localeCompare(b[0], "ru")).map(([w, n]) => ({ w, n, rec: recorded.has(w) || NEW_WORDS.has(w) }));
 const data = JSON.stringify({ sentences, words }).replace(/</g, "\\u003c");
 const html = fs.readFileSync(path.join(import.meta.dirname, "page.html"), "utf8").replace("/*DATA*/null", data);
 fs.writeFileSync(path.join(out, "index.html"), html);

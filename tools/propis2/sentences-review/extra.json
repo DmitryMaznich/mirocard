@@ -1,0 +1,110 @@
+{
+  "note": "New sentences with names (owner, 2026-12-18). Clips staged here, not served by the app yet.",
+  "sentences": [
+    {
+      "id": "n01",
+      "s": "Вася спит.",
+      "audio": "n01.mp3"
+    },
+    {
+      "id": "n02",
+      "s": "Миша пьёт сок.",
+      "audio": "n02.mp3"
+    },
+    {
+      "id": "n03",
+      "s": "Боря ест суп.",
+      "audio": "n03.mp3"
+    },
+    {
+      "id": "n04",
+      "s": "Аня рисует дом.",
+      "audio": "n04.mp3"
+    },
+    {
+      "id": "n05",
+      "s": "Оля моет руки.",
+      "audio": "n05.mp3"
+    },
+    {
+      "id": "n06",
+      "s": "Саша идёт в сад.",
+      "audio": "n06.mp3"
+    },
+    {
+      "id": "n07",
+      "s": "Это Вася.",
+      "audio": "n07.mp3"
+    },
+    {
+      "id": "n08",
+      "s": "Где Даша?",
+      "audio": "n08.mp3"
+    },
+    {
+      "id": "n09",
+      "s": "Там сидит Лена.",
+      "audio": "n09.mp3"
+    },
+    {
+      "id": "n10",
+      "s": "Вот Нина и Вера.",
+      "audio": "n10.mp3"
+    },
+    {
+      "id": "n11",
+      "s": "Дима и Коля гуляют.",
+      "audio": "n11.mp3"
+    }
+  ],
+  "words": [
+    {
+      "w": "пьёт",
+      "audio": "w_pyot.mp3"
+    },
+    {
+      "w": "сок",
+      "audio": "w_sok.mp3"
+    },
+    {
+      "w": "ест",
+      "audio": "w_est.mp3"
+    },
+    {
+      "w": "рисует",
+      "audio": "w_risuet.mp3"
+    },
+    {
+      "w": "и",
+      "audio": "w_i.mp3"
+    },
+    {
+      "w": "моет",
+      "audio": "w_moet.mp3"
+    },
+    {
+      "w": "сад",
+      "audio": "w_sad.mp3"
+    },
+    {
+      "w": "это",
+      "audio": "w_eto.mp3"
+    },
+    {
+      "w": "там",
+      "audio": "w_tam.mp3"
+    },
+    {
+      "w": "сидит",
+      "audio": "w_sidit.mp3"
+    },
+    {
+      "w": "вот",
+      "audio": "w_vot.mp3"
+    },
+    {
+      "w": "гуляют",
+      "audio": "w_gulyayut.mp3"
+    }
+  ]
+}

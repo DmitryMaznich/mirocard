@@ -83,14 +83,14 @@ const S = DATA.sentences, W = DATA.words;
 const V = [["ok", "Годится"], ["no", "Убрать"], ["text", "Переписать"], ["sound", "Перезаписать звук"]];
 const review = {}; // id → {v, note}
 let wordsOff = new Set(), notes = { add: "", own: "" };
-let db = null, filter = "all", wfilter = "all", auto = false, playing = null;
+let db = null, filter = "new", wfilter = "all", auto = false, playing = null;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg>';
 const ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 
 const FILTERS = [
-  ["all", "Все", () => true], ["todo", "Не отмечены", (s) => !review[s.id]?.v],
+  ["new", "Новые: имена", (s) => s.isNew], ["all", "Все", () => true], ["todo", "Не отмечены", (s) => !review[s.id]?.v],
   ["ok", "Годится", (s) => review[s.id]?.v === "ok"], ["no", "Убрать", (s) => review[s.id]?.v === "no"],
   ["fix", "Переписать / звук", (s) => ["text", "sound"].includes(review[s.id]?.v)],
   ["l2", "2–3 слова", (s) => s.len <= 3], ["l4", "4 слова", (s) => s.len === 4], ["l5", "5 слов", (s) => s.len === 5], ["l6", "6–7 слов", (s) => s.len >= 6],
@@ -121,7 +121,7 @@ $("auto").onclick = () => { auto = !auto; $("auto").classList.toggle("on", auto)
 const visible = () => S.filter(FILTERS.find((f) => f[0] === filter)[2]);
 function rowHtml(s) {
   const r = review[s.id] ?? {};
-  const tags = [`${s.len} сл.`, s.prep && "предлог", s.name && "имя", s.comma && "запятая", (s.sign === "?" || s.sign === "!") && s.sign].filter(Boolean).map(esc).join(" · ");
+  const tags = s.isWord ? ["новая запись слова"] : [s.isNew && "новое", `${s.len} сл.`, s.prep && "предлог", s.name && "имя", s.comma && "запятая", (s.sign === "?" || s.sign === "!") && s.sign].filter(Boolean).map(esc).join(" · ");
   return `<div class="row${r.v ? " v-" + r.v : ""}" data-id="${s.id}">
     <button class="play" data-id="${s.id}" aria-label="Слушать">${playing === s.id ? ICON_STOP : ICON_PLAY}</button>
     <div><div class="s">${esc(s.s)}</div><div class="tags">${tags}${s.context ? ' · <span class="warn">зависит от текста</span>' : ""}</div></div>
@@ -133,7 +133,7 @@ function renderList() {
   const vis = new Set(visible().map((s) => s.id));
   const groups = [];
   for (const s of S) if (vis.has(s.id)) { if (groups.at(-1)?.t !== s.text) groups.push({ t: s.text, items: [] }); groups.at(-1).items.push(s); }
-  $("list").innerHTML = groups.length ? groups.map((g) => `<div class="text"><div class="text-h">Текст ${esc(g.t.slice(1))}</div>${g.items.map(rowHtml).join("")}</div>`).join("") : '<p class="hint">Таких предложений нет.</p>';
+  $("list").innerHTML = groups.length ? groups.map((g) => `<div class="text"><div class="text-h">${g.t === "new" ? "Новые предложения с именами и записи новых слов" : "Текст " + esc(g.t.slice(1))}</div>${g.items.map(rowHtml).join("")}</div>`).join("") : '<p class="hint">Таких предложений нет.</p>';
   renderStats();
 }
 function renderStats() {
