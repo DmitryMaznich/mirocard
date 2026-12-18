@@ -347,7 +347,7 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     const nth = nthOf(sel.row);
     const vals = rowValues(row);
     const rp = c.k === "ln" ? relParts(c.rel) ?? { op: "eq", n: 0 } : null;
-    // the counter's value: 3 more → 3, 3 less → −3, the same → 0 (and «до 10» starts the counter from 0)
+    // the slider's value: 3 more → 3, 3 less → −3, the same → 0 (and «до 10» puts it in the middle)
     const rv = !rp || rp.op === "eq" || rp.op === "to10" ? 0 : rp.op === "+" ? rp.n : -rp.n;
     const stepTo = (v) => put(cLink(c.row, c.at, v === 0 ? "eq" : relOf(v > 0 ? "+" : "−", Math.min(9, Math.abs(v)))));
     const others = m.rows.some((r, i) => i !== sel.row && r.t === "num");
@@ -366,12 +366,14 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     else if (c.k === "ln") picker = (
       <div className="mx-picker mx-picker--cell">
         {title}
-        {/* one row (owner, 2026-12-18): a counter −9 … +9, 0 is «такая же», the words in its middle; «до 10» apart */}
+        {/* a slider (owner, 2026-12-18): −9 on the left, +9 on the right, 0 «такая же» in the middle; «до 10» apart */}
+        <div className="mx-ln-say">{rp.op === "to10" ? relWords("to10") : relWords(c.rel)}</div>
         <div className="mx-ln-row">
-          <div className={`mx-ln-step${rp.op === "to10" ? "" : " is-on"}`}>
-            <button type="button" className="mx-ln-stepb" disabled={rv === -9} aria-label={tr("mathTests.mask.rel.less", { n: 1 })} onClick={() => stepTo(rv - 1)}>−</button>
-            <span className="mx-ln-stepv">{rp.op === "to10" ? "…" : relWords(c.rel)}</span>
-            <button type="button" className="mx-ln-stepb" disabled={rv === 9} aria-label={tr("mathTests.mask.rel.more", { n: 1 })} onClick={() => stepTo(rv + 1)}>+</button>
+          <div className={`mx-ln-slide${rp.op === "to10" ? "" : " is-on"}`}>
+            <span aria-hidden="true">−9</span>
+            <input type="range" min={-9} max={9} step={1} value={rv} style={{ "--a": `${50 + Math.min(0, rv) * 50 / 9}%`, "--b": `${50 + Math.max(0, rv) * 50 / 9}%` }} aria-label={relWords(c.rel)} aria-valuetext={relWords(c.rel)}
+              onChange={(e) => stepTo(Number(e.target.value))} />
+            <span aria-hidden="true">+9</span>
           </div>
           <button type="button" className={`mx-tile mx-ln-ten${rp.op === "to10" ? " is-on" : ""}`} aria-pressed={rp.op === "to10"}
             onClick={() => put(cLink(c.row, c.at, rp.op === "to10" ? "eq" : "to10"))}>{tr("mathTests.mask.relShort.to10")}</button>
