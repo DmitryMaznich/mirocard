@@ -380,7 +380,6 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
         </div>
         <div className="mx-range-hint">{tr("mathTests.mask.linkHint")}</div>
         <div className="mx-tiles">
-          <button type="button" className="mx-tile mx-tile--ln" onClick={() => setLinking(true)}><LinkIcon />{tr("mathTests.mask.relink")}</button>
           <button type="button" className="mx-tile mx-tile--del" onClick={() => put(cAny())}>{tr("mathTests.mask.unlink")}</button>
         </div>
       </div>
