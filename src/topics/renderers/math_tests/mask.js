@@ -80,6 +80,45 @@ function normCell(c, lead) {
   if (c?.k === "d" && Number.isInteger(c.d) && c.d >= 0 && c.d <= 9) return cDig(c.d, c.f === "ge" || c.f === "le" ? c.f : null);
   return cAny();
 }
+// ── coordinates (owner, 2026-12-18): numbers are lettered A, B, C … top down, places numbered 1, 2, 3 … from
+// the units; adding a lead place or a number at the bottom renames nothing. «B2» — the tens of number B.
+export function rowLetter(rows, row) {
+  const n = rows.slice(0, row + 1).filter((r) => r.t === "num").length;
+  return n ? String.fromCharCode(64 + n) : "?";
+}
+export const cellName = (rows, row, at) => `${rowLetter(rows, row)}${at + 1}`;
+function rowOfLetter(rows, letter) {
+  const want = letter.charCodeAt(0) - 64;
+  let n = 0;
+  for (let i = 0; i < rows.length; i++) if (rows[i].t === "num" && ++n === want) return i;
+  return -1;
+}
+// a link as a formula's right side: «A2», «A2 + 1», «A2 − 3», «10 − A2»
+export function linkFormula(rows, c) {
+  const r = relParts(c.rel);
+  const src = cellName(rows, c.row, c.at);
+  if (!r || r.op === "eq") return src;
+  return r.op === "to10" ? `10 − ${src}` : `${src} ${r.op} ${r.n}`;
+}
+// the right side typed by an adult → a link cell for the cell of row `i`, or { err, name }
+export function parseFormula(text, rows, i) {
+  const t = String(text ?? "").toUpperCase().replace(/[\s=]/g, "").replace(/[-–—]/g, "−").replace(/[АВС]/g, (x) => ({ А: "A", В: "B", С: "C" })[x]);
+  let x = /^([A-Z])([1-9])$/.exec(t), rel = "eq";
+  if (!x && (x = /^([A-Z])([1-9])([+−])(\d+)$/.exec(t))) {
+    const n = Number(x[4]);
+    if (n > 9) return { err: "big" };
+    rel = n === 0 ? "eq" : relOf(x[3], n);
+  } else if (!x && (x = /^10−([A-Z])([1-9])$/.exec(t))) rel = "to10";
+  if (!x) return { err: "bad" };
+  const name = `${x[1]}${x[2]}`;
+  const row = rowOfLetter(rows, x[1]);
+  const at = Number(x[2]) - 1;
+  if (row < 0 || at >= rows[row].cells.length) return { err: "none", name };
+  if (row === i) return { err: "own", name };
+  if (rows[row].cells[rows[row].cells.length - 1 - at].k === "ln") return { err: "chain", name };
+  return { cell: cLink(row, at, rel) };
+}
+
 // the source cell of a link in `rows` (number row `i` holds it), or null when it can't be one
 export function linkSource(rows, i, c) {
   const src = rows[c.row];
