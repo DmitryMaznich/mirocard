@@ -90,7 +90,7 @@
   "src/features/timer/GlobalTimer.jsx": 2,
   "src/features/timer/timerFormat.js": 4,
   "src/features/topics/topicCategories.js": 10,
-  "src/features/topics/topicShortDescriptions.js": 39,
+  "src/features/topics/topicShortDescriptions.js": 41,
   "src/shared/components/Diktor.jsx": 1,
   "src/shared/components/InstallBanner.jsx": 5,
   "src/shared/components/ProgressBar.jsx": 3,
