@@ -347,6 +347,9 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     const nth = nthOf(sel.row);
     const vals = rowValues(row);
     const rp = c.k === "ln" ? relParts(c.rel) ?? { op: "eq", n: 0 } : null;
+    // the counter's value: 3 more → 3, 3 less → −3, the same → 0 (and «до 10» starts the counter from 0)
+    const rv = !rp || rp.op === "eq" || rp.op === "to10" ? 0 : rp.op === "+" ? rp.n : -rp.n;
+    const stepTo = (v) => put(cLink(c.row, c.at, v === 0 ? "eq" : relOf(v > 0 ? "+" : "−", Math.min(9, Math.abs(v)))));
     const others = m.rows.some((r, i) => i !== sel.row && r.t === "num");
     const title = <div className="mx-picker-t">{isSeek(m, sel.row) ? tr("mathTests.mask.windowCap") : tr("mathTests.mask.number", { no: nth })}, {PLACE(n - 1 - sel.cell)}{c.k === "ln" ? <> — <span className="mx-ln-from"><LinkIcon />{tr("mathTests.mask.linkFrom", { place: tr(`mathTests.mask.placeOf${Math.min(3, c.at)}`), no: nthOf(c.row) })}</span></> : ""}</div>;
     // picking the source: one slim bar, the lit digits on the sheet are the point (owner, 2026-12-18)
@@ -363,22 +366,16 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     else if (c.k === "ln") picker = (
       <div className="mx-picker mx-picker--cell">
         {title}
-        <div className="mx-ln-say">{relWords(c.rel)}</div>
-        {/* the sign, then — for + and − — how much: 1…9 */}
-        <div className="mx-tiles mx-ln-rels">
-          {["eq", "+", "−", "to10"].map((op) => (
-            <button key={op} type="button" className={`mx-tile${rp.op === op ? " is-on" : ""}`} aria-pressed={rp.op === op}
-              onClick={() => put(cLink(c.row, c.at, relOf(op, rp.n || 1)))}>{op === "eq" ? "=" : op === "to10" ? tr("mathTests.mask.relShort.to10") : op}</button>
-          ))}
-        </div>
-        {(rp.op === "+" || rp.op === "−") && (
-          <div className="mx-ln-nums">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
-              <button key={d} type="button" className={`mx-ln-num${rp.n === d ? " is-on" : ""}`} aria-pressed={rp.n === d}
-                onClick={() => put(cLink(c.row, c.at, relOf(rp.op, d)))}>{d}</button>
-            ))}
+        {/* one row (owner, 2026-12-18): a counter −9 … +9, 0 is «такая же», the words in its middle; «до 10» apart */}
+        <div className="mx-ln-row">
+          <div className={`mx-ln-step${rp.op === "to10" ? "" : " is-on"}`}>
+            <button type="button" className="mx-ln-stepb" disabled={rv === -9} aria-label={tr("mathTests.mask.rel.less", { n: 1 })} onClick={() => stepTo(rv - 1)}>−</button>
+            <span className="mx-ln-stepv">{rp.op === "to10" ? "…" : relWords(c.rel)}</span>
+            <button type="button" className="mx-ln-stepb" disabled={rv === 9} aria-label={tr("mathTests.mask.rel.more", { n: 1 })} onClick={() => stepTo(rv + 1)}>+</button>
           </div>
-        )}
+          <button type="button" className={`mx-tile mx-ln-ten${rp.op === "to10" ? " is-on" : ""}`} aria-pressed={rp.op === "to10"}
+            onClick={() => put(cLink(c.row, c.at, rp.op === "to10" ? "eq" : "to10"))}>{tr("mathTests.mask.relShort.to10")}</button>
+        </div>
         <div className="mx-range-hint">{tr("mathTests.mask.linkHint")}</div>
         <div className="mx-tiles">
           <button type="button" className="mx-tile mx-tile--ln" onClick={() => setLinking(true)}><LinkIcon />{tr("mathTests.mask.relink")}</button>
