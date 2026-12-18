@@ -23,7 +23,7 @@ import { preloadClips } from "./dictationAudioEngine";
 // Gap after each sentence of a text without the signs voiced (as in `propis/DictationView.jsx`).
 const SENTENCE_PAUSE_MS = 2500;
 
-const LEVEL_LABEL = { letters: "Буквы", words: "Слова", texts: "Текст" };
+const LEVEL_LABEL = { letters: "Буквы", words: "Слова", sentences: "Предложения", texts: "Текст" };
 
 const icon = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, focusable: "false" };
 const IconArrow = () => <svg {...icon}><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
@@ -47,7 +47,7 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
   const [repeatsUsed, setRepeatsUsed] = useState(0);
   const [done, setDone] = useState(false);
   const { isPlaying, waiting, speaking, failed, clip, play } = useDictationVoice();
-  const [voice, setVoice] = useState("word"); // what the player plays now: "word" (the item) or "syllables"
+  const [voice, setVoice] = useState("word"); // what the player plays now: "word" (the item), "syllables" or "unit" (a sentence's tile)
 
   const item = items[index];
 
@@ -55,7 +55,7 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
   // sentence of the text the clip belongs to.
   const playbackItems = useMemo(() => {
     if (!item) return [];
-    if (item.audio?.length) return item.audio.map((a) => ({ url: dictationAudioUrl(a.key), pauseAfterMs: a.pauseAfterMs ?? 0, sentence: a.sentence ?? 0 }));
+    if (item.audio?.length) return item.audio.map((a) => ({ url: dictationAudioUrl(a.key), pauseAfterMs: a.pauseAfterMs ?? 0, sentence: a.sentence ?? 0, unit: a.unit, sign: a.sign }));
     if (item.sentences?.length) return item.sentences.map((s, i) => ({ url: dictationAudioUrl(s.key), pauseAfterMs: SENTENCE_PAUSE_MS, sentence: i }));
     return [{ url: dictationAudioUrl(item.key), sentence: 0 }];
   }, [item]);
@@ -71,12 +71,22 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
     play(syllables.map((a) => ({ url: dictationAudioUrl(a.key), pauseAfterMs: a.pauseAfterMs ?? 0 })));
   };
 
+  // «Предложения»: a tile plays its word (or preposition + word), «С заглавной буквы» first for a name when the cue is on (engine.js)
+  const units = item?.units ?? [];
+  const [tapped, setTapped] = useState(-1);
+  const playUnit = (i) => {
+    setVoice("unit");
+    setTapped(i);
+    play((item.unitAudio?.[i] ?? []).map((a) => ({ url: dictationAudioUrl(a.key), pauseAfterMs: a.pauseAfterMs ?? 0 })));
+  };
+
   // The clips of this item and the next one are fetched and decoded ahead (dictationAudioEngine.js): on a weak tablet a word then sounds
   // the moment it is asked for.
   useEffect(() => {
     const urlsOf = (it) => !it ? [] : [
       ...(it.audio?.length ? it.audio.map((a) => a.key) : it.sentences?.length ? it.sentences.map((s) => s.key) : [it.key]),
       ...(it.syllableAudio ?? []).map((a) => a.key),
+      ...(it.unitAudio ?? []).flat().map((a) => a.key),
     ].map(dictationAudioUrl);
     preloadClips([...urlsOf(items[index]), ...urlsOf(items[index + 1])]);
   }, [items, index]);
@@ -95,6 +105,13 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
   // Both repeats -- the whole word (the circle) and «по слогам» -- take from the same limit (owner, 2026-10-29).
   function handleRepeat() {
     if (!canRepeat || isPlaying) return;
+    // a sentence: the circle repeats the sentence whole, not the whole dictation of it again
+    if (item?.units?.length) {
+      if (!failed) setRepeatsUsed((n) => n + 1);
+      setVoice("word");
+      play([{ url: dictationAudioUrl(item.key), pauseAfterMs: 0, sentence: 0 }]);
+      return;
+    }
     if (!failed) setRepeatsUsed((n) => n + 1);
     setVoice("word");
     playCurrent();
@@ -105,12 +122,19 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
     playSyllables();
   }
 
+  function handleUnit(i) {
+    if (!canRepeat || isPlaying) return;
+    if (!failed) setRepeatsUsed((n) => n + 1);
+    playUnit(i);
+  }
+
   function handleNext() {
     if (isPlaying) return;
     if (index + 1 >= total) setDone(true);
     else {
       setRepeatsUsed(0);
       setVoice("word");
+      setTapped(-1);
       setIndex((i) => i + 1);
     }
   }
@@ -129,7 +153,12 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
   const phase = speaking || waiting || clip < 0 ? "listen" : "write";
   const sentenceCount = item.sentences?.length ?? 0;
   const sentenceNow = voice === "word" && clip >= 0 ? (playbackItems[clip]?.sentence ?? 0) : 0;
-  const sylNow = voice === "syllables" && isPlaying ? clip : -1; // the syllable that sounds (or last sounded) in «по слогам»
+  const sylNow = voice === "syllables" && isPlaying ? clip : -1;
+  // a sentence's tiles: the one that sounds is lifted, the ones dictated before it are written (pale); the end sign lights as it sounds
+  const nowClip = voice === "word" && isPlaying && clip >= 0 ? playbackItems[clip] : null;
+  const unitNow = voice === "unit" && isPlaying ? tapped : (nowClip?.unit ?? -1);
+  const signNow = Boolean(nowClip?.sign);
+  const unitsDone = voice === "word" && isPlaying ? (nowClip?.sign ? units.length : Math.max(0, unitNow)) : 0; // the syllable that sounds (or last sounded) in «по слогам»
   const last = index + 1 >= total;
   const dense = total > 20;
 
@@ -151,6 +180,23 @@ export default function DictationScreen({ task, onClose, Answers = null }) {
             </button>
           </div>
           <div className="p2d-under">
+            {units.length > 0 && (
+              // «Предложения» (2026-12-18, docs/mockups/propis2-dictation-sentences-2026-12-17): the sentence as blank word tiles, as wide as
+              // the word has letters; a one-letter preposition shares a button with its word. A tile is a button once the sentence has been
+              // dictated: it plays that word, from the same repeat limit as the circle.
+              <div className={`p2d-words${!isPlaying && !canRepeat ? " is-exhausted" : ""}`}>
+                {units.map((u, i) => (
+                  <Fragment key={i}>
+                    <button type="button" className={`p2d-wunit${i === unitNow ? " is-now" : i < unitsDone ? " is-done" : ""}${task?.capitalCue && i > 0 && /^[A-ZА-ЯЁ]/.test(u.words[0]) ? " is-cap" : ""}`}
+                      onClick={() => handleUnit(i)} disabled={isPlaying || !canRepeat} aria-label={`Слово ${i + 1}`}>
+                      {u.words.map((w, j) => <span key={j} className="p2d-tile" style={{ "--n": w.length }} />)}
+                    </button>
+                    {u.comma && <span className="p2d-mark" aria-hidden="true">,</span>}
+                  </Fragment>
+                ))}
+                <span className={`p2d-mark p2d-mark--end${signNow ? " is-now" : ""}`} aria-hidden="true">{/[?!]$/.test(item.display.trim()) ? item.display.trim().slice(-1) : <i className="p2d-dot" />}</span>
+              </div>
+            )}
             {syllables.length > 0 ? (
               // «по слогам» (2026-12-06, variant A of docs/mockups/propis2-dictation-syllables-2026-12-06): the word cut into blank tiles
               // with hyphens, a tile as wide as its syllable has letters (no letters shown: it is a dictation), a small sound icon in front;

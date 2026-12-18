@@ -1,6 +1,6 @@
 import { shuffle } from "@/shared/utils/shuffle";
 import { generateLetterTasks } from "../../../handwriting/letters/lettersEngine.js";
-import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY } from "../../../handwriting/dictationAudio.js";
+import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY, sentenceDictationKey, sentenceUnits } from "../../../handwriting/dictationAudio.js";
 import { cardLetters, topicAlphabet } from "./alphabet.js";
 import { buildGlyphMap } from "./pageTask.js";
 import { selectByTags } from "@/shared/utils/tagFilter";
@@ -63,6 +63,8 @@ function dictationTask(topicRecord, sessionParams, mode) {
     // minus the words taken out by hand, plus the words added by hand («Слова»: `wordExcluded`, `wordIncluded`, kept whatever the tags are)
     const words = selectByTags(topicRecord?.words ?? [], mode?.params?.wordTags?.groups, sessionParams?.wordTags ?? null, sessionParams?.wordExcluded, sessionParams?.wordIncluded);
     pool = words.map((w) => ({ key: wordDictationKey(w), display: w.word, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
+  } else if (level === "sentences") {
+    pool = (topicRecord?.sentences ?? []).map((s) => ({ key: sentenceDictationKey(s), display: s.text, units: sentenceUnits(s.text, topicRecord?.words ?? []) }));
   } else if (level === "texts") {
     pool = (topicRecord?.texts ?? []).map((t) => ({
       key: textDictationKey(t),
@@ -75,6 +77,16 @@ function dictationTask(topicRecord, sessionParams, mode) {
   const max = Math.max(1, sessionParams?.itemCount ?? 10);
   const picked = shuffle(pool).slice(0, max);
   const items = noAdjacentRepeats(picked, (item) => (item.display ?? "").toLowerCase());
+  if (level === "sentences") {
+    sentenceAudio(items, {
+      byWords: sessionParams?.sentenceByWords !== false,
+      reread: sessionParams?.sentenceReread !== false,
+      perLetterMs: WRITE_TIME_PER_LETTER_MS[sessionParams?.writeTime] ?? WRITE_TIME_PER_LETTER_MS.normal,
+      punctuation,
+      capitalCue: Boolean(sessionParams?.capitalCue),
+    });
+    return { type: "dictation", level, items, repeatLimit, videoRewardEnabled, signsVoiced: punctuation, syllablesOn: false, capitalCue: Boolean(sessionParams?.capitalCue) };
+  }
   if (punctuation) voiceSigns(items, level);
   // «Говорить „с заглавной буквы“» (param `capitalCue`, off by default, 2026-12-06): before a word that starts with a capital the voice
   // says «С заглавной буквы.»; no cue means lowercase (owner: only the capital is announced, there is no «со строчной» clip). Words only:
@@ -138,6 +150,42 @@ function cueCapitals(items) {
     const first = item.display?.[0] ?? "";
     if (first === first.toLowerCase()) continue; // lowercase or not a letter
     item.audio = [{ key: CAPITAL_CUE_KEY, pauseAfterMs: CUE_GAP_MS }, ...(item.audio ?? [{ key: item.key, pauseAfterMs: 0 }])];
+  }
+}
+
+// «Предложения» (2026-12-18, docs/mockups/propis2-dictation-sentences-2026-12-17): the sentence whole, a short pause, then unit by unit
+// (a word, or a one-letter preposition with its word — sentenceUnits) with a pause to write it: 1 s plus «Пауза на запись слова» per
+// letter; the voiced signs where the sentence has them (a comma after its word's pause, the end sign last); then the sentence whole again.
+// Each clip carries `unit` (the tile that sounds) or `whole`. `unitAudio[i]`: what a tap on tile i plays. A name inside the sentence gets
+// «С заглавной буквы» when the cue is on — not the first word: every sentence starts with a capital.
+const WRITE_TIME_PER_LETTER_MS = { short: 500, normal: 700, long: 1000 };
+const WORD_WRITE_BASE_MS = 1000;
+const BEFORE_WORDS_MS = 900;
+function sentenceAudio(items, { byWords, reread, perLetterMs, punctuation, capitalCue }) {
+  for (const item of items) {
+    const units = item.units ?? [];
+    const letters = (u) => u.words.reduce((n, w) => n + w.length, 0);
+    const cued = (u, i) => capitalCue && i > 0 && /^[A-ZА-ЯЁ]/.test(u.words[0]);
+    item.unitAudio = units.map((u, i) => [...(cued(u, i) ? [{ key: CAPITAL_CUE_KEY, pauseAfterMs: CUE_GAP_MS, unit: i }] : []), { key: u.key, pauseAfterMs: 0, unit: i }]);
+    const end = item.display.trim().slice(-1);
+    const endSign = { key: punctuationDictationKey(punctuationDictationKey(end) ? end : "."), pauseAfterMs: SIGN_PAUSE_MS, sign: true };
+    const audio = [];
+    if (byWords) {
+      audio.push({ key: item.key, pauseAfterMs: BEFORE_WORDS_MS, whole: true });
+      units.forEach((u, i) => {
+        const [cue, word] = item.unitAudio[i].length > 1 ? item.unitAudio[i] : [null, item.unitAudio[i][0]];
+        if (cue) audio.push(cue);
+        audio.push({ ...word, pauseAfterMs: WORD_WRITE_BASE_MS + perLetterMs * letters(u) });
+        if (punctuation && u.comma) audio.push({ key: punctuationDictationKey(","), pauseAfterMs: COMMA_PAUSE_MS, unit: i });
+      });
+      if (punctuation) audio.push(endSign);
+    } else {
+      // no word by word: the sentence, then the time to write all of it
+      audio.push({ key: item.key, pauseAfterMs: WORD_WRITE_BASE_MS + perLetterMs * units.reduce((n, u) => n + letters(u), 0), whole: true });
+      if (punctuation) audio.push(endSign);
+    }
+    if (reread) audio.push({ key: item.key, pauseAfterMs: 0, whole: true });
+    item.audio = audio;
   }
 }
 

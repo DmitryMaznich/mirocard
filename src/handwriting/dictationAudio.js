@@ -68,3 +68,31 @@ export const syllableDictationKey = (syllable) => `syl_${syllable.toLowerCase()}
 
 // `propis2`, «Говорить „с заглавной буквы“»: one clip «С заглавной буквы.», played before a word that starts with a capital.
 export const CAPITAL_CUE_KEY = "cue_capital";
+
+// `propis2`, level «Предложения» (2026-12-18): one clip per sentence (`sentence.audio`: a text's sentence keeps its `text_tNN_sN` clip,
+// a new one is `sent_<id>`), then the sentence word by word on tiles. A word the bank has plays the bank's own clip (`word_<id>`), any other
+// `sw_<word>` (lowercase; Cyrillic file names, as `syl_`). A one-letter consonant preposition (в, к, с) is no unit of its own: alone the
+// voice reads it as a letter's name («эс», «ка»), and a teacher dictates it with its word anyway — `sw_с_собакой` is one clip, two tiles.
+const JOINED_PREPOSITIONS = new Set(["в", "к", "с"]);
+export const sentenceDictationKey = (sentence) => sentence.audio ?? `sent_${sentence.id}`;
+
+export function sentenceUnits(text, bankWords = []) {
+  const bank = new Map(bankWords.map((w) => [w.word.toLowerCase(), w]));
+  const tokens = text.trim().split(/\s+/).map((raw) => {
+    const word = raw.replace(/[.,!?…:;«»"]/g, "");
+    return { word, comma: raw.includes(",") };
+  }).filter((t) => t.word);
+  const units = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    const next = tokens[i + 1];
+    if (JOINED_PREPOSITIONS.has(t.word.toLowerCase()) && next && !t.comma) {
+      units.push({ key: `sw_${t.word.toLowerCase()}_${next.word.toLowerCase()}`, words: [t.word, next.word], comma: next.comma });
+      i += 1;
+      continue;
+    }
+    const inBank = bank.get(t.word.toLowerCase());
+    units.push({ key: inBank ? wordDictationKey(inBank) : `sw_${t.word.toLowerCase()}`, words: [t.word], comma: t.comma });
+  }
+  return units;
+}

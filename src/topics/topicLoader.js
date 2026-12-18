@@ -2601,6 +2601,8 @@ export async function importTopic(db, zipBuffer, appVersion = "0.0.0", { origin,
     // The «Диктант» word bank (propis, propis2): without it the installed record has no words and
     // the words level starts with an empty list ("Нет элементов для диктанта", 2026-10-11).
     words:     manifest.words     ?? undefined,
+    // `propis2`'s «Предложения» level (2026-12-18): the sentences it dictates
+    sentences: manifest.sentences ?? undefined,
     turns:     manifest.turns     ?? undefined,
     contact:   manifest.contact   ?? undefined,
     scripts:   manifest.scripts   ?? undefined,
