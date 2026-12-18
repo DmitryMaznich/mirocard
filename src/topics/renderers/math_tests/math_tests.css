@@ -492,6 +492,7 @@
 .mt-sh-body { flex: 1 1 auto; min-height: 0; display: flex; }
 .mt-sh-desk { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: 28px 28px calc(28px + var(--app-safe-bottom, 0px)) calc(28px + var(--app-safe-left, 0px)); background: #ece7db; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .mt-sh-paper { display: block; flex: 0 0 auto; width: min(100%, 560px); line-height: 0; border-radius: 3px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(40,50,60,.12), 0 10px 30px -10px rgba(40,50,60,.3); }
+.mt-sh-pages { display: contents; }
 .mt-sh-caption { margin: -8px 0 0; font-size: 13px; font-weight: 700; color: #8a8576; text-align: center; }
 .mt-sh-pane { flex: 0 0 380px; display: flex; flex-direction: column; background: #fff; box-shadow: -1px 0 0 var(--mt-line); }
 .mt-sh-pane-in { flex: 1 1 auto; overflow-y: auto; padding: 24px calc(24px + var(--app-safe-right, 0px)) 12px 24px; }
@@ -531,16 +532,30 @@
 .mt-sh-second { flex: 0 0 auto; padding: 0 18px; background: #fff; color: var(--mt-teal-dark); box-shadow: inset 0 0 0 2px #cfe3de, 0 4px 0 #cfe3de; }
 .mt-sh-primary:active { transform: translateY(4px); box-shadow: none; }
 .mt-sh-second:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px #cfe3de; }
+/* phone (owner, 2026-12-18): the whole sheet screen fits the screen without scrolling — the pane takes what it
+   needs, the sheets shrink to the height left over; the title is already in the header */
 @media (max-width: 760px) {
-  .mt-sh-body { flex-direction: column; overflow-y: auto; }
-  .mt-sh-desk { flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; justify-content: center; overflow: visible; padding: 18px calc(20px + var(--app-safe-right, 0px)) 18px calc(20px + var(--app-safe-left, 0px)); gap: 14px; align-items: flex-start; }
-  .mt-sh-desk .mt-sh-paper { width: 40vw; }
-  .mt-sh-caption { flex-basis: 100%; margin: 0; }
-  /* the pane's own box would hold the sticky footer below the fold: its rows and footer join the scrolling body */
-  .mt-sh-pane { display: contents; }
-  .mt-sh-pane-in { flex: 1 0 auto; background: #fff; }
-  .mt-sh-pane-in { overflow: visible; padding: 18px calc(18px + var(--app-safe-right, 0px)) 8px calc(18px + var(--app-safe-left, 0px)); }
-  .mt-sh-title { font-size: 23px; margin-bottom: 14px; }
-  .mt-sh-foot { position: sticky; bottom: 0; padding: 12px calc(16px + var(--app-safe-right, 0px)) calc(14px + var(--app-safe-bottom, 0px)) calc(16px + var(--app-safe-left, 0px)); }
+  .mt-sh-body { flex-direction: column; overflow: hidden; }
+  .mt-sh-desk { flex: 1 1 0; min-height: 130px; overflow: hidden; padding: 12px calc(16px + var(--app-safe-right, 0px)) 8px calc(16px + var(--app-safe-left, 0px)); gap: 6px; }
+  .mt-sh-pages { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: stretch; gap: 10px; }
+  .mt-sh-desk .mt-sh-paper { width: auto; height: 100%; flex: 0 1 auto; min-width: 0; }
+  .mt-sh-desk .mt-sh-paper svg { width: auto; max-width: 100%; height: 100%; }
+  .mt-sh-caption { flex: 0 0 auto; margin: 0; font-size: 12px; }
+  .mt-sh-pane { flex: 0 1 auto; min-height: 0; max-height: calc(100% - 130px); box-shadow: 0 -1px 0 var(--mt-line); }
+  .mt-sh-pane-in { overflow-y: auto; padding: 12px calc(18px + var(--app-safe-right, 0px)) 6px calc(18px + var(--app-safe-left, 0px)); }
+  .mt-sh-title { display: none; }
+  .mt-sh-over { font-size: 12.5px; margin-bottom: 6px; }
+  .mt-sh-last { padding-bottom: 10px; }
+  .mt-sh-big { font-size: 26px; }
+  .mt-sh-rows { margin-top: 0; }
+  .mt-sh-row { min-height: 46px; }
+  .mt-sh-who { margin-top: 6px; }
+  .mt-sh-tools { margin-top: 10px; }
+  .mt-sh-tool { min-height: 44px; }
+  .mt-sh-numbers { margin-top: 6px; }
+  .mt-sh-numbers.is-new { display: none; } /* says what the caption under the sheet says */
+  .mt-sh-foot { padding: 10px calc(16px + var(--app-safe-right, 0px)) calc(12px + var(--app-safe-bottom, 0px)) calc(16px + var(--app-safe-left, 0px)); }
+  .mt-sh-primary, .mt-sh-second { min-height: 52px; }
   .mt-sh-second { padding: 0 14px; font-size: 16px; }
+}
 }

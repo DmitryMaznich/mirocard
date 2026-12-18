@@ -88,9 +88,11 @@ export default function SheetScreen({
       )}
       <div className="mt-sh-body">
         <div className="mt-sh-desk">
-          {shownLayout.pages.map((p, i) => (
-            <span key={i} className="mt-sh-paper"><SheetSvg layout={shownLayout} pageIndex={i} test={shown} scale={1} /></span>
-          ))}
+          <div className="mt-sh-pages">
+            {shownLayout.pages.map((p, i) => (
+              <span key={i} className="mt-sh-paper"><SheetSvg layout={shownLayout} pageIndex={i} test={shown} scale={1} /></span>
+            ))}
+          </div>
           {!draft && !test.locked && <p className="mt-sh-caption">{tr("mathTests.sheet.sampleCaption")}</p>}
         </div>
         <div className="mt-sh-pane">
@@ -137,7 +139,7 @@ export default function SheetScreen({
               <button type="button" className="mt-sh-tool" onClick={onEdit}><IconSolve />{tr("mathTests.sheet.edit")}</button>
               <button type="button" className="mt-sh-tool" onClick={() => setPdf(true)}><IconPdf />PDF</button>
             </div>
-            <p className="mt-sh-numbers">{tr(test.locked ? "mathTests.sheet.locked" : "mathTests.sheet.newNumbers")}</p>
+            <p className={`mt-sh-numbers${test.locked ? "" : " is-new"}`}>{tr(test.locked ? "mathTests.sheet.locked" : "mathTests.sheet.newNumbers")}</p>
           </div>
           <div className="mt-sh-foot">
             {dropped && !draft && (
