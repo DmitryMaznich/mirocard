@@ -1,6 +1,6 @@
 import { shuffle } from "@/shared/utils/shuffle";
 import { generateLetterTasks } from "../../../handwriting/letters/lettersEngine.js";
-import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY, sentenceDictationKey, sentenceUnits } from "../../../handwriting/dictationAudio.js";
+import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY, sentenceDictationKey, sentenceStories, sentenceUnits } from "../../../handwriting/dictationAudio.js";
 import { cardLetters, topicAlphabet } from "./alphabet.js";
 import { buildGlyphMap } from "./pageTask.js";
 import { selectByTags } from "@/shared/utils/tagFilter";
@@ -64,7 +64,11 @@ function dictationTask(topicRecord, sessionParams, mode) {
     const words = selectByTags(topicRecord?.words ?? [], mode?.params?.wordTags?.groups, sessionParams?.wordTags ?? null, sessionParams?.wordExcluded, sessionParams?.wordIncluded);
     pool = words.map((w) => ({ key: wordDictationKey(w), display: w.word, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
   } else if (level === "sentences") {
-    pool = (topicRecord?.sentences ?? []).map((s) => ({ key: sentenceDictationKey(s), display: s.text, units: sentenceUnits(s.text, topicRecord?.words ?? []) }));
+    // by story (2026-12-18): the stories in random order, a story's sentences in their own; a standalone sentence is a story of one.
+    // «Истории» in the settings (`sentenceStoriesExcluded`) takes whole stories out; «Максимум в диктанте» may end a story halfway.
+    const out = new Set(sessionParams?.sentenceStoriesExcluded ?? []);
+    const blocks = sentenceStories(topicRecord?.sentences).filter((st) => !out.has(st.id)).flatMap((st) => (st.standalone ? st.sentences.map((x) => [x]) : [st.sentences]));
+    pool = shuffle(blocks).flat().map((s) => ({ key: sentenceDictationKey(s), display: s.text, units: sentenceUnits(s.text, topicRecord?.words ?? []) }));
   } else if (level === "texts") {
     pool = (topicRecord?.texts ?? []).map((t) => ({
       key: textDictationKey(t),
@@ -75,8 +79,7 @@ function dictationTask(topicRecord, sessionParams, mode) {
     pool = cardLetters(deckLetters(topicRecord)).map((label) => ({ key: letterDictationKey({ label }), display: label }));
   }
   const max = Math.max(1, sessionParams?.itemCount ?? 10);
-  const picked = shuffle(pool).slice(0, max);
-  const items = noAdjacentRepeats(picked, (item) => (item.display ?? "").toLowerCase());
+  const items = level === "sentences" ? pool.slice(0, max) : noAdjacentRepeats(shuffle(pool).slice(0, max), (item) => (item.display ?? "").toLowerCase());
   if (level === "sentences") {
     sentenceAudio(items, {
       byWords: sessionParams?.sentenceByWords !== false,

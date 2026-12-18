@@ -96,3 +96,17 @@ export function sentenceUnits(text, bankWords = []) {
   }
   return units;
 }
+
+// «Предложения» go by story (owner, 2026-12-18): a text's sentences (`t01_s1` …) belong to story `t01` and are dictated in their own order —
+// «Он спасён!» means nothing without the sentence before it. Sentences of no text (`n01` …, the ones with names) are one standalone group:
+// each stands alone and may come anywhere. Stories keep the deck's order; the label of a story is its first sentence.
+export const STANDALONE_STORY = "standalone";
+export function sentenceStories(sentences = []) {
+  const stories = new Map();
+  for (const s of sentences) {
+    const id = /^(t\d+)_s\d+$/.exec(s.id)?.[1] ?? STANDALONE_STORY;
+    if (!stories.has(id)) stories.set(id, { id, standalone: id === STANDALONE_STORY, sentences: [] });
+    stories.get(id).sentences.push(s);
+  }
+  return [...stories.values()];
+}

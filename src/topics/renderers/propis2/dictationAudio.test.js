@@ -68,3 +68,19 @@ describe("sentence playback order", () => {
     expect(item.audio.map((a) => a.key)).toEqual(["sent_n01", "sent_n01"]);
   });
 });
+
+describe("sentences go by story", () => {
+  it("a story's sentences come in their own order; standalone ones alone; taken-out stories never", () => {
+    for (let run = 0; run < 20; run++) {
+      const [task] = generateTasks(mode, rec, 1000, { level: "sentences", itemCount: 40, sentenceStoriesExcluded: ["t01", "standalone"] });
+      expect(task.items.length).toBe(40);
+      const ids = task.items.map((i) => topic.sentences.find((s) => s.text === i.display).id);
+      expect(ids.some((id) => id.startsWith("t01_") || id.startsWith("n"))).toBe(false);
+      // every story starts at its first sentence and goes on one by one
+      ids.forEach((id, i) => {
+        const [story, n] = id.split("_s");
+        if (n !== "1") expect(ids[i - 1]).toBe(`${story}_s${Number(n) - 1}`);
+      });
+    }
+  });
+});

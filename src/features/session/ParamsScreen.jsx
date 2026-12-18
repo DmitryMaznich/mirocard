@@ -76,6 +76,7 @@ import { allowedEnumValues, applyParamLimits } from "@/topics/paramLimits";
 import { normalizeNumberPathParams, numberPathBoardSizes, numberPathMinForBoard, numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPathConfig.js";
 import ColumnOperandsParam from "./ColumnOperandsParam.jsx";
 import DictationNumbersParam from "./DictationNumbersParam.jsx";
+import DictationStoriesParam from "./DictationStoriesParam.jsx";
 import TopicLinkScreen from "./TopicLinkScreen.jsx";
 import { regroupActions, regroupAnyOn, resolveOperands, resolveRegroup, toggleRegroup } from "@/topics/renderers/column_addition/engine.js";
 import { resolveDictationParams } from "@/topics/renderers/addition_subtraction/dictation.js";
@@ -2576,6 +2577,21 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 onShowInfo={setActiveInfo}
                 ordered={def.ordered === true}
                 hint={setupText(def.hint) || ""}
+              />
+            );
+          }
+          if (def.type === "story_picker") {
+            return (
+              <DictationStoriesParam
+                key={key}
+                def={{ ...def, key }}
+                params={params}
+                setParams={setParams}
+                topicRecord={topicRecord}
+                label={setupText(def.label) || key}
+                info={setupInfo(def.info)}
+                onShowInfo={setActiveInfo}
+                ParamLabel={ParamLabel}
               />
             );
           }

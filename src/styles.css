@@ -13906,6 +13906,26 @@ kbd {
 .param-tag--partial:not(.param-tag--on) { border-color: #1c7a6e; color: #1c7a6e; }
 .param-tag--partial .param-tag__n { font-weight: 800; }
 .param-tag--on .param-tag__n { opacity: 0.75; }
+/* «Истории» of the propis2 dictation's «Предложения» (DictationStoriesParam.jsx): a tick, the first sentence, unfold to listen */
+.param-stories { display: flex; flex-direction: column; width: 100%; border-top: 1px solid #e6eeec; }
+.param-story { border-bottom: 1px solid #e6eeec; }
+.param-story__row { display: flex; align-items: center; gap: 4px; min-height: 48px; }
+.param-story .param-story__check { flex: none; justify-content: center; width: 44px; min-height: 44px; }
+.param-story__title { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 44px; padding: 4px 8px 4px 0; border: none; background: none; font: inherit; font-size: 0.95rem; color: #36504b; text-align: left; cursor: pointer; touch-action: manipulation; }
+.param-story__text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.param-story__n { flex: none; font-size: 0.8rem; font-weight: 700; color: #7a9e9a; }
+.param-story__chevron { flex: none; width: 8px; height: 8px; border-right: 2.5px solid #4a9b8f; border-bottom: 2.5px solid #4a9b8f; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
+.param-story--open .param-story__chevron { transform: translateY(2px) rotate(-135deg); }
+.param-story__sentences { list-style: none; margin: 0; padding: 0 0 10px 44px; display: flex; flex-direction: column; gap: 6px; }
+.param-story__sentence { display: flex; align-items: flex-start; gap: 8px; }
+.param-story__play { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: none; border-radius: 50%; background: #e3f1ee; cursor: pointer; touch-action: manipulation; }
+.param-story__play span { width: 0; height: 0; margin-left: 3px; border-left: 11px solid #1c7a6e; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.param-story__play.is-playing { background: #1c7a6e; }
+.param-story__play.is-playing span { border-left-color: #fff; }
+.param-story__words { display: flex; flex-wrap: wrap; gap: 2px 0; padding-top: 3px; }
+.param-story__word { min-height: 32px; padding: 3px 3px; border: none; border-radius: 8px; background: none; font: inherit; font-size: 1rem; color: #26413c; cursor: pointer; touch-action: manipulation; }
+.param-story__word:hover { background: #eef5f3; }
+.param-story__word.is-playing { background: #1c7a6e; color: #fff; }
 .param-tag__n { font-size: 0.72rem; font-weight: 700; opacity: 0.6; }
 /* CheckBlock: ticks in one plate (ParamsScreen.jsx) */
 .param-check-block__title { font-weight: 700; padding: 12px 16px 2px; }
