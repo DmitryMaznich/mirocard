@@ -458,9 +458,9 @@
 .mt-dropped span { flex: 1; }
 .mt-dropped b { color: var(--mt-ink); }
 .mt-dropped button { border: 0; background: none; color: #2f6fd6; font-weight: 800; font-size: 14px; text-decoration: underline; cursor: pointer; }
-.mt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 26px 20px; }
-.mt-gcard { display: flex; flex-direction: column; gap: 3px; padding: 0; border: 0; background: none; text-align: left; color: var(--mt-ink); cursor: pointer; touch-action: manipulation; }
-.mt-paper { display: block; line-height: 0; margin-bottom: 9px; border-radius: 4px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(40,50,60,.1), 0 6px 16px -6px rgba(40,50,60,.18), 0 0 0 1px #e8e2d5; transition: transform .15s, box-shadow .15s; }
+.mt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 44px 20px; } /* the row gap well above the sheet→title gap: a title reads as its own sheet's (owner, 2026-12-18) */
+.mt-gcard { display: flex; flex-direction: column; gap: 1px; padding: 0; border: 0; background: none; text-align: left; color: var(--mt-ink); cursor: pointer; touch-action: manipulation; }
+.mt-paper { display: block; line-height: 0; margin-bottom: 5px; border-radius: 4px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(40,50,60,.1), 0 6px 16px -6px rgba(40,50,60,.18), 0 0 0 1px #e8e2d5; transition: transform .15s, box-shadow .15s; }
 .mt-gcard:hover .mt-paper { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(40,50,60,.1), 0 12px 24px -8px rgba(40,50,60,.25), 0 0 0 1px #ddd6c6; }
 .mt-gcard-t { font-weight: 900; font-size: 15.5px; line-height: 1.25; }
 .mt-gcard-g { font-size: 12px; font-weight: 800; color: var(--mt-teal-dark); }
@@ -473,7 +473,7 @@
   .mt-home-tabs .mt-tab-n { margin-left: 4px; }
   .mt-home-new { padding: 0 12px 0 10px; }
   .mt-resume { grid-template-columns: 1fr; }
-  .mt-grid { grid-template-columns: 1fr 1fr; gap: 20px 14px; }
+  .mt-grid { grid-template-columns: 1fr 1fr; gap: 38px 14px; }
 }
 @media (max-width: 400px) { .mt-home-new { font-size: 0; gap: 0; padding: 0 12px; } }
 
