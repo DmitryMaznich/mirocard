@@ -1,0 +1,54 @@
+{
+  "eats": {
+    "sl": { "label": "je", "command": "Jej!" },
+    "en": { "label": "is eating", "command": "Eat!" }
+  },
+  "drinks": {
+    "sl": { "label": "pije", "command": "Pij!" },
+    "en": { "label": "is drinking", "command": "Drink!" }
+  },
+  "sleeps": {
+    "sl": { "label": "spi" },
+    "en": { "label": "is sleeping" }
+  },
+  "runs": {
+    "sl": { "label": "teče" },
+    "en": { "label": "is running" }
+  },
+  "jumps": {
+    "sl": { "label": "skače", "command": "Skači!" },
+    "en": { "label": "is jumping", "command": "Jump!" }
+  },
+  "draws": {
+    "sl": { "label": "riše", "command": "Riši!" },
+    "en": { "label": "is drawing", "command": "Draw!" }
+  },
+  "walks": {
+    "sl": { "label": "hodi", "command": "Hodi!" },
+    "en": { "label": "is walking", "command": "Walk!" }
+  },
+  "brushes_teeth": {
+    "sl": { "label": "si umiva zobe", "command": "Umij si zobe!" },
+    "en": { "label": "is brushing their teeth", "command": "Brush your teeth!" }
+  },
+  "plays": {
+    "sl": { "label": "se igra" },
+    "en": { "label": "is playing" }
+  },
+  "reads": {
+    "sl": { "label": "bere", "command": "Beri!" },
+    "en": { "label": "is reading", "command": "Read!" }
+  },
+  "rides": {
+    "sl": { "label": "se pelje" },
+    "en": { "label": "is riding" }
+  },
+  "cries": {
+    "sl": { "label": "joka" },
+    "en": { "label": "is crying" }
+  },
+  "laughs": {
+    "sl": { "label": "se smeji", "command": "Smej se!" },
+    "en": { "label": "is laughing", "command": "Laugh!" }
+  }
+}
