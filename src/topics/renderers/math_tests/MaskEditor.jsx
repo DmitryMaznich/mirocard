@@ -105,7 +105,7 @@ function spanWords(lo, hi, low, single) {
 const FORM_OPTIONS = [["line", "mathTests.opt.line"], ["chain", "mathTests.opt.chain"], ["column", "mathTests.opt.column"]];
 const FORM_NO = { chain: "mathTests.mask.formChainOnly", column: "mathTests.mask.formColumnOnly" };
 const COLS_OPTIONS = [["auto", "mathTests.opt.auto"], [1, "1"], [2, "2"], [3, "3"]]; // the chip draws a «columns» icon before it
-function ExampleSamples({ preview, blockId, width, form, why, cols, onPatch }) {
+function ExampleSamples({ preview, blockId, width, form, why, cols, worked, onPatch }) {
   const { t: tr } = useUiTranslation();
   const [salt, setSalt] = useState(0);
   const { test } = preview;
@@ -148,6 +148,9 @@ function ExampleSamples({ preview, blockId, width, form, why, cols, onPatch }) {
               {COLS_OPTIONS.map(([v, t]) => <option key={v} value={String(v)}>{v === "auto" ? tr(t) : t}</option>)}
             </select>
           </label>
+          {/* «Образец»: one more example over the block, solved (owner, 2026-12-19) */}
+          <button type="button" className={`mx-worked${worked ? " is-on" : ""}`} aria-pressed={worked} title={tr("mathTests.mask.workedTip")}
+            onClick={() => onPatch({ worked: !worked })}>{tr("mathTests.mask.worked")}</button>
         <button type="button" className="mx-sample-more" onClick={() => setSalt((x) => x + 1)} title={tr("mathTests.mask.anotherTip")} aria-label={tr("mathTests.mask.another")}><IconRefresh /></button>
         </div>
       </div>
@@ -459,7 +462,7 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
           <span className="mx-presets-g">{sheetText(lang, g.title)}</span>
           {MASK_PRESETS.filter((p) => p.group === g.id).map((p) => (
             <button key={p.id} type="button" className={`mx-preset${block.preset === p.id ? " is-on" : ""}`}
-              onClick={(e) => { const next = fixSeeks(normalizeMask(p.mask)); onPatch({ mask: next, form: p.form ?? "line", preset: p.id, label: p.title }); setSel(null); e.currentTarget.closest("details").open = false; }}>
+              onClick={(e) => { const next = fixSeeks(normalizeMask(p.mask)); onPatch({ mask: next, form: p.form ?? "line", preset: p.id, label: p.title, worked: Boolean(p.worked) }); setSel(null); e.currentTarget.closest("details").open = false; }}>
               <b>{sheetText(lang, p.title)}</b><span>{p.form === "column" ? `${p.sample} ${tr("mathTests.opt.column")}` : p.sample}</span>
             </button>
           ))}
@@ -475,7 +478,7 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
         {/* the chosen cell's / sign's panel right under the mask, before the look of the example — on a phone it is
             reached without scrolling past the samples (owner, 2026-12-12) */}
         {picker}
-        {preview && <ExampleSamples preview={preview} blockId={block.id} width={avail} form={form} why={why} cols={block.cols ?? "auto"} onPatch={onPatch} />}
+        {preview && <ExampleSamples preview={preview} blockId={block.id} width={avail} form={form} why={why} cols={block.cols ?? "auto"} worked={Boolean(block.worked)} onPatch={onPatch} />}
         <details className="mx-legend" ref={legendRef}>
           <summary><span>{tr("mathTests.mask.legend")}</span><span className="mx-peek" aria-hidden="true"><i className="mx-m mx-m--any" /><i className="mx-m mx-m--fix">7</i><i className="mx-m mx-m--lim"><b>≥</b>5</i><i className="mx-m mx-m--opt" /><i className="mx-m mx-m--win" /></span></summary>
           <div className="mx-lgd">

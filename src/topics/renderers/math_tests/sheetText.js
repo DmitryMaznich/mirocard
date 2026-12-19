@@ -20,6 +20,7 @@ const ROWS = [
   ["Дата", "Datum", "Date"],
   ["Ответы", "Rešitve", "Answers"],
   ["продолжение", "nadaljevanje", "continued"],
+  ["Образец", "Primer", "Example"],
   ["мой вариант", "moja različica", "my version"],
   ["копия", "kopija", "copy"],
 

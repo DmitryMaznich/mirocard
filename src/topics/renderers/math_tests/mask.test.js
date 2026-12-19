@@ -289,3 +289,31 @@ describe("math_tests mask coordinates and link formulas", () => {
     expect(parseFormula("B2", r, 4)).toEqual({ err: "chain", name: "B2" });
   });
 });
+
+describe("math_tests «Образец» — a worked example over the block", () => {
+  const place = (worked) => block({ mask: preset("place"), worked, count: 6 });
+
+  it("is one more example, none of the child's, solved right", () => {
+    const b = buildBlock(place(true));
+    expect(b.items).toHaveLength(6);
+    expect(b.worked).toBeTruthy();
+    const key = (it) => it.tokens.map((t) => t.v ?? "").join(",");
+    expect(b.items.map(key)).not.toContain(key(b.worked));
+    expect(eqHolds(b.worked.eq, b.worked.answers.map(String))).toBe(true);
+  });
+
+  it("gives the child the same examples as without it, and adds no answer box", () => {
+    const off = buildBlock(place(false));
+    const on = buildBlock(place(true));
+    expect(on.items.map((it) => it.answers)).toEqual(off.items.map((it) => it.answers));
+    const t = (worked) => normalizeTest({ title: "t", blocks: [place(worked)] });
+    expect(blanksOf(layoutTest(t(true))).length).toBe(blanksOf(layoutTest(t(false))).length);
+    const laid = layoutTest(t(true)).pages[0].blocks[0];
+    expect(laid.worked.r).toBeLessThan(Math.min(...laid.items.map((it) => it.r)));
+  });
+
+  it("is on in the ready «Разложи» masks, off elsewhere", () => {
+    expect(MASK_PRESETS.filter((p) => p.worked).map((p) => p.id).sort()).toEqual(["place", "place0"]);
+    expect(normalizeBlock({ type: "expr", worked: "yes" }).worked).toBeUndefined();
+  });
+});

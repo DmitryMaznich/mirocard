@@ -123,7 +123,8 @@ BLOCK_KINDS.expr = {
     // adult writes their own; it stays when the mask is edited
     const label = typeof b.label === "string" ? b.label.slice(0, 60) : b.preset ? presetById(b.preset).title : "";
     const form0 = FORMS.includes(b.form) ? b.form : b.preset ? presetById(b.preset).form ?? "line" : "line";
-    return { type: "expr", count, mask, form: formOf(mask, form0), preset: typeof b.preset === "string" ? b.preset : null, label };
+    // `worked`: one more example, solved, over the block — «Образец» (owner, 2026-12-19); not the child's, not checked
+    return { type: "expr", count, mask, form: formOf(mask, form0), preset: typeof b.preset === "string" ? b.preset : null, label, ...(b.worked === true ? { worked: true } : {}) };
   },
   build: (b) => buildMaskBlock(b),
 };

@@ -526,13 +526,15 @@ export function eqHolds(eq, values) {
 export function buildMaskBlock(block) {
   const m = fixSeeks(normalizeMask(block.mask));
   const form = formOf(m, block.form);
-  const g = generate(m, block.count, block.seed);
+  // a worked example is one more of the same kind: generated with the rest, so its numbers are none of theirs
+  const g = generate(m, block.count + (block.worked ? 1 : 0), block.seed);
   let items = g.items.map((ex) => itemOf(m, form, ex));
+  const worked = block.worked && items.length > block.count ? items.pop() : null;
   // fewer fresh examples than asked: the sheet repeats them rather than coming out short
   if (items.length && items.length < block.count) items = Array.from({ length: block.count }, (_, k) => items[k % items.length]);
   const w = form === "line" ? windowWidth(m) : null;
-  const widest = Math.max(0, ...items.flatMap((it) => it.answers.filter((a) => typeof a === "number").map((a) => String(a).length)));
-  return { items, why: g.why, fresh: g.items.length, maxNumber: 10 ** Math.max(w ?? 1, widest, 1) - 1 };
+  const widest = Math.max(0, ...(worked ? [...items, worked] : items).flatMap((it) => it.answers.filter((a) => typeof a === "number").map((a) => String(a).length)));
+  return { items, worked, why: g.why, fresh: g.items.length - (worked ? 1 : 0), maxNumber: 10 ** Math.max(w ?? 1, widest, 1) - 1 };
 }
 
 // ───────────── ready masks («Типовые задачи») ─────────────
@@ -561,8 +563,8 @@ export const MASK_PRESETS = [
   { id: "col100carry", group: "column", title: "Столбик с переносом и заёмом", sample: "56 − 29", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
   { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
   { id: "col0", group: "column", title: "Столбик с нулём", sample: "305 − 47", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
-  { id: "place", group: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
-  { id: "place0", group: "place", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },
+  { id: "place", group: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", worked: true, mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
+  { id: "place0", group: "place", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", worked: true, mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },
 ];
 export const presetById = (id) => MASK_PRESETS.find((p) => p.id === id) ?? MASK_PRESETS[0];
 
