@@ -72,6 +72,15 @@ export function TenIcon({ dir = "r", mode = "with" }) {
 }
 const dirOf = (s) => (s === "+" ? "r" : s === "−" ? "l" : "b");
 
+function FlagIcon() {
+  return (
+    <svg className="mx-flag-i" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 21V4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      <path d="M5 4.5c4-2.2 7 2.2 14 0v9c-7 2.2-10-2.2-14 0z" fill="currentColor" />
+    </svg>
+  );
+}
+
 function cellClass(c) {
   if (c.k === "ln") return "ln";
   return c.k === "any" ? "any" : c.k === "all" ? "all" : c.k === "opt" ? "opt" : c.k === "r" || c.f ? "lim" : "fix";
@@ -437,7 +446,6 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
           <button type="button" className={`mx-tile mx-ln-ten${rp.op === "to10" ? " is-on" : ""}`} aria-pressed={rp.op === "to10"}
             onClick={() => put(cLink(c.row, c.at, rp.op === "to10" ? "eq" : "to10"))}>{tr("mathTests.mask.relShort.to10")}</button>
         </div>
-        <div className="mx-range-hint">{tr("mathTests.mask.linkHint")}</div>
         <div className="mx-tiles">
           <button type="button" className="mx-tile mx-tile--del" onClick={() => put(cAny())}>{tr("mathTests.mask.unlink")}</button>
         </div>
@@ -462,6 +470,8 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
   }
 
   const fresh = built.fresh ?? built.items.length;
+  const flagged = [...new Set([...warns, ...(built.why ? [built.why] : [])])];
+  const flag = flagged.length ? flagged : null;
   return (
     <div className="mx" ref={boxRef}>
       <details className="mx-typical">
@@ -481,9 +491,22 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
 
       {/* the legend is the constructor's own key: right under the paper, joined to it (owner, 2026-12-02) */}
       <div className="mx-sheet">
-        <div className="mx-page" style={{ height: (k + 3) * R, "--mx-r": `${R}px`, backgroundPosition: `${padX}px 0` }}>
+        <div className={`mx-page${flag ? " is-bad" : ""}`} style={{ height: (k + 3) * R, "--mx-r": `${R}px`, backgroundPosition: `${padX}px 0` }}>
           <div className="mx-page-in" style={{ left: padX + padCols * R, width: used * R }}>{items}</div>
         </div>
+        {/* no examples with this mask: a red flag right under it, not a line of text at the bottom (owner, 2026-12-19);
+            fewer different examples than asked: the same place, amber */}
+        {flag ? (
+          <div className="mx-flag" role="alert">
+            <FlagIcon />
+            <div><b>{tr("mathTests.mask.noExamples")}</b>{flag.map((w) => <span key={w}>{w}</span>)}</div>
+          </div>
+        ) : fresh < block.count ? (
+          <div className="mx-flag mx-flag--few" role="status">
+            <FlagIcon />
+            <div><b>{tr("mathTests.mask.fewExamples", { n: fresh })}</b><span>{tr("mathTests.mask.fewExamplesNote")}</span></div>
+          </div>
+        ) : null}
         {/* the chosen cell's / sign's panel right under the mask, before the look of the example — on a phone it is
             reached without scrolling past the samples (owner, 2026-12-12) */}
         {picker}
@@ -519,8 +542,6 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
           </div>
         </details>
       </div>
-      {[...new Set(warns)].map((w) => <p key={w} className="mx-warn">{w}</p>)}
-      {built.why ? <p className="mx-warn">{built.why}</p> : fresh < block.count ? <p className="mx-note">{tr("mathTests.mask.repeats", { n: fresh })}</p> : null}
 
     </div>
   );

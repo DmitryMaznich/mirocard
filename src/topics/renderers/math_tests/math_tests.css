@@ -634,3 +634,16 @@
 .mx-ax.is-src::after { background: var(--mx-ln); }
 .mx-ax--tog { background: #e9efff; color: #1d4ed8; gap: 3px; }
 .mx-ax--tog::after { background: #a9bff7; }
+
+/* the mask can't make examples: the paper gets a red frame and a flag right under it */
+.mx-page.is-bad::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--mt-red, #dc2626); pointer-events: none; z-index: 5; }
+.mx-flag { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0 0; padding: 10px 12px; border-radius: 12px;
+  background: #fef2f2; box-shadow: inset 4px 0 0 var(--mt-red, #dc2626); color: #7f1d1d; animation: mx-flag-in .28s ease-out; }
+.mx-flag-i { flex: 0 0 auto; width: 26px; height: 26px; color: var(--mt-red, #dc2626); }
+.mx-flag > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mx-flag b { font-size: 16px; font-weight: 900; color: var(--mt-red, #dc2626); line-height: 1.5; }
+.mx-flag span { font-size: 13.5px; line-height: 1.35; }
+.mx-flag--few { background: #fff6e0; box-shadow: inset 4px 0 0 #f59e0b; color: #6b4a00; }
+.mx-flag--few .mx-flag-i, .mx-flag--few b { color: #b45309; }
+@keyframes mx-flag-in { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } 100% { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .mx-flag { animation: none; } }
