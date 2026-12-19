@@ -316,8 +316,31 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
   const endY = (k + 2) * R;
   // coordinates: places 1, 2, 3 … over the columns from the units, numbers A, B, C … on the right
   const hasTog = rel === "=" || INEQ.has(rel);
-  for (let p = 0; p < widest; p++) items.push(<span key={`ax${p}`} className="mx-ax mx-ax--x" style={{ left: (units - p) * R, top: R * 0.55, width: R }}>{p + 1}</span>);
-  { let kk = 0; m.rows.forEach((r, i) => { if (r.t === "num") { kk += 1; items.push(<span key={`ay${i}`} className="mx-ax mx-ax--y" style={{ left: (hasTog ? togCol + 1 : togCol) * R, top: kk * R, width: R * 0.7, height: R }}>{cellName(m.rows, i, 0).slice(0, -1)}</span>); } }); }
+  // the headers look like a spreadsheet's: a thin band over the places and one right of the numbers, its
+  // dividers on the grid lines; the chosen cell lights its column and its letter, a link's source in purple
+  {
+    const H = Math.round(R * 0.42);
+    const real = Math.max(...m.rows.map((r) => (r.t === "num" ? r.cells.length : 0)));
+    const selAt = selCell ? m.rows[sel.row].cells.length - 1 - sel.cell : -1;
+    const srcRow = selCell?.k === "ln" && !linking ? selCell.row : -1;
+    const srcAt = srcRow >= 0 ? selCell.at : -1;
+    const tone = (on, src) => (on ? " is-on" : src ? " is-src" : "");
+    items.push(
+      <div key="axx" className="mx-axband mx-axband--x" style={{ left: (units - widest + 1) * R, top: R - H, width: widest * R, height: H }} aria-hidden="true">
+        {Array.from({ length: widest }, (_, q) => widest - 1 - q).map((p) => (
+          <span key={p} className={`mx-ax${p >= real ? " is-ghost" : ""}${tone(p === selAt, p === srcAt)}`} style={{ width: R }}>{p + 1}</span>
+        ))}
+      </div>,
+    );
+    const nums = m.rows.map((r, i) => (r.t === "num" ? i : -1)).filter((i) => i >= 0);
+    items.push(
+      <div key="axy" className="mx-axband mx-axband--y" style={{ left: (hasTog ? togCol + 1 : togCol) * R, top: R, width: H, height: nums.length * R }} aria-hidden="true">
+        {nums.map((i) => (
+          <span key={i} className={`mx-ax${tone(selCell && i === sel.row, i === srcRow)}`} style={{ height: R }}>{cellName(m.rows, i, 0).slice(0, -1)}</span>
+        ))}
+      </div>,
+    );
+  }
   items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title={tr("mathTests.mask.addSign")} aria-label={tr("mathTests.mask.addSign")} onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
   if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R + R / 2 - R * 0.9, width: R * 1.8, top: R * 0.25 }}>{tr("mathTests.mask.windowHead")}</span>);
 
