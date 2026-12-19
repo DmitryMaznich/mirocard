@@ -165,7 +165,7 @@ function ExampleSamples({ preview, blockId, width, form, why, cols, worked, onPa
 
 // the formula of a linked cell: «B2 = A2 − 3»; the right side can be typed (A2, A2 + 1, A2 − 3, 10 − A2) — a valid
 // one applies at once, a wrong one waits for Enter / leaving the field to say what's wrong
-function Formula({ name, value, words, parse, onCell }) {
+function Formula({ name, value, parse, onCell }) {
   const { t: tr } = useUiTranslation();
   const [text, setText] = useState(value);
   const [err, setErr] = useState(null);
@@ -176,11 +176,10 @@ function Formula({ name, value, words, parse, onCell }) {
   return (
     <div className="mx-fml">
       <label className="mx-fml-row">
-        <span className="mx-fml-name">{name} =</span>
+        <span className="mx-fml-name"><b className="mx-name mx-name--lg">{name}</b> =</span>
         <input value={text} spellCheck={false} autoCapitalize="characters" autoComplete="off" aria-label={tr("mathTests.mask.fmlLabel", { name })}
           onChange={(e) => { setText(e.target.value); setErr(null); check(e.target.value, false); }}
           onBlur={() => check(text, true)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); check(text, true); } }} />
-        <span className="mx-fml-words">{words}</span>
       </label>
       {err && <div className="mx-fml-err">{tr(`mathTests.mask.fml.${err.err}`, { name: err.name ?? "" })}</div>}
     </div>
@@ -417,7 +416,7 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
       <div className="mx-picker mx-picker--cell">
         {title}
         {/* a slider (owner, 2026-12-18): −9 on the left, +9 on the right, 0 «такая же» in the middle; «до 10» apart */}
-        <Formula key={`${sel.row}-${sel.cell}-${c.row}-${c.at}-${c.rel}`} name={name} value={linkFormula(m.rows, c)} words={relWords(c.rel)}
+        <Formula key={`${sel.row}-${sel.cell}-${c.row}-${c.at}-${c.rel}`} name={name} value={linkFormula(m.rows, c)}
           parse={(t) => parseFormula(t, m.rows, sel.row)} onCell={put} />
         <div className="mx-ln-row">
           <div className={`mx-ln-slide${rp.op === "to10" ? "" : " is-on"}`}>

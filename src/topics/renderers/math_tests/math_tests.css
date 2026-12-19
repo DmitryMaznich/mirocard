@@ -341,13 +341,14 @@
 .mx-axband--x .mx-ax:last-child { border-top-right-radius: 7px; }
 .mx-axband--y .mx-ax:first-child { border-top-right-radius: 7px; }
 .mx-axband--y .mx-ax:last-child { border-bottom-right-radius: 7px; }
-.mx-name { font-weight: 900; color: var(--mt-ink); margin-right: 4px; }
+/* the chosen cell's name: the same yellow as its frame and its headers on the sheet */
+.mx-name { display: inline-block; padding: 1px 7px; margin-right: 6px; border-radius: 6px; background: #f2b705; color: #3a2e00; font-weight: 900; font-variant-numeric: tabular-nums; }
+.mx-name--lg { padding: 3px 9px; margin-right: 2px; border-radius: 8px; }
 .mx-fml { margin: 8px 0 2px; }
 .mx-fml-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.mx-fml-name { font-size: 18px; font-weight: 900; color: var(--mx-ln); }
+.mx-fml-name { font-size: 18px; font-weight: 900; color: var(--mt-ink); }
 .mx-fml-row input { width: 8.5em; height: 40px; padding: 0 10px; border: 1.5px solid #cdbff0; border-radius: 10px; background: #fff; font: inherit; font-size: 18px; font-weight: 900; color: var(--mx-ln); }
 .mx-fml-row input:focus { outline: none; border-color: var(--mx-ln); box-shadow: 0 0 0 3px var(--mx-ln-soft); }
-.mx-fml-words { font-size: 14px; font-weight: 800; color: var(--mt-muted); }
 .mx-fml-err { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--mt-red, #c04040); }
 .mx-ln-bar { padding-top: 10px; padding-bottom: 10px; }
 .mx-ln-bar-row { display: flex; align-items: center; gap: 8px; color: var(--mx-ln); }
