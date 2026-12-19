@@ -318,40 +318,44 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
   const endY = (k + 2) * R;
   // coordinates: places 1, 2, 3 … over the columns from the units, numbers A, B, C … on the right
   const hasTog = rel === "=" || INEQ.has(rel);
-  // the headers look like a spreadsheet's: a thin band over the places and one right of the numbers, its
-  // dividers on the grid lines; the chosen cell lights its column and its letter, a link's source in purple
+  // the headers are tabs: one over each place's column and one right of each number, inset like the cells
+  // and sitting on the grid line next to them, so a tab reads as the top (or the end) of its column (row);
+  // the chosen cell tints its column's and its row's tab and puts an amber bar on the side facing it,
+  // a link's source does the same in purple
   {
-    const H = R; // the whole top row: the number under its top line, the place word on its bottom line
-    // the place's word under its number; the short form where the full one doesn't fit the cell
-    const fullFits = Math.max(...[0, 1, 2, 3].map((p) => textWidth900(PLACE(p), 9.5))) <= R - 6;
+    const H = Math.round(R * 0.6);
+    const W = Math.round(R * 0.5);
+    // the place's word under its number; the short form where the full one doesn't fit the tab
+    const fullFits = Math.max(...[0, 1, 2, 3].map((p) => textWidth900(PLACE(p).toUpperCase(), Math.max(8.5, R * 0.15)) * 1.08)) <= R - 12;
     const real = Math.max(...m.rows.map((r) => (r.t === "num" ? r.cells.length : 0)));
     const selAt = selCell ? m.rows[sel.row].cells.length - 1 - sel.cell : -1;
     const srcRow = selCell?.k === "ln" && !linking ? selCell.row : -1;
     const srcAt = srcRow >= 0 ? selCell.at : -1;
     const tone = (on, src) => (on ? " is-on" : src ? " is-src" : "");
-    items.push(
-      <div key="axx" className="mx-axband mx-axband--x" style={{ left: (units - widest + 1) * R, top: R - H, width: widest * R, height: H }} aria-hidden="true">
-        {Array.from({ length: widest }, (_, q) => widest - 1 - q).map((p) => (
-          <span key={p} className={`mx-ax mx-ax--place${p >= real ? " is-ghost" : ""}${tone(p === selAt, p === srcAt)}`} style={{ width: R }}>
-            <b>{p + 1}</b><small>{fullFits ? PLACE(Math.min(3, p)) : tr(`mathTests.mask.placeShort${Math.min(3, p)}`)}</small>
-          </span>
-        ))}
-      </div>,
-    );
-    const nums = m.rows.map((r, i) => (r.t === "num" ? i : -1)).filter((i) => i >= 0);
-    items.push(
-      <div key="axy" className="mx-axband mx-axband--y" style={{ left: (hasTog ? togCol + 1 : togCol) * R, top: R, width: H, height: nums.length * R }} aria-hidden="true">
-        {nums.map((i) => (
-          <span key={i} className={`mx-ax${tone(selCell && i === sel.row, i === srcRow)}`} style={{ height: R }}>{cellName(m.rows, i, 0).slice(0, -1)}</span>
-        ))}
-      </div>,
+    for (let p = 0; p < widest; p++) {
+      items.push(
+        <span key={`axx${p}`} className={`mx-ax mx-ax--x${p >= real ? " is-ghost" : ""}${tone(p === selAt, p === srcAt)}`} style={{ left: (units - p) * R + 3, top: R - H, width: R - 6, height: H }} aria-hidden="true">
+          <b>{p + 1}</b><small>{fullFits ? PLACE(Math.min(3, p)) : tr(`mathTests.mask.placeShort${Math.min(3, p)}`)}</small>
+        </span>,
+      );
+    }
+    let nk = 0;
+    m.rows.forEach((r, i) => {
+      if (r.t !== "num") return;
+      nk += 1;
+      items.push(
+        <span key={`axy${i}`} className={`mx-ax mx-ax--y${tone(selCell && i === sel.row, i === srcRow)}`} style={{ left: (hasTog ? togCol + 1 : togCol) * R, top: nk * R + 3, width: W, height: R - 6 }} aria-hidden="true">
+          {cellName(m.rows, i, 0).slice(0, -1)}
+        </span>,
+      );
+    });
+    if (hasTog) items.push(
+      <span key="th" className="mx-ax mx-ax--x mx-ax--tog" style={{ left: togCol * R + 3, top: R - H, width: R - 6, height: H }} aria-hidden="true">
+        {(() => { const w = tr("mathTests.mask.windowHead"); const i = w.indexOf(" "); return i > 0 ? <><small>{w.slice(0, i)}</small><small>{w.slice(i + 1)}</small></> : <small>{w}</small>; })()}
+      </span>,
     );
   }
   items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title={tr("mathTests.mask.addSign")} aria-label={tr("mathTests.mask.addSign")} onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
-  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R, width: R, top: 0, height: R }}>
-    {/* in two lines, like the places' headers beside it: the first word at the top, the rest on the bottom line */}
-    {(() => { const w = tr("mathTests.mask.windowHead"); const i = w.indexOf(" "); return i > 0 ? <><span>{w.slice(0, i)}</span><span>{w.slice(i + 1)}</span></> : <span>{w}</span>; })()}
-  </span>);
 
   // ── the picker under the page ──
   let picker = null;

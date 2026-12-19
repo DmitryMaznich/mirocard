@@ -328,22 +328,6 @@
 .mx-tile.mx-ln-ten { flex: 0 0 auto; height: 46px; }
 .mx-tile.mx-ln-ten.is-on { background: var(--mx-ln); color: #fff; }
 /* coordinates: places 1 2 3 over the columns (from the units), numbers A B C on the right */
-.mx-axband { position: absolute; display: flex; background: #eef2f7; box-shadow: inset 0 0 0 1px #d5dee9; pointer-events: none; font-family: Nunito, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-.mx-axband--x { border-radius: 7px 7px 0 0; }
-.mx-axband--y { flex-direction: column; border-radius: 0 7px 7px 0; }
-.mx-ax { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; color: #7b8794; letter-spacing: .02em; }
-.mx-axband--x .mx-ax + .mx-ax { box-shadow: inset 1px 0 0 #d5dee9; }
-.mx-axband--y .mx-ax + .mx-ax { box-shadow: inset 0 1px 0 #d5dee9; }
-.mx-ax--place { flex-direction: column; justify-content: space-between; padding: 4px 0 4px; line-height: 1; }
-.mx-ax--place b { font-size: 12.5px; font-weight: 900; }
-.mx-ax--place small { font-size: 9.5px; font-weight: 800; opacity: .85; white-space: nowrap; }
-.mx-ax.is-ghost { color: #b9c3ce; }
-.mx-ax.is-on { background: #f2b705; color: #3a2e00; }
-.mx-ax.is-src { background: var(--mx-ln); color: #fff; }
-.mx-axband--x .mx-ax:first-child { border-top-left-radius: 7px; }
-.mx-axband--x .mx-ax:last-child { border-top-right-radius: 7px; }
-.mx-axband--y .mx-ax:first-child { border-top-right-radius: 7px; }
-.mx-axband--y .mx-ax:last-child { border-bottom-right-radius: 7px; }
 /* the chosen cell's name: the same yellow as its frame and its headers on the sheet */
 .mx-name { display: inline-block; padding: 1px 7px; margin-right: 6px; border-radius: 6px; background: #f2b705; color: #3a2e00; font-weight: 900; font-variant-numeric: tabular-nums; }
 .mx-name--lg { padding: 3px 9px; margin-right: 2px; border-radius: 8px; }
@@ -391,7 +375,6 @@
 .mx-tog:not(.is-on):hover { border-color: #1d4ed8; }
 .mx-tog.is-on { border: 2px solid #1d4ed8; background: #1d4ed8; color: #fff; box-shadow: 0 2px 6px rgba(29,78,216,.35); }
 /* over the toggles, in the header row, wrapped in the toggle column so it never runs over the places' headers */
-.mx-toghead { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 0; box-sizing: border-box; text-align: center; white-space: nowrap; font-size: max(9px, calc(var(--mx-r) * .21)); font-weight: 800; line-height: 1.1; color: #1d4ed8; overflow-wrap: anywhere; }
 
 .mx-picker { padding: 10px; border-radius: 14px; background: #fff; box-shadow: 0 6px 20px rgba(40,50,60,.14), 0 0 0 1px var(--mt-line); }
 .mx-picker-t { font-size: 12.5px; color: var(--mt-muted); margin-bottom: 6px; }
@@ -625,3 +608,29 @@
   .mt-sh-primary, .mt-sh-second { min-height: 52px; }
   .mt-sh-second { padding: 0 14px; font-size: 16px; }
 }
+
+/* grid headers: tabs inset like the cells, sitting on the grid line by their column / row;
+   the bar on the edge facing the grid lights amber for the chosen cell, purple for a link's source */
+.mx-ax { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  pointer-events: none; font-family: Nunito, system-ui, sans-serif; font-variant-numeric: tabular-nums; line-height: 1;
+  color: #64748b; background: #f1f4f8; transition: background .15s, color .15s; }
+.mx-ax::after { content: ""; position: absolute; background: #cfd8e3; border-radius: 2px; transition: background .15s; }
+.mx-ax--x { border-radius: 9px 9px 0 0; padding-bottom: 2px; }
+.mx-ax--x::after { left: 0; right: 0; bottom: 0; height: 2px; border-radius: 0; }
+.mx-ax--x b { font-size: max(11px, calc(var(--mx-r) * .22)); font-weight: 900; color: #334155; }
+.mx-ax--x small { font-size: max(8.5px, calc(var(--mx-r) * .15)); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.mx-ax--y { border-radius: 0 9px 9px 0; padding-left: 2px; font-size: max(11px, calc(var(--mx-r) * .24)); font-weight: 900; color: #334155; }
+.mx-ax--y::after { top: 0; bottom: 0; left: 0; width: 2px; border-radius: 0; }
+.mx-ax.is-ghost { background: none; color: #b6c0cc; box-shadow: inset 0 0 0 1px #e3e9f0; }
+.mx-ax.is-ghost b { color: #b6c0cc; }
+.mx-ax.is-ghost::after { background: #e3e9f0; }
+.mx-ax.is-on { background: #fff3c4; color: #8a6400; }
+.mx-ax.is-on b, .mx-ax--y.is-on { color: #6b4e00; }
+.mx-ax.is-on::after { background: #f2b705; }
+.mx-ax--x.is-on::after, .mx-ax--x.is-src::after { height: 4px; }
+.mx-ax--y.is-on::after, .mx-ax--y.is-src::after { width: 4px; }
+.mx-ax.is-src { background: #efe7fc; color: var(--mx-ln); }
+.mx-ax.is-src b { color: var(--mx-ln); }
+.mx-ax.is-src::after { background: var(--mx-ln); }
+.mx-ax--tog { background: #e9efff; color: #1d4ed8; gap: 3px; }
+.mx-ax--tog::after { background: #a9bff7; }
