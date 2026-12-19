@@ -6,7 +6,7 @@ import {
 import { buildBlock } from "./blocks.js";
 import SheetSvg from "./SheetSvg.jsx";
 import RangeBar from "./RangeBar.jsx";
-import { layoutTest } from "./layout.js";
+import { layoutTest, textWidth900 } from "./layout.js";
 import { IconRefresh } from "./icons";
 import { translateUi } from "../../../shared/i18n/uiLanguage.js";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
@@ -321,7 +321,9 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
   // the headers look like a spreadsheet's: a thin band over the places and one right of the numbers, its
   // dividers on the grid lines; the chosen cell lights its column and its letter, a link's source in purple
   {
-    const H = Math.round(R * 0.42);
+    const H = Math.round(R * 0.66);
+    // the place's word under its number; the short form where the full one doesn't fit the cell
+    const fullFits = Math.max(...[0, 1, 2, 3].map((p) => textWidth900(PLACE(p), 9.5))) <= R - 6;
     const real = Math.max(...m.rows.map((r) => (r.t === "num" ? r.cells.length : 0)));
     const selAt = selCell ? m.rows[sel.row].cells.length - 1 - sel.cell : -1;
     const srcRow = selCell?.k === "ln" && !linking ? selCell.row : -1;
@@ -330,7 +332,9 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     items.push(
       <div key="axx" className="mx-axband mx-axband--x" style={{ left: (units - widest + 1) * R, top: R - H, width: widest * R, height: H }} aria-hidden="true">
         {Array.from({ length: widest }, (_, q) => widest - 1 - q).map((p) => (
-          <span key={p} className={`mx-ax${p >= real ? " is-ghost" : ""}${tone(p === selAt, p === srcAt)}`} style={{ width: R }}>{p + 1}</span>
+          <span key={p} className={`mx-ax mx-ax--place${p >= real ? " is-ghost" : ""}${tone(p === selAt, p === srcAt)}`} style={{ width: R }}>
+            <b>{p + 1}</b><small>{fullFits ? PLACE(Math.min(3, p)) : tr(`mathTests.mask.placeShort${Math.min(3, p)}`)}</small>
+          </span>
         ))}
       </div>,
     );
@@ -344,7 +348,7 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     );
   }
   items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title={tr("mathTests.mask.addSign")} aria-label={tr("mathTests.mask.addSign")} onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
-  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R + R / 2 - R * 0.9, width: R * 1.8, top: R * 0.25 }}>{tr("mathTests.mask.windowHead")}</span>);
+  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R, width: R, top: R - Math.round(R * 0.66), height: Math.round(R * 0.66) }}>{tr("mathTests.mask.windowHead")}</span>);
 
   // ── the picker under the page ──
   let picker = null;
@@ -400,7 +404,6 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     const stepTo = (v) => put(cLink(c.row, c.at, v === 0 ? "eq" : relOf(v > 0 ? "+" : "−", Math.min(9, Math.abs(v)))));
     const others = m.rows.some((r, i) => i !== sel.row && r.t === "num");
     const name = cellName(m.rows, sel.row, n - 1 - sel.cell);
-    const title = <div className="mx-picker-t"><b className="mx-name">{name}</b> {PLACE(n - 1 - sel.cell)}{isSeek(m, sel.row) ? `, ${tr("mathTests.mask.windowCap").toLowerCase()}` : ""}</div>;
     // picking the source: one slim bar, the lit digits on the sheet are the point (owner, 2026-12-18)
     if (linking) picker = (
       <div className="mx-picker mx-picker--cell mx-ln-bar">
@@ -414,7 +417,6 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     );
     else if (c.k === "ln") picker = (
       <div className="mx-picker mx-picker--cell">
-        {title}
         {/* a slider (owner, 2026-12-18): −9 on the left, +9 on the right, 0 «такая же» in the middle; «до 10» apart */}
         <Formula key={`${sel.row}-${sel.cell}-${c.row}-${c.at}-${c.rel}`} name={name} value={linkFormula(m.rows, c)}
           parse={(t) => parseFormula(t, m.rows, sel.row)} onCell={put} />
@@ -436,7 +438,8 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     );
     else picker = (
       <div className="mx-picker mx-picker--cell">
-        <div className="mx-picker-t"><b className="mx-name">{name}</b> {PLACE(n - 1 - sel.cell)}{isSeek(m, sel.row) ? `, ${tr("mathTests.mask.windowCap").toLowerCase()}` : ""}{lead && hiLead < 9 ? tr("mathTests.mask.notHere", { n: hiLead }) : ""}</div>
+        {/* which cell it is shows on the sheet (its frame and its headers); only a limit is said here */}
+        {lead && hiLead < 9 && <div className="mx-picker-t">{tr("mathTests.mask.notHereAlone", { n: hiLead })}</div>}
         <div className="mx-range-say">{spanWords(lo, hi, multiLead ? 1 : single ? 1 : 0, single)}</div>
         <RangeBar key={`${sel.row}-${sel.cell}`} lo={lo} hi={hi} min={low} max={lead ? hiLead : 9} onChange={(a, b) => putSpan(a, b)} />
         <div className="mx-tiles mx-range-chips">
