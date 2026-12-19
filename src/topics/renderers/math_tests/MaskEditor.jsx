@@ -321,7 +321,7 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
   // the headers look like a spreadsheet's: a thin band over the places and one right of the numbers, its
   // dividers on the grid lines; the chosen cell lights its column and its letter, a link's source in purple
   {
-    const H = Math.round(R * 0.66);
+    const H = R; // the whole top row: the number under its top line, the place word on its bottom line
     // the place's word under its number; the short form where the full one doesn't fit the cell
     const fullFits = Math.max(...[0, 1, 2, 3].map((p) => textWidth900(PLACE(p), 9.5))) <= R - 6;
     const real = Math.max(...m.rows.map((r) => (r.t === "num" ? r.cells.length : 0)));
@@ -348,7 +348,10 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
     );
   }
   items.push(<button key="addsign" type="button" className={`mx-chip mx-chip--add${sel?.kind === "add" ? " is-sel" : ""}`} style={{ left: R * 1.5, top: endY }} title={tr("mathTests.mask.addSign")} aria-label={tr("mathTests.mask.addSign")} onClick={() => setSel(sel?.kind === "add" ? null : { kind: "add" })} />);
-  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R, width: R, top: R - Math.round(R * 0.66), height: Math.round(R * 0.66) }}>{tr("mathTests.mask.windowHead")}</span>);
+  if (rel === "=" || INEQ.has(rel)) items.push(<span key="th" className="mx-toghead" style={{ left: togCol * R, width: R, top: 0, height: R }}>
+    {/* in two lines, like the places' headers beside it: the first word at the top, the rest on the bottom line */}
+    {(() => { const w = tr("mathTests.mask.windowHead"); const i = w.indexOf(" "); return i > 0 ? <><span>{w.slice(0, i)}</span><span>{w.slice(i + 1)}</span></> : <span>{w}</span>; })()}
+  </span>);
 
   // ── the picker under the page ──
   let picker = null;
