@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Таблицы Шульте — образцы для Mirocard</title>
+<style>
+:root{--ink:#1f2a37;--muted:#6b7280;--bg:#f6f4ef;--card:#fff;--done:#dbeafe;--doneInk:#1d4ed8;--accent:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:24px 20px 8px;max-width:1180px;margin:auto}h1{margin:0 0 6px;font-size:26px}header p{margin:0;color:var(--muted);max-width:760px}
+main{max-width:1180px;margin:auto;padding:12px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.card{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 1px 3px #0001}
+.card h2{font-size:18px;margin:0 0 2px}.tag{font-size:12px;color:var(--muted);margin-bottom:8px}
+.why{font-size:14px;color:#374151;margin:8px 0 0}
+.target{display:flex;align-items:center;gap:10px;min-height:56px;margin:8px 0}
+.target .lbl{font-size:13px;color:var(--muted)}
+.target .big{font-size:34px;font-weight:700;min-width:52px;text-align:center;border:2px solid var(--accent);border-radius:12px;padding:2px 10px}
+.strip{display:flex;gap:4px;flex-wrap:wrap}.strip span{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#f3f4f6;font-size:16px}
+.strip span.cur{outline:2px solid var(--accent);background:#fff7e6}.strip span.ok{background:var(--done);color:var(--doneInk)}
+.grid{display:grid;gap:6px;aspect-ratio:1;user-select:none}
+.cell{border:0;border-radius:12px;background:#f3f4f6;font:700 28px system-ui;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s}
+.cell small{display:block;font-size:11px;line-height:1;letter-spacing:1px;color:#9ca3af}
+.cell.ok{background:var(--done);color:var(--doneInk)}.cell.red{color:#c2410c}
+.cell.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.g5 .cell{font-size:22px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+button.again{border:1px solid #d1d5db;background:#fff;border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer}
+.win{font-weight:700;color:#15803d}
+section.notes{max-width:1180px;margin:auto;padding:0 20px 40px}section.notes .card{max-width:none}
+</style></head><body>
+<header><h1>Таблицы Шульте — образцы для Mirocard</h1>
+<p>Каждый образец кликабельный. Ошибка — только лёгкое покачивание клетки, без красного и без штрафа. Время видит взрослый (внизу карточки), ребёнку его не показываем.</p></header>
+<main id="m"></main>
+<section class="notes"><div class="card"><h2>Общие правила для всех вариантов</h2>
+<ul class="why">
+<li><b>Найденная клетка подсвечивается</b> на ранних ступенях (поиск без нагрузки на память). Классический вариант — без подсветки: ребёнок держит в голове, что уже нашёл.</li>
+<li><b>«Что ищем» всегда на экране</b> — для невербальных детей и тех, кто не держит порядок в голове. Полоска-последовательность сверху убирается по мере освоения.</li>
+<li><b>Результат для взрослого</b>: время, число промахов, «застревания» (пауза &gt; 5 с на одном элементе) — это и есть диагностическая часть Шульте.</li>
+<li>Клетки — одного цвета и размера; без цветового кодирования чисел (сверхизбирательность).</li>
+</ul></div></section>
+<script>
+const SHAPES=["🍎","🐱","🚗","⭐","🎈","🐟","🌳","🏠","☂️"];
+const RU="АБВГДЕЖЗИКЛМНОПР".split("");
+const V=[
+ {id:"mini",title:"1. Мини 3×3 с точками",tag:"Ступень 1 · 4–6 лет · знает числа до 9",n:3,seq:[1,2,3,4,5,6,7,8,9],dots:true,mark:true,strip:true,
+  why:"Вход в механику: мало клеток, под числом точки-количество (как в «Умножении» — смысл числа значком). Точки снимаются по плану."},
+ {id:"pics",title:"2. Картинки по образцу",tag:"Ступень 0 · не знает чисел/букв",n:3,seq:SHAPES,mark:true,strip:true,
+  why:"Порядок задаёт полоска сверху, а не знание счёта. Тренирует ровно то же: держать цель и сканировать поле. Подходит невербальным детям."},
+ {id:"letters",title:"3. Буквы по алфавиту 4×4",tag:"Связь с «Буквы и звуки» / «Печатные буквы»",n:4,seq:RU,mark:true,strip:true,
+  why:"Повтор алфавита и узнавание буквы среди похожих. Можно брать только пройденные буквы ученика вместо подряд."},
+ {id:"step2",title:"4. Счёт двойками 4×4",tag:"Связь с «Умножением» (счёт группами)",n:4,seq:[2,4,6,8,10,12,14,16],mark:true,strip:false,
+  why:"Поиск по правилу «+2», а не подряд. Ищем 2, 4 … 16; остальные 8 клеток — нечётные числа-отвлекалки. Ступень для тех, кто уже считает группами."},
+ {id:"classic",title:"5. Классика 5×5",tag:"Эталон · 7+ лет",n:5,seq:Array.from({length:25},(_,i)=>i+1),mark:false,strip:false,
+  why:"Исходная проба Шульте: без подсветки найденного. Хороша как замер раз в неделю (динамика времени), а не как ежедневная игра."},
+ {id:"gorbov",title:"6. Шульте–Горбова 4×4 (переключение)",tag:"Продвинутый · 8+ лет",n:4,gorbov:true,mark:true,strip:true,
+  why:"Чёрные 1→8 и оранжевые 8→1 по очереди: 1 чёрн., 8 оранж., 2 чёрн., 7 оранж.… Тренирует переключение внимания. Для наших детей — только после уверенной классики."},
+];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function build(v){
+ const el=document.createElement("div");el.className="card";document.getElementById("m").append(el);
+ let order,items;
+ if(v.gorbov){const b=[1,2,3,4,5,6,7,8].map(x=>({t:x,k:"b"})),r=[1,2,3,4,5,6,7,8].map(x=>({t:x,k:"r"}));
+  order=[];for(let i=0;i<8;i++){order.push(b[i]);order.push(r[7-i])}items=shuffle(order);}
+ else{order=v.seq.map(t=>({t,k:"b"}));let field=order.slice();
+  if(v.id==="step2"){field=shuffle(Array.from({length:32},(_,i)=>i+1).filter(x=>x%2)).slice(0,0);} // distractors added below
+  items=shuffle(field);}
+ if(v.id==="step2"){/* 8 targets + 8 odd distractors */ order=[2,4,6,8,10,12,14,16].map(t=>({t,k:"b"}));
+  const odd=shuffle([1,3,5,7,9,11,13,15,17]).slice(0,8).map(t=>({t,k:"d"}));items=shuffle(order.concat(odd));}
+ let pos=0,miss=0,t0=null,done=false;
+ const lbl=o=>o.t+(o.k==="r"?"":"");
+ function render(){
+  const cur=order[pos];
+  el.innerHTML=`<h2>${v.title}</h2><div class="tag">${v.tag}</div>
+  <div class="target"><span class="lbl">Ищем:</span><span class="big ${cur&&cur.k==="r"?"red":""}" style="${cur&&cur.k==="r"?"color:#c2410c":""}">${done?"✓":lbl(cur)}</span>
+  ${v.strip?`<div class="strip">${order.map((o,i)=>`<span class="${i<pos?"ok":i===pos?"cur":""}" style="${o.k==="r"?"color:#c2410c":""}">${o.t}</span>`).join("")}</div>`:""}</div>
+  <div class="grid g${v.n}" style="grid-template-columns:repeat(${v.n},1fr)">${items.map((o,i)=>`<button class="cell ${o.k==="r"?"red":""} ${o.found&&v.mark?"ok":""}" data-i="${i}">${o.t}${v.dots&&typeof o.t==="number"?`<small>${"•".repeat(o.t)}</small>`:""}</button>`).join("")}</div>
+  <div class="foot"><span>${done?`<span class="win">Готово!</span> · `:""}взрослому: ${done?((performance.now()-t0)/1000).toFixed(1)+" с, ":""}промахов ${miss}</span><button class="again">Заново</button></div>
+  <p class="why">${v.why}</p>`;
+  el.querySelectorAll(".cell").forEach(b=>b.onclick=()=>tap(+b.dataset.i,b));
+  el.querySelector(".again").onclick=()=>{el.remove();build(v)};
+ }
+ function tap(i,b){if(done)return;t0??=performance.now();const o=items[i],cur=order[pos];
+  if(!o.found&&o.t===cur.t&&o.k===cur.k){o.found=true;pos++;if(pos===order.length)done=true;render()}
+  else{miss++;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");el.querySelector(".foot span").innerHTML="взрослому: промахов "+miss}}
+ render();
+}
+V.forEach(build);
+</script></body></html>
