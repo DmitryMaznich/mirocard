@@ -1121,16 +1121,16 @@
         "ru": "Буквы и звуки",
         "en": "Letters and Sounds"
       },
-      "version": "2.13.0",
+      "version": "2.13.1",
       "renderer": "phonetic_analysis",
       "sources": [
-        "public/decks/phonetic_analysis_v2.13.0.zip",
+        "public/decks/phonetic_analysis_v2.13.1.zip",
         "src/topics/renderers/phonetic_analysis",
         "tools/phonetic_analysis/topic.json"
       ],
       "bundle": {
-        "version": "2.13.0",
-        "url": "./decks/phonetic_analysis_v2.13.0.zip",
+        "version": "2.13.1",
+        "url": "./decks/phonetic_analysis_v2.13.1.zip",
         "title": {
           "ru": "Буквы и звуки",
           "en": "Letters and Sounds"
@@ -1143,9 +1143,9 @@
       "builtin": false,
       "catalogEntry": {
         "id": "phonetic_analysis",
-        "version": "2.13.0",
-        "url": "./decks/phonetic_analysis_v2.13.0.zip",
-        "zipUrl": "phonetic_analysis_v2.13.0.zip",
+        "version": "2.13.1",
+        "url": "./decks/phonetic_analysis_v2.13.1.zip",
+        "zipUrl": "phonetic_analysis_v2.13.1.zip",
         "title": {
           "ru": "Буквы и звуки",
           "en": "Letters and Sounds"

@@ -295,7 +295,8 @@ button.pa-plate { font-family: inherit; font-weight: 800; color: #1f2937; cursor
   flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--kgap);
   container-type: inline-size;
   --kgap: clamp(3px, 0.9vw, 8px);
-  --key: min(calc((100cqi - 11 * var(--kgap)) / 12), 78px, 8.4vh);
+  /* 13 units: the home row is 11 letters + Enter two keys wide */
+  --key: min(calc((100cqi - 12 * var(--kgap)) / 13), 78px, 8.4vh);
 }
 .pa-kbd__row { display: flex; gap: var(--kgap); }
 .pa-key {
@@ -317,6 +318,18 @@ button.pa-plate { font-family: inherit; font-weight: 800; color: #1f2937; cursor
   box-shadow: 0 4px 0 #2a6b60, 0 0 0 5px rgba(74, 155, 143, 0.45);
   animation: pa-hint 1.2s ease-in-out infinite;
 }
+/* Enter (2026-12-20): two keys wide, solid blue like the cell being filled — «the next step» */
+.pa-key--enter {
+  width: calc(var(--key) * 2 + var(--kgap));
+  display: flex; flex-direction: column; gap: 2px;
+  border-color: #2563eb; background: #3b82f6; color: #fff; box-shadow: 0 4px 0 #1d4ed8;
+  font-size: max(calc(var(--key) * 0.3), 13px); letter-spacing: 0.02em;
+}
+.pa-key--enter svg { width: calc(var(--key) * 0.62); height: calc(var(--key) * 0.5); fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pa-key--enter-bad { animation: pa-shake 0.4s ease; }
+.pa-key--enter-prompt { position: relative; z-index: 1; animation: pa-enter 1.1s ease-in-out infinite; }
+@keyframes pa-enter { 50% { box-shadow: 0 4px 0 #1d4ed8, 0 0 0 10px rgba(59, 130, 246, 0.35); transform: scale(1.04); } }
+.pa-key--enter-done { border-color: #16a34a; background: #22c55e; box-shadow: 0 4px 0 #15803d; }
 @keyframes pa-hint { 50% { box-shadow: 0 4px 0 #2a6b60, 0 0 0 10px rgba(74, 155, 143, 0.22); } }
 /* «Картинка: Нет» — a big speaker in the picture's place */
 .pa-listen {
