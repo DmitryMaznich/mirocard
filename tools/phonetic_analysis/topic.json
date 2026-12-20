@@ -4299,22 +4299,6 @@
           "audio": "audio/якорь.mp3"
         },
         {
-          "id": "мак",
-          "word": "мак",
-          "pic": "один красный цветок мака",
-          "note": "",
-          "aligned": true,
-          "typeable": true,
-          "only": null,
-          "firstLetter": "М",
-          "targets": [],
-          "emoji": null,
-          "traps": [],
-          "typeOnly": true,
-          "image": "media/мак.webp",
-          "audio": "audio/мак.mp3"
-        },
-        {
           "id": "рот",
           "word": "рот",
           "pic": "крупный план рта ребёнка: губы и зубы, без глаз",
@@ -11552,22 +11536,6 @@
           "audio": "audio/якорь.mp3"
         },
         {
-          "id": "мак",
-          "word": "мак",
-          "pic": "один красный цветок мака",
-          "note": "",
-          "aligned": true,
-          "typeable": true,
-          "only": null,
-          "firstLetter": "М",
-          "targets": [],
-          "emoji": null,
-          "traps": [],
-          "typeOnly": true,
-          "image": "media/мак.webp",
-          "audio": "audio/мак.mp3"
-        },
-        {
           "id": "рот",
           "word": "рот",
           "pic": "крупный план рта ребёнка: губы и зубы, без глаз",
@@ -18774,22 +18742,6 @@
           ],
           "image": "media/якорь.webp",
           "audio": "audio/якорь.mp3"
-        },
-        {
-          "id": "мак",
-          "word": "мак",
-          "pic": "один красный цветок мака",
-          "note": "",
-          "aligned": true,
-          "typeable": true,
-          "only": null,
-          "firstLetter": "М",
-          "targets": [],
-          "emoji": null,
-          "traps": [],
-          "typeOnly": true,
-          "image": "media/мак.webp",
-          "audio": "audio/мак.mp3"
         },
         {
           "id": "рот",
@@ -26281,22 +26233,6 @@
           ],
           "image": "media/якорь.webp",
           "audio": "audio/якорь.mp3"
-        },
-        {
-          "id": "мак",
-          "word": "мак",
-          "pic": "один красный цветок мака",
-          "note": "",
-          "aligned": true,
-          "typeable": true,
-          "only": null,
-          "firstLetter": "М",
-          "targets": [],
-          "emoji": null,
-          "traps": [],
-          "typeOnly": true,
-          "image": "media/мак.webp",
-          "audio": "audio/мак.mp3"
         },
         {
           "id": "рот",

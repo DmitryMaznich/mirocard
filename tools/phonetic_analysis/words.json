@@ -3476,20 +3476,6 @@
    ]
   },
   {
-   "id": "мак",
-   "word": "мак",
-   "pic": "один красный цветок мака",
-   "note": "",
-   "aligned": true,
-   "typeable": true,
-   "only": null,
-   "firstLetter": "М",
-   "targets": [],
-   "emoji": null,
-   "traps": [],
-   "typeOnly": true
-  },
-  {
    "id": "рот",
    "word": "рот",
    "pic": "крупный план рта ребёнка: губы и зубы, без глаз",
