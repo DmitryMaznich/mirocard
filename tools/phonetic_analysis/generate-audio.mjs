@@ -8,6 +8,8 @@
 // one-syllable word twice: «Суп. Суп») — such files are listed, not kept silently.
 //
 // Auth: the cloud proxy's network secret for api.elevenlabs.io (adds xi-api-key).
+// 2026-12-20: 117 words of the «Набери слово ★» bank were made through the ElevenLabs connector instead
+// (the session key was refused): 10 words per take, cut on silences — docs/letters-and-sounds.md.
 // Usage: NODE_USE_ENV_PROXY=1 node tools/phonetic_analysis/generate-audio.mjs [--words=кот,дом] [--force] [--dry-run]
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

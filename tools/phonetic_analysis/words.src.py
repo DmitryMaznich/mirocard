@@ -181,10 +181,82 @@ def spelled_not_heard(w):
     # «часы»: безударная а после ч ближе к [и]
     return any(a in "жшц" and b == "и" for a, b in zip(w, w[1:])) or w in {"часы"}
 
+# --- Банк слов «Набери слово ★» (2026-12-20) ---
+# Ударение — апостроф после ударной гласной. Нужно каждому слову, где есть О Е Я Э или «ча/ща»:
+# без него не сказать, где буква пишется не так, как слышится (сборка остановится).
+STRESS = """
+авто'бус о'слик очки' у'хо у'дочка иго'лка экскава'тор бо'чка соба'ка ваго'н воро'та во'лк сова' вода'
+гора' горо'х нога' до'м но'жницы зо'нт замо'к коза' ко'т ко'шка ко'фта коса' кома'р ло'дка лопа'та мо'ст
+молоко' мя'ч но'с сло'н пальто' со'к со'м сто'л оса' метро' фона'рь хво'ст хле'б пету'х цвето'к цыплё'нок
+огуре'ц ча'шка часы' ча'й ча'йник щено'к йо'гурт па'лец кенгуру' жиле'т носки' укро'п ено'т я'блоко я'щик
+я'корь ту'ча
+"""
+# Слова только для «Набери слово ★» (картинок пока нет — только «Картинка: Нет»; запись голоса есть).
+# Пишутся как слышатся:
+TYPE_HEARD = """
+мак ро'т ле'с ме'л пух рис мо'х бык сын пёс по'л со'н бо'к кран тигр усы губы
+ке'кс то'рт лимо'н салат каша сушка булка бато'н киви слива груша малина клубника капуста грибы сахар
+блины чипсы лиса мышка крыса кабан барсук бе'лка павлин пингвин панда кукушка курица кро'лик улитка
+мураве'й жаба акула мишка по'ни тукан суро'к суслик мартышка синица страус кро'т спина кулак пя'тка
+пупо'к диван плита миска вилка таре'лка по'лка кукла кубик раке'та барабан труба гитара лифт
+шарф трусы панама куртка штаны ке'пка лист куст трава лужа ту'ча парк радуга кино' апте'ка улица шко'ла
+парта лицо' мама папа бабушка де'душка
+"""
+# С ловушками — буква не та, что слышится (безударная, оглушение, ЖИ ШИ, Ь, Е Ё Ю Я = два звука,
+# непроизносимая согласная):
+TYPE_TRAPS = """
+дуб зуб лё'д мё'д сад лев нож е'ль ко'нь со'ль ло'сь рысь руль но'чь до'чь гриб сне'г глаз я'ма еда'
+мы'ло окно' щека' ко'фе не'бо мо'ре по'ле перо' яйцо' шина ё'жик пе'нь де'нь те'нь
+река' весна' пчела' змея' ло'жка рыбка шишка живо'т сапо'г носо'к моро'з оле'нь ведро' топо'р я'года
+до'ждь книжка кружка звезда' сосна' ви'шня гнездо' мешо'к дя'тел
+коро'ва доро'га соро'ка воро'на берё'за кольцо' стекло' со'лнце се'рдце о'блако де'рево ло'шадь
+морко'вь крова'ть тетра'дь молото'к самолё'т самока'т тра'ктор помидо'р колбаса' соси'ска маши'нка
+снежи'нка лягу'шка медве'дь телефо'н боти'нки ва'режки
+"""
+SILENT = {"солнце": "л", "сердце": "д"}  # пишется, но не звучит
+VOW = set("аеёиоуыэюя")
+
+def parse(block):
+    out = {}
+    for tok in block.split():
+        w = tok.replace("'", "")
+        out[w] = tok.index("'") - 1 if "'" in tok else None
+    return out
+stress = parse(STRESS)
+heard = parse(TYPE_HEARD)
+trapped = parse(TYPE_TRAPS)
+stress.update({w: s for w, s in {**heard, **trapped}.items() if s is not None})
+
+def traps_of(w, errors):
+    """Места, где буква пишется не так, как слышится: [{i, kind}]."""
+    s = stress.get(w)
+    if s is None and "ё" in w: s = w.index("ё")
+    if s is None and sum(c in VOW for c in w) == 1: s = next(i for i, c in enumerate(w) if c in VOW)
+    need = any(c in "оеяэ" for c in w) or any(a in "чщ" and b == "а" for a, b in zip(w, w[1:]))
+    if s is None and need:
+        errors.append(f"{w}: нужно ударение в STRESS"); return []
+    found = {}
+    def add(i, kind): found.setdefault(i, kind)
+    # звуки без ь/ъ: соседство и «конец слова» считаются по ним (лошадь, морковь)
+    idx = [i for i, c in enumerate(w) if c not in "ьъ"]
+    for k, i in enumerate(idx):
+        c, nxt = w[i], (w[idx[k + 1]] if k + 1 < len(idx) else None)
+        if c in VOICED and (nxt is None or nxt in VOICELESS): add(i, "voice")
+        if c in VOICELESS and nxt in VOICED - {"в"}: add(i, "voice")
+    for i, c in enumerate(w):
+        prev = w[i - 1] if i else "#"
+        if c in "ьъ": add(i, "sign")
+        elif c in "еёюя" and (prev == "#" or prev in VOW or prev in "ьъ"): add(i, "iot")
+        elif c in "оеяэ" and i != s: add(i, "vowel")
+        elif c == "е" and prev in "жшц": add(i, "vowel")
+        elif c == "и" and prev in "жшц": add(i, "zhi")
+        elif c == "а" and prev in "чщ" and s is not None and i < s: add(i, "vowel")
+    if w in SILENT: found[w.index(SILENT[w])] = "silent"
+    return [{"i": i, "kind": k} for i, k in sorted(found.items())]
+
 import json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 seen = set(); out = []; errors = []
-VOW = set("аеёиоуыэюя")
 for row in W:
     w, t, pic, note = row[:4]
     if t is None or w in seen: continue
@@ -209,9 +281,24 @@ for row in W:
             errors.append(f"{w}: звонкая {L} на конце оглушается")
         targets.append({"letter": L, "position": pos})
     typeable = aligned and not devoiced(w) and not spelled_not_heard(w) and (w in STRESSED_OEYA or not any(c in "оеяэ" for c in w))
+    traps = traps_of(w, errors)
+    if typeable and traps:
+        errors.append(f"{w}: старая проверка typeable, а ловушки {traps}")
+    typeable = not traps  # новая проверка точнее старой: «ножницы» (о ударная) — как слышится
     out.append({"id": w, "word": w, "pic": pic, "note": note, "aligned": aligned, "typeable": typeable,
-                "only": only, "firstLetter": W_[0], "targets": targets, "emoji": EMOJI.get(w)})
+                "only": only, "firstLetter": W_[0], "targets": targets, "emoji": EMOJI.get(w), "traps": traps})
 errors += [f"STRESSED_OEYA: {w} — нет в словаре" for w in sorted(STRESSED_OEYA - seen)]
+for group, want in ((heard, False), (trapped, True)):
+    for w in group:
+        if w in seen: errors.append(f"{w}: уже есть в словаре с картинкой"); continue
+        seen.add(w)
+        traps = traps_of(w, errors)
+        if bool(traps) != want:
+            errors.append(f"{w}: {'нет ловушек — перенести в TYPE_HEARD' if want else f'ловушки {traps} — перенести в TYPE_TRAPS'}")
+        aligned = not any(c in "ьъ" for c in w) and not any(c in "еёюя" and (i == 0 or w[i-1] in VOW) for i, c in enumerate(w))
+        out.append({"id": w, "word": w, "pic": None, "note": "", "aligned": aligned, "typeable": not traps,
+                    "only": None, "firstLetter": w[0].upper(), "targets": [], "emoji": None, "traps": traps,
+                    "typeOnly": True})
 if errors:
     print("\n".join(errors)); sys.exit(1)
 json.dump({"words": out}, open(os.path.join(here, "words.json"), "w"), ensure_ascii=False, indent=1)

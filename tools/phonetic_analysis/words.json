@@ -27,7 +27,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "автобус",
@@ -60,7 +61,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🚌"
+   "emoji": "🚌",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "voice"
+    }
+   ]
   },
   {
    "id": "арбуз",
@@ -89,7 +96,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🍉"
+   "emoji": "🍉",
+   "traps": [
+    {
+     "i": 4,
+     "kind": "voice"
+    }
+   ]
   },
   {
    "id": "ослик",
@@ -114,7 +127,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🫏"
+   "emoji": "🫏",
+   "traps": []
   },
   {
    "id": "очки",
@@ -135,7 +149,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "👓"
+   "emoji": "👓",
+   "traps": [
+    {
+     "i": 0,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "утка",
@@ -160,7 +180,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🦆"
+   "emoji": "🦆",
+   "traps": []
   },
   {
    "id": "ухо",
@@ -181,7 +202,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "👂"
+   "emoji": "👂",
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "удочка",
@@ -210,7 +237,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🎣"
+   "emoji": "🎣",
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "иголка",
@@ -243,7 +276,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🪡"
+   "emoji": "🪡",
+   "traps": []
   },
   {
    "id": "индюк",
@@ -268,7 +302,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🦃"
+   "emoji": "🦃",
+   "traps": []
   },
   {
    "id": "экскаватор",
@@ -301,7 +336,17 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "vowel"
+    },
+    {
+     "i": 8,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "банан",
@@ -318,7 +363,8 @@
      "position": "start"
     }
    ],
-   "emoji": "🍌"
+   "emoji": "🍌",
+   "traps": []
   },
   {
    "id": "бусы",
@@ -347,7 +393,8 @@
      "position": "end"
     }
    ],
-   "emoji": "📿"
+   "emoji": "📿",
+   "traps": []
   },
   {
    "id": "бант",
@@ -376,7 +423,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🎀"
+   "emoji": "🎀",
+   "traps": []
   },
   {
    "id": "бочка",
@@ -405,7 +453,8 @@
      "position": "middle"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "собака",
@@ -426,7 +475,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🐕"
+   "emoji": "🐕",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "вагон",
@@ -455,7 +510,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🚃"
+   "emoji": "🚃",
+   "traps": []
   },
   {
    "id": "ворота",
@@ -480,7 +536,13 @@
      "position": "middle"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "волк",
@@ -509,7 +571,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🐺"
+   "emoji": "🐺",
+   "traps": []
   },
   {
    "id": "сова",
@@ -534,7 +597,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🦉"
+   "emoji": "🦉",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "вода",
@@ -559,7 +628,13 @@
      "position": "end"
     }
    ],
-   "emoji": "💧"
+   "emoji": "💧",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "ваза",
@@ -580,7 +655,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🏺"
+   "emoji": "🏺",
+   "traps": []
   },
   {
    "id": "врач",
@@ -609,7 +685,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "вата",
@@ -630,7 +707,8 @@
      "position": "middle"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "гора",
@@ -655,7 +733,13 @@
      "position": "end"
     }
    ],
-   "emoji": "⛰️"
+   "emoji": "⛰️",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "горох",
@@ -680,7 +764,13 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "нога",
@@ -705,7 +795,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🦵"
+   "emoji": "🦵",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "гусь",
@@ -717,7 +813,13 @@
    "only": "lotto",
    "firstLetter": "Г",
    "targets": [],
-   "emoji": "🪿"
+   "emoji": "🪿",
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ]
   },
   {
    "id": "дом",
@@ -742,7 +844,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🏠"
+   "emoji": "🏠",
+   "traps": []
   },
   {
    "id": "дым",
@@ -767,7 +870,8 @@
      "position": "end"
     }
    ],
-   "emoji": "💨"
+   "emoji": "💨",
+   "traps": []
   },
   {
    "id": "жук",
@@ -792,7 +896,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🪲"
+   "emoji": "🪲",
+   "traps": []
   },
   {
    "id": "жираф",
@@ -821,7 +926,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🦒"
+   "emoji": "🦒",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "zhi"
+    }
+   ]
   },
   {
    "id": "лыжи",
@@ -846,7 +957,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🎿"
+   "emoji": "🎿",
+   "traps": [
+    {
+     "i": 3,
+     "kind": "zhi"
+    }
+   ]
   },
   {
    "id": "ножницы",
@@ -854,7 +971,7 @@
    "pic": "ножницы",
    "note": "",
    "aligned": true,
-   "typeable": false,
+   "typeable": true,
    "only": null,
    "firstLetter": "Н",
    "targets": [
@@ -871,7 +988,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "✂️"
+   "emoji": "✂️",
+   "traps": []
   },
   {
    "id": "зубы",
@@ -900,7 +1018,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🦷"
+   "emoji": "🦷",
+   "traps": []
   },
   {
    "id": "зонт",
@@ -929,7 +1048,8 @@
      "position": "end"
     }
    ],
-   "emoji": "☂️"
+   "emoji": "☂️",
+   "traps": []
   },
   {
    "id": "замок",
@@ -954,7 +1074,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🔒"
+   "emoji": "🔒",
+   "traps": []
   },
   {
    "id": "коза",
@@ -979,7 +1100,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🐐"
+   "emoji": "🐐",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "кот",
@@ -1004,7 +1131,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🐈"
+   "emoji": "🐈",
+   "traps": []
   },
   {
    "id": "кошка",
@@ -1025,7 +1153,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🐱"
+   "emoji": "🐱",
+   "traps": []
   },
   {
    "id": "кофта",
@@ -1054,7 +1183,8 @@
      "position": "middle"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "коса",
@@ -1079,7 +1209,13 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "комар",
@@ -1108,7 +1244,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🦟"
+   "emoji": "🦟",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "ключ",
@@ -1129,7 +1271,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🔑"
+   "emoji": "🔑",
+   "traps": []
   },
   {
    "id": "карандаш",
@@ -1162,7 +1305,8 @@
      "position": "end"
     }
    ],
-   "emoji": "✏️"
+   "emoji": "✏️",
+   "traps": []
   },
   {
    "id": "лук",
@@ -1187,7 +1331,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🧅"
+   "emoji": "🧅",
+   "traps": []
   },
   {
    "id": "лодка",
@@ -1212,7 +1357,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🛶"
+   "emoji": "🛶",
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ]
   },
   {
    "id": "лампа",
@@ -1237,7 +1388,8 @@
      "position": "middle"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "лопата",
@@ -1258,7 +1410,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🪏"
+   "emoji": "🪏",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "луна",
@@ -1287,7 +1445,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🌙"
+   "emoji": "🌙",
+   "traps": []
   },
   {
    "id": "лапа",
@@ -1308,7 +1467,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🐾"
+   "emoji": "🐾",
+   "traps": []
   },
   {
    "id": "машина",
@@ -1333,7 +1493,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🚗"
+   "emoji": "🚗",
+   "traps": [
+    {
+     "i": 3,
+     "kind": "zhi"
+    }
+   ]
   },
   {
    "id": "мост",
@@ -1362,7 +1528,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🌉"
+   "emoji": "🌉",
+   "traps": []
   },
   {
    "id": "молоко",
@@ -1387,7 +1554,17 @@
      "position": "middle"
     }
    ],
-   "emoji": "🥛"
+   "emoji": "🥛",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "муха",
@@ -1412,7 +1589,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🪰"
+   "emoji": "🪰",
+   "traps": []
   },
   {
    "id": "майка",
@@ -1437,7 +1615,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🎽"
+   "emoji": "🎽",
+   "traps": []
   },
   {
    "id": "малыш",
@@ -1466,7 +1645,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "мышь",
@@ -1478,7 +1658,13 @@
    "only": "lotto",
    "firstLetter": "М",
    "targets": [],
-   "emoji": "🐭"
+   "emoji": "🐭",
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ]
   },
   {
    "id": "мяч",
@@ -1495,7 +1681,8 @@
      "position": "end"
     }
    ],
-   "emoji": "⚽"
+   "emoji": "⚽",
+   "traps": []
   },
   {
    "id": "нос",
@@ -1520,7 +1707,8 @@
      "position": "end"
     }
    ],
-   "emoji": "👃"
+   "emoji": "👃",
+   "traps": []
   },
   {
    "id": "слон",
@@ -1549,7 +1737,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🐘"
+   "emoji": "🐘",
+   "traps": []
   },
   {
    "id": "пушка",
@@ -1578,7 +1767,8 @@
      "position": "middle"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "паук",
@@ -1603,7 +1793,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🕷️"
+   "emoji": "🕷️",
+   "traps": []
   },
   {
    "id": "птица",
@@ -1624,7 +1815,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🐦"
+   "emoji": "🐦",
+   "traps": []
   },
   {
    "id": "плащ",
@@ -1653,7 +1845,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "шапка",
@@ -1678,7 +1871,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🧢"
+   "emoji": "🧢",
+   "traps": []
   },
   {
    "id": "суп",
@@ -1703,7 +1897,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🍲"
+   "emoji": "🍲",
+   "traps": []
   },
   {
    "id": "пальто",
@@ -1715,7 +1910,13 @@
    "only": "lotto",
    "firstLetter": "П",
    "targets": [],
-   "emoji": "🧥"
+   "emoji": "🧥",
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ]
   },
   {
    "id": "рыба",
@@ -1740,7 +1941,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🐟"
+   "emoji": "🐟",
+   "traps": []
   },
   {
    "id": "рак",
@@ -1765,7 +1967,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🦞"
+   "emoji": "🦞",
+   "traps": []
   },
   {
    "id": "рука",
@@ -1794,7 +1997,8 @@
      "position": "end"
     }
    ],
-   "emoji": "✋"
+   "emoji": "✋",
+   "traps": []
   },
   {
    "id": "ручка",
@@ -1823,7 +2027,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🖊️"
+   "emoji": "🖊️",
+   "traps": []
   },
   {
    "id": "сыр",
@@ -1848,7 +2053,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🧀"
+   "emoji": "🧀",
+   "traps": []
   },
   {
    "id": "шар",
@@ -1873,7 +2079,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🎈"
+   "emoji": "🎈",
+   "traps": []
   },
   {
    "id": "сок",
@@ -1898,7 +2105,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🧃"
+   "emoji": "🧃",
+   "traps": []
   },
   {
    "id": "сом",
@@ -1923,7 +2131,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "сумка",
@@ -1952,7 +2161,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "👜"
+   "emoji": "👜",
+   "traps": []
   },
   {
    "id": "стол",
@@ -1981,7 +2191,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "стул",
@@ -2010,7 +2221,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🪑"
+   "emoji": "🪑",
+   "traps": []
   },
   {
    "id": "санки",
@@ -2035,7 +2247,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🛷"
+   "emoji": "🛷",
+   "traps": []
   },
   {
    "id": "оса",
@@ -2056,7 +2269,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🐝"
+   "emoji": "🐝",
+   "traps": [
+    {
+     "i": 0,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "ананас",
@@ -2073,7 +2292,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🍍"
+   "emoji": "🍍",
+   "traps": []
   },
   {
    "id": "тапки",
@@ -2094,7 +2314,8 @@
      "position": "middle"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "танк",
@@ -2123,7 +2344,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "тыква",
@@ -2152,7 +2374,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🎃"
+   "emoji": "🎃",
+   "traps": []
   },
   {
    "id": "такси",
@@ -2181,7 +2404,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🚕"
+   "emoji": "🚕",
+   "traps": []
   },
   {
    "id": "трамвай",
@@ -2214,7 +2438,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🚋"
+   "emoji": "🚋",
+   "traps": []
   },
   {
    "id": "метро",
@@ -2239,7 +2464,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🚇"
+   "emoji": "🚇",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "флаг",
@@ -2264,7 +2495,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🚩"
+   "emoji": "🚩",
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ]
   },
   {
    "id": "фартук",
@@ -2301,7 +2538,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "фонарь",
@@ -2313,7 +2551,17 @@
    "only": "lotto",
    "firstLetter": "Ф",
    "targets": [],
-   "emoji": "🔦"
+   "emoji": "🔦",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 5,
+     "kind": "sign"
+    }
+   ]
   },
   {
    "id": "шкаф",
@@ -2342,7 +2590,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🗄️"
+   "emoji": "🗄️",
+   "traps": []
   },
   {
    "id": "хвост",
@@ -2375,7 +2624,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "халат",
@@ -2400,7 +2650,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "хлеб",
@@ -2417,7 +2668,13 @@
      "position": "start"
     }
    ],
-   "emoji": "🍞"
+   "emoji": "🍞",
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ]
   },
   {
    "id": "петух",
@@ -2438,7 +2695,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🐓"
+   "emoji": "🐓",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "цветок",
@@ -2463,7 +2726,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🌷"
+   "emoji": "🌷",
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "цирк",
@@ -2488,7 +2757,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🎪"
+   "emoji": "🎪",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "zhi"
+    }
+   ]
   },
   {
    "id": "цыплёнок",
@@ -2505,7 +2780,13 @@
      "position": "start"
     }
    ],
-   "emoji": "🐥"
+   "emoji": "🐥",
+   "traps": [
+    {
+     "i": 6,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "огурец",
@@ -2534,7 +2815,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🥒"
+   "emoji": "🥒",
+   "traps": [
+    {
+     "i": 0,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "чашка",
@@ -2559,7 +2846,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "☕"
+   "emoji": "☕",
+   "traps": []
   },
   {
    "id": "часы",
@@ -2584,7 +2872,13 @@
      "position": "end"
     }
    ],
-   "emoji": "⌚"
+   "emoji": "⌚",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "чай",
@@ -2609,7 +2903,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🍵"
+   "emoji": "🍵",
+   "traps": []
   },
   {
    "id": "чайник",
@@ -2638,7 +2933,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🫖"
+   "emoji": "🫖",
+   "traps": []
   },
   {
    "id": "шуба",
@@ -2663,7 +2959,8 @@
      "position": "middle"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "щука",
@@ -2688,7 +2985,8 @@
      "position": "middle"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "щётка",
@@ -2713,7 +3011,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "🪥"
+   "emoji": "🪥",
+   "traps": []
   },
   {
    "id": "щенок",
@@ -2742,7 +3041,13 @@
      "position": "end"
     }
    ],
-   "emoji": "🐶"
+   "emoji": "🐶",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "йогурт",
@@ -2775,7 +3080,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🥣"
+   "emoji": "🥣",
+   "traps": []
   },
   {
    "id": "сарай",
@@ -2800,7 +3106,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "палец",
@@ -2825,7 +3132,13 @@
      "position": "end"
     }
    ],
-   "emoji": "☝️"
+   "emoji": "☝️",
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "кенгуру",
@@ -2846,7 +3159,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🦘"
+   "emoji": "🦘",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "кит",
@@ -2867,7 +3186,8 @@
      "position": "end"
     }
    ],
-   "emoji": "🐋"
+   "emoji": "🐋",
+   "traps": []
   },
   {
    "id": "жилет",
@@ -2888,7 +3208,13 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "zhi"
+    }
+   ]
   },
   {
    "id": "носки",
@@ -2913,7 +3239,13 @@
      "position": "middle"
     }
    ],
-   "emoji": "🧦"
+   "emoji": "🧦",
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "укроп",
@@ -2946,7 +3278,8 @@
      "position": "end"
     }
    ],
-   "emoji": null
+   "emoji": null,
+   "traps": []
   },
   {
    "id": "туфли",
@@ -2971,7 +3304,8 @@
      "position": "middle"
     }
    ],
-   "emoji": "👠"
+   "emoji": "👠",
+   "traps": []
   },
   {
    "id": "енот",
@@ -2983,7 +3317,13 @@
    "only": "letter",
    "firstLetter": "Е",
    "targets": [],
-   "emoji": "🦝"
+   "emoji": "🦝",
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    }
+   ]
   },
   {
    "id": "ёлка",
@@ -2995,7 +3335,13 @@
    "only": "letter",
    "firstLetter": "Ё",
    "targets": [],
-   "emoji": "🎄"
+   "emoji": "🎄",
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    }
+   ]
   },
   {
    "id": "ёж",
@@ -3007,7 +3353,17 @@
    "only": "letter",
    "firstLetter": "Ё",
    "targets": [],
-   "emoji": "🦔"
+   "emoji": "🦔",
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    },
+    {
+     "i": 1,
+     "kind": "voice"
+    }
+   ]
   },
   {
    "id": "юла",
@@ -3019,7 +3375,13 @@
    "only": "letter",
    "firstLetter": "Ю",
    "targets": [],
-   "emoji": null
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    }
+   ]
   },
   {
    "id": "юбка",
@@ -3031,7 +3393,17 @@
    "only": "letter",
    "firstLetter": "Ю",
    "targets": [],
-   "emoji": "👗"
+   "emoji": "👗",
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    },
+    {
+     "i": 1,
+     "kind": "voice"
+    }
+   ]
   },
   {
    "id": "яблоко",
@@ -3043,7 +3415,21 @@
    "only": "letter",
    "firstLetter": "Я",
    "targets": [],
-   "emoji": "🍎"
+   "emoji": "🍎",
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    },
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 5,
+     "kind": "vowel"
+    }
+   ]
   },
   {
    "id": "ящик",
@@ -3055,7 +3441,13 @@
    "only": "letter",
    "firstLetter": "Я",
    "targets": [],
-   "emoji": null
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    }
+   ]
   },
   {
    "id": "якорь",
@@ -3067,7 +3459,3166 @@
    "only": "letter",
    "firstLetter": "Я",
    "targets": [],
-   "emoji": "⚓"
+   "emoji": "⚓",
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    },
+    {
+     "i": 2,
+     "kind": "vowel"
+    },
+    {
+     "i": 4,
+     "kind": "sign"
+    }
+   ]
+  },
+  {
+   "id": "мак",
+   "word": "мак",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "рот",
+   "word": "рот",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Р",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "лес",
+   "word": "лес",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "мел",
+   "word": "мел",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "пух",
+   "word": "пух",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "рис",
+   "word": "рис",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Р",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "мох",
+   "word": "мох",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "бык",
+   "word": "бык",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "сын",
+   "word": "сын",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "пёс",
+   "word": "пёс",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "пол",
+   "word": "пол",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "сон",
+   "word": "сон",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "бок",
+   "word": "бок",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кран",
+   "word": "кран",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "тигр",
+   "word": "тигр",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "усы",
+   "word": "усы",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "У",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "губы",
+   "word": "губы",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кекс",
+   "word": "кекс",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "торт",
+   "word": "торт",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "лимон",
+   "word": "лимон",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "салат",
+   "word": "салат",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "каша",
+   "word": "каша",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "сушка",
+   "word": "сушка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "булка",
+   "word": "булка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "батон",
+   "word": "батон",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "киви",
+   "word": "киви",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "слива",
+   "word": "слива",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "груша",
+   "word": "груша",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "малина",
+   "word": "малина",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "клубника",
+   "word": "клубника",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "капуста",
+   "word": "капуста",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "грибы",
+   "word": "грибы",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "сахар",
+   "word": "сахар",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "блины",
+   "word": "блины",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "чипсы",
+   "word": "чипсы",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Ч",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "лиса",
+   "word": "лиса",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "мышка",
+   "word": "мышка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "крыса",
+   "word": "крыса",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кабан",
+   "word": "кабан",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "барсук",
+   "word": "барсук",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "белка",
+   "word": "белка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "павлин",
+   "word": "павлин",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "пингвин",
+   "word": "пингвин",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "панда",
+   "word": "панда",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кукушка",
+   "word": "кукушка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "курица",
+   "word": "курица",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кролик",
+   "word": "кролик",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "улитка",
+   "word": "улитка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "У",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "муравей",
+   "word": "муравей",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "жаба",
+   "word": "жаба",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Ж",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "акула",
+   "word": "акула",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "А",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "мишка",
+   "word": "мишка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "пони",
+   "word": "пони",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "тукан",
+   "word": "тукан",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "сурок",
+   "word": "сурок",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "суслик",
+   "word": "суслик",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "мартышка",
+   "word": "мартышка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "синица",
+   "word": "синица",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "страус",
+   "word": "страус",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "крот",
+   "word": "крот",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "спина",
+   "word": "спина",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кулак",
+   "word": "кулак",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "пятка",
+   "word": "пятка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "пупок",
+   "word": "пупок",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "диван",
+   "word": "диван",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "плита",
+   "word": "плита",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "миска",
+   "word": "миска",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "вилка",
+   "word": "вилка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "В",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "тарелка",
+   "word": "тарелка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "полка",
+   "word": "полка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кукла",
+   "word": "кукла",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кубик",
+   "word": "кубик",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "ракета",
+   "word": "ракета",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Р",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "барабан",
+   "word": "барабан",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "труба",
+   "word": "труба",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "гитара",
+   "word": "гитара",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "лифт",
+   "word": "лифт",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "шарф",
+   "word": "шарф",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Ш",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "трусы",
+   "word": "трусы",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "панама",
+   "word": "панама",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "куртка",
+   "word": "куртка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "штаны",
+   "word": "штаны",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Ш",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кепка",
+   "word": "кепка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "лист",
+   "word": "лист",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "куст",
+   "word": "куст",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "трава",
+   "word": "трава",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "лужа",
+   "word": "лужа",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "туча",
+   "word": "туча",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "парк",
+   "word": "парк",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "радуга",
+   "word": "радуга",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Р",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "кино",
+   "word": "кино",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "аптека",
+   "word": "аптека",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "А",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "улица",
+   "word": "улица",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "У",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "школа",
+   "word": "школа",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Ш",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "парта",
+   "word": "парта",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "лицо",
+   "word": "лицо",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "мама",
+   "word": "мама",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "папа",
+   "word": "папа",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "бабушка",
+   "word": "бабушка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "дедушка",
+   "word": "дедушка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true
+  },
+  {
+   "id": "дуб",
+   "word": "дуб",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "зуб",
+   "word": "зуб",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "З",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "лёд",
+   "word": "лёд",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "мёд",
+   "word": "мёд",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "сад",
+   "word": "сад",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "лев",
+   "word": "лев",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "нож",
+   "word": "нож",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Н",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "ель",
+   "word": "ель",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Е",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    },
+    {
+     "i": 2,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "конь",
+   "word": "конь",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "соль",
+   "word": "соль",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "лось",
+   "word": "лось",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "рысь",
+   "word": "рысь",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Р",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "руль",
+   "word": "руль",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Р",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "ночь",
+   "word": "ночь",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Н",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "дочь",
+   "word": "дочь",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "гриб",
+   "word": "гриб",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "снег",
+   "word": "снег",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "глаз",
+   "word": "глаз",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "яма",
+   "word": "яма",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Я",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "еда",
+   "word": "еда",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Е",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "мыло",
+   "word": "мыло",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "окно",
+   "word": "окно",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "О",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "щека",
+   "word": "щека",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Щ",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "кофе",
+   "word": "кофе",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "небо",
+   "word": "небо",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Н",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "море",
+   "word": "море",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "поле",
+   "word": "поле",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "перо",
+   "word": "перо",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "яйцо",
+   "word": "яйцо",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Я",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "шина",
+   "word": "шина",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Ш",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "zhi"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "ёжик",
+   "word": "ёжик",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Ё",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    },
+    {
+     "i": 2,
+     "kind": "zhi"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "пень",
+   "word": "пень",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "день",
+   "word": "день",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "тень",
+   "word": "тень",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "река",
+   "word": "река",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Р",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "весна",
+   "word": "весна",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "В",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "пчела",
+   "word": "пчела",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "змея",
+   "word": "змея",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "З",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    },
+    {
+     "i": 3,
+     "kind": "iot"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "ложка",
+   "word": "ложка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "рыбка",
+   "word": "рыбка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Р",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "шишка",
+   "word": "шишка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Ш",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "zhi"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "живот",
+   "word": "живот",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Ж",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "zhi"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "сапог",
+   "word": "сапог",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 4,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "носок",
+   "word": "носок",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Н",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "мороз",
+   "word": "мороз",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 4,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "олень",
+   "word": "олень",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "О",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "vowel"
+    },
+    {
+     "i": 4,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "ведро",
+   "word": "ведро",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "В",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "топор",
+   "word": "топор",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "ягода",
+   "word": "ягода",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Я",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "iot"
+    },
+    {
+     "i": 2,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "дождь",
+   "word": "дождь",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    },
+    {
+     "i": 4,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "книжка",
+   "word": "книжка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "кружка",
+   "word": "кружка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "звезда",
+   "word": "звезда",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "З",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "сосна",
+   "word": "сосна",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "вишня",
+   "word": "вишня",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "В",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 4,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "гнездо",
+   "word": "гнездо",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "мешок",
+   "word": "мешок",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "дятел",
+   "word": "дятел",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "корова",
+   "word": "корова",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "дорога",
+   "word": "дорога",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "сорока",
+   "word": "сорока",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "ворона",
+   "word": "ворона",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "В",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "берёза",
+   "word": "берёза",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "кольцо",
+   "word": "кольцо",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 3,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "стекло",
+   "word": "стекло",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "солнце",
+   "word": "солнце",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "silent"
+    },
+    {
+     "i": 5,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "сердце",
+   "word": "сердце",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "silent"
+    },
+    {
+     "i": 5,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "облако",
+   "word": "облако",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "О",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 5,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "дерево",
+   "word": "дерево",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 5,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "лошадь",
+   "word": "лошадь",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 4,
+     "kind": "voice"
+    },
+    {
+     "i": 5,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "морковь",
+   "word": "морковь",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 5,
+     "kind": "voice"
+    },
+    {
+     "i": 6,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "кровать",
+   "word": "кровать",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    },
+    {
+     "i": 6,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "тетрадь",
+   "word": "тетрадь",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 5,
+     "kind": "voice"
+    },
+    {
+     "i": 6,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "молоток",
+   "word": "молоток",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "самолёт",
+   "word": "самолёт",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "самокат",
+   "word": "самокат",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "трактор",
+   "word": "трактор",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 5,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "помидор",
+   "word": "помидор",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "колбаса",
+   "word": "колбаса",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "сосиска",
+   "word": "сосиска",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "машинка",
+   "word": "машинка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "zhi"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "снежинка",
+   "word": "снежинка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "vowel"
+    },
+    {
+     "i": 4,
+     "kind": "zhi"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "лягушка",
+   "word": "лягушка",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "медведь",
+   "word": "медведь",
+   "pic": null,
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 5,
+     "kind": "voice"
+    },
+    {
+     "i": 6,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "телефон",
+   "word": "телефон",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "ботинки",
+   "word": "ботинки",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true
+  },
+  {
+   "id": "варежки",
+   "word": "варежки",
+   "pic": null,
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "В",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 4,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true
   }
  ]
 }
