@@ -31,8 +31,11 @@ const STYLE = "realistic photograph for a children's speech-therapy picture card
   + "the photo fills the whole frame edge to edge: no border, no frame, no picture inside the picture, not a photo of a photo or a print";
 const VARIANT = ["", "a different typical example, different colour and angle than usual"];
 
+// Without --words: only words that have a description and no picture yet (2026-12-20: the
+// «Набери слово ★» bank — words without `pic` stay by ear, words with media/ keep theirs).
+const hasMedia = (w) => existsSync(join(DIR, "media", `${w.id}.webp`));
 const words = JSON.parse(readFileSync(join(DIR, "words.json"), "utf8")).words
-  .filter((w) => !ONLY || ONLY.has(w.id));
+  .filter((w) => (ONLY ? ONLY.has(w.id) : w.pic && !hasMedia(w)));
 
 async function generate(prompt) {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
@@ -78,7 +81,7 @@ await Promise.all(Array.from({ length: 4 }, worker));
 // Contact sheet: every word with its candidates; the current pick is outlined.
 const all = JSON.parse(readFileSync(join(DIR, "words.json"), "utf8")).words;
 const files = new Set(readdirSync(OUT));
-const rows = all.map((w) => {
+const rows = all.filter((w) => (ONLY ? ONLY.has(w.id) : w.pic && files.has(`${w.id}_1.webp`))).map((w) => {
   const imgs = [...Array(4).keys()].map((i) => `${w.id}_${i + 1}.webp`).filter((f) => files.has(f));
   const picked = existsSync(join(DIR, "media", `${w.id}.webp`));
   return `<div class="w${picked ? " picked" : ""}"><b>${w.word}</b> <small>${w.pic}</small><div>${imgs.map((f) => `<figure><img src="${f}"><figcaption>${f.replace(".webp", "").split("_")[1]}</figcaption></figure>`).join("") || "<i>нет</i>"}</div></div>`;

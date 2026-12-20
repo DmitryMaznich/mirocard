@@ -3478,7 +3478,7 @@
   {
    "id": "мак",
    "word": "мак",
-   "pic": null,
+   "pic": "один красный цветок мака",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3492,7 +3492,7 @@
   {
    "id": "рот",
    "word": "рот",
-   "pic": null,
+   "pic": "крупный план рта ребёнка: губы и зубы, без глаз",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3506,7 +3506,7 @@
   {
    "id": "лес",
    "word": "лес",
-   "pic": null,
+   "pic": "летний лес, много деревьев",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3548,7 +3548,7 @@
   {
    "id": "рис",
    "word": "рис",
-   "pic": null,
+   "pic": "миска варёного белого риса",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3562,7 +3562,7 @@
   {
    "id": "мох",
    "word": "мох",
-   "pic": null,
+   "pic": "зелёный мох на камне крупно",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3576,7 +3576,7 @@
   {
    "id": "бык",
    "word": "бык",
-   "pic": null,
+   "pic": "бык с рогами на лугу",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3660,7 +3660,7 @@
   {
    "id": "кран",
    "word": "кран",
-   "pic": null,
+   "pic": "водопроводный кран над раковиной, из него течёт вода",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3674,7 +3674,7 @@
   {
    "id": "тигр",
    "word": "тигр",
-   "pic": null,
+   "pic": "тигр целиком сбоку",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3688,7 +3688,7 @@
   {
    "id": "усы",
    "word": "усы",
-   "pic": null,
+   "pic": "крупный план мужских усов, рот и нос в кадре",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3716,7 +3716,7 @@
   {
    "id": "кекс",
    "word": "кекс",
-   "pic": null,
+   "pic": "один кекс с изюмом",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3730,7 +3730,7 @@
   {
    "id": "торт",
    "word": "торт",
-   "pic": null,
+   "pic": "праздничный торт со свечами",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3744,7 +3744,7 @@
   {
    "id": "лимон",
    "word": "лимон",
-   "pic": null,
+   "pic": "жёлтый лимон целиком",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3758,7 +3758,7 @@
   {
    "id": "салат",
    "word": "салат",
-   "pic": null,
+   "pic": "миска овощного салата",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3772,7 +3772,7 @@
   {
    "id": "каша",
    "word": "каша",
-   "pic": null,
+   "pic": "тарелка каши с ложкой",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3786,7 +3786,7 @@
   {
    "id": "сушка",
    "word": "сушка",
-   "pic": null,
+   "pic": "одна сушка (баранка маленькая)",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3828,7 +3828,7 @@
   {
    "id": "киви",
    "word": "киви",
-   "pic": null,
+   "pic": "фрукт киви целый и половинка",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3842,7 +3842,7 @@
   {
    "id": "слива",
    "word": "слива",
-   "pic": null,
+   "pic": "синяя слива",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3856,7 +3856,7 @@
   {
    "id": "груша",
    "word": "груша",
-   "pic": null,
+   "pic": "жёлтая груша",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3870,7 +3870,7 @@
   {
    "id": "малина",
    "word": "малина",
-   "pic": null,
+   "pic": "горсть малины",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3884,7 +3884,7 @@
   {
    "id": "клубника",
    "word": "клубника",
-   "pic": null,
+   "pic": "ягода клубники крупно",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3898,7 +3898,7 @@
   {
    "id": "капуста",
    "word": "капуста",
-   "pic": null,
+   "pic": "кочан капусты",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3940,7 +3940,7 @@
   {
    "id": "блины",
    "word": "блины",
-   "pic": null,
+   "pic": "стопка блинов на тарелке",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3954,7 +3954,7 @@
   {
    "id": "чипсы",
    "word": "чипсы",
-   "pic": null,
+   "pic": "горка картофельных чипсов в миске",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3968,7 +3968,7 @@
   {
    "id": "лиса",
    "word": "лиса",
-   "pic": null,
+   "pic": "рыжая лиса целиком",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -3996,7 +3996,7 @@
   {
    "id": "крыса",
    "word": "крыса",
-   "pic": null,
+   "pic": "серая крыса",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4010,7 +4010,7 @@
   {
    "id": "кабан",
    "word": "кабан",
-   "pic": null,
+   "pic": "дикий кабан в лесу",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4024,7 +4024,7 @@
   {
    "id": "барсук",
    "word": "барсук",
-   "pic": null,
+   "pic": "барсук",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4038,7 +4038,7 @@
   {
    "id": "белка",
    "word": "белка",
-   "pic": null,
+   "pic": "рыжая белка с пушистым хвостом",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4052,7 +4052,7 @@
   {
    "id": "павлин",
    "word": "павлин",
-   "pic": null,
+   "pic": "павлин с раскрытым хвостом",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4066,7 +4066,7 @@
   {
    "id": "пингвин",
    "word": "пингвин",
-   "pic": null,
+   "pic": "пингвин стоит",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4080,7 +4080,7 @@
   {
    "id": "панда",
    "word": "панда",
-   "pic": null,
+   "pic": "большая панда сидит",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4094,7 +4094,7 @@
   {
    "id": "кукушка",
    "word": "кукушка",
-   "pic": null,
+   "pic": "птица кукушка на ветке",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4108,7 +4108,7 @@
   {
    "id": "курица",
    "word": "курица",
-   "pic": null,
+   "pic": "курица во дворе",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4122,7 +4122,7 @@
   {
    "id": "кролик",
    "word": "кролик",
-   "pic": null,
+   "pic": "кролик сидит",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4136,7 +4136,7 @@
   {
    "id": "улитка",
    "word": "улитка",
-   "pic": null,
+   "pic": "улитка с раковиной",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4150,7 +4150,7 @@
   {
    "id": "муравей",
    "word": "муравей",
-   "pic": null,
+   "pic": "муравей крупно",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4178,7 +4178,7 @@
   {
    "id": "акула",
    "word": "акула",
-   "pic": null,
+   "pic": "акула в воде",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4192,7 +4192,7 @@
   {
    "id": "мишка",
    "word": "мишка",
-   "pic": null,
+   "pic": "плюшевый мишка (игрушка)",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4220,7 +4220,7 @@
   {
    "id": "тукан",
    "word": "тукан",
-   "pic": null,
+   "pic": "тукан с большим ярким клювом",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4234,7 +4234,7 @@
   {
    "id": "сурок",
    "word": "сурок",
-   "pic": null,
+   "pic": "сурок стоит на задних лапах",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4262,7 +4262,7 @@
   {
    "id": "мартышка",
    "word": "мартышка",
-   "pic": null,
+   "pic": "маленькая обезьяна мартышка",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4276,7 +4276,7 @@
   {
    "id": "синица",
    "word": "синица",
-   "pic": null,
+   "pic": "синица с жёлтой грудкой на ветке",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4290,7 +4290,7 @@
   {
    "id": "страус",
    "word": "страус",
-   "pic": null,
+   "pic": "страус целиком",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4304,7 +4304,7 @@
   {
    "id": "крот",
    "word": "крот",
-   "pic": null,
+   "pic": "крот у норки",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4332,7 +4332,7 @@
   {
    "id": "кулак",
    "word": "кулак",
-   "pic": null,
+   "pic": "сжатый кулак руки",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4346,7 +4346,7 @@
   {
    "id": "пятка",
    "word": "пятка",
-   "pic": null,
+   "pic": "пятка ноги крупно",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4374,7 +4374,7 @@
   {
    "id": "диван",
    "word": "диван",
-   "pic": null,
+   "pic": "мягкий диван",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4388,7 +4388,7 @@
   {
    "id": "плита",
    "word": "плита",
-   "pic": null,
+   "pic": "кухонная плита с конфорками",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4402,7 +4402,7 @@
   {
    "id": "миска",
    "word": "миска",
-   "pic": null,
+   "pic": "пустая глубокая миска",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4416,7 +4416,7 @@
   {
    "id": "вилка",
    "word": "вилка",
-   "pic": null,
+   "pic": "столовая вилка",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4430,7 +4430,7 @@
   {
    "id": "тарелка",
    "word": "тарелка",
-   "pic": null,
+   "pic": "пустая белая тарелка",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4444,7 +4444,7 @@
   {
    "id": "полка",
    "word": "полка",
-   "pic": null,
+   "pic": "настенная полка с книгами",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4458,7 +4458,7 @@
   {
    "id": "кукла",
    "word": "кукла",
-   "pic": null,
+   "pic": "кукла",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4472,7 +4472,7 @@
   {
    "id": "кубик",
    "word": "кубик",
-   "pic": null,
+   "pic": "детский кубик",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4486,7 +4486,7 @@
   {
    "id": "ракета",
    "word": "ракета",
-   "pic": null,
+   "pic": "космическая ракета",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4500,7 +4500,7 @@
   {
    "id": "барабан",
    "word": "барабан",
-   "pic": null,
+   "pic": "детский барабан с палочками",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4514,7 +4514,7 @@
   {
    "id": "труба",
    "word": "труба",
-   "pic": null,
+   "pic": "музыкальная труба (духовой инструмент)",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4528,7 +4528,7 @@
   {
    "id": "гитара",
    "word": "гитара",
-   "pic": null,
+   "pic": "гитара",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4542,7 +4542,7 @@
   {
    "id": "лифт",
    "word": "лифт",
-   "pic": null,
+   "pic": "двери лифта открыты, видна кабина",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4556,7 +4556,7 @@
   {
    "id": "шарф",
    "word": "шарф",
-   "pic": null,
+   "pic": "вязаный шарф",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4570,7 +4570,7 @@
   {
    "id": "трусы",
    "word": "трусы",
-   "pic": null,
+   "pic": "детские трусы",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4584,7 +4584,7 @@
   {
    "id": "панама",
    "word": "панама",
-   "pic": null,
+   "pic": "детская панама от солнца",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4598,7 +4598,7 @@
   {
    "id": "куртка",
    "word": "куртка",
-   "pic": null,
+   "pic": "детская куртка",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4612,7 +4612,7 @@
   {
    "id": "штаны",
    "word": "штаны",
-   "pic": null,
+   "pic": "детские штаны",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4626,7 +4626,7 @@
   {
    "id": "кепка",
    "word": "кепка",
-   "pic": null,
+   "pic": "кепка с козырьком",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4640,7 +4640,7 @@
   {
    "id": "лист",
    "word": "лист",
-   "pic": null,
+   "pic": "один зелёный лист дерева",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4654,7 +4654,7 @@
   {
    "id": "куст",
    "word": "куст",
-   "pic": null,
+   "pic": "зелёный куст",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4668,7 +4668,7 @@
   {
    "id": "трава",
    "word": "трава",
-   "pic": null,
+   "pic": "зелёная трава крупно",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4682,7 +4682,7 @@
   {
    "id": "лужа",
    "word": "лужа",
-   "pic": null,
+   "pic": "лужа на асфальте",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4724,7 +4724,7 @@
   {
    "id": "радуга",
    "word": "радуга",
-   "pic": null,
+   "pic": "радуга на небе",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4794,7 +4794,7 @@
   {
    "id": "парта",
    "word": "парта",
-   "pic": null,
+   "pic": "школьная парта",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4808,7 +4808,7 @@
   {
    "id": "лицо",
    "word": "лицо",
-   "pic": null,
+   "pic": "лицо улыбающегося ребёнка",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4850,7 +4850,7 @@
   {
    "id": "бабушка",
    "word": "бабушка",
-   "pic": null,
+   "pic": "добрая бабушка, портрет",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4864,7 +4864,7 @@
   {
    "id": "дедушка",
    "word": "дедушка",
-   "pic": null,
+   "pic": "добрый дедушка, портрет",
    "note": "",
    "aligned": true,
    "typeable": true,
@@ -4916,7 +4916,7 @@
   {
    "id": "лёд",
    "word": "лёд",
-   "pic": null,
+   "pic": "кубики льда",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -4935,7 +4935,7 @@
   {
    "id": "мёд",
    "word": "мёд",
-   "pic": null,
+   "pic": "банка мёда",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -4973,7 +4973,7 @@
   {
    "id": "лев",
    "word": "лев",
-   "pic": null,
+   "pic": "лев с гривой",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -4992,7 +4992,7 @@
   {
    "id": "нож",
    "word": "нож",
-   "pic": null,
+   "pic": "кухонный нож",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5072,7 +5072,7 @@
   {
    "id": "лось",
    "word": "лось",
-   "pic": null,
+   "pic": "лось с широкими рогами в лесу",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -5091,7 +5091,7 @@
   {
    "id": "рысь",
    "word": "рысь",
-   "pic": null,
+   "pic": "рысь с кисточками на ушах",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -5110,7 +5110,7 @@
   {
    "id": "руль",
    "word": "руль",
-   "pic": null,
+   "pic": "руль автомобиля",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -5167,7 +5167,7 @@
   {
    "id": "гриб",
    "word": "гриб",
-   "pic": null,
+   "pic": "один белый гриб",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5205,7 +5205,7 @@
   {
    "id": "глаз",
    "word": "глаз",
-   "pic": null,
+   "pic": "крупный план одного глаза",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5262,7 +5262,7 @@
   {
    "id": "мыло",
    "word": "мыло",
-   "pic": null,
+   "pic": "кусок мыла",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5281,7 +5281,7 @@
   {
    "id": "окно",
    "word": "окно",
-   "pic": null,
+   "pic": "окно в доме",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5319,7 +5319,7 @@
   {
    "id": "кофе",
    "word": "кофе",
-   "pic": null,
+   "pic": "чашка кофе",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5357,7 +5357,7 @@
   {
    "id": "море",
    "word": "море",
-   "pic": null,
+   "pic": "море с волнами",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5395,7 +5395,7 @@
   {
    "id": "перо",
    "word": "перо",
-   "pic": null,
+   "pic": "одно птичье перо",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5414,7 +5414,7 @@
   {
    "id": "яйцо",
    "word": "яйцо",
-   "pic": null,
+   "pic": "куриное яйцо",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -5433,7 +5433,7 @@
   {
    "id": "шина",
    "word": "шина",
-   "pic": null,
+   "pic": "автомобильная шина отдельно",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5475,7 +5475,7 @@
   {
    "id": "пень",
    "word": "пень",
-   "pic": null,
+   "pic": "пень в лесу",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -5532,7 +5532,7 @@
   {
    "id": "река",
    "word": "река",
-   "pic": null,
+   "pic": "река с берегами",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5589,7 +5589,7 @@
   {
    "id": "змея",
    "word": "змея",
-   "pic": null,
+   "pic": "змея",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -5612,7 +5612,7 @@
   {
    "id": "ложка",
    "word": "ложка",
-   "pic": null,
+   "pic": "столовая ложка",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5650,7 +5650,7 @@
   {
    "id": "шишка",
    "word": "шишка",
-   "pic": null,
+   "pic": "еловая шишка",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5669,7 +5669,7 @@
   {
    "id": "живот",
    "word": "живот",
-   "pic": null,
+   "pic": "детский живот крупно",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5688,7 +5688,7 @@
   {
    "id": "сапог",
    "word": "сапог",
-   "pic": null,
+   "pic": "один резиновый сапог",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5749,7 +5749,7 @@
   {
    "id": "олень",
    "word": "олень",
-   "pic": null,
+   "pic": "северный олень",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -5772,7 +5772,7 @@
   {
    "id": "ведро",
    "word": "ведро",
-   "pic": null,
+   "pic": "ведро",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5791,7 +5791,7 @@
   {
    "id": "топор",
    "word": "топор",
-   "pic": null,
+   "pic": "топор",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5833,7 +5833,7 @@
   {
    "id": "дождь",
    "word": "дождь",
-   "pic": null,
+   "pic": "дождь, капли падают",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -5856,7 +5856,7 @@
   {
    "id": "книжка",
    "word": "книжка",
-   "pic": null,
+   "pic": "детская книжка",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5894,7 +5894,7 @@
   {
    "id": "звезда",
    "word": "звезда",
-   "pic": null,
+   "pic": "жёлтая звезда-фигура, как в детской книжке",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5932,7 +5932,7 @@
   {
    "id": "вишня",
    "word": "вишня",
-   "pic": null,
+   "pic": "две ягоды вишни на веточке",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5951,7 +5951,7 @@
   {
    "id": "гнездо",
    "word": "гнездо",
-   "pic": null,
+   "pic": "птичье гнездо с яйцами",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5970,7 +5970,7 @@
   {
    "id": "мешок",
    "word": "мешок",
-   "pic": null,
+   "pic": "холщовый мешок",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -5989,7 +5989,7 @@
   {
    "id": "дятел",
    "word": "дятел",
-   "pic": null,
+   "pic": "дятел на стволе дерева",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6008,7 +6008,7 @@
   {
    "id": "корова",
    "word": "корова",
-   "pic": null,
+   "pic": "корова на лугу",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6027,7 +6027,7 @@
   {
    "id": "дорога",
    "word": "дорога",
-   "pic": null,
+   "pic": "загородная дорога",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6046,7 +6046,7 @@
   {
    "id": "сорока",
    "word": "сорока",
-   "pic": null,
+   "pic": "сорока, чёрно-белая птица",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6065,7 +6065,7 @@
   {
    "id": "ворона",
    "word": "ворона",
-   "pic": null,
+   "pic": "серая ворона",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6084,7 +6084,7 @@
   {
    "id": "берёза",
    "word": "берёза",
-   "pic": null,
+   "pic": "берёза с белым стволом",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6103,7 +6103,7 @@
   {
    "id": "кольцо",
    "word": "кольцо",
-   "pic": null,
+   "pic": "золотое кольцо",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -6145,7 +6145,7 @@
   {
    "id": "солнце",
    "word": "солнце",
-   "pic": null,
+   "pic": "солнце на небе",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6191,7 +6191,7 @@
   {
    "id": "облако",
    "word": "облако",
-   "pic": null,
+   "pic": "белое облако на голубом небе",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6210,7 +6210,7 @@
   {
    "id": "дерево",
    "word": "дерево",
-   "pic": null,
+   "pic": "одно большое лиственное дерево",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6233,7 +6233,7 @@
   {
    "id": "лошадь",
    "word": "лошадь",
-   "pic": null,
+   "pic": "лошадь",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -6256,7 +6256,7 @@
   {
    "id": "морковь",
    "word": "морковь",
-   "pic": null,
+   "pic": "морковь",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -6283,7 +6283,7 @@
   {
    "id": "кровать",
    "word": "кровать",
-   "pic": null,
+   "pic": "кровать",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -6306,7 +6306,7 @@
   {
    "id": "тетрадь",
    "word": "тетрадь",
-   "pic": null,
+   "pic": "школьная тетрадь",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -6333,7 +6333,7 @@
   {
    "id": "молоток",
    "word": "молоток",
-   "pic": null,
+   "pic": "молоток",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6356,7 +6356,7 @@
   {
    "id": "самолёт",
    "word": "самолёт",
-   "pic": null,
+   "pic": "самолёт в небе",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6375,7 +6375,7 @@
   {
    "id": "самокат",
    "word": "самокат",
-   "pic": null,
+   "pic": "детский самокат",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6394,7 +6394,7 @@
   {
    "id": "трактор",
    "word": "трактор",
-   "pic": null,
+   "pic": "трактор",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6413,7 +6413,7 @@
   {
    "id": "помидор",
    "word": "помидор",
-   "pic": null,
+   "pic": "красный помидор",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6432,7 +6432,7 @@
   {
    "id": "колбаса",
    "word": "колбаса",
-   "pic": null,
+   "pic": "палка колбасы",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6451,7 +6451,7 @@
   {
    "id": "сосиска",
    "word": "сосиска",
-   "pic": null,
+   "pic": "сосиска",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6489,7 +6489,7 @@
   {
    "id": "снежинка",
    "word": "снежинка",
-   "pic": null,
+   "pic": "одна снежинка крупно",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6512,7 +6512,7 @@
   {
    "id": "лягушка",
    "word": "лягушка",
-   "pic": null,
+   "pic": "зелёная лягушка",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6531,7 +6531,7 @@
   {
    "id": "медведь",
    "word": "медведь",
-   "pic": null,
+   "pic": "бурый медведь",
    "note": "",
    "aligned": false,
    "typeable": false,
@@ -6558,7 +6558,7 @@
   {
    "id": "телефон",
    "word": "телефон",
-   "pic": null,
+   "pic": "мобильный телефон",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6581,7 +6581,7 @@
   {
    "id": "ботинки",
    "word": "ботинки",
-   "pic": null,
+   "pic": "детские ботинки, пара",
    "note": "",
    "aligned": true,
    "typeable": false,
@@ -6600,7 +6600,7 @@
   {
    "id": "варежки",
    "word": "варежки",
-   "pic": null,
+   "pic": "пара вязаных варежек",
    "note": "",
    "aligned": true,
    "typeable": false,
