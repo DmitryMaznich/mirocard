@@ -3,17 +3,17 @@
 // scheme, left to right. A wrong key shakes and the cell stays empty (nothing to erase);
 // after 2 mistakes on one cell the right key glows (teal — help, not «correct»).
 // «Картинка: Нет» — a big speaker in the picture's place: the word is typed by ear.
-// Enter (owner, 2026-12-20): a big key at the end of the home row, as on a real keyboard — the
-// word counts only once the child presses it. Pressed too early it shakes (not a mistake); left
+// Enter (owner, 2026-12-20): a big key as on a real keyboard — the word counts only once the
+// child presses it. Shaped like an ISO Enter (owner): an upside-down L over the home row and the
+// bottom row, wide on top, narrower below; «Ввод» on top, the arrow below (owner). Pressed too early it shakes (not a mistake); left
 // unpressed after the word is full, it starts to pulse.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Picture, useSayOnce, useWordVoice, wait } from "./voice";
 
 // Ё stays on the keyboard (owner, 2026-11-29): on a phone it hides behind a long press on Е —
 // a trap for a child. Ъ ends the first row as on a computer.
 const ROWS = ["ЙЦУКЕНГШЩЗХЪ", "ФЫВАПРОЛДЖЭ", "ЯЧСМИТЬБЮЁ"];
 const HINT_AFTER = 2;
-const ENTER_ROW = 1; // ФЫВАПРОЛДЖЭ + Enter
 const ENTER_PROMPT_MS = 2000;
 
 function EnterArrow() {
@@ -23,6 +23,49 @@ function EnterArrow() {
       <path d="M10 10l-4 4 4 4" />
     </svg>
   );
+}
+
+// The ISO Enter outline: W×H box, the top part is one key row (kh) tall and the full width,
+// the bottom part is `wb` wide at the right. Rounded corners like the letter keys.
+export function enterPath(W, H, kh, wb, r, inset) {
+  const i = inset;
+  const L = W - wb; // x of the bottom part's left edge
+  return [
+    `M${r + i},${i}`, `H${W - r - i}`, `Q${W - i},${i} ${W - i},${r + i}`,
+    `V${H - r - i}`, `Q${W - i},${H - i} ${W - r - i},${H - i}`,
+    `H${L + r + i}`, `Q${L + i},${H - i} ${L + i},${H - r - i}`,
+    `V${kh + r - i}`, `Q${L + i},${kh - i} ${L - r + i},${kh - i}`,
+    `H${r + i}`, `Q${i},${kh - i} ${i},${kh - r - i}`,
+    `V${r + i}`, `Q${i},${i} ${r + i},${i}`, "Z",
+  ].join(" ");
+}
+
+// Measures the drawn keyboard so the Enter outline fits it exactly at every size.
+function useEnterShape(boardRef) {
+  const [shape, setShape] = useState(null);
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    if (!board) return undefined;
+    const measure = () => {
+      const btn = board.querySelector(".pa-enter");
+      const key = board.querySelector(".pa-key");
+      if (!btn || !key) return;
+      const W = btn.offsetWidth;
+      const H = btn.offsetHeight;
+      const k = key.offsetWidth;
+      const kh = key.offsetHeight;
+      const g = W - 2 * k;
+      const wb = 1.5 * k + 0.5 * g;
+      const r = Math.min(k * 0.2, 14);
+      const d = enterPath(W, H, kh, wb, r, 1.5);
+      setShape((old) => (old && old.d === d ? old : { w: W, h: H, kh, d }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(board);
+    return () => ro.disconnect();
+  }, [boardRef]);
+  return shape;
 }
 
 function Speaker() {
@@ -48,6 +91,8 @@ export default function TypeWordTask({ task, topicId, playTopicFile, onCorrect, 
   const full = next === n;
   const errors = useRef(0);
   const badTimer = useRef(null);
+  const boardRef = useRef(null);
+  const shape = useEnterShape(boardRef);
 
   useEffect(() => {
     if (!full || done) return undefined;
@@ -123,33 +168,38 @@ export default function TypeWordTask({ task, topicId, playTopicFile, onCorrect, 
       </div>
 
       <div className="pa-kbd">
-        {ROWS.map((row, r) => (
-          <div key={row} className="pa-kbd__row">
-            {[...row].map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`pa-key${key === bad ? " pa-key--bad" : ""}${key === hint ? " pa-key--hint" : ""}`}
-                disabled={done}
-                onClick={() => press(key)}
-              >
-                {key}
-              </button>
-            ))}
-            {r === ENTER_ROW && (
-              <button
-                type="button"
-                className={`pa-key pa-key--enter${enterBad ? " pa-key--enter-bad" : ""}${enterPrompt ? " pa-key--enter-prompt" : ""}${done ? " pa-key--enter-done" : ""}`}
-                aria-label="Enter"
-                disabled={done}
-                onClick={enter}
-              >
-                <EnterArrow />
-                <span>Enter</span>
-              </button>
+        <div className="pa-kbd__board" ref={boardRef}>
+          {ROWS.map((row, r) => (
+            <div key={row} className={`pa-kbd__row pa-kbd__row--${r + 1}`}>
+              {[...row].map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`pa-key${key === bad ? " pa-key--bad" : ""}${key === hint ? " pa-key--hint" : ""}`}
+                  disabled={done}
+                  onClick={() => press(key)}
+                >
+                  {key}
+                </button>
+              ))}
+            </div>
+          ))}
+          <button
+            type="button"
+            className={`pa-enter${enterBad ? " pa-enter--bad" : ""}${enterPrompt ? " pa-enter--prompt" : ""}${done ? " pa-enter--done" : ""}`}
+            aria-label="Ввод"
+            disabled={done}
+            onClick={enter}
+          >
+            {shape && (
+              <svg className="pa-enter__shape" viewBox={`0 0 ${shape.w} ${shape.h}`} aria-hidden="true">
+                <path d={shape.d} />
+              </svg>
             )}
-          </div>
-        ))}
+            <span className="pa-enter__word">Ввод</span>
+            <span className="pa-enter__arrow"><EnterArrow /></span>
+          </button>
+        </div>
       </div>
     </div>
   );
