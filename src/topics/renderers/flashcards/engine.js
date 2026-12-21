@@ -491,9 +491,10 @@ export function balancedFlags(n, maxRun = 3, random = Math.random) {
 // (tools/verbs_v2/choice-phrases.mjs). Without them the renderer speaks the text.
 const phrase = (kind, conceptId) => `audio/${kind}_${conceptId}.mp3`;
 const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-// «Второе слово» / «Неверный глагол»: far — another kind of action, close — a
-// near one (ест — пьёт), by the same semantic axes as «Похожие действия».
-const pairLevel = (kind) => (kind === "close" ? "hard" : "easy");
+// The wrong verb is always a clearly different action: a «похожий» setting was
+// removed (owner, 2026-12-21) — its picks were rarely similar and it read as a
+// switch between the two modes. A value still saved in an account is ignored.
+const CHOICE_DISTRACTOR_LEVEL = "easy";
 
 // «Выбери слово» from two (verbs_v2): the question names both words — «Ест или
 // спит?» — and the buttons stand in the order the words were said. The right
@@ -506,7 +507,7 @@ function generateChooseWordPairTasks(concepts, params, mode) {
     for (let i = 0; i < reps; i++) {
       for (const targetCard of concept.cards) {
         const pool = concepts.filter((c) => !alsoShows(targetCard, c.conceptId));
-        const [otherId] = selectDistractorConceptIds(concept.conceptId, pool, 1, pairLevel(params.distractors));
+        const [otherId] = selectDistractorConceptIds(concept.conceptId, pool, 1, CHOICE_DISTRACTOR_LEVEL);
         const other = pool.find((c) => c.conceptId === otherId);
         if (!other) continue;
         tasks.push({ concept, other, card: targetCard });
@@ -538,7 +539,7 @@ function generateChooseWordPairTasks(concepts, params, mode) {
 
 // «Да / Нет» (verbs_v2): «Ест?» about a picture. «Да» and «нет» about half each,
 // never more than three alike in a row; a «нет» question names another action,
-// far or near (params.distractors). Feedback names the right action:
+// clearly different. Feedback names the right action:
 // «Да, ест!» / «Нет, не ест. Пьёт.»
 function generateYesNoChoiceTasks(concepts, params, mode) {
   const reps = params.repsPerConcept ?? 1;
@@ -555,7 +556,7 @@ function generateYesNoChoiceTasks(concepts, params, mode) {
     let asked = concept;
     if (!yes[index]) {
       const pool = concepts.filter((c) => !alsoShows(card, c.conceptId));
-      const [otherId] = selectDistractorConceptIds(concept.conceptId, pool, 1, pairLevel(params.distractors));
+      const [otherId] = selectDistractorConceptIds(concept.conceptId, pool, 1, CHOICE_DISTRACTOR_LEVEL);
       asked = pool.find((c) => c.conceptId === otherId) ?? concept;
     }
     const isLabelCorrect = asked === concept;
