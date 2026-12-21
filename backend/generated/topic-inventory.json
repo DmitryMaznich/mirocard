@@ -131,7 +131,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-04T09:12:48+00:00"
+      "sourceUpdatedAt": "2026-12-21T20:12:56+00:00"
     },
     {
       "id": "column_addition",
@@ -440,7 +440,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-21T14:49:54Z"
+      "sourceUpdatedAt": "2026-12-21T19:55:18+00:00"
     },
     {
       "id": "emotions_v2",
@@ -485,7 +485,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
+      "sourceUpdatedAt": "2026-12-21T20:12:56+00:00"
     },
     {
       "id": "feel_sick",
@@ -1113,7 +1113,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
+      "sourceUpdatedAt": "2026-12-21T20:12:56+00:00"
     },
     {
       "id": "phonetic_analysis",
@@ -1350,7 +1350,7 @@
         "status": "release",
         "access": "paid"
       },
-      "sourceUpdatedAt": "2026-12-04T07:32:17+00:00"
+      "sourceUpdatedAt": "2026-12-21T20:12:56+00:00"
     },
     {
       "id": "propis",
@@ -1795,7 +1795,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
+      "sourceUpdatedAt": "2026-12-21T20:12:56+00:00"
     },
     {
       "id": "tools_functions",
@@ -1885,22 +1885,36 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-03T20:27:27+00:00"
+      "sourceUpdatedAt": "2026-12-21T20:12:56+00:00"
     },
     {
       "id": "verbs_v2",
       "title": {
         "ru": "Глаголы",
-        "en": "Verbs"
+        "en": "verbs_v2"
       },
-      "version": "2.5.0",
-      "renderer": null,
-      "sources": [],
-      "bundle": null,
+      "version": "2.5.1",
+      "renderer": "flashcards",
+      "sources": [
+        "public/decks/verbs_v2_v2.5.1.zip",
+        "src/topics/renderers/flashcards"
+      ],
+      "bundle": {
+        "version": "2.5.1",
+        "url": "./decks/verbs_v2_v2.5.1.zip",
+        "title": {
+          "ru": "Глаголы",
+          "en": "verbs_v2"
+        },
+        "description": "Сорок четыре частотных действия из жизни ребёнка: ест, пьёт, спит, сидит, даёт, открывает, берёт, пишет и другие. Для каждого — пара «мальчик и мама», где меняется только действие (у «летит» — птица и бабочка), и разные картинки: другие люди, предметы, места и рисунки, чтобы ребёнок узнавал само действие. Тема рассчитана в том числе на минимально вербальных детей: основные режимы — выбор картинки по слову.",
+        "renderer": "flashcards",
+        "modes": 10,
+        "cards": 286
+      },
       "builtin": false,
       "catalogEntry": {
         "id": "verbs_v2",
-        "version": "2.5.0",
+        "version": "2.5.1",
         "title": {
           "ru": "Глаголы",
           "en": "Verbs"
@@ -1909,14 +1923,14 @@
           "ru": "44 глагола в пяти наборах: от выполнения команды до выбора картинки по слову и называния. Аудио. Для минимально вербальных детей, в том числе с РАС.",
           "en": "44 everyday verbs in five sets, from picking a picture by the spoken word to telling similar actions apart. Audio included."
         },
-        "url": "./decks/verbs_v2_v2.5.0.zip",
+        "url": "./decks/verbs_v2_v2.5.1.zip",
         "status": "release",
         "access": "free",
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": null
+      "sourceUpdatedAt": "2026-12-21T20:12:56+00:00"
     },
     {
       "id": "vowel_consonant_ru",

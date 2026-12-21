@@ -13,6 +13,10 @@
 // generated through the ElevenLabs connector in batches and cut here:
 //   node tools/verbs_v2/choice-phrases.mjs prompts            → one prompt per batch (JSON)
 //   node tools/verbs_v2/choice-phrases.mjs cut <batch> <mp3>  → cut one generated batch into clips
+//   node tools/verbs_v2/choice-phrases.mjs redo-prompt <id>   → prompt to re-record one verb's 5 clips
+//   node tools/verbs_v2/choice-phrases.mjs redo <id> <mp3>    → cut that recording
+// Stress: a verb is written as in audio-voice.json («Стои́т», «Ло́вит»): without the mark
+// «стоит» came out as «сто́ит» (costs) — found in the app on 2026-12-21.
 // A batch says, for each of its verbs V (W = the next verb in the cycle):
 //   «V или… W?» [long pause] «V?» [long pause] «Да, V!» [long pause] «Нет, не V.» [long pause]
 // Each batch is checked: the right number of phrases, and the one-word question
@@ -31,7 +35,13 @@ const BATCH = 3; // short batches: a 70 s batch came back with stray stretches
 const PER_VERB = 4; // either-or question, question, «да», «нет»
 
 const deck = JSON.parse(readFileSync(join(DIR, "deck.json"), "utf8"));
-const verbs = deck.cards.filter((c) => c.primary).map((c) => ({ id: c.conceptId, label: c.label }));
+// The spelling the verb clips were voiced from, stress marks included (audio-voice.json).
+const voicedText = JSON.parse(readFileSync(join(DIR, "audio-voice.json"), "utf8"));
+const spoken = (id, label) => {
+  const text = voicedText[id]?.text?.replace(/[.!?]+$/, "");
+  return text && text.toLowerCase().replace(/\u0301/g, "") === label.toLowerCase() ? text[0].toLowerCase() + text.slice(1) : label;
+};
+const verbs = deck.cards.filter((c) => c.primary).map((c) => ({ id: c.conceptId, label: spoken(c.conceptId, c.label) }));
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const next = (i) => verbs[(i + 1) % verbs.length];
 
@@ -90,7 +100,44 @@ function level(file) {
   renameSync(tmp, file);
 }
 
+// Split «V или… W?» at the «…»: the longest pause inside it, past «V или» (never under 0.8 s).
+// At times it is only ~0.1 s («Пылесосит или… сидит?»): then look for shorter ones.
+function splitQuestion(mp3, alt) {
+  const longest = (d) => silences(mp3, "-40dB", d).filter((s) => s.start > alt.start + 0.8 && s.end < alt.end)
+    .sort((a, c) => (c.end - c.start) - (a.end - a.start))[0];
+  const inner = longest(0.12) ?? longest(0.08) ?? longest(0.06);
+  return inner && [{ start: alt.start, end: inner.start }, { start: inner.end, end: alt.end }];
+}
+
 const [cmd, batchArg, mp3] = process.argv.slice(2);
+const byId = (id) => verbs.findIndex((v) => v.id === id);
+if (cmd === "redo-prompt" || cmd === "redo") {
+  // One verb again: «V или… W?» gives its head, «U или… V?» its tail (U, W — its cycle neighbours,
+  // whose own clips stay), then «V?», «Да, V!», «Нет, не V.»
+  const i = byId(batchArg);
+  if (i < 0) throw new Error(`unknown verb ${batchArg}`);
+  const v = verbs[i], w = next(i), u = verbs[(i - 1 + verbs.length) % verbs.length];
+  if (cmd === "redo-prompt") {
+    console.log(`${cap(v.label)} или… ${w.label}? [long pause] ${cap(u.label)} или… ${v.label}? [long pause] ${cap(v.label)}? [long pause] Да, ${v.label}! [long pause] Нет, не ${v.label}. [long pause]`);
+    process.exit(0);
+  }
+  const file = process.argv[4];
+  const phrases = stretches(file, "-40dB", 0.6);
+  if (phrases.length !== 5) { console.error(`${phrases.length} phrases, expected 5`); process.exit(1); }
+  const [alt1, alt2, q, yes, no] = phrases;
+  const [head] = splitQuestion(file, alt1) ?? [];
+  const [, tail] = splitQuestion(file, alt2) ?? [];
+  if (!head || !tail) { console.error("no pause after «или»"); process.exit(1); }
+  for (const [kind, p] of [["orh", head], ["ort", tail], ["q", q], ["yes", yes], ["no", no]]) {
+    cutClip(file, p.start, p.end, join(AUDIO, `${kind}_${v.id}.mp3`));
+    console.log(`${kind}_${v.id} ${(p.end - p.start).toFixed(2)}s`);
+  }
+  const VOICED = join(DIR, "choice-voice.json");
+  const voiced = JSON.parse(readFileSync(VOICED, "utf8"));
+  voiced[v.id] = { ...voiced[v.id], redone: { head: [head.start, head.end], tail: [tail.start, tail.end], q: [q.start, q.end], yes: [yes.start, yes.end], no: [no.start, no.end] } };
+  writeFileSync(VOICED, `${JSON.stringify(voiced, null, 2)}\n`);
+  process.exit(0);
+}
 if (cmd === "prompts") {
   console.log(JSON.stringify(batches(), null, 1));
 } else if (cmd === "cut") {
@@ -115,14 +162,9 @@ if (cmd === "prompts") {
     else {
       let alt;
       [alt, q, yes, no] = group;
-      // The «…» after «или»: the longest pause inside the either-or question.
-      // At times it is only ~0.1 s («Пылесосит или… сидит?»): then look for shorter ones.
-      const longest = (d) => silences(mp3, "-40dB", d).filter((s) => s.start > alt.start + 0.8 && s.end < alt.end) // «V или» is never shorter than 0.8 s
-        .sort((a, c) => (c.end - c.start) - (a.end - a.start))[0];
-      const inner = longest(0.12) ?? longest(0.08) ?? longest(0.06);
-      if (!inner) { console.error(`batch ${b.batch}: no pause after «или» in ${v} или ${w}`); process.exit(1); }
-      head = { start: alt.start, end: inner.start };
-      tail = { start: inner.end, end: alt.end };
+      const parts = splitQuestion(mp3, alt);
+      if (!parts) { console.error(`batch ${b.batch}: no pause after «или» in ${v} или ${w}`); process.exit(1); }
+      [head, tail] = parts;
     }
     // A one-word question is the shortest phrase; «Да, …» / «Нет, не …» longer than it.
     if (!(q.end - q.start < yes.end - yes.start && q.end - q.start < no.end - no.start)) {
@@ -139,5 +181,5 @@ if (cmd === "prompts") {
   });
   writeFileSync(VOICED, `${JSON.stringify(voiced, null, 2)}\n`);
 } else {
-  console.log("usage: prompts | cut <batch> <file.mp3>");
+  console.log("usage: prompts | cut <batch> <file.mp3> | redo-prompt <id> | redo <id> <file.mp3>");
 }
