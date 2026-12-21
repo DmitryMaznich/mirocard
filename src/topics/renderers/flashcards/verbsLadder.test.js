@@ -95,6 +95,21 @@ describe("verbs_v2 choice modes (docs/verbs-choice-modes.md)", () => {
     }
   });
 
+  it("one random picture per verb in a lesson, different across lessons", () => {
+    const all = deriveConcepts(deck.cards);
+    for (const id of ["verbs_choose_word", "verbs_yes_no"]) {
+      const mode = modeOf(id);
+      const params = computeDefaultParams(deck, mode);
+      const lesson = () => generateTasks(mode.type, all, deck.cards, params, mode);
+      const tasks = lesson();
+      expect(tasks).toHaveLength(all.length);
+      expect(new Set(tasks.map((t) => t.conceptId)).size).toBe(all.length);
+      const seen = new Set();
+      for (let n = 0; n < 30; n++) lesson().filter((t) => t.conceptId === "eats").forEach((t) => seen.add(t.card.id));
+      expect(seen.size).toBeGreaterThan(1);
+    }
+  });
+
   it("«Выбери слово» with four options stays the old screen", () => {
     const mode = modeOf("verbs_choose_word");
     const tasks = generateTasks(mode.type, concepts, deck.cards, { ...computeDefaultParams(deck, mode), optionCount: 4 }, mode);

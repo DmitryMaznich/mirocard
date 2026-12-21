@@ -496,6 +496,14 @@ const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 // switch between the two modes. A value still saved in an account is ignored.
 const CHOICE_DISTRACTOR_LEVEL = "easy";
 
+// One random picture per verb per lesson (owner, 2026-12-21): the pictures change
+// from lesson to lesson, so the child meets them all over a few lessons — all of
+// them at once made a 286-task lesson. With repsPerConcept > 1, different pictures.
+function choicePictures(concept, reps) {
+  const cards = shuffle(concept.cards);
+  return Array.from({ length: reps }, (_, i) => cards[i % cards.length]).filter(Boolean);
+}
+
 // «Выбери слово» from two (verbs_v2): the question names both words — «Ест или
 // спит?» — and the buttons stand in the order the words were said. The right
 // word is said first in about half the tasks, so repeating the last word heard
@@ -504,14 +512,12 @@ function generateChooseWordPairTasks(concepts, params, mode) {
   const reps = params.repsPerConcept ?? 1;
   const tasks = [];
   for (const concept of concepts) {
-    for (let i = 0; i < reps; i++) {
-      for (const targetCard of concept.cards) {
-        const pool = concepts.filter((c) => !alsoShows(targetCard, c.conceptId));
-        const [otherId] = selectDistractorConceptIds(concept.conceptId, pool, 1, CHOICE_DISTRACTOR_LEVEL);
-        const other = pool.find((c) => c.conceptId === otherId);
-        if (!other) continue;
-        tasks.push({ concept, other, card: targetCard });
-      }
+    for (const targetCard of choicePictures(concept, reps)) {
+      const pool = concepts.filter((c) => !alsoShows(targetCard, c.conceptId));
+      const [otherId] = selectDistractorConceptIds(concept.conceptId, pool, 1, CHOICE_DISTRACTOR_LEVEL);
+      const other = pool.find((c) => c.conceptId === otherId);
+      if (!other) continue;
+      tasks.push({ concept, other, card: targetCard });
     }
   }
   const order = shuffle(tasks);
@@ -545,9 +551,7 @@ function generateYesNoChoiceTasks(concepts, params, mode) {
   const reps = params.repsPerConcept ?? 1;
   const items = [];
   for (const concept of concepts) {
-    for (let i = 0; i < reps; i++) {
-      for (const card of concept.cards) items.push({ concept, card });
-    }
+    for (const card of choicePictures(concept, reps)) items.push({ concept, card });
   }
   const order = shuffle(items);
   const yes = balancedFlags(order.length);
