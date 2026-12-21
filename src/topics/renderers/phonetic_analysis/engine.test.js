@@ -163,12 +163,13 @@ describe("letter games", () => {
 });
 
 describe("«Набери слово ★»", () => {
-  it("words up to 6 letters, only learned letters, spelled as heard; picture on by default", () => {
+  it("words of the chosen length, only learned letters, spelled as heard; picture on by default", () => {
     const learned = [..."СОБАКТЛНИМУРЫ"];
-    const tasks = run("pa_type_word", learned);
+    const tasks = run("pa_type_word", learned, { length: "medium" });
     expect(tasks).toHaveLength(40);
     for (const t of tasks) {
       expect(t.type).toBe("pa_type_word");
+      expect(t.letters.length).toBeGreaterThanOrEqual(5);
       expect(t.letters.length).toBeLessThanOrEqual(6);
       expect(t.letters.every((c) => learned.includes(c))).toBe(true);
       expect(t.word.typeable).toBe(true);
@@ -182,6 +183,17 @@ describe("«Набери слово ★»", () => {
     const words = new Set(WORDS.filter((w) => w.typeable).map((w) => w.word));
     for (const trap of ["собака", "молоко", "сова", "лодка", "хлеб", "арбуз", "машина", "цирк", "часы"]) expect(words.has(trap), trap).toBe(false);
     expect(new Set(run("pa_type_word", [..."КОШКА"]).map((t) => t.word.word))).toEqual(new Set(["кошка"]));
+  });
+
+  it("«С ловушками»: only words spelled not as heard; Ь needs no card; no picture → only by ear", () => {
+    const tasks = run("pa_type_word", ALL, { spelling: "traps", length: "short", picture: "no" });
+    for (const t of tasks) {
+      expect(t.word.typeable).toBe(false);
+      expect(t.word.traps.length).toBeGreaterThan(0);
+      expect(t.letters.length).toBeLessThanOrEqual(4);
+    }
+    expect(run("pa_type_word", [..."ЛСО"], { spelling: "traps", picture: "no" }).map((t) => t.word.word)).toContain("соль");
+    expect(run("pa_type_word", ALL).every((t) => !t.word.typeOnly)).toBe(true);
   });
 
   it("a word without a recording is never asked — no speech synthesis", () => {

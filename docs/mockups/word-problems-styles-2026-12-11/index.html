@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Задачи — три школы оформления (доска 2026-12-11)</title>
+<style>
+  /* Доска для выбора оформления темы «Задачи» (word_problems): одна задача, один момент (ребёнок вписывает второе число),
+     три школы. A — российская тетрадь (Моро, Петерсон: условие, краткая запись, решение, ответ). B — сингапурская /
+     английская (картинка, полоска-модель, пример из клеток). C — наш вариант, вычищенный: одна строка решения на ровной сетке.
+     Палитра темы: бирюзовый — активное, оранжевый «больше» / синий «меньше», зелёный — верно (без красного). */
+  @font-face { font-family: Primo; src: url(../../../public/fonts/primo.ttf); }
+  :root { --ink:#1d2a3a; --soft:#5d6b69; --teal:#2f7d72; --teal-d:#24625a; --teal-s:#e4f2ee; --ok:#15803d; --ok-s:#effaf2;
+    --more:#c9721b; --more-s:#fff3e3; --less:#3566b8; --less-s:#eef3fc; --paper:#fffdf9; --line:#e8e1d3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6e2da; font-family: Nunito, system-ui, sans-serif; color: var(--ink); }
+  header.board { padding: 18px 24px 4px; max-width: 1500px; }
+  header.board h1 { margin: 0 0 6px; font-size: 22px; }
+  header.board p { margin: 0; font-size: 14px; line-height: 1.5; color: #444; max-width: 1100px; }
+  .cols { display: flex; flex-wrap: wrap; gap: 30px; padding: 18px 24px 40px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 10px; width: 660px; }
+  .col h2 { margin: 0; font-size: 18px; } .col .sub { font-size: 13px; color: #555; line-height: 1.45; min-height: 58px; }
+  .frames { display: flex; gap: 14px; align-items: flex-start; }
+  .scaler { overflow: hidden; border-radius: 16px; box-shadow: 0 6px 22px rgba(0,0,0,.14); background: #fff; flex: none; }
+  .scr { transform-origin: 0 0; display: flex; flex-direction: column; background: #f6f2ea; }
+  .hdr { flex: none; height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e6e0d4; color: #aaa; font-size: 13px; }
+  .hdr .st { color: #222; letter-spacing: 2px; }
+
+  /* общее: лист, клавиши, картинка */
+  .sheet { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--paper); }
+  .scene { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9.4; background: center 62% / cover no-repeat url(../../../tools/word_problems/media/scenes/bg_basket.webp); }
+  .scene i { position: absolute; width: 8.5%; aspect-ratio: 3 / 4; top: 33%; background: center / contain no-repeat url(../../../tools/word_problems/media/scenes/pear.webp); }
+  .scene .chip { position: absolute; left: 10px; top: 10px; padding: 3px 11px; border-radius: 9px; background: rgba(255,255,255,.9); font-weight: 900; font-size: 15px; color: #2f5b57; }
+  .pad { flex: none; display: grid; grid-template-columns: repeat(5, 1fr) 1.1fr; gap: 9px; padding: 14px 18px calc(16px + var(--app-safe-bottom, 0px)); background: #efe9dd; }
+  .pad b { height: var(--kh); display: grid; place-items: center; border-radius: 15px; background: #fff; font-size: calc(var(--kh) * .48); font-weight: 900;
+    box-shadow: inset 0 0 0 1.5px #dde5e3, 0 3px 0 #cfd9d6; }
+  .pad b.er { grid-column: 6; grid-row: 1 / span 2; height: auto; color: #6a7775; font-size: calc(var(--kh) * .4); }
+  .box { display: inline-grid; place-items: center; width: var(--bw); height: var(--bh); border: 2px solid #d4d9d3; border-radius: 12px; background: #fff;
+    font-size: var(--bf); font-weight: 900; line-height: 1; color: var(--ink); vertical-align: middle; }
+  .box.ok { border-color: #9fd5b1; background: var(--ok-s); color: var(--ok); }
+  .box.on { border-color: var(--teal); background: var(--teal-s); box-shadow: 0 0 0 4px #d4ebe4; }
+  .box.ans { border-width: 0 0 3px; border-radius: 0; background: transparent; }
+  .num { font-weight: 900; }
+
+  /* ===== A. Российская тетрадь ===== */
+  .A .sheet { background: linear-gradient(#dde8f2 1px, transparent 1px) 0 0 / 100% var(--cell),
+      linear-gradient(90deg, #dde8f2 1px, transparent 1px) 0 0 / var(--cell) 100%, #fffefb; }
+  .A .box { font-family: Primo, Nunito, sans-serif; font-weight: 400; }
+  .A .wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--g); padding: var(--p); }
+  .A .h { font-weight: 900; color: var(--teal-d); font-size: var(--hf); }
+  .A .text { font-size: var(--tf); line-height: 1.45; } .A .text .q { font-weight: 800; }
+  .A .kz { display: grid; grid-template-columns: max-content max-content auto 1fr; align-items: center; column-gap: 12px; row-gap: var(--rg); font-size: var(--lf); font-weight: 800; }
+  .A .kz .dash { color: #8a9694; font-weight: 400; } .A .kz .u { color: var(--soft); font-weight: 700; }
+  .A .kz .lab.on { color: var(--teal-d); }
+  .A .kz .dir { display: inline-flex; align-items: center; gap: 8px; }
+  .A .kz .dir .w { padding: 2px 12px; border-radius: 999px; background: var(--more-s); color: var(--more); font-weight: 900; }
+  .A .sol { display: flex; align-items: center; gap: 12px; font-size: var(--lf); font-weight: 900; }
+  .A .sol .u { color: var(--soft); font-weight: 700; }
+  .A .ansl { display: flex; align-items: baseline; gap: 12px; font-size: var(--lf); }
+  .A .ansl .line { flex: 1; border-bottom: 2.5px solid #cfd6d0; height: 1.2em; }
+  .A .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); align-items: start; }
+
+  /* ===== B. Сингапур / Англия ===== */
+  .B .wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--g); padding: var(--p); align-items: stretch; }
+  .B .text { font-size: var(--tf); line-height: 1.4; } .B .text .q { font-weight: 800; display: block; margin-top: 4px; }
+  .B .bar { display: grid; grid-template-columns: 4fr 1fr; gap: 0; margin: 0 auto; width: var(--barw); }
+  .B .bar .brace { grid-column: 1 / -1; text-align: center; font-weight: 900; font-size: var(--lf); color: var(--teal-d); border-top: 3px solid var(--teal); border-radius: 12px 12px 0 0;
+    border-left: 3px solid var(--teal); border-right: 3px solid var(--teal); height: 18px; margin-bottom: 6px; position: relative; }
+  .B .bar .brace span { position: absolute; left: 50%; top: -1.35em; transform: translateX(-50%); background: var(--paper); padding: 0 10px; }
+  .B .bar .p { height: var(--bh2); display: flex; align-items: center; justify-content: space-evenly; border: 2.5px solid #b9c7c3; background: #fff; }
+  .B .bar .p1 { border-radius: 12px 0 0 12px; } .B .bar .p2 { border-left: 0; border-radius: 0 12px 12px 0; background: var(--more-s); border-color: #f0c48d; }
+  .B .bar .p i { width: 14%; max-width: 34px; aspect-ratio: 3/4; background: center / contain no-repeat url(../../../tools/word_problems/media/scenes/pear.webp); }
+  .B .bar .p2 i { width: 54%; }
+  .B .bar .lab { text-align: center; font-weight: 900; font-size: var(--lf); padding-top: 6px; }
+  .B .sent { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: var(--bf); font-weight: 900; }
+  .B .ansl { text-align: center; font-size: var(--lf); font-weight: 800; color: var(--soft); }
+
+  /* ===== C. Наш, вычищенный ===== */
+  .C .wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--g); padding: var(--p); }
+  .C .h { font-weight: 900; color: var(--teal-d); font-size: var(--hf); letter-spacing: .02em; text-transform: uppercase; font-size: calc(var(--hf) * .72); }
+  .C .text { font-size: var(--tf); line-height: 1.45; } .C .text .q { font-weight: 800; }
+  .C .rule { height: 1px; background: var(--line); }
+  .C .line5 { display: grid; grid-template-columns: repeat(3, var(--colw)) calc(var(--bf) * .9) var(--colw); justify-content: center; align-items: center; row-gap: 10px; }
+  .C .line5 .l { text-align: center; font-weight: 800; font-size: var(--lf); line-height: 1.15; color: #3f5753; align-self: end; }
+  .C .line5 .l.on { color: var(--teal-d); }
+  .C .line5 .c { justify-self: center; }
+  .C .line5 .eq { text-align: center; font-weight: 900; font-size: var(--bf); }
+  .C .ansl { display: flex; align-items: baseline; gap: 12px; font-size: var(--lf); font-weight: 900; color: var(--teal-d); }
+  .C .ansl .line { flex: 1; border-bottom: 2.5px solid #cfd6d0; height: 1.2em; }
+
+  /* размеры по устройству */
+  .tab { --p: 26px 30px; --g: 20px; --tf: 31px; --hf: 26px; --lf: 25px; --bw: 76px; --bh: 70px; --bf: 46px; --kh: 62px; --rg: 12px; --cell: 26px; --colw: 150px; --barw: 520px; --bh2: 76px; }
+  .ph  { --p: 14px 16px; --g: 12px; --tf: 19px; --hf: 17px; --lf: 17px; --bw: 52px; --bh: 50px; --bf: 32px; --kh: 50px; --rg: 6px; --cell: 18px; --colw: 84px; --barw: 300px; --bh2: 50px; }
+  .ph .pad { gap: 7px; padding: 10px 12px 12px; }
+</style>
+</head>
+<body>
+<header class="board">
+  <h1>Как оформить задачу — три школы на одной задаче</h1>
+  <p>Одна и та же задача про груши, один и тот же момент: «было» уже вписано, «стало больше» выбрано, знак стоит, ребёнок вписывает второе число.
+  Слева — российская школьная тетрадь, в середине — сингапурская/английская подача, справа — наш вариант, вычищенный по сетке.
+  На каждом — вертикальный планшет и телефон.</p>
+</header>
+<div class="cols" id="cols"></div>
+<script>
+const pears = n => Array.from({ length: n }, (_, i) => `<i style="left:${27 + i * 9}%"></i>`).join("");
+const scene = `<div class="scene">${pears(4)}<span class="chip">Было</span></div>`;
+const pad = `<div class="pad">${["1","2","3","4","5","⌫","6","7","8","9","0"].map(k => `<b${k === "⌫" ? ' class="er"' : ""}>${k}</b>`).join("")}</div>`;
+const text = (q = true) => `<div class="text">В корзине было <span class="num">4</span> груши. Мама положила ещё <span class="num">1</span> грушу.${q ? ` <span class="q">Сколько груш стало в корзине?</span>` : ""}</div>`;
+
+const A = kind => `<div class="wrap">
+  <div class="h">Задача</div>${text()}
+  ${kind === "tab" ? `<div class="twocol">${scene}<div style="display:flex;flex-direction:column;gap:var(--g)">${kz()}</div></div>` : scene + kz()}
+  <div class="h">Решение</div>
+  <div class="sol"><span class="box ok">4</span><span class="box ok">+</span><span class="box on"></span><span>=</span><span class="box ans"></span><span class="u">(гр.)</span></div>
+  <div class="ansl"><span class="h">Ответ:</span><span class="line"></span></div></div>`;
+const kz = () => `<div class="kz">
+  <span class="lab">Было</span><span class="dash">—</span><span class="box ok">4</span><span class="u">гр.</span>
+  <span class="lab on">Положила</span><span class="dash">—</span><span class="box on"></span><span class="u">гр.</span>
+  <span class="lab">Стало</span><span class="dash">—</span><span class="dir"><span class="w">больше</span></span><span class="u">? гр.</span></div>`;
+
+const B = kind => `<div class="wrap">${scene}${text()}
+  <div class="bar"><div class="brace"><span>?</span></div><div class="p p1">${pears(0)}<i></i><i></i><i></i><i></i></div><div class="p p2"><i></i></div>
+    <div class="lab">4</div><div class="lab" style="color:var(--more)">+ 1</div></div>
+  <div class="sent"><span class="box ok">4</span><span class="box ok">+</span><span class="box on"></span><span>=</span><span class="box ans"></span></div>
+  <div class="ansl">В корзине стало ___ груш.</div></div>`;
+
+const C = kind => `<div class="wrap">
+  <div class="h">Задача</div>${text()}${scene}<div class="rule"></div><div class="h">Решение</div>
+  <div class="line5">
+    <span class="l">Было</span><span class="l">Стало<br>больше</span><span class="l on">Сколько<br>положила?</span><span></span><span></span>
+    <span class="c box ok">4</span><span class="c box ok">+</span><span class="c box on"></span><span class="eq">=</span><span class="c box ans"></span>
+  </div>
+  <div class="ansl">Ответ: <span class="line"></span></div></div>`;
+
+const frame = (variant, kind) => {
+  const [w, h, sc] = kind === "tab" ? [800, 1180, .5] : [390, 760, .62];
+  return `<div class="scaler" style="width:${w * sc}px;height:${h * sc}px"><div class="scr ${variant} ${kind}" style="width:${w}px;height:${h}px;transform:scale(${sc})">
+    <div class="hdr"><span class="st">★★☆☆☆</span>Задачи · Было — изменилось — стало</div>
+    <div class="sheet">${({ A, B, C })[variant](kind)}</div>${pad}</div></div>`;
+};
+const COLS = [
+  ["A", "A. Российская тетрадь", "Как в учебниках Моро и Петерсон: условие, краткая запись столбиком (Было — Положила — Стало), решение с наименованием «(гр.)», ответ. Лист в клетку. Ребёнок увидит это в школе."],
+  ["B", "B. Сингапур / Англия", "Картинка сверху, короткий текст, полоска-модель (целое и части, над ней «?»), под ней пример из клеток, ответ предложением. Модель — мост между картинкой и примером."],
+  ["C", "C. Наш, вычищенный", "Одна строка решения на ровной сетке: все столбцы одной ширины, подписи над центром клеток, ответ тоже клеткой. Один лист без вложенных карточек, разделы — воздух и тонкая линия."],
+];
+document.getElementById("cols").innerHTML = COLS.map(([v, t, s]) => `<div class="col"><h2>${t}</h2><div class="sub">${s}</div>
+  <div class="frames">${frame(v, "tab")}${frame(v, "ph")}</div></div>`).join("");
+</script>
+</body>
+</html>

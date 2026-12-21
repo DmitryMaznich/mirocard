@@ -12,10 +12,12 @@
 //   legal   the terms and privacy policy exist in this language
 //           (backend/legal/<code>/, the root folder is Russian). Legal text
 //           never falls back to another language's wording on its own.
+//   browser browser language codes (navigator.languages, without region)
+//           that open the app in this language on a first launch.
 export const UI_LANGUAGE_REGISTRY = Object.freeze([
-  Object.freeze({ code: "ru", nativeName: "Русский", locale: "ru-RU", dir: "ltr", status: "published", legal: true }),
-  Object.freeze({ code: "sl", nativeName: "Slovenščina", locale: "sl-SI", dir: "ltr", status: "published", legal: true }),
-  Object.freeze({ code: "en", nativeName: "English", locale: "en-GB", dir: "ltr", status: "draft", legal: false }),
+  Object.freeze({ code: "ru", nativeName: "Русский", locale: "ru-RU", dir: "ltr", status: "published", legal: true, browser: Object.freeze(["ru", "uk", "be", "kk"]) }),
+  Object.freeze({ code: "sl", nativeName: "Slovenščina", locale: "sl-SI", dir: "ltr", status: "published", legal: true, browser: Object.freeze(["sl"]) }),
+  Object.freeze({ code: "en", nativeName: "English", locale: "en-GB", dir: "ltr", status: "draft", legal: true, browser: Object.freeze(["en"]) }),
 ]);
 
 // A string missing in the chosen language: English first (owner, 2026-11-19),
@@ -30,6 +32,20 @@ export const uiLanguageEntry = (code) => byCode.get(code) ?? byCode.get(SOURCE_U
 export const publishedUiLanguages = () => UI_LANGUAGE_REGISTRY.filter((entry) => entry.status === "published");
 export const legalUiLanguages = () => UI_LANGUAGE_REGISTRY.filter((entry) => entry.legal);
 export const localeFor = (code) => uiLanguageEntry(code).locale;
+
+// The interface language for a first launch from the browser's preferred
+// languages (navigator.languages), in their order: the first one a published
+// language claims; none — the first published language of the fallback chain
+// (English once it is published, Russian until then).
+export function uiLanguageForBrowser(languages) {
+  const published = publishedUiLanguages();
+  for (const tag of Array.isArray(languages) ? languages : []) {
+    const base = String(tag ?? "").toLowerCase().split(/[-_]/)[0];
+    const match = published.find((entry) => (entry.browser ?? [entry.code]).includes(base));
+    if (match) return match.code;
+  }
+  return UI_FALLBACK_LANGUAGES.find((code) => published.some((entry) => entry.code === code)) ?? SOURCE_UI_LANGUAGE;
+}
 
 // [chosen, en, ru] without repeats — the order to look a string up in.
 export function uiFallbackChain(code) {

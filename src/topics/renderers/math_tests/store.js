@@ -1,5 +1,6 @@
-// «Контрольные по математике»: a test document, where it is kept, and the ready sheets.
-// A test is { id, title, format, paper, nameLine, videoPrize, blocks, updatedAt, lastResult, basedOn }.
+// «Листы по математике»: a test document, where it is kept, and the ready sheets.
+// A test is { id, title, lang, format, paper, nameLine, videoPrize, blocks, updatedAt, lastResult, basedOn }.
+// `lang` — the language of the text on the sheet (sheetText.js); a test saved before it has none and is Russian.
 // It is kept on this device (localStorage) and in the account (`math_tests:t:<id>` kv documents via
 // the `accountKv` prop); the newer copy wins. A deleted test stays as { id, deleted: true } so the
 // deletion reaches the other devices.
@@ -7,6 +8,7 @@ import { normalizeBlock, newBlock, newId } from "./blocks.js";
 import { num, sign, cAny, cDig, cOpt } from "./mask.js";
 import { DAILY } from "./daily.js";
 import { FORMATS, PAPERS } from "./layout.js";
+import { sheetText, normalizeSheetLang, isVariantTitle } from "./sheetText.js";
 
 export const KV_PREFIX = "math_tests:t:";
 const LOCAL_KEY = "mirocard:math_tests:tests";
@@ -14,7 +16,8 @@ const LOCAL_KEY = "mirocard:math_tests:tests";
 export function normalizeTest(t) {
   return {
     id: t?.id ?? newId("t"),
-    title: typeof t?.title === "string" ? t.title.slice(0, 60) : "Контрольная работа",
+    title: typeof t?.title === "string" ? t.title.slice(0, 60) : "Лист по математике",
+    lang: normalizeSheetLang(t?.lang),
     format: FORMATS[t?.format] ? t.format : "a4",
     paper: PAPERS[t?.paper] ? t.paper : "cell",
     nameLine: t?.nameLine !== false,
@@ -32,14 +35,15 @@ export function normalizeTest(t) {
 
 // A copy of a ready sheet is never saved under the sheet's own name (owner, 2026-12-03: the same names in both
 // tabs confused): «Каждый день А — мой вариант», then «… мой вариант 2». «Мой» agrees with «вариант», whatever
-// the gender of the sheet's name. `uniqueTitle` — any other name taken twice gets « (2)».
-export const MY_VARIANT = "мой вариант";
-export const isAutoTitle = (title) => new RegExp(`— ${MY_VARIANT}( \\d+)?$`).test(title ?? "");
-export function myVariantTitle(base, tests) {
+// the gender of the sheet's name. `uniqueTitle` — any other name taken twice gets « (2)». In the sheet's language
+// («Vsak dan A — moja različica»).
+export const isAutoTitle = isVariantTitle;
+export function myVariantTitle(base, tests, lang = "ru") {
   const taken = new Set(tests.filter((t) => !t.deleted).map((t) => t.title));
+  const mine = sheetText(lang, "мой вариант");
   let n = 1;
-  while (taken.has(`${base} — ${MY_VARIANT}${n > 1 ? ` ${n}` : ""}`)) n += 1;
-  return `${base} — ${MY_VARIANT}${n > 1 ? ` ${n}` : ""}`;
+  while (taken.has(`${base} — ${mine}${n > 1 ? ` ${n}` : ""}`)) n += 1;
+  return `${base} — ${mine}${n > 1 ? ` ${n}` : ""}`;
 }
 export function uniqueTitle(title, tests) {
   const taken = new Set(tests.filter((t) => !t.deleted).map((t) => t.title));
@@ -49,7 +53,7 @@ export function uniqueTitle(title, tests) {
   return `${title} (${n})`;
 }
 // The first save of a test that isn't in the list yet: a ready sheet's copy — «мой вариант», another — unique.
-export const firstSaveTitle = (t, tests) => (t.basedOn && t.title === t.basedOn ? myVariantTitle(t.basedOn, tests) : uniqueTitle(t.title, tests));
+export const firstSaveTitle = (t, tests) => (t.basedOn && t.title === t.basedOn ? myVariantTitle(t.basedOn, tests, t.lang) : uniqueTitle(t.title, tests));
 
 // What the sheet is, without the numbers: an edit changes it, «Новые числа» / another attempt doesn't. Kept with
 // the last result — the card says «изменена после решения» when they differ (2026-12-03).
@@ -57,8 +61,11 @@ export function structureOf(test) {
   return JSON.stringify([test.format, test.blocks.map(({ id, seed, ...rest }) => rest)]);
 }
 
+// A new test is an empty sheet (owner, 2026-12-06: it opened with a block of an old kind, «Одно действие», that the
+// «Блок» menu no longer offers) — the adult adds the first block from the menu.
+// `patch.lang` — the sheet's language (the app's language for a new one, sheetLangFor).
 export function newTest(patch = {}) {
-  return normalizeTest({ title: "Новая контрольная", blocks: [newBlock("one")], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
+  return normalizeTest({ title: sheetText(patch.lang, "Новый лист"), blocks: [], locked: false, ...patch, id: newId("t"), updatedAt: Date.now() });
 }
 
 // The sheet one attempt is solved on: a locked test as it is; an open one with every block's seed mixed
@@ -96,8 +103,8 @@ export const FINAL_1000 = [
   X("Десятки минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cAny(), cAny())], seeks: [4] }, "line", 3),
   X("Сотни минус один", "Реши примеры", 6, { rows: [num(cAny(), cDig(0), cDig(0)), sign("−"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "line", 3),
   X("Плюс один через круглое", "Реши примеры", 6, { rows: [num(cOpt(), cDig(8, "ge"), cDig(9)), sign("+"), num(cDig(1)), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "line", 3),
-  X("Столбик до 100", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "column"),
-  X("Столбик до 1000", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] }, "column"),
+  X("Столбик до 100", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] }, "column"),
+  X("Столбик до 1000", "Реши столбиком, переносы и займы пиши сверху", 4, { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] }, "column"),
   X("Сравни пример и число", "Поставь знак >, < или =", 4, { rows: [num(cAny(), cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny(), cAny())], seeks: [3] }),
 ];
 
@@ -143,7 +150,7 @@ export const LIBRARY = [
   {
     id: "column1000", group: "В столбик", title: "Столбик до 1000", note: "трёхзначные, переносы и займы",
     blocks: [
-      { type: "column", operands: { top: 3, bottom: 3 }, ops: "add", regroup: "with", count: 4 },
+      { type: "column", operands: { top: 3, bottom: 3 }, ops: "add", regroup: "with", count: 4, newPlace: false },
       { type: "column", operands: { top: 3, bottom: 2 }, ops: "subtract", regroup: "with", count: 4 },
     ],
   },
@@ -159,7 +166,7 @@ export const LIBRARY = [
   {
     id: "columnCopy1000", group: "В столбик", title: "Запиши в столбик до 1000", note: "трёхзначные строкой — столбик в тетради",
     blocks: [
-      { type: "column", form: "line", operands: { top: 3, bottom: 3 }, ops: "both", regroup: "mixed", count: 4 },
+      { type: "column", form: "line", operands: { top: 3, bottom: 3 }, ops: "both", regroup: "mixed", count: 4, newPlace: false },
       { type: "column", form: "line", operands: { top: 3, bottom: 2 }, ops: "both", regroup: "mixed", count: 4 },
       { type: "column", form: "line", operands: { top: 3, bottom: 1 }, ops: "both", regroup: "mixed", count: 2 },
     ],
@@ -208,19 +215,21 @@ export const LIBRARY = [
   },
 ];
 
-export function testFromLibrary(entry) {
-  return newTest({ title: entry.title, basedOn: entry.title, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b) => newBlock(b.type, b)) });
+// a ready sheet is in the app's language (`lang`): its names are looked up in sheetText.js
+export function testFromLibrary(entry, lang = "ru") {
+  const title = sheetText(lang, entry.title);
+  return newTest({ title, basedOn: title, lang, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b) => newBlock(b.type, b)) });
 }
 
 // a ready sheet solved as it is («Решить контрольную»): one stable id, so its draft is found again and
 // tapping the sheet once more doesn't give the child other numbers; open — a new variant per attempt
-export function libraryTest(entry) {
-  return { ...libraryPreview(entry), locked: false };
+export function libraryTest(entry, lang = "ru") {
+  return { ...libraryPreview(entry, lang), locked: false };
 }
 
-export function libraryPreview(entry) {
+export function libraryPreview(entry, lang = "ru") {
   // a stable preview (fixed seeds) for the «Готовые листы» thumbnails
-  return normalizeTest({ id: `lib:${entry.id}`, title: entry.title, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b, i) => normalizeBlock({ ...b, id: `lib${i}`, seed: 1000 + i })) });
+  return normalizeTest({ id: `lib:${entry.id}`, title: sheetText(lang, entry.title), lang, ...(entry.format ? { format: entry.format } : {}), blocks: entry.blocks.map((b, i) => normalizeBlock({ ...b, id: `lib${i}`, seed: 1000 + i })) });
 }
 
 function readLocal() {

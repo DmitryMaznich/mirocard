@@ -1,8 +1,9 @@
 import { shuffle } from "@/shared/utils/shuffle";
 import { generateLetterTasks } from "../../../handwriting/letters/lettersEngine.js";
-import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY } from "../../../handwriting/dictationAudio.js";
+import { letterDictationKey, wordDictationKey, textDictationKey, textSentenceDictationKey, splitIntoSentences, splitSentenceAtCommas, textChunkDictationKey, punctuationDictationKey, syllableDictationKey, CAPITAL_CUE_KEY, sentenceDictationKey, sentenceStories, sentenceUnits } from "../../../handwriting/dictationAudio.js";
 import { cardLetters, topicAlphabet } from "./alphabet.js";
 import { buildGlyphMap } from "./pageTask.js";
+import { selectByTags } from "@/shared/utils/tagFilter";
 import { deckLanguages, languageView, pickLanguage, pickStyle } from "./languages.js";
 
 // `propis2`. The constructor is the topic's home screen (src/features/propis2), its session only hands the renderer one "page" task.
@@ -33,7 +34,7 @@ function generateTasksOf(mode, topicRecord, sessionSize, sessionParams) {
       ? generateLetterTasks("match_pair", letters, sessionSize, sessionParams ?? {})
       : generateLetterTasks("sort_case", letters);
   }
-  if (mode?.type === "dictation") return [dictationTask(topicRecord, sessionParams)];
+  if (mode?.type === "dictation") return [dictationTask(topicRecord, sessionParams, mode)];
   return [{
     id: "propis2_page",
     type: "page",
@@ -45,8 +46,12 @@ function generateTasksOf(mode, topicRecord, sessionSize, sessionParams) {
 
 // As `propis` builds it (propis/engine.js): a random set of items, letters / words / texts (a text dictated sentence by sentence),
 // never the same letter twice in a row (А then а); the audio keys are the same recordings.
-function dictationTask(topicRecord, sessionParams) {
-  const level = sessionParams?.level ?? "letters";
+function dictationTask(topicRecord, sessionParams, mode) {
+  // a level the deck switched off (`disabledValues`: «Тексты» since deck 0.8.3, 2026-12-11 — words first) falls back to the default,
+  // as the settings screen shows it, even when it was saved before
+  const levelDef = mode?.params?.level;
+  const asked = sessionParams?.level ?? levelDef?.default ?? "letters";
+  const level = levelDef?.disabledValues?.includes(asked) ? (levelDef.default ?? "letters") : asked;
   const repeatLimit = sessionParams?.unlimitedRepeats ? null : (sessionParams?.repeatLimit ?? 3);
   const videoRewardEnabled = Boolean(sessionParams?.videoRewardEnabled);
   const punctuation = Boolean(sessionParams?.punctuation);
@@ -54,7 +59,16 @@ function dictationTask(topicRecord, sessionParams) {
   // «Повтор по слогам» (param `syllables`, on by default): only for words
   const syllablesOn = level === "words" && sessionParams?.syllables !== false;
   if (level === "words") {
-    pool = (topicRecord?.words ?? []).map((w) => ({ key: wordDictationKey(w), display: w.word, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
+    // the tag cloud (`wordTags`, 2026-12-11): only the words of the picked tags; fewer words than «Максимум в диктанте» — a shorter dictation
+    // minus the words taken out by hand, plus the words added by hand («Слова»: `wordExcluded`, `wordIncluded`, kept whatever the tags are)
+    const words = selectByTags(topicRecord?.words ?? [], mode?.params?.wordTags?.groups, sessionParams?.wordTags ?? null, sessionParams?.wordExcluded, sessionParams?.wordIncluded);
+    pool = words.map((w) => ({ key: wordDictationKey(w), display: w.word, ...(syllablesOn ? { syllableAudio: syllableAudio(w) } : {}) }));
+  } else if (level === "sentences") {
+    // by story (2026-12-18): the stories in random order, a story's sentences in their own; a standalone sentence is a story of one.
+    // «Истории» in the settings (`sentenceStoriesExcluded`) takes whole stories out; «Максимум в диктанте» may end a story halfway.
+    const out = new Set(sessionParams?.sentenceStoriesExcluded ?? []);
+    const blocks = sentenceStories(topicRecord?.sentences).filter((st) => !out.has(st.id)).flatMap((st) => (st.standalone ? st.sentences.map((x) => [x]) : [st.sentences]));
+    pool = shuffle(blocks).flat().map((s) => ({ key: sentenceDictationKey(s), display: s.text, units: sentenceUnits(s.text, topicRecord?.words ?? []) }));
   } else if (level === "texts") {
     pool = (topicRecord?.texts ?? []).map((t) => ({
       key: textDictationKey(t),
@@ -64,8 +78,18 @@ function dictationTask(topicRecord, sessionParams) {
   } else {
     pool = cardLetters(deckLetters(topicRecord)).map((label) => ({ key: letterDictationKey({ label }), display: label }));
   }
-  const itemCount = Math.max(1, Math.min(sessionParams?.itemCount ?? 10, pool.length || 1));
-  const items = noAdjacentRepeats(shuffle(pool).slice(0, itemCount), (item) => (item.display ?? "").toLowerCase());
+  const max = Math.max(1, sessionParams?.itemCount ?? 10);
+  const items = level === "sentences" ? pool.slice(0, max) : noAdjacentRepeats(shuffle(pool).slice(0, max), (item) => (item.display ?? "").toLowerCase());
+  if (level === "sentences") {
+    sentenceAudio(items, {
+      byWords: sessionParams?.sentenceByWords !== false,
+      reread: sessionParams?.sentenceReread !== false,
+      perLetterMs: WRITE_TIME_PER_LETTER_MS[sessionParams?.writeTime] ?? WRITE_TIME_PER_LETTER_MS.normal,
+      punctuation,
+      capitalCue: Boolean(sessionParams?.capitalCue),
+    });
+    return { type: "dictation", level, items, repeatLimit, videoRewardEnabled, signsVoiced: punctuation, syllablesOn: false, capitalCue: Boolean(sessionParams?.capitalCue) };
+  }
   if (punctuation) voiceSigns(items, level);
   // «Говорить „с заглавной буквы“» (param `capitalCue`, off by default, 2026-12-06): before a word that starts with a capital the voice
   // says «С заглавной буквы.»; no cue means lowercase (owner: only the capital is announced, there is no «со строчной» clip). Words only:
@@ -129,6 +153,42 @@ function cueCapitals(items) {
     const first = item.display?.[0] ?? "";
     if (first === first.toLowerCase()) continue; // lowercase or not a letter
     item.audio = [{ key: CAPITAL_CUE_KEY, pauseAfterMs: CUE_GAP_MS }, ...(item.audio ?? [{ key: item.key, pauseAfterMs: 0 }])];
+  }
+}
+
+// «Предложения» (2026-12-18, docs/mockups/propis2-dictation-sentences-2026-12-17): the sentence whole, a short pause, then unit by unit
+// (a word, or a one-letter preposition with its word — sentenceUnits) with a pause to write it: 1 s plus «Пауза на запись слова» per
+// letter; the voiced signs where the sentence has them (a comma after its word's pause, the end sign last); then the sentence whole again.
+// Each clip carries `unit` (the tile that sounds) or `whole`. `unitAudio[i]`: what a tap on tile i plays. A name inside the sentence gets
+// «С заглавной буквы» when the cue is on — not the first word: every sentence starts with a capital.
+const WRITE_TIME_PER_LETTER_MS = { short: 500, normal: 700, long: 1000 };
+const WORD_WRITE_BASE_MS = 1000;
+const BEFORE_WORDS_MS = 900;
+function sentenceAudio(items, { byWords, reread, perLetterMs, punctuation, capitalCue }) {
+  for (const item of items) {
+    const units = item.units ?? [];
+    const letters = (u) => u.words.reduce((n, w) => n + w.length, 0);
+    const cued = (u, i) => capitalCue && i > 0 && /^[A-ZА-ЯЁ]/.test(u.words[0]);
+    item.unitAudio = units.map((u, i) => [...(cued(u, i) ? [{ key: CAPITAL_CUE_KEY, pauseAfterMs: CUE_GAP_MS, unit: i }] : []), { key: u.key, pauseAfterMs: 0, unit: i }]);
+    const end = item.display.trim().slice(-1);
+    const endSign = { key: punctuationDictationKey(punctuationDictationKey(end) ? end : "."), pauseAfterMs: SIGN_PAUSE_MS, sign: true };
+    const audio = [];
+    if (byWords) {
+      audio.push({ key: item.key, pauseAfterMs: BEFORE_WORDS_MS, whole: true });
+      units.forEach((u, i) => {
+        const [cue, word] = item.unitAudio[i].length > 1 ? item.unitAudio[i] : [null, item.unitAudio[i][0]];
+        if (cue) audio.push(cue);
+        audio.push({ ...word, pauseAfterMs: WORD_WRITE_BASE_MS + perLetterMs * letters(u) });
+        if (punctuation && u.comma) audio.push({ key: punctuationDictationKey(","), pauseAfterMs: COMMA_PAUSE_MS, unit: i });
+      });
+      if (punctuation) audio.push(endSign);
+    } else {
+      // no word by word: the sentence, then the time to write all of it
+      audio.push({ key: item.key, pauseAfterMs: WORD_WRITE_BASE_MS + perLetterMs * units.reduce((n, u) => n + letters(u), 0), whole: true });
+      if (punctuation) audio.push(endSign);
+    }
+    if (reread) audio.push({ key: item.key, pauseAfterMs: 0, whole: true });
+    item.audio = audio;
   }
 }
 

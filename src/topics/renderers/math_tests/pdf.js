@@ -1,8 +1,9 @@
-// «Контрольные по математике» → a vector PDF: every page drawn from layout.js's shapes (the same
+// «Листы по математике» → a vector PDF: every page drawn from layout.js's shapes (the same
 // the screen draws), text as Nunito outlines (digits as Primo's) (the app's printLettersPdf.js — no font embedded),
 // then svg2pdf. With `answers` a copy of the pages with every box filled in follows, for the adult.
 import { svgPagesToPdf, outlineText } from "@/features/printLetters/printLettersPdf";
 import { layoutTest, pagePrimitives } from "./layout.js";
+import { localeFor } from "../../../shared/i18n/uiLanguage.js";
 
 const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
@@ -41,6 +42,8 @@ export async function makeTestPdf(test, { answers = true, values = null, marks =
   return svgPagesToPdf(pages);
 }
 
-export function pdfFileName(title) {
-  return `${title || "Контрольная"} ${new Date().toLocaleDateString("ru-RU")}.pdf`.replace(/[\\/:*?"<>|]+/g, " ");
+// the file's name: the sheet's name (in the sheet's language) and today's date as the app's language writes it
+export function pdfFileName(title, language = "ru") {
+  return `${title || "PDF"} ${new Date().toLocaleDateString(localeFor(language))}.pdf`.replace(/[\\/:*?"<>|]+/g, " ");
 }
+

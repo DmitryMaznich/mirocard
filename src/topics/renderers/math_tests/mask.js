@@ -1,4 +1,4 @@
-// «Контрольные по математике», block «Пример» (`expr`): the example drawn as a mask, top to bottom, like a
+// «Листы по математике», block «Пример» (`expr`): the example drawn as a mask, top to bottom, like a
 // column in a notebook (owner, 2026-11-30; the prototype is docs/mockups/math-tests-constructor-2026-11-30/).
 // It replaces the separate kinds «Пример в одно действие», «Найди неизвестное», «Поставь знак», «Цепочка»
 // and «Сравни…»: they are ready masks (MASK_PRESETS).
@@ -9,7 +9,18 @@
 //       { k: "any" }            any digit; 0 never leads a number (and a one-place number is never 0)
 //       { k: "all" }            «0–9»: any digit, the 0 too, even in front (305 = 300 + 0 + 5)
 //       { k: "d", d, f }        the digit d; f "ge" / "le" makes it a bound (≥ d / ≤ d)
-//       { k: "opt" }            «или нет»: the highest place is there or not (7 and 47 on one sheet)
+//       { k: "opt", lo?, hi? }  «или нет»: the highest place is there or not (7 and 47 on one sheet); when there,
+//                               its digit is lo…hi (1…9 if not given)
+//       { k: "r", lo, hi }      a digit from lo to hi — the editor's two-thumb bar (owner, 2026-12-12); the lead place
+//                               of a longer number never 0, a one-place number may be 0 when lo is 0 (5 + 0, 7 − 7 = 0).
+//                               The editor writes «any» / «d» when the span is exactly that; «all» and «d» with f are
+//                               older masks, read as they always were
+//       { k: "ln", row, at, rel } a link (owner, 2026-12-18): the digit follows the digit of another number of the
+//                               mask — mask row `row`, place `at` counted from the units (0 = units, so a place
+//                               added in front keeps it) — by `rel`: "eq" the same, "m1"/"m2" 1/2 less, "p1"/"p2"
+//                               1/2 more, "to10" the two make 10. No chains: the source is never a link itself.
+//                               An example where the rule can't hold (15: 1 − 1 = 0 in front) is not taken. Older code
+//                               reads an unknown cell as «any» — a sheet with links stays a sheet without them
 //     { t: "sign", s, rg }      s: "+" "−" "±" (an action, ± — either) or "=" "≶" (a relation, one per example);
 //                               rg — «через десяток» of an action: "none" | "with" | "any"
 //   seeks — indexes of the rows the child writes (windows). A number window keeps its cells: they are the
@@ -18,6 +29,7 @@
 // A number is never 0 unless its cells allow it on purpose (a fixed 0 in the units, or «0–9» everywhere).
 import { makeRng } from "../addition_subtraction/worksheet/sections.js";
 import { columnItem } from "./column.js";
+import { translateUi } from "../../../shared/i18n/uiLanguage.js";
 
 // relations: «=»; «≶» — the child puts > < or =; «>» «<» — the sign is given, the child writes a number that
 // makes it true (7 > ☐: any smaller number counts)
@@ -30,9 +42,26 @@ export const REGROUP = ["none", "with", "any"];
 
 export const cAny = () => ({ k: "any" });
 export const cAll = () => ({ k: "all" });
-export const cOpt = () => ({ k: "opt" });
+export const cOpt = (lo = 1, hi = 9) => (lo === 1 && hi === 9 ? { k: "opt" } : { k: "opt", lo, hi });
+export const cRange = (lo, hi) => ({ k: "r", lo, hi });
 export const cDig = (d, f = null) => ({ k: "d", d, f });
 export const num = (...cells) => ({ t: "num", cells });
+// a link's relation: "eq" the same, "to10" together they make 10, "p3" 3 more, "m3" 3 less (1…9; owner, 2026-12-18)
+export const cLink = (row, at, rel = "eq") => ({ k: "ln", row, at, rel });
+export function relParts(rel) {
+  if (rel === "eq" || rel === "to10") return { op: rel, n: 0 };
+  const x = /^([pm])([1-9])$/.exec(rel ?? "");
+  return x ? { op: x[1] === "p" ? "+" : "−", n: Number(x[2]) } : null;
+}
+export const relOf = (op, n = 1) => (op === "+" ? `p${n}` : op === "−" ? `m${n}` : op);
+export const isLinkRel = (rel) => relParts(rel) !== null;
+// the digit a link asks for, given the source's digit; null when there is none (7 − 9 below 0, 10 − 0)
+export function linkDigit(rel, d) {
+  const r = relParts(rel);
+  if (!r) return null;
+  const v = r.op === "eq" ? d : r.op === "to10" ? 10 - d : r.op === "+" ? d + r.n : d - r.n;
+  return Number.isInteger(v) && v >= 0 && v <= 9 ? v : null;
+}
 export const sign = (s, rg = "any") => ({ t: "sign", s, ...(ACT.has(s) ? { rg } : {}) });
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -41,9 +70,61 @@ const digitsOf = (v) => String(Math.max(0, Math.floor(v))).length;
 // ───────────── normalize ─────────────
 function normCell(c, lead) {
   if (c?.k === "all") return cAll();
-  if (c?.k === "opt" && lead) return cOpt();
+  if (c?.k === "ln" && Number.isInteger(c.row) && Number.isInteger(c.at) && c.at >= 0 && isLinkRel(c.rel)) return cLink(c.row, c.at, c.rel);
+  const okD = (d) => Number.isInteger(d) && d >= 0 && d <= 9;
+  if (c?.k === "opt" && lead) return okD(c.lo) && okD(c.hi) && c.lo >= 1 && c.lo <= c.hi ? cOpt(c.lo, c.hi) : cOpt();
+  if (c?.k === "r" && okD(c.lo) && okD(c.hi) && c.lo <= c.hi) {
+    const lo = lead ? Math.max(1, c.lo) : c.lo;
+    return lo <= c.hi ? cRange(lo, c.hi) : cAny();
+  }
   if (c?.k === "d" && Number.isInteger(c.d) && c.d >= 0 && c.d <= 9) return cDig(c.d, c.f === "ge" || c.f === "le" ? c.f : null);
   return cAny();
+}
+// ── coordinates (owner, 2026-12-18): numbers are lettered A, B, C … top down, places numbered 1, 2, 3 … from
+// the units; adding a lead place or a number at the bottom renames nothing. «B2» — the tens of number B.
+export function rowLetter(rows, row) {
+  const n = rows.slice(0, row + 1).filter((r) => r.t === "num").length;
+  return n ? String.fromCharCode(64 + n) : "?";
+}
+export const cellName = (rows, row, at) => `${rowLetter(rows, row)}${at + 1}`;
+function rowOfLetter(rows, letter) {
+  const want = letter.charCodeAt(0) - 64;
+  let n = 0;
+  for (let i = 0; i < rows.length; i++) if (rows[i].t === "num" && ++n === want) return i;
+  return -1;
+}
+// a link as a formula's right side: «A2», «A2 + 1», «A2 − 3», «10 − A2»
+export function linkFormula(rows, c) {
+  const r = relParts(c.rel);
+  const src = cellName(rows, c.row, c.at);
+  if (!r || r.op === "eq") return src;
+  return r.op === "to10" ? `10 − ${src}` : `${src} ${r.op} ${r.n}`;
+}
+// the right side typed by an adult → a link cell for the cell of row `i`, or { err, name }
+export function parseFormula(text, rows, i) {
+  const t = String(text ?? "").toUpperCase().replace(/[\s=]/g, "").replace(/[-–—]/g, "−").replace(/[АВС]/g, (x) => ({ А: "A", В: "B", С: "C" })[x]);
+  let x = /^([A-Z])([1-9])$/.exec(t), rel = "eq";
+  if (!x && (x = /^([A-Z])([1-9])([+−])(\d+)$/.exec(t))) {
+    const n = Number(x[4]);
+    if (n > 9) return { err: "big" };
+    rel = n === 0 ? "eq" : relOf(x[3], n);
+  } else if (!x && (x = /^10−([A-Z])([1-9])$/.exec(t))) rel = "to10";
+  if (!x) return { err: "bad" };
+  const name = `${x[1]}${x[2]}`;
+  const row = rowOfLetter(rows, x[1]);
+  const at = Number(x[2]) - 1;
+  if (row < 0 || at >= rows[row].cells.length) return { err: "none", name };
+  if (row === i) return { err: "own", name };
+  if (rows[row].cells[rows[row].cells.length - 1 - at].k === "ln") return { err: "chain", name };
+  return { cell: cLink(row, at, rel) };
+}
+
+// the source cell of a link in `rows` (number row `i` holds it), or null when it can't be one
+export function linkSource(rows, i, c) {
+  const src = rows[c.row];
+  if (c.row === i || src?.t !== "num" || c.at >= src.cells.length) return null;
+  const sc = src.cells[src.cells.length - 1 - c.at];
+  return sc && sc.k !== "ln" ? sc : null;
 }
 export function normalizeMask(m) {
   const src = Array.isArray(m?.rows) && m.rows.length ? m.rows : [num(cAny()), sign("+"), num(cAny()), sign("="), num(cOpt(), cAny())];
@@ -63,6 +144,11 @@ export function normalizeMask(m) {
   }
   while (rows.length && rows[rows.length - 1].t === "sign") rows.pop();
   if (!rows.length) rows.push(num(cAny()));
+  // a link whose source is gone (its number or place removed), is its own number, or is a link itself → «any»
+  rows.forEach((r, i) => {
+    if (r.t !== "num") return;
+    r.cells = r.cells.map((c) => (c.k !== "ln" || linkSource(rows, i, c) ? c : cAny()));
+  });
   const mask = { rows, seeks: Array.isArray(m?.seeks) ? [...new Set(m.seeks.filter(Number.isInteger))].sort((a, b) => a - b) : [] };
   return fixSeeks(mask);
 }
@@ -116,8 +202,10 @@ function terms(m) {
 
 // ───────────── numbers of a row ─────────────
 function cellDigits(c, lead, single) {
-  if (c.k === "opt") return [null, ...range(1, 9)];
+  if (c.k === "opt") return [null, ...range(c.lo ?? 1, c.hi ?? 9)];
+  if (c.k === "r") return range(lead ? Math.max(1, c.lo) : c.lo, c.hi);
   if (c.k === "all") return range(0, 9);
+  if (c.k === "ln") return range(lead || single ? 1 : 0, 9); // any digit here; the link is checked on the example
   let ds = c.k === "any" ? range(0, 9) : c.f === "le" ? range(0, c.d) : c.f === "ge" ? range(c.d, 9) : [c.d];
   if (c.k === "any" || c.f) ds = ds.filter((d) => d !== 0 || !(lead || single));
   return ds;
@@ -136,11 +224,23 @@ export function rowValues(row) {
     acc = next;
   });
   const units = row.cells[n - 1];
-  const zeroOk = (units.k === "d" && units.d === 0 && !units.f) || row.cells.every((c) => c.k === "all" || (c.k === "d" && c.d === 0 && !c.f));
+  const zeroOk = (units.k === "d" && units.d === 0 && !units.f) || row.cells.every((c) => c.k === "all" || (c.k === "r" && c.lo === 0) || (c.k === "d" && c.d === 0 && !c.f));
   const out = [...new Set(acc)].filter((v) => v > 0 || zeroOk).sort((a, b) => a - b);
   if (valCache.size > 500) valCache.clear();
   valCache.set(key, out);
   return out;
+}
+
+// the editor's bar: the digits a cell takes as [lo, hi] (whatever kind it is stored as), and back
+export function cellSpan(c, lead, single) {
+  const ds = cellDigits(c, lead, single).filter((d) => d !== null);
+  return ds.length ? [ds[0], ds[ds.length - 1]] : [lead || single ? 1 : 0, 9];
+}
+export function cellOfSpan(lo, hi, lead, single, opt = false) {
+  if (opt) return cOpt(lo, hi);
+  if (lo === hi) return cDig(lo);
+  if (lo === (lead || single ? 1 : 0) && hi === 9) return cAny();
+  return cRange(lo, hi);
 }
 
 // with «=»: the range each number can take given the others — how many places it may have
@@ -165,6 +265,38 @@ export function limits(m) {
 }
 export const maxPlaces = (lim, i) => (lim[i] ? digitsOf(lim[i][1]) : MAX_PLACES);
 
+// «добавить разряд» at number `i` (owner, 2026-12-09): the rows with one more place in front, or null when it can't be.
+// A place the other numbers leave no room for (two-digit + two-digit = a two-place answer: no three-digit first
+// number) makes another number grow with it — the answer first — by one place, then two; that number's new lead
+// place is «или нет», so the example may stay as small as before. Null when nothing makes it fit.
+export function growRows(m, i) {
+  const copy = (rows) => rows.map((r) => (r.t === "num" ? { ...r, cells: r.cells.map((c) => ({ ...c })) } : { ...r }));
+  const fits = (rows) => {
+    const next = fixSeeks(normalizeMask({ rows, seeks: m.seeks }));
+    const lim = limits(next);
+    return next.rows.every((r, k) => r.t !== "num" || r.cells.length <= maxPlaces(lim, k));
+  };
+  if (m.rows[i]?.t !== "num" || m.rows[i].cells.length >= MAX_PLACES) return null;
+  const base = copy(m.rows);
+  base[i].cells.unshift(cAny());
+  if (fits(base)) return base;
+  const rel = relIndex(m);
+  const others = m.rows.map((r, k) => k).filter((k) => k !== i && m.rows[k].t === "num")
+    .sort((a, b) => (b > rel) - (a > rel)); // the numbers after «=» first: the answer
+  for (const j of others) {
+    let rows = base;
+    for (let step = 0; step < 2; step += 1) {
+      if (rows[j].cells.length >= MAX_PLACES) break;
+      rows = copy(rows);
+      const cells = rows[j].cells;
+      if (cells[0]?.k === "opt") cells[0] = cAny();
+      cells.unshift(cOpt());
+      if (fits(rows)) return rows;
+    }
+  }
+  return null;
+}
+
 // ───────────── forms of writing ─────────────
 export function columnOk(m) {
   return relSign(m) === "=" && m.rows.length === 5 && ACT.has(m.rows[1].s) && m.rows[3].s === "=" && m.seeks.length === 1 && m.seeks[0] === 4;
@@ -175,9 +307,9 @@ export function chainOk(m) {
 }
 export function formWhyNot(m) {
   return {
-    line: relSign(m) ? "" : "Нужен знак «=» или «≶»",
-    chain: chainOk(m) ? "" : "Цепочкой — несколько действий подряд и ищем ответ: «5 + 3 − 2 = ☐»",
-    column: columnOk(m) ? "" : "Столбиком — одно действие и ищем ответ: «47 + 38 = ☐»",
+    line: relSign(m) ? "" : translateUi("mathTests.mask.whyLine"),
+    chain: chainOk(m) ? "" : translateUi("mathTests.mask.whyChain"),
+    column: columnOk(m) ? "" : translateUi("mathTests.mask.whyColumn"),
   };
 }
 export const formOf = (m, form) => (FORMS.includes(form) && !formWhyNot(m)[form] ? form : "line");
@@ -209,19 +341,50 @@ function side(m, from, to, nums, ops) {
   return { v, list: idx.map((i) => nums[i]), o, rg };
 }
 
+// ── links ──
+const digitAt = (v, at) => (v >= 10 ** at || at === 0 ? Math.floor(v / 10 ** at) % 10 : null);
+function linksOf(m) {
+  const out = [];
+  m.rows.forEach((r, i) => {
+    if (r.t !== "num") return;
+    r.cells.forEach((c, j) => { if (c.k === "ln") out.push({ row: i, at: r.cells.length - 1 - j, src: c.row, srcAt: c.at, rel: c.rel }); });
+  });
+  return out;
+}
+// the linked digits of the numbers drawn at random (not the one worked out) set from their sources; false when
+// a number can't be made (its lead would be 0, a source place is missing)
+function putLinks(m, links, nums, sol) {
+  for (const l of links) {
+    if (l.row === sol || l.src === sol) continue;
+    const d = digitAt(nums[l.src], l.srcAt);
+    const want = d === null ? null : linkDigit(l.rel, d);
+    if (want === null) return false;
+    const v = nums[l.row], have = digitAt(v, l.at);
+    if (have === null) return false;
+    nums[l.row] = v + (want - have) * 10 ** l.at;
+  }
+  for (const l of links) if (l.row !== sol && !rowValues(m.rows[l.row]).includes(nums[l.row])) return false;
+  return true;
+}
+const linksHold = (links, nums) => links.every((l) => {
+  const d = digitAt(nums[l.src], l.srcAt), have = digitAt(nums[l.row], l.at);
+  return d !== null && have !== null && linkDigit(l.rel, d) === have;
+});
+
 // `count` examples: [{ nums: {row: value}, ops: {row: "+"|"−"}, cmp: "<"|">"|"=" }]; `why` — when none
 export function generate(maskIn, count, seed) {
   const m = fixSeeks(maskIn);
   const rel = relSign(m);
-  if (!rel) return { items: [], why: "Добавьте знак «=» или «≶» — без него пример не закончен." };
+  if (!rel) return { items: [], why: translateUi("mathTests.mask.whyNoRel") };
   const r = relIndex(m), last = m.rows.length - 1;
-  if (r === 0 || r === last) return { items: [], why: "Знаку отношения нужны обе части." };
-  for (const row of m.rows) if (row.t === "num" && !rowValues(row).length) return { items: [], why: "У какого-то числа нет ни одного значения — проверьте клетки." };
+  if (r === 0 || r === last) return { items: [], why: translateUi("mathTests.mask.whyRelSides") };
+  for (const row of m.rows) if (row.t === "num" && !rowValues(row).length) return { items: [], why: translateUi("mathTests.mask.whyNoValues") };
   const rng = makeRng(seed ?? 1);
   const pick = (a) => a[Math.floor(rng() * a.length)];
   const sol = solvedIndex(m);
   const seen = new Set(), items = [];
   const T = rel === "=" ? terms(m) : [];
+  const links = linksOf(m);
   // «±» alternates + and − from example to example (a check shouldn't come out all minus by chance);
   // when the turn's sign gives nothing for a while, either sign
   const flip = Math.floor(rng() * 2);
@@ -232,6 +395,7 @@ export function generate(maskIn, count, seed) {
       if (row.t === "sign") ops[i] = row.s !== "±" ? row.s : since < 300 ? ((items.length + i + flip) % 2 ? "+" : "−") : pick(["+", "−"]);
       else if (i !== sol) nums[i] = pick(rowValues(row));
     });
+    if (links.length && !putLinks(m, links, nums, sol)) continue;
     if (rel === "=") {
       let rest = 0, cx = 0;
       for (const t of T) {
@@ -245,6 +409,7 @@ export function generate(maskIn, count, seed) {
       if (!rowValues(m.rows[sol]).includes(x)) continue;
       nums[sol] = x;
     }
+    if (links.length && !linksHold(links, nums)) continue;
     const L = side(m, 0, r - 1, nums, ops), R = side(m, r + 1, last, nums, ops);
     if (L.v < 0 || R.v < 0) continue;
     if (!stepsOk(L.list, L.o, L.rg) || (R.o.length && !stepsOk(R.list, R.o, R.rg))) continue;
@@ -266,7 +431,21 @@ export function generate(maskIn, count, seed) {
     items.push({ nums, ops, cmp });
     since = 0;
   }
-  if (!items.length) return { items: [], why: "С такими клетками примеров нет — ослабьте какую-нибудь клетку." };
+  if (!items.length) {
+    // the cells are fine and «через десяток» is what rules every example out (owner, 2026-12-06: 47 + 3 = 50 under
+    // «без перехода» — a round answer is always a crossing): name the button, not «a cell»
+    const strict = m.rows.filter((row) => row.t === "sign" && ACT.has(row.s) && (row.rg ?? "any") !== "any");
+    if (strict.length) {
+      const loose = { ...m, rows: m.rows.map((row) => (row.t === "sign" && ACT.has(row.s) ? { ...row, rg: "any" } : row)) };
+      if (generate(loose, 1, seed).items.length) {
+        const none = strict.every((row) => row.rg === "none");
+        return { items: [], why: none
+          ? translateUi("mathTests.mask.whyNoneEmpty")
+          : translateUi("mathTests.mask.whyWithEmpty") };
+      }
+    }
+    return { items: [], why: translateUi("mathTests.mask.whyEmpty") };
+  }
   return { items, why: "" };
 }
 
@@ -347,13 +526,15 @@ export function eqHolds(eq, values) {
 export function buildMaskBlock(block) {
   const m = fixSeeks(normalizeMask(block.mask));
   const form = formOf(m, block.form);
-  const g = generate(m, block.count, block.seed);
+  // a worked example is one more of the same kind: generated with the rest, so its numbers are none of theirs
+  const g = generate(m, block.count + (block.worked ? 1 : 0), block.seed);
   let items = g.items.map((ex) => itemOf(m, form, ex));
+  const worked = block.worked && items.length > block.count ? items.pop() : null;
   // fewer fresh examples than asked: the sheet repeats them rather than coming out short
   if (items.length && items.length < block.count) items = Array.from({ length: block.count }, (_, k) => items[k % items.length]);
   const w = form === "line" ? windowWidth(m) : null;
-  const widest = Math.max(0, ...items.flatMap((it) => it.answers.filter((a) => typeof a === "number").map((a) => String(a).length)));
-  return { items, why: g.why, fresh: g.items.length, maxNumber: 10 ** Math.max(w ?? 1, widest, 1) - 1 };
+  const widest = Math.max(0, ...(worked ? [...items, worked] : items).flatMap((it) => it.answers.filter((a) => typeof a === "number").map((a) => String(a).length)));
+  return { items, worked, why: g.why, fresh: g.items.length - (worked ? 1 : 0), maxNumber: 10 ** Math.max(w ?? 1, widest, 1) - 1 };
 }
 
 // ───────────── ready masks («Типовые задачи») ─────────────
@@ -378,12 +559,12 @@ export const MASK_PRESETS = [
   { id: "cmp2", group: "compare", title: "Сравни два примера", sample: "4 + 6 ○ 8 + 2", mask: { rows: [num(cAny()), sign("±"), num(cAny()), sign("≶"), num(cAny()), sign("±"), num(cAny())], seeks: [3] } },
   // «Реши в столбик» as masks (2026-11-30): перенос / заём — the sign's «через десяток»; «новый разряд» — the answer's
   // cells (one more, «или нет» in front — it may come; as wide as the numbers — it never does)
-  { id: "col100", group: "column", title: "Столбик до 100", sample: "47 + 38 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
-  { id: "col100carry", group: "column", title: "Столбик с переносом и заёмом", sample: "56 − 29 столбиком", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
-  { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285 столбиком", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny(), cAny())], seeks: [4] } },
-  { id: "col0", group: "column", title: "Столбик с нулём", sample: "305 − 47 столбиком", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
-  { id: "place", group: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
-  { id: "place0", group: "place", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },
+  { id: "col100", group: "column", title: "Столбик до 100", sample: "47 + 38", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "col100carry", group: "column", title: "Столбик с переносом и заёмом", sample: "56 − 29", form: "column", mask: { rows: [num(cAny(), cAny()), sign("±", "with"), num(cAny(), cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] } },
+  { id: "col1000", group: "column", title: "Столбик до 1000", sample: "347 + 285", form: "column", mask: { rows: [num(cAny(), cAny(), cAny()), sign("±"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "col0", group: "column", title: "Столбик с нулём", sample: "305 − 47", form: "column", mask: { rows: [num(cAny(), cDig(0), cAny()), sign("−", "with"), num(cOpt(), cAny(), cAny()), sign("="), num(cOpt(), cAny(), cAny())], seeks: [4] } },
+  { id: "place", group: "place", title: "Разложи на разряды", sample: "385 = ☐ + ☐ + ☐", worked: true, mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAny(), cDig(0)), sign("+"), num(cAny())], seeks: [2, 4, 6] } },
+  { id: "place0", group: "place", title: "Разложи, с нулём", sample: "305 = ☐ + ☐ + ☐", worked: true, mask: { rows: [num(cAny(), cAny(), cAny()), sign("="), num(cAny(), cDig(0), cDig(0)), sign("+"), num(cAll(), cDig(0)), sign("+"), num(cAll())], seeks: [2, 4, 6] } },
 ];
 export const presetById = (id) => MASK_PRESETS.find((p) => p.id === id) ?? MASK_PRESETS[0];
 

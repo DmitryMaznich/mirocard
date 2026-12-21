@@ -1,6 +1,7 @@
 import { shuffle } from "@/shared/utils/shuffle";
 import { DOT_LAYOUTS } from "./dotLayout.js";
 import { REAL_LIFE_SCENES } from "./realLifeScenes.js";
+import { comparisonNumberInWords, lessonText } from "./lesson.js";
 
 const MAX_ATTEMPTS = 100;
 
@@ -187,6 +188,22 @@ function getFirstNumberRelation(left, right) {
 
 export function getVerdict(task) {
   const words = task.wordsVerdict;
+  const language = task.languageContext?.contentLanguage;
+  if (language && language !== "ru") {
+    const readsLeftToRight = ["compare_first_number", "compare_sign", "compare_draw_sign"].includes(task.type)
+      || (task.type === "compare_evaluate" && task.showLabels);
+    const equal = task.question === "equal" || task.left === task.right;
+    if (equal && !words) return `${task.left} = ${task.right}`;
+    const [left, right] = readsLeftToRight || equal
+      ? [task.left, task.right]
+      : task.question === "more"
+        ? [Math.max(task.left, task.right), Math.min(task.left, task.right)]
+        : [Math.min(task.left, task.right), Math.max(task.left, task.right)];
+    return lessonText(task, `verdict.${equal ? "equal" : getFirstNumberRelation(left, right)}`, {
+      left: words ? cap(comparisonNumberInWords(language, left)) : left,
+      right: words ? comparisonNumberInWords(language, right) : right,
+    });
+  }
 
   // The crocodile and the drawn sign stand between the two numbers, so the
   // phrase reads that record left to right: 3 < 7 is «3 меньше 7», never «7 больше 3».
@@ -295,7 +312,6 @@ function generateApplyGenerateTask(min, max, op, value, includeEqual, twoFit = f
     min,
     max,
     options,
-    promptText: op === "more" ? `Больше ${value}` : `Меньше ${value}`,
   };
 }
 
@@ -524,6 +540,46 @@ function* shuffledSceneCycle() {
   }
 }
 
+function localizeScene(task, direction, phrase, say) {
+  const sceneId = task.image.split("/").at(-1).replace(/\.jpg$/, "");
+  const group = sceneId.split("_")[0];
+  const item = say(`scene.item.${group}`);
+  const a = say(`scene.name.${sceneId}.${task.mirror ? "b" : "a"}`);
+  const b = say(`scene.name.${sceneId}.${task.mirror ? "a" : "b"}`);
+  const equal = task.correctAnswer === "equal";
+  const [winner, loser] = task.correctAnswer === "a" ? [a, b] : [b, a];
+  const mass = Boolean(task.containerPhrase);
+  const relation = equal ? "equal" : direction === "less" ? "less" : "more";
+  const verdictKind = mass && !(equal && phrase === "short") ? "mass." : "";
+  return {
+    ...task,
+    item,
+    nameANom: cap(a),
+    nameBNom: cap(b),
+    labelA: cap(a),
+    labelB: cap(b),
+    instruction: say(`scene.question.${mass ? "mass" : task.askKind}.${direction === "less" ? "less" : "more"}`, { item }),
+    verdictText: say(`scene.verdict.${verdictKind}${relation}.${phrase}`, {
+      a: cap(a), b, winner: cap(winner), loser, item,
+    }),
+  };
+}
+
+function localizeEnough(task, say) {
+  const key = `enough.${task.set}`;
+  const who = say(`${key}.who`);
+  const thing = say(`${key}.thing`);
+  const enoughQuestion = say(`${key}.prompt`);
+  return {
+    ...task,
+    enoughQuestion,
+    instruction: enoughQuestion,
+    matchHint: say(`${key}.match`),
+    whyQuestion: say(task.enough ? "enough.question.yes" : "enough.question.no", { thing }),
+    whyOptions: task.whyOptions.map(({ id }) => ({ id, label: say(`enough.reason.${id}`, { who, thing }) })),
+  };
+}
+
 // «Контрольная работа»: a sheet is one test. Not one level but a mix
 // of every step up to the chosen ceiling, so a test «до 100» still checks
 // numbers up to 10 and 20; the top range gets the most rows. Every sheet has
@@ -582,7 +638,23 @@ export function generateTestSheet(range, count) {
 }
 
 // sessionParams: { level?, question?: "more"|"less"|"mix", showEqual?: boolean, wordsVerdict?: boolean, visualMode?: "dots"|"dots_numbers"|"numbers"|"pairing", dotLayout?: "rows"|"scatter"|"lure" (compare_visual, dots views only), examplesCount?: number, showLabels?: boolean, taskType?: "generate"|"order", numbersCount?: number (3-5, "order" only), orderDirection?: "asc"|"desc" ("order" only), phrase?: "short"|"item"|"full" (compare_real_life), enough?: "off"|"on" (compare_real_life: «Всем хватает?» cards; old "check"/"answer" = on) }
-export function generateTasks(mode, cards, count = 20, sessionParams = {}) {
+export function generateTasks(mode, cards, count = 20, sessionParams = {}, context, pack) {
+  if (context && (context.contentLanguage !== pack?.language || context.packageId !== pack.packageId || context.contentVersion !== pack.version)) {
+    throw new Error("Explicit matching comparison content package required");
+  }
+  const tasks = generateComparisonTasks(mode, cards, count, sessionParams, pack);
+  if (!context) return tasks;
+  // Scene prompts and verdicts are already resolved on each task. Keep the
+  // scene bank out of the snapshots of several hundred queued tasks.
+  const keys = mode.type === "compare_real_life"
+    ? ["equal", "enough.character", "enough.object", "enough.because", "enough.why", "enough.check", "enough.yes", "enough.no"]
+    : mode.contentKeys;
+  const messages = Object.fromEntries(keys.map((key) => [key, pack.messages[key]]));
+  return tasks.map((task) => ({ ...task, languageContext: context, messages }));
+}
+
+function generateComparisonTasks(mode, cards, count, sessionParams, pack) {
+  const say = (key, values) => lessonText(pack, key, values);
   if (!cards.length) return [];
 
   if (mode.type === "compare_real_life") {
@@ -595,11 +667,16 @@ export function generateTasks(mode, cards, count = 20, sessionParams = {}) {
     const enoughCycle = normalizeEnoughOption(sessionParams.enough) === "on" ? enoughTaskCycle(card.conceptId) : null;
     const tasks = [];
     for (let i = 0; i < count; i++) {
-      if (enoughCycle && i % 2 === 1) { tasks.push(enoughCycle.next().value); continue; }
+      if (enoughCycle && i % 2 === 1) {
+        const task = enoughCycle.next().value;
+        tasks.push(pack && pack.language !== "ru" ? localizeEnough(task, say) : task);
+        continue;
+      }
       const askDirection = questionMode === "mix" ? (Math.random() < 0.5 ? "more" : "less") : questionMode;
       // Half of the showings are mirrored — always on, nothing to set.
       const t = realLifeTaskFromScene(cycle.next().value, askDirection, { mirror: Math.random() < 0.5, phrase });
-      tasks.push({ type: mode.type, conceptId: card.conceptId, allowEqual: true, ...t });
+      tasks.push({ type: mode.type, conceptId: card.conceptId, allowEqual: true,
+        ...(pack && pack.language !== "ru" ? localizeScene(t, askDirection, phrase, say) : t) });
     }
     return tasks;
   }
@@ -616,9 +693,7 @@ export function generateTasks(mode, cards, count = 20, sessionParams = {}) {
 
     // The staircase's own box sizes (small→large or large→small) already
     // show which end is which — no "от меньшего/большего" suffix needed.
-    const instruction = applyTaskType === "order"
-      ? "Расставь числа по порядку"
-      : "Выбери число";
+    const instruction = say(applyTaskType === "order" ? "apply.order" : "apply.choose");
     const orderDirection = sessionParams.orderDirection === "desc" ? "desc" : "asc";
     const comboCycle = applyTaskType === "order" ? null : shuffledApplyComboCycle(min, max);
 
@@ -630,6 +705,7 @@ export function generateTasks(mode, cards, count = 20, sessionParams = {}) {
       } else {
         const { op, value, includeEqual } = comboCycle.next().value;
         base = generateApplyGenerateTask(min, max, op, value, includeEqual, i % 3 === 2);
+        base.promptText = say(`apply.${op}`, { value });
       }
       tasks.push({ type: mode.type, conceptId: card.conceptId, instruction, ...base });
     }
@@ -649,7 +725,7 @@ export function generateTasks(mode, cards, count = 20, sessionParams = {}) {
       items: generateTestSheet(range, examples),
       conceptId: card.conceptId,
       style: sessionParams.style ?? "sign",
-      instruction: "Поставь правильный знак между числами",
+      instruction: say("evaluate.prompt"),
       isTest: true,
     }));
   }
@@ -686,27 +762,19 @@ export function generateTasks(mode, cards, count = 20, sessionParams = {}) {
 
   function taskInstruction(q) {
     if (isVerbal) {
-      void q;
-      return "Сравни первое число со вторым:";
+      return say("first.prompt");
     }
     if (isEvaluate) {
-      return "Поставь правильный знак между числами";
+      return say("evaluate.prompt");
     }
     if (mode.type === "compare_draw_sign") {
-      // The sign to draw is fully determined by left vs right — "Что учим"
-      // (more/less/mix) has no effect here, so don't derive an instruction
-      // from it. Falls through to mode.ui.instruction in the renderer.
-      return null;
+      return pack ? say("draw.prompt") : null;
     }
     const baseQ = q === "equal" ? (question === "less" ? "less" : "more") : q;
-    const verb  = baseQ === "more" ? "больше" : "меньше";
     if (mode.type === "compare_sign") {
-      return baseQ === "more" ? "Нажми на большее число" : "Нажми на меньшее число";
+      return say(`croc.${baseQ}`);
     }
-    if (visualMode === "numbers") return baseQ === "more" ? "Какое число больше?" : "Какое число меньше?";
-    if (visualMode === "pairing") return `Раздели точки на пары, потом покажи, где ${verb}`;
-    if (visualMode === "dots") return `Где ${verb} точек?`;
-    return `Где ${verb}?`;
+    return say(`visual.${VISUAL_MODES.some(({ value }) => value === visualMode) ? visualMode : "dots_numbers"}.${baseQ}`);
   }
 
   const totalPairs  = examplesCount > 1 ? count * examplesCount : count;
@@ -742,7 +810,7 @@ export function generateTasks(mode, cards, count = 20, sessionParams = {}) {
           : question;
 
     const equalHint = showEqual
-      ? (visualMode === "numbers" ? "Если числа одинаковые — нажми жёлтый квадрат" : "Если поровну — нажми на жёлтый квадрат")
+      ? say(visualMode === "numbers" ? "visual.equal.numbers" : "visual.equal.dots")
       : null;
 
     // Level 5: after a mistake the renderer shows both numbers by places
@@ -762,7 +830,7 @@ export function generateTasks(mode, cards, count = 20, sessionParams = {}) {
   if ((isFirstNumber || isEvaluate) && examplesCount > 1) {
     const shuffled = shuffle(tasks);
     const batches  = [];
-    const batchInstruction = isVerbal ? "Сравни первое число со вторым:" : "Поставь правильный знак между числами";
+    const batchInstruction = say(isVerbal ? "first.prompt" : "evaluate.prompt");
     for (let i = 0; i + examplesCount <= shuffled.length; i += examplesCount) {
       batches.push({
         type: mode.type,

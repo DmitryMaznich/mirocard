@@ -1,0 +1,102 @@
+/* Общие стили для прототипов первого экрана (hero-a-try.html, hero-b-two-screens.html) */
+:root{
+  --paper:#f6f2e9;
+  --paper-2:#efe9dc;
+  --ink:#1d2a44;
+  --ink-soft:#4d5874;
+  --pencil:#858a94;
+  --pen:#2546a8;
+  --pen-soft:#e3e9f8;
+  --ok:#2f8a57;
+  --ok-soft:#dff2e6;
+  --warn:#d2512f;
+  --marker:#ffe9a0;
+  --grid:#dde6f2;
+  --bezel:#1b1f29;
+  --hand:"Caveat",cursive;
+  --serif:"Literata",Georgia,serif;
+  --sans:"Golos Text",system-ui,sans-serif;
+  --gutter:clamp(16px,4vw,56px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--gutter)}
+
+/* плашка прототипа */
+.proto-bar{background:var(--ink);color:#e6eaf4;font:500 13px/1.4 var(--sans);text-align:center;padding:8px 16px}
+.proto-bar a{color:var(--marker)}
+
+/* шапка */
+.top{padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:68px}
+.top__logo img{height:26px;width:auto}
+.top nav{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.top nav a{color:var(--ink-soft);text-decoration:none}
+.top nav a:hover{color:var(--pen)}
+.lang{display:flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;margin-left:8px}
+.lang button{border:0;background:transparent;padding:6px 11px;font:600 13px/1 var(--sans);letter-spacing:.04em;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.top__login{font:600 15px var(--sans);color:var(--ink);text-decoration:none}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 17px/1 var(--sans);text-decoration:none;color:#fff;background:var(--pen);padding:16px 24px;border-radius:10px;border:2px solid var(--pen);box-shadow:3px 3px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease;cursor:pointer}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn--ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+
+/* текст первого экрана */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 13px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--pencil);margin:0 0 18px}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--pencil)}
+h1{font:700 clamp(34px,3.9vw,54px)/1.08 var(--serif);letter-spacing:-.015em;margin:0 0 20px}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--marker) 62%)}
+.sub{font-size:clamp(17px,1.5vw,20px);color:var(--ink-soft);max-width:34em;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:22px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-soft)}
+.facts li{display:flex;align-items:center;gap:7px}
+.facts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pen)}
+
+/* рукописная пометка отца */
+.note{font:600 25px/1.1 var(--hand);color:var(--pen)}
+.note svg{display:block;stroke:var(--pen);fill:none;stroke-width:2;stroke-linecap:round}
+
+/* рамки устройств */
+.device{position:relative;background:var(--bezel);border-radius:34px;padding:14px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 30px 60px -20px rgba(29,42,68,.35)}
+.device__screen{position:relative;overflow:hidden;border-radius:22px;background:#fff;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.device--phone{border-radius:30px;padding:10px}
+.device--phone .device__screen{border-radius:22px}
+
+/* общая карточка числа (как в теме «Сравнение») */
+.numcard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border:2px solid #dcdfe6;border-radius:18px;box-shadow:0 4px 0 #dcdfe6;font:800 clamp(40px,5vw,64px)/1 var(--sans);color:#111;cursor:pointer;transition:transform .15s ease,border-color .15s,box-shadow .15s,background .15s}
+.numcard:hover{transform:translateY(-2px)}
+.numcard:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.numcard.is-ok{border-color:var(--ok);box-shadow:0 4px 0 var(--ok);background:var(--ok-soft)}
+.numcard.is-no{animation:shake .35s ease}
+.dots{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,9px);gap:5px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--pen);opacity:0;transform:scale(.4);transition:opacity .25s,transform .25s}
+.show-dots .dots i{opacity:1;transform:none}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* награда */
+.reward{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.94);text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.reward.is-on{opacity:1;pointer-events:auto}
+.stars{display:flex;gap:6px;font-size:30px}
+.stars span{display:inline-block;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.reward.is-on .stars span{transform:scale(1)}
+.reward.is-on .stars span:nth-child(2){transition-delay:.1s}
+.reward.is-on .stars span:nth-child(3){transition-delay:.2s}
+.reward__title{font:800 20px/1.2 var(--sans);margin:0}
+.video{width:min(100%,260px);aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#2a3b6b,#5b3d7a);position:relative;display:grid;place-items:center;overflow:hidden}
+.video::after{content:"";width:0;height:0;border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+.video__bar{position:absolute;left:0;bottom:0;height:4px;width:0;background:#ff4e45}
+.reward.is-on .video__bar{animation:play 3.2s linear forwards .4s}
+@keyframes play{to{width:100%}}
+
+@media (max-width:900px){
+  .top nav{display:none}
+  .lang{margin-left:auto}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

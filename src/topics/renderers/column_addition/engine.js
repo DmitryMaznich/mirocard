@@ -484,7 +484,7 @@ export function resolveOperands(params) {
   return normalizeOperands({ top, topZeros, bottom, bottomZeros });
 }
 
-// `rng` — a seeded generator for «Контрольные по математике» (the same sheet from the same seed).
+// `rng` — a seeded generator for «Листы по математике» (the same sheet from the same seed).
 function drawOperand(digits, zeros, rng = Math.random, fixed = {}) {
   const int = (min, max) => min + Math.floor(rng() * (max - min + 1));
   const digit = (p, min) => fixed[p] ?? (zeros.includes(p) ? 0 : int(min, 9));

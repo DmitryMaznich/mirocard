@@ -262,3 +262,33 @@ export function getBuiltinVisibility(db, inventory = readTopicInventory()) {
   }
   return visibility;
 }
+
+// One-off (owner, 2026-12-08, no admin page at hand): `toId` gets the same catalog settings as `fromId` —
+// the admin override when `fromId` has one, the plain catalog entry (no override) when it has none. Done once:
+// the marker is the admin event `action`, so a later change on the admin page is never undone at a restart.
+// Returns what it did, for the startup log.
+export function alignTopicSettingsOnce(db, { fromId, toId, action }) {
+  if (db.prepare("SELECT 1 FROM admin_topic_events WHERE topic_id=? AND action=?").get(toId, action)) return { done: false };
+  const read = (id) => db.prepare("SELECT settings_json, revision FROM topic_catalog_overrides WHERE topic_id=?").get(id) ?? null;
+  const from = read(fromId);
+  const before = read(toId);
+  const now = new Date().toISOString();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    if (from) {
+      db.prepare(
+        "INSERT INTO topic_catalog_overrides VALUES (?,?,?,?) ON CONFLICT(topic_id) DO UPDATE SET settings_json=excluded.settings_json,revision=excluded.revision,updated_at=excluded.updated_at",
+      ).run(toId, from.settings_json, (before?.revision ?? 0) + 1, now);
+    } else {
+      db.prepare("DELETE FROM topic_catalog_overrides WHERE topic_id=?").run(toId);
+    }
+    db.prepare("INSERT INTO admin_topic_events VALUES (?,?,?,?,?)").run(
+      randomUUID(), toId, action, from?.settings_json ?? JSON.stringify({ catalogDefault: true }), now,
+    );
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  return { done: true, from: from?.settings_json ?? null, before: before?.settings_json ?? null };
+}

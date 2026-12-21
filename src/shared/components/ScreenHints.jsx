@@ -74,7 +74,7 @@ export default function ScreenHints({ steps, onClose }) {
     {layout && <div className="screen-hints__target" style={layout.target} aria-hidden="true" />}
     <aside ref={cardRef} className="screen-hints__card" style={{ ...layout?.card, visibility: layout ? "visible" : "hidden" }} role="dialog" aria-labelledby={titleId} tabIndex={-1}>
       <button type="button" className="screen-hints__close" onClick={onClose} aria-label={t("hints.hide")}>×</button>
-      <span className="screen-hints__eyebrow">{t("hints.position", { current: index + 1, total: steps.length })}</span>
+      {steps.length > 1 && <span className="screen-hints__eyebrow">{t("hints.position", { current: index + 1, total: steps.length })}</span>}
       <strong id={titleId} aria-live="polite">{step.title}</strong>
       <p>{step.text}</p>
       <div className="screen-hints__actions">

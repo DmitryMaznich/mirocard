@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Координаты в маске — макет</title>
+<meta name="claude:search" content="Макет редактора маски примеров для листов по математике: клетки названы координатами (столбцы-разряды 1, 2, 3 справа налево, строки-числа A, B, C), связь между цифрами записывается формулой вида B2 = A2 − 3. Снимки экрана телефона и планшета с подписями.">
+<style>
+  body { margin: 0; background: #f4f1ea; color: #28323c; font-family: Nunito, system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .lead { color: #5d6b70; font-size: 15px; max-width: 760px; line-height: 1.5; margin: 0 0 22px; }
+  .rule { background: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 26px; box-shadow: 0 1px 2px rgba(0,0,0,.06); max-width: 760px; font-size: 15px; line-height: 1.55; }
+  .rule b { color: #7a4fd0; }
+  .rule code { background: #efe8fb; color: #7a4fd0; padding: 1px 6px; border-radius: 6px; font-weight: 800; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  figure { margin: 0; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 10px 24px -14px rgba(0,0,0,.25); }
+  figure img { width: 100%; display: block; border-radius: 10px; }
+  figcaption { margin-top: 10px; font-size: 14px; line-height: 1.45; color: #46545a; }
+  figcaption b { display: block; color: #28323c; font-size: 15px; margin-bottom: 2px; }
+  .wide { grid-column: 1 / -1; }
+  .wide img { max-width: 760px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Координаты в маске «Пример»</h1>
+  <p class="lead">Снято с настоящего редактора, телефон (iPhone 13) и планшет. Пример: маска ☐☐ = ☐0 + ☐☐, десятки числа B связаны с десятками числа A.</p>
+
+  <div class="rule">
+    <b>Столбцы — разряды</b>, номер справа налево: 1 — единицы, 2 — десятки, 3 — сотни. Новый старший разряд дописывается слева, номера не сдвигаются.<br>
+    <b>Строки — числа</b>, буквы A, B, C справа. Числа добавляются только снизу, буквы не сдвигаются.<br>
+    <b>Клетка</b> называется <code>B2</code> — десятки числа B. <b>Связь</b> — формула: <code>B2 = A2</code>, <code>B2 = A2 + 1</code>, <code>B2 = A2 − 3</code>, <code>B2 = 10 − A2</code>.
+    Её можно набрать или собрать как раньше: «связать» → нажать цифру → ползунок.
+  </div>
+
+  <div class="grid">
+    <figure><img src="phone-1.png" alt="Клетка B2 выбрана"><figcaption><b>1. Клетка выбрана</b>Над столбцами 3 2 1, справа A B C. Заголовок панели — «B2 десятки» вместо «Число 2, десятки».</figcaption></figure>
+    <figure><img src="phone-2.png" alt="Выбор цифры-источника"><figcaption><b>2. «Связать»</b>Узкая строка «Нажмите цифру на листе», цифры других чисел мигают.</figcaption></figure>
+    <figure><img src="phone-3.png" alt="Связь B2 = A2 − 3"><figcaption><b>3. Связь</b>В клетке в углу — «A2−3», источник A2 обведён. В панели формула <code>B2 = A2 − 3</code> — можно стереть и набрать другую; ползунок и формула всегда совпадают.</figcaption></figure>
+    <figure><img src="phone-4.png" alt="Ошибка в формуле"><figcaption><b>4. Набрали неверно</b>«D1» — такой клетки нет: пишем причину под полем, связь не меняется. Понимаются «-» и «−», маленькие и русские буквы, пробелы.</figcaption></figure>
+    <figure class="wide"><img src="tablet-5.png" alt="Планшет: 10 − A2"><figcaption><b>5. Планшет: «до 10» формулой</b>Набрали <code>10-a2</code> — стало <code>B2 = 10 − A2</code>, кнопка «до 10» включилась сама, ползунок бледный.</figcaption></figure>
+  </div>
+</div>
+</body>
+</html>

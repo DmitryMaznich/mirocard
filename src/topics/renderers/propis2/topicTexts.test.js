@@ -28,7 +28,7 @@ describe("`propis2`: topic, mode and parameter texts", () => {
   it("every parameter «i» carries text and a tip (never a bare string)", () => {
     for (const mode of topic.modes) {
       for (const [key, def] of Object.entries(mode.params ?? {})) {
-        if (def.type === "concept_selector") continue;
+        if (def.type === "concept_selector" || def.hidden) continue;
         const info = def.info?.ru;
         expect(info && typeof info === "object", `${mode.id}.${key}.info`).toBe(true);
         expect(String(info.text ?? "").length, `${mode.id}.${key}.text`).toBeGreaterThan(30);

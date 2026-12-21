@@ -26,12 +26,14 @@ import DailyOrientationRenderer     from "./renderers/daily_orientation/index.js
 import LetterBridgeRenderer         from "./renderers/letter_bridge/index.jsx";
 
 import ComparisonLanguagePilotRenderer from "./renderers/comparison_language_pilot/index.jsx";
+import WordProblemsRenderer from "./renderers/word_problems/index.jsx";
 import MultiplicationRenderer from "./renderers/multiplication/index.jsx";
 
 export const RENDERER_REGISTRY = {
   drawing: DrawingRenderer,
   comparison_language_pilot: ComparisonLanguagePilotRenderer,
   multiplication: MultiplicationRenderer,
+  word_problems: WordProblemsRenderer,
   flashcards:            FlashcardsRenderer,
   comparison:            ComparisonRenderer,
   math_houses:           MathHousesRenderer,

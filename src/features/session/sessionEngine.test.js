@@ -176,6 +176,25 @@ describe("handleAnswer — streak tracking", () => {
     expect(state.rewardEarnedCount).toBe(1);
   });
 
+  it("earns a fixed video prize after five clean cards even across a short loop", () => {
+    const mode = { ...MODE, loop: true, fixedRewardStreak: true };
+    const policy = { version: 2, lossMode: "one" };
+    let state = createSessionState(TASKS_15.slice(0, 3), mode, "s1", "t1", "1.0.0", [], null, false, 3, false, policy);
+    expect(state).toMatchObject({ answersPerStar: 1, strictStars: true, rewardPolicy: { lossMode: "all" } });
+    const correctAndContinue = () => { state = handleAdvance(handleAnswer(state, true)); };
+    correctAndContinue();
+    correctAndContinue();
+    state = handleInPlaceIncorrect(state);
+    expect(state.streakCount).toBe(0);
+    correctAndContinue();
+    expect(state.taskIndex).toBe(0);
+    expect(state.streakCount).toBe(0);
+    for (let i = 0; i < 4; i++) correctAndContinue();
+    expect(state.rewardEarnedCount).toBe(0);
+    correctAndContinue();
+    expect(state).toMatchObject({ rewardEarnedCount: 1, status: "task_active" });
+  });
+
   it("answersPerStar=3: earns reward at streak 15", () => {
     let state = createSessionState(TASKS_15, MODE, "s1", "t1", "1.0.0", [], null, false, 3);
     expect(state.answersPerStar).toBe(3);

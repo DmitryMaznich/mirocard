@@ -1,8 +1,12 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFile } from "node:fs/promises";
+import { getDb } from "@/core/db";
 import { useAppStore } from "@/core/store";
 import { writeTopicUiPreview } from "@/core/topicUiPreview";
+import { getTopicRecord } from "@/topics/topicLoader";
+import { fetchCatalog } from "./catalogService";
 import TopicLibraryScreen from "./TopicLibraryScreen";
 
 vi.mock("@/shared/components/TopicCover", () => ({ default: () => <span className="test-cover" /> }));
@@ -77,6 +81,27 @@ describe("preview library preserves selection and visibility rules", () => {
     expect(order.at(-1)).toBe("streak_tracker");
   });
 
+  it("opens the «Добавить тему» hint once while only built-in topics are installed", async () => {
+    writeTopicUiPreview(scope, true);
+    localStorage.removeItem("mirocard:hint:addTopic:seen");
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    useAppStore.setState({ topicRecords: [topic("streak_tracker", "comparison", { builtin: true })], ownedTopics: [] });
+    await mount({ embedded: true });
+    expect(host.querySelector(".topic-ui-add-tile--spotlight")).not.toBeNull();
+    expect(document.querySelector(".screen-hints__card p").textContent).toBe("Добавьте нужную вам тему из каталога");
+    await act(async () => document.querySelector(".screen-hints__primary").click());
+    expect(document.querySelector(".screen-hints")).toBeNull();
+    act(() => root.unmount()); root = createRoot(host);
+    await mount({ embedded: true });
+    expect(document.querySelector(".screen-hints")).toBeNull();
+    useAppStore.setState({ topicRecords: [topic("streak_tracker", "comparison", { builtin: true }), topic("ordinary")],
+      ownedTopics: [{ topicId: "ordinary", source: "free" }] });
+    await act(async () => {});
+    expect(host.querySelector(".topic-ui-add-tile--spotlight")).toBeNull();
+    localStorage.removeItem("mirocard:hint:addTopic:seen");
+    vi.unstubAllGlobals();
+  });
+
   it("lists only topics not added yet in the catalog, the rest one tap away", async () => {
     writeTopicUiPreview(scope, true);
     useAppStore.setState({ topicRecords: [topic("ordinary")], ownedTopics: [{ topicId: "ordinary", source: "free" }] });
@@ -99,6 +124,40 @@ describe("preview library preserves selection and visibility rules", () => {
     const toggle = [...host.querySelectorAll(".topic-ui-show-installed")].find((button) => button.textContent.includes("(1)"));
     await act(async () => toggle.click());
     expect(listed()).toEqual(["ordinary", "reading", "later"]);
+  });
+
+  it("installs the published Slovenian deck and offers to open it", async () => {
+    const catalog = JSON.parse(await readFile("public/decks/catalog.json", "utf8"));
+    const entry = catalog.decks.find(({ id }) => id === "learn_slovene");
+    const { url, ...publicEntry } = entry;
+    const archive = await readFile(url.replace("./decks/", "public/decks/"));
+    vi.mocked(fetchCatalog).mockResolvedValueOnce({ decks: [publicEntry] });
+    writeTopicUiPreview(scope, true);
+    useAppStore.setState({
+      topicRecords: [],
+      ownedTopics: [{ topicId: entry.id, source: "paid" }],
+    });
+    const download = vi.fn(async () => new Response(new Uint8Array(archive), {
+      headers: { "Content-Length": String(archive.length) },
+    }));
+    vi.stubGlobal("fetch", download);
+    try {
+      await mount();
+      const tile = () => host.querySelector('[data-topic-id="learn_slovene"]');
+      await vi.waitFor(() => expect(tile()).not.toBeNull());
+      await act(async () => tile().querySelector(".topic-ui-get--install").click());
+      await vi.waitFor(() => {
+        expect(tile().querySelector('[role="alert"]')?.textContent).toBeUndefined();
+        expect(tile().querySelector(".topic-ui-get--install")).toBeNull();
+      });
+      expect(download).toHaveBeenCalledWith(expect.stringContaining("/api/decks/learn_slovene/download"), expect.anything());
+      expect((await getTopicRecord(await getDb(), entry.id)).meta.version).toBe(entry.version);
+      expect(tile().querySelector(".topic-ui-get--open")).not.toBeNull();
+      await mount({ embedded: true });
+      expect(tile().closest(".topic-ui-installed-grid")).not.toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("does not navigate into a language package that was not installed", async () => {

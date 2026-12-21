@@ -1,7 +1,8 @@
+import { assignWordProblemsPreview } from "./lib/word-problems-preview.mjs";
 import { getUsageReport } from "./lib/usage-repository.mjs";
 import { patchAccountLanguages } from "./lib/account-languages.mjs";
 import { isLessonLanguage } from "../shared/languages.mjs";
-import { applyCatalogOverrides, topicRegistry, updateTopicCatalog } from "./lib/topic-catalog.mjs";
+import { alignTopicSettingsOnce, applyCatalogOverrides, topicRegistry, updateTopicCatalog } from "./lib/topic-catalog.mjs";
 import { createServer } from "node:http";
 import { downloadParts, withoutDownloadUrls } from "../shared/topic-delivery.mjs";
 import { randomUUID, createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -13,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import {
   DATA_DIR, PORT, DEPLOY_TOKEN, DEPLOY_FRONTEND_DIR, ADMIN_TOKEN,
   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_SUBJECT, SERVE_STATIC, LEGAL_DOCS_VERSION, PAYWALL_ENFORCED,
-  PADDLE_ENV, PADDLE_API_KEY, PADDLE_CLIENT_TOKEN,
+  PADDLE_ENV, PADDLE_API_KEY, PADDLE_CLIENT_TOKEN, SUBSCRIPTION_TRIAL_DAYS,
   CORS_ALLOWED_ORIGINS, EMAIL_DAILY_CAP, EMAIL_SIGNUP_CAP, EMAIL_MATERIALS_CAP, GOOGLE_CLIENT_ID, GOOGLE_JWKS_URL, APP_BASE_URL,
 } from "./lib/config.mjs";
 import { verifyGoogleIdToken } from "./lib/google-auth.mjs";
@@ -51,7 +52,7 @@ import {
 import { writeJson, writeNoContent, readJsonBody, readRawBody, readFormBody, parseCookies, writeAudio, getBearerToken, getClientIp, applyCors } from "./lib/http.mjs";
 import { createRateLimiter } from "./lib/rate-limit.mjs";
 import {
-  sendPasswordResetEmail, sendEmailVerificationEmail, sendPromoGrantEmail, sendPurchaseConfirmationEmail,
+  sendPasswordResetEmail, sendEmailVerificationEmail, sendPromoGrantEmail, sendPurchaseConfirmationEmail, sendSubscriptionStartedEmail,
   sendMaterialsLinkEmail, sendDeletionSurveyEmail, setEmailBudget,
 } from "./lib/mailer.mjs";
 import { buildBootstrap } from "./lib/snapshot-builder.mjs";
@@ -62,7 +63,7 @@ import { isKnownUiLanguage, legalUiLanguages } from "../shared/ui-languages.mjs"
 import {
   createOrder, getOrderByExternalId, getEntitlementForOrder, getActiveSubscriptionForAccount,
   hasActiveEntitlement, validatePromoCode, redeemFreeGrantCode,
-  createPromoCode, listPromoCodes, grantTrialSubscription, recordCheckoutConsent, getCheckoutConsentForOrder,
+  createPromoCode, listPromoCodes, recordCheckoutConsent, getCheckoutConsentForOrder,
 } from "./lib/billing-repository.mjs";
 import { PLAN_CATALOG, applyDiscount } from "./lib/billing-plans.mjs";
 import {
@@ -76,12 +77,12 @@ import {
 import { processBillingEvent } from "./lib/billing-orchestrator.mjs";
 import {
   verifyPaddleWebhookSignature, parsePaddleWebhookEvent, isPaddleConfiguredFor,
-  createPaddleTransaction, createPaddlePortalSession, getPaddleSubscription,
+  createPaddleTransaction, createPaddlePortalSession, getPaddleSubscription, paddlePriceFor,
   resumePaddleSubscription, cancelPaddleSubscriptionAtPeriodEnd,
 } from "./lib/billing-providers/paddle.mjs";
 import {
   processPaddleEvent, getLatestProviderSubscriptionForAccount, getProviderSubscriptionSummary,
-  reconcileProviderSubscriptions, applySubscriptionState,
+  reconcileProviderSubscriptions, applySubscriptionState, hasUsedSubscriptionTrial, subscriptionWithProvider,
 } from "./lib/billing-subscriptions.mjs";
 import { gitSha } from "../scripts/git-sha.mjs";
 import { pruneBackups, DEFAULT_KEEP as DEFAULT_BACKUP_KEEP } from "../scripts/railway-backup-loop.mjs";
@@ -121,6 +122,11 @@ function signupPaused() {
 
 migratePhotoData(db);
 migrateStudentPeopleData(db);
+// «Контрольные по математике» to everyone who has «Прописи» (owner, 2026-12-08): the same catalog flags as propis2.
+try {
+  const r = alignTopicSettingsOnce(db, { fromId: "propis2", toId: "math_tests", action: "align_with_propis2" });
+  console.log(`[catalog] math_tests ← propis2: ${r.done ? `applied (propis2 override: ${r.from ?? "none"}; math_tests had: ${r.before ?? "none"})` : "already done"}`);
+} catch (err) { console.error("[catalog] math_tests ← propis2 failed:", err); }
 
 if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
   configureWebPush(VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_SUBJECT);
@@ -174,6 +180,15 @@ function getCatalogEntry(topicId) {
   return (catalog.decks ?? []).find((d) => d.id === topicId) ?? null;
 }
 
+if (process.env.RAILWAY_ENVIRONMENT_NAME === "production") {
+  const entry = getCatalogEntry("word_problems");
+  if (entry?.status === "individual" && entry.assignedOnly === true) {
+    const { status, accountId } = assignWordProblemsPreview(db);
+    const download = accountId ? (hasPaidAccess(accountId) ? "; download enabled" : "; entitlement required") : "";
+    console.info(`[word-problems-preview] ${status}${download}`);
+  }
+}
+
 function isGranted(source) {
   return ["free", "grant", "paid", "assigned"].includes(source);
 }
@@ -193,16 +208,18 @@ function accountHasFeatureFlag(account, flag) {
   }
 }
 
-function isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess = false) {
-  // Archived topics exist only in the administrator's registry.
-  if (getTopicPublication(entry) === "archived") return false;
-  // This is deliberately an owner/developer escape hatch, separate from
-  // `all_access` (the commercial entitlement). It makes every catalog entry
-  // inspectable, including internal hidden entries, without turning that
-  // broad visibility into the ordinary user model.
-  if (hasCatalogAllAccess) return true;
+function isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess = false, accountId = null) {
   const publication = getTopicPublication(entry);
-  if (publication === "release") return true;
+  if (publication === "archived") return false;
+  // Personal trials marked assignedOnly require a current administrator assignment.
+  if (publication === "individual" && entry.assignedOnly) {
+    return accountId !== null && Boolean(db.prepare(`
+      SELECT 1 FROM account_topic_assignments
+      WHERE account_id = ? AND topic_id = ? AND assigned_as = 'individual' AND revoked_at IS NULL
+    `).get(accountId, entry.id));
+  }
+  // The developer flag exposes the rest of the catalog, independently of billing.
+  if (hasCatalogAllAccess || publication === "release") return true;
   if (publication === "hidden") return false;
   return assignedTopicIds.has(entry.id);
 }
@@ -400,7 +417,8 @@ async function handleRegister(req, res) {
     throw e;
   }
 
-  grantTrialSubscription(db, account.id);
+  // No free access at sign-up: the trial starts with the subscription, card
+  // first (terms §6, docs/landing.md «Оплата»).
   // Always recorded: the signup form asked, so the one-time prompt is answered.
   setMarketingConsent(db, account.id, { optIn: body?.marketingOptIn === true, source: "register" });
   trackEvent("registration_completed", { role, referralSource, method: "email" });
@@ -641,7 +659,6 @@ function takeOverPendingAccount(account, { id, role, referralSource, marketingOp
   }
   clearLegacyPasswordHashes(account.email);
   activateAccount(db, account.id);
-  grantTrialSubscription(db, account.id);
   setMarketingConsent(db, account.id, { optIn: marketingOptIn, source: "google_signup" });
   trackEvent("registration_completed", { role, referralSource, method: "google" });
 }
@@ -673,7 +690,6 @@ async function handleGoogleCompleteSignup(req, res) {
       consentPersonalDataAt: new Date().toISOString(),
     });
     activateAccount(db, account.id);
-    grantTrialSubscription(db, account.id);
     setMarketingConsent(db, account.id, { optIn: body?.marketingOptIn === true, source: "google_signup" });
     trackEvent("registration_completed", { role, referralSource, method: "google" });
   } else if (account.status === "pending") {
@@ -983,7 +999,9 @@ async function handleAcquireTopic(req, res) {
   if (!body?.topicId || !body?.topicVersion) {
     return writeJson(res, 400, { error: "topicId, topicVersion required" });
   }
-  if (getCatalogEntry(body.topicId)?.status === "archived") {
+  const entry = getCatalogEntry(body.topicId);
+  if (getTopicPublication(entry ?? {}) === "archived"
+    || (entry?.assignedOnly && !isCatalogEntryVisible(entry, new Set(), false, account.id))) {
     return writeJson(res, 404, { error: "Deck not available for this account" });
   }
   if (!FREE_TOPIC_IDS.includes(body.topicId) && !hasPaidAccess(account.id)) {
@@ -1015,10 +1033,12 @@ async function handleGetDecksCatalog(req, res) {
   // that URL is a direct, unauthenticated path to the ZIP (see
   // handleDownloadDeck / trySpaFallback), so paid downloads must always go
   // through the entitlement-checked /decks/:id/download endpoint instead.
+  let accountId = null;
   let assignedTopicIds = new Set();
   let hasCatalogAllAccess = false;
   try {
     const account = requireAuth(req);
+    accountId = account.id;
     assignedTopicIds = new Set(getAssignedAccountTopicIds(db, account.id));
     hasCatalogAllAccess = accountHasFeatureFlag(account, "catalog_all_access");
   } catch {
@@ -1027,7 +1047,7 @@ async function handleGetDecksCatalog(req, res) {
   const catalog = loadCatalog();
   const decks = (catalog.decks ?? [])
     .flatMap((d) => {
-      if (!isCatalogEntryVisible(d, assignedTopicIds, hasCatalogAllAccess)) {
+      if (!isCatalogEntryVisible(d, assignedTopicIds, hasCatalogAllAccess, accountId)) {
         // A beta topic the caller can't open is still listed, as a "coming soon"
         // teaser: no download URL, and claim/download keep refusing it (they
         // check isCatalogEntryVisible, not this listing).
@@ -1054,7 +1074,7 @@ async function handleClaimDeck(req, res) {
   if (!entry) return writeJson(res, 404, { error: "Deck not found in catalog" });
   const assignedTopicIds = new Set(getAssignedAccountTopicIds(db, account.id));
   const hasCatalogAllAccess = accountHasFeatureFlag(account, "catalog_all_access");
-  if (!isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess)) {
+  if (!isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess, account.id)) {
     return writeJson(res, 404, { error: "Deck not available for this account" });
   }
 
@@ -1101,7 +1121,7 @@ async function handleDownloadDeck(req, res) {
   if (!entry) return writeJson(res, 404, { error: "Deck not found" });
   const assignedTopicIds = new Set(getAssignedAccountTopicIds(db, account.id));
   const hasCatalogAllAccess = accountHasFeatureFlag(account, "catalog_all_access");
-  if (!isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess)) {
+  if (!isCatalogEntryVisible(entry, assignedTopicIds, hasCatalogAllAccess, account.id)) {
     return writeJson(res, 403, { error: "Deck not available for this account" });
   }
 
@@ -1477,17 +1497,29 @@ async function handlePaddleCheckout(req, res) {
   // Changing plan is done in Paddle's portal instead.
   const current = getProviderSubscriptionSummary(db, account.id);
   if (current?.renews) return writeJson(res, 409, { error: "already_subscribed" });
+  // The customer agreed to the terms (trial, automatic renewal, how to
+  // cancel) in the wording of one legal language; recorded with the
+  // documents' version for this order, like the one-off checkout does.
+  if (body?.consents?.termsAccepted !== true) return writeJson(res, 400, { error: "consent_required" });
+  const locale = legalUiLanguages().some(({ code }) => code === body?.locale) ? body.locale : "ru";
 
+  const trialUsed = hasUsedSubscriptionTrial(db, account.id);
+  const { trial } = paddlePriceFor(plan, { trialUsed });
   const orderId = randomUUID();
   createOrder(db, account.id, {
     provider: "paddle", plan, orderId, currency: planDef.currency, amountMinor: planDef.amountMinor,
   });
+  recordCheckoutConsent(db, {
+    accountId: account.id, orderId: getOrderByExternalId(db, orderId).id, legalDocsVersion: LEGAL_DOCS_VERSION,
+    termsAccepted: true, pricePeriodConfirmed: true, digitalContentAck: false, locale,
+  });
   try {
-    const { transactionId } = await createPaddleTransaction({ plan, accountId: account.id, orderId });
-    trackEvent("checkout_created", { plan, provider: "paddle", amountMinor: planDef.amountMinor, currency: planDef.currency, hasPromoCode: false });
+    const { transactionId } = await createPaddleTransaction({ plan, accountId: account.id, orderId, trialUsed });
+    trackEvent("checkout_created", { plan, provider: "paddle", amountMinor: planDef.amountMinor, currency: planDef.currency, hasPromoCode: false, trial });
     writeJson(res, 200, {
       orderId, transactionId, email: account.email,
       clientToken: PADDLE_CLIENT_TOKEN, environment: PADDLE_ENV,
+      trialDays: trial ? SUBSCRIPTION_TRIAL_DAYS : 0,
     });
   } catch (err) {
     console.error(`[billing] paddle transaction creation failed for order ${orderId}:`, err.message);
@@ -1511,6 +1543,16 @@ async function handlePaddleWebhook(req, res) {
   if (!result.ok) console.error(`[billing] paddle ${event.eventType} ${event.eventId} not applied: ${result.reason}`);
   handleWebhookOutcome(result);
   writeJson(res, 200, { received: true });
+}
+
+// What the subscription screen offers this account before it subscribes:
+// the free trial, or (it was used) payment from the first day.
+async function handlePaddleOffer(req, res) {
+  const account = requireAuth(req);
+  const trialUsed = hasUsedSubscriptionTrial(db, account.id);
+  // Any plan tells whether a no-trial price exists; they are created together.
+  const { trial } = paddlePriceFor("annual", { trialUsed });
+  writeJson(res, 200, { trialDays: trial || !trialUsed ? SUBSCRIPTION_TRIAL_DAYS : 0 });
 }
 
 // A fresh one-time link into Paddle's customer portal (card, cancel, invoices).
@@ -1607,8 +1649,9 @@ function handleWebhookOutcome(result) {
   if (result.kind !== "completed") return;
   const account = findAccountById(db, result.accountId);
   if (!account) return;
-  const sub = getActiveSubscriptionForAccount(db, result.accountId);
   const consent = getCheckoutConsentForOrder(db, order.id);
+  if (order.provider === "paddle") return sendPaddleSubscriptionStarted(account, order, consent, result);
+  const sub = getActiveSubscriptionForAccount(db, result.accountId);
   sendPurchaseConfirmationEmail(account.email, {
     plan: order.plan, amountMinor: order.amount_minor, currency: order.currency,
     endsAt: sub?.currentPeriodEnd,
@@ -1617,13 +1660,31 @@ function handleWebhookOutcome(result) {
   }).catch((err) => reportEmailFailure("purchase_confirmation", err));
 }
 
+// What the subscription confirmation says about the first charge. The
+// subscription's own webhook may come after the transaction's, so without it
+// the dates are worked out from the terms: trial length, or one plan period.
+function sendPaddleSubscriptionStarted(account, order, consent, { trialStarted }) {
+  const sub = getProviderSubscriptionSummary(db, account.id);
+  const fromNow = (days) => new Date(Date.now() + days * 86400000).toISOString();
+  const trialEndsAt = trialStarted
+    ? (sub?.status === "trialing" && sub.currentPeriodEnd ? sub.currentPeriodEnd : fromNow(SUBSCRIPTION_TRIAL_DAYS))
+    : null;
+  const nextChargeAt = trialStarted ? null : (sub?.currentPeriodEnd ?? fromNow(PLAN_CATALOG[order.plan]?.periodDays ?? 31));
+  sendSubscriptionStartedEmail(account.email, {
+    plan: order.plan, amountMinor: order.amount_minor, currency: order.currency,
+    trialEndsAt, nextChargeAt,
+    locale: consent?.locale ?? "ru",
+    legalDocsVersion: consent?.legal_docs_version,
+  }).catch((err) => reportEmailFailure("subscription_started", err));
+}
+
 async function handleGetSubscription(req, res) {
   const account = requireAuth(req);
   const subscription = getActiveSubscriptionForAccount(db, account.id);
   // Paddle's view (renews / cancellation scheduled / past due) rides along
   // on an existing access object; null stays null for old clients.
   const provider = getProviderSubscriptionSummary(db, account.id);
-  writeJson(res, 200, subscription && provider ? { ...subscription, provider } : subscription);
+  writeJson(res, 200, subscriptionWithProvider(subscription, provider));
 }
 
 // Answers "did this specific checkout attempt succeed" -- distinct from
@@ -1855,7 +1916,7 @@ const LEGAL_DOCS = {
   terms: "Условия использования",
   privacy: "Политика конфиденциальности",
   refunds: "Возврат средств",
-  cancellation: "Отмена доступа",
+  cancellation: "Отмена подписки",
   contact: "Контакты",
 };
 // Slovenian versions live at /sl/<slug> (backend/legal/sl/) -- ZVPot-1
@@ -1864,20 +1925,33 @@ const LEGAL_DOCS = {
 const LEGAL_DOCS_SL = {
   terms: "Splošni pogoji uporabe",
   privacy: "Politika zasebnosti",
-  refunds: "Vračilo kupnine in pravica do odstopa",
-  cancellation: "Preklic dostopa",
+  refunds: "Vračilo kupnine",
+  cancellation: "Preklic naročnine",
   contact: "Kontakt",
 };
+// English versions live at /en/<slug> (backend/legal/en/): what Paddle's
+// reviewers and English-speaking visitors read.
+const LEGAL_DOCS_EN = {
+  terms: "Terms of Use",
+  privacy: "Privacy Policy",
+  refunds: "Refunds",
+  cancellation: "Cancelling the subscription",
+  contact: "Contact",
+};
 const LEGAL_STRINGS = {
-  ru: { draft: "<strong>Черновик.</strong> Этот документ ещё не прошёл финальную юридическую проверку.", version: "Версия документа" },
-  sl: { draft: "<strong>Osnutek.</strong> Ta dokument še ni bil dokončno pravno pregledan.", version: "Različica dokumenta" },
+  ru: { version: "Версия документа" },
+  sl: { version: "Različica dokumenta" },
+  en: { version: "Document version" },
 };
 
 function renderLegalPage(slug, title, bodyHtml, lang = "ru") {
   const t = LEGAL_STRINGS[lang] ?? LEGAL_STRINGS.ru;
-  const draftBanner = LEGAL_DOCS_VERSION === "draft"
-    ? `<p class="legal-draft-banner">${t.draft}</p>`
-    : "";
+  // No "draft" banner or "version: draft" footer on the public pages (owner,
+  // 2026-12-21: Paddle's domain review reads them). Checkout stays gated on
+  // LEGAL_DOCS_VERSION all the same -- see handleBillingCheckout.
+  const versionFooter = LEGAL_DOCS_VERSION === "draft"
+    ? ""
+    : `<p class="legal-footer">${t.version}: ${LEGAL_DOCS_VERSION}</p>`;
   // Every language the documents exist in (shared/ui-languages.mjs, `legal`).
   const langSwitch = `<nav class="legal-lang">${legalUiLanguages().map(({ code, nativeName }) => code === lang
     ? `<strong>${nativeName}</strong>`
@@ -1894,24 +1968,21 @@ function renderLegalPage(slug, title, bodyHtml, lang = "ru") {
   h2 { font-size: 18px; margin-top: 28px; }
   a { color: #2f5b57; }
   code { background: #f0ece2; padding: 1px 5px; border-radius: 4px; }
-  .legal-draft-banner { background: #fff3cd; border: 1px solid #ffe08a; border-radius: 8px; padding: 10px 14px; margin-bottom: 24px; }
-  .legal-draft-notice { color: #6b7573; font-size: 14px; }
   .legal-lang { font-size: 14px; margin-bottom: 16px; }
   .legal-footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e4dccf; font-size: 12px; color: #6b7573; }
 </style>
 </head>
 <body>
 ${langSwitch}
-${draftBanner}
 ${bodyHtml}
-<p class="legal-footer">${t.version}: ${LEGAL_DOCS_VERSION}</p>
+${versionFooter}
 </body>
 </html>`;
 }
 
 // Russian at /<slug> (backend/legal/), every other legal language at
 // /<code>/<slug> (backend/legal/<code>/).
-const LEGAL_DOC_TITLES = { ru: LEGAL_DOCS, sl: LEGAL_DOCS_SL };
+const LEGAL_DOC_TITLES = { ru: LEGAL_DOCS, sl: LEGAL_DOCS_SL, en: LEGAL_DOCS_EN };
 const legalDocPath = (slug, lang) => lang === "ru" ? `/${slug}` : `/${lang}/${slug}`;
 
 async function handleLegalDoc(req, res, slug, lang = "ru") {
@@ -2310,6 +2381,7 @@ async function router(req, res) {
     if (method === "POST" && p === "/billing/webhook/stripe")    return await handleStripeWebhook(req, res);
     if (method === "POST" && p === "/billing/webhook/lava-top")  return await handleLavaTopWebhook(req, res);
     if (method === "POST" && p === "/billing/paddle/checkout")   return await handlePaddleCheckout(req, res);
+    if (method === "GET"  && p === "/billing/paddle/offer")      return await handlePaddleOffer(req, res);
     if (method === "POST" && p === "/billing/webhook/paddle")    return await handlePaddleWebhook(req, res);
     if (method === "POST" && p === "/billing/portal")            return await handleBillingPortal(req, res);
     if (method === "POST" && p === "/billing/resume")            return await handleBillingResume(req, res);
@@ -2404,10 +2476,12 @@ if (isMainModule) {
       setTimeout(reconcile, 60 * 1000);
       setInterval(reconcile, 24 * HOUR_MS);
     }
-    // No "your access is ending/ended" emails while access isn't enforced.
-    if (PAYWALL_ENFORCED) {
+    // No "your access is ending/ended" emails while access isn't enforced;
+    // the reminder before the first charge after a trial runs as soon as
+    // Paddle subscriptions can exist.
+    if (PAYWALL_ENFORCED || PADDLE_API_KEY) {
       import("../scripts/entitlement-reminder-loop.mjs")
-        .then(({ startReminderLoop }) => startReminderLoop())
+        .then(({ startReminderLoop }) => startReminderLoop({ expiry: PAYWALL_ENFORCED }))
         .catch((err) => console.error("[entitlement-reminder] failed to start reminder loop:", err));
     }
   }

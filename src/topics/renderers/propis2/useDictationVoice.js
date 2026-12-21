@@ -1,23 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { playClip, unlockDictationAudio } from "./dictationAudioEngine";
 
-// The dictation's player in `propis2`: `propis/useDictationPlayer.js` (clips back to back, a pause after each, a clip that fails
-// still advances), plus what the screen needs to show the child WHEN to write: `speaking` is true only while a clip sounds (false
-// in the pause after it -- that pause is the time to write), `clip` is the index of the clip that sounds or was last heard.
-// An own copy, not a change to `propis` (archived topic, no new work there).
+// The dictation's player in `propis2`: clips back to back, a pause after each, a clip that fails still advances. What the screen needs:
+// - `waiting`: a clip is asked for but does not sound yet (loading) -- still the «listen» phase, but nothing pulses;
+// - `speaking`: true only while a clip really sounds (from the sound's start, dictationAudioEngine.js), so the animation never runs in
+//   silence; false in the pause after it -- that pause is the time to write;
+// - `failed`: the last play stopped on a clip that gave no sound (a repeat after it is free);
+// - `clip`: the index of the clip that sounds or was last heard.
+// (Since 2026-10-29 an own copy of `propis/useDictationPlayer.js`; since 2026-12-17 on the Web Audio engine, see there why.)
 export function useDictationVoice() {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [clip, setClip] = useState(-1);
-  const activeRef = useRef(null);
+  const [failed, setFailed] = useState(false); // the last play stopped because a clip gave no sound
+  const stopClipRef = useRef(null);
   const timeoutRef = useRef(null);
   const tokenRef = useRef(0);
 
   const stop = useCallback(() => {
     tokenRef.current += 1;
     clearTimeout(timeoutRef.current);
-    activeRef.current?.pause();
-    activeRef.current = null;
+    stopClipRef.current?.();
+    stopClipRef.current = null;
     setIsPlaying(false);
+    setWaiting(false);
     setSpeaking(false);
   }, []);
 
@@ -25,6 +32,8 @@ export function useDictationVoice() {
 
   const play = useCallback((items) => {
     stop();
+    setFailed(false);
+    unlockDictationAudio(); // a tap's play (repeat, «по слогам», «Дальше») unlocks the sound on browsers that need a gesture
     setClip(-1);
     if (!items?.length) return;
     const myToken = tokenRef.current;
@@ -37,26 +46,36 @@ export function useDictationVoice() {
         return;
       }
       const { url, pauseAfterMs = 0 } = items[index];
-      const audio = new Audio(url);
-      activeRef.current = audio;
       setClip(index);
-      setSpeaking(true);
-
-      let advanced = false;
-      const advance = () => {
-        if (advanced || tokenRef.current !== myToken) return;
-        advanced = true;
+      setWaiting(true);
+      const next = () => {
+        if (tokenRef.current !== myToken) return;
+        stopClipRef.current = null;
+        setWaiting(false);
         setSpeaking(false);
         timeoutRef.current = setTimeout(() => playAt(index + 1), pauseAfterMs);
       };
-
-      audio.addEventListener("ended", advance, { once: true });
-      audio.addEventListener("error", advance, { once: true });
-      audio.play().catch(advance);
+      stopClipRef.current = playClip(url, {
+        onStart: () => {
+          if (tokenRef.current !== myToken) return;
+          setWaiting(false);
+          setSpeaking(true);
+        },
+        onEnd: next,
+        // no sound: the rest of the item stops too (a comma after a word that never sounded means nothing); the screen is free again
+        onFail: () => {
+          if (tokenRef.current !== myToken) return;
+          stopClipRef.current = null;
+          setWaiting(false);
+          setSpeaking(false);
+          setIsPlaying(false);
+          setFailed(true);
+        },
+      });
     }
 
     playAt(0);
   }, [stop]);
 
-  return { isPlaying, speaking, clip, play, stop };
+  return { isPlaying, waiting, speaking, failed, clip, play, stop };
 }

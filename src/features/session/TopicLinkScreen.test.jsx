@@ -9,13 +9,13 @@ import { openDb } from "@/core/db";
 import { importTopic, getTopicRecord } from "@/topics/topicLoader";
 import { isPickableMode } from "@/shared/utils/topicUtils";
 
-// «Контрольная работа» of «Столбик» moved to «Контрольные по математике» (2026-11-16): the mode list
+// «Контрольная работа» of «Столбик» moved to «Листы по математике» (2026-11-16): the mode list
 // shows a link instead of the old check; opening it lands on the link screen, not a session.
 vi.mock("@/core/linkUtils", () => ({ persistStudentTopicLink: vi.fn() }));
 vi.mock("@/features/timer/TimerContext", () => ({ useTimer: () => ({ markSessionStart: vi.fn() }) }));
 
 const db = await openDb("link-" + Math.random());
-await importTopic(db, await readFile("public/decks/column_addition_v1.3.3.zip"));
+await importTopic(db, await readFile("public/decks/column_addition_v1.3.4.zip"));
 const column = await getTopicRecord(db, "column_addition");
 const initial = useAppStore.getState();
 let root, host;
@@ -38,7 +38,7 @@ it("the mode list: the link instead of the old check (kept as retired)", () => {
 it("«Сравнение» and «Плюс и минус»: the link stands where the old check stood", async () => {
   for (const [file, id, linkId, before, after] of [
     ["comparison_v2.57.1.zip", "comparison", "compare_tests_link", "compare_apply", "compare_real_life"],
-    ["addition_subtraction_v1.9.5.zip", "addition_subtraction", "operation_tests_link", "operation_chain", "operation_missing_term"],
+    ["addition_subtraction_v1.9.6.zip", "addition_subtraction", "operation_tests_link", "operation_chain", "operation_missing_term"],
   ]) {
     await importTopic(db, await readFile(`public/decks/${file}`));
     const listed = (await getTopicRecord(db, id)).modes.filter(isPickableMode).map((m) => m.id);
@@ -58,11 +58,11 @@ it("not installed: the catalog opens on the topic", async () => {
   const button = [...host.querySelectorAll("button")].find((b) => b.textContent === "Установить тему");
   await act(async () => button.click());
   expect(useAppStore.getState().screen).toBe("topics");
-  expect(useAppStore.getState().topicLibraryQuery).toBe("Контрольные по математике");
+  expect(useAppStore.getState().topicLibraryQuery).toBe("Листы по математике");
 });
 
 it("installed: the topic opens", async () => {
-  mountWith([structuredClone(column), { meta: { id: "math_tests", title: { ru: "Контрольные по математике" } }, modes: [] }]);
+  mountWith([structuredClone(column), { meta: { id: "math_tests", title: { ru: "Листы по математике" } }, modes: [] }]);
   await act(async () => root.render(<ParamsScreen />));
   const button = [...host.querySelectorAll("button")].find((b) => b.textContent.startsWith("Открыть"));
   await act(async () => button.click());

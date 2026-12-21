@@ -4,6 +4,7 @@ import { useAppStore } from "@/core/store";
 import { useTopicUiPreview } from "@/core/topicUiPreview";
 import DeviceSettings from "@/features/settings/DeviceSettings";
 import { BackArrowIcon, ChevronRightIcon } from "@/shared/components/ArrowIcons";
+import { showsPaidPlans } from "@/features/billing/entitlement";
 
 const SUPPORT_EMAIL = "hello@mironium.com";
 
@@ -36,6 +37,7 @@ export default function HelpScreen() {
   const { t: tr } = useUiTranslation();
   // The new interface has no «Тема» / «Режим» cards on Home: its own answer.
   const { enabled: preview } = useTopicUiPreview();
+  const account = useAppStore((s) => s.account);
   const FAQ_ITEMS = [
     {
       q: tr("help.studentQuestion"),
@@ -63,6 +65,11 @@ export default function HelpScreen() {
       q: tr("help.multipleQuestion"),
       a: tr(preview ? "help.multipleAnswerPreview" : "help.multipleAnswer"),
     },
+    // Payment questions only where the subscription screens are shown at all.
+    ...(showsPaidPlans(account) ? [
+      { q: tr("help.cancelQuestion"), a: tr("help.cancelAnswer"), linkScreen: "subscription", linkLabel: tr("help.openSubscription") },
+      { q: tr("help.chargeQuestion"), a: tr("help.chargeAnswer"), linkScreen: "subscription", linkLabel: tr("help.openSubscription") },
+    ] : []),
   ];
 
   const setScreen = useAppStore((s) => s.setScreen);

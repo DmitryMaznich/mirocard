@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { layoutTest, blanksOf, pagePrimitives, gridOf, COLORS } from "./layout.js";
-import { newBlock, normalizeBlock, buildBlock, isAnswerRight, KIND_IDS } from "./blocks.js";
+import { layoutTest, blanksOf, pagePrimitives, gridOf, COLORS, fillCount } from "./layout.js";
+import { newBlock, normalizeBlock, buildBlock, isAnswerRight, KIND_IDS, EXPR_COUNT_MAX } from "./blocks.js";
 import { LIBRARY, testFromLibrary, normalizeTest } from "./store.js";
 
 const testOf = (blocks, patch = {}) => normalizeTest({ title: "Т", blocks: blocks.map((b, i) => normalizeBlock({ ...b, id: `b${i}`, seed: 7 + i })), ...patch });
@@ -78,6 +78,41 @@ describe("math_tests pages re-flow", () => {
     // and a real break (nothing spilled) still starts a clean page
     expect(before.pages[1].blocks[0].block.pageBreak).toBe(true);
     expect(after.pages.length).toBe(2);
+  });
+});
+
+describe("math_tests: a whole sheet of one kind", () => {
+  const sheet = (count, preset = "two") => normalizeTest({ title: "t", blocks: [newBlock("expr", { preset, count })] });
+  it("a block takes up to 60 examples (not the old worksheet's 12)", () => {
+    expect(EXPR_COUNT_MAX).toBe(60);
+    expect(normalizeBlock({ type: "expr", preset: "two", count: 60 }).count).toBe(60);
+    expect(normalizeBlock({ type: "expr", preset: "two", count: 99 }).count).toBe(60);
+  });
+  it("a block longer than a page goes on on the next one; every example once, keys unchanged", () => {
+    const t = sheet(60, "col100carry");
+    const L = layoutTest(t);
+    expect(L.pages.length).toBeGreaterThan(1);
+    expect(L.overflow).toBe(false);
+    const parts = L.pages.flatMap((p) => p.blocks);
+    expect(parts[0].cont).toBe(false);
+    expect(parts.slice(1).every((b) => b.cont)).toBe(true);
+    const idx = parts.flatMap((b) => b.items.map((it) => it.index));
+    expect(idx).toEqual(Array.from({ length: 60 }, (_, k) => k));
+    // the continuation: the name with «(продолжение)», no instruction
+    const prims = pagePrimitives(L, 1, { test: t });
+    expect(prims.some((p) => p.k === "text" && /\(продолжение\)/.test(p.text))).toBe(true);
+  });
+  it("«До конца страницы»: the most examples that keep the block on its page", () => {
+    // line examples: a whole A4 page of 60 two-digit ones fits (3 columns × 20 rows)
+    expect(fillCount(sheet(4), 0, 2, EXPR_COUNT_MAX)).toBe(60);
+    // column examples: as many as fill page 1, one more starts page 2
+    const t = sheet(4, "col100carry");
+    const n = fillCount(t, 0, 2, EXPR_COUNT_MAX);
+    expect(n).toBeGreaterThan(12);
+    expect(n).toBeLessThan(60);
+    const filled = layoutTest({ ...t, blocks: [{ ...t.blocks[0], count: n }] });
+    expect(filled.pages.length).toBe(1);
+    expect(layoutTest({ ...t, blocks: [{ ...t.blocks[0], count: n + 1 }] }).pages.length).toBe(2);
   });
 });
 

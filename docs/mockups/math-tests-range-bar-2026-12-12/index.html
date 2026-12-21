@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маска примера: цифра клетки — промежуток на баре (макет)</title>
+<style>
+  :root { --ink:#28323c; --muted:#6b7a77; --teal:#4a9b8f; --teal-d:#2a6b60; --teal-s:#e5f2ef; --line:#d9e2df; --sel:#f5c542; --red:#c2410c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.4 system-ui, sans-serif; background:#f6f3ec; color:var(--ink); }
+  main { max-width:620px; margin:0 auto; padding:18px 14px 40px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .lead { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .card { background:#fff; border-radius:16px; padding:14px; box-shadow:0 1px 3px #0001; }
+  /* mask strip */
+  .mask { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; padding:6px 0 14px; }
+  .num { display:flex; gap:4px; }
+  .cell { width:54px; height:54px; letter-spacing:-.3px; border-radius:10px; border:2px solid var(--line); background:#fafcfb; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; font-weight:900; font-size:13px; color:var(--ink); }
+  .cell small { font-size:10px; font-weight:700; color:var(--muted); }
+  .cell.is-fixed { font-size:24px; }
+  .cell.is-win { background:#e8eefc; border-color:#9fb4ec; }
+  .cell.is-sel { border-color:var(--sel); box-shadow:0 0 0 3px #f5c54266; }
+  .cell.is-opt { border-style:dashed; }
+  .sign { font-weight:900; font-size:22px; color:#1d4ed8; }
+  /* picker */
+  .picker { border-top:1px solid var(--line); padding-top:12px; }
+  .pt { font-weight:800; font-size:14px; margin-bottom:2px; }
+  .say { font-size:22px; font-weight:900; color:var(--teal-d); min-height:30px; }
+  .bar { position:relative; height:86px; margin:6px 14px 0; touch-action:none; user-select:none; }
+  .track { position:absolute; left:0; right:0; top:30px; height:10px; border-radius:5px; background:#e9eeec; }
+  .fill { position:absolute; top:30px; height:10px; border-radius:5px; background:var(--teal); }
+  .tick { position:absolute; top:0; width:40px; margin-left:-20px; height:86px; display:flex; flex-direction:column; align-items:center; cursor:pointer; }
+  .tick i { width:2px; height:12px; background:#b9c6c2; margin-top:29px; }
+  .tick b { margin-top:16px; font-size:20px; font-weight:900; color:var(--ink); }
+  .tick.out b { color:#c9d2cf; }
+  .tick.in b { color:var(--teal-d); }
+  .tick.no { cursor:not-allowed; }
+  .tick.no b { color:#e2e6e5; text-decoration:line-through; }
+  .thumb { position:absolute; top:17px; width:36px; height:36px; margin-left:-18px; border-radius:50%; background:#fff; border:3px solid var(--teal-d); box-shadow:0 2px 4px #0003; cursor:grab; z-index:2; }
+  .thumb.one { background:var(--teal-d); }
+  .row2 { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  .chip { height:40px; padding:0 14px; border-radius:10px; border:0; background:#f4f1ea; font:inherit; font-weight:900; font-size:14px; cursor:pointer; color:var(--ink); }
+  .chip.on { background:var(--teal); color:#fff; }
+  .chip.del { color:var(--red); margin-left:auto; }
+  .hint { font-size:12.5px; color:var(--muted); margin-top:10px; }
+  .vals { margin-top:12px; padding:8px 10px; border-radius:10px; background:var(--teal-s); font-size:14px; }
+  .notes { margin-top:18px; font-size:14px; }
+  .notes li { margin:4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Цифра клетки — промежуток «от … до»</h1>
+  <p class="lead">Макет панели клетки. Нажмите клетку маски, потом двигайте ползунки. Пример маски: «47 + 38 − 4 = ☐», ответ — окошко.</p>
+  <div class="card">
+    <div class="mask" id="mask"></div>
+    <div class="picker" id="picker"></div>
+  </div>
+  <ul class="notes">
+    <li><b>Тянуть</b> ползунок — граница. <b>Тап</b> по цифре — к ней едет ближайший ползунок. <b>Двойной тап</b> — оба ползунка на эту цифру: точная цифра (ползунок становится сплошным).</li>
+    <li>В старшем разряде многозначного числа 0 зачёркнут: «может не быть» — это переключатель «или нет».</li>
+    <li>В однозначном числе 0 можно: «от 0» = в лист попадают примеры с нулём.</li>
+    <li>Цифры выше предела (здесь у сотен ответа: больше 1 не бывает) — светлые, ползунок туда не встаёт.</li>
+  </ul>
+</main>
+<script>
+const PLACE = ["единицы", "десятки", "сотни", "тысячи"];
+// a number: cells high → low, a cell {lo, hi, opt}
+const mask = [
+  { t: "num", cells: [{ lo: 1, hi: 9 }, { lo: 0, hi: 9 }] },
+  { t: "sign", s: "+" },
+  { t: "num", cells: [{ lo: 1, hi: 3 }, { lo: 0, hi: 9 }] },
+  { t: "sign", s: "=" },
+  { t: "num", win: true, cells: [{ lo: 1, hi: 1, opt: true }, { lo: 0, hi: 9 }, { lo: 0, hi: 9 }] },
+  { t: "sign", s: "·" },
+  { t: "num", cells: [{ lo: 1, hi: 9 }] },
+];
+mask.pop(); mask.pop(); // the last one-digit number is shown by the «однозначное» button below
+let sel = { r: 0, c: 0 };
+const $ = (id) => document.getElementById(id);
+function isLead(row, x) { return row.cells.length > 1 && row.cells[0] === x; }
+function maxOf(row, x) { return row.win && isLead(row, x) ? 1 : 9; }
+function lowest(row, x) { return isLead(row, x) ? 1 : 0; } // what the bar allows
+function say(row, x) {
+  if (x.lo === x.hi) return "только " + x.lo;
+  const lo0 = lowest(row, x);
+  if (x.lo === lo0 && x.hi === maxOf(row, x)) return row.cells.length === 1 && x.lo === 0 ? "любая, и 0 тоже" : "любая";
+  if (x.hi === maxOf(row, x)) return x.lo + " и больше";
+  if (x.lo === lo0) return x.hi + " и меньше" + (lo0 === 0 && row.cells.length === 1 ? " (и 0)" : "");
+  return "от " + x.lo + " до " + x.hi;
+}
+function range(row) {
+  const lowOf = (cells) => Number(cells.map((x) => x.lo).join("")) ;
+  const hi = Number(row.cells.map((x) => x.hi).join(""));
+  const lo = row.cells[0].opt ? lowOf(row.cells.slice(1).map((x, i) => (i === 0 && row.cells.length > 2 ? { lo: Math.max(1, x.lo) } : x))) : lowOf(row.cells);
+  return [lo, hi];
+}
+function drawMask() {
+  const m = $("mask"); m.innerHTML = "";
+  mask.forEach((row, r) => {
+    if (row.t === "sign") { const s = document.createElement("span"); s.className = "sign"; s.textContent = row.s; m.append(s); return; }
+    const box = document.createElement("div"); box.className = "num";
+    row.cells.forEach((x, c) => {
+      const b = document.createElement("div");
+      const fixed = x.lo === x.hi;
+      b.className = "cell" + (fixed ? " is-fixed" : "") + (row.win ? " is-win" : "") + (sel.r === r && sel.c === c ? " is-sel" : "") + (x.opt ? " is-opt" : "");
+      b.innerHTML = fixed ? (x.opt ? x.lo + "<small>или нет</small>" : x.lo) : `${shortLabel(row, x)}<small>${PLACE[row.cells.length - 1 - c]}</small>`;
+      b.onclick = () => { sel = { r, c }; draw(); };
+      box.append(b);
+    });
+    m.append(box);
+  });
+}
+function shortLabel(row, x) {
+  const lo0 = lowest(row, x);
+  if (x.lo === lo0 && x.hi === maxOf(row, x)) return "любая";
+  if (x.hi === maxOf(row, x)) return "≥" + x.lo;
+  if (x.lo === lo0) return "≤" + x.hi;
+  return x.lo + "–" + x.hi;
+}
+let lastTap = { d: -1, t: 0 };
+function drawPicker() {
+  const row = mask[sel.r], x = row.cells[sel.c], p = $("picker");
+  const lead = isLead(row, x), lo0 = lowest(row, x), top = maxOf(row, x);
+  const nth = mask.slice(0, sel.r + 1).filter((q) => q.t === "num").length;
+  const [a, b] = range(row);
+  p.innerHTML = `
+    <div class="pt">${row.win ? "Ответ" : "Число " + nth}, ${PLACE[row.cells.length - 1 - sel.c]}</div>
+    <div class="say">${say(row, x)}</div>
+    <div class="bar" id="bar"><div class="track"></div><div class="fill" id="fill"></div></div>
+    <div class="row2">
+      <button class="chip${x.lo === lo0 && x.hi === top ? " on" : ""}" id="any">любая</button>
+      ${lead ? `<button class="chip${x.opt ? " on" : ""}" id="opt">или нет</button>` : ""}
+      ${lead ? `<button class="chip del">убрать разряд</button>` : ""}
+    </div>
+    <div class="vals">${row.win ? "Ответ" : "Число " + nth} на листе: <b>${a === b ? a : a + " … " + b}</b>${x.opt ? " (разряда может не быть)" : ""}</div>
+    <div class="hint">${lead ? "0 в начале числа не бывает — если разряда может не быть, включите «или нет»." : row.cells.length === 1 ? "Однозначное число: поставьте левый ползунок на 0, и в листе будут примеры с нулём." : "Тап по цифре — ближайший ползунок; двойной тап — точная цифра."}</div>`;
+  const bar = $("bar");
+  const pos = (d) => (d / 9) * 100 + "%";
+  for (let d = 0; d <= 9; d++) {
+    const t = document.createElement("div");
+    const no = d < lo0 || d > top;
+    t.className = "tick" + (no ? " no" : d >= x.lo && d <= x.hi ? " in" : " out");
+    t.style.left = pos(d);
+    t.innerHTML = "<i></i><b>" + d + "</b>";
+    if (!no) t.onclick = () => {
+      const now = Date.now();
+      if (lastTap.d === d && now - lastTap.t < 450) { x.lo = x.hi = d; lastTap = { d: -1, t: 0 }; }
+      else {
+        if (x.lo === x.hi) { if (d < x.lo) x.lo = d; else x.hi = d; }
+        else if (Math.abs(d - x.lo) <= Math.abs(d - x.hi)) x.lo = Math.min(d, x.hi); else x.hi = Math.max(d, x.lo);
+        lastTap = { d, t: now };
+      }
+      draw();
+    };
+    bar.append(t);
+  }
+  const fill = $("fill"); fill.style.left = pos(x.lo); fill.style.width = `calc(${pos(x.hi)} - ${pos(x.lo)})`;
+  const mk = (which) => {
+    const th = document.createElement("div");
+    th.className = "thumb" + (x.lo === x.hi ? " one" : "");
+    th.style.left = pos(x[which]);
+    th.onpointerdown = (e) => {
+      e.preventDefault(); th.setPointerCapture(e.pointerId);
+      let side = which;
+      const move = (ev) => {
+        const r = bar.getBoundingClientRect();
+        let d = Math.round(((ev.clientX - r.left) / r.width) * 9);
+        d = Math.max(lo0, Math.min(top, d));
+        if (x.lo === x.hi) side = d < x.lo ? "lo" : "hi";
+        if (side === "lo") x.lo = Math.min(d, x.hi); else x.hi = Math.max(d, x.lo);
+        draw(true);
+      };
+      th.onpointermove = move;
+      th.onpointerup = () => { th.onpointermove = null; draw(); };
+    };
+    bar.append(th);
+    return th;
+  };
+  if (x.lo === x.hi) mk("lo"); else { mk("lo"); mk("hi"); }
+  $("any").onclick = () => { x.lo = lo0; x.hi = top; draw(); };
+  const o = $("opt"); if (o) o.onclick = () => { x.opt = !x.opt; draw(); };
+}
+function draw(dragging) {
+  drawMask();
+  if (!dragging) { drawPicker(); return; }
+  // while dragging keep the same thumbs: just update positions and texts
+  const row = mask[sel.r], x = row.cells[sel.c];
+  document.querySelector(".say").textContent = say(row, x);
+  const pos = (d) => (d / 9) * 100 + "%";
+  const th = document.querySelectorAll(".thumb");
+  if (th.length === 2) { th[0].style.left = pos(x.lo); th[1].style.left = pos(x.hi); }
+  else th[0].style.left = pos(x.lo);
+  const fill = $("fill"); fill.style.left = pos(x.lo); fill.style.width = `calc(${pos(x.hi)} - ${pos(x.lo)})`;
+  document.querySelectorAll(".tick").forEach((t, d) => { if (!t.classList.contains("no")) t.className = "tick" + (d >= x.lo && d <= x.hi ? " in" : " out"); });
+  const [a, b] = range(row);
+  document.querySelector(".vals b").textContent = a === b ? a : a + " … " + b;
+}
+// a one-digit number to show the zero case: add «− 5» … keep it in the strip
+mask.splice(3, 0, { t: "sign", s: "−" }, { t: "num", cells: [{ lo: 0, hi: 4 }] });
+draw();
+</script>
+</body>
+</html>

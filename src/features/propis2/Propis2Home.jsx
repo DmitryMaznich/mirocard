@@ -545,7 +545,15 @@ export default function Propis2Home({ db }) {
             onJump: (where) => { setFragment(null); setPart(where === "first" ? { index: 0, startAt: 0 } : { index: sections.list.length - 1, startAt: "last" }); },
           } : {})}
           onClose={() => { setFragment(null); if (view.from === "editor") setView({ ...view, name: "editor" }); else requestLeave(); }}
-          onFragmentTap={({ row, localX }) => { const st = multiStyle ? row.style ?? null : null; setFragmentStyle(st); setFragment(pickFragment(row.word, localX, st ? glyphMapOf(recordOfStyle(st)) : shownMap, ruling)); }}
+          onFragmentTap={({ row, localX }) => {
+            const st = multiStyle ? row.style ?? null : null;
+            setFragmentStyle(st);
+            if (row.joinedRepeat) setFragment(`${row.joinedRepeat}#J`);
+            else {
+              const picked = pickFragment(row.word, localX, st ? glyphMapOf(recordOfStyle(st)) : shownMap, ruling);
+              setFragment(row.separateElementCopies && picked ? `${picked}#D` : picked);
+            }
+          }}
         />
         {editTarget && (
           <button type="button" className="propis-ctrl-btn propis2-view-edit" aria-label="Изменить эту страницу" title="Изменить эту страницу" onClick={() => { setFragment(null); setView({ name: "editor", pageId: editTarget, backTo: isSet ? { name: "showSet", setId: set.id, from: view.from } : view.backTo }); }}>✎</button>
@@ -628,7 +636,7 @@ export default function Propis2Home({ db }) {
       const own = styleChoices.find((c) => c.id === oldStyle);
       if (own && !own.paperIds.includes(kind)) style = styleChoices.find((c) => c.paperIds.includes(kind))?.id ?? style;
       const rows = next.rows.map((r) => {
-        const rs = r.style ?? (style !== oldStyle ? oldStyle : undefined);
+        const rs = r.style ?? (style !== oldStyle && r.text?.trim() ? oldStyle : undefined);
         if (!rs || rs === style || !fitsPaper(rs, kind)) { if (r.style === undefined) return r; const { style: _s, ...rest } = r; return rest; }
         return rs === r.style ? r : { ...r, style: rs };
       });
@@ -662,11 +670,10 @@ export default function Propis2Home({ db }) {
         edit(upsertSet(upsertPage(working, copy), { ...navSet, pageIds }));
         goPage(copy.id);
       },
+      // a page only (owner 2026-12-13, audit): the notebook itself is deleted in the list, never from the editor. No question —
+      // «Отменить» brings the page back
       onDelete: () => {
-        const last = navSet.pageIds.length === 1;
-        const ask = last ? `Удалить тетрадь «${navSet.title || page.title}»?` : `Удалить страницу «${page.title}» из тетради?`;
-        if (typeof window !== "undefined" && window.confirm && !window.confirm(ask)) return;
-        if (last) { persist(mergeNotebook(latest.current, removeSet(working, navSet.id), session.sid)); toLibrary(); return; }
+        if (navSet.pageIds.length <= 1) return;
         const pageIds = navSet.pageIds.filter((id) => id !== page.id);
         edit(upsertSet(removePage(working, page.id), { ...navSet, pageIds }));
         goPage(pageIds[Math.min(navIndex, pageIds.length - 1)]);

@@ -10,7 +10,7 @@ import { setUiLanguage } from "@/shared/i18n/uiLanguage.js";
 const mocks = vi.hoisted(() => ({ persist: vi.fn(), start: vi.fn() }));
 vi.mock("@/core/linkUtils", () => ({ persistStudentTopicLink: mocks.persist }));
 vi.mock("@/features/timer/TimerContext", () => ({ useTimer: () => ({ markSessionStart: mocks.start }) }));
-const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.6.zip"));
+const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.7.zip"));
 const topic = JSON.parse(await zip.file("topic.json").async("string"));
 const initial = useAppStore.getState();
 let root, host;
@@ -24,10 +24,10 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); useAppStore.setState(initial, true); });
 
-it("opens the real micro-story settings and starts the default fifteen stories with valid name-first questions", async () => {
+it("opens the real micro-story settings and starts the default sixteen stories with valid name-first questions", async () => {
   await act(async () => root.render(<ParamsScreen />));
   // The micro-stories are a shelf of covers in three levels, not a list.
-  expect(host.querySelectorAll('.mss-cover input')).toHaveLength(15);
+  expect(host.querySelectorAll('.mss-cover input')).toHaveLength(16);
   expect([...host.querySelectorAll('.mss-level__head b')].map((b) => b.textContent)).toEqual(["Шаг за шагом", "Что-то случилось", "Вдвоём"]);
   expect(host.textContent).toContain("Мяч под стулом");
   expect(host.textContent).not.toContain("Понятия");
@@ -58,5 +58,5 @@ it("selects one hero's stories from the shelf and keeps [] for all", async () =>
   expect(checked).toEqual(["Мяч под стулом", "Грязные сапоги", "Лужа на дорожке", "Игра с папой"]);
   expect(host.querySelector('.mss-summary').textContent).toBe("Выбрано: 4 рассказа");
   await act(async () => [...host.querySelectorAll('.mss-hero')][0].click());
-  expect(host.querySelector('.mss-summary').textContent).toBe("Все 15 рассказов");
+  expect(host.querySelector('.mss-summary').textContent).toBe("Все 16 рассказов");
 });

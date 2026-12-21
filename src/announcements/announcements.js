@@ -19,6 +19,39 @@
 // }
 export const ANNOUNCEMENTS = [
   {
+    // «Листы по математике» to those who have «Прописи» and not this topic yet (owner, 2026-12-08)
+    id: "math-tests-new-topic",
+    date: "2026-12-08",
+    topics: ["propis2"],
+    until: "2027-02-28",
+    match: (ctx) => !ctx.ownedTopicIds.includes("math_tests") && !ctx.installedTopicIds.includes("math_tests"),
+    title: {
+      ru: "Новая тема: «Листы по математике»",
+      sl: "Nova tema: matematični listi",
+      en: "New topic: Math Worksheets",
+    },
+    body: {
+      ru: [
+        "Соберите лист с примерами из готовых блоков: плюс и минус, сравнение, столбик, состав числа — или задайте свой пример. Числа подбираются сами, цифры стоят по клеткам, как в школьной тетради.",
+        "Лист можно распечатать (PDF, ответы для взрослого — по желанию) или дать ребёнку решить на экране: цифровая клавиатура, проверка сразу, после блока или в конце, видео в конце — по вашему пин-коду.",
+        "Есть готовые листы: «Каждый день», разминки, столбик до 100 и до 1000, итоговые.",
+        "Как добавить: на главном экране, в «Моих темах», плитка «Добавить тему» → «Листы по математике».",
+      ],
+      sl: [
+        "Sestavite list z računi iz pripravljenih blokov: seštevanje in odštevanje, primerjanje, pisno računanje, sestava števila — ali vpišite svoj primer. Števila se izberejo sama, števke stojijo v kvadratkih kot v šolskem zvezku.",
+        "List lahko natisnete (PDF, po želji z rešitvami za odraslega) ali ga otrok reši na zaslonu: številska tipkovnica, preverjanje takoj, po bloku ali na koncu, video na koncu — z vašo kodo PIN.",
+        "Na voljo so pripravljeni listi: vsakodnevni, ogrevanja, pisno računanje do 100 in do 1000, preverjanja.",
+        "Kako jo dodati: na začetnem zaslonu, v vaših temah, ploščica za dodajanje teme → matematični listi.",
+      ],
+      en: [
+        "Build a sheet of sums from ready blocks: plus and minus, comparing, column sums, number bonds — or type your own example. The numbers are picked for you, each digit sits in its own cell as in a school exercise book.",
+        "Print the sheet (PDF, with answers for the adult if you like) or let the child solve it on the screen: a number keypad, checking at once, after each block or at the end, and a video at the end — behind your PIN.",
+        "There are ready sheets too: daily sheets, warm-ups, column sums to 100 and to 1000, final tests.",
+        "To add it: on the home screen, in your topics, tap the add-topic tile → Math Worksheets.",
+      ],
+    },
+  },
+  {
     id: "propis2-0-8-0",
     date: "2026-11-24",
     topics: ["propis2"],

@@ -4,8 +4,7 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { applyReleaseTopicCopy, RELEASE_TOPIC_COPY } from "../src/topics/releaseTopicCopy.js";
 
-const version = "2.0.6";
-const previousMicroVersion = "2.0.5";
+const version = "2.0.7";
 const appVersion = JSON.parse(await readFile("package.json", "utf8")).version;
 const source = JSON.parse(await readFile("content/reading_short_stories/micro/stories.json", "utf8"));
 const illustrationTemplate = JSON.parse(await readFile("docs/design/reading-sheet-illustrations.template.json", "utf8"));
@@ -27,7 +26,7 @@ const stripSyllables = (value) => value.replace(/(\p{L})-(?=\p{L})/gu, "$1");
 const zip = await JSZip.loadAsync(await readFile("test-fixtures/decks/reading_short_stories_v1.6.4.zip"));
 const previous = JSON.parse(await zip.file("topic.json").async("string"));
 const legacyQuestions = await zip.file("questions.txt").async("string");
-const previousMicroZip = await JSZip.loadAsync(await readFile(`test-fixtures/decks/reading_short_stories_v${previousMicroVersion}.zip`));
+const previousMicroZip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.6.zip"));
 const previousMicroManifest = JSON.parse(await previousMicroZip.file("topic.json").async("string"));
 // `?` plain search, `??` comprehension (answer still tapped in the text),
 // `*` unscored talking point for the adult — see storyQuiz.js.
@@ -43,7 +42,14 @@ for (const story of source) {
   const illustration = illustrationTemplate.stories[story.id] ?? {};
   const input = `scripts/assets/reading_short_stories/micro/${illustration.source ?? `${story.id}.png`}`;
   const images = [];
-  if (!await exists(input)) {
+  if (story.frameFiles) {
+    if (story.frameFiles.length !== story.frames.length) throw new Error(`Frame mismatch for ${story.id}`);
+    for (const [index, frameFile] of story.frameFiles.entries()) {
+      const file = `media/micro/${frameFile}`;
+      zip.file(file, await readFile(`content/reading_short_stories/micro/frames/${frameFile}`));
+      images.push({ file, alt: story.frames[index] });
+    }
+  } else if (!await exists(input)) {
     // The source diptychs are kept outside git. Without them, carry the
     // published frames (and their crops) over from the previous edition.
     const previousImages = previousMicroTexts.get(story.id)?.images;
@@ -90,26 +96,70 @@ const questionSetParam = {
   labels: { ru: { find_gist: "На поиск и на понимание", find: "Только на поиск в тексте" } },
   default: "find_gist", showWhen: { storyStage: "micro" },
 };
-const modes = previous.modes.map((mode) => ({ ...mode, params: {
+const modes = previous.modes.map((mode) => ({
+  ...mode,
+  ...(mode.id === "story_quiz" ? { retired: true } : {}),
+  ...(mode.id === "read_stories" ? { ui: { ...mode.ui, title: { ru: "Читаем и отвечаем" } } } : {}),
+  params: {
   storyStage: stageParam,
   selectedMicroStories: microSelection,
   questionSet: questionSetParam,
   ...mode.params,
   selectedStories: { ...mode.params.selectedStories, showWhen: { storyStage: "extended" } },
 } }));
+modes.push({
+  id: "story_forms", type: "story_forms", evaluation: "auto", learning: true, finite: true,
+  requirePin: false, hideVideoReward: true, paramsScope: "mode",
+  ui: {
+    title: { ru: "Тренируем формы" },
+    instruction: { ru: "Смотри на картинку и выбирай слово для предложения" },
+    icon: "media/icons/reading_read.svg",
+  },
+  params: {
+    formsSkill: {
+      type: "enum", label: { ru: "Упражнения" }, values: ["mixed", "case"],
+      labels: { ru: { mixed: "Смешанная серия", case: "Падежи" } }, default: "mixed",
+    },
+  },
+});
+const formCards = JSON.parse(await readFile("content/reading_short_stories/micro/forms.json", "utf8"));
+const agreementZip = await JSZip.loadAsync(await readFile("public/decks/word_agreement_ru_v1.8.8.zip"));
+const agreement = JSON.parse(await agreementZip.file("topic.json").async("string"));
+const microTexts = new Map(microStories.map((story) => [story.id, story]));
+const cards = [];
+for (const { sourceCard, ...card } of formCards) {
+  const story = microTexts.get(card.storyId);
+  const fullSentence = card.sentence.replace("{blank}", card.answer);
+  if (!story?.lines.some((line) => line.text === fullSentence) || !story.images[card.frame]
+    || !card.sentence.includes("{blank}") || card.options.length !== 4
+    || new Set(card.options).size !== 4 || !card.options.includes(card.answer)) {
+    throw new Error(`Invalid story form card: ${card.id}`);
+  }
+  if (sourceCard) {
+    const original = agreement.cards.find((item) => item.id === sourceCard);
+    if (original?.sentence !== card.sentence || original.answer !== card.answer
+      || (original.context ?? "") !== (card.context ?? "") || !agreementZip.file(original.audio)) {
+      throw new Error(`Recording does not match story form card: ${card.id}`);
+    }
+    card.audio = `audio/story_forms/${card.id}.mp3`;
+    zip.file(card.audio, await agreementZip.file(original.audio).async("nodebuffer"));
+  }
+  cards.push({ ...card, conceptId: card.id, label: { ru: fullSentence }, practice: "story_forms" });
+}
 const questions = `${microQuestions}\n\n${legacyQuestions.trim()}\n`;
 const manifest = applyReleaseTopicCopy({
   ...previous,
   meta: {
     ...previous.meta, version, minAppVersion: appVersion, defaultStoryStage: "micro",
     conceptCount: microStories.length + previous.texts.length,
-    sessionConfig: { ...previous.meta.sessionConfig, maxSize: 27 },
+    sessionConfig: { ...previous.meta.sessionConfig, maxSize: microStories.length + previous.texts.length },
     description: {
       ru: RELEASE_TOPIC_COPY.reading_short_stories.about.description,
-      en: "Fifteen micro-stories with recurring children, name questions and optional picture support, plus the twelve previous stories.",
+      en: "Short illustrated stories with comprehension questions and picture-supported word-form practice.",
     },
   },
   modes,
+  cards,
   texts: [...microStories, ...previous.texts.map((story) => ({ ...story, storyStage: "extended", level: 2 }))],
   storyQuiz: { ...previous.storyQuiz, defaultText: questions, previousDefaultTexts: [...new Set([...(previousMicroManifest.storyQuiz.previousDefaultTexts ?? []), previousMicroManifest.storyQuiz.defaultText])] },
 });
@@ -145,4 +195,4 @@ if (inventoryEntry) {
   await writeFile(inventoryPath, `${JSON.stringify(inventory, null, 2)}\n`);
 }
 const countKind = (kind) => source.reduce((n, s) => n + s.questions.filter((q) => q.kind === kind).length, 0);
-console.log(`Built ${filename}: ${microStories.length} micro-stories, 30 frames, ${countKind("find")} search + ${countKind("gist")} comprehension questions + ${source.filter((s) => s.discussion).length} talking points; ${previous.texts.length} previous stories retained.`);
+console.log(`Built ${filename}: ${microStories.length} micro-stories, ${cards.length} word-form cards, ${countKind("find")} search + ${countKind("gist")} comprehension questions + ${source.filter((s) => s.discussion).length} talking points; ${previous.texts.length} previous stories retained.`);

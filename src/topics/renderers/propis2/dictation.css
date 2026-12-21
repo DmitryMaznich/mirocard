@@ -195,6 +195,33 @@
 .p2d-syl.is-playing .p2d-tile.is-done { background: var(--p2d-teal); }
 .p2d-syl.is-playing .p2d-tile.is-now { background: var(--p2d-teal-dark); transform: translateY(calc(-0.35 * var(--a))) scale(1.08); }
 
+/* «Предложения»: the sentence as blank word tiles under the circle; the tile that sounds is dark and lifted, the ones dictated pale (written);
+   an orange cap on a name's tile when «С заглавной буквы» is on; the signs as marks between and after */
+.p2d-words {
+  --a: calc(12 * var(--u));
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: calc(0.9 * var(--a)) calc(0.6 * var(--a));
+  max-width: calc(700 * var(--u)); color: var(--p2d-teal);
+}
+.p2d-wunit {
+  display: inline-flex; align-items: flex-end; gap: calc(0.55 * var(--a)); padding: calc(0.7 * var(--a)) calc(0.45 * var(--a)); margin: 0;
+  border: 0; border-radius: calc(0.8 * var(--a)); background: transparent; color: inherit; font: inherit;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.p2d-wunit:disabled { cursor: default; }
+.p2d-wunit:active:not(:disabled) .p2d-tile { transform: translateY(calc(0.2 * var(--a))); }
+.p2d-wunit .p2d-tile { position: relative; }
+.p2d-wunit.is-done .p2d-tile { background: #c9d8d4; }
+.p2d-wunit.is-now .p2d-tile { background: var(--p2d-teal-dark); transform: translateY(calc(-0.45 * var(--a))) scale(1.06); }
+.p2d-wunit.is-cap .p2d-tile:last-child::before {
+  content: ""; position: absolute; left: calc(0.25 * var(--a)); top: calc(-0.75 * var(--a)); width: calc(1.1 * var(--a)); height: calc(0.45 * var(--a));
+  border-radius: 999px; background: #f08a24;
+}
+.p2d-words.is-exhausted .p2d-wunit { opacity: 0.45; }
+.p2d-mark { align-self: flex-end; margin: 0 0 calc(0.6 * var(--a)) calc(-0.35 * var(--a)); font-size: calc(3 * var(--a)); font-weight: 800; line-height: 0.8; color: var(--p2d-teal); transition: transform 0.15s, color 0.15s; }
+.p2d-mark--end { margin-left: calc(-0.2 * var(--a)); }
+.p2d-mark.is-now { color: var(--p2d-teal-dark); transform: translateY(calc(-0.45 * var(--a))) scale(1.15); }
+.p2d-dot { display: block; width: calc(0.8 * var(--a)); height: calc(0.8 * var(--a)); border-radius: 50%; background: currentColor; }
+
 .p2d-listens { display: flex; gap: calc(8 * var(--u)); }
 .p2d-listen { width: calc(10 * var(--u)); height: calc(10 * var(--u)); box-sizing: border-box; border-radius: 50%; border: max(1.5px, calc(2 * var(--u))) solid #c9d8d4; }
 .p2d-listen.is-left { border-color: var(--p2d-teal); background: var(--p2d-teal); }
@@ -233,6 +260,10 @@
   /* «по слогам» and the dots hang under the circle, out of the flow, so the circle and the panel stay centred on one line */
   .p2d-under { position: absolute; top: calc(100% + 22 * var(--u)); left: 50%; transform: translateX(-50%); gap: calc(16 * var(--u)); }
   .p2d-syl { --a: calc(13 * var(--u)); min-height: calc(64 * var(--u)); padding: 0 calc(22 * var(--u)); }
+  .p2d-words { --a: calc(14 * var(--u)); width: max-content; max-width: calc(640 * var(--u)); }
+  /* a sentence needs up to two rows of tiles under the circle: the circle is smaller and both rise */
+  .p2d-voice:has(.p2d-words) { transform: translateY(calc(-60 * var(--u))); }
+  .p2d-voice:has(.p2d-words) .p2d-diktor-wrap { --d: calc(330 * var(--u)); }
   .p2d-listens { gap: calc(10 * var(--u)); }
   .p2d-listen { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
   .p2d-panel { display: flex; flex-direction: column; justify-content: space-between; width: calc(450 * var(--u)); height: calc(400 * var(--u)); }
@@ -258,6 +289,9 @@
   .p2d-voice:has(.p2d-syl) .p2d-diktor-wrap { --d: calc(210 * var(--u)); }
   .p2d-under { top: calc(100% + 10 * var(--u)); gap: calc(8 * var(--u)); }
   .p2d-syl { --a: calc(8 * var(--u)); min-height: 40px; padding: 0 calc(12 * var(--u)); }
+  .p2d-words { --a: calc(9 * var(--u)); max-width: calc(440 * var(--u)); }
+  .p2d-voice:has(.p2d-words) { transform: translateY(calc(-50 * var(--u))); }
+  .p2d-voice:has(.p2d-words) .p2d-diktor-wrap { --d: calc(190 * var(--u)); }
   .p2d-listen { width: calc(9 * var(--u)); height: calc(9 * var(--u)); }
   .p2d-panel { width: calc(330 * var(--u)); height: calc(250 * var(--u)); }
   .p2d-title { --t: calc(34 * var(--u)); }

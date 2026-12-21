@@ -73,6 +73,24 @@ describe("individual reward policy", () => {
     expect(state.streakCount).toBe(1);
     expect(handleInstantCorrect(state).streakCount).toBe(2);
   });
+  // «Рисуем по клеткам» (owner, 2026-12-09): a finger cannot be exact — the star is for the finished drawing.
+  for (const type of ["graphic_dictation", "repeat_draw", "mirror_draw", "line_operations", "graphic_matrix"]) {
+    for (const strictSwitch of [true, false]) {
+      it(`${type}: a slip burns no stars and the finished drawing earns one (strict switch ${strictSwitch})`, () => {
+        let state = { ...createSessionState(tasks, { id: type, type, evaluation: "auto", loop: true }, "s", "t", "1", ["c"], null, false, 1, strictSwitch,
+          { version: 2, lossMode: "all" }), streakCount: 2 };
+        expect(state.strictStars).toBe(false);
+        state = handleInPlaceIncorrect(handleInPlaceIncorrect(state, "c", "0"), "c", "0");
+        expect(state.streakCount).toBe(2);
+        expect(state.incorrectCount).toBe(2);
+        expect(handleAnswer(state, true).streakCount).toBe(3);
+      });
+    }
+  }
+  it("a one-answer task still earns no star after a mistake with strict counting off (no guessing)", () => {
+    const state = handleInPlaceIncorrect(start({ strict: false }), "c", "0");
+    expect(handleAnswer(state, true).streakCount).toBe(3);
+  });
   it("marks prize exchange separately from a loss", () => {
     const state = handleAnswer(start({ progress: 4 }), true);
     expect(state.rewardEarnedCount).toBe(1);
@@ -85,14 +103,15 @@ describe("individual reward policy", () => {
     expect(state.streakCount).toBe(3);
     expect(handleAnswer(state, true).streakCount).toBe(4);
   });
-  it("persists the blocked trial through recovery and refuses a snapshot after policy rollback", () => {
+  it("persists the blocked trial through recovery, refuses a snapshot after policy rollback, keeps it on a rule change", () => {
     const state = handleInPlaceIncorrect(start());
     const context = { studentId: "s", topicId: "t", modeId: "m", topicVersion: "1", rewardPolicy: state.rewardPolicy, strictStars: true };
     const snapshot = createActiveSessionSnapshot(context, state);
     const recovered = restoreActiveSessionState(snapshot, context);
     expect(handleAnswer(recovered, true).streakCount).toBe(2);
     expect(restoreActiveSessionState(snapshot, { ...context, rewardPolicy: undefined })).toBeNull();
-    expect(restoreActiveSessionState(snapshot, { ...context, strictStars: false })).toBeNull();
-    expect(restoreActiveSessionState(snapshot, { ...context, rewardPolicy: { version: 2, lossMode: "all" } })).toBeNull();
+    // «Строгий подсчёт» and the loss rule changed mid-lesson: the lesson goes on with its stars, under the new rule.
+    expect(restoreActiveSessionState(snapshot, { ...context, strictStars: false })).toMatchObject({ streakCount: state.streakCount, strictStars: false });
+    expect(restoreActiveSessionState(snapshot, { ...context, rewardPolicy: { version: 2, lossMode: "all" } })).toMatchObject({ streakCount: state.streakCount, rewardPolicy: { version: 2, lossMode: "all" } });
   });
 });

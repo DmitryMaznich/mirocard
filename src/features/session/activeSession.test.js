@@ -55,6 +55,29 @@ describe("activeSession helpers", () => {
     })).toBeNull();
   });
 
+  it("carries a changed «Строгий подсчёт» and loss rule into the running lesson, stars kept", () => {
+    const savedState = { status: "task_active", topicVersion: "1.0.0", taskIndex: 3, streakCount: 2,
+      strictStars: true, rewardPolicy: { version: 2, lossMode: "one" } };
+    const snapshot = createActiveSessionSnapshot({ studentId: "s1", topicId: "symmetry_draw", textId: null, modeId: "graphic_dictation" }, savedState);
+    const restored = restoreActiveSessionState(snapshot, {
+      studentId: "s1", topicId: "symmetry_draw", textId: null, modeId: "graphic_dictation", topicVersion: "1.0.0",
+      strictStars: false, rewardPolicy: { version: 2, lossMode: "all" },
+    });
+    expect(restored).toMatchObject({ taskIndex: 3, streakCount: 2, strictStars: false, rewardPolicy: { version: 2, lossMode: "all" } });
+  });
+
+  it("does not take «Строгий подсчёт» in the lesson's conditions for a changed task setting", () => {
+    const conditions = (strictStars, rewardLossMode) => ({ params: { figureDifficulty: "first", strictStars, rewardPolicyVersion: 2, rewardLossMode } });
+    const savedState = { status: "task_active", topicVersion: "1.0.0", taskIndex: 3, streakCount: 2, strictStars: true,
+      rewardPolicy: { version: 2, lossMode: "one" }, statistics: { conditions: conditions(true, "one") } };
+    const context = { studentId: "s1", topicId: "symmetry_draw", textId: null, modeId: "graphic_dictation", topicVersion: "1.0.0" };
+    const snapshot = createActiveSessionSnapshot(context, savedState);
+    const restored = restoreActiveSessionState(snapshot, { ...context, strictStars: false, params: conditions(false, "all").params });
+    expect(restored).toMatchObject({ streakCount: 2, strictStars: false, statistics: { conditions: conditions(false, "all") } });
+    // a real task setting still starts the lesson over
+    expect(restoreActiveSessionState(snapshot, { ...context, params: { ...conditions(true, "one").params, figureDifficulty: "all" } })).toBeNull();
+  });
+
   it("keeps a saved grid lesson on an explicitly compatible additive deck upgrade", () => {
     const context = {
       studentId: "s1", topicId: "symmetry_draw", modeId: "repeat_draw",
@@ -188,9 +211,11 @@ describe("sessionSettingsChanged", () => {
     expect(sessionSettingsChanged(current, baseline)).toBe(true);
   });
 
-  it("is true when strictStars changed", () => {
-    const current = { ...baseline, strictStars: true };
-    expect(sessionSettingsChanged(current, baseline)).toBe(true);
+  // «Строгий подсчёт» changes no task: the running lesson keeps its stars and takes the new
+  // rule (restoreActiveSessionState). It used to start the lesson over, stars gone.
+  it("is false when only strictStars or the loss rule changed", () => {
+    expect(sessionSettingsChanged({ ...baseline, strictStars: true }, baseline)).toBe(false);
+    expect(sessionSettingsChanged({ ...baseline, rewardLossMode: "all" }, { ...baseline, rewardLossMode: "one" })).toBe(false);
   });
 
   it("is true when answersPerStar changed", () => {

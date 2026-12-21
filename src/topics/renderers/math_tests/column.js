@@ -1,4 +1,4 @@
-// «Контрольные по математике», block «Реши в столбик»: the example is already set up in a column, one
+// «Листы по математике», block «Реши в столбик»: the example is already set up in a column, one
 // digit per notebook cell. An item is laid out on a small grid of its own (`grid: { w, h }`), its
 // tokens carry their cell (`c`, column; `dr`, row inside the item):
 //   row 0 — the marks row: carries / borrowed digits (`blank` kind "mark", not graded; on paper an

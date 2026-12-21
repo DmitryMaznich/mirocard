@@ -64,6 +64,7 @@ import LessonPlanHistoryScreen from "@/features/lessonPlan/LessonPlanHistoryScre
 import SubscriptionScreen from "@/features/billing/SubscriptionScreen";
 import CheckoutRedirectScreen from "@/features/billing/CheckoutRedirectScreen";
 import CheckoutReturnScreen from "@/features/billing/CheckoutReturnScreen";
+import { showsPaidPlans, shouldOpenSubscription, wasSubscriptionOffered, markSubscriptionOffered } from "@/features/billing/entitlement";
 
 function BootScreen() { const { t } = useUiTranslation(); return <div className="screen-center">{t("common.loading")}</div>; }
 function NotFoundScreen() { const { t } = useUiTranslation(); return <div className="screen-center">{t("common.notFound")}</div>; }
@@ -99,7 +100,7 @@ function ParamsRoute() {
   // «Печатные буквы»: its notebook constructor is a full screen too (owner, 2026-11-03); «Пишу на
   // экране» (screen_write) and «Почини букву» (fix_letter) are ordinary sessions with the generic settings screen
   if (record?.meta.renderer === "print_letters" && !["screen_write", "fix_letter"].includes(mode?.type)) return <PrintLettersScreen />;
-  // «Контрольные по математике»: the test constructor and its «Решать на экране» are one full screen too
+  // «Листы по математике»: the test constructor and its «Решать на экране» are one full screen too
   // (PrintLettersScreen hosts any such renderer: it passes accountKv and onBack)
   if (record?.meta.renderer === "math_tests") return <PrintLettersScreen />;
   if (record?.meta.renderer === "drawing" && mode?.type === "drawing_steps") return <DrawingLaunchScreen key={`${activeStudentId}:${activeTopicId}:${activeModeId}`} />;
@@ -315,6 +316,7 @@ export default function App() {
                 archivedTopicIds: serverBootstrap.archivedTopicIds ?? [],
           erasedStudentIds: serverBootstrap.erasedStudentIds ?? [],
           subscription: serverBootstrap.subscription,
+          providerSubscription: serverBootstrap.providerSubscription,
                 settings: serverBootstrap.settings,
                 students: merged,
                 ownedTopics: serverBootstrap.ownedTopics,
@@ -347,6 +349,26 @@ export default function App() {
     }
   }, [screen, pendingCheckoutPlan, setScreen]);
 
+  // No access yet → the subscription screen opens by itself once per account
+  // (shouldOpenSubscription, wasSubscriptionOffered); afterwards only the
+  // user's own tap opens it. Asks the server, not the cached bootstrap, so a
+  // subscription bought on another device never sends anyone to the plans.
+  const subscriptionOfferedFor = useRef(null);
+  useEffect(() => {
+    if (screen !== "home" || !account?.id || subscriptionOfferedFor.current === account.id) return;
+    if (!showsPaidPlans(account) || wasSubscriptionOffered(account.id)) return;
+    subscriptionOfferedFor.current = account.id;
+    api.get("/billing/subscription")
+      .then((subscription) => {
+        useAppStore.setState({ subscription });
+        if (shouldOpenSubscription(account, subscription) && useAppStore.getState().screen === "home") {
+          markSubscriptionOffered(account.id);
+          setScreen("subscription");
+        }
+      })
+      .catch(() => {});
+  }, [screen, account, setScreen]);
+
   // Re-sync from server whenever the tab becomes visible or every 20 s while active.
   // This ensures Device B picks up changes made on Device A even if the tab never hides.
   useEffect(() => {
@@ -378,6 +400,7 @@ export default function App() {
           archivedTopicIds: serverBootstrap.archivedTopicIds ?? [],
           erasedStudentIds: serverBootstrap.erasedStudentIds ?? [],
           subscription: serverBootstrap.subscription,
+          providerSubscription: serverBootstrap.providerSubscription,
           settings: serverBootstrap.settings,
           students: merged,
           ownedTopics: serverBootstrap.ownedTopics,

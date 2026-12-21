@@ -1,4 +1,4 @@
-// «Контрольные по математике»: the solving in progress — an attempt. Kept so it is never lost and never
+// «Листы по математике»: the solving in progress — an attempt. Kept so it is never lost and never
 // swapped for other numbers behind the adult's back: the Android Back button (right under the keypad on
 // some tablets), a reload, the app closed, another test opened in between, another device.
 // One draft per test (since 2026-11-30; before — one per device, and opening another test lost it):

@@ -115,10 +115,11 @@ describe("line operations", () => {
     state = handleStreakReset(state, card.conceptId, card.id);
     expect(state.taskIndex).toBe(0);
     state = handleAdvance(handleAnswer(state, true));
-    expect(state.streakCount).toBe(0);
-    for (let i = 1; i <= 15; i += 1) {
+    // a finger drawing: the slip costs nothing, the finished example earns its point (2026-12-09)
+    expect(state.streakCount).toBe(1);
+    for (let i = 1; i <= 14; i += 1) {
       state = handleAdvance(handleAnswer(state, true));
-      expect(state.rewardEarnedCount).toBe(i === 15 ? 1 : 0);
+      expect(state.rewardEarnedCount).toBe(i === 14 ? 1 : 0);
     }
   });
 });

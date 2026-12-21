@@ -48,11 +48,11 @@ export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer,
   return true;
 }
 
-// This renderer is maintained by the application itself.  Older versions of
-// its ZIP used to ship a renderer.js; if one remains in IndexedDB it must not
-// override the current bundled component after the topic has been updated.
-export function shouldPreferBundledRenderer(renderer, modeType) {
+// These app-owned modes use the current component even when IndexedDB still
+// holds an older topic renderer.
+export function shouldPreferBundledRenderer(renderer, modeType, topicId) {
   return modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
+    (topicId === "comparison" && renderer === "comparison" && modeType === "compare_sign") ||
     (renderer === "drawing" && (modeType === "drawing_steps" || modeType === FIGURE_GRID_MODE));
 }
 
@@ -150,7 +150,7 @@ export default function SessionScreen() {
   const OWNS_FEEDBACK_TYPES = new Set([
     "choose_action", "scene_function",
     "case_agreement", "verb_number", "verb_gender",
-    "numeral_agreement", "adjective_agreement", "possessive_agreement",
+    "numeral_agreement", "adjective_agreement", "possessive_agreement", "story_forms",
     "preposition_recognize", "preposition_place", "preposition_phrase",
     "operation_observe",
     // «Учим словенский»: a wrong tap only fades that option and shows the
@@ -286,16 +286,16 @@ export default function SessionScreen() {
   );
   useEffect(() => {
     if (!topicRecord) return;
-    const { renderer: rendererId } = topicRecord.meta;
+    const { id: topicId, renderer: rendererId } = topicRecord.meta;
 
-    if (shouldPreferBundledRenderer(rendererId, mode?.type)) {
+    if (shouldPreferBundledRenderer(rendererId, mode?.type, topicId)) {
       setRenderer(() => RENDERER_REGISTRY[rendererId] ?? null);
       setRendererReady(true);
       return undefined;
     }
 
     let active = true;
-    loadRenderer(topicRecord.meta.id)
+    loadRenderer(topicId)
       .then((DynamicRenderer) => {
         if (active) setRenderer(() => DynamicRenderer ?? RENDERER_REGISTRY[rendererId] ?? null);
       })
@@ -310,8 +310,8 @@ export default function SessionScreen() {
     return (
       <div className="session-screen">
         <div className="screen-center" style={{ gap: 16, padding: 24, textAlign: "center" }}>
-          <div>{topicRecord?.languageContract ? t("setup.contentLanguageRequired") : "Нет данных для сессии"}</div>
-          <button className="btn btn--secondary" onClick={() => setScreen(topicRecord?.languageContract ? "params" : "home")}><BackArrowIcon size={16} /> {topicRecord?.languageContract ? t("nav.settings") : "На главную"}</button>
+          <div>{t(topicRecord?.languageContract ? "setup.contentLanguageRequired" : "session.noData")}</div>
+          <button className="btn btn--secondary" onClick={() => setScreen(topicRecord?.languageContract ? "params" : "home")}><BackArrowIcon size={16} /> {t(topicRecord?.languageContract ? "nav.settings" : "session.goHome")}</button>
         </div>
       </div>
     );
@@ -325,6 +325,9 @@ export default function SessionScreen() {
     ? (pillFlash === "correct" ? "answer_correct" : "answer_incorrect")
     : status;
 
+  // «Задачи» show «right» inside the screen (the solution card turns green, «Ответ: …»): the header's growing
+  // answer badge would only repeat it, and its 58–86px reservation under the header is dead space on a phone.
+  const ownAnswerFeedback = mode?.type?.startsWith("word_problem_");
   const topicTitle = getTopicTitle(topicRecord.meta.title, topicRecord.languageContract ? uiLanguage : "ru") || topicRecord.meta.id;
   const gridDrawing = isGridDrawingMode(mode.type);
   const isClothesSort = mode.type === CLOTHES_SORT;
@@ -354,15 +357,15 @@ export default function SessionScreen() {
   // tile of «Расставь по порядку») must not wipe the rows and tiles already done.
   const keepsComparisonProgressOnMistake = topicRecord.meta.renderer === "comparison"
     && (Array.isArray(currentTask?.items) || currentTask?.taskType === "order");
-  // A retry must retain whether the picture was opened for this question.
-  const keepsStorySupportOnMistake = currentTask?.type === "story_quiz";
+  // Keep the opened picture or the revealed word in place after a mistake.
+  const keepsReadingProgressOnMistake = ["story_quiz", "story_forms"].includes(currentTask?.type);
   const isNumberPath = currentTask?.type === "number_path";
   const rewardPerPath = isNumberPath && numberPathRewardPerCard(currentTask.size);
   const isWardrobe = isClothesSort && currentTask?.rule === "wardrobe";
-  const tapToAdvanceOnBoard = !isNumberPath && !gridDrawing && !isWardrobe && !isProducts && (isCorrectFeedback || isAdvanceGateActive);
+  const tapToAdvanceOnBoard = currentTask?.type !== "story_forms" && !isNumberPath && !gridDrawing && !isWardrobe && !isProducts && (isCorrectFeedback || isAdvanceGateActive);
   const rendererTaskKey = isProducts ? `${sessionState.id}:${taskIndex}`
     : isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
-    : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsStorySupportOnMistake
+    : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsReadingProgressOnMistake
       ? String(taskIndex)
       : `${taskIndex}_${sessionState.taskRetry ?? 0}`;
   const showStreak = !isWardrobe && !isKitchen && !rewardPerPath && shouldShowSessionStreak({
@@ -381,6 +384,7 @@ export default function SessionScreen() {
     // so it also covers propis's own "print_materials" mode (2026-09-15), which reuses the
     // "browse" task type but runs under the "propis" renderer, not "print_materials".
     || mode?.type === "browse"
+    || mode?.type?.startsWith("word_problem_")
   );
   // This topic is intended to remain open as a wall display. Its renderer
   // contains the complete navigation itself, so the standard session chrome
@@ -392,8 +396,8 @@ export default function SessionScreen() {
       {sessionExitPromptOpen && (
         <SessionExitPrompt onContinue={closeSessionExitPrompt} onFinish={handleFinishSession} />
       )}
-      {sessionSaveError && !deckExhausted && <div role="alert" style={{ padding: "12px 16px" }}>{sessionSaveError}</div>}
-      {!isDailyOrientation && <div className={`session-header-wrap${(mode.evaluation === "none" || isClothesSort) ? " session-header-wrap--compact" : ""}`}>
+      {sessionSaveError && !deckExhausted && <div role="alert" style={{ padding: "12px 16px" }}>{t(sessionSaveError)}</div>}
+      {!isDailyOrientation && <div className={`session-header-wrap${(mode.evaluation === "none" || isClothesSort || ownAnswerFeedback) ? " session-header-wrap--compact" : ""}`}>
         <SessionHeader
           topicTitle={topicTitle}
           modeTitle={modeTitle}
@@ -408,7 +412,7 @@ export default function SessionScreen() {
           total={total}
           correctCount={correctCount}
           incorrectCount={incorrectCount}
-          answerStatus={isClothesSort ? undefined : tongueAnswerStatus}
+          answerStatus={isClothesSort || ownAnswerFeedback ? undefined : tongueAnswerStatus}
           evaluation={mode.evaluation}
           finite={Boolean(mode.finite)}
           onClose={openSessionExitPrompt}
@@ -472,26 +476,23 @@ export default function SessionScreen() {
           />
         </div>
       ) : !rendererReady ? (
-        <div className="screen-center">Загрузка…</div>
+        <div className="screen-center">{t("common.loading")}</div>
       ) : !Renderer ? (
         <div className="screen-center">
-          Обновите тему «{getTopicTitle(topicRecord.meta.title) || topicRecord.meta.id}» до актуальной версии —
-          рендерер недоступен.
+          {t("session.updateTopic", { title: topicTitle })}
         </div>
       ) : sessionState?.tasks.length === 0 ? (
         <div className="screen-center" style={{ gap: 16, padding: 24, textAlign: "center" }}>
-          <div>{topicRecord.meta.id === "word_formation_soup" && sessionParams.materialSet === "transfer"
-            ? "Для выбранного набора нет подготовленных заданий на новые сочетания."
-            : "Для выбранных понятий нет подходящих предложений."}</div>
-          <div>{topicRecord.meta.id === "word_formation_soup"
-            ? "Выберите другую категорию или знакомые сочетания в настройках занятия."
-            : "Попробуйте выбрать другие понятия."}</div>
+          <div>{t(topicRecord.meta.id === "word_formation_soup" && sessionParams.materialSet === "transfer"
+            ? "session.noTransferTasks" : "session.noMatchingSentences")}</div>
+          <div>{t(topicRecord.meta.id === "word_formation_soup"
+            ? "session.chooseDifferentCategory" : "session.chooseDifferentConcepts")}</div>
           <button className="btn btn--secondary" style={{ marginTop: 8 }} onClick={() => setScreen(topicRecord.meta.id === "word_formation_soup" ? "params" : "concepts")}>
-            <BackArrowIcon size={16} /> {topicRecord.meta.id === "word_formation_soup" ? "Назад к настройкам" : "Назад к понятиям"}
+            <BackArrowIcon size={16} /> {t(topicRecord.meta.id === "word_formation_soup" ? "session.backToSettings" : "session.backToConcepts")}
           </button>
         </div>
       ) : (
-        <div className="screen-center">Неизвестный рендерер: {topicRecord.meta.renderer}</div>
+        <div className="screen-center">{t("session.unknownRenderer", { renderer: topicRecord.meta.renderer })}</div>
       )}
 
       {showStandaloneGate && (
@@ -499,8 +500,8 @@ export default function SessionScreen() {
           className={`session-fb-overlay session-fb-overlay--gate${isAdvanceReady ? " session-fb-overlay--ready" : ""}`}
           onClick={isAdvanceReady ? requestAdvance : undefined}
         >
-          {isAdvanceReady ? "Можно продолжить" : "Ждём подтверждения"}
-          {isAdvanceReady && <span className="session-fb-overlay__hint">Нажмите, чтобы продолжить</span>}
+          {t(isAdvanceReady ? "session.readyToContinue" : "session.waitingForConfirmation")}
+          {isAdvanceReady && <span className="session-fb-overlay__hint">{t("session.tapToContinue")}</span>}
         </div>
       )}
 
@@ -514,7 +515,7 @@ export default function SessionScreen() {
           onDismiss={clearRewardPending}
           showSeriesStars={!isWardrobe && !isKitchen}
           continueLabel={isWardrobe ? t("common.close") : undefined}
-          title={isWardrobe || isKitchen ? t("session.wardrobeDone") : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? "Блок пройден!" : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : `Молодец! ${5 * answersPerStar} правильных подряд!`}
+          title={isWardrobe || isKitchen ? t("session.wardrobeDone") : rewardPerPath ? t("session.pathDone") : mode?.rewardPerBlock ? t("session.blockDone") : sessionState.rewardPolicy?.version === 2 ? rewardText("rewardTitle") : t("session.streak", { count: 5 * answersPerStar })}
         />
       )}
 
@@ -522,14 +523,14 @@ export default function SessionScreen() {
         <div className="deck-exhausted-overlay">
           <div className="deck-exhausted-dialog">
             <div className="deck-exhausted-dialog__icon">🎉</div>
-            <div className="deck-exhausted-dialog__title">Вы прошли все карточки!</div>
-            {sessionSaveError && <div role="alert">{sessionSaveError}</div>}
+            <div className="deck-exhausted-dialog__title">{t("session.deckDone")}</div>
+            {sessionSaveError && <div role="alert">{t(sessionSaveError)}</div>}
             <div className="deck-exhausted-dialog__actions">
               <button className="deck-exhausted-dialog__btn" onClick={() => handleRestartDeck().catch(openSessionExitPrompt)}>
-                Начать снова
+                {t("session.restart")}
               </button>
               <button className="deck-exhausted-dialog__btn deck-exhausted-dialog__btn--finish" onClick={() => handleFinishDeck().catch(openSessionExitPrompt)}>
-                Завершить
+                {t("session.finish")}
               </button>
             </div>
           </div>

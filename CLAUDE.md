@@ -34,7 +34,7 @@ Email-подтверждение и восстановление пароля ш
 
 ## Landing page (mironium.com)
 
-Отдельный от приложения статический сайт-визитка в `landing/` (только `index.html`, `og.png`, `server.mjs`, `Dockerfile` — `landing/v2/` не используется, это заброшенный черновик, в образ не попадает). Деплоится как **отдельный Railway-сервис** `mironium-landing` в том же проекте Mirocard, из того же GitHub-репо (`DmitryMaznich/mirocard`, branch `main`), но с root directory `landing` — поэтому пуш в `main` пересобирает и лендинг, и `mirocard-backend` одновременно (это ожидаемо и безопасно: код бэкенда не меняется, просто инвалидируется docker-кэш).
+Отдельный от приложения статический сайт-визитка в `landing/` (страница, тексты на трёх языках, стили, шрифты, ролики видео-награды, `server.mjs`, `Dockerfile` — `landing/v2/` и `landing/mockups/` не используются и в образ не попадают). **Открыт с 2026-12-16 (режим «Сейчас бесплатно», пока платные тарифы на паузе); перед любой правкой прочитать `docs/landing.md`** — файлы, решения (без кукис и чужих серверов, юридические документы только в приложении, оплата: карта сразу и 15 дней бесплатно) и список «перед открытием». Деплоится как **отдельный Railway-сервис** `mironium-landing` в том же проекте Mirocard, из того же GitHub-репо (`DmitryMaznich/mirocard`, branch `main`), но с root directory `landing` — поэтому пуш в `main` пересобирает и лендинг, и `mirocard-backend` одновременно (это ожидаемо и безопасно: код бэкенда не меняется, просто инвалидируется docker-кэш).
 
 | Parameter | Value |
 |-----------|-------|
@@ -109,6 +109,16 @@ Commit this alongside (or right before) the `package.json` version-bump commit a
 Sanity-check the rebuilt ZIP actually contains your change before pushing: `unzip -p public/decks/<id>_v<new-version>.zip mirocard2.css | grep <a class or string you just added>`.
 
 **The ZIP only contains the renderer's own entry graph — not `engine.js` if nothing else in the renderer imports it.** `tools/<id>/build.mjs` bundles exactly `src/topics/renderers/<id>/index.jsx` and whatever it transitively imports (the `*.jsx`/`.css` UI). Task *generation* (`engine.js`'s `generateTasks`) is registered separately in `src/topics/renderers/engineRegistry.js` and runs from the **main app bundle** via `ENGINE_REGISTRY`, regardless of which renderer ZIP is installed — `index.jsx` typically doesn't import its own topic's `engine.js` at all (the task object arrives as a prop, already built). So a change confined to `engine.js` (or a data module only `engine.js` imports, e.g. `comparison`'s `realLifeScenes.js`) needs **only** the normal `package.json` version bump + push — no deck-zip rebuild, and rebuilding one anyway just re-packages identical renderer code under a new, misleading version number. Only rebuild the zip when the change actually touches a file the renderer's `index.jsx` imports (its own `*.jsx`/`.css`). Confirmed 2026-08-28: `unzip`-inspecting `tools/comparison/dist/renderer` after adding scenes to `realLifeScenes.js` showed zero trace of the new data — expected, not a bug, because `CompareRealLife.jsx` never imports `engine.js`.
+
+### CI (GitHub Actions) — keep `main` green
+
+Every push to `main` runs `.github/workflows/ci.yml`; a failure emails the owner after every push. It was red from 2026-12-01 to 2026-12-17 for three avoidable reasons — check these before pushing:
+
+- **A topic with catalog status `release` needs a goal on every mode** (`methodology.goal` or `ui.goal`, > 20 chars) — `src/topics/releaseTopicCopy.test.js`. Opening a topic to all (or adding a mode to an open one) without goals breaks CI.
+- **After editing `src/topics/releaseTopicCopy.js`, re-sync the deck ZIPs:** `node scripts/sync-release-topic-copy.mjs --write` (patches only `topic.json`, bumps the deck's patch version and the catalog); then `git rm` the old ZIPs, fix tests that read them by filename, update `backend/generated/topic-inventory.json`. `--check` lists stale decks.
+- **UI dictionaries: `ru` and `sl` must have the same keys** (`tests/localization/ui-language.test.mjs`) — for plurals write all five forms `_one _two _few _many _other` in both, even the ones a language never uses.
+
+Before pushing run `npx vitest run` and `node tests/localization/ui-language.test.mjs`. Check the run: `gh api "repos/DmitryMaznich/mirocard/actions/runs?per_page=1&branch=main"`.
 
 ### Docker image (Railway)
 
@@ -186,7 +196,7 @@ geometry, glyph capture) — still worth reading when touching the shared engine
 Перед продолжением — **`docs/propis2-letter-parts.md`**: что готово, где резать (`src/handwriting/letterParts.js`), стенд, картинка
 текущей автоматики (`docs/mockups/propis2-parts/`), подводные камни (сдвиг индексов сохранённых `row.parts`).
 
-**Готовая тетрадь «С печатного — прописью»** (`print-to-cursive`, 24 стр., 2026-11-24): предложение печатными (стиль «Книжные») → пустая строка, чтобы переписать прописью; 192 разных предложения, от двух слов к длинным. Методика и лестница — `docs/propis2-print-to-cursive.md`.
+**Готовая тетрадь «С печатного — прописью»** (`print-to-cursive`, 24 стр., 2026-11-24): предложение печатными (стиль «Книжные») → пустая строка, чтобы переписать прописью; 192 разных предложения, от двух слов к длинным. **Часть 2** (`print-to-cursive-2`, 24 стр., 2026-12-16): предложения для разговора — вопросы ребёнку о нём самом, «я»-предложения, восклицания. Методика, лестница и правила обеих частей — `docs/propis2-print-to-cursive.md`.
 
 Independent from `letter_writing` ("Написание букв") — don't touch that topic.
 
@@ -251,8 +261,9 @@ ignored in some sandboxes, use Playwright instead when a screenshot's exact widt
 Методический разбор режима «Числовая дорожка» темы «Состав числа»: пары на дорожке идут по порядку
 (75–90 % ходов решаются без сложения), только близкие отвлекающие ±1, вопрос после финиша предложено убрать;
 редизайн — палитра математической семьи, контрастная подсветка хода, фишка, значки старта/финиша.
-Владелец принял всё, внедрено в колоде `math_houses` 1.3.6 (2026-12-01; рендерер в основном бандле, zip — только
-`topic.json` из `scripts/generate-math-houses.mjs`). **Read `docs/number-path-review.md` first**; макет
+Владелец принял всё, внедрено в колоде `math_houses` 1.3.6 (2026-12-01); 2026-12-11 — колода 1.3.8: машинка (вид сверху) едет к ⛽, подсветки ходов и подсказок «куда дальше» нет (владелец),
+дорожка строится заново — старт/финиш на краю, путь внутри поля, на каждом шаге ровно 3 соседки и одна верная (против перебора). Рендерер в основном бандле, zip — только
+`topic.json` из `scripts/generate-math-houses.mjs`. **Read `docs/number-path-review.md` first**; макет
 `docs/mockups/number-path-2026-12-01/index.html`.
 
 ## Продукты (products_basic) — разбор и задание дизайнеру (2026-12-03)
@@ -268,11 +279,27 @@ ignored in some sandboxes, use Playwright instead when a screenshot's exact widt
 сортировка без речи, с ответами-словами и красной ошибкой; предложена лестница раскладки из 7 ступеней на общем с кухней
 экране. **Read `docs/clothes-review-2026-12-03.md` first.**
 
-## Контрольные по математике (math_tests) — new topic (started 2026-11-11)
+## Размер бандла — открытая задача (2026-12-10)
+
+Приложение собирается одним файлом 7,2 МБ (`viteSingleFile`, 29 запасных рендереров статически, ≈ 1,4 МБ картинок base64);
+на слабом планшете тормозит. Замер, план и правило «новая тема — только движок в основной бандл» — **`docs/bundle-diet.md`: читать перед работой над производительностью.**
+
+## Задачи (word_problems) — разбор и механика (2026-12-08)
+
+Текстовые задачи «было → изменилось → стало» для детей с РАС, которые уже читают и считают. Согласовано с владельцем:
+числа нажимают в тексте, «Стало (больше/меньше)» — слайдер в одной строке со знаком (оранжевый/синий, не зелёный/красный),
+4 ступени, сцены-слои с подстановкой чисел. **Read `docs/word-problems-review.md` first**; задание дизайнеру `docs/word-problems-design-brief.md`; дизайн (прототип + доска)
+`docs/mockups/word-problems-2026-12-10/index.html`; ранний макет механики `docs/mockups/word-problems-2026-12-08/`.
+**Колода 0.2.0** (5 ступеней-режимов, 6 нарисованных сцен Gemini, ступень 5 «Ответ словом») — раздел «Реализация» в том же разборе;
+просмотр без аккаунта — `node scripts/preview-word-problems.mjs`.
+
+## Листы по математике (math_tests) — new topic (started 2026-11-11)
+
+Renamed from «Контрольные по математике» on 2026-12-08 (owner: a trainer first, tests too); the id `math_tests` and file names keep «tests». Since deck 0.3.0 (2026-12-17) **one entry, no modes**: the list → the sheet screen (`SheetScreen.jsx`: «Решать» / «Продолжить» + «Начать сначала», «Изменить» open, «Удалить» and the video behind the adult PIN) — doc section «Один вход и экран листа».
 
 Test-sheet constructor like `print_letters` (canvas, blocks, block panel, PDF) plus «Решать на экране»
 (keypad, check all at once, «Исправить ошибки», video prize). Renderer is bundled with the app (the deck ZIP
-holds only `topic.json`). **Read `docs/math-tests.md` first.**
+holds only `topic.json`). **Read `docs/math-tests.md` first.** Languages (deck 0.3.1): interface in `src/shared/i18n/mathTestsMessages.js`; the text printed on a sheet in the sheet's own language `test.lang` via `sheetText.js` — doc section «Языки».
 
 ## Глаголы (verbs_v2) — methodology rework planned
 

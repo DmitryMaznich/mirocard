@@ -205,7 +205,7 @@
 
 /* ── Marks row: the child's pen over a place (2026-11-15) ─────
    Carries, lent-down digits and the borrowed «1» — small digits in the
-   child's blue, no triangles or tints, as in «Контрольные по математике»
+   child's blue, no triangles or tints, as in «Листы по математике»
    (math_tests/layout.js: COLORS.child, the dashed focus box). */
 .col-mark-cell {
   display: flex;

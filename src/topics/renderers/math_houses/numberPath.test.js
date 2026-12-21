@@ -11,41 +11,72 @@ const cards = NUMBER_PATH_NUMBERS.map((number) => ({
 const defaultPathNumbers = NUMBER_PATH_NUMBERS.filter((number) => number >= 3);
 
 describe("number composition routes", () => {
-  it.each([[5, 5], [10, 10], [10, 14]])("uses side-connected routes with varying ends on %i × %i boards", (columns, size) => {
+  it.each([[5, 5], [10, 10], [10, 14]])("builds routes on %i × %i boards that start and end on the edge and wind inside", (columns, size) => {
     const random = vi.spyOn(Math, "random");
+    const rowOf = (cell) => Math.floor(cell / columns);
+    const colOf = (cell) => cell % columns;
+    const sideOf = (cell) => [rowOf(cell) === 0 && "top", rowOf(cell) === size - 1 && "bottom",
+      colOf(cell) === 0 && "left", colOf(cell) === columns - 1 && "right"].filter(Boolean);
     try {
       const ends = new Set();
-      const firstMoves = new Set();
       for (const seed of [0, 0.13, 0.29, 0.51, 0.72, 0.99]) {
         random.mockReturnValue(seed);
         const minNumber = size === 5 ? 3 : 6;
         const tasks = generateTasks(NUMBER_PATH_MODE, [...cards].reverse(), 500, { boardSize: size, minNumber, maxNumber: 10 });
         expect(tasks.map(({ number }) => number)).toEqual(defaultPathNumbers.filter((number) => number >= minNumber));
-        tasks.forEach(({ cells, route, number, cardId }, index) => {
+        tasks.forEach(({ cells, route, number, cardId }) => {
           expect(cardId).toBe(`house_${number}`);
           expect(cells).toHaveLength(columns * size);
           const [start, finish] = [route[0], route.at(-1)];
-          const prior = tasks[index - 1]?.route;
-          if (prior) expect([start, finish]).not.toEqual([prior[0], prior.at(-1)]);
           ends.add(`${start}:${finish}`);
-          firstMoves.add(route[1] - start);
           expect(cells[start]).toEqual([number, 0]);
           expect(cells[finish]).toEqual([0, number]);
-          expect(cells.filter(([a, b]) => a + b === number && (a === 0 || b === 0))).toHaveLength(2);
+          // Start and finish on one side each (never a corner), on different sides.
+          expect(sideOf(start)).toHaveLength(1);
+          expect(sideOf(finish)).toHaveLength(1);
+          expect(sideOf(start)).not.toEqual(sideOf(finish));
+          // Everything between is inside the field.
+          for (const cell of route.slice(1, -1)) expect(sideOf(cell)).toHaveLength(0);
           const passable = cells.flatMap(([a, b], i) => a + b === number ? [i] : []);
           expect([...route].sort((a, b) => a - b)).toEqual(passable);
-          route.forEach((cell, step) => {
-            const expected = [route[step - 1], route[step + 1]].filter((i) => i !== undefined);
-            const neighbors = passable.filter((i) => arePathNeighbors(i, cell, columns));
-            expect(neighbors).toEqual(expected.sort((a, b) => a - b));
-          });
-          if (size > 5) expect(route.length).toBeGreaterThan(2 * size);
+          // From every cell: three free neighbours, exactly one of them right.
+          const walked = new Set([start]);
+          for (let step = 1; step < route.length; step += 1) {
+            const free = cells.flatMap((_, i) => arePathNeighbors(i, route[step - 1], columns) && !walked.has(i) ? [i] : []);
+            expect(free).toHaveLength(3);
+            expect(free.filter((i) => passable.includes(i))).toEqual([route[step]]);
+            walked.add(route[step]);
+          }
+          const [shortest, longest] = { 5: [8, 9], 10: [14, 20], 14: [20, 28] }[size];
+          expect(route.length).toBeGreaterThanOrEqual(shortest);
+          expect(route.length).toBeLessThanOrEqual(longest);
         });
       }
       expect(ends.size).toBeGreaterThan(4);
-      expect(firstMoves).toEqual(new Set([-1, 1, -columns, columns]));
     } finally {
       random.mockRestore();
+    }
+  });
+
+  it.each([5, 10, 14])("makes wrong cells that need adding: no zero, no part as big as the number (%i)", (boardSize) => {
+    for (const distractors of ["near", "far"]) {
+      for (const { cells, route, number, columns } of generateNumberPath(cards, { boardSize, minNumber: 6, maxNumber: 10, distractors })) {
+        cells.forEach(([a, b], index) => {
+          if (route.includes(index)) return;
+          expect(Math.min(a, b)).toBeGreaterThan(0);
+          expect(Math.max(a, b)).toBeLessThan(number);
+        });
+        // The two wrong neighbours of a step almost always have different sums
+        // (a cell shared with an earlier step may already be fixed).
+        let steps = 0;
+        let mixed = 0;
+        for (let step = 0; step < route.length - 1; step += 1) {
+          const wrong = cells.flatMap((pair, i) => arePathNeighbors(i, route[step], columns) && !route.includes(i) ? [pair[0] + pair[1]] : []);
+          steps += 1;
+          if (new Set(wrong).size > 1) mixed += 1;
+        }
+        expect(mixed / steps).toBeGreaterThan(.75);
+      }
     }
   });
 

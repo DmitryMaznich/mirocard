@@ -7,7 +7,11 @@ import { openDb } from "@/core/db";
 import { importTopic, getTopicRecord } from "@/topics/topicLoader";
 import { useAppStore } from "@/core/store";
 import { loadLibrary, saveLibrary, emptyLibrary, upsertPage, upsertSet } from "@/topics/renderers/propis2/storage.js";
-import { newPage, newSet } from "@/topics/renderers/propis2/model.js";
+import { newPage, newRow, newSet, rowToLine } from "@/topics/renderers/propis2/model.js";
+import { languageView } from "@/topics/renderers/propis2/languages.js";
+import { buildGlyphMap } from "@/topics/renderers/propis2/pageTask.js";
+import { layoutWideLinesIntoRows } from "@/handwriting/wordEngine.js";
+import { getPathEndpoints } from "@/handwriting/pathGeometry.js";
 import Propis2Home from "./Propis2Home.jsx";
 import { kv } from "@/core/db";
 import { PREFS_KEY } from "@/topics/renderers/propis2/myLanguages.js";
@@ -319,7 +323,7 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
       await tick();
     });
     expect(host.querySelector('button[aria-label="Стиль страницы"]')).toBeNull();
-    expect(host.querySelector('button[aria-label="Элементы"]').disabled).toBe(true); // the elements are the Cyrillic copybook hand's
+    expect(host.querySelector('button[aria-label="Элементы"]').disabled).toBe(false); // English warm-ups are available with any English letter style
     const rowPicker = () => host.querySelector('button[aria-label="Стиль строки"][aria-haspopup]');
     expect(rowPicker().getAttribute("data-value")).toBe("print");
     const ink = () => [...host.querySelectorAll(".propis2-editor2 svg path")].map((el) => el.getAttribute("d")).join("|");
@@ -348,6 +352,168 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
     expect(lib.pages[0].rows.map((r) => r.style)).toEqual(["british", "british", "british"]);
     host.remove();
   });
+  it("writes new text in Playwrite US Trad after choosing American paper", async () => {
+    const db = await openDb("p2lang-us-" + Date.now());
+    await seedMyLangs(db);
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => { root.render(<Propis2Home db={db} />); await tick(); });
+      await click(btn(host, "Новая тетрадь"));
+      await click(host.querySelector('button[aria-label="Тип бумаги"]'));
+      await click(document.querySelector('[role="listbox"][aria-label="Тип бумаги"] [aria-label="Американская строка · 5 мм"]'));
+      const field = host.querySelector('[aria-label="Текст страницы"]');
+      const text = "equipment\nDid you see the quick fox jump over the log?";
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(field, text);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        await tick();
+      });
+      const rowStyle = host.querySelector('button[aria-label="Стиль строки"][aria-haspopup]');
+      expect(rowStyle.dataset.value).toBe("playwrite_us_trad");
+      await click(host.querySelector(".back-btn"));
+      await click(btn(document.querySelector('[data-testid="propis2-save-dialog"]'), "Сохранить"));
+      await act(async () => { await tick(400); });
+      const { pages } = await loadLibrary(db);
+      expect(pages).toHaveLength(1);
+      expect(pages[0]).toMatchObject({ style: "playwrite_us_trad", gridKind: "en_us" });
+      expect(pages[0].rows.map(row => row.text)).toEqual(text.split("\n"));
+      expect(pages[0].rows.every(row => row.style === undefined)).toBe(true);
+    } finally {
+      await act(async () => { root.unmount(); await tick(); });
+      host.remove();
+    }
+  });
+
+  it.each([
+    ["phone", "Британская строка · 5 мм"],
+    ["phone", "Американская строка · 5 мм"],
+    ["portrait tablet", "Британская строка · 5 мм"],
+  ])("inserts an English rhythm on %s using %s and saves the repeat switch", async (layout, paper) => {
+    const db = await openDb("p2lang-us-elements-" + Date.now());
+    await seedMyLangs(db);
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const phone = layout === "phone";
+    const media = vi.spyOn(window, "matchMedia").mockImplementation(query => ({
+      matches: phone && query.includes("max-width: 640px"), addEventListener() {}, removeEventListener() {},
+    }));
+    try {
+      await act(async () => { root.render(<Propis2Home db={db} />); await tick(); });
+      await click(btn(host, "Новая тетрадь"));
+      await click(host.querySelector('button[aria-label="Тип бумаги"]'));
+      const paperMenu = phone ? "radiogroup" : "listbox";
+      await click(document.querySelector(`[role="${paperMenu}"][aria-label="Тип бумаги"] [aria-label="${paper}"]`));
+      if (phone) await click(host.querySelector(".p2-tray-back"));
+      const panel = host.querySelector(phone ? '[data-testid="propis2-tray"]' : ".propis2-settings--row");
+      const elements = panel.querySelector('button[aria-label="Элементы"]');
+      expect(elements.disabled).toBe(false);
+      await click(elements);
+      const picker = document.querySelector('[role="dialog"][aria-label="Элементы"]');
+      const tiles = [...picker.querySelectorAll("[data-tile]")];
+      expect(tiles).toHaveLength(15);
+      expect(tiles.at(-1).dataset.tile).toBe("eng-descender-rhythm");
+      expect(picker.querySelector('[data-tile="eng-open-oval-rhythm"]')).toBeNull();
+      expect(tiles.every(tile => tile.querySelector("svg path"))).toBe(true);
+      expect(tiles.every(tile => tile.dataset.tile.startsWith("eng-"))).toBe(true);
+      await click(picker.querySelector('[data-tile="eng-descender-rhythm"]'));
+      expect(host.querySelector('[aria-label="Текст страницы"]').value).toBe("{э115}");
+      // a phone and a portrait tablet: «Соединять повторы» is «Слитно» at the end of «Копии» (the tray's variants / the picker's list)
+      await click(panel.querySelector('button[aria-label="Повтор"]'));
+      const toggle = () => document.querySelector('[data-testid="propis2-join-repeats"][role="switch"]');
+      expect(toggle().getAttribute("aria-checked")).toBe("true");
+      await click(toggle());
+      expect(toggle().getAttribute("aria-checked")).toBe("false");
+      await click(host.querySelector(".back-btn"));
+      await click(btn(document.querySelector('[data-testid="propis2-save-dialog"]'), "Сохранить"));
+      await act(async () => { await tick(400); });
+      expect((await loadLibrary(db)).pages[0].rows[0]).toMatchObject({ text: "eng-descender-rhythm", joinRepeats: false });
+    } finally {
+      await act(async () => { root.unmount(); await tick(); });
+      media.mockRestore();
+      host.remove();
+    }
+  });
+
+  it("saves a joined repeat as one typed letter with a row setting", async () => {
+    const db = await openDb("p2lang-us-repeat-" + Date.now());
+    await seedMyLangs(db);
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => { root.render(<Propis2Home db={db} />); await tick(); });
+      await click(btn(host, "Новая тетрадь"));
+      await click(host.querySelector('button[aria-label="Тип бумаги"]'));
+      await click(document.querySelector('[role="listbox"][aria-label="Тип бумаги"] [aria-label="Американская строка · 5 мм"]'));
+      const field = host.querySelector('[aria-label="Текст страницы"]');
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(field, "c");
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        await tick();
+      });
+      await click(host.querySelector('button[aria-label="Повтор"]'));
+      const toggle = () => document.querySelector('[data-testid="propis2-join-repeats"][role="switch"]');
+      expect(toggle().getAttribute("aria-checked")).toBe("false");
+      await click(toggle());
+      expect(toggle().getAttribute("aria-checked")).toBe("true");
+      expect(field.value).toBe("c");
+      await click(host.querySelector(".back-btn"));
+      await click(btn(document.querySelector('[data-testid="propis2-save-dialog"]'), "Сохранить"));
+      await act(async () => { await tick(400); });
+      expect((await loadLibrary(db)).pages[0].rows[0]).toMatchObject({ text: "c", joinRepeats: true, repeat: "all" });
+    } finally {
+      await act(async () => { root.unmount(); await tick(); });
+      host.remove();
+    }
+  });
+
+  it("lays out each English rhythm with seamless copies and repeats a closed oval separately", () => {
+    const view = languageView(record, "en", "playwrite_us_trad");
+    const map = buildGlyphMap(view);
+    const layout = (text, repeat = "all", dots = "all") =>
+      layoutWideLinesIntoRows([rowToLine(newRow({ kind: "element", text, repeat, dots }))], map).placed[0].segments[0];
+    for (const { label } of view.elementSet.glyphs.filter(g => g.repeatContinuous)) {
+      const strokes = layout(label).trajectory.strokes;
+      expect(strokes.length).toBeGreaterThan(1);
+      for (let i = 1; i < strokes.length; i++) {
+        expect(strokes[i].continuous).toBe(true);
+        const { end } = getPathEndpoints(strokes[i - 1].d);
+        const { start } = getPathEndpoints(strokes[i].d);
+        expect(start[0]).toBeCloseTo(end[0], 2);
+        expect(start[1]).toBeCloseTo(end[1], 2);
+      }
+      expect(layout(label, "one", "one").strokes).toHaveLength(1);
+      expect(layout(label, "one").strokes).toHaveLength(1);
+      const sample = layout(Array(3).fill(label).join(" "), "one", "one").trajectory.strokes;
+      expect(sample.map(stroke => Boolean(stroke.continuous))).toEqual([false, true, true]);
+    }
+    const ovals = layout("eng-oval").trajectory.strokes;
+    expect(ovals.length).toBeGreaterThan(1);
+    expect(ovals.every(stroke => !stroke.continuous)).toBe(true);
+    expect(languageView(record, "ru").wide.some(g => g.label === "eng-bowls")).toBe(false);
+  });
+
+  it("can turn off the chain of a rhythm and turn it back on without changing the copies setting", () => {
+    for (const [lang, text] of [["en", "eng-descender-rhythm"], ["ru", "ритм-петли-вверх"]]) {
+      const map = buildGlyphMap(languageView(record, lang, lang === "en" ? "playwrite_us_trad" : "cursive"));
+      const layout = joinRepeats => layoutWideLinesIntoRows(
+        [rowToLine(newRow({ kind: "element", text, joinRepeats, copies: "solid" }))], map,
+      ).placed[0];
+      const joined = layout(true).segments[0];
+      expect(joined.strokes[0].opacity).toBeUndefined();
+      expect(joined.strokes.slice(1).length).toBeGreaterThan(1);
+      expect(joined.strokes.slice(1).every(stroke => !stroke.dashed && stroke.opacity !== undefined)).toBe(true);
+      expect(joined.trajectory.strokes.slice(1).every(stroke => stroke.continuous)).toBe(true);
+      const separated = layout(false);
+      expect(separated.separateElementCopies).toBe(true);
+      expect(separated.segments[0].strokes.length).toBeGreaterThan(1);
+      expect(separated.segments[0].trajectory.strokes.some(stroke => stroke.continuous)).toBe(false);
+    }
+  });
+
   it("a row of an English page writes in a style of its own (row.style): print, then joined, on one page", async () => {
     const tc = JSON.parse(await readFile("tools/propis2/topic.json", "utf-8")).meta;
     const tdb = await openDb("p2rstyle-tc-" + Date.now());

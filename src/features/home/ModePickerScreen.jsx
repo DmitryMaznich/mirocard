@@ -69,7 +69,9 @@ function getModeTitle(mode) {
 }
 
 function getModeInstruction(mode) {
-  return getTopicTitle(mode?.ui?.instruction);
+  return mode?.methodology?.uiLocalized || mode?.type === "topic_link"
+    ? setupText(mode.ui?.instruction)
+    : getTopicTitle(mode?.ui?.instruction);
 }
 
 export default function ModePickerScreen() {
@@ -139,7 +141,8 @@ export function LegacyModePickerScreen({ hiddenModeIds = [], onBack = null, topI
   // old album modes) stay out of the list.
   useAppStore((s) => s.studentTopicLinks);
   const topicLanguage = topicRecord?.languageContract ? topicLanguageForStudent(topicRecord) : null;
-  const modes = rawModes.filter(isPickableMode).filter((mode) => !hiddenModeIds.includes(mode.id)).filter((mode) => !topicLanguage || topicRecord.languageContract.packages[topicLanguage]?.modeIds.includes(mode.id));
+  const modes = rawModes.filter(isPickableMode).filter((mode) => !hiddenModeIds.includes(mode.id))
+    .filter((mode) => mode.type === "topic_link" || !topicLanguage || topicRecord.languageContract.packages[topicLanguage]?.modeIds.includes(mode.id));
 
   // Short stories deliberately keep their picker instead of auto-opening
   // settings: the parent chooses between reading together and comprehension
@@ -199,7 +202,10 @@ export function LegacyModePickerScreen({ hiddenModeIds = [], onBack = null, topI
   }
 
   function pickMode(mode) {
-    if (topicRecord.languageContract && !topicRecord.languageResources?.content?.[topicLanguage]) { requestTopicLanguage({ record: topicRecord }); return; }
+    if (mode.type !== "topic_link" && topicRecord.languageContract && !topicRecord.languageResources?.content?.[topicLanguage]) {
+      requestTopicLanguage({ record: topicRecord });
+      return;
+    }
     navigateToMode(mode);
   }
 

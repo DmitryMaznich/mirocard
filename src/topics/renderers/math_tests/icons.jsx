@@ -23,5 +23,6 @@ export const IconBack = () => <Svg><path {...S} strokeWidth="2.4" d="M15 5l-7 7 
 export const IconChevUp = () => <Svg><path {...S} d="m6 15 6-6 6 6" /></Svg>;
 export const IconChevDown = () => <Svg><path {...S} d="m6 9 6 6 6-6" /></Svg>;
 export const IconDice = () => <Svg><rect {...S} x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1.3" fill="currentColor" /><circle cx="15" cy="15" r="1.3" fill="currentColor" /><circle cx="15" cy="9" r="1.3" fill="currentColor" /><circle cx="9" cy="15" r="1.3" fill="currentColor" /></Svg>;
+export const IconRefresh = () => <Svg><path {...S} d="M20 12a8 8 0 1 1-2.34-5.66" /><path {...S} d="M20 4v5h-5" /></Svg>;
 export const IconLock = () => <Svg><rect {...S} x="5" y="11" width="14" height="9" rx="2" /><path {...S} d="M8 11V8a4 4 0 0 1 8 0v3" /></Svg>;
 export const IconUnlock = () => <Svg><rect {...S} x="5" y="11" width="14" height="9" rx="2" /><path {...S} d="M8 11V8a4 4 0 0 1 7.5-2" /></Svg>;

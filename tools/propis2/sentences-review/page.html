@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предложения для диктанта — проверка</title>
+<meta name="claude:search" content="Страница проверки предложений для детского диктанта: каждое предложение можно прослушать в записи и отметить — годится, убрать, переписать текст или перезаписать звук, с заметкой. Ниже словарь всех слов из предложений, где слова можно вычеркнуть, и поля для своих слов и предложений. Похоже на чек-лист с аудиоплеером.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdfcf9,#14191a);--card:light-dark(#fff,#1d2425);--ink:light-dark(#28323c,#e7ecea);--muted:light-dark(#6b7480,#98a3a0);--line:light-dark(#e7e2d6,#2f3a3a);--teal:#3d8f83;--dark:light-dark(#2a6b60,#7cc7b9);--soft:light-dark(#e5f2ef,#203430);--ok:#2f8a5b;--no:#c4553f;--fix:#c98a1c;--snd:#5b6fd1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:16px 16px 80px}
+h1{font-size:32px;line-height:1.1;margin:8px 0 6px}
+.lead{color:var(--muted);margin:0 0 14px;max-width:70ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;align-items:center}
+.stats b{font-size:20px}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;margin:8px 0}
+.meter i{display:block;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.save{font-size:13px;color:var(--muted)}
+h2{font-size:22px;margin:28px 0 8px}
+.text{margin-top:18px}
+.text-h{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin-bottom:6px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center}
+.row.v-ok{border-left:5px solid var(--ok)}.row.v-no{border-left:5px solid var(--no);opacity:.75}.row.v-text{border-left:5px solid var(--fix)}.row.v-sound{border-left:5px solid var(--snd)}
+.play{width:44px;height:44px;border-radius:50%;border:none;background:var(--teal);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.play.on{background:var(--dark);color:var(--card)}
+.play svg{width:18px;height:18px}
+.s{font-size:19px;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;color:var(--muted)}
+.tags .warn{color:var(--no);font-weight:700}
+.acts{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.v{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer;height:40px;line-height:1}
+.v.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.v.no.on{background:var(--no);border-color:var(--no);color:#fff}
+.v.text.on{background:var(--fix);border-color:var(--fix);color:#fff}.v.sound.on{background:var(--snd);border-color:var(--snd);color:#fff}
+.note{grid-column:2;width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.w{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:15px;cursor:pointer;min-height:36px}
+.w small{color:var(--muted);margin-left:4px}
+.w.rec{border-color:var(--teal)}
+.w.off{text-decoration:line-through;opacity:.45}
+textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+label.f{display:block;font-weight:700;margin:14px 0 6px}
+.hint{font-size:13px;color:var(--muted)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Предложения для диктанта</h1>
+  <p class="lead">150 предложений из 30 записанных текстов. Нажмите ▶, послушайте, отметьте. «Переписать» — не подходит текст (напишите, как надо), «Перезаписать звук» — текст хороший, запись плохая. Отметки сохраняются сами.</p>
+
+  <div class="bar">
+    <div class="stats" id="stats"></div>
+    <div class="meter" id="meter"></div>
+    <div class="chips" id="filters"></div>
+    <div class="chips"><button class="chip" id="auto" aria-pressed="false">Слушать подряд</button><span class="save" id="save">Загрузка…</span></div>
+  </div>
+
+  <section id="list"></section>
+
+  <h2>Слова</h2>
+  <p class="hint">Все слова из предложений, в скобках — сколько раз встречается. Нажмите на слово, которое не нужно ребёнку, — оно зачеркнётся. Зелёная рамка — слово уже записано отдельно.</p>
+  <div class="chips" id="wfilter"><button class="chip on" data-k="all">Все</button><button class="chip" data-k="off">Зачёркнутые</button><button class="chip" data-k="new">Ещё не записаны</button></div>
+  <div class="words" id="words" style="margin-top:10px"></div>
+
+  <h2>Из жизни ребёнка</h2>
+  <label class="f" for="addWords">Слова, которые нужно добавить</label>
+  <textarea id="addWords" placeholder="через запятую или с новой строки"></textarea>
+  <label class="f" for="ownSentences">Свои предложения</label>
+  <textarea id="ownSentences" placeholder="одно предложение на строку"></textarea>
+</main>
+
+<script>
+{
+const DATA = /*DATA*/null;
+const S = DATA.sentences, W = DATA.words;
+const V = [["ok", "Годится"], ["no", "Убрать"], ["text", "Переписать"], ["sound", "Перезаписать звук"]];
+const review = {}; // id → {v, note}
+let wordsOff = new Set(), notes = { add: "", own: "" };
+let db = null, filter = "new", wfilter = "all", auto = false, playing = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg>';
+const ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+const FILTERS = [
+  ["new", "Новые: имена", (s) => s.isNew], ["all", "Все", () => true], ["todo", "Не отмечены", (s) => !review[s.id]?.v],
+  ["ok", "Годится", (s) => review[s.id]?.v === "ok"], ["no", "Убрать", (s) => review[s.id]?.v === "no"],
+  ["fix", "Переписать / звук", (s) => ["text", "sound"].includes(review[s.id]?.v)],
+  ["l2", "2–3 слова", (s) => s.len <= 3], ["l4", "4 слова", (s) => s.len === 4], ["l5", "5 слов", (s) => s.len === 5], ["l6", "6–7 слов", (s) => s.len >= 6],
+  ["prep", "С предлогом", (s) => s.prep], ["q", "? и !", (s) => s.sign === "?" || s.sign === "!"], ["ctx", "Зависит от текста", (s) => s.context],
+];
+$("filters").innerHTML = FILTERS.map(([k, l]) => `<button class="chip${k === filter ? " on" : ""}" data-k="${k}">${l}</button>`).join("");
+$("filters").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; filter = b.dataset.k; $("filters").querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === b)); renderList(); };
+
+const audio = new Audio();
+audio.onended = () => {
+  const done = playing; setPlaying(null);
+  if (!auto || !done) return;
+  const vis = visible(); const i = vis.findIndex((s) => s.id === done);
+  if (vis[i + 1]) play(vis[i + 1].id);
+};
+function setPlaying(id) {
+  playing = id;
+  document.querySelectorAll(".play").forEach((b) => { const on = b.dataset.id === id; b.classList.toggle("on", on); b.innerHTML = on ? ICON_STOP : ICON_PLAY; b.setAttribute("aria-label", on ? "Стоп" : "Слушать"); });
+}
+function play(id) {
+  if (playing === id) { audio.pause(); setPlaying(null); return; }
+  const s = S.find((x) => x.id === id);
+  audio.src = s.audio; audio.play().catch(() => setPlaying(null)); setPlaying(id);
+  document.querySelector(`.row[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+$("auto").onclick = () => { auto = !auto; $("auto").classList.toggle("on", auto); $("auto").setAttribute("aria-pressed", auto); };
+
+const visible = () => S.filter(FILTERS.find((f) => f[0] === filter)[2]);
+function rowHtml(s) {
+  const r = review[s.id] ?? {};
+  const tags = s.isWord ? ["новая запись слова"] : [s.isNew && "новое", `${s.len} сл.`, s.prep && "предлог", s.name && "имя", s.comma && "запятая", (s.sign === "?" || s.sign === "!") && s.sign].filter(Boolean).map(esc).join(" · ");
+  return `<div class="row${r.v ? " v-" + r.v : ""}" data-id="${s.id}">
+    <button class="play" data-id="${s.id}" aria-label="Слушать">${playing === s.id ? ICON_STOP : ICON_PLAY}</button>
+    <div><div class="s">${esc(s.s)}</div><div class="tags">${tags}${s.context ? ' · <span class="warn">зависит от текста</span>' : ""}</div></div>
+    <div class="acts">${V.map(([k, l]) => `<button class="v ${k}${r.v === k ? " on" : ""}" data-v="${k}">${l}</button>`).join("")}</div>
+    ${r.v && r.v !== "ok" || r.note ? `<input class="note" data-id="${s.id}" value="${esc(r.note ?? "")}" placeholder="${r.v === "text" ? "Как должно быть" : "Что не так (по желанию)"}">` : ""}
+  </div>`;
+}
+function renderList() {
+  const vis = new Set(visible().map((s) => s.id));
+  const groups = [];
+  for (const s of S) if (vis.has(s.id)) { if (groups.at(-1)?.t !== s.text) groups.push({ t: s.text, items: [] }); groups.at(-1).items.push(s); }
+  $("list").innerHTML = groups.length ? groups.map((g) => `<div class="text"><div class="text-h">${g.t === "new" ? "Новые предложения с именами и записи новых слов" : "Текст " + esc(g.t.slice(1))}</div>${g.items.map(rowHtml).join("")}</div>`).join("") : '<p class="hint">Таких предложений нет.</p>';
+  renderStats();
+}
+function renderStats() {
+  const c = { ok: 0, no: 0, text: 0, sound: 0 };
+  for (const s of S) { const v = review[s.id]?.v; if (v) c[v]++; }
+  const done = c.ok + c.no + c.text + c.sound;
+  $("stats").innerHTML = `<span><b>${done}</b> из ${S.length} отмечено</span><span style="color:var(--ok)">годится ${c.ok}</span><span style="color:var(--no)">убрать ${c.no}</span><span style="color:var(--fix)">переписать ${c.text}</span><span style="color:var(--snd)">звук ${c.sound}</span>`;
+  $("meter").innerHTML = [["ok", "--ok"], ["no", "--no"], ["text", "--fix"], ["sound", "--snd"]].map(([k, v]) => `<i style="width:${(c[k] / S.length) * 100}%;background:var(${v})"></i>`).join("");
+}
+$("list").onclick = (e) => {
+  const p = e.target.closest(".play"); if (p) { play(p.dataset.id); return; }
+  const b = e.target.closest(".v"); if (!b) return;
+  const id = b.closest(".row").dataset.id; const cur = review[id] ?? {};
+  const v = cur.v === b.dataset.v ? null : b.dataset.v;
+  review[id] = { ...cur, v }; saveReview(id);
+  const row = b.closest(".row"); row.outerHTML = rowHtml(S.find((s) => s.id === id));
+  renderStats();
+  if (v && v !== "ok") document.querySelector(`.note[data-id="${id}"]`)?.focus();
+};
+let noteTimers = {};
+$("list").addEventListener("input", (e) => {
+  const n = e.target.closest(".note"); if (!n) return;
+  const id = n.dataset.id; review[id] = { ...(review[id] ?? {}), note: n.value };
+  clearTimeout(noteTimers[id]); noteTimers[id] = setTimeout(() => saveReview(id), 700);
+});
+
+function renderWords() {
+  const list = W.filter((w) => wfilter === "all" || (wfilter === "off" ? wordsOff.has(w.w) : !w.rec));
+  $("words").innerHTML = list.map((w) => `<button class="w${w.rec ? " rec" : ""}${wordsOff.has(w.w) ? " off" : ""}" data-w="${esc(w.w)}">${esc(w.w)}<small>${w.n}</small></button>`).join("") || '<p class="hint">Пусто.</p>';
+}
+$("words").onclick = (e) => { const b = e.target.closest(".w"); if (!b) return; const w = b.dataset.w; wordsOff.has(w) ? wordsOff.delete(w) : wordsOff.add(w); b.classList.toggle("off"); saveMeta(); };
+$("wfilter").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; wfilter = b.dataset.k; $("wfilter").querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === b)); renderWords(); };
+let metaTimer;
+for (const id of ["addWords", "ownSentences"]) $(id).addEventListener("input", () => { notes = { add: $("addWords").value, own: $("ownSentences").value }; clearTimeout(metaTimer); metaTimer = setTimeout(saveMeta, 700); });
+
+// storage: the artifact's db (Claude reads it); this browser's localStorage when db is not there
+const LS = "propis2-sentences-review";
+function local() { try { return JSON.parse(localStorage.getItem(LS)) ?? {}; } catch { return {}; } }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ review, wordsOff: [...wordsOff], notes })); } catch {} }
+function status(t) { $("save").textContent = t; }
+async function saveReview(id) {
+  saveLocal();
+  if (!db) return;
+  try { await db.doc("review/" + id).set({ v: review[id]?.v ?? null, note: review[id]?.note ?? "", at: Date.now() }); status("Сохранено"); } catch { status("Не сохранилось — проверьте связь"); }
+}
+async function saveMeta() {
+  saveLocal();
+  if (!db) return;
+  try { await db.doc("meta/main").set({ wordsOff: [...wordsOff], add: notes.add, own: notes.own, at: Date.now() }); status("Сохранено"); } catch { status("Не сохранилось — проверьте связь"); }
+}
+function applyLocal() {
+  const l = local();
+  Object.assign(review, l.review ?? {}); wordsOff = new Set(l.wordsOff ?? []); notes = l.notes ?? notes;
+  $("addWords").value = notes.add ?? ""; $("ownSentences").value = notes.own ?? "";
+}
+
+applyLocal(); renderList(); renderWords();
+status("Отметки хранятся в этом браузере");
+(async () => {
+  const use = window.claude?.use; if (!use) return;
+  const d = await use("db"); if (!d) return;
+  db = d;
+  const timer = setTimeout(() => status("Сервер не отвечает — отметки пока в этом браузере"), 10000);
+  try {
+    const snap = await db.collection("review").get();
+    for (const doc of snap.docs) { const x = doc.data(); review[doc.id] = { v: x.v ?? null, note: x.note ?? "" }; }
+    const m = await db.doc("meta/main").get();
+    if (m.exists) { const x = m.data(); wordsOff = new Set(x.wordsOff ?? []); notes = { add: x.add ?? "", own: x.own ?? "" }; $("addWords").value = notes.add; $("ownSentences").value = notes.own; }
+    clearTimeout(timer); status("Сохраняется автоматически"); saveLocal(); renderList(); renderWords();
+  } catch { clearTimeout(timer); status("Сервер не отвечает — отметки пока в этом браузере"); }
+})();
+}
+</script>
+</body>
+</html>

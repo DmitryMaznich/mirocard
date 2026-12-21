@@ -30,6 +30,7 @@ import { getModeGoal } from "@/shared/utils/methodology";
 import ConceptDot from "@/shared/components/ConceptDot";
 import { isGridDrawingMode } from "./gridDrawingModes";
 import { GRAPHIC_MATRIX_MODE } from "./graphicMatrix/model.js";
+import { isFingerDrawingMode } from "./sessionEngine";
 import { deriveConcepts, getConceptCards, getFigureFilter, readModeParams, readModeSelectedConceptIds, sessionEndsOnItsOwn, withFigureFilter, writeModeParams } from "@/shared/utils/topicUtils";
 import { getTopicTitle, getInitials } from "@/shared/utils/format";
 import { computeConceptLevel } from "@/features/session/useConceptProgress";
@@ -37,6 +38,22 @@ import { COMPARISON_LEVELS, DOT_LAYOUT_VIEWS, ENOUGH_OPTIONS, normalizeEnoughOpt
 import { DOT_LAYOUTS } from "@/topics/renderers/comparison/dotLayout.js";
 import { BackArrowIcon, ChevronRightIcon } from "@/shared/components/ArrowIcons";
 import { useTopicUiPreview } from "@/core/topicUiPreview";
+import LevelsParam from "./LevelsParam.jsx";
+import TaskPreview, { hasTaskPreview } from "./TaskPreview.jsx";
+
+// tablet layout (the left info column shows from 768px, styles.css) — where «Как выглядит задача» goes
+function useWideSetup() {
+  const query = "(min-width: 768px)";
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia?.(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.(query);
+    if (!mq) return undefined;
+    const on = () => setWide(mq.matches);
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, []);
+  return wide;
+}
 import { MIN_FIGURES_FOR_REWARD, hasMinimumFigureSelection, requiredFigureSelectionCount } from "./figureSelection";
 import InstructionParamsContent from "@/features/reading/InstructionParamsContent";
 import SafeCodeParamsContent from "@/features/reading/SafeCodeParamsContent";
@@ -59,9 +76,11 @@ import { allowedEnumValues, applyParamLimits } from "@/topics/paramLimits";
 import { normalizeNumberPathParams, numberPathBoardSizes, numberPathMinForBoard, numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPathConfig.js";
 import ColumnOperandsParam from "./ColumnOperandsParam.jsx";
 import DictationNumbersParam from "./DictationNumbersParam.jsx";
+import DictationStoriesParam from "./DictationStoriesParam.jsx";
 import TopicLinkScreen from "./TopicLinkScreen.jsx";
 import { regroupActions, regroupAnyOn, resolveOperands, resolveRegroup, toggleRegroup } from "@/topics/renderers/column_addition/engine.js";
 import { resolveDictationParams } from "@/topics/renderers/addition_subtraction/dictation.js";
+import { selectByTags, toggleWord } from "@/shared/utils/tagFilter";
 
 // `showWhen: { key: value }` — or a list of values, any of which shows the setting
 // («Перенос» for «+» and «любой»: `{ operation: ["add", "mixed"] }`)
@@ -899,6 +918,159 @@ function CheckBlock({ title, items }) {
   );
 }
 
+// `tag_cloud` + `item_picker` (propis2 word dictation; owner 2026-12-11, 2026-12-17) pick one set of words together. A tag is a filter
+// (all on by default = null; within a group tags add up, groups narrow each other, filterByTags); the word list holds every word, and a
+// tap on a word takes it out of or adds it to what the tags let through (`excludeParam` / `includeParam`, kept when the tags change).
+// A tag shows how many of its words are picked (all: «35», some: «7/35»). «Все» / «Снять все» in either accordion reset all three.
+// Both fold to one line.
+function useWordSelection(def, params, setParams, mode, topicRecord) {
+  const tagKey = def.type === "tag_cloud" ? def.key : def.tagsParam;
+  const tagDef = mode.params?.[tagKey] ?? {};
+  const exKey = tagDef.excludeParam;
+  const incKey = tagDef.includeParam;
+  const words = topicRecord?.[tagDef.source] ?? [];
+  const state = {
+    words,
+    groups: tagDef.groups ?? [],
+    selected: params[tagKey] ?? tagDef.default ?? null,
+    excluded: exKey ? params[exKey] ?? [] : [],
+    included: incKey ? params[incKey] ?? [] : [],
+  };
+  const picked = new Set(selectByTags(words, state.groups, state.selected, state.excluded, state.included).map((w) => w.id));
+  const patch = (next) => setParams((p) => ({
+    ...p,
+    ...("selected" in next ? { [tagKey]: next.selected } : {}),
+    ...(exKey && "excluded" in next ? { [exKey]: next.excluded } : {}),
+    ...(incKey && "included" in next ? { [incKey]: next.included } : {}),
+  }));
+  return {
+    ...state,
+    picked,
+    setTags: (selected) => patch({ selected }),
+    toggleWord: (id) => patch(toggleWord(id, state)),
+    all: () => patch({ selected: null, excluded: [], included: [] }),
+    none: () => patch({ selected: [], excluded: [], included: [] }),
+  };
+}
+
+function TagCloudParam({ label, sel, info, onShowInfo }) {
+  const { t: tr } = useUiTranslation();
+  const [open, setOpen] = useState(false);
+  const { groups, words, selected: value, picked } = sel;
+  const allIds = groups.flatMap((g) => g.tags.map((t) => t.id));
+  const on = new Set(value ?? allIds);
+  const used = new Map();
+  const got = new Map();
+  for (const w of words) for (const id of w.tags ?? []) {
+    used.set(id, (used.get(id) ?? 0) + 1);
+    if (picked.has(w.id)) got.set(id, (got.get(id) ?? 0) + 1);
+  }
+  const toggle = (id) => {
+    const next = on.has(id) ? [...on].filter((x) => x !== id) : [...on, id];
+    sel.setTags(next.length === allIds.length ? null : allIds.filter((x) => next.includes(x)));
+  };
+  const labelOf = new Map(groups.flatMap((g) => g.tags.map((t) => [t.id, setupText(t.label)])));
+  const onLabels = (value ?? []).map((id) => labelOf.get(id)).filter(Boolean);
+  const summary = value == null ? tr("setup.tagsAllPicked")
+    : !value.length ? tr("setup.tagsNonePicked")
+    : onLabels.length > 4 ? `${onLabels.slice(0, 4).join(", ")} …` : onLabels.join(", ");
+  return (
+    <div className={`param-row param-row--block param-tag-cloud${open ? " param-tag-cloud--open" : ""}`}>
+      <div className="param-tag-cloud__head">
+        <ParamLabel label={label} info={info} onShowInfo={onShowInfo} />
+        <span className="param-tag-cloud__count">{tr("setup.tagsMatching", { count: picked.size })}</span>
+      </div>
+      <button type="button" className="param-tag-cloud__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="param-tag-cloud__summary">{summary}</span>
+        <span className="param-tag-cloud__chevron" aria-hidden="true" />
+      </button>
+      {open && (
+        <>
+          <div className="param-tag-cloud__actions">
+            <button type="button" className="link-btn" onClick={sel.all}>{tr("setup.tagsAll")}</button>
+            <button type="button" className="link-btn" onClick={sel.none}>{tr("setup.tagsNone")}</button>
+          </div>
+          {groups.map((g) => {
+            const tags = g.tags.filter((t) => used.has(t.id));
+            if (!tags.length) return null;
+            return (
+              <div key={g.id} className="param-tag-cloud__group">
+                <div className="param-tag-cloud__group-label">{setupText(g.label)}</div>
+                <div className="param-tag-cloud__tags">
+                  {tags.map((t) => {
+                    const total = used.get(t.id);
+                    const n = got.get(t.id) ?? 0;
+                    // a switched-on tag shows any shortfall, «0/35» too; a switched-off one only words added by hand
+                    const partial = n < total && (on.has(t.id) || n > 0);
+                    return (
+                      <button key={t.id} type="button" aria-pressed={on.has(t.id)} className={`param-tag${on.has(t.id) ? " param-tag--on" : ""}${partial ? " param-tag--partial" : ""}`} onClick={() => toggle(t.id)}>
+                        {setupText(t.label)}<span className="param-tag__n">{partial ? `${n}/${total}` : total}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
+    </div>
+  );
+}
+
+function ItemPickerParam({ label, sel, labelField, info, onShowInfo }) {
+  const { t: tr } = useUiTranslation();
+  const [open, setOpen] = useState(false);
+  const { words, picked } = sel;
+  const byLetter = new Map();
+  for (const w of [...words].sort((a, b) => String(a[labelField]).localeCompare(String(b[labelField]), "ru"))) {
+    const letter = String(w[labelField])[0].toUpperCase();
+    if (!byLetter.has(letter)) byLetter.set(letter, []);
+    byLetter.get(letter).push(w);
+  }
+  return (
+    <div className={`param-row param-row--block param-tag-cloud${open ? " param-tag-cloud--open" : ""}`}>
+      <div className="param-tag-cloud__head">
+        <ParamLabel label={label} info={info} onShowInfo={onShowInfo} />
+      </div>
+      <button type="button" className="param-tag-cloud__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="param-tag-cloud__summary">{picked.size === words.length ? tr("setup.itemsAll", { count: words.length }) : tr("setup.itemsSome", { on: picked.size, count: words.length })}</span>
+        <span className="param-tag-cloud__chevron" aria-hidden="true" />
+      </button>
+      {open && (
+        <>
+          <div className="param-tag-cloud__actions">
+            <button type="button" className="link-btn" onClick={sel.all}>{tr("setup.tagsAll")}</button>
+            <button type="button" className="link-btn" onClick={sel.none}>{tr("setup.tagsNone")}</button>
+          </div>
+          {[...byLetter].map(([letter, list]) => (
+            <div key={letter} className="param-item-picker__letter">
+              <span className="param-item-picker__head" aria-hidden="true">{letter}</span>
+              <div className="param-tag-cloud__tags">
+                {list.map((w) => (
+                  <button key={w.id} type="button" aria-pressed={picked.has(w.id)} className={`param-tag${picked.has(w.id) ? " param-tag--on" : ""}`} onClick={() => sel.toggleWord(w.id)}>
+                    {w[labelField]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+// Wrappers: a hook may not be called inside the params loop's conditional branches.
+function WordTagsParam({ def, params, setParams, mode, topicRecord, ...rest }) {
+  const sel = useWordSelection(def, params, setParams, mode, topicRecord);
+  return <TagCloudParam sel={sel} {...rest} />;
+}
+function WordPickerParam({ def, params, setParams, mode, topicRecord, ...rest }) {
+  const sel = useWordSelection(def, params, setParams, mode, topicRecord);
+  return <ItemPickerParam sel={sel} labelField={def.labelField ?? "label"} {...rest} />;
+}
+
 // Two-segment switch: left side is a text label (the "off" state), right side is a
 // small preview of the actual visual it turns on — used where the setting IS a choice
 // between two concrete looks, so showing the look directly reads faster than a label.
@@ -1303,7 +1475,7 @@ function getModeTitle(mode) {
 }
 
 function getModeInstruction(mode) {
-  return getTopicTitle(mode?.ui?.instruction);
+  return mode?.methodology?.uiLocalized ? setupText(mode.ui?.instruction) : getTopicTitle(mode?.ui?.instruction);
 }
 
 
@@ -1613,6 +1785,7 @@ function ComparisonParams({ params, onChange }) {
 export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {}) {
   const { t: tr } = useUiTranslation();
   const { enabled: preview } = useTopicUiPreview();
+  const wideSetup = useWideSetup();
   const setScreen              = useAppStore((s) => s.setScreen);
   const sessionReturnScreen    = useAppStore((s) => s.sessionReturnScreen);
   const setSessionReturnScreen = useAppStore((s) => s.setSessionReturnScreen);
@@ -1656,6 +1829,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const isGraphicDictation   = activeTopicId === "symmetry_draw" && mode?.type === "graphic_dictation";
   const modeHasCategoryParam  = !!mode?.params?.category;
   const hideVideoReward       = mode?.hideVideoReward === true;
+  const fixedRewardStreak     = mode?.fixedRewardStreak === true;
 
   const storyQuizStories = (topicRecord?.texts ?? [])
     .filter((text) => text.kind === "story")
@@ -1845,6 +2019,8 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const [params,         setParams]        = useState(getInitialParams);
   const rewardPerPath = mode?.type === "number_path" && numberPathRewardPerCard(params.boardSize);
   const rewardPerMatrix = mode?.type === GRAPHIC_MATRIX_MODE;
+  // Finger drawings earn a star when finished, so their strict switch is hidden (sessionEngine.js)
+  const fingerDrawing = isFingerDrawingMode(mode?.type);
   // Mutually dependent settings (limitBy): a value that no longer fits the
   // other setting — «изменение до 10» with numbers up to 5 — becomes the
   // largest one that fits, and is saved that way.
@@ -1864,7 +2040,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const rewardLossMode = studentRewardSettings.lossMode;
   // «Строгий подсчёт» — per topic, before the lesson, on the «Видеоприз» plate (owner, 2026-11-04): on —
   // stars burn by the student's rule (one / all), off — they do not burn. On unless switched off.
-  const [strictStars, setStrictStars] = useState(link.strictStars ?? true);
+  const [strictStars, setStrictStars] = useState(link.strictStars ?? mode?.rewardDefaults?.strictStars ?? true);
   const [showModeInfo,   setShowModeInfo]    = useState(false);
   const [showPinGate,    setShowPinGate]     = useState(false);
   const [activeInfo,     setActiveInfo]      = useState(null);
@@ -1892,9 +2068,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   // generic text picker creates a loop, because that picker deliberately skips
   // itself for this combined-stories mode. Go home instead so another topic can
   // be chosen.
-  const modeBackScreen = isShortStories
-    ? "home"
-    : allModes.length <= 1 ? (isReading ? "texts" : "home") : "modes";
+  const modeBackScreen = isShortStories || allModes.length > 1 ? "modes" : isReading ? "texts" : "home";
 
   if (!topicRecord || !mode) {
     return (
@@ -1971,7 +2145,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
       videoRewardEnabled: hideVideoReward ? false : (link.videoRewardEnabled ?? true),
       rewardLossMode,
       answersPerStar: link.answersPerStar ?? 1,
-      strictStars: link.strictStars ?? true,
+      strictStars: link.strictStars ?? mode?.rewardDefaults?.strictStars ?? true,
     };
     const current = { params: launchParams, videoRewardEnabled: hideVideoReward ? false : videoReward, answersPerStar, strictStars, rewardLossMode };
     if (((drawingCard || isFigureGrid) && sessionReturnScreen !== 'session') || sessionSettingsChanged(current, baseline)) {
@@ -2338,10 +2512,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
             return <DrawingColoringSlider key={key} kind={key} definition={def} params={params} onChange={value=>setParams(previous=>({...previous,[key]:value}))}/>;
           }
           if (def.type === "concept_selector" || def.type === "content_language") return null;
-          if (def.showWhen) {
-            const [condKey, condVal] = Object.entries(def.showWhen)[0];
-            if (!showWhenMatches(params[condKey] ?? mode.params?.[condKey]?.default, condVal)) return null;
-          }
+          if (def.showWhen && !Object.entries(def.showWhen).every(([condKey, condVal]) => showWhenMatches(params[condKey] ?? mode.params?.[condKey]?.default, condVal))) return null;
           const isDisabled = def.disabledWhen
             ? Object.entries(def.disabledWhen).some(([condKey, condValue]) => (params[condKey] ?? mode.params?.[condKey]?.default) === condValue)
             : false;
@@ -2364,6 +2535,9 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 disabled={isDisabled}
               />
             );
+          }
+          if (def.type === "levels") {
+            return <LevelsParam key={key} def={def} value={params[key]} onChange={(v) => setParams((p) => ({ ...p, [key]: v }))} />;
           }
           if (def.type === "multi") {
             return (
@@ -2390,8 +2564,8 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                   ? numberPathBoardSizes(params.maxNumber)
                   : allowedEnumValues(def, params, mode.params)}
                 labels={setupLabels(def.labels)}
-                // (a saved value no longer offered — a propis2 style of another language, «Мои языки» changed — shows the default)
-                value={Array.isArray(def.values) && params[key] !== undefined && !def.values.includes(params[key]) ? def.default : (params[key] ?? def.default)}
+                // (a saved value no longer offered — a propis2 style of another language, «Мои языки» changed, a value switched off by `disabledValues` — shows the default)
+                value={Array.isArray(def.values) && params[key] !== undefined && (!def.values.includes(params[key]) || def.disabledValues?.includes(params[key])) ? def.default : (params[key] ?? def.default)}
                 onChange={(v) => setParams((p) => {
                   const updated = { ...p, [key]: v };
                   return isNumberPath && key === "boardSize" ? normalizeNumberPathParams(updated) : updated;
@@ -2403,6 +2577,37 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 onShowInfo={setActiveInfo}
                 ordered={def.ordered === true}
                 hint={setupText(def.hint) || ""}
+              />
+            );
+          }
+          if (def.type === "story_picker") {
+            return (
+              <DictationStoriesParam
+                key={key}
+                def={{ ...def, key }}
+                params={params}
+                setParams={setParams}
+                topicRecord={topicRecord}
+                label={setupText(def.label) || key}
+                info={setupInfo(def.info)}
+                onShowInfo={setActiveInfo}
+                ParamLabel={ParamLabel}
+              />
+            );
+          }
+          if (def.type === "tag_cloud" || def.type === "item_picker") {
+            const Param = def.type === "tag_cloud" ? WordTagsParam : WordPickerParam;
+            return (
+              <Param
+                key={key}
+                def={{ ...def, key }}
+                params={params}
+                setParams={setParams}
+                mode={mode}
+                topicRecord={topicRecord}
+                label={setupText(def.label) || key}
+                info={setupInfo(def.info)}
+                onShowInfo={setActiveInfo}
               />
             );
           }
@@ -2641,9 +2846,10 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   const needsContentLanguage = Boolean(topicRecord?.languageContract) && !availableContentLanguages(topicRecord, mode?.id).includes(topicLanguageForStudent(topicRecord));
   const isStartDisabled = (isFigureGrid && !gridCard?.lesson?.availablePencils) || needsContentLanguage || sentenceListEmpty || textListEmpty || poolEmpty || !myPeopleReady || (storyQuizValidation && !storyQuizValidation.valid) || isManualFigureSetTooSmall || Boolean(unmetStartRequirement);
 
-  // a mode that moved to another topic (the checks → «Контрольные по математике»); here, after every hook
+  // a mode that moved to another topic (the checks → «Листы по математике»); here, after every hook
   if (mode?.type === "topic_link") return <TopicLinkScreen mode={mode} onBack={() => setScreen("modes")} />;
 
+  const showPreview = hasTaskPreview(topicRecord);
   return (
     <div className={["screen", preview && "topic-ui-params", drawingCard && "drawing-settings-screen"].filter(Boolean).join(" ")}>
       <div className={drawingCard ? "screen-header drawing-settings-header" : "screen-header"}>
@@ -2673,6 +2879,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
               {modeGoal}
             </div>
           )}
+          {showPreview && wideSetup && <TaskPreview topicRecord={topicRecord} mode={mode} params={params} />}
           {student && (
             <div className="params-info-student">
               <div className="params-info-student__avatar">
@@ -2694,6 +2901,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
                 onChange={figureGrid => setParams(previous => ({ ...previous, figureGrid }))} />
             )}
             {paramsContent}
+            {showPreview && !wideSetup && <TaskPreview topicRecord={topicRecord} mode={mode} params={params} />}
             {isWardrobe && <WardrobePreview zones={wardrobeZoneIds(getSortVariant(params))} />}
             {isKitchen && <ProductsKitchenPreview params={params} language={productLanguage(params)} topicId={activeTopicId} />}
             {isManualFigureSetTooSmall && (
@@ -2728,18 +2936,17 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
               <VideoPrizeCard
                 enabled={videoReward}
                 onEnabled={setVideoReward}
-                showSeries={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
+                showSeries={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !rewardPerMatrix}
                 answersPerStar={answersPerStar}
                 onAnswersPerStar={setAnswersPerStar}
                 showAtEnd={!isWardrobe && !isKitchen && !isGridDrawingMode(mode.type) && mode.evaluation !== "none" && endsOnItsOwn}
                 atEnd={params.videoAtEnd === true}
                 onAtEnd={(on) => setParams((p) => ({ ...p, videoAtEnd: on }))}
-                showStrict={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath}
+                showStrict={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !fingerDrawing}
                 strict={strictStars}
                 onStrict={setStrictStars}
-                strictInfo={rewardPerMatrix ? tr("setup.matrixStrictInfo") : undefined}
-                rules={!isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath ? studentRewardSettings : null}
-                note={rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : null}
+                rules={!fixedRewardStreak && !isWardrobe && !isKitchen && mode.evaluation !== "none" && !rewardPerPath && !fingerDrawing ? studentRewardSettings : null}
+                note={fixedRewardStreak ? tr("setup.fixedVideoStreak") : rewardPerPath ? tr("setup.rewardPerPathNote") : rewardPerMatrix ? tr("setup.matrixRewardNote") : fingerDrawing ? tr("setup.drawingRewardNote") : null}
                 onShowInfo={setActiveInfo}
               />
             </div>

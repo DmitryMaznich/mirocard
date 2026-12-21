@@ -126,14 +126,30 @@ function allLettersTasks(words, learned, count) {
 }
 
 // «Набери слово ★» (owner, 2026-11-29): the word is typed on a full ЙЦУКЕН keyboard,
-// letter by letter into the cells. Words up to 6 letters (собака) made only of learned
-// letters, spelled as heard (`typeable`, words.src.py: no unstressed О Е Я Э, no devoicing —
-// «лодка», «хлеб», no жи ши ци): typed by ear, «сабака» must not be a «mistake».
-// Only words with a recording — the owner wants no speech synthesis here.
-function typeWordTasks(words, learned, count, picture) {
-  const pool = words.filter((w) => w.typeable && w.word.length <= 6 && w.audio
-    && [...w.word.toUpperCase()].every((c) => learned.includes(c)));
-  if (!pool.length) return needMore("Нет слов только из выбранных букв. Добавьте буквы в «Изменить».");
+// letter by letter into the cells, made only of learned letters (Ь Ъ are no cards: always allowed).
+// «Слова» (2026-12-20): «Как слышим» — spelled as heard (`typeable`, words.src.py: no unstressed
+// О Е Я Э, no devoicing — «лодка», «хлеб», no жи ши ци): typed by ear, «сабака» must not be a
+// «mistake»; «С ловушками» — only words with a letter not as heard (`traps`: безударная, оглушение,
+// ЖИ ШИ, Ь, Е Ё Ю Я = two sounds, a silent consonant). «Длина»: 3–4 → 5–6 → 7+ letters, or all.
+// Only words with a recording — the owner wants no speech synthesis here. Words without a
+// picture (`typeOnly`, most of the 2026-12-20 bank) come only with «Картинка: Нет».
+export const TYPE_LENGTHS = { short: [3, 4], medium: [5, 6], long: [7, 99], all: [1, 99] };
+function typeWordTasks(words, learned, count, params) {
+  const picture = params.picture !== "no";
+  const traps = params.spelling === "traps";
+  const [min, max] = TYPE_LENGTHS[params.length] ?? TYPE_LENGTHS.all;
+  const known = (c) => c === "Ь" || c === "Ъ" || learned.includes(c);
+  const pool = words.filter((w) => w.audio && (traps ? !w.typeable : w.typeable)
+    && w.word.length >= min && w.word.length <= max
+    && (!picture || hasPicture(w))
+    && [...w.word.toUpperCase()].every(known));
+  if (!pool.length) {
+    const withoutPicture = picture && words.some((w) => w.audio && (traps ? !w.typeable : w.typeable)
+      && w.word.length >= min && w.word.length <= max && [...w.word.toUpperCase()].every(known));
+    return needMore(withoutPicture
+      ? "Для таких слов картинок пока нет. Поставьте «Картинка: Нет» — слово будет звучать."
+      : "Нет слов только из выбранных букв. Добавьте буквы или выберите другую длину в «Изменить».");
+  }
   return cycle(pool, count).map((w) => {
     const letters = [...w.word.toUpperCase()];
     return { type: "pa_type_word", conceptId: letters[0], letter: letters[0], word: w, letters, picture };
@@ -263,7 +279,8 @@ export function generateTasks(mode, cards, _sessionSize, params = {}) {
   const learned = lettersOf(cards);
   if (!learned.length) return [];
   const count = DEFAULT_COUNT; // a stored «Заданий в занятии» from deck ≤ 2.4 is ignored
-  const words = (mode?.words ?? []).filter(hasPicture);
+  // Every other mode shows the picture; «Набери слово ★» also takes words without one.
+  const words = (mode?.words ?? []).filter((w) => mode?.type === "pa_type_word" || hasPicture(w));
   // The letter's sound (mode.sounds: letter → file) goes with «Где звук?»: it plays
   // before the word, and a tap on the letter in the question repeats it.
   // A letter's or a syllable's recording (mode.sounds / mode.syllableSounds: text → file).
@@ -288,7 +305,7 @@ function build(type, words, learned, count, params, voiced) {
     // «Буквы в клетки»: the last letter only, or the whole word.
     case "pa_all_letters":
       return params.scope === "word" ? allLettersTasks(words, learned, count) : lastLetterTasks(words, learned, count);
-    case "pa_type_word": return typeWordTasks(words, learned, count, params.picture !== "no");
+    case "pa_type_word": return typeWordTasks(words, learned, count, params);
     case "pa_lotto": return lottoTasks(words, learned, params.direction, params.by === "last" ? "last" : "first");
     case "pa_find_letter": return findLetterTasks(learned, count, params.difficulty, params.unit, voiced);
     case "pa_missing": return missingTasks(learned, count, params.difficulty, params.unit, voiced);

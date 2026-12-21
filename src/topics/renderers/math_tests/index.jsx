@@ -1,57 +1,80 @@
 import "./math_tests.css";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Home from "./Home";
 import Editor from "./Editor";
 import SolveView from "./SolveView";
-import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibrary, libraryTest, normalizeTest, variantOf, sheetSignature, firstSaveTitle, structureOf } from "./store.js";
+import SheetScreen from "./SheetScreen";
+import { loadTests, loadLocalTests, saveTest, deleteTest, newTest, testFromLibrary, libraryTest, normalizeTest, variantOf, sheetSignature, firstSaveTitle, structureOf, uniqueTitle, LIBRARY } from "./store.js";
 import { newId, newSeed } from "./blocks.js";
+import { saveTopicVisit } from "@/features/topics/topicUiPreviewModel";
 import { loadDrafts, saveDraft, clearDraft, syncDrafts, draftHasWork, draftSolved } from "./draft.js";
 import { setBackInterceptor } from "@/shared/navigation/backInterceptor";
 import { useAppStore } from "@/core/store";
-import { loadCheckMode, saveCheckMode, syncCheckMode } from "./checkMode.js";
+import { loadCheckMode, loadVideoBar, saveCheckSettings, syncCheckSettings } from "./checkMode.js";
+import { sheetText, sheetTitle, sheetLangFor } from "./sheetText.js";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 
 const HISTORY_MAX = 80;
 const TYPING_MERGE_MS = 1200;
 
-// «Контрольные по математике» (math_tests): a full screen of its own, like «Печатные буквы»
+// «Листы по математике» (math_tests): a full screen of its own, like «Печатные буквы»
 // (App's ParamsRoute → PrintLettersScreen, which passes accountKv). Home («Мои контрольные» and
 // «Готовые листы») → the editor (blocks on a notebook sheet) → «Решать на экране» (keypad, check
 // all at once, video prize). Every change is saved at once (device + account); undo/redo live in
 // the editor session. Docs: docs/math-tests.md.
-// Two modes (deck 0.2.0): `task.type` "math_tests_constructor" — the constructor (home → editor →
-// «Решать на экране»); "math_tests_solve" — «Решить контрольную»: the list of tests, a tap opens one
-// straight for solving, no editor. Every «Проверить» is reported to the host as a lesson
+// One entry (deck 0.3.0, owner 2026-12-17; before — two modes «Конструктор листов» / «Решить лист»): the list →
+// the sheet screen (SheetScreen: «Решать» / «Продолжить» + «Начать сначала», «Изменить» and «Удалить» behind the PIN,
+// PDF, «Решено на бумаге») → solving or the editor. Every «Проверить» is reported to the host as a lesson
 // (`onSessionResult`, PrintLettersScreen → the student's history and «Продолжить» on the home screen).
 // The sheet a lesson was solved on, kept in the lesson record (2026-12-03): the test may be edited later, and
 // rebuilding the sheet from its current blocks would show another sheet. Blocks with the attempt's own seeds.
 const sheetSnapshot = (t) => ({ format: t.format, paper: t.paper, nameLine: t.nameLine, blocks: t.blocks });
 
-export default function MathTestsRenderer({ task, accountKv, onBack, onSessionResult }) {
-  const solving = task?.type === "math_tests_solve";
+const libraryEntryOf = (id) => (String(id ?? "").startsWith("lib:") ? LIBRARY.find((e) => `lib:${e.id}` === id) ?? null : null);
+
+export default function MathTestsRenderer({ accountKv, onBack, onSessionResult }) {
   const solveStartedAt = useRef(null);
   const solveBack = useRef(null); // SolveView's own answer to the system Back
   const [drafts, setDrafts] = useState(() => loadDrafts());
   const studentId = useAppStore((s) => s.activeStudentId) ?? null;
+  // a new sheet and the ready ones are in the app's language (sheetText.js); a saved sheet keeps its own `lang`
+  const { language } = useUiTranslation();
+  const sheetLang = sheetLangFor(language);
+  // the topic opened is the student's latest on «Продолжить» even when nothing is solved (a sheet built or printed is
+  // not a lesson) — like the «Прописи» constructor (owner, 2026-12-07: the topic did not stay in the recent ones)
+  useEffect(() => { saveTopicVisit(studentId, { topicId: "math_tests", modeId: "constructor" }); }, [studentId]);
   // «Проверка: сразу / после блока / в конце» — the student's, chosen by the adult over the list (checkMode.js)
-  const [chosen, setChosen] = useState(null); // { sid, mode } — this session's choice or the account's, for that student
+  const [chosen, setChosen] = useState(null); // { sid, mode, video } — this session's choice or the account's, for that student
   const checkMode = chosen?.sid === studentId ? chosen.mode : loadCheckMode(studentId);
-  const setCheckMode = (mode) => setChosen({ sid: studentId, mode });
+  const videoBar = chosen?.sid === studentId ? chosen.video : loadVideoBar(studentId);
+  const setCheckSettings = (patch) => {
+    setChosen({ sid: studentId, mode: checkMode, video: videoBar, ...patch });
+    saveCheckSettings(studentId, patch, accountKv);
+  };
   useEffect(() => {
     let alive = true;
-    syncCheckMode(studentId, accountKv).then((mode) => { if (alive) setChosen({ sid: studentId, mode }); });
+    syncCheckSettings(studentId, accountKv).then(({ mode, video }) => { if (alive) setChosen({ sid: studentId, mode, video }); });
     return () => { alive = false; };
   }, [studentId, accountKv]);
-  const dropped = useRef(null); // the test whose half-solved sheet was just dropped («Сбросить и выйти»)
+  // drafts dropped with «Сбросить» on the list, kept to be brought back («Вернуть») until that sheet is solved again
+  // or the topic is closed
+  const [droppedDrafts, setDroppedDrafts] = useState({});
   const [attempt, setAttempt] = useState(null); // the draft being solved (draft.js)
   const [tests, setTests] = useState(() => loadLocalTests().filter((t) => !t.deleted).map(normalizeTest).sort((a, b) => b.updatedAt - a.updatedAt));
   const [loading, setLoading] = useState(true);
-  const [screen, setScreen] = useState("home"); // home | edit | solve
+  const [screen, setScreen] = useState("home"); // home | sheet | edit | solve
   const [test, setTest] = useState(null);
+  // the sheet screen's sheet: one of «Мои листы» (by id — its saved copy is always the latest), a ready sheet
+  // (`entry`), or — a draft whose test is gone — the draft's own sheet (`fallback`)
+  const [sheetRef, setSheetRef] = useState(null);
+  const solveFrom = useRef("sheet"); // where solving goes back to: the sheet screen or the editor
+  const editFrom = useRef(null); // the sheet screen the editor was opened from
   const history = useRef({ past: [], future: [], lastTyping: 0 });
-  const [, bump] = useState(0);
+  const [hist, setHist] = useState({ undo: false, redo: false }); // what undo/redo can do, for the editor's buttons
+  const bump = () => setHist(() => ({ undo: history.current.past.length > 0, redo: history.current.future.length > 0 }));
   const saveTimer = useRef(null);
   const testsRef = useRef(tests);
-  testsRef.current = tests;
+  useEffect(() => { testsRef.current = tests; }, [tests]);
 
   useEffect(() => {
     let alive = true;
@@ -74,32 +97,51 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   }, [accountKv]);
   useEffect(() => () => clearTimeout(saveTimer.current), []);
 
-  function openTest(t, startScreen = "edit") {
+  const sheetTest = useMemo(() => {
+    if (!sheetRef) return null;
+    return tests.find((x) => x.id === sheetRef.id) ?? (sheetRef.entry ? libraryTest(sheetRef.entry, sheetLang) : sheetRef.fallback ?? null);
+  }, [sheetRef, tests, sheetLang]);
+  function openSheet(ref) {
+    setSheetRef(ref);
+    setTest(null);
+    setAttempt(null);
+    setScreen("sheet");
+  }
+  function openTest(t) {
     history.current = { past: [], future: [], lastTyping: 0 };
+    bump();
     setTest(t);
-    if (startScreen === "solve") startSolve(t);
-    else setScreen(startScreen);
+    setScreen("edit");
   }
   // The attempt: its numbers are drawn once, when it starts, and kept in the test's draft at once —
   // Back, a reload, another test opened in between, another device all come back to the same sheet.
   // New numbers (an open test) only after the sheet was solved without a mistake, or the adult changed
   // the test («Новые числа», an edit: the draft's `base` no longer matches).
-  function startSolve(t) {
+  function startSolve(t, { fresh = false } = {}) {
     const base = sheetSignature(t);
-    let d = loadDrafts()[t.id] ?? drafts[t.id];
+    let d = fresh ? null : loadDrafts()[t.id] ?? drafts[t.id];
     if (!d || d.base !== base) {
       d = saveDraft({ test: variantOf(t, t.locked ? 0 : newSeed()), base, values: {}, locked: [], marks: null }, accountKv);
       setDrafts((m) => ({ ...m, [t.id]: d }));
     }
-    dropped.current = null;
+    if (!fresh) setDroppedDrafts((m) => { if (!m[t.id]) return m; const n = { ...m }; delete n[t.id]; return n; });
     solveStartedAt.current = Date.now();
     setAttempt(d);
     setScreen("solve");
   }
+  // «Новый лист» is saved at its first change, like a ready sheet (owner, 2026-12-06: opened and closed at once,
+  // it stayed in «Мои листы» as an empty test) — persist() adds it to the list then
   function create(t) {
-    const saved = saveTest(t, accountKv);
-    setTests((list) => [saved, ...list]);
-    openTest(saved);
+    editFrom.current = null;
+    openTest(t);
+  }
+  // the editor's Back: to the sheet's screen when the sheet is (or is about to be) saved, else where it came from
+  function leaveEdit() {
+    const t = test;
+    const saved = t && (history.current.past.length > 0 || testsRef.current.some((x) => x.id === t.id));
+    if (saved) openSheet({ id: t.id, fallback: t });
+    else if (editFrom.current) openSheet(editFrom.current);
+    else { setScreen("home"); setTest(null); }
   }
 
   const change = useCallback((updater, { typing = false } = {}) => {
@@ -116,19 +158,19 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
       persist(next);
       return next;
     });
-    bump((n) => n + 1);
+    bump();
   }, [persist]);
   const undo = () => {
     const h = history.current;
     if (!h.past.length) return;
     setTest((cur) => { h.future.push(cur); const prev = h.past.pop(); persist(prev); return prev; });
-    bump((n) => n + 1);
+    bump();
   };
   const redo = () => {
     const h = history.current;
     if (!h.future.length) return;
     setTest((cur) => { h.past.push(cur); const next = h.future.pop(); persist(next); return next; });
-    bump((n) => n + 1);
+    bump();
   };
 
   // The system Back (Android: right under the keypad on some tablets): never leaves the solving at once
@@ -137,7 +179,8 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   useEffect(() => {
     setBackInterceptor(() => {
       if (screen === "solve") return solveBack.current ? solveBack.current() : true;
-      if (screen === "edit") { setScreen("home"); setTest(null); return true; }
+      if (screen === "edit") { leaveEdit(); return true; }
+      if (screen === "sheet") { setScreen("home"); setSheetRef(null); return true; }
       return false;
     });
     return () => setBackInterceptor(null);
@@ -163,12 +206,44 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
   }
   function leaveSolve() {
     setAttempt(null);
-    if (solving) { setScreen("home"); setTest(null); } else setScreen("edit");
+    if (solveFrom.current === "edit") { setScreen("edit"); return; }
+    openSheet(sheetRef ?? { id: test.id, fallback: test });
+  }
+  function solveSheet(t, { restart = false } = {}) {
+    if (restart && drafts[t.id]) {
+      // «Начать сначала» asks nothing (owner, 2026-12-17): the dropped solving can be brought back
+      const d = drafts[t.id];
+      dropDraft(t.id);
+      setDroppedDrafts((m) => ({ ...m, [t.id]: d }));
+      setDrafts((m) => { const n = { ...m }; delete n[t.id]; return n; });
+    }
+    history.current = { past: [], future: [], lastTyping: 0 };
+    solveFrom.current = "sheet";
+    setTest(t);
+    startSolve(t, { fresh: restart });
+  }
+  function restoreDraft(d) {
+    const back = saveDraft(d, accountKv);
+    setDrafts((m) => ({ ...m, [d.test.id]: back }));
+    setDroppedDrafts((m) => { const n = { ...m }; delete n[d.test.id]; return n; });
+  }
+
+  // «Решён на бумаге» (owner, 2026-12-01; moved from the constructor to «Решить контрольную» 2026-12-06 — the sheet is
+  // printed in the constructor, but done a day or two later, on the child's side): the lesson goes into the history
+  // (`paper: true`), the video prize as on the screen. A sheet of «Мои контрольные» gets its score on the card; a ready
+  // sheet stays a ready sheet. Mistakes not counted — no score.
+  function recordPaper(t, total, mistakes) {
+    const at = Date.now();
+    const counted = mistakes != null;
+    onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: t.id, testTitle: sheetTitle(t.lang, t.title), attempt: null, locked: t.locked, mistakes: [], sheet: sheetSnapshot(t) });
+    if (!counted || !tests.some((x) => x.id === t.id)) return;
+    const saved = saveTest({ ...t, lastResult: { right: total - mistakes, total, at, paper: true, structure: structureOf(t) } }, accountKv);
+    setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
   }
 
   if (screen === "solve" && test && attempt) {
     // the attempt's numbers, the test's own name and switches
-    const sheet = { ...attempt.test, title: test.title, videoPrize: test.videoPrize };
+    const sheet = { ...attempt.test, title: test.title, lang: test.lang, videoPrize: test.videoPrize };
     return (
       <SolveView
         key={`${test.id}:${attempt.test.attempt ?? 0}`}
@@ -176,17 +251,16 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         backRef={solveBack}
         initial={attempt}
         checkMode={checkMode}
+        videoBar={videoBar}
         onProgress={(state) => {
           // solved without a mistake: the attempt is over, the next solving gets new numbers
-          if (dropped.current === test.id) return; // «Сбросить»: the sheet's last write must not bring it back
           if (draftSolved(state)) { dropDraft(test.id); return; }
           const d = saveDraft({ ...attempt, ...state }, accountKv);
           setDrafts((m) => ({ ...m, [test.id]: d }));
         }}
         onBack={leaveSolve}
-        onDiscard={() => { dropped.current = test.id; dropDraft(test.id); leaveSolve(); }}
         onResult={(r) => {
-          onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: test.title, attempt: attempt.test.attempt ?? null, locked: test.locked, sheet: sheetSnapshot(attempt.test) });
+          onSessionResult?.({ ...r, startedAt: solveStartedAt.current ?? r.at, testId: test.id, testTitle: sheetTitle(test.lang, test.title), attempt: attempt.test.attempt ?? null, locked: test.locked, sheet: sheetSnapshot(attempt.test) });
           solveStartedAt.current = Date.now();
           // a ready sheet solved in «Решить контрольную» is not one of «Мои контрольные»: nothing to save
           if (!tests.some((x) => x.id === test.id)) return;
@@ -205,23 +279,48 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
         onChange={change}
         onUndo={undo}
         onRedo={redo}
-        canUndo={history.current.past.length > 0}
-        canRedo={history.current.future.length > 0}
-        onBack={() => { setScreen("home"); setTest(null); }}
-        onSolve={() => startSolve(test)}
-        draftNote={draftHasWork(drafts[test.id])}
-        onPaperDone={({ total, mistakes }) => {
-          // «Сделано на бумаге»: the printed sheet (the numbers the editor shows); mistakes not counted — no score
-          const at = Date.now();
-          const counted = mistakes != null;
-          onSessionResult?.({ paper: true, right: counted ? total - mistakes : 0, total: counted ? total : 0, at, startedAt: at, testId: test.id, testTitle: test.title, attempt: null, locked: test.locked, mistakes: [], sheet: sheetSnapshot(test) });
-          if (!counted) return;
-          const next = { ...test, lastResult: { right: total - mistakes, total, at, paper: true, structure: structureOf(test) } };
-          if (!tests.some((x) => x.id === test.id)) next.title = firstSaveTitle(test, tests);
-          setTest(next);
-          const saved = saveTest(next, accountKv);
-          setTests((list) => [saved, ...list.filter((x) => x.id !== saved.id)]);
+        canUndo={hist.undo}
+        canRedo={hist.redo}
+        onBack={leaveEdit}
+        onSolve={() => { solveFrom.current = "edit"; startSolve(test); }}
+        // only while the half-solved sheet is still this test's: after an edit or «Новые числа» it is no longer
+        // continued (startSolve draws a new sheet), so there is nothing left to warn about (owner, 2026-12-07)
+        draftNote={draftHasWork(drafts[test.id]) && drafts[test.id].base === sheetSignature(test)}
+      />
+    );
+  }
+  if (screen === "sheet" && sheetTest) {
+    const t = sheetTest;
+    const entry = sheetRef.entry ?? libraryEntryOf(t.id);
+    const draft = draftHasWork(drafts[t.id]) && drafts[t.id].base === sheetSignature(t) ? drafts[t.id] : null;
+    return (
+      <SheetScreen
+        test={t}
+        ready={Boolean(entry)}
+        draft={draft}
+        dropped={droppedDrafts[t.id] ?? null}
+        checkMode={checkMode}
+        onCheckMode={(m) => setCheckSettings({ mode: m })}
+        videoBar={videoBar}
+        onVideoBar={(v) => setCheckSettings({ video: v })}
+        onBack={() => { setScreen("home"); setSheetRef(null); }}
+        onSolve={() => solveSheet(t)}
+        onRestart={() => solveSheet(t, { restart: true })}
+        onRestore={() => restoreDraft(droppedDrafts[t.id])}
+        onEdit={() => {
+          // a ready sheet: edited as a copy, saved into «Мои листы» at its first change
+          editFrom.current = sheetRef;
+          openTest(entry ? testFromLibrary(entry, sheetLang) : t);
         }}
+        onCopy={() => {
+          const base = entry ? testFromLibrary(entry, sheetLang) : { ...t, id: newId("t"), title: `${t.title} (${sheetText(t.lang, "копия")})`, blocks: t.blocks.map((b) => ({ ...b, id: newId(), seed: newSeed() })), lastResult: null };
+          const copy = normalizeTest({ ...base, title: entry ? firstSaveTitle(base, tests) : uniqueTitle(base.title, tests), updatedAt: Date.now() });
+          const saved = saveTest(copy, accountKv);
+          setTests((list) => [saved, ...list]);
+          openSheet({ id: saved.id, fallback: saved });
+        }}
+        onDelete={() => { deleteTest(t.id, accountKv); setTests((list) => list.filter((x) => x.id !== t.id)); setScreen("home"); setSheetRef(null); }}
+        onPaper={(total, mistakes) => recordPaper(t, total, mistakes)}
       />
     );
   }
@@ -229,30 +328,18 @@ export default function MathTestsRenderer({ task, accountKv, onBack, onSessionRe
     <Home
       tests={tests}
       loading={loading}
-      solving={solving}
-      onDropDraft={(d) => dropDraft(d.test.id)}
-      checkMode={checkMode}
-      onCheckMode={(m) => { setCheckMode(m); saveCheckMode(studentId, m, accountKv); }}
+      dropped={Object.values(droppedDrafts)}
+      onRestoreDraft={restoreDraft}
       drafts={Object.values(drafts).filter(draftHasWork).sort((x, y) => y.at - x.at)}
-      onContinueDraft={(d) => {
-        // the test itself (its name, switches), or — a ready sheet / a test gone — the draft's own sheet
+      onOpenDraft={(d) => {
         const own = tests.find((x) => x.id === d.test.id);
-        if (own) { openTest(own, "solve"); return; }
-        solveStartedAt.current = Date.now();
-        setTest(normalizeTest(d.test));
-        setAttempt(d);
-        setScreen("solve");
+        const entry = libraryEntryOf(d.test.id);
+        openSheet(own ? { id: own.id } : entry ? { id: d.test.id, entry } : { id: d.test.id, fallback: normalizeTest({ ...d.test, locked: true }) });
       }}
       onBack={onBack}
-      onNew={() => create(newTest())}
-      onOpen={(t) => openTest(t, solving ? "solve" : "edit")}
-      onFromLibrary={(entry) => (solving ? openTest(libraryTest(entry), "solve") : openTest(testFromLibrary(entry)))}
-      onDuplicate={(t) => {
-        const copy = normalizeTest({ ...t, id: newId("t"), title: `${t.title} (копия)`, blocks: t.blocks.map((b) => ({ ...b, id: newId(), seed: newSeed() })), lastResult: null, updatedAt: Date.now() });
-        const saved = saveTest(copy, accountKv);
-        setTests((list) => [saved, ...list]);
-      }}
-      onDelete={(t) => { deleteTest(t.id, accountKv); setTests((list) => list.filter((x) => x.id !== t.id)); }}
+      onNew={() => create(newTest({ lang: sheetLang }))}
+      onOpen={(t) => openSheet({ id: t.id })}
+      onFromLibrary={(entry) => openSheet({ id: `lib:${entry.id}`, entry })}
     />
   );
 }

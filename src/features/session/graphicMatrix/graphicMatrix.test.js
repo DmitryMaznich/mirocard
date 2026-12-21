@@ -119,10 +119,11 @@ describe("graphic matrix", () => {
     expect(stroke([[12, 80], [85, 80]], [accepted, second]).kind).toBe("extra");
   });
 
+  // A finger drawing (2026-12-09): a mistake burns no stars, whatever the strict switch and loss rule say.
   it.each([
     { strictStars: false, lossMode: "all", remainingStars: 3 },
-    { strictStars: true, lossMode: "one", remainingStars: 2 },
-    { strictStars: true, lossMode: "all", remainingStars: 0 },
+    { strictStars: true, lossMode: "one", remainingStars: 3 },
+    { strictStars: true, lossMode: "all", remainingStars: 3 },
   ])("credits corrected matrices with strict counting $strictStars and loss $lossMode", async ({ strictStars, lossMode, remainingStars }) => {
     const topic = await install();
     let state = sessionFor(topic, "2x2", { answersPerStar: 3, strictStars, lossMode });

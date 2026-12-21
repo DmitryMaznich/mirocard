@@ -8,7 +8,7 @@ export function StoryFrame({ topicId, frame }) {
     width: `${100 / crop.width}%`, height: `${100 / crop.height}%`,
     left: `${-100 * crop.left / crop.width}%`, top: `${-100 * crop.top / crop.height}%`,
   } : undefined;
-  return <figure className="story-frame">
+  return <figure className={crop ? "story-frame" : "story-frame story-frame--whole"}>
     <div className="story-frame__image">{url && <img style={placement} src={url} alt={frame.alt ?? ""} draggable={false} />}</div>
   </figure>;
 }

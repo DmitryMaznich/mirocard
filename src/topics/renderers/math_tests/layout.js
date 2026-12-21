@@ -1,4 +1,4 @@
-// «Контрольные по математике»: the sheet as a school notebook page. Everything stands on the
+// «Листы по математике»: the sheet as a school notebook page. Everything stands on the
 // grid: one digit or sign per cell, an answer box is as many cells as the biggest answer has
 // digits, a sign box is one cell. A block is a frame with its number and name, its examples in
 // columns (top to bottom, like in a notebook). Pages follow from the blocks: a block that does not
@@ -8,6 +8,7 @@
 // source for what the child sees and what is printed.
 import { PRIMO_DIGITS } from "./primoDigits.js";
 import { buildBlock, blockTitle, blockInstruction } from "./blocks.js";
+import { sheetText, sheetTitle, normalizeSheetLang } from "./sheetText.js";
 import { NUNITO_900 } from "./nunitoWidths.js";
 
 // width of a text in Nunito 900 at `size` (the block's name on the frame)
@@ -15,6 +16,21 @@ export function textWidth900(s, size) {
   let u = 0;
   for (const ch of String(s)) u += NUNITO_900.w[ch] ?? NUNITO_900.w["?"] ?? 600;
   return (u / NUNITO_900.upm) * size;
+}
+
+// the block's instruction in lines that fit inside the frame (cells 2 … cols−2) at 0.62 of a cell:
+// on a phone a long one («Реши столбиком, переносы и займы пиши сверху») runs over the frame in one line,
+// so it breaks by words, a row of the grid per line
+export function instructionLines(block, grid) {
+  const words = blockInstruction(block, grid.lang).split(/\s+/).filter(Boolean);
+  const room = grid.cols - 4;
+  const lines = [];
+  for (const w of words) {
+    const tail = lines.length ? `${lines[lines.length - 1]} ${w}` : null;
+    if (tail != null && textWidth900(tail, 0.62) <= room) lines[lines.length - 1] = tail;
+    else lines.push(w);
+  }
+  return lines.length ? lines : [""];
 }
 
 export const FORMATS = {
@@ -32,15 +48,20 @@ export function gridOf(test) {
   const cell = (PAPERS[test.paper] ?? PAPERS.cell).cell;
   const cols = Math.floor((f.w - 2 * MARGIN) / cell);
   const rows = Math.floor((f.h - 2 * MARGIN) / cell);
-  return { w: f.w, h: f.h, cell, cols, rows, ox: (f.w - cols * cell) / 2, oy: (f.h - rows * cell) / 2 };
+  return { w: f.w, h: f.h, cell, cols, rows, ox: (f.w - cols * cell) / 2, oy: (f.h - rows * cell) / 2, lang: normalizeSheetLang(test.lang) };
 }
 
 const tokenWidth = (t, bw) => (t.t === "num" ? String(t.v).length : t.t === "arrow" ? 3 : t.t === "blank" ? (t.kind === "num" || !t.kind ? bw : 1) : 1);
 
 // one block laid out from row r0 (relative cells); returns its height and items with cell positions
-function layoutBlock(block, built, grid, r0) {
+// `from`/`to` — a part of the block's examples (a block longer than a page goes on on the next one); the examples
+// keep their own numbers (`index`), so the answers' keys don't change with the paging
+function layoutBlock(block, built, grid, r0, { from = 0, to = built.items.length } = {}) {
   const bw = String(built.maxNumber ?? 20).length;
-  let items = built.items.map((item) => {
+  // «Образец»: a solved example over the block's first part, set out like the others (it goes through the same
+  // shaping, then is taken off the front)
+  const hasWorked = from === 0 && Boolean(built.worked);
+  let items = (hasWorked ? [built.worked, ...built.items.slice(from, to)] : built.items.slice(from, to)).map((item) => {
     // an item with a grid of its own (a column example) has its tokens placed already
     if (item.grid) return { ...item, width: item.grid.w, height: item.grid.h };
     let c = 0;
@@ -87,6 +108,8 @@ function layoutBlock(block, built, grid, r0) {
       return d ? { ...it, tokens: it.tokens.map((t) => ({ ...t, c: t.c + d })), width: it.width + d } : it;
     });
   }
+  let worked = null;
+  if (hasWorked) [worked, ...items] = items;
   const itemW = Math.max(1, ...items.map((it) => it.width));
   let gap = items.some((it) => it.grid) ? 2 : 3; // column examples: two cells apart, so two fit a phone
   let fitCols = Math.max(1, Math.floor((inner + gap) / (itemW + gap)));
@@ -100,15 +123,18 @@ function layoutBlock(block, built, grid, r0) {
   const pitch = hasArrows ? itemH + 2 : itemH + 1; // a chain's steps stand in the row above it
   const colStep = cols > 1 ? Math.max(itemW + gap, Math.floor((inner - itemW) / (cols - 1))) : 0;
   // the block's name sits on the frame's top line (row r0); inside: the instruction (row r0+1), then the items
-  const firstRow = r0 + 3 + (hasArrows ? 1 : 0);
+  const extra = from === 0 ? instructionLines(block, grid).length - 1 : 0;
+  // the worked example stands first, alone in its row, «Образец» after it; the examples start two rows lower
+  const workedRow = r0 + 3 + extra + (worked?.tokens.some((t) => t.t === "arrow") ? 1 : 0);
+  const firstRow = (worked ? workedRow + worked.height + 1 + 1 : r0 + 3 + extra) + (hasArrows ? 1 : 0);
   const placed = items.map((it, k) => {
     const col = Math.floor(k / perCol);
     const row = k % perCol;
-    return { ...it, index: k, c0: 2 + col * colStep, r: firstRow + row * pitch };
+    return { ...it, index: from + k, c0: 2 + col * colStep, r: firstRow + row * pitch };
   });
   const lastRow = firstRow + (perCol - 1) * pitch;
-  const h = lastRow + itemH + 1 - r0;
-  return { h, items: placed };
+  const h = (items.length ? lastRow + itemH : workedRow + (worked?.height ?? 1)) + 1 - r0;
+  return { h, items: placed, ...(worked ? { worked: { ...worked, index: "w", c0: 2, r: workedRow } } : {}) };
 }
 
 // The paper layout (pages of the test's format), or — with `screenCols` — the screen layout of
@@ -127,22 +153,47 @@ export function layoutTest(test, { screenCols = null, maxScreenCols = null } = {
   };
   startPage();
   let no = 0;
+  const room = grid.rows - 1;
   for (const block of test.blocks ?? []) {
     const built = buildBlock(block);
+    const n = built.items.length;
     no += 1;
-    let laid = layoutBlock(block, built, grid, r);
     // «С новой страницы» (2026-12-01): a part starts on a clean page — unless the page it would leave is itself
     // only the spill of the part before (owner, 2026-12-03: page 1 grew by a block, it spilled onto page 2, and
     // the break pushed page 2's own part to page 3, leaving page 2 half-empty). Then the part goes on right
     // under the spill, and the pages re-flow as the sheet changes.
-    const fits = r + laid.h <= grid.rows - 1;
-    const breakHere = block.pageBreak && !page.spill;
-    if ((breakHere || !fits) && page.blocks.length > 0) {
-      startPage(!fits && !block.pageBreak);
-      laid = layoutBlock(block, built, grid, r);
+    if (block.pageBreak && !page.spill && page.blocks.length > 0) startPage(false);
+    // a block longer than what is left of the page (owner, 2026-12-06: up to 60 examples, a whole sheet of one kind):
+    // a block that fits a clean page moves there whole, as before; a longer one fills the rest of this page and goes
+    // on on the next one — the name again with «(продолжение)», the instruction only in the first part
+    let from = 0;
+    while (from < n || (n === 0 && from === 0)) {
+      const whole = layoutBlock(block, built, grid, r, { from });
+      if (r + whole.h <= room || n === 0) {
+        page.blocks.push({ block, built, no, r0: r, h: whole.h, items: whole.items, worked: whole.worked, cont: from > 0 });
+        r += whole.h + 2;
+        break;
+      }
+      const freshTop = 2;
+      if (from === 0 && page.blocks.length > 0 && freshTop + whole.h <= room) { startPage(true); continue; }
+      // the most examples that fit here
+      let k = n;
+      let part = null;
+      while (k > from + 1) {
+        k -= 1;
+        part = layoutBlock(block, built, grid, r, { from, to: k });
+        if (r + part.h <= room) break;
+        part = null;
+      }
+      if (!part) {
+        if (page.blocks.length > 0) { startPage(true); continue; }
+        k = from + 1; // not even one example fits a clean page: put it anyway, the sheet shows the overflow
+        part = layoutBlock(block, built, grid, r, { from, to: k });
+      }
+      page.blocks.push({ block, built, no, r0: r, h: part.h, items: part.items, worked: part.worked, cont: from > 0 });
+      from = k;
+      startPage(true);
     }
-    page.blocks.push({ block, built, no, r0: r, h: laid.h, items: laid.items });
-    r += laid.h + 2;
   }
   return { grid, pages, overflow: pages.some((p) => p.blocks.some((b) => b.r0 + b.h > grid.rows)) };
 }
@@ -170,7 +221,7 @@ function layoutScreen(test, screenCols, maxScreenCols) {
   const need = minScreenCols(test);
   const columnNeed = Math.max(12, ...(test.blocks ?? []).flatMap((b) => buildBlock(b).items.filter((it) => it.grid).map((it) => it.grid.w + 4)));
   const cols = Math.max(columnNeed, need <= maxScreenCols ? Math.max(screenCols, need) : Math.max(screenCols, maxScreenCols));
-  const grid = { cell, cols, rows: 0, ox: cell * 0.5, oy: cell * 0.5, screen: true };
+  const grid = { cell, cols, rows: 0, ox: cell * 0.5, oy: cell * 0.5, screen: true, lang: normalizeSheetLang(test.lang) };
   const page = { index: 0, blocks: [] };
   let r = 2; // no title and no «Имя / Дата» on the screen: the header above shows the test's name
   let no = 0;
@@ -178,7 +229,7 @@ function layoutScreen(test, screenCols, maxScreenCols) {
     const built = buildBlock(block);
     no += 1;
     const laid = layoutBlock(block, built, grid, r);
-    page.blocks.push({ block, built, no, r0: r, h: laid.h, items: laid.items });
+    page.blocks.push({ block, built, no, r0: r, h: laid.h, items: laid.items, worked: laid.worked });
     r += laid.h + 2;
   }
   grid.rows = Math.max(r, 8);
@@ -233,11 +284,18 @@ export const COLORS = {
   cellFill: "#d3e6f5",
   markFill: "#e8f1f8",
   focusFill: "#ffe48a",
+  replace: "#93a9e6", // a digit in a picked cell: a new one goes over it
   gap: "#7f8e8b", // the frame of a gap inside an example, on paper
-  right: "#e3f5e9",
+  // a right answer: a green clearly apart from the blue of an empty cell (owner, 2026-12-06 — the old #e3f5e9 was
+  // hardly told from #d3e6f5), and a whole example right gets a green tick after it
+  right: "#bfe9cb",
+  tick: "#16a34a",
   wrong: "#fde8e8",
   fix: "#1f7a4f",
-  teacher: "#e5121b", // the teacher's red pen: the dot by a wrong example
+  teacher: "#e5121b",
+  // «Образец»: the worked example's answers and its label — a quiet grey-blue, apart from the child's blue
+  worked: "#6b7f99",
+  workedFill: "#eef1f5", // the teacher's red pen: the dot by a wrong example
 };
 
 // The shapes of one page. Text is { k: "text", x, y (baseline), size, weight, fill, anchor };
@@ -245,7 +303,7 @@ export const COLORS = {
 // `showAnswers` decide what the boxes show.
 // `screen` (solving on the screen): the empty mark boxes over a column example are shown dashed, and
 // the top digits get a tap target to cross them out.
-export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = null, focus = null, showAnswers = false, answerTitle = false, screen = false } = {}) {
+export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = null, focus = null, focusCell = null, showAnswers = false, answerTitle = false, screen = false } = {}) {
   const { grid } = layout;
   const page = layout.pages[pageIndex];
   const { cell, ox, oy } = grid;
@@ -321,14 +379,15 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
 
   // the header of the first page
   if (pageIndex === 0 && !grid.screen) {
-    const title = (answerTitle ? "Ответы · " : "") + (test.title || "Контрольная работа");
+    const L = grid.lang;
+    const title = (answerTitle ? `${sheetText(L, "Ответы")} · ` : "") + sheetTitle(L, test.title || "Лист по математике");
     text(title, X(1), Y(2) - cell * 0.22, cell * 1.05, { weight: 900 });
     if (test.nameLine !== false && !answerTitle) {
       const y = Y(4) - cell * 0.22;
-      text("Имя", X(1), y, cell * 0.7, { weight: 700, fill: COLORS.muted });
+      text(sheetText(grid.lang, "Имя"), X(1), y, cell * 0.7, { weight: 700, fill: COLORS.muted });
       out.push({ k: "line", x1: X(3.2), y1: Y(4) - cell * 0.12, x2: X(Math.floor(grid.cols * 0.62)), y2: Y(4) - cell * 0.12, stroke: COLORS.muted, w: 0.25 });
       const dc = Math.floor(grid.cols * 0.66);
-      text("Дата", X(dc), y, cell * 0.7, { weight: 700, fill: COLORS.muted });
+      text(sheetText(grid.lang, "Дата"), X(dc), y, cell * 0.7, { weight: 700, fill: COLORS.muted });
       out.push({ k: "line", x1: X(dc + 2.4), y1: Y(4) - cell * 0.12, x2: X(grid.cols - 1), y2: Y(4) - cell * 0.12, stroke: COLORS.muted, w: 0.25 });
     }
   }
@@ -339,7 +398,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     // the number and the name on the frame's top line, the line broken under them (like a legend);
     // only the instruction stays inside
     let titleSize = cell * 0.72;
-    const title = blockTitle(block);
+    const title = blockTitle(block, grid.lang) + (b.cont ? ` (${sheetText(grid.lang, "продолжение")})` : "");
     const fy = Y(r0);
     const tx = X(2) + cell * 0.7;
     // on a narrow screen a long name gets smaller instead of running over the frame
@@ -350,12 +409,25 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
     out.push({ k: "circle", cx: X(2), cy: fy, r: cell * 0.42, stroke: COLORS.ink, w2: lw, fill: "#fff" });
     text(no, X(2), fy + cell * 0.22, cell * 0.6, { anchor: "middle", weight: 900 });
     text(title, tx, fy + titleSize * 0.36, titleSize, { weight: 900 });
-    text(blockInstruction(block), X(2), Y(r0 + 2) - cell * 0.3, cell * 0.62, { weight: 600, fill: COLORS.muted });
+    if (!b.cont) instructionLines(block, grid).forEach((line, i) => text(line, X(2), Y(r0 + 2 + i) - cell * 0.3, cell * 0.62, { weight: 600, fill: COLORS.muted }));
 
-    for (const it of b.items) {
+    for (const it of b.worked ? [b.worked, ...b.items] : b.items) {
+      const isWorked = it === b.worked;
+      if (isWorked) {
+        const right = it.c0 + Math.max(...it.tokens.map((t) => t.c + (t.w ?? 1)));
+        const label = sheetText(grid.lang, "Образец");
+        const size = cell * 0.62;
+        // after the example; on a narrow screen, where it wouldn't fit inside the frame, in the free row under it
+        const fits = X(right + 1) + textWidth900(label, size) <= X(grid.cols - 2);
+        const lr = fits ? it.r : it.r + it.height;
+        text(label, fits ? X(right + 1) : X(it.c0), Y(lr + 1) - cell * 0.28, size, { weight: 800, fill: COLORS.worked });
+      }
       // a wrong answer: a bright red dot left of the example, as a teacher's pen does (owner, 2026-12-01) —
       // never the right answer: the child finds the mistake himself («Исправить ошибки»)
       let wrongRow = null;
+      let graded = 0;
+      let rights = 0;
+      let tickRow = null;
       for (const t of it.tokens) {
         const c = it.c0 + t.c;
         const r = it.r + (t.dr ?? 0);
@@ -365,7 +437,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           if (t.cross) {
             const key = `${itemKey}:${t.cross}`;
             if (values[key]) out.push({ k: "line", x1: X(c) + cell * 0.2, y1: Y(r + 1) - cell * 0.15, x2: X(c + 1) - cell * 0.12, y2: Y(r) + cell * 0.18, stroke: COLORS.child, w: lw * 1.3, cap: "round" });
-            if (screen) out.push({ k: "rect", x: X(c), y: Y(r), w: cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", crossKey: key, role: "cross" });
+            if (screen && !isWorked) out.push({ k: "rect", x: X(c), y: Y(r), w: cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", crossKey: key, role: "cross" });
           }
           continue;
         }
@@ -373,6 +445,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           out.push({ k: "line", x1: X(c) + cell * 0.15, y1: Y(r), x2: X(c + t.w) - cell * 0.05, y2: Y(r), stroke: COLORS.ink, w: lw * 1.2, cap: "round" });
           continue;
         }
+        if (t.t === "blank" && t.kind === "mark" && isWorked) continue; // the model shows the answer, not the carries
         if (t.t === "blank" && t.kind === "mark") {
           // carry / borrowed digit: small, over the column; on paper only what the child wrote
           const key = `${itemKey}:${t.i}`;
@@ -408,6 +481,22 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           // the step above the arrow: sign in one cell, the number after it
           opAt(t.op, X(c + 0.5), Y(r - 0.5), cell * 0.9);
           String(t.d).split("").forEach((d, k) => digitAt(d, c + 1 + k, r - 1));
+        } else if (t.t === "blank" && isWorked) {
+          // the worked example's answers: written in, in the model's colour; no box to tap, nothing checked
+          const v = it.answers[t.i];
+          if (!screen && hasGap(it)) {
+            const sw = lw * 0.8;
+            const g = sw / 2 + 0.12;
+            out.push({ k: "rect", x: X(c) - g, y: Y(r) - g, w: t.w * cell + 2 * g, h: cell + 2 * g, rx: cell * 0.08, stroke: COLORS.gap, w2: sw, fill: "none" });
+          }
+          if (screen) tint(c, r, t.w, COLORS.workedFill);
+          if (t.kind === "sign") { if (v === "add" || v === "subtract") opAt(v, X(c + 0.5), Y(r + 0.5), cell, COLORS.worked); }
+          else if (t.kind === "cmp") { if (isCmp(v)) cmpAt(v, X(c + 0.5), Y(r + 0.5), cell, COLORS.worked); }
+          else {
+            const ds = String(v ?? "").split("").slice(0, t.w);
+            const shift = t.rtl ? t.w - ds.length : 0;
+            ds.forEach((d, k) => digitAt(d, c + shift + k, r, COLORS.worked));
+          }
         } else if (t.t === "blank") {
           const key = `${block.id}:${it.index}:${t.i}`;
           const answer = it.answers[t.i];
@@ -415,8 +504,11 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
           const isFocus = focus === key;
           // on the screen every input cell is tinted; on paper (the PDF of a solved test too) only a
           // checked one is — green or red, still without a frame
-          const fill = isFocus ? COLORS.focusFill : mark === "right" ? COLORS.right : mark === "wrong" ? COLORS.wrong : screen ? COLORS.cellFill : null;
+          // one cell of a many-digit answer picked (cells.js): the box keeps its own colour, that cell is yellow
+          const oneCell = isFocus && focusCell != null && t.kind !== "sign" && t.kind !== "cmp" && t.w > 1 ? focusCell : null;
+          const fill = isFocus && oneCell == null ? COLORS.focusFill : mark === "right" ? COLORS.right : mark === "wrong" ? COLORS.wrong : screen ? COLORS.cellFill : null;
           if (fill) tint(c, r, t.w, fill);
+          if (oneCell != null) tint(c + oneCell, r, 1, COLORS.focusFill);
           // on paper an example with a gap (3 + ☐ = 5, 7 ○ 5, a chain) keeps thin frames on all its boxes —
           // an empty notebook cell inside an example reads as a space (owner, 2026-11-29); an example
           // whose only box is its answer at the end (and a column) has none
@@ -427,7 +519,7 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             const g = sw / 2 + 0.12;
             out.push({ k: "rect", x: X(c) - g, y: Y(r) - g, w: t.w * cell + 2 * g, h: cell + 2 * g, rx: cell * 0.08, stroke: COLORS.gap, w2: sw, fill: "none" });
           }
-          out.push({ k: "rect", x: X(c), y: Y(r), w: t.w * cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank" });
+          out.push({ k: "rect", x: X(c), y: Y(r), w: t.w * cell, h: cell, rx: 0, stroke: "none", w2: 0, fill: "none", blankKey: key, role: "blank", cells: t.kind !== "sign" && t.kind !== "cmp" && t.w > 1 ? t.w : 1, rtl: Boolean(t.rtl) });
           const shown = showAnswers ? (typeof answer === "number" ? String(answer) : answer) : values[key] ?? "";
           const ink = showAnswers ? COLORS.fix : COLORS.child;
           if (t.kind === "sign") {
@@ -438,16 +530,50 @@ export function pagePrimitives(layout, pageIndex, { test, values = {}, marks = n
             const ds = String(shown).split("").slice(0, t.w);
             // a column answer is written from the right: its digits stand under their places
             const shift = t.rtl ? t.w - ds.length : 0;
-            ds.forEach((d, k) => digitAt(d, c + shift + k, r, ink));
+            // the digit in the picked cell is pale: what is typed next goes over it
+            ds.forEach((d, k) => { if (d !== " ") digitAt(d, c + shift + k, r, oneCell === shift + k ? COLORS.replace : ink); });
           }
           if (mark === "wrong" && wrongRow == null) wrongRow = r;
+          if (t.kind !== "mark") {
+            graded += 1;
+            if (mark === "right") rights += 1;
+            tickRow = r;
+          }
         }
       }
       if (wrongRow != null) {
         const left = it.c0 + Math.min(...it.tokens.map((t) => t.c));
         out.push({ k: "circle", cx: X(left) - cell * 0.45, cy: Y(wrongRow + 0.5), r: cell * 0.25, stroke: "none", w2: 0, fill: COLORS.teacher });
       }
+      // every answer of the example right: a green tick in the cell after it, on the answer's row
+      if (graded && rights === graded) {
+        const right = it.c0 + Math.max(...it.tokens.map((t) => t.c + (t.w ?? 1)));
+        const x = X(right) + cell * 0.12;
+        const y = Y(tickRow);
+        out.push({ k: "path", d: `M ${x + cell * 0.14} ${y + cell * 0.52} L ${x + cell * 0.38} ${y + cell * 0.76} L ${x + cell * 0.82} ${y + cell * 0.22}`, stroke: COLORS.tick, w: cell * 0.12, fill: "none" });
+      }
     }
   }
   return out;
+}
+
+// «До конца страницы» (owner, 2026-12-06): the number of examples that makes the block fill what is left of the page it
+// starts on — the most that still keep it in one part on that page (a narrow mask then repeats its examples; the
+// block's panel says so). Binary search: a block only grows with its count.
+export function fillCount(test, blockIndex, min, max) {
+  const block = test.blocks[blockIndex];
+  if (!block) return null;
+  const pagesOf = (t) => layoutTest(t).pages.filter((p) => p.blocks.some((b) => b.block.id === block.id)).map((p) => p.index);
+  const page0 = pagesOf(test)[0];
+  const ok = (n) => {
+    const ps = pagesOf({ ...test, blocks: test.blocks.map((b, i) => (i === blockIndex ? { ...b, count: n } : b)) });
+    return ps.length === 1 && ps[0] === page0;
+  };
+  if (!ok(min)) return null;
+  let lo = min, hi = max;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (ok(mid)) lo = mid; else hi = mid - 1;
+  }
+  return lo;
 }

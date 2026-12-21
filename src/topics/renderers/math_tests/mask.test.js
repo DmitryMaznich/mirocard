@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt,
+  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES, cLink, linkDigit, relParts, cellName, linkFormula, parseFormula,
 } from "./mask.js";
 import { normalizeBlock, buildBlock } from "./blocks.js";
 import { layoutTest, blanksOf } from "./layout.js";
@@ -169,5 +169,151 @@ describe("math_tests copies and versions", () => {
     const t = { format: "a4", blocks: [{ id: "a", seed: 1, type: "one", count: 6 }] };
     expect(structureOf({ ...t, blocks: [{ ...t.blocks[0], seed: 99 }] })).toBe(structureOf(t));
     expect(structureOf({ ...t, blocks: [{ ...t.blocks[0], count: 8 }] })).not.toBe(structureOf(t));
+  });
+  it("no examples because of «через десяток»: the message names the ↷10 button, not a cell", () => {
+    const m = (rg) => ({ rows: [num(cAny(), cAny()), sign("+", rg), num(cAny()), sign("="), num(cOpt(), cDig(0))], seeks: [4] });
+    expect(generate(m("any"), 4, 7).items).toHaveLength(4); // 13 + 7 = 20
+    const r = generate(m("none"), 4, 7);
+    expect(r.items).toHaveLength(0);
+    expect(r.why).toMatch(/Без перехода через десяток/);
+  });
+});
+
+describe("«добавить разряд»: another number grows with it (owner, 2026-12-09)", () => {
+  const kinds = (rows) => rows.filter((r) => r.t === "num").map((r) => r.cells.map((c) => c.k).join(","));
+  it("a third place of the first addend grows the answer, its new lead «или нет»", () => {
+    const m = normalizeMask({ rows: [num(cAny(), cAny()), sign("+"), num(cAny(), cAny()), sign("="), num(cAny(), cAny())], seeks: [4] });
+    expect(kinds(growRows(m, 0))).toEqual(["any,any,any", "any,any", "opt,any,any"]);
+  });
+  it("needs no other change when the number has room", () => {
+    const m = normalizeMask({ rows: [num(cAny()), sign("+"), num(cAny()), sign("="), num(cOpt(), cAny())], seeks: [4] });
+    expect(kinds(growRows(m, 0))).toEqual(["any,any", "any", "opt,any"]);
+  });
+  it("every ready mask offers a place at every number", () => {
+    for (const p of MASK_PRESETS) {
+      const m = normalizeMask(p.mask);
+      m.rows.forEach((r, i) => { if (r.t === "num" && r.cells.length < MAX_PLACES) expect(growRows(m, i), `${p.title} #${i}`).not.toBeNull(); });
+    }
+  });
+});
+
+describe("math_tests mask links (a digit depends on a digit of another number)", () => {
+  // ☐☐ = ☐0 + ☐☐ where the tens of the second number are one less than the tens of the first: 75 = 60 + 15
+  const linked = (rel) => normalizeMask({ rows: [num(cAny(), cAny()), sign("="), num(cLink(0, 1, rel), cDig(0)), sign("+"), num(cAny(), cAny())], seeks: [4] });
+  const tens = (v) => Math.floor(v / 10) % 10;
+
+  it("every example keeps the link, for every relation", () => {
+    for (const rel of ["m1", "m2", "m5", "to10"]) { // «same», +1, +2 can't hold here: 7☐ = 7☐ + ☐☐ has no examples
+      const { items } = generate(linked(rel), 12, 3);
+      expect(items.length, rel).toBeGreaterThan(0);
+      for (const it of items) {
+        const want = linkDigit(rel, tens(it.nums[0]));
+        expect(tens(it.nums[2]), `${rel} ${it.nums[0]} ${it.nums[2]}`).toBe(want);
+        expect(it.nums[0]).toBe(it.nums[2] + it.nums[4]);
+      }
+    }
+  });
+
+  it("«same» and +1: 75 = 72 + 3, 46 = 56 − 10", () => {
+    const same = normalizeMask({ rows: [num(cAny(), cAny()), sign("="), num(cLink(0, 1, "eq"), cAny()), sign("+"), num(cAny())], seeks: [4] });
+    for (const it of generate(same, 10, 4).items) expect(tens(it.nums[2])).toBe(tens(it.nums[0]));
+    const plus = normalizeMask({ rows: [num(cAny(), cAny()), sign("="), num(cLink(0, 1, "p1"), cAny()), sign("−"), num(cAny(), cAny())], seeks: [4] });
+    const { items } = generate(plus, 10, 4);
+    expect(items.length).toBeGreaterThan(0);
+    for (const it of items) expect(tens(it.nums[2])).toBe(tens(it.nums[0]) + 1);
+    expect(relParts("p7")).toEqual({ op: "+", n: 7 });
+  });
+
+  it("a link to the solved (window) number is kept too", () => {
+    const m = normalizeMask({ rows: [num(cAny(), cAny()), sign("+"), num(cLink(0, 0, "to10")), sign("="), num(cAny(), cAny())], seeks: [4] });
+    const { items } = generate(m, 10, 9);
+    expect(items.length).toBeGreaterThan(0);
+    for (const it of items) expect((it.nums[0] % 10) + it.nums[2]).toBe(10);
+  });
+
+  it("a broken link is read as «any»: own row, a missing place, a link to a link", () => {
+    const m = normalizeMask({ rows: [num(cLink(0, 0)), sign("+"), num(cLink(0, 5)), sign("+"), num(cLink(6, 0)), sign("+"), num(cLink(4, 0)), sign("="), num(cAny())], seeks: [] });
+    expect(m.rows[0].cells[0].k).toBe("any"); // its own number
+    expect(m.rows[2].cells[0].k).toBe("any"); // no such place
+    expect(m.rows[4].cells[0].k).toBe("any"); // points at a link (no chains)
+    expect(m.rows[6].cells[0]).toEqual(cLink(4, 0)); // of a mutual pair the second stays: it now points at a plain digit
+  });
+
+  it("linkDigit gives null outside 0…9", () => {
+    expect(linkDigit("m1", 0)).toBeNull();
+    expect(linkDigit("p2", 8)).toBeNull();
+    expect(linkDigit("to10", 3)).toBe(7);
+    expect(linkDigit("m9", 9)).toBe(0);
+    expect(linkDigit("p9", 1)).toBeNull();
+    expect(relParts("m0")).toBeNull(); // no zero (owner): an unknown relation reads as «any»
+    expect(normalizeMask({ rows: [num(cAny()), sign("+"), num(cLink(0, 0, "p10")), sign("="), num(cAny())] }).rows[2].cells[0].k).toBe("any");
+  });
+});
+
+describe("math_tests mask coordinates and link formulas", () => {
+  // A: ☐☐  =  B: ☐0  +  C: ☐☐   (places numbered from the units: A2 — the tens of A)
+  const rows = () => normalizeMask({ rows: [num(cAny(), cAny()), sign("="), num(cLink(0, 1, "m3"), cDig(0)), sign("+"), num(cAny(), cAny())], seeks: [4] }).rows;
+
+  it("names cells by number letter and place from the units", () => {
+    const r = rows();
+    expect(cellName(r, 0, 1)).toBe("A2");
+    expect(cellName(r, 4, 0)).toBe("C1");
+    expect(linkFormula(r, r[2].cells[0])).toBe("A2 − 3");
+    expect(linkFormula(r, cLink(0, 0, "to10"))).toBe("10 − A1");
+    expect(linkFormula(r, cLink(0, 0, "p1"))).toBe("A1 + 1");
+    expect(linkFormula(r, cLink(0, 0))).toBe("A1");
+  });
+
+  it("a lead place added to a number renames no cell", () => {
+    const r = rows();
+    const grown = normalizeMask({ rows: [num(cAny(), ...r[0].cells), ...r.slice(1)], seeks: [4] }).rows;
+    expect(linkFormula(grown, grown[2].cells[0])).toBe("A2 − 3");
+  });
+
+  it("reads typed formulas, forgiving case, spaces, hyphens and Cyrillic А В С", () => {
+    const r = rows();
+    expect(parseFormula("a2-3", r, 4).cell).toEqual(cLink(0, 1, "m3"));
+    expect(parseFormula(" A 1 + 9 ", r, 4).cell).toEqual(cLink(0, 0, "p9"));
+    expect(parseFormula("А1", r, 4).cell).toEqual(cLink(0, 0, "eq"));
+    expect(parseFormula("10 – a2", r, 4).cell).toEqual(cLink(0, 1, "to10"));
+    expect(parseFormula("A1+0", r, 4).cell).toEqual(cLink(0, 0, "eq"));
+  });
+
+  it("says why a typed formula can't be", () => {
+    const r = rows();
+    expect(parseFormula("A2*3", r, 4).err).toBe("bad");
+    expect(parseFormula("A2+12", r, 4).err).toBe("big");
+    expect(parseFormula("D1", r, 4)).toEqual({ err: "none", name: "D1" });
+    expect(parseFormula("A3", r, 4)).toEqual({ err: "none", name: "A3" });
+    expect(parseFormula("C1", r, 4)).toEqual({ err: "own", name: "C1" });
+    expect(parseFormula("B2", r, 4)).toEqual({ err: "chain", name: "B2" });
+  });
+});
+
+describe("math_tests «Образец» — a worked example over the block", () => {
+  const place = (worked) => block({ mask: preset("place"), worked, count: 6 });
+
+  it("is one more example, none of the child's, solved right", () => {
+    const b = buildBlock(place(true));
+    expect(b.items).toHaveLength(6);
+    expect(b.worked).toBeTruthy();
+    const key = (it) => it.tokens.map((t) => t.v ?? "").join(",");
+    expect(b.items.map(key)).not.toContain(key(b.worked));
+    expect(eqHolds(b.worked.eq, b.worked.answers.map(String))).toBe(true);
+  });
+
+  it("gives the child the same examples as without it, and adds no answer box", () => {
+    const off = buildBlock(place(false));
+    const on = buildBlock(place(true));
+    expect(on.items.map((it) => it.answers)).toEqual(off.items.map((it) => it.answers));
+    const t = (worked) => normalizeTest({ title: "t", blocks: [place(worked)] });
+    expect(blanksOf(layoutTest(t(true))).length).toBe(blanksOf(layoutTest(t(false))).length);
+    const laid = layoutTest(t(true)).pages[0].blocks[0];
+    expect(laid.worked.r).toBeLessThan(Math.min(...laid.items.map((it) => it.r)));
+  });
+
+  it("is on in the ready «Разложи» masks, off elsewhere", () => {
+    expect(MASK_PRESETS.filter((p) => p.worked).map((p) => p.id).sort()).toEqual(["place", "place0"]);
+    expect(normalizeBlock({ type: "expr", worked: "yes" }).worked).toBeUndefined();
   });
 });

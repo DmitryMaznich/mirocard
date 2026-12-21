@@ -4,6 +4,7 @@ import { PARKING_MESSAGES } from "./parkingMessages.js";
 import { SETTINGS_MESSAGES } from "./settingsMessages.js";
 import { AUTH_MESSAGES } from "./authMessages.js";
 import { PROPIS2_EDITOR_MESSAGES } from "./propis2EditorMessages.js";
+import { MATH_TESTS_MESSAGES } from "./mathTestsMessages.js";
 import { TOPIC_LANGUAGE_MESSAGES } from "./topicLanguageMessages.js";
 import { LESSON_SETUP_MESSAGES } from "./lessonSetupMessages.js";
 import { MATH_TRAINER_MESSAGES } from "./mathTrainerMessages.js";
@@ -11,6 +12,9 @@ import { ANNOUNCEMENT_MESSAGES } from "./announcementMessages.js";
 import { ADULT_MESSAGES } from "./adultMessages.js";
 import { TOPIC_PREVIEW_MESSAGES } from "./topicPreviewMessages.js";
 import { DAILY_ORIENTATION_MESSAGES } from "./dailyOrientationMessages.js";
+import { SESSION_MESSAGES } from "./sessionMessages.js";
+import { FIGURE_GRID_MESSAGES } from "./figureGridMessages.js";
+import { INSTALL_GUIDE_MESSAGES } from "./installGuideMessages.js";
 
 // Slovenian copy is a prototype draft, pending editorial review.
 export const UI_MESSAGES = {
@@ -110,7 +114,11 @@ export const UI_MESSAGES = {
     ...SETTINGS_MESSAGES.ru,
     ...AUTH_MESSAGES.ru,
     ...PROPIS2_EDITOR_MESSAGES.ru,
+    ...MATH_TESTS_MESSAGES.ru,
     ...DAILY_ORIENTATION_MESSAGES.ru,
+    ...SESSION_MESSAGES.ru,
+    ...FIGURE_GRID_MESSAGES.ru,
+    ...INSTALL_GUIDE_MESSAGES.ru,
   },
   sl: {
     ...GRAPHIC_MATRIX_MESSAGES.sl,
@@ -208,7 +216,11 @@ export const UI_MESSAGES = {
     ...SETTINGS_MESSAGES.sl,
     ...AUTH_MESSAGES.sl,
     ...PROPIS2_EDITOR_MESSAGES.sl,
+    ...MATH_TESTS_MESSAGES.sl,
     ...DAILY_ORIENTATION_MESSAGES.sl,
+    ...SESSION_MESSAGES.sl,
+    ...FIGURE_GRID_MESSAGES.sl,
+    ...INSTALL_GUIDE_MESSAGES.sl,
   },
   // English is the fallback for every language (shared/ui-languages.mjs); it
   // fills in screen by screen as text moves into the dictionaries.
@@ -300,6 +312,10 @@ export const UI_MESSAGES = {
     ...SETTINGS_MESSAGES.en,
     ...AUTH_MESSAGES.en,
     ...PROPIS2_EDITOR_MESSAGES.en,
+    ...MATH_TESTS_MESSAGES.en,
     ...DAILY_ORIENTATION_MESSAGES.en,
+    ...SESSION_MESSAGES.en,
+    ...FIGURE_GRID_MESSAGES.en,
+    ...INSTALL_GUIDE_MESSAGES.en,
   },
 };
