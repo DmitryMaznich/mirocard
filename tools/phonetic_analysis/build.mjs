@@ -13,7 +13,18 @@ import { fileURLToPath } from "node:url";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, "..", "..");
-const VERSION = "2.13.1";
+const VERSION = "2.13.2";
+
+// Pictures in a frame / pasted as a small square / with a tiny subject never reach the deck
+// (2026-12-21); --skip-picture-check only to build while a reshoot is pending.
+if (!process.argv.includes("--skip-picture-check")) {
+  try {
+    execSync(`node ${JSON.stringify(join(DIR, "check-pictures.mjs"))}`, { stdio: "inherit" });
+  } catch {
+    console.error("picture check failed — fix or reshoot the pictures above");
+    process.exit(1);
+  }
+}
 
 const words = JSON.parse(readFileSync(join(DIR, "words.json"), "utf8")).words.map((w) => {
   const image = `media/${w.id}.webp`;
