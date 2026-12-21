@@ -43,7 +43,7 @@ for (const slug of LEGAL_SLUGS) {
     assert.match(res.headers.get("content-type") ?? "", /text\/html/);
     const html = await res.text();
     assert.doesNotMatch(html, /spa shell/, "must not have fallen through to index.html");
-    assert.match(html, /Версия документа: draft/);
+    assert.doesNotMatch(html, /legal-draft-banner|Черновик|Версия документа: draft/, "no draft banner on public legal pages");
   });
 }
 
@@ -54,7 +54,7 @@ for (const slug of LEGAL_SLUGS) {
     const html = await res.text();
     assert.doesNotMatch(html, /spa shell/);
     assert.match(html, /<html lang="sl">/);
-    assert.match(html, /Različica dokumenta: draft/);
+    assert.doesNotMatch(html, /legal-draft-banner|Osnutek|Različica dokumenta: draft/, "no draft banner on public legal pages");
     assert.match(html, new RegExp(`href="/${slug}" hreflang="ru"`), "links back to the Russian version");
   });
 }
