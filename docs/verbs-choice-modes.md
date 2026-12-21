@@ -35,7 +35,7 @@
 mono 64 kbit/s, ≈ 2,7 МБ. Времена нарезки — `choice-voice.json`. `build.mjs` кладёт их в ZIP, если есть режим с `choicePhrases`.
 Если файла нет или звук выключен — фраза говорится голосом браузера.
 
-**Не проверено на слух** — после первой пробы переслушать (особенно склейку «X или… Y?»), плохие фразы перезаписать.
+**Не проверено на слух.** Форма проверки: `node tools/verbs_v2/choice-review.mjs` → `docs/mockups/verbs-choice-2026-12-21/voice-review.html` (звук внутри, отметки ✓/✗, «Скопировать итог»). Переслушать (особенно склейку «X или… Y?»), плохие фразы перезаписать.
 
 ## Тесты
 `verbsLadder.test.js` (режимы, фразы в ZIP), `choiceTasks.smoke.test.jsx` (экраны), `sessionMetrics.test.js`, `engine.test.js` (`balancedFlags`).
