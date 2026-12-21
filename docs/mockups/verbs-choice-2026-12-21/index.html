@@ -91,215 +91,76 @@
 
   .rules { max-width: 900px; background: #fff; border-radius: 14px; padding: 14px 18px; line-height: 1.5; font-size: 15px; margin-top: 14px; }
   .rules li { margin: 4px 0; }
+
+  /* ступени */
+  .step-tag { display: inline-block; padding: 3px 10px; border-radius: 12px; background: #2f6f65; color: #fff; font-size: 13px; font-weight: 800; margin-right: 6px; }
+  .topbar .lvl { font-weight: 800; color: #2f6f65; }
+  /* слова-таблички (ступень 2): видны ребёнку, но не нажимаются — без «3D»-тени */
+  .plates { display: flex; gap: 12px; width: 100%; max-width: 400px; flex-shrink: 0; }
+  .plate { flex: 1; min-height: 64px; display: grid; place-items: center; border: 2px solid #d9d6cc; border-radius: 16px; background: #fff;
+           font-size: 1.6rem; font-weight: 800; }
+  .plate--correct { background: #f0fdf4; border-color: #22c55e; color: #166534; }
+  .plate--faded { opacity: .28; }
+  .plate--yes, .plate--no { letter-spacing: .04em; }
+  /* ступень 3: только звук */
+  .spk--big { width: 72px; height: 72px; font-size: 30px; box-shadow: 0 4px 0 #2a6b60; }
+  .adult--quiet .rating-btn { min-height: 46px; font-size: 14px; }
+  /* выбор ступени */
+  .steps { display: flex; flex-direction: column; gap: 8px; }
+  .steps div { border: 2px solid #ddd; border-radius: 12px; background: #fff; padding: 8px 10px; font-size: 14px; line-height: 1.3; }
+  .steps div b { display: block; font-size: 15px; }
+  .steps div.on { border-color: #4a9b8f; background: #e6f2ef; }
+  .steps div span { color: #666; font-size: 12px; }
+  .reco { border-radius: 14px; padding: 12px 14px; background: #e6f2ef; border: 2px solid #4a9b8f; font-size: 14px; line-height: 1.4; }
+  .reco b { color: #2f6f65; }
+  .reco .go { margin-top: 10px; padding: 10px; font-size: 15px; }
+  .tip { max-width: 900px; background: #fff7ed; border: 2px solid #fdba74; border-radius: 14px; padding: 12px 16px; line-height: 1.5; font-size: 15px; margin-top: 14px; }
 </style>
 </head>
+
 <body>
 
-<h1>Глаголы: два режима выбора</h1>
-<p class="lead">Цель — не словарь, а сам выбор: ребёнок повторяет последнее названное слово вместо того, чтобы выбирать.
-Оба режима строятся так, чтобы повтор последнего слова не работал и чтобы взрослый видел это в цифрах.
-Картинки — настоящие из колоды, вид — как в приложении.</p>
+<h1>Глаголы: выбор из двух — три ступени</h1>
+<p class="lead">Цель — сам выбор: ребёнок повторяет последнее названное слово. Вопрос на всех ступенях звучит голосом.
+Ступени убирают опору по одной: сначала оба слова видны и ответ — нажатием, потом ответ голосом, но слова ещё написаны
+(есть что прочитать вместо повтора), потом — только на слух. Картинки настоящие из колоды, вид — как в приложении.</p>
+<div class="rules"><b>Ступени</b> (одинаковые в обоих режимах)
+<ol><li><b>Нажимает, слова написаны.</b> Выбирает из двух видимых слов.</li>
+<li><b>Говорит, слова написаны.</b> Отвечает голосом; слова — таблички, их нельзя нажать. Нажимает взрослый — какое слово сказано.</li>
+<li><b>Говорит, на слух.</b> На экране ни одного слова, даже вопроса: картинка и кнопка звука. Взрослый отмечает «первое / второе».</li></ol>
+Вперёд — когда «выбирал последнее» около половины, а не около 100 %, и верно 8 из 10 два занятия подряд. Приложение подсказывает, решает взрослый.</div>
 
-<!-- ───────────────────────── Режим 1 ───────────────────────── -->
-<h2>Режим 1. «Ест или спит?» — выбор из двух слов</h2>
-<p class="lead">Картинка, голос задаёт вопрос из двух слов. Кнопки стоят в том порядке, в каком слова прозвучали: первое — слева.
-Верное слово случайно бывает первым или вторым (поровну, не больше трёх раз подряд одинаково).</p>
-
-<div class="row">
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="x">✕</span></div>
-      <div class="session-body">
-        <div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div>
-        <div class="q">Ест или спит? <span class="spk">🔊</span></div>
-        <div class="cw2-row"><button class="cw2-btn">ест</button><button class="cw2-btn">спит</button></div>
-      </div>
-    </div>
-    <div class="cap"><b>Вопрос.</b> Здесь верное — первое слово: повтор последнего («спит») ошибочен.<br><span class="voice">🔊 «Ест или спит?»</span></div>
-  </div>
-
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span class="stars">★★★<i>★★</i></span><span>3 / 10</span><span class="x">✕</span></div>
-      <div class="session-body">
-        <div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div>
-        <div class="fb fb--ok">Да, ест!</div>
-        <div class="cw2-row"><button class="cw2-btn cw2-btn--correct">ест</button><button class="cw2-btn cw2-btn--faded">спит</button></div>
-      </div>
-    </div>
-    <div class="cap"><b>Верно.</b> Слово подсвечено, второе гаснет.<br><span class="voice">🔊 «Да, ест!»</span></div>
-  </div>
-
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="x">✕</span></div>
-      <div class="session-body">
-        <div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div>
-        <div class="fb fb--teach">Ест.</div>
-        <div class="cw2-row"><button class="cw2-btn cw2-btn--hint">ест</button><button class="cw2-btn cw2-btn--faded">спит</button></div>
-      </div>
-    </div>
-    <div class="cap"><b>Нажал «спит» (последнее).</b> Без красного: неверное гаснет, верное пульсирует и звучит, ребёнок нажимает его сам — задание кончается правильным ответом (как в «Покажи»). Засчитывается как ошибка.<br><span class="voice">🔊 «Ест.»</span></div>
-  </div>
-
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span class="stars">★★<i>★★★</i></span><span>4 / 10</span><span class="x">✕</span></div>
-      <div class="session-body">
-        <div class="card-area"><img class="card-img" src="img/sleeps.webp" alt=""></div>
-        <div class="q">Спит или пьёт? <span class="spk">🔊</span></div>
-        <div class="adult">
-          <div class="adult__hint">Что сказал ребёнок?</div>
-          <div class="rating-row">
-            <button class="rating-btn rating-btn--word">«спит»</button>
-            <button class="rating-btn rating-btn--word">«пьёт»</button>
-            <button class="rating-btn rating-btn--fail">Не ответил</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="cap"><b>Вариант «Говорит».</b> Ребёнок отвечает голосом, взрослый нажимает, <i>какое слово</i> он сказал — не «верно/неверно». Приложение само знает, верное ли оно и было ли оно последним. После нажатия звучит верный ответ.</div>
-  </div>
-
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span>Итог</span><span class="x">✕</span></div>
-      <div class="sum">
-        <h3>«Ест или спит?»</h3>
-        <div class="stat"><div class="stat__big">6 из 10</div><div class="stat__lbl">выбрал верно</div><div class="bar"><i style="width:60%"></i></div></div>
-        <div class="stat"><div class="stat__big">1 из 5</div><div class="stat__lbl">когда верное слово было <b>первым</b></div><div class="bar"><i style="width:20%"></i></div></div>
-        <div class="stat stat--warn"><div class="stat__big">9 из 10</div><div class="stat__lbl">выбирал <b>последнее</b> названное слово — похоже на повтор, а не на выбор</div><div class="bar"><i style="width:90%"></i></div></div>
-      </div>
-    </div>
-    <div class="cap"><b>Итог для взрослого.</b> Главная цифра — «выбирал последнее». Около 50 % — выбирает; около 100 % — повторяет. Её же видно в статистике темы по дням.</div>
-  </div>
+<h2>Режим 1. «Ест или спит?»</h2><p class="lead">Слева на экране — слово, названное первым. Верное поровну бывает первым и вторым, не больше трёх раз подряд одинаково.</p>
+<h2 style="font-size:17px"><span class="step-tag">1</span>Нажимает, слова написаны</h2><div class="row">
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="lvl">ступень 1</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="q">Ест или спит? <span class="spk">🔊</span></div><div class="cw2-row"><button class="cw2-btn ">ест</button><button class="cw2-btn ">спит</button></div></div></div><div class="cap"><b>Вопрос.</b> Верное — первое: повтор последнего («спит») ошибочен.<br><span class="voice">🔊 «Ест или спит?»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★★<i>★★</i></span><span>3 / 10</span><span class="lvl">ступень 1</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="fb fb--ok">Да, ест!</div><div class="cw2-row"><button class="cw2-btn cw2-btn--correct">ест</button><button class="cw2-btn cw2-btn--faded">спит</button></div></div></div><div class="cap"><b>Верно.</b><br><span class="voice">🔊 «Да, ест!»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="lvl">ступень 1</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="fb fb--teach">Ест.</div><div class="cw2-row"><button class="cw2-btn cw2-btn--hint">ест</button><button class="cw2-btn cw2-btn--faded">спит</button></div></div></div><div class="cap"><b>Нажал «спит».</b> Без красного: неверное гаснет, верное пульсирует и звучит, ребёнок нажимает его сам. В счёт — ошибка.<br><span class="voice">🔊 «Ест.»</span></div></div>
 </div>
-
-<!-- ───────────────────────── Режим 2 ───────────────────────── -->
-<h2>Режим 2. «Да / Нет»</h2>
-<p class="lead">Вопрос — одно слово: «Ест?». Без хвоста «да или нет?» — его ребёнок как раз и повторит.
-Кнопки на постоянных местах: НЕТ слева, ДА справа. «Да» и «нет» поровну, не больше трёх одинаковых подряд.</p>
-
-<div class="row">
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span class="stars">★<i>★★★★</i></span><span>2 / 10</span><span class="x">✕</span></div>
-      <div class="session-body">
-        <div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div>
-        <div class="q">Ест? <span class="spk">🔊</span></div>
-        <div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no">НЕТ</button><button class="yes-no-btn yes-no-btn--yes">ДА</button></div>
-      </div>
-    </div>
-    <div class="cap"><b>Вопрос, ответ «да».</b><br><span class="voice">🔊 «Ест?»</span></div>
-  </div>
-
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span class="stars">★★<i>★★★</i></span><span>2 / 10</span><span class="x">✕</span></div>
-      <div class="session-body">
-        <div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div>
-        <div class="fb fb--ok">Да, ест!</div>
-        <div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no is-faded">НЕТ</button><button class="yes-no-btn yes-no-btn--yes">ДА</button></div>
-      </div>
-    </div>
-    <div class="cap"><b>Верно.</b><br><span class="voice">🔊 «Да, ест!»</span></div>
-  </div>
-
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="x">✕</span></div>
-      <div class="session-body">
-        <div class="card-area"><img class="card-img" src="img/drinks.webp" alt=""></div>
-        <div class="q">Ест? <span class="spk">🔊</span></div>
-        <div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no">НЕТ</button><button class="yes-no-btn yes-no-btn--yes">ДА</button></div>
-      </div>
-    </div>
-    <div class="cap"><b>Вопрос, ответ «нет».</b> Неверное слово — похожее («пьёт» ↔ «ест»), а не случайное: иначе «нет» видно сразу.<br><span class="voice">🔊 «Ест?»</span></div>
-  </div>
-
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span class="stars">★<i>★★★★</i></span><span>3 / 10</span><span class="x">✕</span></div>
-      <div class="session-body">
-        <div class="card-area"><img class="card-img" src="img/drinks.webp" alt=""></div>
-        <div class="fb fb--teach">Нет, не ест. Пьёт.</div>
-        <div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no is-hint">НЕТ</button><button class="yes-no-btn yes-no-btn--yes is-faded">ДА</button></div>
-      </div>
-    </div>
-    <div class="cap"><b>Нажал «ДА» — ошибка.</b> Так же без красного: ДА гаснет, НЕТ пульсирует, ребёнок нажимает его сам.<br><span class="voice">🔊 «Нет, не ест. Пьёт.»</span></div>
-  </div>
-
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span class="stars">★<i>★★★★</i></span><span>4 / 10</span><span class="x">✕</span></div>
-      <div class="session-body">
-        <div class="card-area"><img class="card-img" src="img/sleeps.webp" alt=""></div>
-        <div class="q">Спит? <span class="spk">🔊</span></div>
-        <div class="adult">
-          <div class="adult__hint">Что сказал ребёнок?</div>
-          <div class="rating-row">
-            <button class="rating-btn rating-btn--word">«нет»</button>
-            <button class="rating-btn rating-btn--word">«да»</button>
-            <button class="rating-btn rating-btn--fail">Не ответил</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="cap"><b>Вариант «Говорит».</b> Тот же приём: взрослый отмечает сказанное слово (кивок/мотание головой — тоже ответ).</div>
-  </div>
-
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span>Итог</span><span class="x">✕</span></div>
-      <div class="sum">
-        <h3>«Да / Нет»</h3>
-        <div class="stat"><div class="stat__big">5 из 10</div><div class="stat__lbl">ответил верно</div><div class="bar"><i style="width:50%"></i></div></div>
-        <div class="stat stat--warn"><div class="stat__big">«да» — 10 из 10</div><div class="stat__lbl">отвечал одно и то же — похоже на привычку, а не на ответ</div><div class="bar"><i style="width:100%"></i></div></div>
-        <div class="stat"><div class="stat__big">0 из 5</div><div class="stat__lbl">верных «нет»</div><div class="bar"><i style="width:0%"></i></div></div>
-      </div>
-    </div>
-    <div class="cap"><b>Итог.</b> Отдельно верные «да» и верные «нет»: 50 % при одном «да» на всё — это ноль, а не половина.</div>
-  </div>
+<h2 style="font-size:17px"><span class="step-tag">2</span>Говорит, слова написаны</h2><div class="row">
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>4 / 10</span><span class="lvl">ступень 2</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/sleeps.webp" alt=""></div><div class="q">Спит или пьёт? <span class="spk">🔊</span></div><div class="plates"><div class="plate  ">спит</div><div class="plate  ">пьёт</div></div><div class="adult"><div class="adult__hint">Что сказал ребёнок?</div><div class="rating-row"><button class="rating-btn rating-btn--word">«спит»</button><button class="rating-btn rating-btn--word">«пьёт»</button><button class="rating-btn rating-btn--fail">Не ответил</button></div></div></div></div><div class="cap"><b>Вопрос.</b> Слова — таблички для чтения, не кнопки. Ребёнок отвечает голосом, взрослый отмечает сказанное слово (не «верно/неверно»): приложение само знает, верное ли оно и было ли последним.<br><span class="voice">🔊 «Спит или пьёт?»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★★<i>★★</i></span><span>4 / 10</span><span class="lvl">ступень 2</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/sleeps.webp" alt=""></div><div class="fb fb--ok">Да, спит!</div><div class="plates"><div class="plate  plate--correct">спит</div><div class="plate  plate--faded">пьёт</div></div><div class="adult"><div class="adult__hint">Что сказал ребёнок?</div><div class="rating-row"><button class="rating-btn rating-btn--word">«спит»</button><button class="rating-btn rating-btn--word">«пьёт»</button><button class="rating-btn rating-btn--fail">Не ответил</button></div></div></div></div><div class="cap"><b>Сказал «спит» — верно.</b> Кнопки взрослого больше не нажимаются до следующего задания.<br><span class="voice">🔊 «Да, спит!»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>4 / 10</span><span class="lvl">ступень 2</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/sleeps.webp" alt=""></div><div class="fb fb--teach">Спит.</div><div class="plates"><div class="plate  plate--correct">спит</div><div class="plate  plate--faded">пьёт</div></div><div class="adult"><div class="adult__hint">Что сказал ребёнок?</div><div class="rating-row"><button class="rating-btn rating-btn--word">«спит»</button><button class="rating-btn rating-btn--word">«пьёт»</button><button class="rating-btn rating-btn--fail">Не ответил</button></div></div></div></div><div class="cap"><b>Сказал «пьёт» или не ответил.</b> Подсвечивается верная табличка, звучит слово; взрослый ждёт, чтобы ребёнок сказал его сам (повтор здесь — уже по верному слову). В счёт — ошибка.<br><span class="voice">🔊 «Спит.»</span></div></div>
 </div>
-
-<!-- ───────────────────────── Настройки ───────────────────────── -->
-<h2>Настройки (обоих режимов, минимум)</h2>
-<div class="row">
-  <div class="shot">
-    <div class="phone">
-      <div class="topbar"><span>Ест или спит?</span><span class="x">✕</span></div>
-      <div class="params">
-        <div>
-          <div class="p-lbl">Как отвечает</div>
-          <div class="seg"><span class="on">Нажимает</span><span>Говорит</span></div>
-          <div class="p-note">«Говорит» — отвечает голосом, вы отмечаете слово.</div>
-        </div>
-        <div>
-          <div class="p-lbl">Второе слово</div>
-          <div class="seg"><span class="on">Непохожее</span><span>Похожее</span></div>
-          <div class="p-note">Непохожее: ест — прыгает. Похожее: ест — пьёт.</div>
-        </div>
-        <div>
-          <div class="p-lbl">Глаголы</div>
-          <div class="seg"><span class="on">Выученные</span><span>Выбрать</span></div>
-        </div>
-        <div class="go">Начать</div>
-      </div>
-    </div>
-    <div class="cap">Количество заданий — общее для темы, как везде.</div>
-  </div>
+<h2 style="font-size:17px"><span class="step-tag">3</span>Говорит, на слух</h2><div class="row">
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>5 / 10</span><span class="lvl">ступень 3</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="q"><span class="spk spk--big">🔊</span></div><div class="adult adult--quiet"><div class="adult__hint">Какое слово сказал? (вопрос: «Ест или пьёт?»)</div><div class="rating-row"><button class="rating-btn rating-btn--word">Первое</button><button class="rating-btn rating-btn--word">Второе</button><button class="rating-btn rating-btn--fail">Не ответил</button></div></div></div></div><div class="cap"><b>Только звук.</b> Ни вопроса, ни слов на экране — ребёнок читает немного, и любое написанное слово стало бы опорой. Взрослому кнопки говорят «первое / второе»; вопрос мелко в подсказке для взрослого. Если это мешает — убрать и его.<br><span class="voice">🔊 «Ест или пьёт?»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★★<i>★★</i></span><span>5 / 10</span><span class="lvl">ступень 3</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="fb fb--ok">Да, ест!</div><div class="q"><span class="spk spk--big">🔊</span></div><div class="adult adult--quiet"><div class="adult__hint">Какое слово сказал? (вопрос: «Ест или пьёт?»)</div><div class="rating-row"><button class="rating-btn rating-btn--word">Первое</button><button class="rating-btn rating-btn--word">Второе</button><button class="rating-btn rating-btn--fail">Не ответил</button></div></div></div></div><div class="cap"><b>Верно.</b> Слово появляется только после ответа — вместе с голосом.<br><span class="voice">🔊 «Да, ест!»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span>Итог</span><span class="x">✕</span></div><div class="sum"><h3>«Ест или спит?» · ступень 2</h3><div class="stat"><div class="stat__big">8 из 10</div><div class="stat__lbl">сказал верно</div><div class="bar"><i style="width:80%"></i></div></div><div class="stat"><div class="stat__big">4 из 10</div><div class="stat__lbl">выбирал <b>последнее</b> названное слово — выбирает, а не повторяет</div><div class="bar"><i style="width:40%"></i></div></div><div class="reco"><b>Второе занятие подряд 8 из 10.</b> Можно переходить на ступень 3 — на слух.<div class="go">Перейти на ступень 3</div></div></div></div><div class="cap"><b>Итог.</b> Подсказка перейти дальше — только когда и верно, и «последнее» около половины.</div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span>Итог</span><span class="x">✕</span></div><div class="sum"><h3>«Ест или спит?» · ступень 2</h3><div class="stat"><div class="stat__big">6 из 10</div><div class="stat__lbl">сказал верно</div><div class="bar"><i style="width:60%"></i></div></div><div class="stat stat--warn"><div class="stat__big">9 из 10</div><div class="stat__lbl">выбирал <b>последнее</b> — похоже на повтор, а не на выбор</div><div class="bar"><i style="width:90%"></i></div></div><div class="reco" style="background:#fff7ed;border-color:#fdba74"><b style="color:#c2410c">Пока рано на ступень 3.</b> Попробуйте задавать вопрос и молчать, показывая на таблички.</div></div></div><div class="cap"><b>Итог, когда он повторяет.</b> 6 из 10 «верно» тут обманчивы: почти всё — последнее слово.</div></div>
 </div>
-
-<div class="rules">
-  <b>Что общее и где в лестнице</b>
-  <ul>
-    <li>Оба режима — после «Покажи» (2 и 4 картинки): глагол ребёнок уже узнаёт, тренируем только выбор.</li>
-    <li>Порядок: сначала «Ест или спит?», потом «Да / Нет».</li>
-    <li>Ошибка — без красного и без звука ошибки: задание всегда кончается верным ответом, нажатым самим ребёнком.</li>
-    <li>Глаголы — те, что ребёнок уже показывает уверенно (по статистике «Покажи»), с выбором вручную.</li>
-    <li>Не решено: «Говорит» — отдельный режим в меню или переключатель внутри режима (в макете — переключатель).</li>
-  </ul>
+<h2>Режим 2. «Да / Нет»</h2><p class="lead">Вопрос — одно слово: «Ест?», без «да или нет?» в конце (его он и повторит). НЕТ всегда слева, ДА справа. «Да» и «нет» поровну, не больше трёх одинаковых подряд; для «нет» — похожий глагол (пьёт вместо «ест»).</p>
+<h2 style="font-size:17px"><span class="step-tag">1</span>Нажимает, слова написаны</h2><div class="row">
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="lvl">ступень 1</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/drinks.webp" alt=""></div><div class="q">Ест? <span class="spk">🔊</span></div><div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no ">НЕТ</button><button class="yes-no-btn yes-no-btn--yes ">ДА</button></div></div></div><div class="cap"><b>Вопрос, ответ «нет».</b><br><span class="voice">🔊 «Ест?»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="lvl">ступень 1</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/drinks.webp" alt=""></div><div class="fb fb--teach">Нет, не ест. Пьёт.</div><div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no is-hint">НЕТ</button><button class="yes-no-btn yes-no-btn--yes is-faded">ДА</button></div></div></div><div class="cap"><b>Нажал «ДА».</b> ДА гаснет, НЕТ пульсирует, нажимает сам.<br><span class="voice">🔊 «Нет, не ест. Пьёт.»</span></div></div>
 </div>
-
+<h2 style="font-size:17px"><span class="step-tag">2</span>Говорит, слова написаны</h2><div class="row">
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>4 / 10</span><span class="lvl">ступень 2</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="q">Ест? <span class="spk">🔊</span></div><div class="plates"><div class="plate plate--no ">НЕТ</div><div class="plate plate--no ">ДА</div></div><div class="adult"><div class="adult__hint">Что сказал ребёнок?</div><div class="rating-row"><button class="rating-btn rating-btn--word">«нет»</button><button class="rating-btn rating-btn--word">«да»</button><button class="rating-btn rating-btn--fail">Не ответил</button></div></div></div></div><div class="cap"><b>Вопрос.</b> ДА / НЕТ — таблички. Кивок или мотание головой — тоже ответ, взрослый отмечает его так же.<br><span class="voice">🔊 «Ест?»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★★<i>★★</i></span><span>4 / 10</span><span class="lvl">ступень 2</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="fb fb--ok">Да, ест!</div><div class="plates"><div class="plate  plate--faded">НЕТ</div><div class="plate  plate--correct">ДА</div></div><div class="adult"><div class="adult__hint">Что сказал ребёнок?</div><div class="rating-row"><button class="rating-btn rating-btn--word">«нет»</button><button class="rating-btn rating-btn--word">«да»</button><button class="rating-btn rating-btn--fail">Не ответил</button></div></div></div></div><div class="cap"><b>Верно.</b><br><span class="voice">🔊 «Да, ест!»</span></div></div>
+</div>
+<h2 style="font-size:17px"><span class="step-tag">3</span>Говорит, на слух</h2><div class="row">
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>5 / 10</span><span class="lvl">ступень 3</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/sleeps.webp" alt=""></div><div class="q"><span class="spk spk--big">🔊</span></div><div class="adult adult--quiet"><div class="adult__hint">Что ответил? (вопрос: «Спит?»)</div><div class="rating-row"><button class="rating-btn rating-btn--word">«нет»</button><button class="rating-btn rating-btn--word">«да»</button><button class="rating-btn rating-btn--fail">Не ответил</button></div></div></div></div><div class="cap"><b>Только звук.</b> Здесь слова «да/нет» на кнопках взрослого не страшны: они одни и те же в каждом задании и ответа не подсказывают.<br><span class="voice">🔊 «Спит?»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span>Итог</span><span class="x">✕</span></div><div class="sum"><h3>«Да / Нет» · ступень 2</h3><div class="stat"><div class="stat__big">5 из 10</div><div class="stat__lbl">ответил верно</div><div class="bar"><i style="width:50%"></i></div></div><div class="stat stat--warn"><div class="stat__big">«да» — 10 из 10</div><div class="stat__lbl">отвечал одно и то же — привычка, а не ответ</div><div class="bar"><i style="width:100%"></i></div></div><div class="stat"><div class="stat__big">0 из 5</div><div class="stat__lbl">верных «нет»</div><div class="bar"><i style="width:0%"></i></div></div><div class="reco" style="background:#fff7ed;border-color:#fdba74"><b style="color:#c2410c">Пока рано на ступень 3.</b></div></div></div><div class="cap"><b>Итог.</b> Верные «да» и верные «нет» отдельно: 50 % при одном «да» на всё — это ноль.</div></div>
+</div>
+<h2>Настройки</h2><div class="row"><div class="shot"><div class="phone"><div class="topbar"><span>Ест или спит?</span><span class="x">✕</span></div><div class="params"><div><div class="p-lbl">Ступень</div><div class="steps"><div class="on"><b>1 · Нажимает</b><span>слова написаны</span></div><div><b>2 · Говорит</b><span>слова написаны, отмечаете вы</span></div><div><b>3 · На слух</b><span>на экране ни одного слова</span></div></div></div><div><div class="p-lbl">Второе слово</div><div class="seg"><span class="on">Непохожее</span><span>Похожее</span></div><div class="p-note">Непохожее: ест — прыгает. Похожее: ест — пьёт.</div></div><div class="go">Начать</div></div></div><div class="cap"><b>Одна «Ступень» вместо двух переключателей.</b> Из четырёх сочетаний «нажимает/говорит × слова есть/нет» осмысленны три: нажимать без написанных слов не на что. Глаголы — выбирает взрослый (как в «Покажи»). Количество заданий — общее для темы.</div></div></div>
+<div class="tip"><b>Для взрослого (будет в описании режима).</b> Задали вопрос — замолчите. Не повторяйте, не начинайте слово, не говорите «ну?»: всё, что прозвучит после вопроса, он повторит. На ступени 2 вместо слов покажите пальцем на таблички.</div>
 </body>
 </html>
