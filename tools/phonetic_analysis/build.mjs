@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, "..", "..");
-const VERSION = "2.13.2";
+const VERSION = "2.13.3";
 
 // Pictures in a frame / pasted as a small square / with a tiny subject never reach the deck
 // (2026-12-21); --skip-picture-check only to build while a reshoot is pending.

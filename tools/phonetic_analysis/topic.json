@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "phonetic_analysis",
-    "version": "2.13.2",
+    "version": "2.13.3",
     "renderer": "phonetic_analysis",
     "conceptNoun": "letters",
     "showSelectedConcepts": true,
