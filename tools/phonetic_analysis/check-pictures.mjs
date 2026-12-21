@@ -69,7 +69,7 @@ const OK_SHAPES = new Set(["окно", "тетрадь"]);
 // Waiting for a reshoot (2026-12-21: the Gemini credits ran out; some are unclear, not caught
 // by the check — нос, лапа, хвост, дождь, плащ, мох, щётка with text, a 5-pointed снежинка).
 // Take a word out of here once its new picture is in media/.
-const PENDING = new Set(["лапа", "дождь"]);
+const PENDING = new Set([]);
 
 const files = readdirSync(DIR).filter((f) => f.endsWith(".webp") && (!only || only.includes(f.slice(0, -5))));
 let bad = 0;
