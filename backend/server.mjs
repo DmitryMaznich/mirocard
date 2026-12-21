@@ -1939,16 +1939,19 @@ const LEGAL_DOCS_EN = {
   contact: "Contact",
 };
 const LEGAL_STRINGS = {
-  ru: { draft: "<strong>Черновик.</strong> Этот документ ещё не прошёл финальную юридическую проверку.", version: "Версия документа" },
-  sl: { draft: "<strong>Osnutek.</strong> Ta dokument še ni bil dokončno pravno pregledan.", version: "Različica dokumenta" },
-  en: { draft: "<strong>Draft.</strong> This document has not yet had its final legal review.", version: "Document version" },
+  ru: { version: "Версия документа" },
+  sl: { version: "Različica dokumenta" },
+  en: { version: "Document version" },
 };
 
 function renderLegalPage(slug, title, bodyHtml, lang = "ru") {
   const t = LEGAL_STRINGS[lang] ?? LEGAL_STRINGS.ru;
-  const draftBanner = LEGAL_DOCS_VERSION === "draft"
-    ? `<p class="legal-draft-banner">${t.draft}</p>`
-    : "";
+  // No "draft" banner or "version: draft" footer on the public pages (owner,
+  // 2026-12-21: Paddle's domain review reads them). Checkout stays gated on
+  // LEGAL_DOCS_VERSION all the same -- see handleBillingCheckout.
+  const versionFooter = LEGAL_DOCS_VERSION === "draft"
+    ? ""
+    : `<p class="legal-footer">${t.version}: ${LEGAL_DOCS_VERSION}</p>`;
   // Every language the documents exist in (shared/ui-languages.mjs, `legal`).
   const langSwitch = `<nav class="legal-lang">${legalUiLanguages().map(({ code, nativeName }) => code === lang
     ? `<strong>${nativeName}</strong>`
@@ -1965,17 +1968,14 @@ function renderLegalPage(slug, title, bodyHtml, lang = "ru") {
   h2 { font-size: 18px; margin-top: 28px; }
   a { color: #2f5b57; }
   code { background: #f0ece2; padding: 1px 5px; border-radius: 4px; }
-  .legal-draft-banner { background: #fff3cd; border: 1px solid #ffe08a; border-radius: 8px; padding: 10px 14px; margin-bottom: 24px; }
-  .legal-draft-notice { color: #6b7573; font-size: 14px; }
   .legal-lang { font-size: 14px; margin-bottom: 16px; }
   .legal-footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e4dccf; font-size: 12px; color: #6b7573; }
 </style>
 </head>
 <body>
 ${langSwitch}
-${draftBanner}
 ${bodyHtml}
-<p class="legal-footer">${t.version}: ${LEGAL_DOCS_VERSION}</p>
+${versionFooter}
 </body>
 </html>`;
 }
