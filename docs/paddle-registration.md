@@ -73,6 +73,27 @@
 **Включение для всех (после юриста):** `LEGAL_DOCS_VERSION` в Railway, боевые ключи Paddle и `PADDLE_ENV=production`,
 `PAYWALL_ENFORCED=1`, в приложении `PAID_PLANS_PAUSED = false` (`src/features/billing/entitlement.js`).
 
+## Статус на 2026-12-21: боевой аккаунт
+
+- Боевой аккаунт `slr_01m6v9gm9gddj1rg74x103z8rq` (старый номер 468194): настройка аккаунта пройдена, домен
+  `mironium.com` подан и на автоматической проверке. Название в Paddle пока старое (Smart Washing d.o.o.,
+  то же юрлицо, что SMART SOLUTIONS d.o.o.) — смена запрошена письмом в поддержку.
+- Плашка «Черновик» с юридических страниц убрана (v1.1.393); оплата по-прежнему закрыта, пока не задан `LEGAL_DOCS_VERSION`.
+- Коннектор Paddle в Claude: права задаются в кабинете Paddle → Connectors → MCP (выключить «Inherit my
+  permissions» — иначе только чтение). Сейчас запись только для продуктов и цен.
+- **Каталог заведён через API** (продукт `pro_01mac7t4cz2hgvnvxn9q58g26v`, «Mironium», категория standard digital goods).
+  Все цены в EUR, налог включён (`tax_mode: internal`), количество 1. Эти id — для Railway в день запуска,
+  вместе с `PADDLE_ENV=production` и боевыми ключами (не раньше: иначе приложение уйдёт с песочницы):
+
+| Переменная | id | Цена |
+|---|---|---|
+| `PADDLE_PRICE_MONTHLY` | `pri_01mac7t4fsvjd0tpxwtb9yj050` | 9,90 € / месяц, 15 дней пробно, карта обязательна |
+| `PADDLE_PRICE_HALF_YEAR` | `pri_01mac7t4jqzh18abrr7b460rz2` | 49,90 € / 6 месяцев, то же |
+| `PADDLE_PRICE_ANNUAL` | `pri_01mac7t4nmc0h7mj0tv8ydyjz8` | 89,90 € / год, то же |
+| `PADDLE_PRICE_MONTHLY_NO_TRIAL` | `pri_01mac7t4r6z82sdmsbe8pfm3m2` | 9,90 € / месяц, без пробного |
+| `PADDLE_PRICE_HALF_YEAR_NO_TRIAL` | `pri_01mac7t4twttps1rdwbcmwjcw8` | 49,90 € / 6 месяцев, без пробного |
+| `PADDLE_PRICE_ANNUAL_NO_TRIAL` | `pri_01mac7t4xd23w9te0qva2nd8gm` | 89,90 € / год, без пробного |
+
 ## Шаг 0. Решить, кто продавец (до боевого аккаунта)
 
 Боевой аккаунт Paddle регистрируется на конкретное лицо: договор, проверка документов, выплаты на его IBAN.
