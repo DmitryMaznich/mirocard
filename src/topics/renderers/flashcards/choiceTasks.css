@@ -1,0 +1,47 @@
+/* «Выбери слово» from two and «Да / Нет» for verbs_v2 (ChoiceTasks.jsx).
+   Own copy of the word-button shape (.choose-word-btn) and the press formula,
+   bigger: the two answers are the whole task. Buttons are one neutral colour —
+   no green ДА / red НЕТ: green is what a right answer turns, so a green ДА would
+   read as «the right button». The universal correct green (#22c55e) appears only
+   after an answer; a miss is never red (the wrong button fades). */
+.ch-body { gap: 12px; }
+.ch-body .card-area .card-img { width: min(100%, 52svh); aspect-ratio: 1 / 1; max-height: 100%; border-radius: 16px; object-fit: cover; }
+
+.ch-panel { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; flex-shrink: 0; }
+
+.ch-question {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  min-height: 1.3em; font-size: clamp(26px, 6.5vw, 40px); font-weight: 800; color: #1a1a2e; text-align: center;
+}
+.ch-feedback {
+  min-height: 1.3em; font-size: clamp(26px, 6.5vw, 40px); font-weight: 800; text-align: center;
+  animation: ch-pop .25s ease both;
+}
+.ch-feedback--ok    { color: #166534; }
+.ch-feedback--teach { color: #2f6f65; }
+@keyframes ch-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+.ch-row { display: flex; gap: 14px; width: 100%; max-width: 460px; }
+.ch-btn {
+  flex: 1; min-width: 0; min-height: 76px; padding: 10px 12px;
+  border: 3px solid transparent; border-radius: 18px; background: #f1f1ef; color: #1a1a2e;
+  font: inherit; font-family: "Nunito", sans-serif; font-size: clamp(24px, 6vw, 36px); font-weight: 800; line-height: 1.1;
+  box-shadow: 0 5px 0 #d6d6d1; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform .1s ease, opacity .2s ease, background .15s, border-color .15s, box-shadow .1s;
+}
+.ch-btn--yn { letter-spacing: .04em; }
+.ch-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #d6d6d1; }
+.ch-btn:disabled { cursor: default; }
+.ch-btn--correct { background: #f0fdf4; border-color: #22c55e; color: #166534; box-shadow: 0 5px 0 #a7e3bd; }
+.ch-btn--faded   { opacity: .28; box-shadow: none; }
+.ch-btn--hint    { border-color: #22c55e; animation: ch-pulse 1s ease-in-out infinite; }
+@keyframes ch-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* Landscape tablet: picture left, question and answers right. */
+@media (orientation: landscape) {
+  .ch-body { flex-direction: row; align-items: stretch; padding: 12px calc(16px + var(--app-safe-right, 0px)) 12px calc(16px + var(--app-safe-left, 0px)); gap: 20px; }
+  .ch-body .card-area { flex: 0 1 auto; width: auto; }
+  .ch-body .card-area .card-img { width: auto; height: min(100%, 72svh); }
+  .ch-panel { flex: 1; justify-content: center; }
+}

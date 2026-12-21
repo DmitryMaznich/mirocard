@@ -46,6 +46,45 @@ function speak(text) {
   window.speechSynthesis.speak(utter);
 }
 
+// «Выбери слово» from two / «Да / Нет» (verbs_v2): is the child choosing, or
+// repeating the last word / giving one answer to everything? First answers only
+// (statistics.choice, src/features/analytics/sessionMetrics.js). Shown open, not
+// under «Результаты»: it is the point of these two modes.
+const CHOICE_MIN_TASKS = 6;
+function ChoiceSummary({ statistics, t }) {
+  const choice = statistics?.choice;
+  if (!choice?.total) return null;
+  const right = statistics.firstCorrect ?? 0;
+  const enough = choice.total >= CHOICE_MIN_TASKS;
+  if (choice.kind === "pair") {
+    const share = choice.last / choice.total;
+    const verdict = !enough ? null
+      : share >= 0.8 ? { text: t("summary.choiceRepeats"), warn: true }
+        : share <= 0.65 && right / choice.total >= 0.7 ? { text: t("summary.choiceChooses"), warn: false } : null;
+    return (
+      <div className="summary-choice">
+        <div>{t("summary.choiceRight", { right, total: choice.total })}</div>
+        <div className={verdict?.warn ? "summary-choice__warn" : undefined}>{t("summary.choiceTookLast", { last: choice.last, total: choice.total })}</div>
+        {choice.targetFirstTotal > 0 && <div>{t("summary.choiceTargetFirst", { right: choice.targetFirstCorrect, total: choice.targetFirstTotal })}</div>}
+        {verdict && <div className={verdict.warn ? "summary-choice__warn" : "summary-choice__ok"}>{verdict.text}</div>}
+      </div>
+    );
+  }
+  if (choice.kind === "yes_no") {
+    const yesShare = choice.saidYes / choice.total;
+    const same = enough && (yesShare >= 0.85 || yesShare <= 0.15);
+    return (
+      <div className="summary-choice">
+        <div>{t("summary.yesNoRight", { right: choice.yesCorrect + choice.noCorrect, total: choice.total })}</div>
+        <div>{t("summary.yesNoYes", { right: choice.yesCorrect, total: choice.yesTotal })}</div>
+        <div>{t("summary.yesNoNo", { right: choice.noCorrect, total: choice.noTotal })}</div>
+        {same && <div className="summary-choice__warn">{t("summary.yesNoSame", { answer: t(yesShare >= 0.85 ? "summary.yesWord" : "summary.noWord") })}</div>}
+      </div>
+    );
+  }
+  return null;
+}
+
 export default function SessionSummary() {
   const [id] = useState(() => useAppStore.getState().sessions.at(-1)?.id);
   const session = useAppStore(s => s.sessions.find(item => item.id === id));
@@ -213,6 +252,8 @@ function LegacySessionSummary() {
           continueLabel={t("common.close")}
         />
       )}
+
+      <ChoiceSummary statistics={session?.statistics} t={t} />
 
       {/* Actions */}
       <div className="summary-actions">
