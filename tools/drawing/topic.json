@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.61.1",
+    "version": "0.62.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -900,6 +900,14 @@
       "label": "Слонёнок на горке",
       "image": "media/baby_elephant_hill.svg",
       "lessonFile": "lessons/baby_elephant_hill.json"
+    },
+    {
+      "id": "blue_passenger_plane",
+      "conceptId": "blue_passenger_plane",
+      "primary": true,
+      "label": "Голубой самолёт",
+      "image": "media/blue_passenger_plane.svg",
+      "lessonFile": "lessons/blue_passenger_plane.json"
     },
     {
       "id": "first_lines:short_line",

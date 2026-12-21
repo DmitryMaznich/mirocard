@@ -1,5 +1,6 @@
 import { createCarHorn } from './hornSound.js';
 import { createCatMeow } from './meowSound.js';
+import { createPlaneEngineSound } from './planeSound.js';
 
 // Optional, finite celebrations using the finished drawing's own parts.
 // The car's brief horn plays only after explicit completion; nothing loops.
@@ -11,6 +12,7 @@ let parrotId = 0;
 let carId = 0;
 let houseId = 0;
 let elephantId = 0;
+let planeId = 0;
 export function createDrawingFinale(svg, lesson, options = {}) {
   let frame = null, cleanup = null, playing = false;
   const reportPlaying = value => {
@@ -19,9 +21,10 @@ export function createDrawingFinale(svg, lesson, options = {}) {
   };
   const horn = lesson.finale?.type === 'car-drive' ? options.horn ?? createCarHorn() : null;
   const meow = lesson.finale?.type === 'cat' ? options.meow ?? createCatMeow() : null;
+  const engineSound = lesson.finale?.type === 'plane-takeoff' ? options.engineSound ?? createPlaneEngineSound() : null;
   function stop() {
     if (frame !== null) cancelAnimationFrame(frame);
-    frame = null; horn?.stop(); meow?.stop(); cleanup?.(); cleanup = null;
+    frame = null; horn?.stop(); meow?.stop(); engineSound?.stop(); cleanup?.(); cleanup = null;
     reportPlaying(false);
   }
   function playBoySmile(config) {
@@ -749,6 +752,85 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     }
     frame = requestAnimationFrame(tick); return true;
   }
+  function playPlane(config) {
+    const layers = [...svg.children].filter(node => ['colors','drawing','accents','labels'].includes(node.dataset.layer));
+    const actors = [...svg.querySelectorAll('[data-finish-actor]')];
+    const select = actor => actors.filter(node => node.dataset.finishActor === actor);
+    const rotors = (config.rotors ?? []).map(rotor => ({ ...rotor, nodes: select(rotor.actor) }));
+    const gears = (config.gears ?? []).map(gear => ({ ...gear, nodes: select(gear.actor) }));
+    const clouds = (config.clouds ?? []).map(cloud => ({ ...cloud, nodes: select(cloud.actor) }));
+    const bounds = String(lesson.viewBox ?? '').trim().split(/\s+/).map(Number);
+    if (!layers.length || rotors.length !== 2 || gears.length !== 3 || !config.body ||
+      rotors.some(rotor => !rotor.nodes.length || rotor.centre?.length !== 2 || !rotor.centre.every(Number.isFinite)) ||
+      gears.some(gear => !gear.nodes.length || !Number.isFinite(gear.lift)) ||
+      bounds.length !== 4 || !bounds.every(Number.isFinite) || bounds[2] <= 0 || bounds[3] <= 0) return false;
+    const selected = new Set([...rotors,...gears,...clouds].flatMap(part => part.nodes));
+    // Preserve document order across colours and outlines, including each
+    // region's own clip definitions. Restore from the end on every exit path.
+    const positions = actors.filter(node => selected.has(node)).map(node => [node,node.parentNode,node.nextSibling]);
+    const layerPositions = layers.map(node => [node,node.parentNode,node.nextSibling]);
+    const make = (tag, attrs, parent) => { const node = document.createElementNS(ns,tag); for (const [name,value] of Object.entries(attrs)) node.setAttribute(name,value); parent?.append(node); return node; };
+    const layer = make('g', {'data-finale':'plane-takeoff','aria-hidden':'true','pointer-events':'none'});
+    const defs = make('defs',{},layer), sky = make('g',{'data-plane-sky':''},layer), plane = make('g',{'data-plane-aircraft':''},layer);
+    for (const [i,cloud] of clouds.entries()) {
+      cloud.moving = make('g',{'data-plane-cloud':i},sky);
+      for (const node of cloud.nodes) cloud.moving.append(node);
+    }
+    const undercarriage = make('g',{'data-plane-undercarriage':''},plane), art = make('g',{},plane);
+    const [x,y,width,height] = bounds;
+    const outside = `M${x-300} ${y-300}h${width+600}v${height+600}h${-width-600}Z `;
+    const prefix = `plane-${++planeId}`;
+    // Nested outside clips implement the union of body and engine masks;
+    // overlapping shapes must not cancel each other through even-odd XOR.
+    let clipped = undercarriage;
+    for (const [i,d] of [config.body,...(config.engineMasks ?? [])].entries()) {
+      const id = `${prefix}-cover-${i}`, clip = make('clipPath',{id,clipPathUnits:'userSpaceOnUse'},defs);
+      make('path',{d:outside+d,'clip-rule':'evenodd','fill-rule':'evenodd'},clip);
+      clipped = make('g',{'clip-path':`url(#${id})`},clipped);
+    }
+    for (const node of layers) art.append(node);
+    for (const [i,gear] of gears.entries()) {
+      gear.moving = make('g',{'data-plane-gear':i},clipped);
+      for (const node of gear.nodes) gear.moving.append(node);
+    }
+    const rotorLayer = make('g',{},null); art.insertBefore(rotorLayer,art.querySelector('[data-layer=drawing]'));
+    for (const [i,rotor] of rotors.entries()) {
+      rotor.moving = make('g',{'data-plane-rotor':i},rotorLayer);
+      for (const node of rotor.nodes) rotor.moving.append(node);
+    }
+    svg.append(layer);
+    cleanup = () => {
+      for (const [node,parent,next] of positions.slice().reverse()) parent.insertBefore(node,next?.parentNode === parent ? next : null);
+      for (const [node,parent,next] of layerPositions.slice().reverse()) parent.insertBefore(node,next?.parentNode === parent ? next : null);
+      layer.remove();
+    };
+    engineSound?.play();
+    const viewport = svg.getBoundingClientRect(), fit = Math.min(viewport.width/width,viewport.height/height);
+    const margin = fit > 0 ? Math.max(0,(viewport.width/fit-width)/2) : 0;
+    const distance = width+2*margin+200, duration = config.duration ?? 6.8;
+    const centre = config.centre ?? [x+width/2,y+height/2];
+    let elapsed = 0, last = performance.now();
+    function tick(now) {
+      elapsed += Math.min(64,now-last); last = now; const t=elapsed/1000;
+      const returning = t >= 6, u = Math.max(0,Math.min(1,(t-1.85)/3.7));
+      const travel = returning ? 0 : u*u;
+      const rock = returning ? 0 : .65*Math.sin(t*2.8)*smooth(t/.4)*(1-smooth((t-1.7)/.6));
+      const tilt = returning ? 0 : rock-7*smooth(u/.65), scale = returning ? 1 : 1-.14*smooth(u);
+      const dx = distance*travel, dy = returning ? 0 : -distance*.38*travel-8*smooth((t-1.3)/.6);
+      plane.setAttribute('transform',`translate(${dx} ${dy}) translate(${centre[0]} ${centre[1]}) rotate(${tilt}) scale(${scale}) translate(${-centre[0]} ${-centre[1]})`);
+      plane.setAttribute('opacity',String(returning ? smooth((t-6)/.65) : 1));
+      for (const cloud of clouds) {
+        const drift = Number.isFinite(cloud.drift) ? cloud.drift : 50;
+        cloud.moving.setAttribute('transform',`translate(${returning ? 0 : -drift*smooth(t/5.8)} 0)`);
+        cloud.moving.setAttribute('opacity',String(returning ? smooth((t-6)/.65) : 1));
+      }
+      for (const gear of gears) gear.moving.setAttribute('transform',`translate(0 ${returning ? 0 : -gear.lift*smooth((t-1.1)/1.1)})`);
+      const a=1.4, spin = returning ? 0 : t<a ? 300*a*((t/a)**3-.5*(t/a)**4) : 300*(t-a/2);
+      for (const [i,rotor] of rotors.entries()) rotor.moving.setAttribute('transform',`rotate(${spin*(i ? 1.04 : 1)} ${rotor.centre[0]} ${rotor.centre[1]})`);
+      if (t >= duration) { stop(); return; } frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);return true;
+  }
   function playElephant(config) {
     const parts = name => [...svg.querySelectorAll('[data-finish-part]')].filter(node => node.dataset.finishPart === name);
     const colors = svg.querySelector('[data-layer="colors"]');
@@ -934,6 +1016,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
+    if (config?.type === 'plane-takeoff') return playPlane(config);
     if (config?.type === 'elephant-play') return playElephant(config);
     if (config?.type === 'perched-parrot') return playPerchedParrot(config);
     if (config?.type === 'shark-swim') return playShark(config);
@@ -998,5 +1081,5 @@ export function createDrawingFinale(svg, lesson, options = {}) {
   }
   const onVisibility = () => { if (document.hidden) stop(); };
   document.addEventListener('visibilitychange', onVisibility);
-  return { play: () => { const started = play(); if (started && frame !== null) reportPlaying(true); return started; }, stop, setSoundEnabled(value) { horn?.setEnabled(value); meow?.setEnabled(value); }, dispose() { stop(); horn?.dispose(); meow?.dispose(); document.removeEventListener('visibilitychange', onVisibility); } };
+  return { play: () => { const started = play(); if (started && frame !== null) reportPlaying(true); return started; }, stop, setSoundEnabled(value) { horn?.setEnabled(value); meow?.setEnabled(value); engineSound?.setEnabled(value); }, dispose() { stop(); horn?.dispose(); meow?.dispose(); engineSound?.dispose(); document.removeEventListener('visibilitychange', onVisibility); } };
 }
