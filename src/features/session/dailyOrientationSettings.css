@@ -565,5 +565,55 @@
   font-weight: 900;
 }
 .dos-plan__cancel--on { border-color: #cfe5df; color: var(--dos-accent); }
-.dos-plan__chip--off { background: #fdecec; color: #b3261e; text-decoration: line-through; }
+.dos-plan__chip--off { background: #fff; border: 2px dashed #e3b3a8; color: #9a6a5f; }
+.dos-plan__chip--off .dos-plan__chip-name { text-decoration: line-through; }
+.dos-plan__chip--off .dos-plan__chip-note { color: #b3261e; }
 .dos-plan__chip--off .dos-plan__chip-icon, .dos-plan__chip--off .dos-plan__chip-photo { opacity: .4; }
+
+/* Once or every week (2026-12-21): «не будет 29 дек.» on a weekly event,
+   «только 24 дек.» on a one-off; the «Убрать» question; the date choice. */
+.dos-plan__chip-text { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.dos-plan__chip-note { font-size: .72rem; font-weight: 900; }
+.dos-plan__chip--once { background: #eaf3ff; border: 2px dashed #8fb3e0; }
+.dos-plan__chip--once.dos-plan__chip--on { border-style: solid; border-color: var(--dos-accent); }
+.dos-plan__chip--once .dos-plan__chip-note { color: #2f6db3; }
+.dos-plan__returns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dos-plan__returns .dos-plan__cancel { padding: 0 12px; }
+.dos-plan__remove-panel { display: flex; flex-direction: column; gap: 8px; }
+.dos-plan__choice {
+  display: block;
+  width: 100%;
+  border: 2px solid #dfe5e4;
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px 14px;
+  text-align: left;
+  color: var(--dos-ink);
+  font-size: 1rem;
+  font-weight: 900;
+}
+.dos-plan__choice small { display: block; margin-top: 2px; color: #6b8285; font-size: .8rem; font-weight: 700; }
+.dos-plan__choice--main { border-color: var(--dos-accent); background: var(--dos-accent-soft); }
+.dos-plan__choice--danger { color: #b3261e; }
+.dos-plan__panel-cancel { align-self: center; }
+.dos-plan__dates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dos-plan__date {
+  min-height: 48px;
+  border: 2px solid #dfe5e4;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--dos-ink);
+  font-size: .95rem;
+  font-weight: 900;
+}
+.dos-plan__date small { display: block; min-height: 1em; color: #6b8285; font-size: .72rem; font-weight: 800; }
+.dos-plan__date--on { border-color: #b3261e; background: #fdecec; color: #b3261e; }
+.dos-plan__date--on small { color: #b3261e; }
+.dos-plan__panel:not(.dos-plan__remove-panel) .dos-plan__date--on,
+.dos-plan__group .dos-plan__date--on { border-color: #2f6db3; background: #eaf3ff; color: #2f6db3; }
+.dos-plan__panel:not(.dos-plan__remove-panel) .dos-plan__date--on small,
+.dos-plan__group .dos-plan__date--on small { color: #2f6db3; }
+.dos-plan__often { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 14px; background: #eef1f0; }
+.dos-plan__often button { min-height: 40px; border: 0; border-radius: 11px; background: transparent; color: #4f6669; font-size: .82rem; font-weight: 900; }
+.dos-plan__often button.is-on { background: #fff; color: var(--dos-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.dos-plan__often-hint { margin: 6px 2px 0; color: #6b8285; font-size: .82rem; font-weight: 700; }
