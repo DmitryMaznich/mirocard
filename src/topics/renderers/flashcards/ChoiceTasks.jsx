@@ -27,12 +27,15 @@ function Picture({ topicId, card }) {
 }
 
 // Recorded phrase when the deck has it, else the text spoken by the browser.
+// Never both: playTopicFiles also returns false when the next phrase cut this one
+// short (a tap during the question) — a fallback then said it again in the
+// browser's voice.
 function useSay(topicId, soundEnabled, playTopicFiles) {
   const { speak } = useSpeech();
-  return async (paths, text) => {
+  return (paths, text) => {
     if (!soundEnabled) return;
-    const played = paths?.length && playTopicFiles ? await playTopicFiles(topicId, paths) : false;
-    if (!played && text) speak(text);
+    if (paths?.length && playTopicFiles) playTopicFiles(topicId, paths);
+    else if (text) speak(text);
   };
 }
 

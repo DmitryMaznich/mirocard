@@ -65,3 +65,23 @@ describe("verbs_v2 choice screens", () => {
     expect(onCorrect).toHaveBeenCalledWith("eats", "eats_1");
   });
 });
+
+describe("verbs_v2 choice screens — voice", () => {
+  it("a recorded phrase cut short is not said again by the browser", async () => {
+    const speak = vi.fn();
+    window.speechSynthesis = { speak, cancel: () => {}, getVoices: () => [] };
+    const playTopicFiles = vi.fn(async () => false); // interrupted
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => root.render(
+      <FlashcardsRenderer task={{ ...pairTask, promptAudio: ["audio/orh_sleeps.mp3", "audio/ort_eats.mp3"] }}
+        mode={{ type: "choose_word_pair", evaluation: "auto" }} topicId="verbs_v2" soundEnabled
+        playTopicFiles={playTopicFiles} onCorrect={() => {}} onStreakReset={() => {}} onIncorrect={() => {}} />,
+    ));
+    expect(playTopicFiles).toHaveBeenCalled();
+    expect(speak).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    container.remove();
+  });
+});
