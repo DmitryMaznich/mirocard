@@ -8,9 +8,13 @@
 // - the caller learns when the sound really starts (`onStart`), so the animation never runs ahead of the voice;
 // - watchdogs: no sound within START_TIMEOUT_MS → the clip counts as failed and the dictation goes on; a clip that started is ended
 //   after its length plus a margin even if «ended» never comes.
+// - a context may say «running» while its clock stands still (iPad after a call, the background or another app's sound): silence with the
+//   circle pulsing. So a clip counts as sounding only once the clock moves; else that context is dropped and <audio> plays (2026-12-22).
 
 const START_TIMEOUT_MS = 4000;
 const END_MARGIN_MS = 1500;
+const CLOCK_CHECK_MS = 50;
+const CLOCK_TIMEOUT_MS = 500;
 const CACHE_LIMIT = 60;
 
 let ctx = null;
@@ -22,10 +26,16 @@ function getContext() {
   if (ctx || ctxFailed) return ctx;
   const Ctor = typeof window !== "undefined" ? window.AudioContext ?? window.webkitAudioContext : null;
   if (!Ctor) { ctxFailed = true; return null; }
-  try { ctx = new Ctor(); } catch { ctxFailed = true; }
   // iPhone/iPad: Web Audio obeys the silent switch, an <audio> element does not; «playback» makes the voice sound like before (Safari 16.4+)
+  // (set before the context is made, so it never starts in the muted session).
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* older Safari */ }
+  try { ctx = new Ctor(); } catch { ctxFailed = true; }
   return ctx;
+}
+
+function dropContext(dead) {
+  if (ctx === dead) ctx = null; // decoded buffers stay: they do not belong to a context
+  try { dead.close?.()?.catch?.(() => {}); } catch { /* already closed */ }
 }
 
 // Called from a tap (and from the first tap anywhere): a context made or resumed inside a gesture may sound on every browser.
@@ -43,11 +53,9 @@ export function unlockDictationAudio() {
 
 if (typeof document !== "undefined") {
   const options = { capture: true, passive: true };
-  const once = () => {
-    unlockDictationAudio();
-    if (ctx?.state === "running") for (const e of ["pointerdown", "touchend", "click"]) document.removeEventListener(e, once, options);
-  };
-  for (const e of ["pointerdown", "touchend", "click"]) document.addEventListener(e, once, options);
+  // stays on: iOS stops the context again after a call or the background, and only a tap brings it back
+  const unlock = () => { if (ctx?.state !== "running") unlockDictationAudio(); };
+  for (const e of ["pointerdown", "touchend", "click"]) document.addEventListener(e, unlock, options);
 }
 
 function decode(c, data) {
@@ -138,9 +146,18 @@ export function playClip(url, { onStart, onEnd, onFail }) {
     src.buffer = buffer;
     src.connect(c.destination);
     src.onended = () => finish(onEnd);
-    stopNow = () => { src.onended = null; try { src.stop(); } catch { /* not started */ } };
+    let clockTimer = null;
+    stopNow = () => { clearInterval(clockTimer); src.onended = null; try { src.stop(); } catch { /* not started */ } };
+    const from = c.currentTime;
+    const askedAt = Date.now();
     src.start();
-    started(buffer.duration);
+    clockTimer = setInterval(() => {
+      if (c.currentTime > from) { clearInterval(clockTimer); started(buffer.duration); return; }
+      if (Date.now() - askedAt < CLOCK_TIMEOUT_MS) return;
+      stopNow();
+      dropContext(c);
+      viaElement();
+    }, CLOCK_CHECK_MS);
   }, () => viaElement());
 
   return () => { stopNow(); finish(); };
