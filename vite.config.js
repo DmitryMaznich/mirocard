@@ -4,6 +4,7 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gitSha } from "./scripts/git-sha.mjs";
+import { BROWSER_TARGETS } from "./scripts/browser-targets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -22,7 +23,7 @@ const apiProxy = {
 
 export default defineConfig({
   plugins: [react(), viteSingleFile()],
-  build: { emptyOutDir: false },
+  build: { emptyOutDir: false, target: BROWSER_TARGETS },
   server: {
     proxy: apiProxy,
   },

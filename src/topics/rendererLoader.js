@@ -10,6 +10,18 @@ async function readFile(db, topicId, ...names) {
   return null;
 }
 
+// Published deck ZIPs hold `@media (width<=700px)`; Safari before 16.4 ignores the
+// whole rule in that notation, so those browsers get the classic min-/max- form.
+export function toClassicMediaQueries(css) {
+  return css.replace(/@media[^{]*/g, (query) =>
+    query.replace(/\(\s*(width|height)\s*([<>])=\s*([\d.]+[a-z]+)\s*\)/g,
+      (_, side, sign, size) => `(${sign === "<" ? "max" : "min"}-${side}:${size})`));
+}
+
+function supportsRangeMediaQueries() {
+  return window.matchMedia?.("(width>=1px)")?.matches !== false;
+}
+
 function injectCss(css, topicId) {
   const id = `mirocard-renderer-css-${topicId}`;
   let el = document.getElementById(id);
@@ -18,7 +30,7 @@ function injectCss(css, topicId) {
     el.id = id;
     document.head.appendChild(el);
   }
-  el.textContent = css;
+  el.textContent = supportsRangeMediaQueries() ? css : toClassicMediaQueries(css);
 }
 
 export async function loadRenderer(topicId) {

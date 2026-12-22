@@ -120,6 +120,13 @@ Every push to `main` runs `.github/workflows/ci.yml`; a failure emails the owner
 
 Before pushing run `npx vitest run` and `node tests/localization/ui-language.test.mjs`. Check the run: `gh api "repos/DmitryMaznich/mirocard/actions/runs?per_page=1&branch=main"`.
 
+### Old iPads (iOS 15) — supported since 2026-12-22
+
+The app is one script, so one construct Safari cannot parse leaves the user on the splash forever (an iPad on
+iOS 15.6 did exactly that). No regex lookbehind `(?<=` / `(?<!` in `src/` or `shared/` — use `splitAfter`; new
+browser APIs need a polyfill in `src/browserCompatibility.js`. Build targets: `scripts/browser-targets.mjs`;
+test: `src/browserSyntax.test.js`.
+
 ### Docker image (Railway)
 
 `Dockerfile` is two-stage: the build stage installs everything and runs `npm run build`; the final image gets only `dist/`, `backend/` (with its own `node_modules`), `scripts/`, `src/` and `package.json` — exactly what `node backend/server.mjs` reads at runtime. If the backend starts importing or reading a file outside those paths, add it to the final stage or the server won't start on Railway. `.dockerignore` keeps `.git`, `docs/`, `landing/`, `test-fixtures/` etc. out of the build context; the git SHA comes from Railway's `RAILWAY_GIT_COMMIT_SHA` (`scripts/git-sha.mjs` falls back to it). A normal deploy pushes ~130 MB (mostly `dist/`), the whole image is ~580 MB including the Node base.

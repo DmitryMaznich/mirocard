@@ -1,5 +1,6 @@
 import { getDb, topics } from '@/core/db';
 import { ZONES } from './putawayLocations.js';
+import { bitmapToBlob } from '@/shared/utils/resizeBitmap';
 
 const photoTopic = (studentId) => `planner_photos_${studentId}`;
 
@@ -134,9 +135,7 @@ export async function resizeToBlob(file, maxDim, quality) {
   const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
   const w = Math.round(bitmap.width * scale);
   const h = Math.round(bitmap.height * scale);
-  const canvas = new OffscreenCanvas(w, h);
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
-  return canvas.convertToBlob({ type: 'image/jpeg', quality });
+  return bitmapToBlob(bitmap, w, h, { type: 'image/jpeg', quality });
 }
 
 export async function clearPendingPhotos(studentId) {

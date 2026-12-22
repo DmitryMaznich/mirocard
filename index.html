@@ -199,6 +199,26 @@
       })();
     </script>
 
+    <script id="boot-fallback">
+      // The app script runs before DOMContentLoaded. If it did not start (an old
+      // browser cannot parse it), say so instead of leaving the splash forever.
+      // Plain ES5 on purpose: this must run where the app itself cannot.
+      document.addEventListener('DOMContentLoaded', function () {
+        var splash = document.getElementById('splash');
+        if (window.__mironiumBooted || !splash) return;
+        var texts = {
+          ru: 'Приложение не запустилось. Обновите систему или браузер на этом устройстве и откройте страницу снова. Если не поможет, напишите нам: hello@mironium.com',
+          sl: 'Aplikacija se ni zagnala. Posodobite sistem ali brskalnik na tej napravi in znova odprite stran. Če to ne pomaga, nam pišite: hello@mironium.com',
+          en: 'The app did not start. Update the system or browser on this device and open the page again. If that does not help, write to us: hello@mironium.com'
+        };
+        var note = document.createElement('p');
+        note.setAttribute('role', 'alert');
+        note.style.cssText = 'position:absolute;left:24px;right:24px;bottom:48px;margin:0 auto;max-width:520px;color:#fff;font:18px/1.5 Arial,sans-serif;text-align:center';
+        note.textContent = texts[document.documentElement.lang] || texts.en;
+        splash.appendChild(note);
+      });
+    </script>
+
     <!-- Readable without JavaScript (Paddle's checkout-domain review, crawlers).
          React replaces everything inside #root when the app starts. -->
     <noscript><style>#splash{display:none}</style></noscript>

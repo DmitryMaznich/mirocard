@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, Fragment } from "react";
 import { useAppStore } from "@/core/store";
 import { getAllInstructions } from "./instructionsApi";
+import { splitAfter } from "@/shared/utils/splitAfter";
 import AuthenticatedImage from "@/shared/components/AuthenticatedImage";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import "./instructions.css";
@@ -8,7 +9,7 @@ import "./instructions.css";
 // Same sentence-break rule as the recipe reading engine (reading/index.jsx):
 // put each sentence on its own line instead of one dense paragraph.
 function splitSentences(text) {
-  return text.split(/(?<=[.!]) (?=[А-ЯЁа-яёA-Za-z(])/g).map((sentence, i) => (
+  return splitAfter(text, /([.!]) (?=[А-ЯЁа-яёA-Za-z(])/g).map((sentence, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
       {sentence}

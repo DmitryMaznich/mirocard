@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { BROWSER_TARGETS } from "./scripts/browser-targets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RENDERER = process.env.RENDERER;
@@ -14,6 +15,7 @@ export default defineConfig({
     alias: { "@": path.resolve(__dirname, "src") },
   },
   build: {
+    target: BROWSER_TARGETS,
     lib: {
       entry:    path.resolve(__dirname, `src/topics/renderers/${RENDERER}/index.jsx`),
       name:     "__MirocardRenderer",

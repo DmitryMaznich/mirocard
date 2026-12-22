@@ -317,7 +317,7 @@ function ovalExitInDirection(exit, direction, height) {
 
 function retraceOval(path, to, dx) {
   const lead = subPathD(path, anchorPos(path, 0), to);
-  return cubicSegs(transformPathD(lead, { translateX: dx })).toReversed()
+  return [...cubicSegs(transformPathD(lead, { translateX: dx }))].reverse()
     .map(([start, a, b]) => ` C ${point(b)} ${point(a)} ${point(start)}`).join("");
 }
 

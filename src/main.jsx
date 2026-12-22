@@ -139,3 +139,5 @@ if (window.location.pathname === SYMMETRY_DRAW_PRINT_ROUTE) {
 } else {
   bootMainApp();
 }
+// Read by the splash fallback in index.html: without it the app never started.
+window.__mironiumBooted = true;

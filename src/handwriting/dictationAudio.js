@@ -1,3 +1,5 @@
+import { splitAfter } from "../shared/utils/splitAfter.js";
+
 // Audio-key scheme for the "Диктант" mode. Recordings are static assets shipped with the
 // app itself (like addition_subtraction's number words), not part of propis's own deck zip --
 // propis's renderer is already code-bundled, and this mode's audio has nothing to do with the
@@ -39,10 +41,8 @@ export function textDictationKey(textEntry) {
 // texts.py's own generation rule is "exactly 5 short declarative sentences, periods only (no
 // commas, dashes, or quotes)" -- confirmed against all 24 real texts in topic.json (every one
 // splits to exactly 5 sentences), not assumed from the docstring alone.
-const SENTENCE_SPLIT_RE = /(?<=[.!?])\s+/;
-
 export function splitIntoSentences(text) {
-  return text.trim().split(SENTENCE_SPLIT_RE).filter(Boolean);
+  return splitAfter(text.trim(), /([.!?])\s+/g).filter(Boolean);
 }
 
 export function textSentenceDictationKey(textEntry, sentenceIndex) {
@@ -56,7 +56,7 @@ export const punctuationDictationKey = (sign) => PUNCT_KEYS[sign] ?? null;
 export const PUNCT_SIGNS = Object.keys(PUNCT_KEYS);
 
 export function splitSentenceAtCommas(sentence) {
-  return sentence.split(/(?<=,)\s+/).filter(Boolean);
+  return splitAfter(sentence, /(,)\s+/g).filter(Boolean);
 }
 
 export function textChunkDictationKey(textEntry, sentenceIndex, chunkIndex) {

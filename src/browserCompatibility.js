@@ -28,6 +28,30 @@ export function ensureBrowserCompatibility() {
       configurable: true,
     });
   }
+  // Safari 15.0–15.3 (iPads that stopped at iOS 15).
+  if (typeof Array.prototype.findLastIndex !== "function") {
+    Object.defineProperty(Array.prototype, "findLastIndex", {
+      value: function findLastIndex(predicate, thisArg) {
+        for (let index = this.length - 1; index >= 0; index -= 1) {
+          if (predicate.call(thisArg, this[index], index, this)) return index;
+        }
+        return -1;
+      },
+      writable: true,
+      configurable: true,
+    });
+  }
+  // The app only clones plain JSON-like state (drawing attempts).
+  if (typeof globalThis.structuredClone !== "function") {
+    const clonePlain = (value) => {
+      if (Array.isArray(value)) return value.map(clonePlain);
+      if (value && typeof value === "object") {
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clonePlain(item)]));
+      }
+      return value;
+    };
+    globalThis.structuredClone = clonePlain;
+  }
   const secureCrypto = globalThis.crypto;
   if (secureCrypto && typeof secureCrypto.randomUUID !== "function" && typeof secureCrypto.getRandomValues === "function") {
     Object.defineProperty(secureCrypto, "randomUUID", {

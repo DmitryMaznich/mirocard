@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Fra
 import { useAppStore } from "@/core/store";
 import { useTopicFile } from "@/shared/hooks/useTopicFile";
 import { shuffle } from "@/shared/utils/shuffle";
+import { splitAfter } from "@/shared/utils/splitAfter";
 import { getTopicTitle } from "@/shared/utils/format";
 import { generateTasks, tokenizeReadingLine } from "./engine";
 import { getLineText, storyQuizSearchHint, StoryQuizTargetText, useStoryQuizChoice } from "./storyQuizText";
@@ -1185,7 +1186,7 @@ function InstructionTask({ task, topicId, onAdvance, soundEnabled }) {
             )}
             <div className="instruction-step-text">{(() => {
               const text = applyFireEmoji(applyOptionValueConditional(applyOptionSelections(applyPortions(step.text, portions, ingredientOverrides), optionSelections), optionSelections), stoveHeatMapping);
-              const parts = text.split(/(?<=[.!]) (?=[А-ЯЁа-яёA-Za-z(])/g);
+              const parts = splitAfter(text, /([.!]) (?=[А-ЯЁа-яёA-Za-z(])/g);
               if (parts.length === 1) return text;
               return parts.map((s, i) => (
                 <Fragment key={i}>
