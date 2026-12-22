@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.62.0",
+    "version": "0.63.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -908,6 +908,14 @@
       "label": "Голубой самолёт",
       "image": "media/blue_passenger_plane.svg",
       "lessonFile": "lessons/blue_passenger_plane.json"
+    },
+    {
+      "id": "yellow_helicopter",
+      "conceptId": "yellow_helicopter",
+      "primary": true,
+      "label": "Жёлтый вертолёт",
+      "image": "media/yellow_helicopter.svg",
+      "lessonFile": "lessons/yellow_helicopter.json"
     },
     {
       "id": "first_lines:short_line",

@@ -1,6 +1,6 @@
 // A finite, quiet engine spool-up. Local Web Audio only, unlocked by the
 // completion gesture; cancellation and mute disconnect every voice.
-export function createPlaneEngineSound({ contextFactory, visibilityTarget = document } = {}) {
+export function createPlaneEngineSound({ helicopter = false, contextFactory, visibilityTarget = document } = {}) {
   let context = null, master = null, nodes = [], voices = [], enabled = true, disposed = false;
   function stop() {
     try {
@@ -23,6 +23,25 @@ export function createPlaneEngineSound({ contextFactory, visibilityTarget = docu
         context = contextFactory ? contextFactory() : new Ctx();
       }
       if (context.state === 'suspended') context.resume()?.catch(() => {});
+      if (helicopter) {
+        const rate = context.sampleRate;
+        const buffer = context.createBuffer(1, Math.ceil(rate * 5.9), rate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) {
+          const t = i / rate;
+          const phase = 2 * Math.PI * (4*t + 9*(t < 2 ? t*t/4 : t-1));
+          const gain = .065 * Math.min(1, t/2, (5.9-t)/1.6);
+          samples[i] = gain * (.58 + .42*Math.cos(phase)) *
+            (Math.sin(7*phase) + .42*Math.sin(14*phase) + .18*Math.sin(31*phase));
+        }
+        const source = context.createBufferSource();
+        voices.push(source);
+        nodes.push(source);
+        source.buffer = buffer;
+        source.connect(context.destination);
+        source.start();
+        return true;
+      }
       const now = context.currentTime, end = now+5.9;
       master = context.createGain(); nodes.push(master); master.gain.value = 0;
       master.gain.setValueAtTime(0, now);

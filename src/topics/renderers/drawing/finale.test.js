@@ -751,3 +751,22 @@ describe('airplane takeoff finale', () => {
     controller.play();advance(1500);controller.stop();expect(svg.innerHTML).toBe(original);
   });
 });
+
+it('flies rotor colour and outline together, restoring all layers on replay and completion', () => {
+  controller.dispose();
+  svg.innerHTML = '<g data-layer="colors"><g data-finish-actor="rotor"/></g><g data-layer="drawing"><path data-finish-actor="hub"/><path data-finish-actor="rotor"/></g><g data-layer="labels"/>';
+  const original = svg.innerHTML;
+  const engineSound = { play:vi.fn(), stop:vi.fn(), dispose:vi.fn(), setEnabled:vi.fn() };
+  controller = createDrawingFinale(svg, { finale:{type:'helicopter-takeoff', duration:6.8} }, { engineSound });
+  expect(controller.play()).toBe(true);
+  advance(1500);
+  expect(svg.querySelectorAll('[transform*="matrix"] [data-finish-actor="rotor"]')).toHaveLength(2);
+  expect(svg.querySelector('[transform*="matrix"] [data-finish-actor="hub"]')).toBeNull();
+  controller.play();
+  advance(5700);
+  expect(svg.querySelector('[data-finale]').getAttribute('transform')).toContain('translate(633 -');
+  advance(1200);
+  expect(svg.innerHTML).toBe(original);
+  expect(engineSound.play).toHaveBeenCalledTimes(2);
+  expect(queue.size).toBe(0);
+});

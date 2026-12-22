@@ -21,7 +21,9 @@ export function createDrawingFinale(svg, lesson, options = {}) {
   };
   const horn = lesson.finale?.type === 'car-drive' ? options.horn ?? createCarHorn() : null;
   const meow = lesson.finale?.type === 'cat' ? options.meow ?? createCatMeow() : null;
-  const engineSound = lesson.finale?.type === 'plane-takeoff' ? options.engineSound ?? createPlaneEngineSound() : null;
+  const helicopter = lesson.finale?.type === 'helicopter-takeoff';
+  const engineSound = helicopter || lesson.finale?.type === 'plane-takeoff'
+    ? options.engineSound ?? createPlaneEngineSound({ helicopter }) : null;
   function stop() {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null; horn?.stop(); meow?.stop(); engineSound?.stop(); cleanup?.(); cleanup = null;
@@ -752,6 +754,54 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     }
     frame = requestAnimationFrame(tick); return true;
   }
+  function playHelicopter(config) {
+    const layers = [...svg.children].filter(node => ['colors','drawing','accents','labels'].includes(node.dataset.layer));
+    const parts = [...svg.querySelectorAll('[data-finish-actor="rotor"],[data-finish-actor="hub"]')];
+    if (!layers.length || !parts.some(node => node.dataset.finishActor === 'rotor')) return false;
+    const positions = [...layers, ...parts].map(node => [node, node.parentNode, node.nextSibling]);
+    const body = document.createElementNS(ns, 'g');
+    body.dataset.finale = config.type;
+    const rotor = document.createElementNS(ns, 'g');
+    const hub = document.createElementNS(ns, 'g');
+    for (const node of parts) {
+      const target = node.dataset.finishActor === 'hub' ? hub : rotor;
+      // Preserve the stroke style inherited from the original drawing layer.
+      const wrapper = node.parentNode.cloneNode(false);
+      wrapper.removeAttribute('data-layer');
+      wrapper.removeAttribute('id');
+      target.append(wrapper);
+      wrapper.append(node);
+    }
+    body.append(...layers, rotor, hub);
+    svg.append(body);
+    cleanup = () => {
+      for (const [node, parent, next] of positions.reverse()) parent.insertBefore(node, next);
+      body.remove();
+    };
+    engineSound?.play();
+    const box = svg.getBoundingClientRect();
+    const extra = box.width ? Math.max(0, box.height * 1270 / box.width - 940) / 2 : 0;
+    const start = performance.now();
+    function tick(now) {
+      const t = Math.max(0, (now - start) / 1000);
+      if (t >= config.duration) { stop(); return; }
+      const returning = t >= 5.85;
+      const v = returning ? 0 : Math.max(0, t - .42);
+      const angle = 2*Math.PI*1.22*(v < 1.6 ? v*v/3.2 : v-.8);
+      const c = Math.cos(angle), s = Math.sin(angle);
+      // Rotate in the rotor plane, then project back into the drawing.
+      rotor.setAttribute('transform', `translate(633 356) matrix(${c} ${.265*s} ${-s/.265} ${c} 0 0) translate(-633 -356)`);
+      const scale = returning ? 1 : 1 - .28*smooth(t/.73);
+      const rise = returning ? 0 : 68*smooth((t-1.6)/1.15)
+        + 7*Math.sin(5*(t-2.75))*smooth((t-2.75)/.36)
+        + (1120+extra)*Math.max(0,(t-3.45)/2.25)**2;
+      body.setAttribute('transform', `translate(633 ${600-rise}) scale(${scale}) translate(-633 -600)`);
+      body.setAttribute('opacity', String(returning ? smooth((t-5.85)/.85) : 1));
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return true;
+  }
   function playPlane(config) {
     const layers = [...svg.children].filter(node => ['colors','drawing','accents','labels'].includes(node.dataset.layer));
     const actors = [...svg.querySelectorAll('[data-finish-actor]')];
@@ -1016,6 +1066,7 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
+    if (helicopter) return playHelicopter(config);
     if (config?.type === 'plane-takeoff') return playPlane(config);
     if (config?.type === 'elephant-play') return playElephant(config);
     if (config?.type === 'perched-parrot') return playPerchedParrot(config);
