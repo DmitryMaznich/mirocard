@@ -6,6 +6,12 @@
 // text means a new version on both sides.
 export const AUTH_MESSAGES = {
   ru: {
+    "auth.publicLinks": "О Mironium, цены и документы",
+    "auth.publicAbout": "О Mironium",
+    "auth.publicPrices": "Цены",
+    "auth.publicTerms": "Условия использования",
+    "auth.publicPrivacy": "Конфиденциальность",
+    "auth.publicRefunds": "Возврат средств",
     "auth.firstNameRequiredField": "Имя *",
     "auth.lastNameOptional": "Фамилия (необязательно)",
     "auth.whoAreYou": "Кто вы? *",
@@ -63,6 +69,12 @@ export const AUTH_MESSAGES = {
     "app.orientationPortrait": "Этот режим рассчитан на вертикальную ориентацию экрана.",
   },
   sl: {
+    "auth.publicLinks": "O Mironiumu, cene in dokumenti",
+    "auth.publicAbout": "O Mironiumu",
+    "auth.publicPrices": "Cene",
+    "auth.publicTerms": "Pogoji uporabe",
+    "auth.publicPrivacy": "Zasebnost",
+    "auth.publicRefunds": "Vračilo denarja",
     "auth.firstNameRequiredField": "Ime *",
     "auth.lastNameOptional": "Priimek (neobvezno)",
     "auth.whoAreYou": "Kdo ste? *",
@@ -120,6 +132,12 @@ export const AUTH_MESSAGES = {
     "app.orientationPortrait": "Ta način je namenjen navpični postavitvi zaslona.",
   },
   en: {
+    "auth.publicLinks": "About Mironium, prices and policies",
+    "auth.publicAbout": "About Mironium",
+    "auth.publicPrices": "Pricing",
+    "auth.publicTerms": "Terms of Use",
+    "auth.publicPrivacy": "Privacy Policy",
+    "auth.publicRefunds": "Refund Policy",
     "auth.firstNameRequiredField": "First name *",
     "auth.lastNameOptional": "Last name (optional)",
     "auth.whoAreYou": "Who are you? *",

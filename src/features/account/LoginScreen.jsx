@@ -14,6 +14,7 @@ import { recoverLogin } from "./recoverLogin";
 import { fetchSignupStatus } from "./signupStatus";
 import GoogleSignInButton from "./GoogleSignInButton";
 import Button from "@/shared/components/Button";
+import { legalLanguageFor } from "../../../shared/ui-languages.mjs";
 
 export default function LoginScreen() {
   const { language, t } = useUiTranslation();
@@ -169,6 +170,7 @@ export default function LoginScreen() {
       <button className="auth-link" onClick={() => setScreen("register")}>
         {t("auth.register")}
       </button>
+      <PublicLinks language={language} t={t} />
       <small className="auth-build">v{useAppStore.getState().buildInfo.version}</small>
       {/* Hidden from ordinary visitors: work done in local mode silently
           vanishes once they register (launch testing finding N9). Kept
@@ -179,5 +181,22 @@ export default function LoginScreen() {
         </button>
       )}
     </div>
+  );
+}
+
+// Reachable without signing in: what the product is, the prices and the
+// policies. Paddle's checkout-domain review of app.mironium.com rejected a
+// page that showed only a sign-in form (2026-12-22).
+function PublicLinks({ language, t }) {
+  const legal = legalLanguageFor(language);
+  const legalHref = (slug) => (legal === "ru" ? `/${slug}` : `/${legal}/${slug}`);
+  return (
+    <nav className="auth-public-links" aria-label={t("auth.publicLinks")}>
+      <a href="https://www.mironium.com/">{t("auth.publicAbout")}</a>
+      <a href="https://www.mironium.com/#price">{t("auth.publicPrices")}</a>
+      <a href={legalHref("terms")}>{t("auth.publicTerms")}</a>
+      <a href={legalHref("privacy")}>{t("auth.publicPrivacy")}</a>
+      <a href={legalHref("refunds")}>{t("auth.publicRefunds")}</a>
+    </nav>
   );
 }

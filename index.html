@@ -199,7 +199,31 @@
       })();
     </script>
 
-    <div id="root"></div>
+    <!-- Readable without JavaScript (Paddle's checkout-domain review, crawlers).
+         React replaces everything inside #root when the app starts. -->
+    <noscript><style>#splash{display:none}</style></noscript>
+    <div id="root">
+      <main style="max-width:720px;margin:0 auto;padding:40px 20px;font:16px/1.6 Arial,Helvetica,sans-serif;color:#23302c">
+        <h1>Mironium</h1>
+        <p>Mironium is an educational web app for children and their parents: learning materials for home practice in reading, writing, maths and vocabulary, with printable worksheets. This is the app itself; sign in or create an account to use it.</p>
+        <h2>Pricing</h2>
+        <p>All topics and all students in one subscription, with a 15-day free trial:</p>
+        <ul>
+          <li>Monthly &mdash; &euro;9.90 per month</li>
+          <li>6 months &mdash; &euro;49.90</li>
+          <li>Annual &mdash; &euro;89.90 per year</li>
+        </ul>
+        <p>Prices include VAT. Payments are processed by Paddle.com, our reseller and Merchant of Record. More: <a href="https://www.mironium.com/#price">www.mironium.com</a>.</p>
+        <h2>Policies</h2>
+        <ul>
+          <li><a href="/en/terms">Terms of Use</a></li>
+          <li><a href="/en/privacy">Privacy Policy</a></li>
+          <li><a href="/en/refunds">Refund Policy</a></li>
+          <li><a href="/en/contact">Contact</a></li>
+        </ul>
+        <p>SMART SOLUTIONS, storitve in razvoj, d.o.o., Kamnica 11B, 1262 Dol pri Ljubljani, Slovenia &middot; VAT SI98748092 &middot; <a href="mailto:hello@mironium.com">hello@mironium.com</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

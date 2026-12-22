@@ -11297,6 +11297,19 @@ button {
   padding: 4px 8px;
   font-family: inherit;
 }
+.auth-public-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin-top: 14px;
+  font-size: 0.82rem;
+}
+.auth-public-links a {
+  color: #5d7f79;
+  text-decoration: none;
+}
+.auth-public-links a:hover { text-decoration: underline; }
 .auth-link--local {
   color: #aaa;
   font-size: 0.82rem;
