@@ -94,6 +94,20 @@
 | `PADDLE_PRICE_HALF_YEAR_NO_TRIAL` | `pri_01mac7t4twttps1rdwbcmwjcw8` | 49,90 € / 6 месяцев, без пробного |
 | `PADDLE_PRICE_ANNUAL_NO_TRIAL` | `pri_01mac7t4xd23w9te0qva2nd8gm` | 89,90 € / год, без пробного |
 
+## Статус на 2026-12-22: проверка пройдена, боевые настройки
+
+- Проверка аккаунта и домена `mironium.com` **пройдены** (22.12). Юр. название в Paddle уже SMART SOLUTIONS, storitve
+  in razvoj, d.o.o.; поле сайта (smart-wash.si) меняет только поддержка Paddle (API это поле не меняет).
+- Созданы через API: client-side token `ctkn_01maeshg8rb3v7943vk8xjk55f` и вебхук `ntfset_01maeshgd0kvwrbyg5rde9xwkz`
+  → `https://app.mironium.com/api/billing/webhook/paddle` (transaction.completed, subscription.* включая trialing,
+  adjustment.created/updated; только реальные события).
+- **Default payment link не задан:** Paddle требует одобренный домен, а `app.mironium.com` отдельно не одобрен —
+  подать его в кабинете (Checkout → Website approval), потом поставить `https://app.mironium.com/`.
+- В Railway (`mirocard-backend`) боевые значения лежат **неприменёнными** (staged) с суффиксом `_fight`:
+  `PADDLE_API_KEY_fight`, `PADDLE_CLIENT_TOKEN_fight`, `PADDLE_WEBHOOK_SECRET_fight`. Рабочие `PADDLE_*` пока от песочницы.
+  В день запуска: перенести значения в `PADDLE_API_KEY` / `PADDLE_CLIENT_TOKEN` / `PADDLE_WEBHOOK_SECRET`, поставить
+  `PADDLE_ENV=production`, шесть `PADDLE_PRICE_*` из таблицы ниже, затем `LEGAL_DOCS_VERSION` и `PAYWALL_ENFORCED=1`.
+
 ## Шаг 0. Решить, кто продавец (до боевого аккаунта)
 
 Боевой аккаунт Paddle регистрируется на конкретное лицо: договор, проверка документов, выплаты на его IBAN.
