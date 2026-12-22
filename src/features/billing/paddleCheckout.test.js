@@ -28,9 +28,9 @@ describe("paddleCheckout", () => {
     expect(first).not.toHaveBeenCalled();
   });
 
-  it("opens live checkouts on www.mironium.com/pay, sandbox ones in the app", () => {
+  it("opens live and sandbox checkouts on www.mironium.com/pay", () => {
     expect(checkoutOpensOnSite("production")).toBe(true);
-    expect(checkoutOpensOnSite("sandbox")).toBe(false);
+    expect(checkoutOpensOnSite("sandbox")).toBe(true);
     const url = new URL(hostedCheckoutUrl({ transactionId: "txn_9", clientToken: "live_tok", uiLanguage: "sl", plan: "annual", appUrl: "https://app.mironium.com" }));
     expect(url.origin + url.pathname).toBe("https://www.mironium.com/pay");
     expect(url.searchParams.get("txn")).toBe("txn_9");

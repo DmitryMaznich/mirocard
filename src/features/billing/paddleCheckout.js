@@ -64,12 +64,14 @@ export function closePaddleCheckout() {
 // Live checkouts open on www.mironium.com/pay (landing/pay.html), not as an
 // overlay inside the app: Paddle approved mironium.com as a checkout domain
 // but not app.mironium.com (2026-12-22, the review sees only the sign-in
-// form). Sandbox approves every domain, so it keeps the in-app overlay.
-// Once app.mironium.com is approved, return false here to go back to it.
+// form). Sandbox goes the same way, so the owner can rehearse the exact live
+// path with test cards first (2026-12-22); sandbox checkout is shown only to
+// billing_preview accounts. Once app.mironium.com is approved, return false
+// here to go back to the in-app overlay (openPaddleCheckout).
 export const HOSTED_CHECKOUT_URL = "https://www.mironium.com/pay";
 
 export function checkoutOpensOnSite(environment) {
-  return environment === "production";
+  return environment === "production" || environment === "sandbox";
 }
 
 // The page reads the transaction, the client token (public by design) and the

@@ -114,8 +114,8 @@ app.mironium.com Paddle отклонил дважды (последний раз
 1.1.403): автоматическая проверка видит заставку и форму входа. Решение владельца — не ждать:
 боевая оплата (`environment === "production"`) уходит со страницы подписки на
 `https://www.mironium.com/pay` (`landing/pay.html`, `checkoutOpensOnSite` / `hostedCheckoutUrl`
-в `src/features/billing/paddleCheckout.js`); песочница по-прежнему открывает окно поверх
-приложения. «Default payment link» в Paddle = `https://www.mironium.com/pay` (установлен
+в `src/features/billing/paddleCheckout.js`); с 1.1.405 песочница идёт тем же путём, чтобы
+владелец сначала прошёл его тестовой картой. «Default payment link» в Paddle = `https://www.mironium.com/pay` (установлен
 2026-12-22). Возврат: кнопка «Вернуться в Mironium» → `app.mironium.com/?plan=<план>` открывает
 экран подписки, он сам перечитывает статус. Владелец параллельно пишет в поддержку Paddle; если
 app.mironium.com одобрят — `checkoutOpensOnSite` вернуть `false` и ссылку оплаты сменить обратно.
