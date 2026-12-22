@@ -57,6 +57,31 @@ describe("compact first-response metrics", () => {
   });
 });
 
+describe("choice statistics (verbs_v2 «Выбери слово» ×2, «Да / Нет»)", () => {
+  const choiceMode = { id: "verbs_yes_no", type: "yes_no", evaluation: "auto" };
+  const run = (choiceTasks, answers) => {
+    let state = createSessionState(choiceTasks, choiceMode, "kid", "verbs_v2", "1", ["eats", "sleeps"]);
+    answers.forEach((right, i) => {
+      state = handleAnswer(state, right);
+      if (i < answers.length - 1) state = handleAdvance(handleAnswer(state, true));
+    });
+    return state.statistics.choice;
+  };
+  it("counts how often the child took the last word named", () => {
+    const pair = (targetIndex) => ({ type: "choose_word_pair", conceptId: "eats", targetIndex, options: [{}, {}] });
+    // right on a target-last task, wrong on a target-first task: both are «the last word»
+    expect(run([pair(1), pair(0), pair(0)], [true, false, true])).toEqual({
+      kind: "pair", total: 3, last: 2, targetFirstTotal: 2, targetFirstCorrect: 1,
+    });
+  });
+  it("counts right «да» and right «нет» apart, and how often the child said yes", () => {
+    const yn = (isLabelCorrect) => ({ type: "yes_no_choice", conceptId: "eats", isLabelCorrect });
+    expect(run([yn(true), yn(false), yn(false)], [true, false, true])).toEqual({
+      kind: "yes_no", total: 3, saidYes: 2, yesTotal: 1, yesCorrect: 1, noTotal: 2, noCorrect: 1,
+    });
+  });
+});
+
 const sample = (id, firstCorrect, firstTotal, extra = {}) => ({ id, studentId: "kid", topicId: "animals", modeId: "find_n", topicVersion: "1", completedAt: "2026-10-15T10:00:00Z", statistics: { schemaVersion: 1, firstCorrect, firstTotal, conditions: { params: { optionCount: 2 } } }, ...extra });
 
 describe("comparable statistics", () => {

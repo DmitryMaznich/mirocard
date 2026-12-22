@@ -166,6 +166,9 @@ export default function SessionScreen() {
     "fingers_show",
     // «Считаем на пальцах»: the same «Готово» → «Дальше» flow, its own sounds.
     "fingers_count",
+    // «Глаголы»: «Выбери слово» from two and «Да / Нет» say «Да, ест!» / «Ест.» themselves;
+    // a miss only fades the wrong button (src/topics/renderers/flashcards/ChoiceTasks.jsx).
+    "choose_word_pair", "yes_no_choice",
   ]);
   // Products use a quiet retry and play success only for an unassisted answer.
   const ownsFeedback = OWNS_FEEDBACK_TYPES.has(currentTask?.type) || isProductsMode(currentTask?.type);

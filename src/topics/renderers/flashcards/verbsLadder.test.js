@@ -33,7 +33,10 @@ describe("verbs_v2 deck as the app loads it", () => {
     expect(show.ui.title).toBe("Покажи");
     expect(show.params.step.default).toBe(1);
     expect(reread.modes.filter((m) => m.type === "find_n" && !m.retired).map((m) => m.id)).toEqual(["verbs_show"]);
-    expect(reread.modes.some((m) => m.type === "yes_no")).toBe(false);
+    // Only the choice mode «Да / Нет» (recorded «Ест?»), not the old generic yes_no.
+    expect(reread.modes.filter((m) => m.type === "yes_no").map((m) => m.id)).toEqual(["verbs_yes_no"]);
+    expect(reread.modes.find((m) => m.id === "verbs_yes_no").choicePhrases).toBe(true);
+    expect(reread.modes.find((m) => m.id === "verbs_choose_word").params.optionCount.default).toBe(2);
     expect(reread.meta.groups.set5.ru).toBe("Набор 5");
     expect(reread.cards.find((c) => c.conceptId === "flies").group).toBe("set5");
     expect(reread.modes.find((m) => m.id === "verbs_intro").params.picturesPerConcept.default).toBe(4);
@@ -54,6 +57,78 @@ describe("verbs_v2 deck as the app loads it", () => {
     saved = writeModeParams(saved, find4, { optionCount: 4, distractorLevel: "medium" });
     expect(readModeParams(saved, find2)).toMatchObject({ optionCount: 2, distractorLevel: "easy" });
     expect(readModeParams(saved, find4)).toMatchObject({ optionCount: 4, distractorLevel: "medium" });
+  });
+});
+
+describe("verbs_v2 choice modes (docs/verbs-choice-modes.md)", () => {
+  const concepts = deriveConcepts(deck.cards).filter((c) => c.primary.wave === 1);
+  const modeOf = (id) => deck.modes.find((m) => m.id === id);
+  const zipFiles = new Set();
+
+  it("ship every recorded phrase the tasks ask for", async () => {
+    const JSZip = (await import("jszip")).default;
+    const zip = await JSZip.loadAsync(readFileSync("tools/verbs_v2/verbs_v2.zip"));
+    Object.keys(zip.files).forEach((name) => zipFiles.add(name));
+    const all = deriveConcepts(deck.cards);
+    for (const [id, type] of [["verbs_choose_word", "choose_word_by_picture"], ["verbs_yes_no", "yes_no"]]) {
+      const mode = modeOf(id);
+      const tasks = generateTasks(type, all, deck.cards, computeDefaultParams(deck, mode), mode);
+      for (const task of tasks) {
+        const paths = [...(task.promptAudio ?? []), task.yesAudio, task.wordAudio, ...(task.answerAudio ?? [])].filter(Boolean);
+        for (const path of paths) expect(zipFiles.has(path), `${id}: ${path}`).toBe(true);
+      }
+    }
+  });
+
+  it("«Выбери слово» with two options asks «X или Y?» in button order", () => {
+    const mode = modeOf("verbs_choose_word");
+    const tasks = generateTasks(mode.type, concepts, deck.cards, { ...computeDefaultParams(deck, mode), optionCount: 2 }, mode);
+    expect(tasks.length).toBeGreaterThan(0);
+    for (const task of tasks) {
+      expect(task.type).toBe("choose_word_pair");
+      expect(task.options).toHaveLength(2);
+      expect(task.options[task.targetIndex].conceptId).toBe(task.conceptId);
+      expect(task.promptAudio).toEqual([
+        `audio/orh_${task.options[0].conceptId}.mp3`,
+        `audio/ort_${task.options[1].conceptId}.mp3`,
+      ]);
+    }
+  });
+
+  it("one random picture per verb in a lesson, different across lessons", () => {
+    const all = deriveConcepts(deck.cards);
+    for (const id of ["verbs_choose_word", "verbs_yes_no"]) {
+      const mode = modeOf(id);
+      const params = computeDefaultParams(deck, mode);
+      const lesson = () => generateTasks(mode.type, all, deck.cards, params, mode);
+      const tasks = lesson();
+      expect(tasks).toHaveLength(all.length);
+      expect(new Set(tasks.map((t) => t.conceptId)).size).toBe(all.length);
+      const seen = new Set();
+      for (let n = 0; n < 30; n++) lesson().filter((t) => t.conceptId === "eats").forEach((t) => seen.add(t.card.id));
+      expect(seen.size).toBeGreaterThan(1);
+    }
+  });
+
+  it("«Выбери слово» with four options stays the old screen", () => {
+    const mode = modeOf("verbs_choose_word");
+    const tasks = generateTasks(mode.type, concepts, deck.cards, { ...computeDefaultParams(deck, mode), optionCount: 4 }, mode);
+    expect(tasks.every((t) => t.type === "choose_word_by_picture")).toBe(true);
+  });
+
+  it("«Да / Нет» asks one verb and names the right one after «нет»", () => {
+    const mode = modeOf("verbs_yes_no");
+    const tasks = generateTasks(mode.type, concepts, deck.cards, computeDefaultParams(deck, mode), mode);
+    for (const task of tasks) {
+      expect(task.type).toBe("yes_no_choice");
+      if (task.isLabelCorrect) {
+        expect(task.promptAudio).toEqual([`audio/q_${task.conceptId}.mp3`]);
+        expect(task.answerAudio).toEqual([`audio/yes_${task.conceptId}.mp3`]);
+      } else {
+        expect(task.promptAudio[0]).not.toBe(`audio/q_${task.conceptId}.mp3`);
+        expect(task.answerAudio).toHaveLength(2);
+      }
+    }
   });
 });
 

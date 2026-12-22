@@ -19,6 +19,15 @@ for (const card of deck.cards) {
   for (const path of Object.values(card.promptAudio ?? {})) files.add(path);
   for (const path of Object.values(card.imperativeAudio ?? {})) files.add(path);
 }
+// Modes with choicePhrases (Выбери слово ×2, Да / Нет) play recorded phrases the
+// engine names by concept id (engine.js `phrase`): orh_ «X или…», ort_ «…Y?»,
+// q_ «X?», yes_ «Да, X!», no_ «Нет, не X.» — docs/verbs-choice-modes.md.
+if (deck.modes.some((mode) => mode.choicePhrases && !mode.retired)) {
+  const concepts = new Set(deck.cards.filter((card) => card.conceptId).map((card) => card.conceptId));
+  for (const id of concepts) {
+    for (const kind of ["orh", "ort", "q", "yes", "no"]) files.add(`audio/${kind}_${id}.mp3`);
+  }
+}
 for (const file of [...files].sort()) {
   const source = join(dir, file);
   if (!existsSync(source)) throw new Error(`Missing ${file}`);

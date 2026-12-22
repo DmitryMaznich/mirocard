@@ -707,3 +707,85 @@ describe('elephant finale', () => {
     expect(controller.play()).toBe(false);expect(svg.innerHTML).toBe(before);expect(queue.size).toBe(0);
   });
 });
+
+describe('airplane takeoff finale', () => {
+  let original, lesson, engine;
+  beforeEach(() => {
+    controller.dispose();
+    svg.innerHTML = '<g data-layer="colors"><g data-finish-actor="gear-0"/><g data-finish-actor="gear-1"/><g data-finish-actor="gear-2"/><g data-finish-actor="near-fan"/><g data-finish-actor="far-fan"/><g data-finish-actor="gear-0"/><g data-finish-actor="gear-1"/><g data-finish-actor="gear-2"/></g><g data-layer="drawing"><path data-finish-part="body" d="M0 0H200V80H0Z"/><path data-finish-actor="near-fan" d="M50 30L60 30"/><path data-finish-actor="far-fan" d="M140 30L150 30"/><path data-finish-actor="gear-0" d="M40 80V100"/><path data-finish-actor="gear-1" d="M70 80V100"/><path data-finish-actor="gear-2" d="M130 80V100"/></g><g data-layer="accents"/><g data-layer="labels"/><defs data-occlusions=""/>';
+    lesson={viewBox:'0 0 220 140',finale:{type:'plane-takeoff',duration:6.8,body:'M0 0H200V80H0Z',engineMasks:['M40 60H60V85H40Z'],centre:[100,40],rotors:[{actor:'near-fan',centre:[50,30]},{actor:'far-fan',centre:[140,30]}],gears:[0,1,2].map(i=>({actor:`gear-${i}`,lift:90+i*4}))}};
+    engine={play:vi.fn(),stop:vi.fn(),setEnabled:vi.fn(),dispose:vi.fn()};
+    original=svg.innerHTML;controller=createDrawingFinale(svg,lesson,{engineSound:engine});
+  });
+  it('spools turbines, retracts masked gear, climbs right without mirroring and restores every original parent and sibling', () => {
+    expect(controller.play()).toBe(true);expect(engine.play).toHaveBeenCalledTimes(1);advance(650);
+    expect(svg.querySelector('[data-plane-rotor="0"]').getAttribute('transform')).toMatch(/^rotate\([1-9]/);
+    expect(svg.querySelector('[data-plane-gear="0"]').getAttribute('transform')).toBe('translate(0 0)');
+    advance(1100);expect(svg.querySelector('[data-plane-gear="0"]').getAttribute('transform')).toMatch(/^translate\(0 -/);
+    expect(svg.querySelectorAll('[data-plane-undercarriage] [clip-path]')).toHaveLength(2);
+    advance(1500);const pose=svg.querySelector('[data-plane-aircraft]').getAttribute('transform');const move=pose.match(/^translate\(([^ ]+) ([^)]+)\)/);
+    expect(Number(move[1])).toBeGreaterThan(0);expect(Number(move[2])).toBeLessThan(0);expect(Number(pose.match(/scale\(([^)]+)\)/)[1])).toBeGreaterThan(.8);
+    advance(3800);expect(svg.innerHTML).toBe(original);expect(queue.size).toBe(0);
+  });
+  it('cancels sound and restores the finished drawing on replay, hiding or disposal; respects mute and reduced motion', () => {
+    controller.setSoundEnabled(false);expect(engine.setEnabled).toHaveBeenCalledWith(false);
+    controller.play();advance(2000);controller.play();expect(svg.querySelectorAll('[data-finale="plane-takeoff"]')).toHaveLength(1);
+    controller.stop();expect(svg.innerHTML).toBe(original);expect(engine.stop).toHaveBeenCalled();
+    controller.play();advance(1000);vi.spyOn(document,'hidden','get').mockReturnValue(true);document.dispatchEvent(new Event('visibilitychange'));expect(svg.innerHTML).toBe(original);
+    vi.spyOn(document,'hidden','get').mockReturnValue(false);vi.stubGlobal('matchMedia',()=>({matches:true}));const plays=engine.play.mock.calls.length;expect(controller.play()).toBe(false);expect(engine.play).toHaveBeenCalledTimes(plays);expect(svg.innerHTML).toBe(original);
+    controller.dispose();expect(engine.dispose).toHaveBeenCalled();
+  });
+  it('leaves an incomplete aircraft untouched', () => {
+    for(const n of svg.querySelectorAll('[data-finish-actor="gear-2"]'))n.remove();const before=svg.innerHTML;
+    expect(controller.play()).toBe(false);expect(engine.play).not.toHaveBeenCalled();expect(svg.innerHTML).toBe(before);
+  });
+  it('drifts clouds independently from the aircraft and restores their exact drawing order', () => {
+    controller.dispose();
+    svg.querySelector('[data-layer=drawing]').insertAdjacentHTML('beforeend','<path data-finish-actor="cloud-0" d="M0 5H20"/><path data-finish-actor="cloud-1" d="M180 120H210"/>');
+    lesson.finale.clouds=[{actor:'cloud-0',drift:65},{actor:'cloud-1',drift:45}];
+    original=svg.innerHTML;controller=createDrawingFinale(svg,lesson,{engineSound:engine});
+    controller.play();advance(3000);
+    expect(svg.querySelector('[data-plane-aircraft] [data-finish-actor="cloud-0"]')).toBeNull();
+    for (const cloud of svg.querySelectorAll('[data-plane-cloud]')) expect(cloud.getAttribute('transform')).toMatch(/^translate\(-/);
+    advance(4100);expect(svg.innerHTML).toBe(original);
+    controller.play();advance(1500);controller.stop();expect(svg.innerHTML).toBe(original);
+  });
+});
+
+it('flies rotor colour and outline together, restoring all layers on replay and completion', () => {
+  controller.dispose();
+  svg.innerHTML = '<g data-layer="colors"><g data-finish-actor="rotor"/></g><g data-layer="drawing"><path data-finish-actor="hub"/><path data-finish-actor="rotor"/></g><g data-layer="labels"/>';
+  const original = svg.innerHTML;
+  const engineSound = { play:vi.fn(), stop:vi.fn(), dispose:vi.fn(), setEnabled:vi.fn() };
+  controller = createDrawingFinale(svg, { finale:{type:'helicopter-takeoff', duration:6.8} }, { engineSound });
+  expect(controller.play()).toBe(true);
+  advance(1500);
+  expect(svg.querySelectorAll('[transform*="matrix"] [data-finish-actor="rotor"]')).toHaveLength(2);
+  expect(svg.querySelector('[transform*="matrix"] [data-finish-actor="hub"]')).toBeNull();
+  controller.play();
+  advance(5700);
+  expect(svg.querySelector('[data-finale]').getAttribute('transform')).toContain('translate(633 -');
+  advance(1200);
+  expect(svg.innerHTML).toBe(original);
+  expect(engineSound.play).toHaveBeenCalledTimes(2);
+  expect(queue.size).toBe(0);
+});
+
+it('keeps rails still and restores the train after a full run or interruption', () => {
+  controller.dispose();
+  svg.innerHTML = '<g data-layer="drawing"><path data-finish-part="steam"/><path data-finish-part="steam"/><path data-finish-part="wheel-0"/><path data-finish-part="track"/></g>';
+  const before = svg.innerHTML;
+  const engineSound = { play:vi.fn(), stop:vi.fn(), dispose:vi.fn(), setEnabled:vi.fn() };
+  controller = createDrawingFinale(svg, { finale:{type:'steam-train',duration:8} }, { engineSound });
+  expect(controller.play()).toBe(true);
+  advance(3000);
+  expect(svg.querySelector('[data-finish-part="track"]').closest('[transform]')).toBeNull();
+  expect(svg.querySelector('[data-finish-part="wheel-0"]').parentNode.getAttribute('transform')).toMatch(/^rotate\(-/);
+  controller.stop();
+  expect(svg.innerHTML).toBe(before);
+  controller.play();
+  advance(8100);
+  expect(engineSound.play).toHaveBeenCalledTimes(2);
+  expect(queue.size).toBe(0);
+  expect(svg.innerHTML).toBe(before);
+});

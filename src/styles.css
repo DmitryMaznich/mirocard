@@ -13609,6 +13609,11 @@ kbd {
 }
 
 /* Actions */
+/* «Выбери слово» from two / «Да / Нет» (verbs_v2): choosing or repeating. */
+.summary-choice { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 420px; margin: 0 auto 14px; padding: 12px 14px;
+  border: 1px solid #e7e5df; border-radius: 14px; background: #fff; font-size: 0.95rem; color: #374151; text-align: left; }
+.summary-choice__warn { color: #c2410c; font-weight: 700; }
+.summary-choice__ok   { color: #2f6f65; font-weight: 700; }
 .summary-actions {
   display: flex;
   gap: 12px;

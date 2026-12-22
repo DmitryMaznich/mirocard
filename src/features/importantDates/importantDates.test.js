@@ -98,6 +98,10 @@ describe("phrases", () => {
     expect(agePhrase(card({ type: "own_birthday" }), oct7)).toBeNull();
   });
 
+  it("does not double the exclamation mark of a title that already has one", () => {
+    expect(dayPhrase(card({ type: "event", title: "Приезжает мама! Едем в аэропорт!" }))).toBe("Сегодня приезжает мама! Едем в аэропорт!");
+  });
+
   it("phrases the countdown", () => {
     expect(countdownPhrase(card({ title: "День рождения мамы" }), 3)).toEqual({ title: "День рождения мамы", when: "через 3 дня" });
     expect(countdownPhrase(card({ title: "Поездка" }), 5)).toEqual({ title: "Поездка", when: "через 5 дней" });

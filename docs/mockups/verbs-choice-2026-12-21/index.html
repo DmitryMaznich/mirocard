@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Глаголы · «Ест или спит?» и «Да / Нет» · макет</title>
+<style>
+  /* Стили экранов скопированы из src/styles.css (.session-body, .card-img,
+     .choose-word-btn, .yes-no-btn, .rating-btn, .ao-*), чтобы макет
+     выглядел как приложение. Новое — только .cw2-*, .yn2-* и подписи макета. */
+  :root { font-family: "Nunito", system-ui, sans-serif; color: #1a1a2e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eef0f3; padding: 24px 16px 60px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 36px 0 6px; }
+  .lead { max-width: 900px; color: #444; line-height: 1.5; margin: 0 0 8px; }
+  .row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; }
+  .shot { width: 300px; }
+  .cap { font-size: 14px; color: #333; line-height: 1.4; margin-top: 8px; }
+  .cap b { color: #000; }
+  .voice { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 10px; background: #e8f0fe; color: #1e40af; font-size: 13px; }
+
+  /* телефон */
+  .phone { width: 300px; height: 600px; border-radius: 28px; background: #fffdf8; border: 8px solid #222;
+           display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 14px 8px; border-bottom: 1px solid #ebebeb; font-size: 13px; color: #666; }
+  .topbar .stars { color: #e0a800; letter-spacing: 1px; }
+  .topbar .stars i { color: #ddd; font-style: normal; }
+  .topbar .x { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; background: #f1f1f1; display: grid; place-items: center; font-size: 13px; }
+
+  /* src/styles.css: .session-body */
+  .session-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
+                  padding: 8px 16px 18px; gap: 12px; overflow: hidden; }
+  .card-area { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; width: 100%; }
+  .card-img { width: min(100%, 230px); aspect-ratio: 1; border-radius: 16px; object-fit: cover; }
+
+  /* вопрос + кнопка звука (как .find-n-question) */
+  .q { display: inline-flex; align-items: center; gap: 10px; font-size: 1.6rem; font-weight: 800; text-align: center; }
+  .spk { width: 38px; height: 38px; border-radius: 50%; border: 0; background: #4a9b8f; color: #fff; font-size: 16px; display: grid; place-items: center; }
+  .fb { font-size: 1.6rem; font-weight: 800; text-align: center; min-height: 1.3em; }
+  .fb--ok { color: #1b5e20; }
+  .fb--teach { color: #2f6f65; }
+
+  /* «Ест или спит?»: два слова в ряд, слева — названное первым.
+     Основа — .choose-word-btn, крупнее: это главный ответ ребёнка. */
+  .cw2-row { display: flex; gap: 12px; width: 100%; max-width: 400px; flex-shrink: 0; }
+  .cw2-btn { flex: 1; min-height: 72px; border: 3px solid transparent; border-radius: 16px; background: #f1f1ef;
+             font: inherit; font-size: 1.6rem; font-weight: 800; color: #1a1a2e; box-shadow: 0 4px 0 #d6d6d1; }
+  .cw2-btn--correct { background: #f0fdf4; border-color: #22c55e; color: #166534; box-shadow: 0 4px 0 #a7e3bd; }
+  .cw2-btn--faded { opacity: .28; box-shadow: none; }
+  .cw2-btn--hint { border-color: #22c55e; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  /* «Да / Нет»: кнопки приложения (.yes-no-btn), места не меняются: НЕТ слева, ДА справа */
+  .yes-no-row { display: flex; gap: 16px; width: 100%; max-width: 400px; flex-shrink: 0; }
+  .yes-no-btn { flex: 1; min-height: 72px; border: none; border-radius: 18px; font: inherit; font-size: 1.4rem; font-weight: 800; letter-spacing: .04em; color: #fff; }
+  .yes-no-btn--yes { background: #43a047; box-shadow: 0 6px 0 #2e7d32; }
+  .yes-no-btn--no  { background: #e53935; box-shadow: 0 6px 0 #b71c1c; }
+  .yes-no-btn.is-faded { opacity: .25; box-shadow: none; }
+  .yes-no-btn.is-hint { animation: pulse 1s ease-in-out infinite; outline: 4px solid #22c55e; outline-offset: 3px; }
+
+  /* кнопки взрослого (.rating-btn), бледные — тише задания */
+  .adult { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .adult__hint { font-size: 12px; color: #888; text-align: center; }
+  .rating-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .rating-btn { min-height: 52px; padding: 6px 4px; border: 2px solid; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 800; line-height: 1.15; }
+  .rating-btn--fail { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+  .rating-btn--word { background: #eef4ff; border-color: #93b4f5; color: #1e40af; }
+
+  /* итог */
+  .sum { flex: 1; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .sum h3 { margin: 0; font-size: 20px; text-align: center; }
+  .stat { background: #fff; border: 1px solid #e7e5df; border-radius: 14px; padding: 12px 14px; }
+  .stat__big { font-size: 26px; font-weight: 900; }
+  .stat__lbl { font-size: 14px; color: #555; }
+  .stat--warn { border-color: #fdba74; background: #fff7ed; }
+  .stat--warn .stat__big { color: #c2410c; }
+  .bar { height: 10px; border-radius: 5px; background: #eee; overflow: hidden; margin-top: 6px; }
+  .bar > i { display: block; height: 100%; background: #4a9b8f; }
+  .stat--warn .bar > i { background: #f59e0b; }
+
+  /* настройки */
+  .params { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: #fafaf7; }
+  .params h3 { margin: 0; font-size: 19px; }
+  .p-lbl { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+  .seg { display: flex; gap: 6px; }
+  .seg span { flex: 1; text-align: center; padding: 10px 4px; border-radius: 12px; border: 2px solid #ddd; background: #fff; font-weight: 700; font-size: 14px; }
+  .seg span.on { border-color: #4a9b8f; background: #e6f2ef; color: #2f6f65; }
+  .p-note { font-size: 12px; color: #777; margin-top: 5px; line-height: 1.35; }
+  .go { margin-top: auto; padding: 14px; border-radius: 14px; background: #4a9b8f; color: #fff; text-align: center; font-weight: 800; box-shadow: 0 4px 0 #2a6b60; }
+
+  .rules { max-width: 900px; background: #fff; border-radius: 14px; padding: 14px 18px; line-height: 1.5; font-size: 15px; margin-top: 14px; }
+  .rules li { margin: 4px 0; }
+
+  .cw-col { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 400px; flex-shrink: 0; }
+  .choose-word-btn { width: 100%; min-height: 48px; padding: 8px 14px; border: 2px solid transparent; border-radius: 12px; background: #f5f5f5; font: inherit; font-size: 1rem; font-weight: 600; }
+  .tag-now { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #e5e7eb; color: #374151; font-size: 12px; font-weight: 800; margin-left: 6px; vertical-align: middle; }
+  .tag-new { background: #e6f2ef; color: #2f6f65; }
+  .tip { max-width: 900px; background: #fff7ed; border: 2px solid #fdba74; border-radius: 14px; padding: 12px 16px; line-height: 1.5; font-size: 15px; margin-top: 14px; }
+</style>
+</head>
+
+<body>
+<h1>Глаголы: выбор из двух — «Выбери слово» и «Да / Нет»</h1>
+<p class="lead">Цель — сам выбор: ребёнок повторяет последнее названное слово. Новых кнопок для взрослого нет: устный ответ остаётся в «Что делает?»
+(дать выбор «ест или спит?» там = «С подсказкой»). Картинки настоящие из колоды, вид — как в приложении.</p>
+<h2>1. «Выбери слово» — доработка существующего режима</h2><p class="lead">Новая настройка «Вариантов: 2 / 4». При четырёх — как сейчас. При двух звучит вопрос из этих двух слов, кнопки стоят в порядке, в каком слова прозвучали (первое — слева); верное поровну бывает первым и вторым, не больше трёх раз подряд одинаково.</p><div class="row">
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="cw-col"><button class="choose-word-btn">пьёт</button><button class="choose-word-btn">ест</button><button class="choose-word-btn">спит</button><button class="choose-word-btn">бежит</button></div></div></div><div class="cap"><b>Сейчас (4 варианта)</b><span class="tag-now">остаётся</span><br>Картинка и четыре слова столбиком, без голоса.</div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="q">Ест или спит? <span class="spk">🔊</span></div><div class="cw2-row"><button class="cw2-btn ">ест</button><button class="cw2-btn ">спит</button></div></div></div><div class="cap"><b>2 варианта: вопрос</b><span class="tag-now tag-new">новое</span><br>Здесь верное — первое: повтор последнего («спит») ошибочен.<br><span class="voice">🔊 «Ест или спит?»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★★<i>★★</i></span><span>3 / 10</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="fb fb--ok">Да, ест!</div><div class="cw2-row"><button class="cw2-btn cw2-btn--correct">ест</button><button class="cw2-btn cw2-btn--faded">спит</button></div></div></div><div class="cap"><b>Верно.</b><br><span class="voice">🔊 «Да, ест!»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="fb fb--teach">Ест.</div><div class="cw2-row"><button class="cw2-btn cw2-btn--hint">ест</button><button class="cw2-btn cw2-btn--faded">спит</button></div></div></div><div class="cap"><b>Нажал «спит».</b> Без красного: неверное гаснет, верное пульсирует и звучит, ребёнок нажимает его сам (как в «Покажи»). В счёт — ошибка.<br><span class="voice">🔊 «Ест.»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span>Итог</span><span class="x">✕</span></div><div class="sum"><h3>«Выбери слово» · из двух</h3><div class="stat"><div class="stat__big">6 из 10</div><div class="stat__lbl">выбрал верно</div><div class="bar"><i style="width:60%"></i></div></div><div class="stat"><div class="stat__big">1 из 5</div><div class="stat__lbl">когда верное слово было <b>первым</b></div><div class="bar"><i style="width:20%"></i></div></div><div class="stat stat--warn"><div class="stat__big">9 из 10</div><div class="stat__lbl">выбирал <b>последнее</b> названное слово — похоже на повтор, а не на выбор</div><div class="bar"><i style="width:90%"></i></div></div></div></div><div class="cap"><b>Итог.</b> Главная цифра — «выбирал последнее»: около половины — выбирает, около 100 % — повторяет. Только при двух вариантах.</div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span>Выбери слово</span><span class="x">✕</span></div><div class="params"><div><div class="p-lbl">Вариантов</div><div class="seg"><span class='on'>2</span><span class=' '>4</span></div><div class="p-note">При двух звучит вопрос «Ест или спит?».</div></div><div><div class="p-lbl">Второе слово</div><div class="seg"><span class='on'>Непохожее</span><span class=' '>Похожее</span></div><div class="p-note">Непохожее: ест — прыгает. Похожее: ест — пьёт.</div></div><div class="go">Начать</div></div></div><div class="cap"><b>Настройки.</b> Выбор глаголов — как сейчас. «Второе слово» — только при двух вариантах.</div></div>
+</div>
+<h2>2. «Да / Нет» — новый режим</h2><p class="lead">Вопрос — одно слово: «Ест?», без «да или нет?» в конце (его он и повторит). НЕТ всегда слева, ДА справа. «Да» и «нет» поровну, не больше трёх одинаковых подряд. Для «нет» — глагол с другой картинки.</p><div class="row">
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>2 / 10</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="q">Ест? <span class="spk">🔊</span></div><div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no ">НЕТ</button><button class="yes-no-btn yes-no-btn--yes ">ДА</button></div></div></div><div class="cap"><b>Вопрос, ответ «да».</b><br><span class="voice">🔊 «Ест?»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★★<i>★★</i></span><span>2 / 10</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/eats.webp" alt=""></div><div class="fb fb--ok">Да, ест!</div><div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no is-faded">НЕТ</button><button class="yes-no-btn yes-no-btn--yes ">ДА</button></div></div></div><div class="cap"><b>Верно.</b><br><span class="voice">🔊 «Да, ест!»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/drinks.webp" alt=""></div><div class="q">Ест? <span class="spk">🔊</span></div><div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no ">НЕТ</button><button class="yes-no-btn yes-no-btn--yes ">ДА</button></div></div></div><div class="cap"><b>Вопрос, ответ «нет».</b> При «Похожий» неверный глагол близкий (пьёт ↔ ест) — иначе «нет» видно сразу.<br><span class="voice">🔊 «Ест?»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span class="stars">★★<i>★★★</i></span><span>3 / 10</span><span class="x">✕</span></div><div class="session-body"><div class="card-area"><img class="card-img" src="img/drinks.webp" alt=""></div><div class="fb fb--teach">Нет, не ест. Пьёт.</div><div class="yes-no-row"><button class="yes-no-btn yes-no-btn--no is-hint">НЕТ</button><button class="yes-no-btn yes-no-btn--yes is-faded">ДА</button></div></div></div><div class="cap"><b>Нажал «ДА».</b> ДА гаснет, НЕТ пульсирует, нажимает сам. В счёт — ошибка.<br><span class="voice">🔊 «Нет, не ест. Пьёт.»</span></div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span>Итог</span><span class="x">✕</span></div><div class="sum"><h3>«Да / Нет»</h3><div class="stat"><div class="stat__big">5 из 10</div><div class="stat__lbl">ответил верно</div><div class="bar"><i style="width:50%"></i></div></div><div class="stat stat--warn"><div class="stat__big">«да» — 10 из 10</div><div class="stat__lbl">отвечал одно и то же — привычка, а не ответ</div><div class="bar"><i style="width:100%"></i></div></div><div class="stat"><div class="stat__big">0 из 5</div><div class="stat__lbl">верных «нет»</div><div class="bar"><i style="width:0%"></i></div></div></div></div><div class="cap"><b>Итог.</b> Отдельно верные «да» и верные «нет»: 50 % при одном «да» на всё — это ноль, а не половина.</div></div>
+<div class="shot"><div class="phone"><div class="topbar"><span>Да / Нет</span><span class="x">✕</span></div><div class="params"><div><div class="p-lbl">Неверный глагол</div><div class="seg"><span class='on'>Непохожий</span><span class=' '>Похожий</span></div><div class="p-note">Для вопросов с ответом «нет». Непохожий: «Прыгает?» про «ест». Похожий: «Пьёт?» про «ест».</div></div><div class="go">Начать</div></div></div><div class="cap"><b>Настройки.</b> Выбор глаголов — как в других режимах темы.</div></div>
+</div>
+<div class="rules"><b>Где в лестнице</b><ul>
+<li>Оба — после «Покажи»: глагол ребёнок уже узнаёт на слух, тренируем только выбор.</li>
+<li>Сначала «Выбери слово» из двух, потом «Да / Нет».</li>
+<li>Устный выбор — в «Что делает?»: если ребёнок молчит, спросите «ест или спит?» и отметьте «С подсказкой».</li></ul></div>
+<div class="tip"><b>Для взрослого (будет в описании обоих режимов).</b> Попросите сказать слово, прежде чем нажать — нажатие всё равно запишет выбор. После вопроса замолчите: не повторяйте, не начинайте слово, не говорите «ну?» — всё, что прозвучит после вопроса, он повторит. Покажите пальцем на кнопки.</div>
+</body>
+</html>

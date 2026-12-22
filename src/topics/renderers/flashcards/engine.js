@@ -462,6 +462,126 @@ function generateChooseWordTasks(concepts, params) {
   return shuffle(tasks);
 }
 
+// About half true, never more than `maxRun` of the same in a row: four «да»
+// in a row, or the right word said last four times running, would let a child
+// who answers by habit look as if he chose.
+export function balancedFlags(n, maxRun = 3, random = Math.random) {
+  const yes = Math.floor(n / 2) + (n % 2 && random() < 0.5 ? 1 : 0);
+  const longestRun = (flags) => flags.reduce((acc, flag, i) => {
+    const run = i > 0 && flag === flags[i - 1] ? acc.run + 1 : 1;
+    return { run, max: Math.max(acc.max, run) };
+  }, { run: 0, max: 0 }).max;
+  let flags = [];
+  // Half and half, shuffled until no run is longer than maxRun (a few tries at most).
+  for (let attempt = 0; attempt < 200; attempt++) {
+    flags = Array.from({ length: n }, (_, i) => i < yes);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [flags[i], flags[j]] = [flags[j], flags[i]];
+    }
+    if (longestRun(flags) <= maxRun) return flags;
+  }
+  // Unreachable for n ≥ 2 in practice; break long runs, balance gives way.
+  return flags.map((flag, i, all) => (i >= maxRun && all.slice(i - maxRun, i).every((f) => f === flag) ? !flag : flag));
+}
+
+// mode.choicePhrases (verbs_v2): every verb has recorded phrases —
+// q_<id> «Ест?», yes_<id> «Да, ест!», no_<id> «Нет, не ест.», and the halves of an
+// either-or question, orh_<id> «Ест или…» + ort_<id> «…спит?»
+// (tools/verbs_v2/choice-phrases.mjs). Without them the renderer speaks the text.
+const phrase = (kind, conceptId) => `audio/${kind}_${conceptId}.mp3`;
+const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+// The wrong verb is always a clearly different action: a «похожий» setting was
+// removed (owner, 2026-12-21) — its picks were rarely similar and it read as a
+// switch between the two modes. A value still saved in an account is ignored.
+const CHOICE_DISTRACTOR_LEVEL = "easy";
+
+// One random picture per verb per lesson (owner, 2026-12-21): the pictures change
+// from lesson to lesson, so the child meets them all over a few lessons — all of
+// them at once made a 286-task lesson. With repsPerConcept > 1, different pictures.
+function choicePictures(concept, reps) {
+  const cards = shuffle(concept.cards);
+  return Array.from({ length: reps }, (_, i) => cards[i % cards.length]).filter(Boolean);
+}
+
+// «Выбери слово» from two (verbs_v2): the question names both words — «Ест или
+// спит?» — and the buttons stand in the order the words were said. The right
+// word is said first in about half the tasks, so repeating the last word heard
+// is not a way through; the session counts how often the child took the last one.
+function generateChooseWordPairTasks(concepts, params, mode) {
+  const reps = params.repsPerConcept ?? 1;
+  const tasks = [];
+  for (const concept of concepts) {
+    for (const targetCard of choicePictures(concept, reps)) {
+      const pool = concepts.filter((c) => !alsoShows(targetCard, c.conceptId));
+      const [otherId] = selectDistractorConceptIds(concept.conceptId, pool, 1, CHOICE_DISTRACTOR_LEVEL);
+      const other = pool.find((c) => c.conceptId === otherId);
+      if (!other) continue;
+      tasks.push({ concept, other, card: targetCard });
+    }
+  }
+  const order = shuffle(tasks);
+  const targetFirst = balancedFlags(order.length);
+  return order.map(({ concept, other, card }, index) => {
+    const target = { label: concept.primary?.label ?? concept.conceptId, conceptId: concept.conceptId, isTarget: true };
+    const wrong = { label: other.primary?.label ?? other.conceptId, conceptId: other.conceptId, isTarget: false };
+    const options = targetFirst[index] ? [target, wrong] : [wrong, target];
+    const [first, second] = options;
+    return {
+      type: "choose_word_pair",
+      conceptId: concept.conceptId,
+      card,
+      options,
+      targetIndex: targetFirst[index] ? 0 : 1,
+      question: `${capitalize(first.label)} или ${second.label}?`,
+      promptAudio: mode?.choicePhrases ? [phrase("orh", first.conceptId), phrase("ort", second.conceptId)] : null,
+      yesText: `Да, ${target.label}!`,
+      yesAudio: mode?.choicePhrases ? phrase("yes", concept.conceptId) : null,
+      wordText: `${capitalize(target.label)}.`,
+      wordAudio: concept.primary?.audio?.ru ?? null,
+    };
+  });
+}
+
+// «Да / Нет» (verbs_v2): «Ест?» about a picture. «Да» and «нет» about half each,
+// never more than three alike in a row; a «нет» question names another action,
+// clearly different. Feedback names the right action:
+// «Да, ест!» / «Нет, не ест. Пьёт.»
+function generateYesNoChoiceTasks(concepts, params, mode) {
+  const reps = params.repsPerConcept ?? 1;
+  const items = [];
+  for (const concept of concepts) {
+    for (const card of choicePictures(concept, reps)) items.push({ concept, card });
+  }
+  const order = shuffle(items);
+  const yes = balancedFlags(order.length);
+  return order.map(({ concept, card }, index) => {
+    const label = concept.primary?.label ?? concept.conceptId;
+    let asked = concept;
+    if (!yes[index]) {
+      const pool = concepts.filter((c) => !alsoShows(card, c.conceptId));
+      const [otherId] = selectDistractorConceptIds(concept.conceptId, pool, 1, CHOICE_DISTRACTOR_LEVEL);
+      asked = pool.find((c) => c.conceptId === otherId) ?? concept;
+    }
+    const isLabelCorrect = asked === concept;
+    const askedLabel = asked.primary?.label ?? asked.conceptId;
+    const audio = mode?.choicePhrases;
+    return {
+      type: "yes_no_choice",
+      conceptId: concept.conceptId,
+      card,
+      isLabelCorrect,
+      question: `${capitalize(askedLabel)}?`,
+      promptAudio: audio ? [phrase("q", asked.conceptId)] : null,
+      // Shown and said after the answer, right or wrong: what the picture shows.
+      answerText: isLabelCorrect ? `Да, ${label}!` : `Нет, не ${askedLabel}. ${capitalize(label)}.`,
+      answerAudio: audio
+        ? (isLabelCorrect ? [phrase("yes", concept.conceptId)] : [phrase("no", asked.conceptId), concept.primary?.audio?.ru].filter(Boolean))
+        : null,
+    };
+  });
+}
+
 function generateChooseAllTasks(concepts, params) {
   const gridSize   = params.optionCount ?? 6;
   const maxTargets = Math.max(1, Math.floor(gridSize / 2));
@@ -601,11 +721,13 @@ export function generateTasks(modeType, concepts, allCards, rawParams = {}, mode
     case "emotion_situation":      return generateEmotionSituationTasks(displayConcepts, allCards, params);
     case "emotion_control":        return generateEmotionControlTasks(displayConcepts, allCards, params);
     case "question_answer":        return generateIntroTasks(displayConcepts).map((t) => ({ ...t, type: "question_answer" }));
-    case "yes_no":                 return generateYesNoTasks(displayConcepts, params);
+    case "yes_no":                 return mode?.choicePhrases ? generateYesNoChoiceTasks(displayConcepts, params, mode) : generateYesNoTasks(displayConcepts, params);
     case "find_n":                 return generateFindNTasks(displayConcepts, params);
     case "generalisation_probe":   return generateProbeTasks(concepts, params);
     case "offphoto_find_n":        return generateCardTypeFindNTasks(concepts, params, ["pictogram", "illustration", "sculpture"]);
-    case "choose_word_by_picture": return generateChooseWordTasks(displayConcepts, params);
+    case "choose_word_by_picture": return Number(params.optionCount) === 2
+      ? generateChooseWordPairTasks(displayConcepts, params, mode)
+      : generateChooseWordTasks(displayConcepts, params);
     case "choose_all":             return generateChooseAllTasks(displayConcepts, params);
     case "name_gender":            return generateNameGenderTasks(displayConcepts, allCards);
     case "sort_by_attribute":      return generateSortByAttributeTasks(displayConcepts);

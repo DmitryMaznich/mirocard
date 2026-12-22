@@ -21,8 +21,10 @@ import {
   serializeWeekItems,
   setItemIconEverywhere,
   sortByDaypart,
+  setAddedOnce,
+  setOff,
   suggestEmoji,
-  toggleKey,
+  upcomingWeekdayDates,
 } from "@/topics/renderers/daily_orientation/weekPlan.js";
 
 // The weekly plan as rows of the day's big events (owner, 2026-11-23): what
@@ -34,6 +36,14 @@ import {
 // A picture is an emoji, a photo or nothing -- the adult chooses (owner,
 // 2026-11-23). A photo belongs to the item like its emoji does, and the emoji
 // is kept underneath as the picture wherever the photo can't be shown.
+//
+// Once or every week, like an alarm clock (owner, 2026-12-21): «Убрать» asks
+// «Только 22 декабря / Другие дни… / Из всех недель», and «+» adds «Каждую
+// неделю / Только 24 декабря / Другие дни…». A one-off change lives in the
+// shared per-date changes (planChanges.js, the same the wall's pencil and
+// «Изменения на сегодня и завтра» use), shows on the event itself («не будет
+// 29 дек», «только 24 дек») and goes away by itself once its date has passed.
+// Mockup: docs/mockups/daily-orientation-2026-12-21/plan-once-or-series.html.
 
 const WEEKEND = new Set([6, 0]);
 const PHOTO_MAX_SIZE = 768;
@@ -165,12 +175,49 @@ function DaypartPicker({ value, onChange, label }) {
   );
 }
 
-function AddPanel({ dayItems, ownItems, photos, onAdd, onClose }) {
+// The next few such weekdays to pick from: «Другие дни…».
+function DateToggles({ dates, isOn, onToggle, onMark, label }) {
+  const { t, language } = useUiTranslation();
+  const long = new Intl.DateTimeFormat(localeFor(language), { day: "numeric", month: "long" });
+  return (
+    <div className="dos-plan__dates" role="group" aria-label={label}>
+      {dates.map((date) => {
+        const on = isOn(date);
+        return (
+          <button
+            key={getLocalDateKey(date)}
+            type="button"
+            aria-pressed={on}
+            className={`dos-plan__date${on ? " dos-plan__date--on" : ""}`}
+            onClick={() => onToggle(date, !on)}
+          >
+            {long.format(date)}
+            <small>{on ? onMark : relativeDay(date, t)}</small>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function relativeDay(date, t) {
+  const today = new Date();
+  const key = getLocalDateKey(date);
+  if (key === getLocalDateKey(today)) return t("dailyToday.today").toLowerCase();
+  if (key === getLocalDateKey(addCalendarDays(today, 1))) return t("dailyToday.tomorrow").toLowerCase();
+  return "";
+}
+
+function AddPanel({ dayItems, ownItems, photos, dates, canOnce, onAdd, onClose }) {
   const { t } = useUiTranslation();
   const [text, setText] = useState("");
   const [icon, setIcon] = useState(null);
   const [iconTouched, setIconTouched] = useState(false);
   const [photo, setPhoto] = useState(null);
+  // «Каждую неделю» by default: this is the weekly plan; a one-off is a
+  // deliberate switch (owner, 2026-12-21).
+  const [often, setOften] = useState("week");
+  const [picked, setPicked] = useState(() => (dates[0] ? [getLocalDateKey(dates[0])] : []));
   // New events go after the day's last waking part by default.
   const [daypart, setDaypart] = useState(() => [...dayItems].reverse().find((item) => item.daypart !== "night")?.daypart ?? "morning");
   const used = new Set(dayItems.map(planItemKey));
@@ -179,11 +226,18 @@ function AddPanel({ dayItems, ownItems, photos, onAdd, onClose }) {
   // most words then need no extra tap.
   const shownIcon = iconTouched ? icon : suggestEmoji(text)[0] ?? null;
   const known = ownItems.find((item) => planItemKey(item) === planItemKey({ text }));
+  const onceDates = often === "once" ? dates.slice(0, 1) : often === "dates" ? dates.filter((date) => picked.includes(getLocalDateKey(date))) : null;
+  const short = useShortDate();
+
+  function add(item, itemPhoto) {
+    if (onceDates && !onceDates.length) return;
+    onAdd(item, itemPhoto, onceDates);
+  }
 
   function submit(event) {
     event.preventDefault();
     if (!text.trim()) return;
-    onAdd(known ? { ...known, daypart } : { icon: shownIcon, text: text.trim(), daypart }, known ? null : photo);
+    add(known ? { ...known, daypart } : { icon: shownIcon, text: text.trim(), daypart }, known ? null : photo);
     setText("");
     setIcon(null);
     setIconTouched(false);
@@ -193,6 +247,37 @@ function AddPanel({ dayItems, ownItems, photos, onAdd, onClose }) {
   const previewPhoto = known ? photos[planItemKey(known)] : photo;
   return (
     <div className="dos-plan__panel">
+      {canOnce && dates.length > 0 && (
+        <div className="dos-plan__group">
+          <div className="dos-plan__often" role="radiogroup" aria-label={t("dailyPlan.howOften")}>
+            {[
+              ["week", t("dailyPlan.everyWeek")],
+              ["once", t("dailyPlan.onlyOn", { date: short(dates[0]) })],
+              ["dates", t("dailyPlan.otherDays")],
+            ].map(([id, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={often === id} className={often === id ? "is-on" : ""} onClick={() => setOften(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {often === "dates" ? (
+            <DateToggles
+              dates={dates}
+              label={t("dailyPlan.otherDays")}
+              onMark={t("dailyPlan.onceMark")}
+              isOn={(date) => picked.includes(getLocalDateKey(date))}
+              onToggle={(date, on) => {
+                const key = getLocalDateKey(date);
+                setPicked((list) => (on ? [...list, key] : list.filter((other) => other !== key)));
+              }}
+            />
+          ) : (
+            <p className="dos-plan__often-hint">
+              {onceDates ? t("dailyPlan.onceHint", { date: short(onceDates[0]) }) : t("dailyPlan.weekHint")}
+            </p>
+          )}
+        </div>
+      )}
       <div className="dos-plan__group">
         <p className="dos-plan__label">{t("dailyPlan.when")}</p>
         <DaypartPicker value={daypart} onChange={setDaypart} label={t("dailyPlan.when")} />
@@ -202,7 +287,7 @@ function AddPanel({ dayItems, ownItems, photos, onAdd, onClose }) {
           <p className="dos-plan__label">{t("dailyPlan.yours")}</p>
           <div className="dos-plan__chips">
             {available.map((item) => (
-              <button key={planItemKey(item)} type="button" className="dos-plan__chip dos-plan__chip--own" onClick={() => onAdd({ ...item, daypart }, null)}>
+              <button key={planItemKey(item)} type="button" className="dos-plan__chip dos-plan__chip--own" onClick={() => add({ ...item, daypart }, null)}>
                 <ItemPicture item={item} photo={photos[planItemKey(item)]} />
                 {item.text}
               </button>
@@ -242,29 +327,66 @@ function AddPanel({ dayItems, ownItems, photos, onAdd, onClose }) {
   );
 }
 
-export default function WeekPlanEditor({ weeklyPlan, planPhotos, onChange, student = null, kv = accountKv }) {
+// «22 дек.» -- the short form on an event and in the switch.
+function useShortDate() {
+  const { language } = useUiTranslation();
+  const format = new Intl.DateTimeFormat(localeFor(language), { day: "numeric", month: "short" });
+  return (date) => format.format(date);
+}
+
+// «Убрать» -- only the nearest time, some of the next ones, or every week.
+function RemovePanel({ item, dates, offOn, onOnly, onToggleDate, onAllWeeks, onClose }) {
   const { t, language } = useUiTranslation();
-  // «Не будет …» (owner, 2026-11-25): switch an event off for the nearest such
-  // weekday only -- the same shared per-date changes as the wall's pencil and
-  // «Изменения на сегодня и завтра»; «Убрать» takes it out of every week.
+  const [other, setOther] = useState(false);
+  const long = new Intl.DateTimeFormat(localeFor(language), { day: "numeric", month: "long" });
+  const first = getLocalDateKey(dates[0]) === getLocalDateKey(new Date()) ? t("dailyToday.today").toLowerCase() : long.format(dates[0]);
+  return (
+    <div className="dos-plan__panel dos-plan__remove-panel">
+      <p className="dos-plan__label">{t("dailyPlan.removeTitle", { text: item.text })}</p>
+      <button type="button" className="dos-plan__choice dos-plan__choice--main" onClick={onOnly}>
+        {t("dailyPlan.onlyOn", { date: first })}
+        <small>{t("dailyPlan.onlyOnHint")}</small>
+      </button>
+      <button type="button" className="dos-plan__choice" aria-expanded={other} onClick={() => setOther(!other)}>
+        {t("dailyPlan.otherDays")}
+        <small>{t("dailyPlan.otherDaysHint")}</small>
+      </button>
+      {other && (
+        <>
+          <DateToggles dates={dates} label={t("dailyPlan.otherDays")} onMark={t("dailyPlan.offMark")} isOn={offOn} onToggle={onToggleDate} />
+          <button type="button" className="dos-plan__done" onClick={onClose}>{t("dailyPlan.done")}</button>
+        </>
+      )}
+      <button type="button" className="dos-plan__choice dos-plan__choice--danger" onClick={onAllWeeks}>
+        {t("dailyPlan.allWeeks")}
+        <small>{t("dailyPlan.allWeeksHint")}</small>
+      </button>
+      <button type="button" className="dos-plan__link dos-plan__panel-cancel" onClick={onClose}>{t("dailyPlan.cancel")}</button>
+    </div>
+  );
+}
+
+export default function WeekPlanEditor({ weeklyPlan, planPhotos, onChange, student = null, kv = accountKv }) {
+  const { t } = useUiTranslation();
+  const short = useShortDate();
   const today = new Date();
   const { changesFor, updateChanges } = useSharedPlanChanges({
     accountKv: kv,
     studentId: student?.id,
     oldestKey: getLocalDateKey(addCalendarDays(today, -1)),
   });
-  const nextDateOf = (day) => addCalendarDays(today, (day - today.getDay() + 7) % 7);
-  const dateLabel = (date) => (getLocalDateKey(date) === getLocalDateKey(today)
-    ? t("dailyToday.today").toLowerCase()
-    : new Intl.DateTimeFormat(localeFor(language), { day: "numeric", month: "long" }).format(date));
+  // One-off changes need the shared document, so a student.
+  const canOnce = Boolean(student?.id);
   const week = parseWeekItems(weeklyPlan ?? "");
   const photos = parsePlanPhotos(planPhotos);
   const ownItems = collectPlanItems(week, PLAN_WEEK_ORDER);
-  // { day, index } of the tapped event, the day whose «+» panel is open, the
-  // item whose picture is being changed (by key).
+  // The tapped event -- { day, index } for a weekly one, { day, onceKey } for
+  // a one-off; the day whose «+» panel is open; the item whose picture is
+  // being changed (by key); whether the «Убрать» question is open.
   const [selected, setSelected] = useState(null);
   const [addingDay, setAddingDay] = useState(null);
   const [pictureKey, setPictureKey] = useState(null);
+  const [removing, setRemoving] = useState(false);
 
   function save(nextWeek, nextPhotos = photos) {
     onChange({ weeklyPlan: serializeWeekItems(nextWeek), planPhotos: serializePlanPhotos(nextPhotos, nextWeek) });
@@ -272,6 +394,15 @@ export default function WeekPlanEditor({ weeklyPlan, planPhotos, onChange, stude
   function setDay(day, items, nextPhotos) {
     save({ ...week, [day]: items }, nextPhotos);
   }
+  function select(next) {
+    setAddingDay(null);
+    setPictureKey(null);
+    setRemoving(false);
+    setSelected(next);
+  }
+  const isOff = (date, key) => (changesFor(getLocalDateKey(date)).off ?? []).includes(key);
+  const setOffOn = (date, key, off) => updateChanges(getLocalDateKey(date), (changes) => setOff(changes, key, off));
+  const setOnceOn = (date, item, on) => updateChanges(getLocalDateKey(date), (changes) => setAddedOnce(changes, item, on));
 
   function copySource(day) {
     const start = PLAN_WEEK_ORDER.indexOf(day);
@@ -280,6 +411,24 @@ export default function WeekPlanEditor({ weeklyPlan, planPhotos, onChange, stude
       if (week[other].length) return other;
     }
     return null;
+  }
+
+  // The day's one-offs over its next dates, one chip per event.
+  function onceItemsOf(day, items, dates) {
+    if (!canOnce) return [];
+    const weekly = new Set(items.map(planItemKey));
+    const found = [];
+    for (const date of dates) {
+      const changes = changesFor(getLocalDateKey(date));
+      for (const item of changes.added ?? []) {
+        const key = planItemKey(item);
+        if (weekly.has(key) || (changes.off ?? []).includes(key)) continue;
+        let entry = found.find((other) => other.key === key);
+        if (!entry) found.push(entry = { key, item, dates: [] });
+        entry.dates.push(date);
+      }
+    }
+    return found;
   }
 
   return (
@@ -292,10 +441,15 @@ export default function WeekPlanEditor({ weeklyPlan, planPhotos, onChange, stude
       <div className="dos-card dos-plan">
         {PLAN_WEEK_ORDER.map((day) => {
           const items = week[day];
+          const dates = upcomingWeekdayDates(today, day);
+          const onceItems = onceItemsOf(day, items, dates);
           const source = items.length ? null : copySource(day);
-          const sel = selected?.day === day ? selected.index : null;
+          const sel = selected?.day === day && selected.index !== undefined ? selected.index : null;
           const selItem = sel !== null ? items[sel] : null;
           const selKey = selItem ? planItemKey(selItem) : null;
+          const selOnce = selected?.day === day && selected.onceKey ? onceItems.find((entry) => entry.key === selected.onceKey) ?? null : null;
+          const offDatesOf = (key) => (canOnce ? dates.filter((date) => isOff(date, key)) : []);
+          const selOff = selKey ? offDatesOf(selKey) : [];
           return (
             <div key={day} className={`dos-plan__day${WEEKEND.has(day) ? " dos-plan__day--weekend" : ""}`}>
               <div className="dos-plan__head">
@@ -307,22 +461,41 @@ export default function WeekPlanEditor({ weeklyPlan, planPhotos, onChange, stude
                 )}
               </div>
               <ol className="dos-plan__items">
-                {items.map((item, index) => (
-                  <li key={`${index}-${planItemKey(item)}`} className="dos-plan__slot">
+                {items.map((item, index) => {
+                  const off = offDatesOf(planItemKey(item));
+                  return (
+                    <li key={`${index}-${planItemKey(item)}`} className="dos-plan__slot">
+                      <button
+                        type="button"
+                        className={`dos-plan__chip${sel === index ? " dos-plan__chip--on" : ""}${off.length ? " dos-plan__chip--off" : ""}`}
+                        aria-pressed={sel === index}
+                        aria-label={t("dailyPlan.edit", { text: item.text || item.icon })}
+                        onClick={() => select(sel === index ? null : { day, index })}
+                      >
+                        <span className={`dos-plan__chip-part dos-plan__daypart--${item.daypart}`}>{t(`dailyDay.part.${item.daypart}`)}</span>
+                        <ItemPicture item={item} photo={photos[planItemKey(item)]} />
+                        <span className="dos-plan__chip-text">
+                          <span className="dos-plan__chip-name">{item.text}</span>
+                          {off.length > 0 && <span className="dos-plan__chip-note">{t("dailyPlan.offNote", { dates: off.map(short).join(", ") })}</span>}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+                {onceItems.map((entry) => (
+                  <li key={`once-${entry.key}`} className="dos-plan__slot">
                     <button
                       type="button"
-                      className={`dos-plan__chip${sel === index ? " dos-plan__chip--on" : ""}${student && (changesFor(getLocalDateKey(nextDateOf(day))).off ?? []).includes(planItemKey(item)) ? " dos-plan__chip--off" : ""}`}
-                      aria-pressed={sel === index}
-                      aria-label={t("dailyPlan.edit", { text: item.text || item.icon })}
-                      onClick={() => {
-                        setAddingDay(null);
-                        setPictureKey(null);
-                        setSelected(sel === index ? null : { day, index });
-                      }}
+                      className={`dos-plan__chip dos-plan__chip--once${selected?.onceKey === entry.key && selected.day === day ? " dos-plan__chip--on" : ""}`}
+                      aria-pressed={selected?.onceKey === entry.key && selected.day === day}
+                      aria-label={t("dailyPlan.edit", { text: entry.item.text || entry.item.icon })}
+                      onClick={() => select(selOnce?.key === entry.key ? null : { day, onceKey: entry.key })}
                     >
-                      <span className={`dos-plan__chip-part dos-plan__daypart--${item.daypart}`}>{t(`dailyDay.part.${item.daypart}`)}</span>
-                      <ItemPicture item={item} photo={photos[planItemKey(item)]} />
-                      {item.text}
+                      <ItemPicture item={entry.item} photo={photos[entry.key] ?? entry.item.photo ?? null} />
+                      <span className="dos-plan__chip-text">
+                        <span className="dos-plan__chip-name">{entry.item.text}</span>
+                        <span className="dos-plan__chip-note">{t("dailyPlan.onceNote", { dates: entry.dates.map(short).join(", ") })}</span>
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -332,7 +505,7 @@ export default function WeekPlanEditor({ weeklyPlan, planPhotos, onChange, stude
                     className={`dos-plan__plus${addingDay === day ? " dos-plan__plus--on" : ""}`}
                     aria-label={t("dailyPlan.addTo", { day: t(`dailyPlan.day.${day}`) })}
                     aria-expanded={addingDay === day}
-                    onClick={() => { setSelected(null); setPictureKey(null); setAddingDay(addingDay === day ? null : day); }}
+                    onClick={() => { const open = addingDay === day; select(null); setAddingDay(open ? null : day); }}
                   >
                     +
                   </button>
@@ -346,30 +519,44 @@ export default function WeekPlanEditor({ weeklyPlan, planPhotos, onChange, stude
                   <button type="button" disabled={sel === items.length - 1 || items[sel + 1].daypart !== selItem.daypart} onClick={() => { setDay(day, moveItem(items, sel, 1)); setSelected({ day, index: sel + 1 }); }}>
                     {t("dailyPlan.later")}
                   </button>
-                  <button type="button" aria-expanded={pictureKey === selKey} onClick={() => setPictureKey(pictureKey === selKey ? null : selKey)}>
+                  <button type="button" aria-expanded={pictureKey === selKey} onClick={() => { setRemoving(false); setPictureKey(pictureKey === selKey ? null : selKey); }}>
                     {t("dailyPlan.picture")}
                   </button>
-                  <button type="button" className="dos-plan__remove" onClick={() => { setDay(day, items.filter((_, i) => i !== sel)); setSelected(null); setPictureKey(null); }}>
+                  <button
+                    type="button"
+                    className="dos-plan__remove"
+                    aria-expanded={canOnce ? removing : undefined}
+                    onClick={() => {
+                      if (!canOnce) { setDay(day, items.filter((_, i) => i !== sel)); select(null); return; }
+                      setPictureKey(null);
+                      setRemoving(!removing);
+                    }}
+                  >
                     {t("dailyPlan.remove")}
                   </button>
                 </div>
               )}
-              {selItem && student && (() => {
-                const dateKey = getLocalDateKey(nextDateOf(day));
-                const off = (changesFor(dateKey).off ?? []).includes(selKey);
-                const label = dateLabel(nextDateOf(day));
-                return (
-                  <button
-                    type="button"
-                    className={`dos-plan__cancel${off ? " dos-plan__cancel--on" : ""}`}
-                    aria-pressed={off}
-                    onClick={() => updateChanges(dateKey, (changes) => ({ ...changes, off: toggleKey(changes.off, selKey) }))}
-                  >
-                    {t(off ? "dailyPlan.uncancelOn" : "dailyPlan.cancelOn", { date: label })}
-                  </button>
-                );
-              })()}
-              {selItem && (
+              {selItem && selOff.length > 0 && !removing && (
+                <div className="dos-plan__returns">
+                  {selOff.map((date) => (
+                    <button key={getLocalDateKey(date)} type="button" className="dos-plan__cancel dos-plan__cancel--on" onClick={() => setOffOn(date, selKey, false)}>
+                      {t("dailyPlan.uncancelOn", { date: short(date) })}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {selItem && removing && (
+                <RemovePanel
+                  item={selItem}
+                  dates={dates}
+                  offOn={(date) => isOff(date, selKey)}
+                  onOnly={() => { setOffOn(dates[0], selKey, true); select(null); }}
+                  onToggleDate={(date, on) => setOffOn(date, selKey, on)}
+                  onAllWeeks={() => { setDay(day, items.filter((_, i) => i !== sel)); select(null); }}
+                  onClose={() => select(null)}
+                />
+              )}
+              {selItem && !removing && (
                 <DaypartPicker
                   value={selItem.daypart}
                   label={t("dailyPlan.when")}
@@ -401,12 +588,54 @@ export default function WeekPlanEditor({ weeklyPlan, planPhotos, onChange, stude
                   />
                 </div>
               )}
+              {selOnce && (
+                <div className="dos-plan__panel">
+                  <p className="dos-plan__label">{t("dailyPlan.onceTitle", { text: selOnce.item.text })}</p>
+                  <DateToggles
+                    dates={dates}
+                    label={t("dailyPlan.onceTitle", { text: selOnce.item.text })}
+                    onMark={t("dailyPlan.onceMark")}
+                    isOn={(date) => selOnce.dates.some((other) => getLocalDateKey(other) === getLocalDateKey(date))}
+                    onToggle={(date, on) => setOnceOn(date, selOnce.item, on)}
+                  />
+                  <div className="dos-plan__actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const { photo, ...item } = selOnce.item;
+                        for (const date of selOnce.dates) setOnceOn(date, selOnce.item, false);
+                        setDay(day, sortByDaypart([...items, { icon: item.icon ?? null, text: item.text, daypart: item.daypart ?? "day" }]), photo ? { ...photos, [selOnce.key]: photo } : photos);
+                        select(null);
+                      }}
+                    >
+                      {t("dailyPlan.makeWeekly")}
+                    </button>
+                    <button
+                      type="button"
+                      className="dos-plan__remove"
+                      onClick={() => { for (const date of selOnce.dates) setOnceOn(date, selOnce.item, false); select(null); }}
+                    >
+                      {t("dailyPlan.remove")}
+                    </button>
+                  </div>
+                  <button type="button" className="dos-plan__done" onClick={() => select(null)}>{t("dailyPlan.done")}</button>
+                </div>
+              )}
               {addingDay === day && (
                 <AddPanel
                   dayItems={items}
                   ownItems={ownItems}
                   photos={photos}
-                  onAdd={(item, photo) => setDay(day, [...items, item], photo ? { ...photos, [planItemKey(item)]: photo } : photos)}
+                  dates={dates}
+                  canOnce={canOnce}
+                  onAdd={(item, photo, onceDates) => {
+                    if (onceDates) {
+                      const once = { icon: item.icon ?? null, text: item.text, daypart: item.daypart, ...(photo ? { photo } : {}) };
+                      for (const date of onceDates) setOnceOn(date, once, true);
+                      return;
+                    }
+                    setDay(day, [...items, item], photo ? { ...photos, [planItemKey(item)]: photo } : photos);
+                  }}
                   onClose={() => setAddingDay(null)}
                 />
               )}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>«Сегодня» — один раз или каждую неделю (макет)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,sans-serif;background:#d9d4cb;color:#173b44;padding:24px}
+.row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.col{width:390px}
+.cap{font-weight:900;font-size:16px;margin:0 4px 4px}
+.capn{font-size:13px;color:#4f6669;margin:0 4px 10px;line-height:1.35;min-height:52px}
+.phone{width:390px;height:760px;background:#f6f3ee;overflow:hidden;position:relative;padding:14px 12px;border-radius:28px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+h2{font-size:19px;font-weight:900;padding:0 4px}
+.hint{font-size:13px;color:#6b8285;padding:2px 4px 10px;line-height:1.35}
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.day{padding:10px 12px;border-top:1px solid #eef0ef}
+.day:first-child{border-top:0}
+.dn{font-weight:900;font-size:15px;margin-bottom:7px}
+.we .dn{color:#b8532f}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:flex;align-items:center;gap:5px;background:#f4efe6;border-radius:12px;padding:5px 10px 5px 7px;font-weight:800;font-size:14px;position:relative}
+.chip b{font-size:20px}
+.chip.sel{outline:3px solid #4a9b8f;background:#fff}
+.chip .note{display:block;font-size:11px;font-weight:900;line-height:1.1}
+.chip.off{background:#fff;border:2px dashed #e3b3a8;color:#9a6a5f}
+.chip.off .t{text-decoration:line-through}
+.chip.off .note{color:#b42318}
+.chip.once{background:#eaf3ff;border:2px dashed #8fb3e0}
+.chip.once .note{color:#2f6db3}
+.arrow{color:#c7ab84;font-weight:900}
+.add{width:36px;height:34px;border-radius:12px;border:2px dashed #b9c7c5;color:#6b8285;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}
+.menu{display:flex;gap:6px;margin-top:8px}
+.menu span{flex:1;text-align:center;font-size:13px;font-weight:800;background:#eef4f3;border-radius:10px;padding:7px 0}
+.menu span.del{background:#fdecec;color:#b42318}
+.dim{position:absolute;inset:0;background:rgba(20,30,30,.3)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:12px 14px 22px}
+.grab{width:44px;height:5px;border-radius:3px;background:#d6dcdb;margin:0 auto 10px}
+.sh{font-weight:900;font-size:18px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sh b{font-size:26px}
+.opt{display:block;width:100%;text-align:left;border:2px solid #dfe5e4;border-radius:16px;padding:12px 14px;margin-bottom:8px;font-weight:900;font-size:16px;background:#fff}
+.opt small{display:block;font-weight:700;font-size:12.5px;color:#6b8285;margin-top:2px}
+.opt.main{border-color:#4a9b8f;background:#e7f4ef}
+.opt.danger{color:#b42318}
+.opt.open{border-color:#4a9b8f}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 10px}
+.dt{border:2px solid #dfe5e4;border-radius:14px;padding:9px 8px;text-align:center;font-weight:900;font-size:15px}
+.dt small{display:block;font-weight:700;font-size:11.5px;color:#6b8285}
+.dt.on{border-color:#b42318;background:#fdecec;color:#b42318}
+.dt.on small{color:#b42318}
+.dt.add-on{border-color:#2f6db3;background:#eaf3ff;color:#2f6db3}
+.dt.add-on small{color:#2f6db3}
+.go{display:block;text-align:center;background:#4a9b8f;color:#fff;font-weight:900;border-radius:14px;padding:12px;font-size:16px}
+.cancel{display:block;text-align:center;color:#6b8285;font-weight:800;font-size:14px;margin-top:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:#eef1f0;border-radius:14px;padding:3px;gap:3px;margin-bottom:6px}
+.seg span{text-align:center;font-weight:900;font-size:13px;padding:8px 2px;border-radius:11px;color:#4f6669}
+.seg span.on{background:#fff;color:#173b44;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seghint{font-size:12.5px;color:#6b8285;font-weight:700;margin:0 2px 10px}
+.sub{font-size:12px;font-weight:800;color:#6b8285;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.it{background:#f6f3ee;border-radius:14px;padding:7px 2px;text-align:center;font-weight:800;font-size:12px}
+.it b{display:block;font-size:28px;line-height:1.2}
+.it.mine{background:#e7f4ef}
+.pop{position:absolute;left:12px;right:12px;top:300px;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px}
+</style></head><body>
+<div class="row" id="row"></div>
+<script>
+// Today: Monday 21 December 2026.
+const I={sch:['🏫','Школа'],sp:['👟','Спорт'],zn:['📚','Занимаемся'],sl:['🛏️','Спать'],pr:['🚶','Прогулка'],bs:['🏊','Бассейн'],lg:['🗣️','Логопед'],ba:['👵','Бабушка']};
+function chip(k,opt={}){const [e,t]=I[k];const cls=['chip',opt.sel&&'sel',opt.off&&'off',opt.once&&'once'].filter(Boolean).join(' ');
+ const note=opt.off?`<span class="note">не будет ${opt.off}</span>`:opt.once?`<span class="note">только ${opt.once}</span>`:'';
+ return `<span class="${cls}"><b>${e}</b><span><span class="t">${t}</span>${note}</span></span>`;}
+function week(o={}){
+ const d=[
+  ['Понедельник',['sch','sp','zn','sl']],
+  ['Вторник',['sch','sp','zn','sl']],
+  ['Среда',['sch','zn','sl']],
+  ['Четверг',['sch','sp','zn','sl']],
+  ['Пятница',['sch','zn','sl']],
+  ['Суббота',['pr','bs','sl'],'we'],
+  ['Воскресенье',['pr','sl'],'we']];
+ return `<h2>План на неделю</h2><div class="hint">Дела каждой недели. Разовые изменения видны прямо на плашке.</div><div class="card">${d.map(([n,its,we],di)=>{
+  let chips=its.map((k,i)=>chip(k,(o.chip&&o.chip[di]&&o.chip[di][i])||{}));
+  if(o.extra&&o.extra[di]) chips.splice(o.extra[di].at,0,chip(o.extra[di].k,{once:o.extra[di].once}));
+  return `<div class="day${we?' we':''}"><div class="dn">${n}</div><div class="chips">${chips.join('<span class="arrow">›</span>')}<span class="add">+</span></div>${o.menu===di?'<div class="menu"><span>← Раньше</span><span>Позже →</span><span>Картинка</span><span class="del">Убрать</span></div>':''}</div>`}).join('')}</div>`;}
+const frames=[
+ ['1. Нажали на дело','Как сейчас: под днём — действия. Отдельной кнопки «Не будет …» больше нет: всё через «Убрать».',
+  week({menu:1,chip:{1:{1:{sel:true}}}})],
+ ['2. «Убрать» — вопрос, как в будильнике','Первым — самый частый случай: только ближайший раз. Дело вернётся само со следующей недели.',
+  week({menu:1,chip:{1:{1:{sel:true}}}})+`<div class="dim"></div><div class="sheet"><div class="grab"></div>
+  <div class="sh"><b>👟</b>Убрать спорт во вторник</div>
+  <span class="opt main">Только 22 декабря<small>В другие вторники спорт будет</small></span>
+  <span class="opt">Другие дни…<small>Выбрать, какие вторники</small></span>
+  <span class="opt danger">Из всех недель<small>Убрать из плана насовсем</small></span>
+  <span class="cancel">Отмена</span></div>`],
+ ['3. «Другие дни…»','Ближайшие 4 вторника, можно отметить несколько — например, на каникулы.',
+  week({menu:1,chip:{1:{1:{sel:true}}}})+`<div class="dim"></div><div class="sheet"><div class="grab"></div>
+  <div class="sh"><b>👟</b>Спорта не будет</div>
+  <div class="dates"><span class="dt">22 декабря<small>завтра</small></span><span class="dt on">29 декабря<small>не будет</small></span><span class="dt on">5 января<small>не будет</small></span><span class="dt">12 января<small>вторник</small></span></div>
+  <span class="go">Готово</span><span class="cancel">Отмена</span></div>`],
+ ['4. Отменённое видно в плане','Плашка зачёркнута, под ней — когда не будет. Нажали → «Вернуть 29 декабря». Прошедшая дата исчезает сама.',
+  week({chip:{1:{1:{off:'29 дек, 5 янв'}}}})],
+ ['5. «+» — тот же выбор при добавлении','В недельном плане по умолчанию «Каждую неделю». Переключили на «Только 24 декабря» — и выбрали дело.',
+  week({})+`<div class="dim"></div><div class="sheet"><div class="grab"></div>
+  <div class="sh">Добавить в четверг</div>
+  <div class="seg"><span>Каждую неделю</span><span class="on">Только 24 дек</span><span>Другие дни…</span></div>
+  <div class="seghint">Дело будет только в четверг, 24 декабря</div>
+  <div class="sub">Ваши дела</div><div class="grid">${['sch','sp','zn','sl','pr','bs'].map(k=>`<div class="it mine"><b>${I[k][0]}</b>${I[k][1]}</div>`).join('')}</div>
+  <div class="sub">Ещё</div><div class="grid">${[['🗣️','Логопед'],['👵','Бабушка'],['🩺','Врач'],['🎉','Гости']].map(i=>`<div class="it"><b>${i[0]}</b>${i[1]}</div>`).join('')}</div></div>`],
+ ['6. Разовое дело в плане','Синяя пунктирная плашка «только 24 дек». После этого дня исчезает сама.',
+  week({extra:{3:{at:3,k:'ba',once:'24 дек'}}})],
+];
+row.innerHTML=frames.map(([c,n,h])=>`<div class="col"><div class="cap">${c}</div><div class="capn">${n}</div><div class="phone">${h}</div></div>`).join('');
+</script></body></html>

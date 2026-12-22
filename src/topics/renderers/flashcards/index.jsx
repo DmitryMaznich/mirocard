@@ -6,6 +6,7 @@ import { useTopicFile } from "@/shared/hooks/useTopicFile";
 import { useSpeech } from "@/shared/hooks/useSpeech";
 import { getTopicTitle } from "@/shared/utils/format";
 import Diktor from "@/shared/components/Diktor.jsx";
+import { ChooseWordPairTask, YesNoChoiceTask } from "./ChoiceTasks.jsx";
 
 function getTaskAudioPath(task) {
   if (task?.card?.audio?.ru) return task.card.audio.ru;
@@ -824,13 +825,15 @@ const TASK_RENDERERS = {
   emotion_situation:      EmotionSituationTask,
   emotion_control:        EmotionControlTask,
   choose_word_by_picture: ChooseWordTask,
+  choose_word_pair:       ChooseWordPairTask,
+  yes_no_choice:          YesNoChoiceTask,
   choose_all:             ChooseAllTask,
   generalisation_probe:   FindNTask,
   offphoto_find_n:        FindNTask,
   sort_by_attribute:      SortByAttributeTask,
 };
 
-export default function FlashcardsRenderer({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, isTopicAudioPlaying, onCorrect, onIncorrect, onStreakReset, onAdvance, onQualityAnswer, onCardShown, onTap, onQuality, sessionStatus, interactionDisabled, rewardAttemptBlocked, onFinishWardrobe, tapToAdvance }) {
+export default function FlashcardsRenderer({ task, mode, sessionParams, topicId, soundEnabled, playTopicFile, playTopicFiles, isTopicAudioPlaying, onCorrect, onIncorrect, onStreakReset, onAdvance, onQualityAnswer, onCardShown, onTap, onQuality, sessionStatus, interactionDisabled, rewardAttemptBlocked, onFinishWardrobe, tapToAdvance }) {
   if (task?.type === CLOTHES_SORT) {
     return <ClothesSortTask task={task} topicId={topicId} sessionStatus={sessionStatus}
       interactionDisabled={interactionDisabled} rewardAttemptBlocked={rewardAttemptBlocked}
@@ -850,6 +853,7 @@ export default function FlashcardsRenderer({ task, mode, sessionParams, topicId,
       topicId={topicId}
       soundEnabled={soundEnabled}
       playTopicFile={playTopicFile}
+      playTopicFiles={playTopicFiles}
       isTopicAudioPlaying={isTopicAudioPlaying}
       onCorrect={onCorrect}
       onIncorrect={onIncorrect}

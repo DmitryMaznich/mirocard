@@ -669,3 +669,18 @@ describe("generateTasks — card.alsoShows", () => {
     }
   });
 });
+
+describe("balancedFlags", () => {
+  it("is half and half with no run longer than three", async () => {
+    const { balancedFlags } = await import("./engine.js");
+    for (let t = 0; t < 300; t++) {
+      const flags = balancedFlags(20);
+      expect(flags.filter(Boolean)).toHaveLength(10);
+      let run = 1;
+      for (let i = 1; i < flags.length; i++) {
+        run = flags[i] === flags[i - 1] ? run + 1 : 1;
+        expect(run).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+});

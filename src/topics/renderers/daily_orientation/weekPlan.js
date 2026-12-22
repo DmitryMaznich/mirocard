@@ -293,12 +293,38 @@ export function buildDayPlan({ templateItems = [], events = [], changes = {}, ph
         text: item.text,
         icon: item.icon ?? null,
         daypart: PLAN_DAYPARTS.includes(item.daypart) ? item.daypart : "day",
-        photo: photos[planItemKey(item)] ?? null,
+        // A one-off event's own photo travels with it: planPhotos only keeps
+        // the weekly events' pictures.
+        photo: photos[planItemKey(item)] ?? (typeof item.photo === "string" ? item.photo : null),
         added: true,
       }))
       .filter((item) => !off.has(item.key)),
   ].filter((item) => !base.some((other) => other.key === item.key));
   return sortByDaypart([...base, ...extra]).map((item) => ({ ...item, cancelled: off.has(item.key) }));
+}
+
+// The next `count` dates that fall on `weekday` (0 = Sunday), today first if
+// it is one: the dates «Только …» / «Другие дни…» offer (owner, 2026-12-21).
+export function upcomingWeekdayDates(today, weekday, count = 4) {
+  const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() + ((weekday - today.getDay() + 7) % 7));
+  return Array.from({ length: count }, (_, index) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + index * 7));
+}
+
+// What one date's changes become when an event is switched off / on for it,
+// or added for it only. A one-off event switched off is simply dropped.
+export function setOff(changes, key, off) {
+  const list = (changes.off ?? []).filter((other) => other !== key);
+  return { ...changes, off: off ? [...list, key] : list };
+}
+
+export function setAddedOnce(changes, item, on) {
+  const key = planItemKey(item);
+  const added = (changes.added ?? []).filter((other) => planItemKey(other) !== key);
+  return {
+    ...changes,
+    off: (changes.off ?? []).filter((other) => other !== key),
+    added: on ? [...added, item] : added,
+  };
 }
 
 export function toggleKey(list, key) {
