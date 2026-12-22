@@ -1,3 +1,4 @@
+import { createTrainSound, setupTrain } from './train.js';
 import { createCarHorn } from './hornSound.js';
 import { createCatMeow } from './meowSound.js';
 import { createPlaneEngineSound } from './planeSound.js';
@@ -22,7 +23,8 @@ export function createDrawingFinale(svg, lesson, options = {}) {
   const horn = lesson.finale?.type === 'car-drive' ? options.horn ?? createCarHorn() : null;
   const meow = lesson.finale?.type === 'cat' ? options.meow ?? createCatMeow() : null;
   const helicopter = lesson.finale?.type === 'helicopter-takeoff';
-  const engineSound = helicopter || lesson.finale?.type === 'plane-takeoff'
+  const isTrain = lesson.finale?.type === "steam-train";
+  const engineSound = isTrain ? options.engineSound ?? createTrainSound() : helicopter || lesson.finale?.type === 'plane-takeoff'
     ? options.engineSound ?? createPlaneEngineSound({ helicopter }) : null;
   function stop() {
     if (frame !== null) cancelAnimationFrame(frame);
@@ -1066,6 +1068,21 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
+    if (isTrain) {
+      const scene = setupTrain(svg);
+      if (!scene) return false;
+      cleanup = scene.restore;
+      engineSound.play();
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.max(0, (now-start)/1000);
+        if (t >= config.duration) return stop();
+        scene.draw(t);
+        frame = requestAnimationFrame(tick);
+      }
+      tick(start);
+      return true;
+    }
     if (helicopter) return playHelicopter(config);
     if (config?.type === 'plane-takeoff') return playPlane(config);
     if (config?.type === 'elephant-play') return playElephant(config);

@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.63.0",
+    "version": "0.64.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -916,6 +916,14 @@
       "label": "Жёлтый вертолёт",
       "image": "media/yellow_helicopter.svg",
       "lessonFile": "lessons/yellow_helicopter.json"
+    },
+    {
+      "id": "green_steam_train",
+      "conceptId": "green_steam_train",
+      "primary": true,
+      "label": "Зелёный паровозик",
+      "image": "media/green_steam_train.svg",
+      "lessonFile": "lessons/green_steam_train.json"
     },
     {
       "id": "first_lines:short_line",

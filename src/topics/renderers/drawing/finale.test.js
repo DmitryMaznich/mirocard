@@ -770,3 +770,22 @@ it('flies rotor colour and outline together, restoring all layers on replay and 
   expect(engineSound.play).toHaveBeenCalledTimes(2);
   expect(queue.size).toBe(0);
 });
+
+it('keeps rails still and restores the train after a full run or interruption', () => {
+  controller.dispose();
+  svg.innerHTML = '<g data-layer="drawing"><path data-finish-part="steam"/><path data-finish-part="steam"/><path data-finish-part="wheel-0"/><path data-finish-part="track"/></g>';
+  const before = svg.innerHTML;
+  const engineSound = { play:vi.fn(), stop:vi.fn(), dispose:vi.fn(), setEnabled:vi.fn() };
+  controller = createDrawingFinale(svg, { finale:{type:'steam-train',duration:8} }, { engineSound });
+  expect(controller.play()).toBe(true);
+  advance(3000);
+  expect(svg.querySelector('[data-finish-part="track"]').closest('[transform]')).toBeNull();
+  expect(svg.querySelector('[data-finish-part="wheel-0"]').parentNode.getAttribute('transform')).toMatch(/^rotate\(-/);
+  controller.stop();
+  expect(svg.innerHTML).toBe(before);
+  controller.play();
+  advance(8100);
+  expect(engineSound.play).toHaveBeenCalledTimes(2);
+  expect(queue.size).toBe(0);
+  expect(svg.innerHTML).toBe(before);
+});
