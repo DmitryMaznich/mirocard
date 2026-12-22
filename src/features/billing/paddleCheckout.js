@@ -61,6 +61,31 @@ export function closePaddleCheckout() {
   currentHandler = null;
 }
 
+// Live checkouts open on www.mironium.com/pay (landing/pay.html), not as an
+// overlay inside the app: Paddle approved mironium.com as a checkout domain
+// but not app.mironium.com (2026-12-22, the review sees only the sign-in
+// form). Sandbox approves every domain, so it keeps the in-app overlay.
+// Once app.mironium.com is approved, return false here to go back to it.
+export const HOSTED_CHECKOUT_URL = "https://www.mironium.com/pay";
+
+export function checkoutOpensOnSite(environment) {
+  return environment === "production";
+}
+
+// The page reads the transaction, the client token (public by design) and the
+// language from the query; after paying, its button leads back to the app's
+// subscription screen (?plan= opens it, see App.jsx).
+export function hostedCheckoutUrl({ transactionId, clientToken, uiLanguage, plan, appUrl = window.location.origin }) {
+  const params = new URLSearchParams({ txn: transactionId, lang: uiLanguage || "ru" });
+  if (clientToken) params.set("token", clientToken);
+  params.set("back", plan ? `${appUrl}/?plan=${encodeURIComponent(plan)}` : `${appUrl}/`);
+  return `${HOSTED_CHECKOUT_URL}?${params.toString()}`;
+}
+
+export function goToHostedCheckout(url) {
+  window.location.assign(url);
+}
+
 // Test hook: forget the loaded/initialized state between tests.
 export function resetPaddleForTests() {
   loading = null;

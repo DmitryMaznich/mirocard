@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { openPaddleCheckout, paddleLocale, resetPaddleForTests } from "./paddleCheckout";
+import { openPaddleCheckout, paddleLocale, resetPaddleForTests, checkoutOpensOnSite, hostedCheckoutUrl } from "./paddleCheckout";
 
 describe("paddleCheckout", () => {
   afterEach(() => { delete window.Paddle; resetPaddleForTests(); });
@@ -26,5 +26,16 @@ describe("paddleCheckout", () => {
     Paddle.Initialize.mock.calls[0][0].eventCallback({ name: "checkout.completed" });
     expect(second).toHaveBeenCalledWith({ name: "checkout.completed" });
     expect(first).not.toHaveBeenCalled();
+  });
+
+  it("opens live checkouts on www.mironium.com/pay, sandbox ones in the app", () => {
+    expect(checkoutOpensOnSite("production")).toBe(true);
+    expect(checkoutOpensOnSite("sandbox")).toBe(false);
+    const url = new URL(hostedCheckoutUrl({ transactionId: "txn_9", clientToken: "live_tok", uiLanguage: "sl", plan: "annual", appUrl: "https://app.mironium.com" }));
+    expect(url.origin + url.pathname).toBe("https://www.mironium.com/pay");
+    expect(url.searchParams.get("txn")).toBe("txn_9");
+    expect(url.searchParams.get("token")).toBe("live_tok");
+    expect(url.searchParams.get("lang")).toBe("sl");
+    expect(url.searchParams.get("back")).toBe("https://app.mironium.com/?plan=annual");
   });
 });

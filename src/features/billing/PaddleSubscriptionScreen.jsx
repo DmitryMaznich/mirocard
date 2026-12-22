@@ -5,7 +5,7 @@ import { subscriptionBackScreen } from "./entitlement";
 import { api } from "@/core/api";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
 import { getPlanLabel, formatPeriodEnd, daysLeft, isUnlimitedPlan } from "./planLabels";
-import { openPaddleCheckout, closePaddleCheckout } from "./paddleCheckout";
+import { openPaddleCheckout, closePaddleCheckout, checkoutOpensOnSite, hostedCheckoutUrl, goToHostedCheckout } from "./paddleCheckout";
 import { legalLanguageFor } from "../../../shared/ui-languages.mjs";
 
 const SUPPORT_EMAIL = "hello@mironium.com";
@@ -121,6 +121,12 @@ export default function PaddleSubscriptionScreen() {
         plan: planId, consents: { termsAccepted: true }, locale: legalLanguage,
       });
       setCheckout(null, result.orderId);
+      if (checkoutOpensOnSite(result.environment)) {
+        goToHostedCheckout(hostedCheckoutUrl({
+          transactionId: result.transactionId, clientToken: result.clientToken, uiLanguage: language, plan: planId,
+        }));
+        return;
+      }
       await openPaddleCheckout({
         clientToken: result.clientToken,
         environment: result.environment,

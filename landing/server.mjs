@@ -62,7 +62,9 @@ createServer(async (req, res) => {
     res.end();
     return;
   }
-  const relative = normalize(urlPath === '/' ? '/index.html' : urlPath).replace(/^(\.\.(\/|\\|$))+/, '');
+  // /pay is the payment page Paddle's default payment link points at (pay.html).
+  const pagePath = urlPath === '/' ? '/index.html' : urlPath === '/pay' ? '/pay.html' : urlPath;
+  const relative = normalize(pagePath).replace(/^(\.\.(\/|\\|$))+/, '');
   const filePath = join(ROOT, relative);
 
   const isInsideRoot = filePath.startsWith(ROOT + sep);

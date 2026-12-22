@@ -6,10 +6,13 @@ import * as apiModule from "@/core/api";
 import SubscriptionScreen from "./SubscriptionScreen.jsx";
 import { subscriptionView } from "./PaddleSubscriptionScreen.jsx";
 
-const paddle = vi.hoisted(() => ({ open: vi.fn(), close: vi.fn() }));
+const paddle = vi.hoisted(() => ({ open: vi.fn(), close: vi.fn(), goTo: vi.fn() }));
 vi.mock("./paddleCheckout", () => ({
   openPaddleCheckout: (...args) => paddle.open(...args),
   closePaddleCheckout: (...args) => paddle.close(...args),
+  checkoutOpensOnSite: (environment) => environment === "production",
+  hostedCheckoutUrl: ({ transactionId }) => `https://www.mironium.com/pay?txn=${transactionId}`,
+  goToHostedCheckout: (...args) => paddle.goTo(...args),
 }));
 
 const PREVIEW = { id: "a1", email: "parent@example.test", featureFlags: ["billing_preview"] };
@@ -61,6 +64,7 @@ describe("PaddleSubscriptionScreen", () => {
     setScreen = vi.fn();
     paddle.open.mockReset();
     paddle.close.mockReset();
+    paddle.goTo.mockReset();
     useAppStore.setState({ account: PREVIEW, subscription: null, pendingCheckoutPlan: null, setScreen });
   });
 
@@ -194,5 +198,17 @@ describe("PaddleSubscriptionScreen", () => {
     expect(container.querySelector(".subscription-status--warn")).not.toBe(null);
     expect(container.textContent).toContain("Не удалось списать оплату");
     expect(container.querySelector(".subscription-cta").textContent).toBe("Обновить карту");
+  });
+
+  it("sends a live checkout to the payment page on www.mironium.com", async () => {
+    mockApi({
+      paddleStatus: { enabled: true, environment: "production" },
+      post: { "/billing/paddle/checkout": () => ({ orderId: "o", transactionId: "txn_live", clientToken: "live_tok", environment: "production" }) },
+    });
+    await mount();
+    act(() => container.querySelector(".subscription-consent input").click());
+    await act(async () => container.querySelector(".subscription-cta").click());
+    expect(paddle.goTo).toHaveBeenCalledWith("https://www.mironium.com/pay?txn=txn_live");
+    expect(paddle.open).not.toHaveBeenCalled();
   });
 });

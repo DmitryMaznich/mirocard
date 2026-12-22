@@ -108,6 +108,18 @@
   В день запуска: перенести значения в `PADDLE_API_KEY` / `PADDLE_CLIENT_TOKEN` / `PADDLE_WEBHOOK_SECRET`, поставить
   `PADDLE_ENV=production`, шесть `PADDLE_PRICE_*` из таблицы ниже, затем `LEGAL_DOCS_VERSION` и `PAYWALL_ENFORCED=1`.
 
+## 2026-12-22: оплата открывается на www.mironium.com/pay
+
+app.mironium.com Paddle отклонил дважды (последний раз в 13:50 UTC, уже после публичного блока в
+1.1.403): автоматическая проверка видит заставку и форму входа. Решение владельца — не ждать:
+боевая оплата (`environment === "production"`) уходит со страницы подписки на
+`https://www.mironium.com/pay` (`landing/pay.html`, `checkoutOpensOnSite` / `hostedCheckoutUrl`
+в `src/features/billing/paddleCheckout.js`); песочница по-прежнему открывает окно поверх
+приложения. «Default payment link» в Paddle = `https://www.mironium.com/pay` (установлен
+2026-12-22). Возврат: кнопка «Вернуться в Mironium» → `app.mironium.com/?plan=<план>` открывает
+экран подписки, он сам перечитывает статус. Владелец параллельно пишет в поддержку Paddle; если
+app.mironium.com одобрят — `checkoutOpensOnSite` вернуть `false` и ссылку оплаты сменить обратно.
+
 ## Шаг 0. Решить, кто продавец (до боевого аккаунта)
 
 Боевой аккаунт Paddle регистрируется на конкретное лицо: договор, проверка документов, выплаты на его IBAN.

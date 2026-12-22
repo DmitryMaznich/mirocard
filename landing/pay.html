@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mironium — оплата</title>
+<!--
+  Payment page for app.mironium.com (docs/paddle-registration.md, 2026-12-22).
+  Paddle approved mironium.com as a checkout domain, not app.mironium.com, so the
+  app sends live checkouts here: ?txn=<transaction>&token=<client token>&lang=&back=.
+  Paddle's own e-mails (payment method update etc.) link here with ?_ptxn=, which
+  Paddle.js opens by itself. The only page of the landing that loads a third-party
+  script (Paddle.js); index.html stays free of them.
+-->
+<style>
+  html, body { margin: 0; min-height: 100%; background: #eef1ef; }
+  body { font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #23302c;
+    padding: calc(32px + env(safe-area-inset-top, 0px)) 20px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  main { max-width: 460px; margin: 0 auto; text-align: center; }
+  .brand { font-weight: 800; font-size: 26px; letter-spacing: .3px; color: #1f3d38; margin: 0 0 28px; }
+  h1 { font-size: 22px; margin: 0 0 10px; }
+  p { margin: 0 0 18px; color: #4b5b57; }
+  .btn { display: inline-block; min-width: 220px; padding: 14px 22px; border-radius: 14px; border: 0;
+    background: #4a9b8f; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .btn--quiet { background: transparent; color: #2a6b60; text-decoration: underline; min-width: 0; padding: 8px; }
+  .state { display: none; }
+  body[data-state="loading"] .state--loading,
+  body[data-state="done"] .state--done,
+  body[data-state="closed"] .state--closed,
+  body[data-state="error"] .state--error { display: block; }
+  .stack { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .small { font-size: 14px; color: #6b7573; }
+</style>
+</head>
+<body data-state="loading">
+<main>
+  <p class="brand">Mironium</p>
+
+  <section class="state state--loading">
+    <h1 data-t="loadingTitle">Открываем оплату…</h1>
+    <p data-t="loadingText">Окно оплаты Paddle появится через несколько секунд.</p>
+  </section>
+
+  <section class="state state--done">
+    <h1 data-t="doneTitle">Оплата прошла</h1>
+    <p data-t="doneText">Спасибо! Вернитесь в приложение — подписка появится там через несколько секунд.</p>
+    <div class="stack">
+      <a class="btn" data-back data-t="back" href="https://app.mironium.com/">Вернуться в Mironium</a>
+      <p class="small" data-t="closeHint">Если оплата открылась поверх приложения, просто закройте это окно.</p>
+    </div>
+  </section>
+
+  <section class="state state--closed">
+    <h1 data-t="closedTitle">Оплата не завершена</h1>
+    <p data-t="closedText">Деньги не списаны. Можно открыть окно оплаты снова или вернуться в приложение.</p>
+    <div class="stack">
+      <button class="btn" type="button" id="reopen" data-t="reopen">Открыть оплату снова</button>
+      <a class="btn btn--quiet" data-back data-t="back" href="https://app.mironium.com/">Вернуться в Mironium</a>
+    </div>
+  </section>
+
+  <section class="state state--error">
+    <h1 data-t="errorTitle">Не удалось открыть оплату</h1>
+    <p data-t="errorText">Проверьте интернет и попробуйте ещё раз из приложения. Если не получается — напишите нам: hello@mironium.com.</p>
+    <div class="stack">
+      <a class="btn" data-back data-t="back" href="https://app.mironium.com/">Вернуться в Mironium</a>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  // Public client-side token of the live Paddle account (not a secret). The app
+  // passes its own in ?token=; this one serves Paddle's e-mail links (?_ptxn=).
+  var LIVE_CLIENT_TOKEN = "live_95f1db84c2bc9a6a411e69a6654";
+  var APP_ORIGIN = "https://app.mironium.com";
+
+  var TEXT = {
+    ru: {
+      title: "Mironium — оплата",
+      loadingTitle: "Открываем оплату…", loadingText: "Окно оплаты Paddle появится через несколько секунд.",
+      doneTitle: "Оплата прошла", doneText: "Спасибо! Вернитесь в приложение — подписка появится там через несколько секунд.",
+      back: "Вернуться в Mironium", closeHint: "Если оплата открылась поверх приложения, просто закройте это окно.",
+      closedTitle: "Оплата не завершена", closedText: "Деньги не списаны. Можно открыть окно оплаты снова или вернуться в приложение.",
+      reopen: "Открыть оплату снова",
+      errorTitle: "Не удалось открыть оплату", errorText: "Проверьте интернет и попробуйте ещё раз из приложения. Если не получается — напишите нам: hello@mironium.com."
+    },
+    sl: {
+      title: "Mironium — plačilo",
+      loadingTitle: "Odpiramo plačilo …", loadingText: "Okno za plačilo Paddle se bo odprlo v nekaj sekundah.",
+      doneTitle: "Plačilo je uspelo", doneText: "Hvala! Vrnite se v aplikacijo — naročnina bo tam vidna v nekaj sekundah.",
+      back: "Nazaj v Mironium", closeHint: "Če se je plačilo odprlo nad aplikacijo, to okno preprosto zaprite.",
+      closedTitle: "Plačilo ni dokončano", closedText: "Denar ni bil bremenjen. Okno za plačilo lahko odprete znova ali se vrnete v aplikacijo.",
+      reopen: "Znova odpri plačilo",
+      errorTitle: "Plačila ni bilo mogoče odpreti", errorText: "Preverite internetno povezavo in poskusite znova iz aplikacije. Če ne gre, nam pišite: hello@mironium.com."
+    },
+    en: {
+      title: "Mironium — payment",
+      loadingTitle: "Opening checkout…", loadingText: "The Paddle checkout will appear in a few seconds.",
+      doneTitle: "Payment complete", doneText: "Thank you! Go back to the app — your subscription will show there in a few seconds.",
+      back: "Back to Mironium", closeHint: "If the checkout opened on top of the app, just close this window.",
+      closedTitle: "Payment not completed", closedText: "You have not been charged. You can open the checkout again or go back to the app.",
+      reopen: "Open checkout again",
+      errorTitle: "Couldn't open the checkout", errorText: "Check your connection and try again from the app. If it still fails, write to us: hello@mironium.com."
+    }
+  };
+
+  var q = new URLSearchParams(location.search);
+  var lang = TEXT[q.get("lang")] ? q.get("lang") : "ru";
+  var t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t[el.getAttribute("data-t")]; });
+
+  // Only ever lead back into the app itself (no open redirect).
+  var back = APP_ORIGIN + "/";
+  try {
+    var asked = new URL(q.get("back") || "", APP_ORIGIN);
+    if (asked.origin === APP_ORIGIN) back = asked.href;
+  } catch (e) { /* keep the default */ }
+  document.querySelectorAll("[data-back]").forEach(function (a) { a.href = back; });
+
+  var txn = q.get("txn");
+  var fromPaddleEmail = !txn && q.get("_ptxn");
+  var reopenTxn = txn || q.get("_ptxn");
+  var token = q.get("token") || LIVE_CLIENT_TOKEN;
+  var completed = false;
+
+  function setState(name) { document.body.setAttribute("data-state", name); }
+
+  function open() {
+    setState("loading");
+    window.Paddle.Checkout.open({
+      transactionId: reopenTxn,
+      settings: { displayMode: "overlay", theme: "light", locale: lang === "ru" ? "ru" : "en", allowLogout: false }
+    });
+  }
+
+  if (!txn && !fromPaddleEmail) { setState("error"); return; }
+
+  var script = document.createElement("script");
+  script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+  script.async = true;
+  script.onerror = function () { setState("error"); };
+  script.onload = function () {
+    if (!window.Paddle) { setState("error"); return; }
+    if (token.indexOf("test_") === 0) window.Paddle.Environment.set("sandbox");
+    window.Paddle.Initialize({
+      token: token,
+      checkout: { settings: { displayMode: "overlay", theme: "light", locale: lang === "ru" ? "ru" : "en", allowLogout: false } },
+      eventCallback: function (event) {
+        if (!event || !event.name) return;
+        if (event.name === "checkout.completed") {
+          completed = true;
+          setState("done");
+          try { window.Paddle.Checkout.close(); } catch (e) { /* already closed */ }
+        } else if (event.name === "checkout.closed" && !completed) {
+          setState("closed");
+        } else if (event.name === "checkout.error") {
+          setState("error");
+        }
+      }
+    });
+    // With ?_ptxn= Paddle.js opens the checkout by itself.
+    if (txn) open();
+  };
+  document.head.appendChild(script);
+
+  document.getElementById("reopen").addEventListener("click", function () {
+    if (window.Paddle) open();
+  });
+})();
+</script>
+</body>
+</html>
