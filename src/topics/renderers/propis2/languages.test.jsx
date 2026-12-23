@@ -102,13 +102,13 @@ describe("propis2 writing languages", () => {
     expect(catalog.decks.find((d) => d.id === "propis2").status).toBe("release");
     // «Прописи: латиница» — archived since propis2 0.8.0 (2026-11-24): its languages are in «Прописи» itself
     expect(catalog.decks.find((d) => d.id === "propis2_lang").status).toBe("archived");
-    expect(deckLanguages(multi).map((l) => [l.id, l.status])).toEqual([["ru", "ready"], ["bg", "ready"], ["kk", "ready"], ["en", "ready"], ["sl", "ready"]]);
+    expect(deckLanguages(multi).map((l) => [l.id, l.status])).toEqual([["ru", "ready"], ["bg", "ready"], ["kk", "ready"], ["uk", "ready"], ["en", "ready"], ["sl", "ready"]]);
     expect(multi.meta.myLanguages).toBe(true);
     expect(multi.modes.find((m) => m.type === "dictation").requiresLanguages).toEqual(["ru"]);
     expect(multi.modes.map((m) => m.type)).toEqual(ru.modes.map((m) => m.type));
     expect(multi.modes.map((m) => m.type)).toContain("dictation");
-    expect(offeredLanguages(multi).map((l) => l.id)).toEqual(["ru", "bg", "kk", "en", "sl"]);
-    expect(offeredLanguages(multi, true).map((l) => l.id)).toEqual(["ru", "bg", "kk", "en", "sl"]);
+    expect(offeredLanguages(multi).map((l) => l.id)).toEqual(["ru", "bg", "kk", "uk", "en", "sl"]);
+    expect(offeredLanguages(multi, true).map((l) => l.id)).toEqual(["ru", "bg", "kk", "uk", "en", "sl"]);
     expect(pickLanguage(multi, undefined)).toBe("ru");
     expect(pickLanguage(multi, "xx")).toBe("ru");
   });
@@ -157,7 +157,7 @@ describe("propis2 writing languages", () => {
 
   it("the letter cards take the language from the mode's own settings, Russian by default", () => {
     for (const m of multi.modes.filter((x) => ["letters_recognize", "letters_case"].includes(x.type))) {
-      expect(m.params.writingLang).toMatchObject({ type: "enum", values: ["ru", "bg", "kk", "en", "sl"], default: "ru" });
+      expect(m.params.writingLang).toMatchObject({ type: "enum", values: ["ru", "bg", "kk", "uk", "en", "sl"], default: "ru" });
       expect(m.params.writingLang.labels.ru.kk).toBe("Қазақша");
     }
     // Kazakh words start with Ы (Ыстық): its capital is expected, it shows up once it is drawn

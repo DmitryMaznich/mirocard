@@ -60,7 +60,7 @@ describe("English print letters in the propis2 engine", () => {
     // the try-out deck is archived (its entry stays: it keeps installed copies hidden)
     expect((await deck("propis2_lang")).entry.status).toBe("archived");
     // every alphabet and «Мои языки» (owner, 2026-11-16; in propis2 since 0.8.0); Slovenian ready since 2026-11-24
-    expect(test.topic.languages.map((l) => l.id)).toEqual(["ru", "bg", "kk", "en", "sl"]);
+    expect(test.topic.languages.map((l) => l.id)).toEqual(["ru", "bg", "kk", "uk", "en", "sl"]);
     expect(test.topic.meta.myLanguages).toBe(true);
     // the dictation is recorded in Russian: shown only to those with Russian among «Мои языки» (myLanguagesView.js)
     expect(test.topic.modes.find((m) => m.type === "dictation").requiresLanguages).toEqual(["ru"]);

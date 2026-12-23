@@ -48,10 +48,28 @@ export function seriesPage(p) {
   return { title: p.title, ...(p.style ? { style: p.style } : {}), rows: fill(rows) };
 }
 
+// A page of one letter (the Ukrainian «Літери», docs/propis2-uk.md), 16 rows of its paper on A5: the small letter traced all along the row,
+// fading out, once and the child's own; the capital fading out, once and the child's own; three joins fading out; four words as everywhere (`word`).
+// No leg may hang into a capital: a letter with a leg under the line (р, у …) has an empty row before its capital and before its word with a
+// capital, for two joins less; ь has no capital: a fifth word instead.
+const WITH_LEG = "рудзфцщ";
+// Ц and Щ hang under the line too: an empty row between their two rows, one join less again
+const CAPITAL_WITH_LEG = "цщ";
+export function letterPage({ title, letter, joins, words }) {
+  const own = (t) => [row(t, "fade", "all"), row(t, "one", "one", { asText: false })];
+  const leg = WITH_LEG.includes(letter);
+  const [fade, once] = own(letter.toUpperCase());
+  const capitals = letter === "ь" ? [] : CAPITAL_WITH_LEG.includes(letter) ? [fade, blank(), once] : [fade, once];
+  return { title, rows: [
+    row(letter, "all"), ...own(letter), ...(leg ? [blank()] : []), ...capitals,
+    ...joins.map((j) => row(j, "fade", "all", { gap: 1 })), ...words.flatMap((w) => [...(leg && w !== w.toLowerCase() ? [blank()] : []), ...word(w)]),
+  ] };
+}
+
 export function buildLatinKits(spec) {
   return spec.kits.map(({ pages, ...kit }) => ({
     ...kit,
     page: { ...spec.page, ...(kit.page ?? {}) },
-    pages: pages.map((p) => (p.review ? reviewPage(p.review) : p.pair ? pairPage(p) : seriesPage(p))),
+    pages: pages.map((p) => (p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
   }));
 }

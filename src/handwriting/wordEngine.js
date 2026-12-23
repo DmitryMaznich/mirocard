@@ -1,5 +1,6 @@
 import { getPathEndpoints, transformPathD, samplePath, findClosestApproach, getMidpointTangent, toCubicPathD, stretchKeepSlantPathD, shiftPathEndXD } from "./pathGeometry.js";
 import { mapRowInk, scriptKey, scriptPointMap } from "./scriptGeometry.js";
+import { handGlyph, handRuns } from "./handWords.js";
 import { letterMoves, letterPieces, ownStrokes, splitIntoParts } from "./letterParts.js";
 import { americanCapitalShift, americanJoin, americanMarkFollowsWord } from "./americanJoins.js";
 import {
@@ -1619,6 +1620,7 @@ export function cellGlyphLocal(glyph, scale, cellSize) {
 }
 
 function wideGlyphLocalCompute(glyph, scale = 1) {
+  if (glyph.local) return glyph.local(scale); // a run of a hand with its own forms and joins (handWords.js)
   // Per-glyph horizontal stretch (wide.json `stretch`, default 1): the captured letters are
   // narrower than the workbook's (measured ~1.5x on п/т), widened with the slant kept at 65deg.
   const stretch = glyph.stretch ?? 1;
@@ -2477,9 +2479,12 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
       let pieceIndex = -1;
       let copyStartX = null;
       let repeatExit = -1;
-      for (const label of labels) {
+      // `script.hand` (Ukrainian, handWords.js): a run of its letters is one glyph, written with the hand's own forms and joins. (Not a
+      // letter written in part, `#p`: that one is taken from the map, cut into its parts.)
+      const hand = labels.some((l) => glyphsByLabel.get(l)?.hiddenParts) ? null : glyphsByLabel?.script?.hand ?? null;
+      for (const label of hand ? handRuns(labels, hand) : labels) {
         pieceIndex += 1;
-        const glyph = glyphsByLabel.get(label);
+        const glyph = (hand && handGlyph(label, hand, { zone: WIDE_ZONE_UNITS, baseline: WIDE_BASELINE_Y })) ?? glyphsByLabel.get(label);
         if (!glyph) continue;
         const copyBoundary = joined && pieceIndex > 0 && !innerPiece.has(pieceIndex);
         const dashed = joined ? !once[rowIndex] && (copyBoundary || copyStartX !== null) : tokenCopy;
@@ -3090,6 +3095,12 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
           startX = o + Math.ceil((startX - lead - o) / S - 1e-6) * S + lead;
         }
         if (usShift !== null) startX = local.start[0] + usShift;
+        // a hand's run on a paper whose slants are drawn: its stems go onto the lines, at the first place not left of where it would stand
+        if (glyph.local && snapX.drawn) {
+          const wanted = startX;
+          startX = snapStart(wanted);
+          if (startX < wanted - 0.5 * scale) startX = nextLineRight(snapX, rowIndex, startX + local.stemDx, local.start[1]) - local.stemDx;
+        }
         if (copyBoundary) copyStartX = startX;
         const dx = startX - local.start[0];
         const copyInk = dashed ? { dashed: true, opacity: WIDE_FLAT_COPY_OPACITY, copyX: copyStartX ?? tokenStartX ?? startX } : {};
