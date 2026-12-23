@@ -99,6 +99,8 @@ export const elementMix = ({ title, mix }) => ({ title, rows: [...mix.map((t) =>
 export const syllablesToWords = ({ title, from, words }) => ({ title, rows: [...from.map(faded), ...words.flatMap(word)] });
 // Sentences to copy: each once, an empty row under it.
 export const sentencePage = ({ title, sentences }) => ({ title, rows: sentences.flatMap((t) => [once(t), blank()]) });
+// Print to cursive: the sentence once in print («Книжные», black, no red dots — as in the Russian notebook), an empty row to write it in cursive.
+export const printedPage = ({ title, printed }) => ({ title, rows: printed.flatMap((t) => [row(t, "one", "none", { style: "book", ink: "black", asText: true }), blank()]) });
 // Syllables of the letters just met: each fading out, then once and the child's own.
 export const syllablePage = ({ title, words }) => ({ title, rows: words.flatMap(word) });
 
@@ -106,6 +108,6 @@ export function buildLatinKits(spec) {
   return spec.kits.map(({ pages, ...kit }) => ({
     ...kit,
     page: { ...spec.page, ...(kit.page ?? {}) },
-    pages: pages.map((p) => (p.elements ? elementPage(p) : p.mix ? elementMix(p) : p.sentences ? sentencePage(p) : p.from ? syllablesToWords(p) : p.only ? syllablePage({ ...p, words: p.only }) : p.syllables ? drillPage(p) : p.pairs ? drillReview(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
+    pages: pages.map((p) => (p.elements ? elementPage(p) : p.mix ? elementMix(p) : p.printed ? printedPage(p) : p.sentences ? sentencePage(p) : p.from ? syllablesToWords(p) : p.only ? syllablePage({ ...p, words: p.only }) : p.syllables ? drillPage(p) : p.pairs ? drillReview(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
   }));
 }

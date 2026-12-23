@@ -54,7 +54,11 @@
       "short": "УКР",
       "status": "ready",
       "from": "tools/propis2/variants/uk/variant.json",
-      "kitsFile": "tools/propis2/uk-kits.json", "elementSetFile": "tools/propis2/variants/uk/elements.json"
+      "kitsFile": "tools/propis2/uk-kits.json", "elementSetFile": "tools/propis2/variants/uk/elements.json",
+   "styles": [
+    { "id": "uk_cursive", "short": "Рук", "title": "Рукописні", "note": "українська пропись (variants/uk): буквы, соединения и бумаги языка, как до стилей. Первый стиль — у тетрадей и страниц без стиля" },
+    { "id": "book", "short": "Друк", "title": "Друковані", "glyphsFile": "tools/propis2/variants/uk/print-book.json", "script": { "joins": false, "letterGap": 14, "wordGap": 56, "evenWords": true, "readingSample": true }, "cards": false, "note": "печатный образец между строками прописи, как русские «Книжные» (владелец принял буквы 2026-12-23): variants/uk/build-print-book.mjs" }
+   ]
     },
     {
       "id": "en",

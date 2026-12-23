@@ -23,7 +23,9 @@ const wide = json("tools/handwriting/cyrillic/wide.json").glyphs;
 // (the element set as scripts/build-propis2-deck.mjs puts it into the deck)
 const elementFile = json("tools/propis2/variants/uk/elements.json");
 const elementSet = { ...elementFile, glyphs: elementFile.glyphs.map((g) => ({ kind: "element", noNormalize: true, repeatContinuous: false, ...g })) };
-const deck = { meta: {}, elements: [], wide, languages: [{ id: "ru", title: "Русский", status: "ready" }, { id: "uk", title: "Українська", status: "draft", ...variant.meta, glyphs: variant.glyphs, elementSet }] };
+// (and the writing styles: the cursive first, the print letters of the printed samples)
+const styles = json("tools/propis2/languages.json").languages.find((l) => l.id === "uk").styles.map(({ glyphsFile, ...st }) => (glyphsFile ? { ...st, glyphs: json(glyphsFile).glyphs } : st));
+const deck = { meta: {}, elements: [], wide, languages: [{ id: "ru", title: "Русский", status: "ready" }, { id: "uk", title: "Українська", status: "draft", ...variant.meta, glyphs: variant.glyphs, elementSet, styles }] };
 const uk = languageView(deck, "uk");
 const map = buildGlyphMap(uk);
 const { hand } = variant.meta.script;
@@ -274,7 +276,7 @@ describe("propis2: Ukrainian", () => {
         used.forEach((id) => seen.add(id));
       }
       expect([...seen].sort()).toEqual(elementFile.glyphs.map((g) => g.label).sort());
-      for (const k of kits.filter((q) => /^uk-[0123]/.test(q.id))) expect(k.pages, k.title).toHaveLength(24);
+      for (const k of kits.filter((q) => /^uk-[01234]/.test(q.id))) expect(k.pages, k.title).toHaveLength(24);
     });
 
     it("syllables and words: every syllable of a page is in one of its words, no word twice, every letter is met", () => {
@@ -291,22 +293,33 @@ describe("propis2: Ukrainian", () => {
     });
 
     it("sentences: eight on a page, none twice, a question and an exclamation on every page, every sign has a shape", () => {
-      const all = [];
-      for (const p of kits.find((k) => k.id === "uk-3").pages) {
-        const texts = p.rows.filter((r) => r.kind !== "blank").map((r) => r.text);
+      const all = [], print = buildGlyphMap(languageView(deck, "uk", "book"));
+      const width = (t, m) => Math.max(...layoutWideLinesIntoRows([`${t}#1`], m, snap, false, 0.5).placed[0].segments.flatMap((g) => g.strokes.flatMap((q) => samplePath(q.d, 12).map(([x]) => x))));
+      for (const [id, style] of [["uk-3", undefined], ["uk-4", "book"]]) for (const p of kits.find((k) => k.id === id).pages) {
+        const rows = p.rows.filter((r) => r.kind !== "blank"), texts = rows.map((r) => r.text);
+        expect(rows.every((r) => r.style === style), p.title).toBe(true);
         expect(texts, p.title).toHaveLength(8);
         for (const end of ["?", "!"]) expect(texts.some((t) => t.endsWith(end)), `${p.title} ${end}`).toBe(true);
         for (const t of texts) {
           expect(t, t).toMatch(/^[А-ЯІЇЄҐ].*[.?!]$/);
           expect(t.length, t).toBeLessThanOrEqual(18);
-          for (const ch of t.replaceAll(" ", "")) expect(map.has(ch), `${t}: ${ch}`).toBe(true);
-          const { placed } = layoutWideLinesIntoRows([`${t}#1`], map, snap, false, 0.5);
-          const right = Math.max(...placed[0].segments.flatMap((g) => g.strokes.flatMap((q) => samplePath(q.d, 12).map(([x]) => x))));
-          expect(right, t).toBeLessThan(rowMaxX(page) * 0.95);
+          for (const m of style ? [map, print] : [map]) { // the child writes the printed one in cursive: it has to fit too
+            for (const ch of t.replaceAll(" ", "")) expect(m.has(ch), `${t}: ${ch}`).toBe(true);
+            expect(width(t, m), t).toBeLessThan(rowMaxX(page) * 0.95);
+          }
         }
         all.push(...texts);
       }
-      expect(new Set(all).size).toBe(192);
+      expect(new Set(all).size).toBe(384);
+    });
+
+    it("the print letters: the whole alphabet, upright, apart, no Russian-only letters", () => {
+      const print = languageView(deck, "uk", "book"), m = buildGlyphMap(print);
+      for (const ch of [...letters, ...capitals]) expect(m.get(ch)?.upright, ch).toBe(true);
+      for (const ch of "ёъыэЁЪЫЭ") expect(m.has(ch), ch).toBe(false);
+      const inks = layoutWideLinesIntoRows(["У Дем’яна є пес. Ніч#1"], m, snap, false, 0.5).placed[0].segments.map((g) => g.strokes.flatMap((q) => samplePath(q.d, 40).map(([x]) => x)));
+      inks.slice(1).forEach((ink, i) => expect(Math.min(...ink) - Math.max(...inks[i]), `space ${i}`).toBeCloseTo(28, 0)); // the same space everywhere
+      expect(languageView(deck, "uk")).toBe(languageView(deck, "uk", "uk_cursive")); // no style: the cursive, as before the styles
     });
 
     it.each(kits.map((k) => [k.title, k]))("%s: every page is full, each row fits, and no leg hangs into the writing of the row below", (_, kit) => {

@@ -3094,6 +3094,11 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
           const lead = local.start[0] - (local.apartMinX ?? local.minX);
           startX = o + Math.ceil((startX - lead - o) / S - 1e-6) * S + lead;
         }
+        // a printed sample on a paper of dense slants (`script.evenWords`, the Ukrainian «Друковані»): its upright words keep to no slant line — every
+        // word stands exactly `wordGap` after the ink of the one before; snapped, the spaces came out from half a letter to two
+        if (glyphsByLabel.script?.evenWords && !inCell && prevToken && tokenStartX === null && Number.isFinite(prevToken.inkMaxX) && (glyph.kind === "letter" || glyph.kind === "digit")) {
+          startX = prevToken.inkMaxX + (glyphsByLabel.script.wordGap ?? WIDE_WORD_SPACE) * scale + pendingGap * CELL - (local.apartMinX ?? local.minX) + local.start[0];
+        }
         if (usShift !== null) startX = local.start[0] + usShift;
         // a hand's run on a paper whose slants are drawn: its stems go onto the lines, at the first place not left of where it would stand
         if (glyph.local && snapX.drawn) {
