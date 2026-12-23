@@ -72,6 +72,17 @@ describe("propis2: Ukrainian", () => {
     for (const c of "«»()„“”\"…") expect(map.has(c), c).toBe(true);
   });
 
+  it("the Russian hand: a mark after «б» stands under its flag («хлеб.»), after the other letters where it stood", () => {
+    const ruMap = buildGlyphMap(languageView(deck, "ru"));
+    const ruSnap = snapXFor({ narrowRows: true, simpleGrid: "copybook", margin: "off", format: "a5", narrow17: true });
+    const gap = (word) => {
+      const strokes = layoutWideLinesIntoRows([`${word}.#1`], ruMap, ruSnap, true, 0.5).placed.flatMap((r) => r.segments.flatMap((g) => g.strokes.filter((q) => !(q.opacity < 0.2))));
+      const xs = (st) => samplePath(st.d, 40).filter(([, y]) => y >= 44 && y <= 66).map(([x]) => x);
+      return Math.min(...xs(strokes.at(-1))) - Math.max(...strokes.slice(0, -1).flatMap(xs));
+    };
+    for (const w of ["хлеб", "дуб", "зуб", "сон", "дед"]) { expect(gap(w), w).toBeGreaterThan(1); expect(gap(w), w).toBeLessThan(11); }
+  });
+
   it("a capital joins any small letter from its lowest point, on the baseline; another capital stands apart", () => {
     for (const a of capitals) for (const b of letters) for (const n of ["", "а", "л"]) {
       const [cap, next] = handForms(a + b + n, hand);
