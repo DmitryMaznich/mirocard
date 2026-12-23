@@ -106,15 +106,7 @@ export const LEGAL_DOCS_VERSION = readEnv("LEGAL_DOCS_VERSION") || "draft";
 // app itself said "nothing to pay". Turn on together with paid plans.
 export const PAYWALL_ENFORCED = readEnv("PAYWALL_ENFORCED") === "1";
 
-// Billing — Stripe (card rail), the only rail this launch relies on (see
-// docs/commercial-launch-runbook.md §5 on Lava Top being unverified).
-// Required in production only once checkout is enabled (LEGAL_DOCS_VERSION
-// set to a real version): while it's "draft", handleBillingCheckout refuses
-// every order, so the keys are unused -- and production ran without them
-// before this was added, so requiring them unconditionally would crash the
-// first deploy. Flipping LEGAL_DOCS_VERSION without the keys still fails
-// startup loudly instead of letting checkout 500.
-const CHECKOUT_ENABLED = LEGAL_DOCS_VERSION !== "draft";
+// Billing — Stripe (card rail, no longer used for new checkouts).
 // 2026-12-23: Paddle replaced Stripe as the live rail, so Stripe's keys are
 // optional now (requiring them crashed the quiet-launch deploy the moment
 // LEGAL_DOCS_VERSION was set). Paddle's own keys are checked where checkout
