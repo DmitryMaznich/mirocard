@@ -19,6 +19,34 @@
 // }
 export const ANNOUNCEMENTS = [
   {
+    // Subscription for new sign-ups from 1 January 2027; sign-up and built-in topics stay free (owner, 2026-12-23)
+    id: "subscription-new-accounts-2027",
+    date: "2026-12-23",
+    until: "2027-02-28",
+    title: {
+      ru: "С 1 января — подписка для новых пользователей",
+      sl: "Od 1. januarja — naročnina za nove uporabnike",
+      en: "From 1 January: a subscription for new users",
+    },
+    body: {
+      ru: [
+        "С 1 января 2027 года у тех, кто только регистрируется в Mironium, основные темы — счёт, письмо, чтение, речь и другие — будут открываться по подписке: 9,90 € в месяц, 49,90 € за полгода или 89,90 € в год, первые 15 дней бесплатно.",
+        "Регистрация остаётся бесплатной. Встроенные темы, которые есть в приложении сразу, — «Сегодня», «Мои люди», «Игры» и другие — остаются бесплатными для всех.",
+        "Подписка нужна, чтобы мы могли дальше развивать приложение и выпускать новые темы. Спасибо, что вы с нами!",
+      ],
+      sl: [
+        "Od 1. januarja 2027 bodo novi uporabniki Mironiuma glavne teme — štetje, pisanje, branje, govor in druge — odpirali z naročnino: 9,90 € na mesec, 49,90 € za pol leta ali 89,90 € na leto, prvih 15 dni brezplačno.",
+        "Registracija ostaja brezplačna. Vgrajene teme, ki so v aplikaciji takoj, — Danes, Moji ljudje, Igre in druge — ostajajo brezplačne za vse.",
+        "Naročnina nam omogoča, da aplikacijo razvijamo naprej in izdajamo nove teme. Hvala, da ste z nami!",
+      ],
+      en: [
+        "From 1 January 2027, people who sign up to Mironium will open the main topics — counting, writing, reading, speech and more — with a subscription: €9.90 a month, €49.90 for six months or €89.90 a year, the first 15 days free.",
+        "Signing up stays free. The built-in topics that come with the app — Today, My people, Games and others — stay free for everyone.",
+        "The subscription lets us keep developing the app and releasing new topics. Thank you for being with us!",
+      ],
+    },
+  },
+  {
     // «Листы по математике» to those who have «Прописи» and not this topic yet (owner, 2026-12-08)
     id: "math-tests-new-topic",
     date: "2026-12-08",
