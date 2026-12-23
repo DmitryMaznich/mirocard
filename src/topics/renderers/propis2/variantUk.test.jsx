@@ -13,7 +13,7 @@ import { topicAlphabet } from "./alphabet.js";
 import { cardGlyphs } from "./letterCards.js";
 import { deckPapers } from "./model.js";
 
-// Ukrainian (docs/propis2-uk.md): the lowercase hand is data (variant.json, built from the rules in tools/propis2/variants/uk), the app
+// Ukrainian (docs/propis2-uk.md): the hand is data (variant.json, built from the rules in tools/propis2/variants/uk), the app
 // only chooses the forms and sets them on the paper.
 const json = (p) => JSON.parse(readFileSync(p, "utf-8"));
 const variant = json("tools/propis2/variants/uk/variant.json");
@@ -23,22 +23,48 @@ const uk = languageView(deck, "uk");
 const map = buildGlyphMap(uk);
 const { hand } = variant.meta.script;
 const letters = [...variant.meta.alphabet.lower];
+const capitals = letters.filter((ch) => ch !== "ь").map((ch) => ch.toUpperCase());
 
 const lay = (line, snap, scale = 1) => layoutWideLinesIntoRows([line], map, snap, false, scale).placed[0].segments[0];
 
-describe("propis2: Ukrainian lowercase", () => {
-  it("33 letters, each drawn alone; the letter cards have them all", () => {
+describe("propis2: Ukrainian", () => {
+  it("33 letters and 32 capitals (no Ь), each drawn alone; the letter cards have them all", () => {
     expect(letters).toHaveLength(33);
-    for (const ch of letters) expect(lay(`${ch}#1`).strokes.length, ch).toBeGreaterThan(0);
-    const cards = cardGlyphs(map, letters);
-    for (const ch of letters) expect(cards[ch]?.width, ch).toBeGreaterThan(0);
+    expect(capitals).toHaveLength(32);
+    for (const ch of [...letters, ...capitals]) expect(lay(`${ch}#1`).strokes.length, ch).toBeGreaterThan(0);
+    const cards = cardGlyphs(map, [...letters, ...capitals]);
+    for (const ch of [...letters, ...capitals]) expect(cards[ch]?.width, ch).toBeGreaterThan(0);
     expect(topicAlphabet(uk, map).lower).toEqual(letters);
+    expect([...topicAlphabet(uk, map).noCapital]).toEqual(["ь"]);
   });
 
   it("every pair of letters, whatever stands around it, has a ready join", () => {
     for (const p of ["", "о", "в", "н", "і"]) for (const a of letters) for (const b of letters) for (const n of ["", "а", "л", "ж"]) {
       const forms = handForms(p + a + b + n, hand);
       forms.slice(1).forEach((f, i) => expect(hand.joins[`${forms[i].form}>${f.form}`], p + a + b + n).toBeDefined());
+    }
+  });
+
+  it("a capital joins any small letter from its lowest point, on the baseline; another capital stands apart", () => {
+    for (const a of capitals) for (const b of letters) for (const n of ["", "а", "л"]) {
+      const [cap, next] = handForms(a + b + n, hand);
+      const join = hand.joins[`${cap.form}>${next.form}`];
+      expect(join, a + b + n).toBeDefined();
+      const { start, end } = getPathEndpoints(join[1]);
+      // О, Ю leave the oval a little past its lowest point, Ц, Щ where the loop comes back to the line
+      expect(Math.abs(start[1]), a + b).toBeLessThan("ОЮ".includes(a) ? 2.8 : 0.2);
+      expect(end[0] - start[0], a + b).toBeGreaterThan(8);
+      const ys = samplePath(join[1], 40).map((q) => q[1]);
+      expect(Math.max(...ys), a + b).toBeLessThan(0.5);
+      ys.slice(1).forEach((y, i) => expect(y, a + b).toBeLessThan(ys[i] + 0.3)); // only up: no wave
+    }
+    expect(handRuns([..."МАма"], hand)).toEqual(["М", "Ама"]);
+  });
+
+  it("О and Ю are written to the left, as the copybook's arrow shows", () => {
+    for (const [form, i] of [["О", 0], ["О^", 0], ["Ю", 2]]) {
+      const pts = samplePath(hand.forms[form].s[i], 40);
+      expect(pts[Math.floor(pts.length * 0.35)][0], form).toBeLessThan(pts[0][0] - 10);
     }
   });
 
@@ -69,7 +95,7 @@ describe("propis2: Ukrainian lowercase", () => {
   });
 
   it("the apostrophe lifts the pen; the three characters are one sign; dots are written after the word", () => {
-    expect(handRuns(["М", "а", "м", ",", "п", "’", "я", "’"], hand)).toEqual(["М", "ам", ",", "п’я", "’"]);
+    expect(handRuns(["М", "а", "м", ",", "п", "’", "я", "’"], hand)).toEqual(["Мам", ",", "п’я", "’"]);
     const a = lay("об’їзд#1").strokes.map((s) => s.d);
     expect(lay("об'їзд#1").strokes.map((s) => s.d)).toEqual(a);
     const ink = handWord("їжі", hand).strokes;

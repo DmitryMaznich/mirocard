@@ -79,16 +79,18 @@ export function slantPhase(stems, step) {
   return best;
 }
 
+// a capital only ever STARTS a run: written after another letter (МАМА) it stands apart, there are no joins into it
+const isCapital = (label) => label !== label.toLowerCase();
 const isHandLetter = (label, hand) => Object.hasOwn(hand.set, label);
 
-// The labels of a token with every run of hand letters (an apostrophe between two of them included) as one label.
+// The labels of a token with every run of hand letters (an apostrophe between two of them included) as one label; a capital starts a new one.
 export function handRuns(labels, hand) {
   const out = [];
   let run = null;
   labels.forEach((label, i) => {
     const inside = isHandLetter(label, hand) || (run !== null && APOSTROPHE.test(label) && i + 1 < labels.length && isHandLetter(labels[i + 1], hand));
     if (!inside) { run = null; out.push(label); return; }
-    if (run === null) { run = out.length; out.push(label); } else out[run] += label;
+    if (run === null || isCapital(label)) { run = out.length; out.push(label); } else out[run] += label;
   });
   return out;
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Строчные украинские буквы для приложения (docs/propis2-uk.md): variant.json из правил hand.py. Приложение кривых не считает: все
+"""Украинские буквы для приложения (docs/propis2-uk.md): variant.json из правил hand.py. Приложение кривых не считает: все
 соединения всех пар форм сосчитаны здесь (script.hand.joins), а src/handwriting/handWords.js только выбирает формы и ставит их в ряд.
   python3 tools/propis2/variants/uk/build_variant.py"""
 import itertools, json, math
@@ -8,6 +8,7 @@ from hand import AFTER_TOP, BOTTOM, FORMS, LOW_ENTRY, SET, Hand, cubics, mapx, x
 from sheet import phase, stems
 
 LOWER = "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя"
+UPPER = LOWER.replace("ь", "").upper()  # заглавная бывает только первой в росчерке (handWords.js handRuns)
 K = 52 / 30  # единица букв -> единица банка (строчная 52, база 62)
 num = lambda v: f"{v:.2f}".rstrip("0").rstrip(".").replace("-0", "0") if abs(v) < .005 else f"{v:.2f}".rstrip("0").rstrip(".")
 def cub(p, fx=lambda v: v, fy=lambda v: v):
@@ -16,21 +17,22 @@ def cub(p, fx=lambda v: v, fy=lambda v: v):
 
 H = Hand(); joins = {}; tails = {}; used = {}
 # все формы и пары форм: выбор формы зависит от буквы слева (и её выхода) и буквы справа
-for p, a, b, n in itertools.product(["", "о", "і", "в", "н", "оо", "во", "ов"], LOWER, LOWER, ["", "а", "л"]):
+around = itertools.product(["", "о", "і", "в", "н", "оо", "во", "ов"], LOWER, LOWER, ["", "а", "л"])
+for p, a, b, n in itertools.chain(around, itertools.product([""], UPPER, LOWER, ["", "а", "л"])):
     w = p + a + b + n; fs = H.forms(w)
     for i, (f, tail, last, top) in enumerate(fs):
         assert used.setdefault(f, w[i]) == w[i], f
         if last and (tail or f == "а-ваги") and f not in tails: tails[f] = H.tail(f, w[i])
         if i + 1 < len(fs) and (f, fs[i + 1][0]) not in joins: joins[f, fs[i + 1][0]] = H.join(f, fs[i + 1][0], w[i], w[i + 1])
-for a in LOWER:  # буква одна
+for a in LOWER + UPPER:  # буква одна
     f, tail, last, top = H.forms(a)[0]; used[f] = a
     if tail or f == "а-ваги": tails[f] = H.tail(f, a)
 
-late = lambda f: 1 if f.startswith("й") else None  # кратка й пишется после слова, как и точки
+late = lambda f: 1 if f[0] in "йЙ" else None  # кратка й пишется после слова, как и точки
 forms = {}
 for f in used:
     ps = [cub(p) for p in FORMS[f]["paths"]]; g = {"s": ps}
-    if late(f): g["s"], g["late"] = ps[:1], ps[1:]
+    if late(f): g["s"], g["late"] = ps[:-1], ps[-1:]
     if FORMS[f]["dots"]: g["dots"] = [[round(v, 2) for v in d] for d in FORMS[f]["dots"]]
     if H.exit(f)[1] < -10: g["top"] = 1
     g["stems"] = [round(x, 2) for x in stems(FORMS[f]["paths"])]
@@ -54,7 +56,7 @@ def glyph(c):
 APOSTROPHE = {"label": "’", "aliases": ["'", "ʼ"], "kind": "punct", "noJoin": True, "noNormalize": True, "noOverrides": True,
               "strokes": [{"d": "M " + " ".join(num(v * K + (62 if i % 2 else 100)) for i, v in enumerate([0, -31])) + " C " + " ".join(num(v * K + (62 if i % 2 else 100)) for i, v in enumerate([4.5, -31, 5.5, -24.5, -2.5, -21]))}]}
 out = {
-    "note": "Украинский язык темы propis2 (docs/propis2-uk.md). Файл собран: python3 tools/propis2/variants/uk/build_variant.py, руками не править. Заглавные пока русские.",
+    "note": "Украинский язык темы propis2 (docs/propis2-uk.md). Файл собран: python3 tools/propis2/variants/uk/build_variant.py, руками не править.",
     "meta": {"alphabet": {"lower": LOWER, "noCapital": ["ь"]}, "script": {"joins": False, "letterGap": 8, "wordGap": 50, "hand": hand},
              "papers": ["uk", "square", "ruled"], "methodology": False,
              "coverWords": {"headings": {"alphabet": "Абетка", "digits": "Цифри", "signs": "Знаки", "digits-signs": "Цифри і знаки", "punctuation": "Розділові знаки"},
@@ -62,11 +64,11 @@ out = {
                             "punctuation": {".": "крапка", ",": "кома", "?": "знак питання", "!": "знак оклику"},
                             "stamp": {"kicker": "ЗОШИТ", "fields": {"name": "Ім’я", "surname": "Прізвище", "class": "Клас", "school": "Школа", "started": "Розпочато", "finished": "Закінчено"},
                                       "leaves": {"one": "аркуш", "many": "аркушів"}, "price": ""}}},
-    "glyphs": [glyph(c) for c in LOWER] + [APOSTROPHE],
+    "glyphs": [glyph(c) for c in LOWER + UPPER] + [APOSTROPHE],
 }
 p = Path(__file__).parent / "variant.json"; p.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('],"', '],\n"') + "\n")
 # слова, по которым тест сверяет приложение с правилами (variantUk.test.jsx)
-CHECK = "мама,цвях,їжак,книжка,земля,розвага,хліб,кохати,жабка,фарба,люблю,телефон,сьомий,об’їзд,дужка,джміль,гойдалка,приємно,заєць,моє,боєць,в’юн,щука,ґава,а,ф,й"
+CHECK = "мама,цвях,їжак,книжка,земля,розвага,хліб,кохати,жабка,фарба,люблю,телефон,сьомий,об’їзд,дужка,джміль,гойдалка,приємно,заєць,моє,боєць,в’юн,щука,ґава,а,ф,й,Мама,Київ,Ґанок,Їжак,Євген,Щука,Йосип,Оля,Юрко,Дніпро,Яблуко,Б,О,Й"
 rnd = lambda w: {"paths": [[round(v, 1) for v in (*xy(q)[:2], *xy(q)[-2:])] for q in w["paths"]], "dots": [[round(v, 1) for v in d] for d in w["dots"]]}
 (p.parent / "check-words.json").write_text(json.dumps({w: rnd(H.word(w)) for w in CHECK.split(",")}, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n")
 print(f"форм {len(forms)}, соединений {len(joins)}, {p.stat().st_size // 1024} КБ")

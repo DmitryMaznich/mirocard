@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Украинский почерк (проход 107 Codex) как правила: строчные формы + соединение для ЛЮБОЙ пары букв (docs/propis2-uk.md).
+"""Украинский почерк (проход 107 Codex) как правила: формы букв + соединение для ЛЮБОЙ пары (docs/propis2-uk.md). Заглавная только первая.
 Соединение = ход пера от выхода буквы до входа следующей. Если такая пара есть в принятых словах, берётся её соединение. Если нет,
 оно складывается из двух половин (кубическая кривая): начало как у этой буквы в других парах (продолжает её выход), конец как перед
 следующей буквой в других парах (приходит по её касательной). Шаг = выход буквы + вход следующей (сумма, подобранная по словам).
@@ -43,8 +43,83 @@ LOW_ENTRY = "лмяеґз"  # перед ними о, в, ю, ь выходят 
 BOTTOM = {"о": "о-гол", "в": "в-102", "ю": "ю-тюльпан", "ь": "ь*"}
 AFTER_TOP = {"а": "а-ваги", "о": "о-во102", "г": "г-ноги", "б": "б^", "ж": "ж-жук", "х": "х-хом’як"}  # формы после верхнего выхода (о, в, ю, ь)
 TWIN_IN = {"ш": "и", "щ": "и", "ц": "и", "й": "и", "ї": "і", "ю": "н", "ф": "а", "б": "а", "ж": "х", "ґ": "л"}  # вход такой же
-TWIN_OUT = {"й": "и", "ї": "і", "ф": "б"}  # выход такой же
+TWIN_OUT = {"й": "и", "ї": "і", "ф": "б", "Ц": "ц", "Щ": "ц", **{c: "и" for c in "АИЙКЛМНПТЧШЯ"}, **{c: "с" for c in "ЕЄСХЖОЮВБЗДГҐІЇУРФ"}}  # выход такой же
 STEM = set("иійїкнпртуцчшщью")  # начинаются прямой вниз: соединение приходит к вершине, угол там и должен быть
+
+# Заглавные: траектории алфавита Codex (проверены владельцем) без изменений, подогнаны к сетке прописи наложением на сканы:
+# множитель ширины, множитель высоты, скос. Заготовки были на 3-4 % мельче прописи.
+CAP_FIT = {
+    "А": (1.024, 1.044, -0.008), "Б": (1.026, 1.039, 0.003), "В": (1.066, 1.044, 0.017), "Г": (1.047, 1.032, 0.015), "Ґ": (0.979, 1.046, -0.035),
+    "Д": (1.009, 1.028, -0.004), "Е": (1.065, 1.045, 0.005), "Є": (1.06, 1.044, 0.006), "Ж": (1.03, 1.045, -0.01), "З": (1.029, 1.057, -0.026),
+    "И": (1.071, 1.031, 0.012), "І": (1.109, 1.023, 0.008), "Ї": (1.045, 0.999, 0.018), "Й": (1.022, 0.961, 0.023), "К": (1.048, 1.044, 0.011),
+    "Л": (1.01, 1.038, 0.0), "М": (1.042, 1.035, 0.009), "Н": (1.047, 1.029, 0.008), "О": (1.031, 1.033, -0.009), "П": (1.013, 1.03, -0.001),
+    "Р": (1.023, 1.035, -0.011), "С": (1.033, 1.018, 0.019), "Т": (1.026, 1.039, -0.018), "У": (1.033, 1.028, 0.004), "Ф": (1.03, 1.032, -0.008),
+    "Х": (1.041, 1.042, -0.017), "Ц": (1.029, 1.03, 0.004), "Ч": (1.048, 1.038, 0.016), "Ш": (1.034, 1.041, 0.002), "Щ": (1.036, 1.035, 0.008),
+    "Ю": (1.027, 1.031, -0.002), "Я": (1.061, 1.06, 0.001),
+}
+# Соединение после заглавной выходит из нижней точки последнего элемента, с линии строки. Номер штриха и как перо туда попадает:
+# bowl: у Д отрыв, но выход из низа правой дуги, а не петли; oval: чуть дальше низа, там, где линия отходит от овала.
+# tail: конечный хвостик не пишется, на его месте соединение; back: возврат по написанному (О, Ю по овалу, крючки назад); lift: отрыв.
+CAP_EXIT = {**{c: (0, "tail") for c in "СЄ"}, **{c: (1, "tail") for c in "АЕИЙЛНПХЧЯ"}, **{c: (2, "tail") for c in "ЖМТШ"}, "К": (3, "tail"),
+            "Ц": (1, "loop"), "Щ": (2, "loop"), "О": (0, "oval"), "Ю": (2, "oval"), "В": (1, "back"), "З": (1, "back"), "І": (0, "back"),
+            "Ї": (0, "back"), "У": (1, "back"), "Б": (1, "lift"), "Г": (0, "lift"), "Ґ": (0, "lift"), "Д": (0, "bowl"), "Р": (0, "lift"), "Ф": (0, "lift")}
+CAP_OUT = {}; CAP_DIR = {}  # форма заглавной перед строчной > выход соединения (x, y, отрыв) и направление пера в нём
+# Соединение заглавной со строчной: одна дуга. Её рычаги сняты с прописи для 112 пар: «пара»: [рычаг начала, рычаг конца (доли шага), угол
+# прихода в градусах]. Для остальных пар: та же заглавная с буквой того же входа, иначе такой же вход при ближайшем шаге.
+CAP_JOINS = Path(__file__).parent / "capital-joins.json"
+CAP_JOINS = json.loads(CAP_JOINS.read_text()) if CAP_JOINS.exists() else {}
+KIND = lambda c: next((g for g in ("лмяґ", "в", "гзжх", "еє") if c in g), "и" if c in STEM else "о")
+def cap_arc(a, b, ca, cb, run, shape=None):
+    ex, ey, _ = CAP_OUT[a]; E = (ex + run, xy(FORMS[b]["paths"][0])[1])
+    if shape is None:
+        near_ = [(k[0] != ca, abs(v[3] - run), v) for k, v in CAP_JOINS.items() if KIND(k[1]) == KIND(cb)]
+        shape = CAP_JOINS.get(ca + cb) or min(near_, key=lambda q: q[:2])[2] if near_ else (.4, .3, 45)
+    u, w, ang = shape[:3]; dx, dy = CAP_DIR[a]; sx, sy = start_dir(b)
+    if KIND(cb) not in ("о", "еє", "гзжх"): sx, sy = math.cos(math.radians(ang)), -math.sin(math.radians(ang))
+    return [((ex, ey), (ex + dx * u * run, ey + dy * u * run), (E[0] - sx * w * run, E[1] - sy * w * run), E)]
+
+def capitals():
+    for a in load("alphabet"):
+        c = a["c"]
+        if c not in CAP_EXIT: continue
+        sx, sy, sk = CAP_FIT[c]; H_ = re.compile(r"(-?[\d.]+)\s*H\s*(-?[\d.]+)")
+        dots = [xy(p)[:2] for p in a["paths"] if "l" in p]
+        ps = [cubics(H_.sub(r"\1 L \2 \1", p)) for p in a["paths"] if "l" not in p]
+        if c in "ОЮ":  # овал влево, как по стрелке прописи (в алфавите Codex был вправо), начало справа от верха; линия та же
+            o = ps[-1]; s_, h1, h2 = o[0][0], o[0][1], o[-1][2]; d = unit(h2, h1)  # стык овала без излома
+            o[0] = (s_, tuple(v + e * math.dist(s_, h1) for v, e in zip(s_, d)), *o[0][2:]); o[-1] = (*o[-1][:2], tuple(v - e * math.dist(s_, h2) for v, e in zip(s_, d)), s_)
+            l, r = split(o[0], .55); ps[-1] = [q[::-1] for q in [r, *o[1:], l][::-1]]
+        cubics_raw = ps; el, how = CAP_EXIT[c]; ox = ps[0][0][0][0]; m = a["scale"]
+        f = lambda q: ((q[0] - ox) * m * sx + (q[1] - a["base"]) * m * sk, (q[1] - a["base"]) * m * sy)
+        ps = [[tuple(map(f, q)) for q in p] for p in ps]; e = ps[el]
+        # нижняя точка: у хвостика последняя перед подъёмом, иначе самая низкая; у Ц, Щ место, где петля вышла на линию
+        P = [(q[3 if t == 1 else 0] if t in (0, 1) else split(q, t)[0][3], i, t) for i, q in enumerate(e) for t in [k / 100 for k in range(101)]]
+        if how == "loop": j = max(k for k in range(1, len(P)) if P[k][0][1] <= 0 < P[k - 1][0][1])
+        elif how == "tail":
+            j = len(P) - 1
+            while P[j - 1][0][1] >= P[j][0][1]: j -= 1
+        else: j = max((k for k in range(len(P)) if how != "bowl" or P[k][0][0] > P[-1][0][0]), key=lambda k: P[k][0][1])
+        base = 0 if how == "loop" else -P[j][0][1]; jb = j
+        if how == "oval": j = next(k for k in range(j, len(P)) if P[k][0][1] < P[j][0][1] - 2.5)
+        if c == "Й":  # дужка стоит там, где в прописи (по скану), буква под ней ниже остальных
+            lo = lambda g: min(g(q)[0] for p in cubics_raw[:2] for u in p for q in u); raw = lambda q: (q[0] * m, (q[1] - a["base"]) * m)
+            ps[2] = [tuple((raw(q)[0] - lo(raw) + lo(f) - 4.5, raw(q)[1] + 4.5) for q in u) for u in cubics_raw[2]]
+        (bx, by), i, t = P[j]; dy = base  # нижняя точка стоит на линии
+        first, rest = split(e[i], t); head, back = e[:i] + [first], [rest] + e[i + 1:]
+        if how in ("tail", "loop"): e2 = head
+        elif how == "oval": e2 = e + head
+        elif how == "back": e2 = e + [q[::-1] for q in back[::-1]]
+        else: e2 = e
+        low = lambda p: mapy(fmt(p), dy)
+        dd = [[18.2, -66.3], [30.8, -66.3]] if c == "Ї" else [[round(v, 4) for v in (f(d)[0], f(d)[1] + dy)] for d in dots]
+        if how == "oval":  # перед л м я е ґ з линия идёт почти по строке, от самого низа овала
+            q, qi, qt = P[jb]; ps2 = [p if k != el else e + e[:qi] + [split(e[qi], qt)[0]] for k, p in enumerate(ps)]; o = c + "^"
+            FORMS[o] = {"paths": [low(p) for p in ps2], "dots": dd, "lifts": []}; CAP_OUT[o] = (q[0], 0.0, False); CAP_DIR[o] = (1.0, 0.0); BOTTOM[c] = o
+        FORMS[c] = {"paths": [low(p) for p in ps], "dots": dd, "lifts": []}
+        FORMS[c + "*"] = {"paths": [low(p if k != el else e2) for k, p in enumerate(ps)], "dots": dd, "lifts": []}
+        CAP_OUT[c + "*"] = (bx, by + dy, how in ("lift", "bowl") or el < len(ps) - 1)
+        CAP_DIR[c + "*"] = unit(first[2], first[3]) if how in ("oval", "loop") else (1.0, 0.0); SET[c] = (c + "*", c + "*", c)
+mapy = lambda p, d: re.sub(r"(-?[\d.]+) (-?[\d.]+)", lambda m: f"{m[1]} {float(m[2]) + d:.4f}", p)
 
 def derived():
     i, y = FORMS["і-ліга"], FORMS["и-ними#1"]
@@ -132,9 +207,13 @@ def unit(u, w):
 def start_dir(form):
     c = cubics(FORMS[form]["paths"][0])[0]
     return unit(c[0], next(q for q in c[1:] if math.dist(c[0], q) > .3))
+def split(q, t):
+    lerp = lambda u, w: (u[0] + (w[0] - u[0]) * t, u[1] + (w[1] - u[1]) * t)
+    a, b, c = (lerp(q[i], q[i + 1]) for i in range(3)); d, e = lerp(a, b), lerp(b, c); m = lerp(d, e)
+    return (q[0], a, d, m), (m, e, c, q[3])
 fmt = lambda cs: f"M{cs[0][0][0]:.4f} {cs[0][0][1]:.4f}" + "".join(" C" + " ".join(f"{v:.4f}" for q in c[1:] for v in q) for c in cs)
 
-derived()
+derived(); capitals()
 
 class Hand:
     def __init__(self, skip=None):
@@ -153,6 +232,7 @@ class Hand:
                     for q, v in d.items(): f[q] = st.median(v)
             self.runs[top] = (A, B)
     def exit(self, form):
+        if form in CAP_OUT: return CAP_OUT[form]
         if form in ("ї*", "й*"): form = {"ї*": "і-ліга", "й*": "и-ними#1"}[form]
         e = self.exits.get(form)
         if e: return st.median(x for x, _, _ in e), st.median(y for _, y, _ in e), st.mode([l for *_, l in e])
@@ -166,7 +246,7 @@ class Hand:
     def join(self, a, b, ca, cb):
         ex, ey, lift = self.exit(a); ny = xy(FORMS[b]["paths"][0])[1]; top = ey < -10
         same = [s for s in self.s if s["ca"] == ca and s["cb"] == cb and near(s["ey"], ey) and near(s["ny"], ny) and (cb != "б" or b == "б-101")]
-        if same:
+        if same and ca.islower():
             run = st.median(s["run"] for s in same); m = min(same, key=lambda s: abs(s["run"] - run)); x0 = m["c"][0][0][0]; k = run / m["run"]
             cs = [tuple((ex + (x - x0) * k, y) for x, y in c) for c in m["c"]]
             if cb not in STEM and cb not in "лмяґб":  # без угла: последний рычаг по касательной буквы
@@ -180,7 +260,10 @@ class Hand:
         into = own or into
         kb = min((k for k in B if k[0] == tb), key=lambda k: abs(k[1] * 4 - ny), default=None)
         run = (A[ta] if ta in A else st.median(A.values())) + (B[kb] if kb else st.median(B.values()))
+        o = f"{a if a.endswith('^') and a in CAP_OUT else ca}|out"
+        if o in RUNS: run = RUNS[o] + (B[kb] if kb else st.median(B.values()))  # заглавная
         run = RUNS.get(run_key(ca, cb, top, ny), run)
+        if a in CAP_OUT: return ex, ey, run, fmt(cap_arc(a, b, ca, cb, run)), lift, "заглавная"
         # начало: ход пера этой буквы (у «о», «ю» сначала возврат по овалу), дальше одна дуга
         group = lambda c: next((g for g in (STEM, set("аодбфсєегз"), set("лмяґ")) if c in g), {c})
         out = [s for s in out if s["cb"] in group(cb)] or out
