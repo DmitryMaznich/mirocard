@@ -179,7 +179,7 @@ class Hand:
         out = [s for s in out if s["cb"] in group(cb)] or out
         r0 = st.median(s["run"] for s in out); m = min(out, key=lambda s: abs(s["run"] - r0)); x0 = m["c"][0][0][0]
         cs = [tuple((x - x0 + ex, y) for x, y in c) for c in m["c"]]; p0, p1, _, p3 = cs[-1]; E = (ex + run, ny)
-        k = max(.35, min(1.3, (E[0] - p0[0]) / (p3[0] - p0[0]))); P1 = (p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k)
+        k = max(.7, min(1.3, (E[0] - p0[0]) / (p3[0] - p0[0]))); P1 = (p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k)
         # конец: рычаг, как у других букв перед этой; у букв без угла в начале направлен строго по их касательной
         if into:
             r1 = st.median(s["run"] for s in into); q = min(into, key=lambda s: abs(s["run"] - r1))["c"][-1]
