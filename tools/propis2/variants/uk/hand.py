@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Украинский почерк (проход 107 Codex) как правила: строчные формы + соединение для ЛЮБОЙ пары букв (docs/propis2-uk.md).
-Соединение = ход пера от выхода буквы до входа следующей. Его длина и форма берутся из принятых слов: сначала та же пара форм,
-потом «такой же выход -> та же буква», потом «такой же выход -> такой же вход». Координаты: база y=0, верх строчной y=-30.
+Соединение = ход пера от выхода буквы до входа следующей. Если такая пара есть в принятых словах, берётся её соединение. Если нет,
+оно складывается из двух половин (кубическая кривая): начало как у этой буквы в других парах (продолжает её выход), конец как перед
+следующей буквой в других парах (приходит по её касательной). Шаг = выход буквы + вход следующей (сумма, подобранная по словам).
+Координаты: база y=0, верх строчной y=-30.
   python3 hand.py --check          построить 155 слов, каждое без его собственных данных, и сравнить с принятыми
   python3 hand.py --words а,б      JSON слов {слово: {paths, dots}}"""
-import json, re, statistics as st, sys
+import json, math, re, statistics as st, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -23,9 +25,9 @@ def mapx(p, f):
 
 # форма буквы: (в начале слова, в середине, в конце); None = как в середине. Конец без своей формы получает общий хвостик TAIL.
 SET = {
-    "а": ("а-ванна", "а-ванна", "а-ліга"), "б": ("б-101",) * 2 + (None,), "в": ("в-ваги107", "в-нива107", "в-лев107"),
-    "г": ("г-глина", "г-ліга", None), "ґ": ("ґ-ґанок",) * 2 + (None,), "д": ("д-донька", "д-борода", "д-глід"),
-    "е": ("е-синенькі",) * 2 + ("е-сонце",), "є": ("є-єнот", "є-гріє", "є-гріє"), "ж": ("ж-жук",) * 2 + (None,),
+    "а": ("а-ванна", "а-ванна", "а-ліга"), "б": ("б-101", "б*", None), "в": ("в-ваги107", "в-нива107", "в-лев107"),
+    "г": ("г-глина", "г-ліга", None), "ґ": ("ґ-ґанок",) * 2 + (None,), "д": ("д-донька", "д-борода", None),
+    "е": ("е-синенькі",) * 2 + ("е-сонце",), "є": ("є-єнот", "є-гріє", "є-гріє"), "ж": ("ж-жук", "ж*", None),
     "з": ("з-зірка", "з-зірка", "з-мороз"), "и": ("и-ними#1", "и-ними#1", "и-ними#3"), "і": ("і-ліга", "і-ліга", "і-нині"),
     "ї": ("ї*", "ї*", "ї-чиї"), "й": ("й*", "й*", "й-новий"), "к": ("к-липка", "к-липка", "к-півник"),
     "л": ("л-ліга", "л-ліга", "л-гол"), "м": ("м-ними", "м-ними", "м-сім’я"), "н": ("н-ноги", "н-ноги", "н-план"),
@@ -35,10 +37,12 @@ SET = {
     "ш": ("ш-шина",) * 2 + (None,), "щ": ("щ-щока",) * 2 + (None,), "ь": ("ь-106",) * 3, "ю": ("ю-в’юн",) * 3,
     "я": ("я-105",) * 2 + (None,),
 }
-LOW_ENTRY = "лмя"  # входят от строки: перед ними о и в выходят снизу
-BOTTOM = {"о": "о-гол", "в": "в-102", "ю": "ю-тюльпан"}
-OVAL = "б"  # соединение само обводит верх овала и кончается справа; у остальных оно кончается на левом краю буквы
-TAIL = "Q {0:.4f} 0 {1:.4f} -11"
+LOW_ENTRY = "лмяеґзжх"  # перед ними о, в, ю, ь выходят снизу (в словах: «ол», «ве», «оз»)
+BOTTOM = {"о": "о-гол", "в": "в-102", "ю": "ю-тюльпан", "ь": "ь*"}
+AFTER_TOP = {"а": "а-нива", "о": "о-во102", "г": "г-ноги", "б": "б^"}  # формы после верхнего выхода (о, в, ю, ь)
+TWIN_IN = {"ш": "и", "щ": "и", "ц": "и", "й": "и", "ї": "і", "ю": "н", "ф": "а", "б": "а", "ж": "х", "ґ": "л"}  # вход такой же
+TWIN_OUT = {"й": "и", "ї": "і", "ф": "б"}  # выход такой же
+STEM = set("иійїкнпртуцчшщью")  # начинаются прямой вниз: соединение приходит к вершине, угол там и должен быть
 
 def derived():
     i, y = FORMS["і-ліга"], FORMS["и-ними#1"]
@@ -58,7 +62,25 @@ def derived():
     turn = v[6:8] + v[8:-2] + v[0:2] + v[2:8]; x1 = v[6]; f = lambda u: f"{u:.4f}"
     ps[0] = "M" + " ".join(map(f, turn[:2])) + "".join(" C" + " ".join(map(f, turn[i:i + 6])) for i in range(2, len(turn), 6))
     FORMS["ф*"] = {"paths": [mapx(p, lambda u: u - x1) for p in ps], "dots": [], "lifts": a["lifts"]}
-derived()
+    # б в середине: начинается с левого края овала (верхняя дуга из соединений «іб» и «об»)
+    b = FORMS["б-101"]; rest = b["paths"][0][len("M0 -20"):]
+    for key, x, y, arc in [("б*", -19.93, -18, "-12.93 -33 2.59 -34.24"), ("б^", -16.94, -23, "-9.32 -33.07 2.26 -32.45")]:
+        FORMS[key] = {**b, "paths": [mapx(f"M{x} {y} C{arc} 0 -20{rest}", lambda u: u - x)]}
+    # ж в середине: как «х», соединение приходит к верху первой дуги
+    j = FORMS["ж-жук"]["paths"]
+    FORMS["ж*"] = {**FORMS["ж-жук"], "paths": [mapx("M12 -30 C" + j[0].split(" C", 1)[1], lambda u: u - 12)] + [mapx(p, lambda u: u - 12) for p in j[1:]]}
+    # ф: как «а», начинается с левого края овала, по верхней дуге вперёд и обратно
+    f = FORMS["ф*"]; o = cubics(f["paths"][0]); t = .3
+    mid = lambda u, w: (u[0] + (w[0] - u[0]) * t, u[1] + (w[1] - u[1]) * t)
+    a0, a1, a2, a3 = o[0]; b0, b1, b2 = mid(a0, a1), mid(a1, a2), mid(a2, a3); c0, c1 = mid(b0, b1), mid(b1, b2); m = mid(c0, c1)
+    back = lambda c: c[::-1]; left = (a0, b0, c0, m)
+    f["paths"] = [mapx(q, lambda u: u - m[0]) for q in [fmt([back(left), back(o[-1]), o[-1], left, (m, c1, b2, a3)] + o[1:])] + f["paths"][1:]]
+    # в с нижним выходом в середине слова: без начального захода, соединение приходит к (0, -30)
+    v = FORMS["в-102"]["paths"][0]
+    FORMS["в*"] = {**FORMS["в-102"], "paths": [mapx("M13 -30 C" + v.split(" C", 1)[1], lambda u: u - 13)]}
+    # ь с нижним выходом: по овалу обратно вниз
+    q = FORMS["ь-106"]["paths"][0]
+    FORMS["ь*"] = {**FORMS["ь-106"], "paths": [q + " L-0.8 -17.5 C7.3 -17.5 1.2 0 -6.2 0"]}
 
 def samples(skip=None):
     """(форма a, форма b, буква a, буква b, выход x/y от начала a, шаг соединения, вход y, путь, отрыв)"""
@@ -75,37 +97,84 @@ def samples(skip=None):
     return out
 
 near = lambda p, q: abs(p - q) < 2.5
+def cubics(path):
+    """[(P0, P1, P2, P3)...]: L и Q как кубические"""
+    out = []; p = None
+    for c, args in re.findall(r"([MLQC])([^MLQC]*)", path):
+        v = xy(args); pts = list(zip(v[::2], v[1::2]))
+        if c == "M": p = pts[0]; continue
+        n = {"L": 1, "Q": 2, "C": 3}[c]
+        for i in range(0, len(pts), n):
+            g = pts[i:i + n]; e = g[-1]; mix = lambda u, w, k: (u[0] + (w[0] - u[0]) * k, u[1] + (w[1] - u[1]) * k)
+            out.append((p, *( (mix(p, e, 1 / 3), mix(p, e, 2 / 3)) if c == "L" else (mix(p, g[0], 2 / 3), mix(e, g[0], 2 / 3)) if c == "Q" else g[:2]), e)); p = e
+    return out
+def unit(u, w):
+    d = math.hypot(w[0] - u[0], w[1] - u[1]) or 1
+    return (w[0] - u[0]) / d, (w[1] - u[1]) / d
+def start_dir(form):
+    c = cubics(FORMS[form]["paths"][0])[0]
+    return unit(c[0], next(q for q in c[1:] if math.dist(c[0], q) > .3))
+fmt = lambda cs: f"M{cs[0][0][0]:.4f} {cs[0][0][1]:.4f}" + "".join(" C" + " ".join(f"{v:.4f}" for q in c[1:] for v in q) for c in cs)
+
+derived()
+
 class Hand:
     def __init__(self, skip=None):
-        self.s = samples(skip)
-        self.exits = defaultdict(list)
-        for s in self.s: self.exits[s["a"]].append((s["ex"], s["ey"], s["lift"]))
+        self.s = samples(skip); self.exits = defaultdict(list)
+        for s in self.s:
+            if not (s["ca"] == "б" and s["ey"] < -10): self.exits[s["a"]].append((s["ex"], s["ey"], s["lift"])); s["top"] = s["ey"] < -10
+            s["c"] = cubics(s["path"])
+        self.runs = {}
+        for top in (False, True):  # шаг = выход[a] + вход[b]
+            S = [s for s in self.s if s["top"] == top and s["cb"] != "б"]; A = defaultdict(float); B = defaultdict(float)
+            key = lambda s: (s["cb"], round(s["ny"] / 4))
+            for _ in range(60):
+                for f, k, g, l in ((A, lambda s: s["ca"], B, key), (B, key, A, lambda s: s["ca"])):
+                    d = defaultdict(list)
+                    for s in S: d[k(s)].append(s["run"] - g[l(s)])
+                    for q, v in d.items(): f[q] = st.median(v)
+            self.runs[top] = (A, B)
     def exit(self, form):
+        if form in ("ї*", "й*"): form = {"ї*": "і-ліга", "й*": "и-ними#1"}[form]
         e = self.exits.get(form)
         if e: return st.median(x for x, _, _ in e), st.median(y for _, y, _ in e), st.mode([l for *_, l in e])
+        if form == "ж*": ex, ey, l = self.exit("ж-жук"); return ex - 12, ey, l
+        if form == "в*": ex, ey, l = self.exit("в-102"); return ex - 13, ey, l
+        if form in ("б*", "б^"): ex, ey, l = self.exit("б-101"); return ex + (19.93 if form == "б*" else 16.94), 0.0, l
         if form == "ф*":  # выход из нижней точки правого овала
             v = xy(FORMS[form]["paths"][-1]); y = max(v[1::2]); return v[::2][v[1::2].index(y)], 0.0, True
         v = xy(FORMS[form]["paths"][0]); return v[-2], v[-1], False
-    def side(self, form):
-        """правый край чернил (в полосе строчной) от точки выхода, вдоль наклона"""
-        ex, ey, _ = self.exit(form); t = 0.4663
-        return max(u + t * y for p in FORMS[form]["paths"] for u, y in zip(xy(p)[::2], xy(p)[1::2]) if y > -32) - (ex + t * ey)
     def join(self, a, b, ca, cb):
-        ex, ey, lift = self.exit(a); ny = xy(FORMS[b]["paths"][0])[1]
-        ok = [s for s in self.s if near(s["ey"], ey) and near(s["ny"], ny) and (s["cb"] in OVAL) == (cb in OVAL)]
-        for how, test in [("пара", lambda s: s["a"] == a and s["b"] == b), ("пара букв", lambda s: s["ca"] == ca and s["cb"] == cb),
-                          ("выход+вход", lambda s: s["a"] == a), ("буква", lambda s: s["b"] == b), ("вход", lambda s: True)]:
-            c = [s for s in ok if test(s)]
-            if c: break
-        else:
-            return ex, ey, 18.0, f"M{ex} {ey} C {ex+7} {ey} {ex+13} {ny+4} {ex+18} {ny}", lift, "нет"
-        # чужая буква перед входом: зазор считается от её правого края, а не от точки выхода
-        side = self.side(a) if how in ("буква", "вход") else None
-        R = lambda s: s["run"] + (side - self.side(s["a"]) if side is not None else 0)
-        run = st.median(R(s) for s in c)
-        m = min(c, key=lambda s: abs(R(s) - run)); v = xy(m["path"]); k = run / (v[-2] - v[0])
-        return ex, ey, run, mapx(m["path"], lambda x: ex + (x - v[0]) * k), lift, how
+        ex, ey, lift = self.exit(a); ny = xy(FORMS[b]["paths"][0])[1]; top = ey < -10
+        same = [s for s in self.s if s["ca"] == ca and s["cb"] == cb and near(s["ey"], ey) and near(s["ny"], ny) and (cb != "б" or b == "б-101")]
+        if same:
+            run = st.median(s["run"] for s in same); m = min(same, key=lambda s: abs(s["run"] - run)); x0 = m["c"][0][0][0]; k = run / m["run"]
+            cs = [tuple((ex + (x - x0) * k, y) for x, y in c) for c in m["c"]]
+            if cb not in STEM and cb not in "лмяґб":  # без угла: последний рычаг по касательной буквы
+                q0, q1, q2, q3 = cs[-1]; dx, dy = start_dir(b); L = math.dist(q2, q3); cs[-1] = (q0, q1, (q3[0] - dx * L, q3[1] - dy * L), q3)
+            return ex, ey, run, fmt(cs), lift, "пара"
+        ta, tb = TWIN_OUT.get(ca, ca), TWIN_IN.get(cb, cb); A, B = self.runs[top]
+        out = [s for s in self.s if s["ca"] == ta and s["top"] == top and s["cb"] != "б"] or [s for s in self.s if s["top"] == top and s["cb"] != "б"]
+        into = [s for s in self.s if s["cb"] == tb and s["top"] == top and near(s["ny"], ny)]
+        kb = min((k for k in B if k[0] == tb), key=lambda k: abs(k[1] * 4 - ny), default=None)
+        run = (A[ta] if ta in A else st.median(A.values())) + (B[kb] if kb else st.median(B.values()))
+        # начало: ход пера этой буквы (у «о», «ю» сначала возврат по овалу), дальше одна дуга
+        group = lambda c: next((g for g in (STEM, set("аодбфсєегз"), set("лмяґ")) if c in g), {c})
+        out = [s for s in out if s["cb"] in group(cb)] or out
+        r0 = st.median(s["run"] for s in out); m = min(out, key=lambda s: abs(s["run"] - r0)); x0 = m["c"][0][0][0]
+        cs = [tuple((x - x0 + ex, y) for x, y in c) for c in m["c"]]; p0, p1, _, p3 = cs[-1]; E = (ex + run, ny)
+        k = max(.35, min(1.3, (E[0] - p0[0]) / (p3[0] - p0[0]))); P1 = (p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k)
+        # конец: рычаг, как у других букв перед этой; у букв без угла в начале направлен строго по их касательной
+        if into:
+            r1 = st.median(s["run"] for s in into); q = min(into, key=lambda s: abs(s["run"] - r1))["c"][-1]
+            h = (q[2][0] - q[3][0], q[2][1] - q[3][1]); w = (E[0] - p0[0]) / (q[3][0] - q[0][0]); h = (h[0] * min(w, 1.2), h[1] * min(w, 1.2))
+        else: h = (-.35 * (E[0] - p0[0]), 0 if cb not in STEM else 8)
+        if cb not in STEM and cb not in "лмяґ":
+            dx, dy = start_dir(b); L = math.hypot(*h); h = (-dx * L, -dy * L)
+        cs[-1] = (p0, P1, (E[0] + h[0], E[1] + h[1]), E)
+        return ex, ey, run, fmt(cs), lift, "сложено"
     def word(self, w):
+        w = re.sub("['ʼ]", "’", w)
         plain = w.replace("’", ""); n = len(plain)
         gaps = {len(w[:k].replace("’", "")) - 1 for k, c in enumerate(w) if c == "’"}
         forms = []
@@ -113,17 +182,21 @@ class Hand:
             first, last = i == 0 or i - 1 in gaps, i == n - 1 or i in gaps
             f = SET[c][0 if first and not last else 2 if last else 1]
             tail = f is None
-            if tail: f = SET[c][1]
-            if not last and c in BOTTOM and plain[i + 1] in LOW_ENTRY + ("е" if c == "в" else ""): f = BOTTOM[c]
-            forms.append((f, tail, last))
+            if tail: f = SET[c][0 if first else 1]
+            if not last and c in BOTTOM and plain[i + 1] in LOW_ENTRY: f = "в*" if c == "в" and not first else BOTTOM[c]
+            if not first and forms[-1][3]:
+                f = AFTER_TOP.get(c, f)
+            if c == "б" and not first and plain[i - 1] in "іо": f = "б-101"
+            forms.append((f, tail, last, not last and self.exit(f)[1] < -10))
         x = 0.0; paths = []; dots = []; at = []; how = []
-        for i, (f, tail, last) in enumerate(forms):
+        for i, (f, tail, last, _) in enumerate(forms):
             at.append(x); g = FORMS[f]
             ps = [mapx(p, lambda v: v + x) for p in g["paths"]]
-            if tail:
+            if last and (tail or f in AFTER_TOP.values()) and plain[i] != "о":
                 ex, ey, lift = self.exit(f)
-                t = f"M {x+ex:.4f} {ey} " + TAIL.format(x + ex + 4, x + ex + 14)
-                if ey > -2: ps.append(t)
+                o = [s["c"][-1] for s in self.s if s["ca"] == plain[i] and not s["top"]]
+                dx, dy = unit(o[0][0], o[0][1]) if o else (1, 0)
+                if ey > -2 and plain[i] not in "бф": ps.append(f"M {x+ex:.4f} {ey} Q {x+ex+5*dx:.4f} {ey+5*dy:.4f} {x+ex+13:.4f} -11")
             paths += ps; dots += [[u + x, v] for u, v in g["dots"]]
             if last:
                 if i < n - 1:  # апостроф: отрыв, запятая под верхней линией, следующая буква через полклетки
@@ -135,7 +208,7 @@ class Hand:
                 continue
             ex, ey, run, path, lift, h = self.join(f, forms[i + 1][0], plain[i], plain[i + 1])
             paths.append(mapx(path, lambda v: v + x)); how.append(plain[i:i + 2] + ":" + h); x += ex + run
-        return dict(paths=paths, dots=dots, at=at, how=how)
+        return dict(paths=paths, dots=dots, at=at, how=how, forms=[f[0] for f in forms])
 
 if __name__ == "__main__":
     if sys.argv[1] == "--words":
