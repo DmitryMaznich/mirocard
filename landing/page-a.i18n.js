@@ -285,7 +285,7 @@ window.HERO_I18N = {
 // free and shows the prices as «after the subscription launches». These texts replace the paid ones;
 // [data-paid-only] blocks are hidden, [data-free-only] shown. To switch to the subscription texts set
 // LANDING_FREE_NOW = false (docs/landing.md, «Перед открытием»).
-window.LANDING_FREE_NOW = true;
+window.LANDING_FREE_NOW = false;
 window.HERO_I18N_FREE = {
   ru: {
     _desc: 'Короткие занятия дома для детей с особенностями развития: счёт, письмо, чтение, речь. Ребёнок занимается сам, а любимое видео - награда за серию заданий. Сейчас бесплатно.',
