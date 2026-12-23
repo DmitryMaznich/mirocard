@@ -78,6 +78,20 @@ def cap_arc(a, b, ca, cb, run, shape=None):
     if KIND(cb) not in ("о", "еє", "гзжх"): sx, sy = math.cos(math.radians(ang)), -math.sin(math.radians(ang))
     return [((ex, ey), (ex + dx * u * run, ey + dy * u * run), (E[0] - sx * w * run, E[1] - sy * w * run), E)]
 
+# «У» переведена по скану заново (рамка с образцом): в алфавите палочка входила в крючок углом
+CAP_SHAPE = {"У": ["M-0.2 -49.3 C12.4831 -63.0825 24.0511 -63.3304 16.149 -46.3841 L12.4425 -38.4355 C9.0181 -31.0917 13.2 -29.3431 17 -29.3431 C22.5 -29.3431 33.5505 -41.937 40.1576 -58.4549",
+                   "M40.1576 -58.4549 L18.3396 -11.666 C14.5373 -3.5118 9.839 0 5.839 0 C2.3 0 -0.4 -4 -1.2 -9.5"]}
+def smooth(cs):
+    """стык палочки с дугой без угла: рычаг дуги ложится на продолжение палочки (у двух дуг на общую касательную); настоящие углы не трогает"""
+    line = lambda c: abs(math.dist(c[0], c[1]) + math.dist(c[1], c[2]) + math.dist(c[2], c[3]) - math.dist(c[0], c[3])) < .01
+    cs = [list(c) for c in cs]
+    for a, b in zip(cs, cs[1:]):
+        p = a[3]; u, w = unit(a[2], p), unit(p, b[1]); turn = abs(math.degrees(math.atan2(u[0] * w[1] - u[1] * w[0], u[0] * w[0] + u[1] * w[1])))
+        if not .5 < turn < 25: continue
+        d = u if line(a) else w if line(b) else unit((0, 0), (u[0] + w[0], u[1] + w[1]))
+        if not line(a): h = math.dist(a[2], p); a[2] = (p[0] - d[0] * h, p[1] - d[1] * h)
+        if not line(b): h = math.dist(b[1], p); b[1] = (p[0] + d[0] * h, p[1] + d[1] * h)
+    return [tuple(c) for c in cs]
 def capitals():
     for a in load("alphabet"):
         c = a["c"]
@@ -91,7 +105,9 @@ def capitals():
             l, r = split(o[0], .55); ps[-1] = [q[::-1] for q in [r, *o[1:], l][::-1]]
         cubics_raw = ps; el, how = CAP_EXIT[c]; ox = ps[0][0][0][0]; m = a["scale"]
         f = lambda q: ((q[0] - ox) * m * sx + (q[1] - a["base"]) * m * sk, (q[1] - a["base"]) * m * sy)
-        ps = [[tuple(map(f, q)) for q in p] for p in ps]; e = ps[el]
+        ps = [[tuple(map(f, q)) for q in p] for p in ps]
+        if c in CAP_SHAPE: ps = [cubics(p) for p in CAP_SHAPE[c]]
+        ps = [smooth(p) for p in ps]; e = ps[el]
         # нижняя точка: у хвостика последняя перед подъёмом, иначе самая низкая; у Ц, Щ место, где петля вышла на линию
         P = [(q[3 if t == 1 else 0] if t in (0, 1) else split(q, t)[0][3], i, t) for i, q in enumerate(e) for t in [k / 100 for k in range(101)]]
         if how == "loop": j = max(k for k in range(1, len(P)) if P[k][0][1] <= 0 < P[k - 1][0][1])
