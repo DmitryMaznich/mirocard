@@ -11,7 +11,8 @@ import { buildGlyphMap, buildPageTask } from "./pageTask.js";
 import { languageView } from "./languages.js";
 import { topicAlphabet } from "./alphabet.js";
 import { cardGlyphs } from "./letterCards.js";
-import { deckPapers } from "./model.js";
+import { deckPapers, newPage, rowToLine, rowsPerPage } from "./model.js";
+import { buildLatinKits } from "../../../../scripts/lib/propis2-latin-kits.mjs";
 
 // Ukrainian (docs/propis2-uk.md): the hand is data (variant.json, built from the rules in tools/propis2/variants/uk), the app
 // only chooses the forms and sets them on the paper.
@@ -58,7 +59,33 @@ describe("propis2: Ukrainian", () => {
       expect(Math.max(...ys), a + b).toBeLessThan(0.5);
       ys.slice(1).forEach((y, i) => expect(y, a + b).toBeLessThan(ys[i] + 0.3)); // only up: no wave
     }
-    expect(handRuns([..."МАма"], hand)).toEqual(["М", "Ама"]);
+    expect(handRuns([..."МАма"], hand)).toEqual(["МАма"]);
+  });
+
+  it("capitals in a row stand apart but closer than words, each on its slant", () => {
+    for (const a of capitals) for (const b of capitals) {
+      const { strokes, anchors } = handWord(a + b, hand);
+      const cells = (anchors[1] - anchors[0]) / hand.slantStep;
+      expect(Math.abs(cells - Math.round(cells)), a + b).toBeLessThan(0.01);
+      const n = handWord(a, hand).strokes.filter((s) => !s.dot).length; // (the dots of Ї and the breve of Й come last)
+      const ink = strokes.filter((s) => !s.dot).map((s) => samplePath(s.d, 12));
+      if (/[ЙЇ]/.test(a + b)) continue;
+      let near = Infinity;
+      const next = ink.slice(n).flat();
+      for (const p of ink.slice(0, n).flat()) for (const q of next) near = Math.min(near, Math.hypot(p[0] - q[0], p[1] - q[1]));
+      expect(near, a + b).toBeGreaterThan(2.5);
+      expect(near, a + b).toBeLessThan(24);
+    }
+  });
+
+  it("Ф is written as the copybook numbers it: left oval, right oval, stem with a hook", () => {
+    const s = hand.forms["Ф"].s;
+    expect(s.length).toBe(3);
+    const [left, right, stem] = s.map((d) => samplePath(d, 40));
+    expect(left[8][0]).toBeLessThan(left[0][0]);
+    expect(right[8][0]).toBeGreaterThan(right[0][0]);
+    expect(stem.at(-1)[0]).toBeLessThan(stem[0][0] - 20);
+    expect(stem[0][1]).toBeLessThan(-55);
   });
 
   it("every letter of a word stands on a slant line, whatever its neighbours and an apostrophe", () => {
@@ -182,5 +209,21 @@ describe("propis2: Ukrainian", () => {
     const html = renderToStaticMarkup(<PrintPageView task={buildPageTask({ topicRecord: uk, lines, grid: process.env.UK_GRID ?? "uk" })} bare />);
     expect(html).toContain('data-simple-grid="uk"'.replace("uk", process.env.UK_GRID ?? "uk"));
     if (process.env.UK_OUT) writeFileSync(process.env.UK_OUT, html);
+  });
+
+  it("the ready notebook: a full page per letter, every row is written by hand and fits the paper", () => {
+    const [kit] = buildLatinKits(json("tools/propis2/uk-kits.json"));
+    const page = newPage("x", kit.page);
+    const snap = snapXFor({ narrowRows: true, simpleGrid: "uk", margin: "off", format: "a5", narrow17: true });
+    for (const p of kit.pages) {
+      expect(p.rows, p.title).toHaveLength(rowsPerPage(page));
+      const texts = p.rows.map((r) => r.text);
+      for (const t of texts) {
+        expect(t.toLowerCase(), `${p.title}: ${t}`).toContain(p.title);
+        for (const ch of t.toLowerCase()) expect(letters, t).toContain(ch);
+      }
+      const { placed } = layoutWideLinesIntoRows(p.rows.map(rowToLine), map, snap, false, 0.5);
+      expect(new Set(placed.map((r) => r.rowIndex)).size, p.title).toBe(p.rows.length);
+    }
   });
 });

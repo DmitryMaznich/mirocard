@@ -48,10 +48,17 @@ export function seriesPage(p) {
   return { title: p.title, ...(p.style ? { style: p.style } : {}), rows: fill(rows) };
 }
 
+// A page of one letter (the Ukrainian «Літери», docs/propis2-uk.md), 16 rows of its paper on A5: the small letter traced all along the row,
+// fading out, once and the child's own; the capital fading out, once and the child's own; three joins fading out; four words as everywhere (`word`).
+export function letterPage({ title, letter, joins, words }) {
+  const own = (t) => [row(t, "fade", "all"), row(t, "one", "one", { asText: false })];
+  return { title, rows: [row(letter, "all"), ...own(letter), ...own(letter.toUpperCase()), ...joins.map((j) => row(j, "fade", "all", { gap: 1 })), ...words.flatMap(word)] };
+}
+
 export function buildLatinKits(spec) {
   return spec.kits.map(({ pages, ...kit }) => ({
     ...kit,
     page: { ...spec.page, ...(kit.page ?? {}) },
-    pages: pages.map((p) => (p.review ? reviewPage(p.review) : p.pair ? pairPage(p) : seriesPage(p))),
+    pages: pages.map((p) => (p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
   }));
 }

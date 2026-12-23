@@ -53,7 +53,8 @@
       "title": "Українська",
       "short": "УКР",
       "status": "draft",
-      "from": "tools/propis2/variants/uk/variant.json"
+      "from": "tools/propis2/variants/uk/variant.json",
+      "kitsFile": "tools/propis2/uk-kits.json"
     },
     {
       "id": "en",
