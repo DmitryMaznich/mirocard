@@ -8,8 +8,11 @@
 //                         `script` (upper / lower, scriptGeometry.js) stretches its ascenders and descenders to the other two lines.
 //   gapMm               — blank space between one row's bottom line and the next row's top line; 0 = the bottom line IS the next top line.
 //   firstMm / footMm    — the space above the first row's top line / below the last row's bottom line kept free on the page.
-//   lines               — how each line is drawn: "bold" | "thin" | "dash" | "none".
+//   letterMm            — the lowercase letter's height when it is not the whole x band (default: xMm).
+//   dashesMm            — the paper's own dash and gap of its "dash" and "dots" lines (default: the app's guide dash).
+//   lines               — how each line is drawn: "bold" | "thin" | "dash" | "dots" (short dashes) | "none".
 //   guides              — slant guides over the ruled part of the page: { stepMm, tan (horizontal run per unit of height), startMm }; none = upright.
+//                         `drawn`: they are dense enough to write by — the letters' stems are put on them; `boldEvery`: every n-th is darker.
 //   midDash             — the page may switch on a dash in the middle of the x band (the page's own option, `bgDash` on the Bulgarian paper).
 //   edgeToEdge          — the ruling goes on above the first and below the last row, to the edges of the sheet.
 export const FOUR_LINE_PAPERS = {
@@ -58,6 +61,20 @@ export const FOUR_LINE_PAPERS = {
     guides: null,
     midDash: false,
     edgeToEdge: false,
+  },
+  // Ukrainian (Федієнко, «Каліграфічний тренажер», measured on five pages of the owner's scans 2026-12-23, docs/propis2-uk.md): rows every
+  // 12 mm = 70 units of the hand (a lowercase letter is 30); bold baseline, dashed line over the lowercase letters 31.1 units above it, a
+  // finely dashed line 7.75 units below it, which is the top of the tall letters of the next row; 65° slants every 19.25 units, every
+  // sixth darker, the stems lie on them. (The scans give the proportions; 12 mm is their size on an A4 page.)
+  uk: {
+    label: "Украинская строка · 5 мм",
+    upMm: (12 * 31.15) / 70, xMm: (12 * 31.1) / 70, downMm: (12 * 7.75) / 70, gapMm: 0, firstMm: 4, footMm: 5,
+    letterMm: (12 * 30) / 70,
+    dashesMm: { dash: [(12 * 6.5) / 70, (12 * 3.5) / 70], dots: [(12 * 3.25) / 70, (12 * 3.75) / 70] },
+    lines: { top: "dots", x: "dash", base: "bold", bottom: "dots" },
+    guides: { stepMm: (12 * 19.25) / 70, tan: Math.tan((25 * Math.PI) / 180), startMm: 0, drawn: true, boldEvery: 6 },
+    midDash: false,
+    edgeToEdge: true,
   },
 };
 

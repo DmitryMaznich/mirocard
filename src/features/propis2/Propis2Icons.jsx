@@ -45,7 +45,7 @@ export const fourLinePaperIcon = (id, p) => {
     if (kinds[which] === "bold") return <path key={which} d={`M2.5 ${y}H13`} stroke={DARK} strokeWidth={1.6} />;
     return <path key={which} d={`M2.5 ${y}H13`} stroke={GRAY} strokeWidth={1.1} />;
   };
-  const t = mmText(p.xMm);
+  const t = mmText(p.letterMm ? Math.round(p.letterMm) : p.xMm);
   const head = Math.min(1.6, (ys.base - ys.x) / 3);
   const Icon = () => S(<>
     {["top", "x", "base", "bottom"].map(line)}

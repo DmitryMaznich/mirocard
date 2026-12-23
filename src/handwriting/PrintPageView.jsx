@@ -230,7 +230,7 @@ const RULED_LETTER_SCALE = mmToNativeUnits(3.2) / (TEXT_ROW_PITCH - TEXT_ROW_THI
 // Four-line copybook papers — the Bulgarian ruling ("bg") and the English ones (src/handwriting/fourLinePapers.js): rows of their own,
 // the letter's lowercase height = the paper's x band; the deck's meta.script stretches ascenders and descenders to the outer lines
 // (wordEngine / scriptGeometry.js).
-const fourLineScale = (p) => mmToNativeUnits(p.xMm) / (TEXT_ROW_PITCH - TEXT_ROW_THIN_OFFSET);
+const fourLineScale = (p) => mmToNativeUnits(p.letterMm ?? p.xMm) / (TEXT_ROW_PITCH - TEXT_ROW_THIN_OFFSET);
 // Papers with rows of their own (`ownRows`: "square" | "ruled" | a four-line paper ("bg", "en_gb", …) | "m1" | "m2"): pitch, first baseline, the room kept under the last row, letter scale.
 const OWN_ROWS = {
   square: { pitch: SQUARE_PITCH, first: SQUARE_FIRST_BASELINE, foot: SQUARE_CELL, scale: SQUARE_LETTER_SCALE },
@@ -494,15 +494,17 @@ function PrintPage({ page, pageIndex, gridIndex = null, noSlant = false, activeI
     const guides = g ? Array.from({ length: Math.ceil((PAGE_W_UNITS + run) / step) + 1 }, (_, k) => mmToNativeUnits(g.startMm) + k * step) : [];
     const inside = (y) => y >= -0.01 && y <= PAGE_H_UNITS + 0.01;
     const hline = (y, key, w, extraProps = {}) => (inside(y) ? <line key={key} x1={0} y1={y} x2={PAGE_W_UNITS} y2={y} stroke={GUIDE_COLOR} strokeWidth={w} {...extraProps} /> : null);
+    const dashOf = (kind, usual) => (fourP.dashesMm?.[kind] ? fourP.dashesMm[kind].map((mm) => mmToNativeUnits(mm).toFixed(2)).join(" ") : usual);
     const line = (kind, y, key) => (kind === "none" ? null
-      : kind === "dash" ? hline(y, key, GUIDE_THIN_W, { strokeDasharray: GUIDE_WIDE_MID_DASH })
+      : kind === "dash" ? hline(y, key, GUIDE_THIN_W, { strokeDasharray: dashOf("dash", GUIDE_WIDE_MID_DASH) })
+      : kind === "dots" ? hline(y, key, GUIDE_THIN_W, { strokeDasharray: dashOf("dots", GUIDE_WIDE_MID_DASH) })
       : hline(y, key, kind === "bold" ? GUIDE_BOLD_W : GUIDE_THIN_W));
     const withBottom = onlyRow !== null || fourP.gapMm > 0;
     return (
       <g data-simple-grid={ownRows}>
         {/* `propis2` «Подсветка» on a four-line paper: the x-height band of every row (x-line to baseline), under the guides and lines */}
         {bandFill && rows.map((r) => <rect key={`fill${r}`} x={0} y={base(r) - mmToNativeUnits(fourP.xMm)} width={PAGE_W_UNITS} height={mmToNativeUnits(fourP.xMm)} fill={bandFill} data-band-fill={r} />)}
-        {onlyRow === null && !noSlant && guides.map((x) => <line key={`s${x}`} x1={x - run} y1={bottom} x2={x} y2={top} stroke={GUIDE_COLOR} strokeWidth={GUIDE_DIAG_W} />)}
+        {onlyRow === null && !noSlant && guides.map((x, k) => <line key={`s${x}`} x1={x - run} y1={bottom} x2={x} y2={top} stroke={GUIDE_COLOR} strokeWidth={g.boldEvery && k % g.boldEvery === 0 ? GUIDE_DIAG_W * 1.8 : GUIDE_DIAG_W} />)}
         {drawRows.map((r) => {
           const y = base(r);
           const content = r >= 0 && r < count;
@@ -1066,6 +1068,21 @@ function mazinaSnapFor(kind, margin, geom) {
   return snap;
 }
 
+// A four-line paper whose slants are dense enough to write by (`guides.drawn`, the Ukrainian one): the letters stand on the drawn lines;
+// line n of a page crosses its top edge at startMm + n * step (bgEls), the same on every page.
+function guidesSnapFor(kind, margin, geom) {
+  const { stepMm, tan, startMm } = fourLinePaper(kind).guides;
+  const step = mmToNativeUnits(stepMm);
+  const perPage = ownRowsOf(geom, kind);
+  const snap = (rowIndex, x, y) => {
+    const at = mmToNativeUnits(startMm) - (ownRowY(rowIndex % perPage, kind) + y) * tan - rowContentX(rowIndex, margin, geom, true, kind);
+    return at + Math.round((x - at) / step) * step;
+  };
+  snap.letterScale = ownOf(kind).scale;
+  snap.drawn = true;
+  return snap;
+}
+
 const narrowSnapFor = (margin, geom, narrow17) => (rowIndex, x, y) => {
   const contentXUnits = rowContentX(rowIndex, margin, geom, narrow17);
   const yAbs = rowOriginY(rowIndex + (narrow17 ? 0 : 1)) + n17Shift(narrow17) + y;
@@ -1177,6 +1194,7 @@ function makeSnapX({ narrowRows, simpleGrid, margin = "off", format = "a5", narr
   const geom = geomOf(format);
   if (simpleGrid === "square") return squareSnapFor(margin, geom);
   if (simpleGrid === "ruled") return ruledSnapFor();
+  if (fourLinePaper(simpleGrid)?.guides?.drawn) return guidesSnapFor(simpleGrid, margin, geom);
   if (isFourLinePaper(simpleGrid)) return ruledSnapFor(ownOf(simpleGrid).scale);
   if (MZ[simpleGrid]) return mazinaSnapFor(simpleGrid, margin, geom);
   if (isPrintPaper(simpleGrid)) return printSnapFor(simpleGrid, margin, geom);

@@ -49,6 +49,13 @@
       "from": "tools/propis2/variants/kk/variant.json"
     },
     {
+      "id": "uk",
+      "title": "Українська",
+      "short": "УКР",
+      "status": "draft",
+      "from": "tools/propis2/variants/uk/variant.json"
+    },
+    {
       "id": "en",
       "title": "English",
       "short": "ENG",

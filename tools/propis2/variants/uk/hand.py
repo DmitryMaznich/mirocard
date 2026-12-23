@@ -29,7 +29,7 @@ def mapx(p, f):
 SET = {
     "а": ("а-ванна", "а-ванна", "а-ліга"), "б": ("б-101", "б*", None), "в": ("в-ваги107", "в-нива107", "в-лев107"),
     "г": ("г-глина", "г-ліга", None), "ґ": ("ґ-ґанок",) * 2 + (None,), "д": ("д-донька", "д-борода", None),
-    "е": ("е-синенькі",) * 2 + ("е-сонце",), "є": ("є-єнот", "є-гріє", "є-гріє"), "ж": ("ж-жук", "ж*", None),
+    "е": ("е-синенькі",) * 2 + ("е-сонце",), "є": ("є-єнот", "є*", "є-гріє"), "ж": ("ж-жук", "ж*", None),
     "з": ("з-зірка", "з*", None), "и": ("и-ними#1", "и-ними#1", "и-ними#3"), "і": ("і-ліга", "і-ліга", "і-нині"),
     "ї": ("ї*", "ї*", "ї-чиї"), "й": ("й*", "й*", "й-новий"), "к": ("к-липка", "к-липка", "к-півник"),
     "л": ("л-ліга", "л-ліга", "л-гол"), "м": ("м-ними", "м-ними", "м-сім’я"), "н": ("н-ноги", "н-ноги", "н-план"),
@@ -68,6 +68,13 @@ def derived():
     b = FORMS["б-101"]; rest = b["paths"][0][len("M0 -20"):]
     for key, x, y, arc in [("б*", -19.93, -18, "-12.93 -33 2.59 -34.24"), ("б^", -16.94, -23, "-9.32 -33.07 2.26 -32.45")]:
         FORMS[key] = {**b, "paths": [mapx(f"M{x} {y} C{arc} 0 -20{rest}", lambda u: u - x)]}
+    # є в середине: конечная форма без хвостика вверх — до нижней точки чаши, оттуда идёт соединение
+    e = FORMS["є-гріє"]; o = cubics(e["paths"][0]); q = o[-1]; lerp = lambda u, w, t: (u[0] + (w[0] - u[0]) * t, u[1] + (w[1] - u[1]) * t)
+    def left(q, t):
+        a, b, c = (lerp(q[i], q[i + 1], t) for i in range(3)); d, f = lerp(a, b, t), lerp(b, c, t); return q[0], a, d, lerp(d, f, t)
+    low = max((left(q, t / 500) for t in range(501)), key=lambda c: c[3][1])
+    low = (*low[:2], (low[2][0], 0.0), (low[3][0], 0.0))
+    FORMS["є*"] = {**e, "paths": [fmt(o[:-1] + [low])] + e["paths"][1:]}
     # ж в середине: как «х», соединение приходит к верху первой дуги
     j = FORMS["ж-жук"]["paths"]
     FORMS["ж*"] = {**FORMS["ж-жук"], "paths": [mapx("M12 -30 C" + j[0].split(" C", 1)[1], lambda u: u - 12)] + [mapx(p, lambda u: u - 12) for p in j[1:]]}
@@ -189,11 +196,9 @@ class Hand:
             dx, dy = start_dir(b); L = math.hypot(*h) * (.7 if cb == "з" else 1); h = (-dx * L, -dy * L)
         cs[-1] = (p0, P1, (E[0] + h[0], E[1] + h[1]), E)
         return ex, ey, run, fmt(cs), lift, "сложено"
-    def word(self, w):
-        w = re.sub("['ʼ]", "’", w)
-        plain = w.replace("’", ""); n = len(plain)
-        gaps = {len(w[:k].replace("’", "")) - 1 for k, c in enumerate(w) if c == "’"}
-        forms = []
+    def forms(self, plain, gaps=()):
+        """[(форма, нужен ли концевой хвостик, конец ли слова, выходит ли сверху)]; gaps: после каких букв стоит апостроф"""
+        forms = []; n = len(plain)
         for i, c in enumerate(plain):
             first, last = i == 0 or i - 1 in gaps, i == n - 1 or i in gaps
             f = SET[c][0 if first and not last else 2 if last else 1]
@@ -204,15 +209,26 @@ class Hand:
                 f = "о*" if f == "о-гол" and not last and plain[i + 1] in LOW_ENTRY else AFTER_TOP.get(c, f)
             if c == "б" and not first and plain[i - 1] in "іо": f = "б-101"
             forms.append((f, tail, last, not last and self.exit(f)[1] < -10))
+        return forms
+    def tail(self, f, c):
+        """концевой хвостик буквы без своей конечной формы (от начала буквы), None = не нужен"""
+        ex, ey, lift = self.exit(f)
+        if ey <= -2 or c in "бф": return None
+        o = [s["c"][-1] for s in self.s if s["ca"] == c and not s["top"]]
+        dx, dy = unit(o[0][0], o[0][1]) if o else (1, 0)
+        return f"M {ex:.4f} {ey} Q {ex+5*dx:.4f} {ey+5*dy:.4f} {ex+13:.4f} -11"
+    def word(self, w):
+        w = re.sub("['ʼ]", "’", w)
+        plain = w.replace("’", ""); n = len(plain)
+        gaps = {len(w[:k].replace("’", "")) - 1 for k, c in enumerate(w) if c == "’"}
+        forms = self.forms(plain, gaps)
         x = 0.0; paths = []; dots = []; at = []; how = []
         for i, (f, tail, last, _) in enumerate(forms):
             at.append(x); g = FORMS[f]
             ps = [mapx(p, lambda v: v + x) for p in g["paths"]]
             if last and (tail or f == "а-ваги"):
-                ex, ey, lift = self.exit(f)
-                o = [s["c"][-1] for s in self.s if s["ca"] == plain[i] and not s["top"]]
-                dx, dy = unit(o[0][0], o[0][1]) if o else (1, 0)
-                if ey > -2 and plain[i] not in "бф": ps.append(f"M {x+ex:.4f} {ey} Q {x+ex+5*dx:.4f} {ey+5*dy:.4f} {x+ex+13:.4f} -11")
+                t = self.tail(f, plain[i])
+                if t: ps.append(mapx(t, lambda v: v + x))
             paths += ps; dots += [[u + x, v] for u, v in g["dots"]]
             if last:
                 if i < n - 1:  # апостроф: отрыв, запятая под верхней линией, следующая буква через полклетки
