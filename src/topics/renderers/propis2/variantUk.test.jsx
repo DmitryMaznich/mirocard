@@ -12,7 +12,7 @@ import { buildGlyphMap, buildPageTask } from "./pageTask.js";
 import { languageView } from "./languages.js";
 import { topicAlphabet } from "./alphabet.js";
 import { cardGlyphs } from "./letterCards.js";
-import { deckPapers, newPage, rowToLine, rowsPerPage } from "./model.js";
+import { deckPapers, lineWidth, newPage, rowMaxX, rowToLine, rowsPerPage } from "./model.js";
 import { buildLatinKits } from "../../../../scripts/lib/propis2-latin-kits.mjs";
 
 // Ukrainian (docs/propis2-uk.md): the hand is data (variant.json, built from the rules in tools/propis2/variants/uk), the app
@@ -231,9 +231,11 @@ describe("propis2: Ukrainian", () => {
     expect(Math.abs(end[0] - end[1] * -Math.tan((25 * Math.PI) / 180) - (sign[0][0] - sign[0][1] * -Math.tan((25 * Math.PI) / 180)))).toBeLessThan(1.2); // to the stem
   });
 
-  describe("the ready notebook «Літери»", () => {
-    const [kit] = buildLatinKits(json("tools/propis2/uk-kits.json"));
+  describe("the ready notebooks", () => {
+    const kits = buildLatinKits(json("tools/propis2/uk-kits.json"));
+    const kit = kits.find((k) => k.id === "uk-letters");
     const page = newPage("x", kit.page);
+    const own = (text) => ({ kind: "text", text, repeat: "one", dots: "one" });
     const snap = snapXFor({ narrowRows: true, simpleGrid: "uk", margin: "off", format: "a5", narrow17: true });
 
     it("a page per letter of the alphabet, the words only of letters already met", () => {
@@ -248,7 +250,27 @@ describe("propis2: Ukrainian", () => {
       });
     });
 
-    it("every page is full, each row fits, and no leg hangs into the writing of the row below", () => {
+    it("notebook 1: a spread per letter, words and sentences only of the letters and capitals already met, a sentence is one row", () => {
+      const book = kits.find((k) => k.id === "uk-1");
+      expect(book.pages).toHaveLength(20);
+      const order = ["и", "і", "ш", "л", "м", "н", "о", "а"];
+      expect(book.pages.slice(0, 16).map((p) => p.title)).toEqual(order.flatMap((ch) => [ch, ch.toUpperCase()]));
+      const max = rowMaxX(newPage("x", book.page));
+      book.pages.forEach((p, n) => {
+        const last = Math.min(order.length, Math.floor(n / 2) + 1);
+        const small = order.slice(0, Math.max(5, last)); // (the first spreads: syllables of the first five letters)
+        for (const r of p.rows) {
+          for (const ch of (r.text ?? "").replace(/[ .]/g, "")) {
+            expect(ch === ch.toLowerCase() ? small : order.slice(0, last), `${p.title}: ${r.text}`).toContain(ch.toLowerCase());
+          }
+          if (r.text) expect(lineWidth(rowToLine(own(r.text)), map, "narrow", snap), r.text).toBeLessThanOrEqual(max);
+        }
+      });
+      const copied = book.pages.flatMap((p) => p.rows.filter((r) => r.text?.endsWith(".")).map((r) => r.text));
+      expect(new Set(copied).size).toBe(copied.length); // no sentence twice
+    });
+
+    it.each(kits.map((k) => [k.title, k]))("%s: every page is full, each row fits, and no leg hangs into the writing of the row below", (_, kit) => {
       const hits = [];
       const pitch = mmToNativeUnits(12);
       for (const p of kit.pages) {

@@ -66,10 +66,22 @@ export function letterPage({ title, letter, joins, words }) {
   ] };
 }
 
+// The Ukrainian notebooks after the copybook (docs/propis2-uk.md, «Зошити»): a spread per letter, both pages of one plan — the letter (small on
+// the left page, the capital on the right one) traced all along the row, fading out, once and the child's own; `joins` fading out, a row each;
+// `words` as everywhere (`word`); `copy` — a sentence once and an empty row under it for the child, `copy2` — two empty rows.
+export function spreadPage({ title, main, joins = [], words = [], copy = [], copy2 = [] }) {
+  return { title, rows: [
+    ...(main ? [row(main, "all"), row(main, "fade"), row(main, "one", "one", { asText: false })] : []),
+    ...joins.map((j) => row(j, "fade", "all", { gap: 1 })), ...words.flatMap(word),
+    ...copy.flatMap((t) => [row(t, "one", "one", { asText: false }), blank()]),
+    ...copy2.flatMap((t) => [row(t, "one", "one", { asText: false }), blank(), blank()]),
+  ] };
+}
+
 export function buildLatinKits(spec) {
   return spec.kits.map(({ pages, ...kit }) => ({
     ...kit,
     page: { ...spec.page, ...(kit.page ?? {}) },
-    pages: pages.map((p) => (p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
+    pages: pages.map((p) => (p.spread ? spreadPage(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
   }));
 }
