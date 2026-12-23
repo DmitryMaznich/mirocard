@@ -217,6 +217,20 @@ describe("propis2: Ukrainian", () => {
     if (process.env.UK_OUT) writeFileSync(process.env.UK_OUT, html);
   });
 
+  it("after о, ю, в, ь the line flows into a round letter without a corner; a final ь is a closed oval", () => {
+    const { hand } = variant.meta.script;
+    const heading = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+    for (const [a, b] of "оюв".split("").flatMap((x) => "садоєфжх".split("").map((y) => [x, y])).concat([["ь", "о"], ["ь", "с"], ["ь", "г"]])) {
+      const [, l, r] = handForms(`м${a}${b}м`, hand).map((it) => it.form);
+      const join = samplePath(hand.joins[`${l}>${r}`][1], 400), into = samplePath(hand.forms[r].s[0], 400);
+      const turn = heading(join.at(-3), join.at(-1)) - heading(into[0], into[2]);
+      expect(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))), a + b).toBeLessThan(0.25);
+    }
+    const sign = samplePath(hand.forms[hand.set["ь"][2]].s[0], 400), end = sign.at(-1);
+    expect(Math.min(...sign.slice(200).map(([, y]) => y))).toBeLessThan(end[1] - 3); // over the top and down again
+    expect(Math.abs(end[0] - end[1] * -Math.tan((25 * Math.PI) / 180) - (sign[0][0] - sign[0][1] * -Math.tan((25 * Math.PI) / 180)))).toBeLessThan(1.2); // to the stem
+  });
+
   describe("the ready notebook «Літери»", () => {
     const [kit] = buildLatinKits(json("tools/propis2/uk-kits.json"));
     const page = newPage("x", kit.page);

@@ -36,12 +36,15 @@ SET = {
     "о": ("о-ноги",) * 3, "п": ("п-пий", "п-пий", "п-п’ять"), "р": ("р-бурулька", "р-бурулька", "р-цукор"),
     "с": ("с-сім’я", "с-ясна", None), "т": ("т-тюльпан", "т-тюльпан", "т-ґрунт"), "у": ("у-папуга",) * 2 + (None,),
     "ф": ("ф*",) * 3, "х": ("х-хом’як", "х-тихо", "х-сміх"), "ц": ("ц-цар",) * 2 + (None,), "ч": ("ч-чим", "ч-ручка", "ч-м’яч"),
-    "ш": ("ш-шина",) * 2 + (None,), "щ": ("щ-щока",) * 2 + (None,), "ь": ("ь-106",) * 3, "ю": ("ю-в’юн",) * 3,
+    "ш": ("ш-шина",) * 2 + (None,), "щ": ("щ-щока",) * 2 + (None,), "ь": ("ь-106", "ь-106", "ь-овал"), "ю": ("ю-в’юн",) * 3,
     "я": ("я-105",) * 2 + (None,),
 }
 LOW_ENTRY = "лмяеґз"  # перед ними о, в, ю, ь выходят снизу (в прописи: «ол», «ве», «оз»; но «ожина», «кохати» сверху)
 BOTTOM = {"о": "о-гол", "в": "в-102", "ю": "ю-тюльпан", "ь": "ь*"}
-AFTER_TOP = {"а": "а-ваги", "о": "о-во102", "г": "г-ноги", "б": "б^", "ж": "ж-жук", "х": "х-хом’як"}  # формы после верхнего выхода (о, в, ю, ь)
+AFTER_TOP = {"а": "а-ваги", "о": "о-во102", "г": "г-ноги", "б": "б^2", "ж": "ж^", "х": "х^",  # формы после верхнего выхода (о, в, ю, ь)
+             "с-ясна": "с^", "є*": "є^", "є-гріє": "є^2", "д-борода": "д^", "ф*": "ф^", "ж-жук": "ж^", "х-хом’як": "х^", "б^": "б^2"}  # или ключ — форма: та же, но линия вливается выше
+RAISED = {}  # форма после верхнего выхода > (исходная форма, на сколько правее её начало)
+DIP = -21.3  # до этой высоты провисает линия после «о», «ю» (по скану «пилосос», «моє»)
 TWIN_IN = {"ш": "и", "щ": "и", "ц": "и", "й": "и", "ї": "і", "ю": "н", "ф": "а", "б": "а", "ж": "х", "ґ": "л"}  # вход такой же
 TWIN_OUT = {"й": "и", "ї": "і", "ф": "б", "Ц": "ц", "Щ": "ц", **{c: "и" for c in "АИЙКЛМНПТЧШЯ"}, **{c: "с" for c in "ЕЄСХЖОЮВБЗДГҐІЇУРФ"}}  # выход такой же
 STEM = set("иійїкнпртуцчшщью")  # начинаются прямой вниз: соединение приходит к вершине, угол там и должен быть
@@ -190,9 +193,18 @@ def derived():
     # з внутри слова: соединение входит в неё ровной диагональю, без бугорка
     z = FORMS["з-зірка"]
     FORMS["з*"] = {**z, "paths": [z["paths"][0].replace("C5.994 -32.3077721", "C9.5 -31")]}; assert FORMS["з*"]["paths"] != z["paths"]
-    # ь с нижним выходом: по овалу обратно вниз
-    q = FORMS["ь-106"]["paths"][0]
-    FORMS["ь*"] = {**FORMS["ь-106"], "paths": [q + " L-0.8 -17.5 C7.3 -17.5 1.2 0 -6.2 0"]}
+    # ь в конце слова и отдельно: овал замкнут, верх закругляется вниз к палочке (рамка с образцом, «день»; замечание владельца 2026-12-23).
+    # Внутри слова перед верхним соединением полочка остаётся, как в прописи («льон»). С нижним выходом: по овалу обратно вниз
+    OV = [((-6.2, 0), (-0.4, 0), (4.9, -5.6), (4.9, -10.9)), ((4.9, -10.9), (4.9, -14.7), (2.6, -16.9), (-0.4, -16.9)), ((-0.4, -16.9), (-3.4, -16.9), (-6.2, -15.2), (-8.1, -12.6))]
+    q = cubics("M0 -30 L-10.25877 -8 Q-13.98923 0 -6.2 0")
+    FORMS["ь-овал"] = {**FORMS["ь-106"], "paths": [fmt(q + OV)]}
+    FORMS["ь*"] = {**FORMS["ь-106"], "paths": [fmt(q + OV + [c[::-1] for c in OV[::-1]])]}
+    # с, є, д, ф после верхнего выхода: начало выше по той же дуге, линия вливается в неё плавно, а не упирается в бок
+    for key, base in [(v, k) for k, v in AFTER_TOP.items() if len(k) > 1]:
+        o = cubics(FORMS[base]["paths"][0]); t = next(k / 500 for k in range(501) if split(o[0], k / 500)[0][3][1] <= (-26.3 if key[0] in "жх" else -25.4))
+        _, right = split(o[0], t); dx = right[0][0]; RAISED[key] = (base, dx)
+        FORMS[key] = {**FORMS[base], "paths": [mapx(p, lambda u: u - dx) for p in [fmt([right] + o[1:])] + FORMS[base]["paths"][1:]],
+                      "dots": [[u - dx, v] for u, v in FORMS[base]["dots"]]}
 
 def samples(skip=None):
     """(форма a, форма b, буква a, буква b, выход x/y от начала a, шаг соединения, вход y, путь, отрыв)"""
@@ -286,6 +298,7 @@ class Hand:
             self.runs[top] = (A, B)
     def exit(self, form):
         if form in CAP_OUT: return CAP_OUT[form]
+        if form in RAISED: ex, ey, l = self.exit(RAISED[form][0]); return ex - RAISED[form][1], ey, l
         if form in ("ї*", "й*"): form = {"ї*": "і-ліга", "й*": "и-ними#1"}[form]
         e = self.exits.get(form)
         if e: return st.median(x for x, _, _ in e), st.median(y for _, y, _ in e), st.mode([l for *_, l in e])
@@ -297,6 +310,19 @@ class Hand:
             v = xy(FORMS[form]["paths"][-1]); y = max(v[1::2]); return v[::2][v[1::2].index(y)], 0.0, True
         v = xy(FORMS[form]["paths"][0]); return v[-2], v[-1], False
     def join(self, a, b, ca, cb):
+        """соединение пары; после верхнего выхода «о», «ю» и перед с, є, д, ф линия переделана по скану"""
+        base, dx = RAISED.get(b, (b, 0)); ex, ey, run, path, lift, how = self.pair(a, base, ca, cb)
+        if ey >= -10 or a in CAP_OUT or not (ca in "ою" or b in RAISED or ca == "ь" and cb in "аог"): return ex, ey, run, path, lift, how
+        cs = cubics(path); run += dx + (STEP if ca + cb == "ьг" else 0); k = 1 if b == "б-101" and ca == "о" else len(cs) - 1; q = cs[k]; E = (ex + run if k == len(cs) - 1 else q[3][0], xy(FORMS[b]["paths"][0])[1] if k == len(cs) - 1 else q[3][1])
+        d1 = start_dir(b) if b in RAISED or ca == "ь" else unit(q[2], q[3])
+        if ca in "ою":  # перо замкнуло овал у верха: возвращается по правому плечу, сходит с него по касательной
+            top = cs[0] if b != "б-101" else cubics(self.pair(a, "н-ноги", ca, "н")[3])[0]
+            back = split(top[::-1], .55)[0]; head = [top, back]; P = back[3]; d0 = unit(back[2], P); deep = DIP
+        else: head = cs[:-1]; P = q[0]; d0 = unit(P, q[1]); deep = DIP + 1 if ca == "в" else None
+        D = math.dist(P, E); arc = lambda m: (P, (P[0] + d0[0] * m * D, P[1] + d0[1] * m * D), (E[0] - d1[0] * m * D, E[1] - d1[1] * m * D), E)
+        m = .36 if deep is None else max((v / 200 for v in range(20, 121) if max(split(arc(v / 200), t / 40)[0][3][1] for t in range(41)) <= deep), default=.3)
+        return ex, ey, run, fmt(head + [arc(m)] + cs[k + 1:]), lift, how
+    def pair(self, a, b, ca, cb):
         ex, ey, lift = self.exit(a); ny = xy(FORMS[b]["paths"][0])[1]; top = ey < -10
         same = [s for s in self.s if s["ca"] == ca and s["cb"] == cb and near(s["ey"], ey) and near(s["ny"], ny) and (cb != "б" or b == "б-101")]
         if same and ca.islower():
@@ -343,7 +369,7 @@ class Hand:
             if tail: f = SET[c][0 if first else 1]
             if not last and c in BOTTOM and plain[i + 1] in LOW_ENTRY: f = "в*" if c == "в" and not first else BOTTOM[c]
             if not first and forms[-1][3]:
-                f = "о*" if f == "о-гол" and not last and plain[i + 1] in LOW_ENTRY else AFTER_TOP.get(c, f)
+                f = "о*" if f == "о-гол" and not last and plain[i + 1] in LOW_ENTRY else AFTER_TOP.get(f, AFTER_TOP.get(c, f))
             if c == "б" and not first and plain[i - 1] in "іо": f = "б-101"
             forms.append((f, tail, last, not last and self.exit(f)[1] < -10))
         return forms

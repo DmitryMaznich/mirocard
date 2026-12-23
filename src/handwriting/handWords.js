@@ -24,7 +24,7 @@ export function handForms(word, hand) {
     const [start, middle, end] = hand.set[it.letter];
     let form = first && !last ? start : last ? end ?? (first ? start : middle) : middle;
     if (low && hand.bottom[it.letter]) form = it.letter === "в" && !first ? "в*" : hand.bottom[it.letter];
-    if (!first && prev.top) form = form === "о-гол" && low ? "о*" : hand.afterTop[it.letter] ?? form;
+    if (!first && prev.top) form = form === "о-гол" && low ? "о*" : hand.afterTop[form] ?? hand.afterTop[it.letter] ?? form;
     if (it.letter === "б" && prev && "іо".includes(prev.letter)) form = "б-101";
     Object.assign(it, { form, last, top: !last && Boolean(hand.forms[form].top) });
   });
