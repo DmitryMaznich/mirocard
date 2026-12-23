@@ -98,9 +98,20 @@ export const elementMix = ({ title, mix }) => ({ title, rows: [...mix.map((t) =>
 // Four syllables fading out, then six words with them: each word fading out, then once and the child's own.
 export const syllablesToWords = ({ title, from, words }) => ({ title, rows: [...from.map(faded), ...words.flatMap(word)] });
 // Sentences to copy: each once, an empty row under it.
-export const sentencePage = ({ title, sentences }) => ({ title, rows: sentences.flatMap((t) => [once(t), blank()]) });
+export const sentencePage = ({ title, paper, sentences }) => ({ title, ...(paper ? { paper } : {}), rows: sentences.flatMap((t) => [once(paper ? digits(t) : t), blank()]) });
 // Print to cursive: the sentence once in print («Книжные», black, no red dots — as in the Russian notebook), an empty row to write it in cursive.
 export const printedPage = ({ title, printed }) => ({ title, rows: printed.flatMap((t) => [row(t, "one", "none", { style: "book", ink: "black", asText: true }), blank()]) });
+// A page of the digits notebook (its own `paper`): one string per row, "" an empty one. The last character is the kind of the row: «~» fading
+// out, «:» once with a dot at the start of every copy the child writes, «*» repeated all along with no dots, «|» once, no dots.
+// Digits and signs are typed as they are, the row holds the labels of the glyphs («№5»).
+const PLAIN = { "~": ["fade", "all"], ":": ["one", "all"], "*": ["all", "none"], "|": ["one", "none"] };
+const digits = (t) => t.replace(/[0-9+\-=<>]/g, "№$&");
+export const plainPage = ({ title, paper, plain }) => ({ title, ...(paper ? { paper } : {}), rows: plain.map((t) => {
+  if (!t) return blank();
+  const kind = PLAIN[t.at(-1)];
+  if (!kind) throw new Error(`page «${title}», row «${t}»: no kind`);
+  return row(digits(t.slice(0, -1)), ...kind, { asText: false });
+}) });
 // Syllables of the letters just met: each fading out, then once and the child's own.
 export const syllablePage = ({ title, words }) => ({ title, rows: words.flatMap(word) });
 
@@ -108,6 +119,6 @@ export function buildLatinKits(spec) {
   return spec.kits.map(({ pages, ...kit }) => ({
     ...kit,
     page: { ...spec.page, ...(kit.page ?? {}) },
-    pages: pages.map((p) => (p.elements ? elementPage(p) : p.mix ? elementMix(p) : p.printed ? printedPage(p) : p.sentences ? sentencePage(p) : p.from ? syllablesToWords(p) : p.only ? syllablePage({ ...p, words: p.only }) : p.syllables ? drillPage(p) : p.pairs ? drillReview(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
+    pages: pages.map((p) => (p.elements ? elementPage(p) : p.mix ? elementMix(p) : p.printed ? printedPage(p) : p.plain ? plainPage(p) : p.sentences ? sentencePage(p) : p.from ? syllablesToWords(p) : p.only ? syllablePage({ ...p, words: p.only }) : p.syllables ? drillPage(p) : p.pairs ? drillReview(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
   }));
 }

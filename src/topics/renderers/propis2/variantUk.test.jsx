@@ -12,7 +12,7 @@ import { buildGlyphMap, buildPageTask } from "./pageTask.js";
 import { languageView } from "./languages.js";
 import { topicAlphabet } from "./alphabet.js";
 import { cardGlyphs } from "./letterCards.js";
-import { deckPapers, newPage, rowMaxX, rowToLine, rowsPerPage } from "./model.js";
+import { analyzeRow, deckPapers, kitToLibraryItems, newPage, pageSnap, rowMaxX, rowToLine, rowsPerPage } from "./model.js";
 import { buildLatinKits } from "../../../../scripts/lib/propis2-latin-kits.mjs";
 
 // Ukrainian (docs/propis2-uk.md): the hand is data (variant.json, built from the rules in tools/propis2/variants/uk), the app
@@ -342,7 +342,26 @@ describe("propis2: Ukrainian", () => {
       expect(languageView(deck, "uk")).toBe(languageView(deck, "uk", "uk_cursive")); // no style: the cursive, as before the styles
     });
 
-    it.each(kits.map((k) => [k.title, k]))("%s: every page is full, each row fits, and no leg hangs into the writing of the row below", (_, kit) => {
+    it("the digits: 24 pages on two papers, every digit has its page, the sums are right, every row has shapes and fits", () => {
+      const { pages } = kitToLibraryItems(kits.find((k) => k.id === "uk-digits"));
+      expect(pages).toHaveLength(24);
+      expect(pages.map((p) => p.gridKind)).toEqual([...Array(20).fill("square"), ...Array(4).fill("uk")]);
+      expect(pages.slice(0, 10).map((p) => p.rows[0].text)).toEqual([..."1234567890"].map((d) => `№${d}`));
+      let sums = 0;
+      for (const p of pages) {
+        expect(p.rows, p.title).toHaveLength(rowsPerPage(p));
+        for (const r of p.rows) {
+          if (r.kind === "blank") continue;
+          const { unsupported, overflow } = analyzeRow(r, map, "narrow", rowMaxX(p), pageSnap(p));
+          expect([r.text, unsupported, overflow]).toEqual([r.text, [], false]);
+          const m = /^(\d+)([+-])(\d+)=(\d+)$/.exec(r.text.replace(/№/g, ""));
+          if (m) { sums += 1; expect(m[2] === "+" ? Number(m[1]) + Number(m[3]) : m[1] - m[3], r.text).toBe(Number(m[4])); }
+        }
+      }
+      expect(sums).toBe(82);
+    });
+
+    it.each(kits.filter((k) => k.id !== "uk-digits").map((k) => [k.title, k]))("%s: every page is full, each row fits, and no leg hangs into the writing of the row below", (_, kit) => {
       const hits = [];
       const pitch = mmToNativeUnits(12);
       for (const p of kit.pages) {

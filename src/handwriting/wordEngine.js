@@ -3125,7 +3125,8 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
         }
         // `script.hand`: a mark after a word stands off the ink AT ITS OWN HEIGHT, not off the furthest point of the word: under the flag of a
         // final «б» the full stop stood a letter away («хліб .», owner, 2026-12-23)
-        if (loose && glyph.kind === "punct" && glyphsByLabel.script?.hand && !inCell && prevGlyphStrokes) {
+        // (the other joined hands: only after «б» itself, «хлеб.» — the marks after every other letter stay where they were; owner, 2026-12-23)
+        if (loose && glyph.kind === "punct" && (glyphsByLabel.script?.hand || (prevLabel === "б" && !unjoined)) && !inCell && prevGlyphStrokes) {
           const least = clearStart(prevGlyphStrokes, local, MARK_CLEAR * scale, WIDE_BASELINE_Y - WIDE_ZONE_UNITS * scale);
           if (Number.isFinite(least) && least < startX) startX = least;
         }
@@ -3136,6 +3137,12 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
           // after an opening mark («(», «"») the word stands off the mark's ink at its own heights, not off the leaning mark's box
           if (loose && afterSign && prevGlyph?.opens && prevGlyphStrokes) {
             const least = clearStart(prevGlyphStrokes, local, DIGIT_CLEAR * scale);
+            if (Number.isFinite(least) && least < wanted) wanted = least;
+          }
+          // a word after a number: the space is measured at the heights they share; from the leaning top of the digit to the foot of the word it
+          // came out twice a word space («5   риб»)
+          if (tokenStartX === null && /№\d$/.test(prevToken?.token ?? "") && pendingGap === 0) {
+            const least = clearStart(strokes.filter((m) => m.d && !m.dot), local, 1.2 * (glyphsByLabel.script.wordGap ?? WIDE_WORD_SPACE) * scale);
             if (Number.isFinite(least) && least < wanted) wanted = least;
           }
           startX = snapStart(wanted);

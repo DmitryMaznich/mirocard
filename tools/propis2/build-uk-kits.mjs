@@ -178,6 +178,36 @@ const ELEMENTS = [
   M("Підсумок", [again("tall", "tall-left", "tall-right", "stick", "hook-down", "arch", "oval", "loop-down")].join("|")),
 ];
 
+// «Цифри»: the plan of the Russian digits notebook (24 pages: 20 on squared paper, 4 with numbers in the text), with a page for every digit in
+// the order of counting, 0 last, then numbers, signs (> < too), sums. A finished sum is the sample: the notebook is for writing, not counting.
+const times = (n, t) => Array.from({ length: n }, () => t);
+const UK_PAPER = { gridKind: "uk", format: "a5" };
+const learnt = (d) => "1234567890".slice(0, "1234567890".indexOf(d) + 1).split("").join(" "); // the digits met so far, in order
+const threes = (list) => list.flatMap((t) => [`${t}~`, `${t}~`, `${t}:`]);
+const PLUS5 = ["1+1=2", "1+2=3", "2+1=3", "1+3=4", "3+1=4", "2+2=4", "1+4=5", "4+1=5", "2+3=5", "3+2=5"];
+const MINUS5 = ["2-1=1", "3-1=2", "3-2=1", "4-1=3", "4-2=2", "4-3=1", "5-1=4", "5-2=3", "5-3=2", "5-4=1"];
+const both = (list) => [...list.map((t) => `${t}~`), ...list.map((t) => `${t}:`)];
+const onceEach = (lines) => lines.flatMap((t) => [`${t}|`, ""]);
+const DIGITS = [
+  ...[..."1234567890"].map((d) => ({ title: `Цифра ${d}`, plain: d === "1" ? [...times(6, "1~"), ...times(14, "1:")]
+    // (from 7 on the row of the digits met stands in the line once: no room beside it, the child writes in the row under it)
+    : "23456".includes(d) ? [...times(6, `${d}~`), ...times(11, `${d}:`), `${learnt(d)}*`, `${learnt(d)}:`, `${learnt(d)}:`] : [...times(6, `${d}~`), ...times(10, `${d}:`), ...onceEach(times(2, learnt(d)))] })),
+  { title: "Число 10", plain: [...times(4, "10~"), ...times(10, "10:"), ...times(3, 0).flatMap(() => ["1 2 3 4 5 6 7 8 9 10|", ""])] },
+  { title: "Числа 11–15", plain: [...threes(["11", "12", "13", "14", "15"]), "", "10 11 12 13 14 15|", "", "10 11 12 13 14 15|", ""] },
+  { title: "Числа 16–20", plain: [...threes(["16", "17", "18", "19", "20"]), "", "15 16 17 18 19 20|", "", "15 16 17 18 19 20|", ""] },
+  { title: "Десятки", plain: onceEach(["10 20 30 40 50", "60 70 80 90 100", "10 20 30 40 50 60", "70 80 90 100", "11 22 33 44 55", "66 77 88 99", "10 11 20 22 30 33 40 44", "50 55 60 66 70 77 80 88", "100 90 80 70 60", "50 40 30 20 10"]) },
+  { title: "Не переплутай: 12 і 21", plain: [...["12 21", "13 31", "16 61", "17 71", "18 81", "69 96"].flatMap((t) => [`${t}*`, `${t}:`, `${t}:`]), "12 21 13 31 16 61 17 71|", ""] },
+  { title: "Знаки + − = > <", plain: [...threes(["+", "-", "=", ">", "<"]), "2+1=3~", "3-1=2~", "2=2~", "3>2~", "1<2~"] },
+  { title: "Приклади: плюс до 5", plain: both(PLUS5) },
+  { title: "Приклади: мінус до 5", plain: both(MINUS5) },
+  { title: "Приклади до 10", plain: both(["5+1=6", "6+2=8", "7+3=10", "4+4=8", "3+6=9", "8-2=6", "9-3=6", "10-5=5", "7-4=3", "6-6=0"]) },
+  { title: "Приклади до 20", plain: both(["10+1=11", "10+5=15", "13+2=15", "14+4=18", "16+3=19", "12-2=10", "15-5=10", "18-3=15", "19-4=15", "20-10=10"]) },
+  { title: "Число і слово", paper: UK_PAPER, sentences: ["1 кит, 2 кити", "2 коти, 5 котів", "3 м’ячі, 6 м’ячів", "4 доми, 7 домів", "2 жуки, 8 жуків", "3 лиси, 9 лисів", "2 риби, 10 риб", "4 слони, 5 слонів"] },
+  { title: "Скільки?", paper: UK_PAPER, sentences: ["Мені 7 років.", "У мене 2 руки.", "У кота 4 лапи.", "У мене 10 пальців.", "Мені 5, а Олі 3.", "Стіл має 4 ніжки.", "У році 12 місяців.", "Скільки тобі років?"] },
+  { title: "Дата й час", paper: UK_PAPER, sentences: ["Сьогодні 1 вересня.", "24 серпня — свято.", "Різдво 25 грудня.", "Новий рік 1 січня.", "Урок о 9:00.", "Зараз 10:45.", "Обід о 12:30.", "Сон о 21:00."] },
+  { title: "Переписуємо", paper: UK_PAPER, sentences: ["На столі 3 яблука.", "У Марійки 2 кішки.", "Їдемо о 7:30.", "У класі 20 дітей.", "Тато зловив 5 риб.", "У ставку 4 качки.", "Купи 6 булочок!", "Я рахую до 100!"] },
+];
+
 const out = {
   note: "Готовые тетради украинского языка (docs/propis2-uk.md, «Готовые тетради»): собирает tools/propis2/build-uk-kits.mjs (не править руками).",
   page: { gridKind: "uk", format: "a5" },
@@ -211,6 +241,11 @@ const out = {
     id: "uk-4", title: "6. З друкованого — прописом", group: "Крок за кроком",
     description: "Речення друкованими літерами, під ним порожній рядок, щоб написати його прописом. Від двох слів; є слова, які пишемо не так, як чуємо.",
     pages: PRINTED,
+  }, {
+    id: "uk-digits", title: "Цифри", group: "Цифри",
+    description: "Окремо від літер, можна писати будь-коли. У клітинку — цифри по одній (1–9, 0) з повторенням, числа до 20, знаки + − = > < і приклади; наприкінці числа в реченнях.",
+    page: { gridKind: "square", ruling: "narrow", grid: "regular", margin: "left", format: "a5", midDash: true },
+    pages: DIGITS,
   }, {
     id: "uk-letters", title: "Літери", group: "Абетка",
     description: "Сторінка на кожну літеру, від простих до складних: мала й велика, з’єднання та слова. Обведи, а потім напиши самостійно.",
