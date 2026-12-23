@@ -12,7 +12,7 @@ import { buildGlyphMap, buildPageTask } from "./pageTask.js";
 import { languageView } from "./languages.js";
 import { topicAlphabet } from "./alphabet.js";
 import { cardGlyphs } from "./letterCards.js";
-import { deckPapers, newPage, rowToLine, rowsPerPage } from "./model.js";
+import { deckPapers, newPage, rowMaxX, rowToLine, rowsPerPage } from "./model.js";
 import { buildLatinKits } from "../../../../scripts/lib/propis2-latin-kits.mjs";
 
 // Ukrainian (docs/propis2-uk.md): the hand is data (variant.json, built from the rules in tools/propis2/variants/uk), the app
@@ -274,7 +274,7 @@ describe("propis2: Ukrainian", () => {
         used.forEach((id) => seen.add(id));
       }
       expect([...seen].sort()).toEqual(elementFile.glyphs.map((g) => g.label).sort());
-      for (const k of kits.filter((q) => /^uk-[012]/.test(q.id))) expect(k.pages, k.title).toHaveLength(24);
+      for (const k of kits.filter((q) => /^uk-[0123]/.test(q.id))) expect(k.pages, k.title).toHaveLength(24);
     });
 
     it("syllables and words: every syllable of a page is in one of its words, no word twice, every letter is met", () => {
@@ -288,6 +288,25 @@ describe("propis2: Ukrainian", () => {
       }
       expect(new Set(all).size).toBe(all.length);
       expect(letters.filter((ch) => !all.join("").includes(ch))).toEqual([]);
+    });
+
+    it("sentences: eight on a page, none twice, a question and an exclamation on every page, every sign has a shape", () => {
+      const all = [];
+      for (const p of kits.find((k) => k.id === "uk-3").pages) {
+        const texts = p.rows.filter((r) => r.kind !== "blank").map((r) => r.text);
+        expect(texts, p.title).toHaveLength(8);
+        for (const end of ["?", "!"]) expect(texts.some((t) => t.endsWith(end)), `${p.title} ${end}`).toBe(true);
+        for (const t of texts) {
+          expect(t, t).toMatch(/^[А-ЯІЇЄҐ].*[.?!]$/);
+          expect(t.length, t).toBeLessThanOrEqual(18);
+          for (const ch of t.replaceAll(" ", "")) expect(map.has(ch), `${t}: ${ch}`).toBe(true);
+          const { placed } = layoutWideLinesIntoRows([`${t}#1`], map, snap, false, 0.5);
+          const right = Math.max(...placed[0].segments.flatMap((g) => g.strokes.flatMap((q) => samplePath(q.d, 12).map(([x]) => x))));
+          expect(right, t).toBeLessThan(rowMaxX(page) * 0.95);
+        }
+        all.push(...texts);
+      }
+      expect(new Set(all).size).toBe(192);
     });
 
     it.each(kits.map((k) => [k.title, k]))("%s: every page is full, each row fits, and no leg hangs into the writing of the row below", (_, kit) => {
