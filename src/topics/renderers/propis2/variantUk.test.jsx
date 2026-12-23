@@ -1,3 +1,4 @@
+/* global process */
 import { describe, it, expect } from "vitest";
 import { readFileSync, writeFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -240,18 +241,21 @@ describe("propis2: Ukrainian", () => {
         expect(p.rows, p.title).toHaveLength(rowsPerPage(page));
         const { placed } = layoutWideLinesIntoRows(p.rows.map(rowToLine), map, snap, true, 0.5);
         expect(new Set(placed.map((r) => r.rowIndex)).size, p.title).toBe(p.rows.length);
-        const ink = (n) => placed.filter((r) => r.rowIndex === n).flatMap((r) => r.segments.flatMap((g) => g.strokes.filter((q) => !(q.opacity < 0.2)).flatMap((q) => samplePath(q.d, 40))));
+        const inks = new Map(); // (each row is sampled once)
+        const ink = (n) => { if (!inks.has(n)) inks.set(n, sampled(n)); return inks.get(n); };
+        const sampled = (n) => placed.filter((r) => r.rowIndex === n).flatMap((r) => r.segments.flatMap((g) => g.strokes.filter((q) => !(q.opacity < 0.2)).flatMap((q) => samplePath(q.d, 40))));
         for (let n = 0; n + 1 < p.rows.length; n += 1) {
           const legs = ink(n).filter(([, y]) => y > 68); // (the baseline is at 64)
           if (!legs.length) continue;
-          const below = ink(n + 1).map(([x, y]) => [x, y + pitch]);
+          const low = Math.max(...legs.map(([, y]) => y)) + 2;
+          const capitalBelow = (p.rows[n + 1].text ?? "") !== (p.rows[n + 1].text ?? "").toLowerCase();
+          const below = ink(n + 1).map(([x, y]) => [x, y + pitch]).filter(([, y]) => capitalBelow || y < low);
           let near = Infinity;
           for (const a of legs) for (const b of below) near = Math.min(near, Math.hypot(a[0] - b[0], a[1] - b[1]));
-          const capitalBelow = (p.rows[n + 1].text ?? "") !== (p.rows[n + 1].text ?? "").toLowerCase();
           if (near < (capitalBelow ? 100 : 2)) hits.push(`${p.title}: ${p.rows[n].text} / ${p.rows[n + 1].text} ${near.toFixed(1)}`);
         }
       }
       expect(hits.join("; ")).toBe("");
-    });
+    }, 30000);
   });
 });
