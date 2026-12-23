@@ -54,6 +54,30 @@ def glyph(c):
 # апостроф внутри слова пишет handWords.js; этот знак нужен, чтобы он набирался, и для апострофа отдельно
 APOSTROPHE = {"label": "’", "aliases": ["'", "ʼ"], "kind": "punct", "noJoin": True, "noNormalize": True, "noOverrides": True,
               "strokes": [{"d": "M " + " ".join(num(v * K + (62 if i % 2 else 100)) for i, v in enumerate([0, -31])) + " C " + " ".join(num(v * K + (62 if i % 2 else 100)) for i, v in enumerate([4.5, -31, 5.5, -24.5, -2.5, -21]))}]}
+# цифры: свои, по образцам МОН (digits.json, доли клетки) -> система банка: верх заглавной -42, база 62; ширина в клетке — как у образца
+def digit(n, paths):
+    fit = lambda t, i: num(float(t) * 104 + (100 if i % 2 == 0 else -42))
+    ds = []
+    for p in paths:
+        i, o = 0, []
+        for t in p.split():
+            if t in "MLC": o.append(t)
+            else: o.append(fit(t, i)); i += 1
+        ds.append(" ".join(o))
+    xs = [x for d in ds for x in curve_xs(d)]
+    return {"label": f"№{n}", "kind": "digit", "noJoin": True, "stretch": DIGIT_STRETCH, "cellSpan": round((max(xs) - min(xs)) / 104, 3), "strokes": [{"d": d} for d in ds]}
+
+def curve_xs(d):
+    t, xs, cur, i = d.split(), [], None, 0
+    while i < len(t):
+        c = t[i]; k = {"M": 1, "L": 1, "C": 3}[c]; q = [(float(t[i + 1 + 2 * j]), float(t[i + 2 + 2 * j])) for j in range(k)]; i += 1 + 2 * k
+        if c == "C": xs += [(1 - u) ** 3 * cur[0] + 3 * (1 - u) ** 2 * u * q[0][0] + 3 * (1 - u) * u * u * q[1][0] + u ** 3 * q[2][0] for u in (j / 40 for j in range(41))]
+        else: xs.append(q[0][0])
+        cur = q[-1]
+    return xs
+
+DIGIT_STRETCH = 1
+DIGITS = [digit(n, paths) for n, paths in json.loads((Path(__file__).parent / "digits.json").read_text())["digits"].items()]
 out = {
     "note": "Украинский язык темы propis2 (docs/propis2-uk.md). Файл собран: python3 tools/propis2/variants/uk/build_variant.py, руками не править.",
     "meta": {"alphabet": {"lower": LOWER, "noCapital": ["ь"]}, "script": {"joins": False, "letterGap": 8, "wordGap": 50, "hand": hand},
@@ -63,7 +87,7 @@ out = {
                             "punctuation": {".": "крапка", ",": "кома", "?": "знак питання", "!": "знак оклику"},
                             "stamp": {"kicker": "ЗОШИТ", "fields": {"name": "Ім’я", "surname": "Прізвище", "class": "Клас", "school": "Школа", "started": "Розпочато", "finished": "Закінчено"},
                                       "leaves": {"one": "аркуш", "many": "аркушів"}, "price": ""}}},
-    "glyphs": [glyph(c) for c in LOWER + UPPER] + [APOSTROPHE],
+    "glyphs": [glyph(c) for c in LOWER + UPPER] + [APOSTROPHE] + DIGITS,
 }
 p = Path(__file__).parent / "variant.json"; p.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('],"', '],\n"') + "\n")
 # слова, по которым тест сверяет приложение с правилами (variantUk.test.jsx)

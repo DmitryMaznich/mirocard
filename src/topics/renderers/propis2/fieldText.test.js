@@ -113,6 +113,16 @@ describe("elements in curly braces", () => {
 });
 
 describe("digits and signs in the field", () => {
+  it("a number with a mark or an ending against it is a number too («7,» «12:30» «5-й»), and comes back as typed", async () => {
+    const { bracesIn, bracesOut } = await import("./fieldText.js");
+    const codes = new Map([["5", "э1"]]);
+    for (const [typed, kept] of [["Мені 7, а їй 10.", "Мені №7, а їй №1№0."], ["о 12:30!", "о №1№2:№3№0!"], ["(5) «6» 2+3=5.", "(№5) «№6» №2№+№3№=№5."], ["5-й 10-річний,", "№5-й №1№0-річний,"], ["{э1} 5,", "5 №5,"]]) {
+      expect(bracesOut(typed, codes)).toBe(kept);
+      expect(bracesIn(kept, codes)).toBe(typed);
+    }
+    for (const same of ["п+и", "кое-что", "г1", "01_pryamaya_liniya", "Так, ні."]) expect(bracesOut(same, codes)).toBe(same);
+  });
+
   it("bare digits / sums become №-labels in the rows and come back, elements keep their braces", async () => {
     const { bracesIn, bracesOut } = await import("./fieldText.js");
     const codes = new Map([["5", "э1"]]);

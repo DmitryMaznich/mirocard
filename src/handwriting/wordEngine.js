@@ -1489,6 +1489,24 @@ function nextLineRight(snapX, rowIndex, x, y) {
   return x;
 }
 
+// Where a glyph (its `local` strokes) may start to keep `gap` clear of the strokes before it at every height the two share, give or take a
+// little. `bandTop`: besides, clear of all the ink before it from that height down to the baseline (a low mark never slips under a letter).
+const DIGIT_CLEAR = 12, MARK_CLEAR = 7; // row units at full scale
+function clearStart(before, local, gap, bandTop = null) {
+  const REACH = 8; // heights this near count as shared
+  const rows = new Map();
+  let need = -Infinity, minX = Infinity;
+  for (const m of local.strokes) for (const [x] of samplePath(m.d, 40)) minX = Math.min(minX, x);
+  for (const m of before) for (const [x, y] of samplePath(m.d, 60)) {
+    const k = Math.round(y); rows.set(k, Math.max(rows.get(k) ?? -Infinity, x));
+    if (bandTop !== null && y >= bandTop && y <= WIDE_BASELINE_Y + 2) need = Math.max(need, x - minX);
+  }
+  for (const m of local.strokes) for (const [x, y] of samplePath(m.d, 40)) {
+    for (let k = Math.round(y) - REACH; k <= Math.round(y) + REACH; k += 1) if (rows.has(k)) need = Math.max(need, rows.get(k) - x);
+  }
+  return need + gap + local.start[0];
+}
+
 function pathXsAtY(d, y) {
   const pts = samplePath(d, 40);
   const xs = [];
@@ -1606,7 +1624,7 @@ export function cellGlyphLocal(glyph, scale, cellSize) {
     } else {
       const pts = base.strokes.flatMap((st) => samplePath(st.d, 60));
       const span = (k) => { const m = mapWith(k); const xs = pts.map(([x, y]) => m(x, y)[0]); return Math.max(...xs) - Math.min(...xs); };
-      const want = (CELL_DIGIT_SPAN[glyph.label] ?? CELL_DIGIT_SPAN.default) * cellSize;
+      const want = (glyph.cellSpan ?? CELL_DIGIT_SPAN[glyph.label] ?? CELL_DIGIT_SPAN.default) * cellSize; // `cellSpan`: a language's own digits, as wide as its sample
       let lo = 0.05, hi = 3;
       for (let i = 0; i < 30; i += 1) { const mid = (lo + hi) / 2; if (span(mid) < want) lo = mid; else hi = mid; }
       kx = lo;
@@ -3039,6 +3057,12 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
           } else {
             startX = snapStart(wantStartX);
             if (startX < wantStartX - 1e-6) startX = snapStart(startX + CELL);
+            // dense slants (`script.hand`, the Ukrainian paper): the digit takes the first drawn line that keeps it clear of the digit before at
+            // every height, not the box of that digit: «2026» fell apart into «2 0 2 6» (owner, 2026-12-23)
+            if (glyphsByLabel.script?.hand && snapX.drawn && prevGlyphStrokes) {
+              const least = clearStart(prevGlyphStrokes, local, DIGIT_CLEAR * scale);
+              if (Number.isFinite(least)) { startX = snapStart(least); if (startX < least - 1e-6) startX = nextLineRight(snapX, rowIndex, startX, local.start[1]); }
+            }
           }
         }
         // A word is placed by the START of its first letter, but some letters (с а о д ...) have their ink to the LEFT of the start:
@@ -3099,10 +3123,21 @@ function layoutWideLinesIntoRowsNow(lines, glyphsByLabel, snapX = (_row, x) => x
         if (glyphsByLabel.script?.evenWords && !inCell && prevToken && tokenStartX === null && Number.isFinite(prevToken.inkMaxX) && (glyph.kind === "letter" || glyph.kind === "digit")) {
           startX = prevToken.inkMaxX + (glyphsByLabel.script.wordGap ?? WIDE_WORD_SPACE) * scale + pendingGap * CELL - (local.apartMinX ?? local.minX) + local.start[0];
         }
+        // `script.hand`: a mark after a word stands off the ink AT ITS OWN HEIGHT, not off the furthest point of the word: under the flag of a
+        // final «б» the full stop stood a letter away («хліб .», owner, 2026-12-23)
+        if (loose && glyph.kind === "punct" && glyphsByLabel.script?.hand && !inCell && prevGlyphStrokes) {
+          const least = clearStart(prevGlyphStrokes, local, MARK_CLEAR * scale, WIDE_BASELINE_Y - WIDE_ZONE_UNITS * scale);
+          if (Number.isFinite(least) && least < startX) startX = least;
+        }
         if (usShift !== null) startX = local.start[0] + usShift;
         // a hand's run on a paper whose slants are drawn: its stems go onto the lines, at the first place not left of where it would stand
         if (glyph.local && snapX.drawn) {
-          const wanted = startX;
+          let wanted = startX;
+          // after an opening mark («(», «"») the word stands off the mark's ink at its own heights, not off the leaning mark's box
+          if (loose && afterSign && prevGlyph?.opens && prevGlyphStrokes) {
+            const least = clearStart(prevGlyphStrokes, local, DIGIT_CLEAR * scale);
+            if (Number.isFinite(least) && least < wanted) wanted = least;
+          }
           startX = snapStart(wanted);
           if (startX < wanted - 0.5 * scale) startX = nextLineRight(snapX, rowIndex, startX + local.stemDx, local.start[1]) - local.stemDx;
         }

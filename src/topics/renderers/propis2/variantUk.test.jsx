@@ -52,6 +52,26 @@ describe("propis2: Ukrainian", () => {
     }
   });
 
+  it("its own digits, after the ministry's samples: one stroke but for 4 5 7, as wide in the cell as the sample; the print style keeps the upright ones", () => {
+    const strokes = [..."0123456789"].map((d) => map.get(`№${d}`).strokes.length);
+    expect(strokes).toEqual([1, 1, 1, 1, 2, 2, 1, 2, 1, 1]);
+    for (const d of "0123456789") {
+      expect(map.get(`№${d}`).cellSpan, d).toBeGreaterThan(0.45);
+      expect(map.get(`№${d}`).cellSpan, d).toBeLessThan(0.8);
+      expect(buildGlyphMap(languageView(deck, "uk", "book")).get(`№${d}`).cellSpan).toBeUndefined();
+    }
+  });
+
+  it("a mark stands close to the letter at its own height («хліб.» as «сон.»), never on it; quotes, brackets and … have shapes", () => {
+    const gap = (word) => {
+      const { strokes } = lay(`${word}.#1`, undefined, 0.5);
+      const xs = (st) => samplePath(st.d, 40).filter(([, y]) => y >= 44 && y <= 66).map(([x]) => x);
+      return Math.min(...xs(strokes.at(-1))) - Math.max(...strokes.slice(0, -1).flatMap(xs));
+    };
+    for (const w of ["хліб", "дуб", "сон", "дід"]) { expect(gap(w), w).toBeGreaterThan(1); expect(gap(w), w).toBeLessThan(9); }
+    for (const c of "«»()„“”\"…") expect(map.has(c), c).toBe(true);
+  });
+
   it("a capital joins any small letter from its lowest point, on the baseline; another capital stands apart", () => {
     for (const a of capitals) for (const b of letters) for (const n of ["", "а", "л"]) {
       const [cap, next] = handForms(a + b + n, hand);

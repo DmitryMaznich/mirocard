@@ -133,6 +133,18 @@ export function bracesOut(text, codes) {
 // minus («5 - 3», «- 2»). A hyphen typed alone becomes «–», so the row keeps the dash; «—» stays as typed (an alias of «–»).
 const MATH_WORD = /^[0-9+\-=<>−–]+$/;
 const DASH_WORD = /^[-–—]$/;
+// A number with a mark against it («7,» «10.» «(5)» «12:30» «2+3=5.»), or with an ending after a hyphen («7-й», «10-річний»): its digits are
+// digits too. They stayed bare before 2026-12-23: 5 6 7 8 came out as the ELEMENTS of those names, the other digits as red boxes. In
+// such a word the hyphen before letters stays the hyphen of the letters. Words with letters in any other place are still not touched.
+const MARKS = ".,!?:;()«»„“”\"…%/";
+const NUMBER_AND_MARKS = new RegExp(`^[${MARKS}]*[0-9][0-9+\\-=<>−–${MARKS}]*$`);
+const NUMBER_ENDING = new RegExp(`^([${MARKS}]*[0-9]+)([-‑]\\p{L}[\\p{L}’'ʼ]*[${MARKS}]*)$`, "u");
+const labelled = (w) => [...w].map((c) => (/[0-9+\-=<>−–]/.test(c) ? `№${SIGN[c] ?? c}` : c)).join("");
+export function numberWordOut(w) {
+  if (NUMBER_AND_MARKS.test(w)) return labelled(w);
+  const m = NUMBER_ENDING.exec(w);
+  return m ? labelled(m[1]) + m[2] : w;
+}
 const NUMBER_WORD = /^[0-9+\-=<>−–]*[0-9][0-9+\-=<>−–]*$/;
 const SIGN = { "−": "-", "–": "-" };
 export function digitsOut(text) {
@@ -141,11 +153,11 @@ export function digitsOut(text) {
   return parts.map((w, i) => {
     if (i % 2 === 1 || !w) return w;
     if (DASH_WORD.test(w) && !NUMBER_WORD.test(near(i, -2)) && !NUMBER_WORD.test(near(i, 2))) return w === "—" ? w : "–";
-    return MATH_WORD.test(w) ? [...w].map((c) => `№${SIGN[c] ?? c}`).join("") : w;
+    return MATH_WORD.test(w) ? [...w].map((c) => `№${SIGN[c] ?? c}`).join("") : numberWordOut(w);
   }).join("");
 }
 export function digitsIn(text) {
-  return String(text ?? "").replace(/(^|\s)((?:№[0-9+\-=<>])+)(?=\s|$)/g, (_m, pre, word) => `${pre}${word.replace(/№/g, "")}`);
+  return String(text ?? "").replace(/№(?=[0-9+\-=<>])/g, "");
 }
 
 // Is the caret at the very start of a line of the field text (offset 0 of its row)? The printed letter of a row can be put only there.

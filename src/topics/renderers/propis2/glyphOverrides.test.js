@@ -299,7 +299,7 @@ describe("the hyphen and the red box of a character with no shape (owner, 2026-1
 
   it("a character the hand lacks is a red box in its place, flagged; the letters after it stand after the box", async () => {
     const { findUnsupported } = await import("./model.js");
-    expect(findUnsupported("к@т «да»", map)).toEqual(["@", "«", "»"]);
+    expect(findUnsupported("к@т «да» 5%", map)).toEqual(["@", "%"]); // (quotes, brackets and … are drawn since 2026-12-23)
     const strokes = lay("к@т").filter((s) => !s.dashed); // the sample, not its copies along the row
     const box = strokes.filter((s) => s.missing);
     expect(box).toHaveLength(1);

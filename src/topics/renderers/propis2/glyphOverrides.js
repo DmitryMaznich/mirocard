@@ -454,7 +454,36 @@ export function extraPunctGlyphs(byLabel) {
     }
   }
   out.push({ ...PUNCT_MADE, label: "–", aliases: ["—"], strokes: [{ d: `M 10 ${MID_Y} L ${10 + DASH_LEN} ${MID_Y}` }], sourceLabel: "тире: прямая на середине строчных букв" });
+  out.push(...pairedMarks(slant, dot, comma));
   return out.filter((g) => !byLabel.has(g.label) && !(g.aliases ?? []).some((a) => byLabel.has(a)));
+}
+
+// « » ( ) " „ “ ” … (owner, 2026-12-23): no hand has them either; red boxes stood in their places. Drawn upright and leaned by the hand's own
+// slant about the baseline; „ “ ” and … are the hand's comma and full stop.
+function pairedMarks(slant, dot, comma) {
+  const lean = (d) => mapPoints(d, (x, y) => [x + slant * (62 - y), y]);
+  const mark = (label, ds, sourceLabel, extra = {}) => ({ ...PUNCT_MADE, label, strokes: ds.map((d) => ({ d })), sourceLabel, ...extra });
+  const out = [
+    mark("«", ["M 10 22 L 0 36 L 10 50", "M 21 22 L 11 36 L 21 50"].map(lean), "кавычки-ёлочки: две галочки на середине строчных букв", { opens: true }),
+    mark("»", ["M 0 22 L 10 36 L 0 50", "M 11 22 L 21 36 L 11 50"].map(lean), "кавычки-ёлочки"),
+    mark("(", ["M 16 -40 C 4 -22 0 -4 0 14 C 0 32 4 50 16 68"].map(lean), "скобка: дуга от верха заглавной до чуть ниже строки", { opens: true }),
+    mark(")", ["M 0 -40 C 12 -22 16 -4 16 14 C 16 32 12 50 0 68"].map(lean), "скобка"),
+    mark("\"", ["M 0 -40 L 0 -22", "M 9 -40 L 9 -22"].map(lean), "прямые кавычки: две палочки у верха заглавной", { opens: true }),
+  ];
+  const twice = (label, strokes, move, extra) => mark(label, [0, 11].flatMap((dx) => strokes.map((st) => mapPoints(st.d, (x, y) => { const [a, b] = move(x, y); return [a + dx, b]; }))), "кавычки-лапки: две запятые почерка", extra);
+  if (comma?.strokes?.length) {
+    const pts = pointsOf(comma.strokes);
+    const [cx, cy] = boxCentre(pts);
+    const topY = -30; // the middle of the raised commas: the upper part of a capital
+    const up = slant * (cy - topY);
+    out.push(
+      twice("„", comma.strokes, (x, y) => [x, y], { opens: true }),
+      twice("”", comma.strokes, (x, y) => [x + up, y - cy + topY]),
+      twice("“", comma.strokes, (x, y) => [2 * cx - x + up, cy - y + topY]),
+    );
+  }
+  if (dot?.strokes?.length) out.push(mark("…", [0, 14, 28].flatMap((dx) => dot.strokes.map((st) => mapPoints(st.d, (x, y) => [x + dx, y]))), "многоточие: три точки почерка"));
+  return out;
 }
 
 // Memoised per source array (owner, 2026-11-22: typing lagged): buildPageTask asks for it on every key, and a new array of glyphs made the
