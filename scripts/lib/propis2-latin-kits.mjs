@@ -95,6 +95,8 @@ export function elementPage({ title, elements }) {
   return { title, rows: elements.flatMap((t) => part(t, UK_ROWS / elements.length)) };
 }
 export const elementMix = ({ title, mix }) => ({ title, rows: [...mix.map((t) => (t === null ? blank() : t.startsWith("=") ? el(once(t.slice(1))) : el(row(t, chain(t) ? "all" : "fade")))), ...Array.from({ length: UK_ROWS - mix.length }, blank)] });
+// Four syllables fading out, then six words with them: each word fading out, then once and the child's own.
+export const syllablesToWords = ({ title, from, words }) => ({ title, rows: [...from.map(faded), ...words.flatMap(word)] });
 // Syllables of the letters just met: each fading out, then once and the child's own.
 export const syllablePage = ({ title, words }) => ({ title, rows: words.flatMap(word) });
 
@@ -102,6 +104,6 @@ export function buildLatinKits(spec) {
   return spec.kits.map(({ pages, ...kit }) => ({
     ...kit,
     page: { ...spec.page, ...(kit.page ?? {}) },
-    pages: pages.map((p) => (p.elements ? elementPage(p) : p.mix ? elementMix(p) : p.only ? syllablePage({ ...p, words: p.only }) : p.syllables ? drillPage(p) : p.pairs ? drillReview(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
+    pages: pages.map((p) => (p.elements ? elementPage(p) : p.mix ? elementMix(p) : p.from ? syllablesToWords(p) : p.only ? syllablePage({ ...p, words: p.only }) : p.syllables ? drillPage(p) : p.pairs ? drillReview(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
   }));
 }

@@ -274,7 +274,20 @@ describe("propis2: Ukrainian", () => {
         used.forEach((id) => seen.add(id));
       }
       expect([...seen].sort()).toEqual(elementFile.glyphs.map((g) => g.label).sort());
-      for (const k of kits.filter((q) => /^uk-[01]/.test(q.id))) expect(k.pages, k.title).toHaveLength(24);
+      for (const k of kits.filter((q) => /^uk-[012]/.test(q.id))) expect(k.pages, k.title).toHaveLength(24);
+    });
+
+    it("syllables and words: every syllable of a page is in one of its words, no word twice, every letter is met", () => {
+      const all = [];
+      for (const p of kits.find((k) => k.id === "uk-2").pages) {
+        const texts = [...new Set(p.rows.map((r) => r.text))], syllables = texts.slice(0, 4), words = texts.slice(4);
+        expect(words, p.title).toHaveLength(6);
+        for (const s of syllables) expect(words.some((w) => w.includes(s)), `${p.title}: ${s}`).toBe(true);
+        for (const w of words) expect(p.title.split(" ").some((ch) => w.includes(ch)), `${p.title}: ${w}`).toBe(true);
+        all.push(...words);
+      }
+      expect(new Set(all).size).toBe(all.length);
+      expect(letters.filter((ch) => !all.join("").includes(ch))).toEqual([]);
     });
 
     it.each(kits.map((k) => [k.title, k]))("%s: every page is full, each row fits, and no leg hangs into the writing of the row below", (_, kit) => {

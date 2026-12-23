@@ -68,6 +68,37 @@ const drill = (groups, syllables) => groups.flatMap((g, i) => [
 const APOSTROPHE = { title: "’", pairs: "п’я м’я в’я б’ю р’я п’є в’ї з’є".split(" "), lines: [] };
 const inRows = (text) => ({ title: "Підсумок", pairs: [], lines: text.split("|") });
 
+// Syllables and words, after part 1 (every letter is known): a page per consonant — its four syllables, then six words with them. The words
+// are checked with a dictionary (dictionary-uk); a word stands in the notebook once. No capitals: they come with the sentences.
+const WORDS = `
+ш: ша шо ши шу | каша шуба груша шолом шапка машина
+л: ла ло лу лі | ліс лапа коло голуб літак молоко
+м: ма мо му мі | мама море муха міст зима замок
+н: на но ну ні | ніс нота вікно онук сніг весна
+с: са со су сі | сад сон сік коса сіно сукня
+п: па по пу пі | піч пух парк поле лопата палець
+т: та то ту ті | хата торт тато місто тітка туман
+р: ра ро ру рі | рак рот рука гора річка сорока
+к: ка ко ку кі | кіт кущ казка кошик корова кубик
+г: га го гу гі | гай нога голка гуска гілка ягода
+в: ва ве ви ві | ваза вечір вишня вітер віник диван
+д: да до ду ді | дах дім дуб дощ диня дорога
+б: ба бо би бі | бик риба бочка білка банан собака
+ь й: ль нь ай ій | сіль день край змій олень чайка
+ц: ца це ци ці | цап ціна серце цирк цукор цегла
+щ: ща ще щі що | щока щітка щеня площа щастя ящик
+ч: ча чо чи чі | чай час очі човен чобіт хлопчик
+з: за зо зу зі | зірка коза зуб зошит заєць мороз
+х: ха хо ху хі | хліб хід халат хмара холод хутро
+ж: жа жо жу жі | жук жаба їжак ложка жінка жолудь
+ф ґ: фа фо ґа ґу | фото шафа фарба ґава ґанок ґудзик
+я ю: ля ня лю ню | няня земля юшка меню малюк яблуко
+є ї: ає оє їж їз | має моє їжа єнот поїзд країна
+’: п’я м’я в’ю р’я | м’яч в’юн п’ять сім’я пір’я м’ята`.trim().split("\n").map((l) => {
+  const [, title, from, words] = l.match(/^(.+): (.+) \| (.+)$/);
+  return { title, from: from.split(" "), words: words.split(" ") };
+});
+
 // The elements of the letters, before part 1 (variants/uk/build_elements.mjs): sticks and hooks → arches → ovals → legs and loops → the
 // tall ones of the capitals. `null` — an empty row; «=id» — once, the row is the child's.
 const E = (title, ...elements) => ({ title, elements: elements.map((id) => `uk-${id}`) });
@@ -108,6 +139,10 @@ const out = {
       ...drill(PART_1[1], ["бо би де дя ль бі ой ня", "ці че ще їм ча за зе щу", "хо жо же ює фе хи ґа жі"]), APOSTROPHE,
       inRows("а б в г ґ д е є|ж з и і ї й к л|м н о п р с т у|ф х ц ч ш щ ь ю я|А Б В Г Ґ Д Е Є|Ж З И І Ї Й К Л|М Н О П Р С Т У|Ф Х Ц Ч Ш Щ Ю Я"),
     ],
+  }, {
+    id: "uk-2", title: "4. Склади та слова", group: "Крок за кроком",
+    description: "Сторінка на приголосну: чотири склади й шість слів із ними. Для дитини, яка вже пише всі малі літери.",
+    pages: WORDS,
   }, {
     id: "uk-letters", title: "Літери", group: "Абетка",
     description: "Сторінка на кожну літеру, від простих до складних: мала й велика, з’єднання та слова. Обведи, а потім напиши самостійно.",
