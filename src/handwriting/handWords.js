@@ -31,10 +31,11 @@ export function handForms(word, hand) {
 
 const dotAt = (x, y) => ({ d: `M ${x - 0.2} ${y} L ${x + 0.2} ${y}`, dot: true });
 
-// { strokes: [{ d, continuous?, dot? }], stems: [x on the baseline] } in the hand's units: baseline y = 0, x-height -hand.xHeight.
-// The dots of і ї and the breve of й are written after the word.
+// { strokes: [{ d, continuous?, dot? }], anchors: [x on the baseline, one per letter] } in the hand's units: baseline y = 0, x-height -hand.xHeight.
+// The dots of і ї and the breve of й are written after the word. An anchor is where the letter stands on a slant line of the ruling (a
+// straight stem, the side of an oval …: `anchor` in hand.py); the steps of the joins keep every letter of the run on the lines.
 export function handWord(word, hand) {
-  const strokes = [], late = [], stems = [];
+  const strokes = [], late = [], anchors = [];
   const put = (d, x) => {
     const moved = transformPathD(d, { translateX: x });
     const prev = strokes.at(-1);
@@ -49,34 +50,24 @@ export function handWord(word, hand) {
     if (it.last && g.tail) put(g.tail, x);
     for (const d of g.late ?? []) late.push({ d: transformPathD(d, { translateX: x }) });
     for (const [dx, y] of g.dots ?? []) late.push(dotAt(dx + x, y));
-    for (const s of g.stems) stems.push(s + x);
+    anchors.push(g.anchor + x);
     const next = letters[i + 1];
     if (!next) return;
     if (it.last) {
       // the apostrophe: the pen lifted, a comma under the upper line, the next letter half a cell further
       const q = x + g.right + (it.letter === "б" ? 22 : 12);
       strokes.push({ d: `M ${q} -31 C ${q + 4.5} -31 ${q + 5.5} -24.5 ${q - 2.5} -21` }, dotAt(q, -31));
-      x = q + 9 - hand.forms[next.form].left;
+      const to = hand.forms[next.form];
+      const free = q + 9 - to.left;
+      const line = x + g.anchor - to.anchor;
+      x = line + Math.round((free - line) / hand.slantStep) * hand.slantStep;
       return;
     }
     const [step, d] = hand.joins[`${it.form}>${next.form}`];
     put(d, x);
     x += step;
   });
-  return { strokes: [...strokes, ...late], stems };
-}
-
-// How far right of x = 0 the slant lines stand (on the baseline) when most stems of the word lie on them. The middle stem of ж stands
-// between two lines in the copybook too, so the lines go by the majority, not by the average.
-export function slantPhase(stems, step) {
-  const off = (x, f) => Math.abs(((((x - f + step / 2) % step) + step) % step) - step / 2);
-  let best = 0, bestScore = -1;
-  for (let i = 0; i < 200; i += 1) {
-    const f = (i * step) / 200;
-    const score = stems.reduce((n, x) => n + Math.max(0, 4 - off(x, f)), 0);
-    if (score > bestScore + 1e-9) { best = f; bestScore = score; }
-  }
-  return best;
+  return { strokes: [...strokes, ...late], anchors };
 }
 
 // a capital only ever STARTS a run: written after another letter (МАМА) it stands apart, there are no joins into it
@@ -102,7 +93,7 @@ export function handGlyph(run, hand, place) {
   let byRun = GLYPHS.get(hand);
   if (!byRun) { byRun = new Map(); GLYPHS.set(hand, byRun); }
   if (!byRun.has(run)) {
-    const { strokes, stems } = handWord(run, hand);
+    const { strokes, anchors } = handWord(run, hand);
     const at = (test) => strokes.flatMap((s, i) => (test(s) ? [i] : []));
     byRun.set(run, {
       label: run, kind: "letter", strokes: strokes.map((s) => ({ d: s.d })),
@@ -115,7 +106,7 @@ export function handGlyph(run, hand, place) {
         const start = ends[0].start;
         const exitStrokeIndex = strokes.findLastIndex((s) => !s.dot);
         // the slant line the start is put on the grid by, at the start's own height (wordEngine.js `stemDx`)
-        const line = (stems.length ? slantPhase(stems, hand.slantStep) * k : start[0]) + (stems.length ? (place.baseline - start[1]) * SLANT_TAN : 0);
+        const line = anchors[0] * k + (place.baseline - start[1]) * SLANT_TAN;
         return { strokes: placed, tail: null, start, end: ends[exitStrokeIndex].end, exitStrokeIndex, contactDx: 0, minX: Math.min(...xs), maxX: Math.max(...xs), stemDx: line - start[0] };
       },
     });

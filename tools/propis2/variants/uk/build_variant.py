@@ -4,8 +4,7 @@
   python3 tools/propis2/variants/uk/build_variant.py"""
 import itertools, json, math
 from pathlib import Path
-from hand import AFTER_TOP, BOTTOM, FORMS, LOW_ENTRY, SET, Hand, cubics, mapx, xy
-from sheet import phase, stems
+from hand import AFTER_TOP, BOTTOM, FORMS, LOW_ENTRY, SET, STEP, Hand, anchor, cubics, mapx, xy
 
 LOWER = "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя"
 UPPER = LOWER.replace("ь", "").upper()  # заглавная бывает только первой в росчерке (handWords.js handRuns)
@@ -35,13 +34,13 @@ for f in used:
     if late(f): g["s"], g["late"] = ps[:-1], ps[-1:]
     if FORMS[f]["dots"]: g["dots"] = [[round(v, 2) for v in d] for d in FORMS[f]["dots"]]
     if H.exit(f)[1] < -10: g["top"] = 1
-    g["stems"] = [round(x, 2) for x in stems(FORMS[f]["paths"])]
+    g["anchor"] = round(anchor(f, used[f]), 2)
     if tails.get(f): g["tail"] = cub(tails[f])
     # у апострофа: правый край чернил буквы перед ним, левый край буквы после него (мерка hand.word)
     v = [xy(q) for q in FORMS[f]["paths"]]; e = v + ([xy(tails[f])] if tails.get(f) else [])
     g["right"] = round(max(x for q in e for x, y in zip(q[::2], q[1::2]) if y > -30.5), 2); g["left"] = round(min(x for q in v for x in q[::2]), 2)
     forms[f] = g
-hand = {"xHeight": 30, "slantStep": 19.25, "set": SET, "lowEntry": LOW_ENTRY, "bottom": BOTTOM, "afterTop": AFTER_TOP, "forms": forms,
+hand = {"xHeight": 30, "slantStep": STEP, "set": SET, "lowEntry": LOW_ENTRY, "bottom": BOTTOM, "afterTop": AFTER_TOP, "forms": forms,
         # форма>форма: [шаг до начала следующей буквы, путь соединения]
         "joins": {f"{a}>{b}": [round(j[0] + j[2], 2), cub(j[3])] for (a, b), j in joins.items()}}
 

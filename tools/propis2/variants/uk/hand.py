@@ -215,6 +215,39 @@ fmt = lambda cs: f"M{cs[0][0][0]:.4f} {cs[0][0][1]:.4f}" + "".join(" C" + " ".jo
 
 derived(); capitals()
 
+STEP, T = 19.25, math.tan(math.radians(25))  # шаг косых, их наклон
+def stems(paths):
+    """x прямых палочек, приведённый по наклону к базовой линии"""
+    out = []
+    for p in paths:
+        for a, b, c, d in cubics(p):
+            if abs(d[1] - a[1]) > 9 and abs((d[0] - a[0]) / (d[1] - a[1]) + T) < .03 and abs(math.dist(a, b) * 3 - math.dist(a, d)) < .1:
+                x = a[0] + a[1] * T
+                if all(abs(x - q) > 3 for q in out): out.append(x)
+    return sorted(out)
+def sides(paths):
+    """касательные к штрихам вдоль косых: x левой и правой, приведённые к базовой линии"""
+    v = [x + y * T for p in paths for c in cubics(p) for t in range(41) for x, y in [split(c, t / 40)[1][0]]]
+    return min(v), max(v)
+def anchor(f, c):
+    """Каким местом буква стоит на косой линейке (x от начала формы, на базовой линии). Снято с прописи (рамки с образцом и слова): каждая
+    буква стоит на косой, разброс 0,3-0,5 единицы. Прямая палочка лежит на косой; у с е є С Е Є на косой левый бок, у о оба, у О З правый;
+    у х Х Ч Ф второй штрих касается косой слева; у ж на косых стоят обе половинки, а палочка посередине между косыми."""
+    ps = FORMS[f]["paths"]; l, r = sides(ps[:1])
+    if c in "сеєСЄ": return l
+    if c == "Е": return sides(ps)[0]
+    if c == "о": return (l + STEP + r) / 2
+    if c == "О": return r
+    if c == "З": return sides(ps)[1]
+    if c in "хХЧФ": return sides(ps[1:2])[0]
+    s = stems(ps)
+    if c == "ж": return s[0] + STEP / 2
+    if c == "Ю": return s[0] + math.remainder(sides(ps[2:])[1] - s[0], STEP) / 2
+    return s[-1] + st.mean(math.remainder(x - s[-1], STEP) for x in s)
+def on_grid(x, a, b, ca, cb):
+    """место следующей буквы: ближайшее к x (от начала буквы a), при котором обе стоят на косых"""
+    return x + math.remainder(anchor(a, ca) - x - anchor(b, cb), STEP)
+
 class Hand:
     def __init__(self, skip=None):
         self.s = samples(skip); self.exits = defaultdict(list)
@@ -247,7 +280,7 @@ class Hand:
         ex, ey, lift = self.exit(a); ny = xy(FORMS[b]["paths"][0])[1]; top = ey < -10
         same = [s for s in self.s if s["ca"] == ca and s["cb"] == cb and near(s["ey"], ey) and near(s["ny"], ny) and (cb != "б" or b == "б-101")]
         if same and ca.islower():
-            run = st.median(s["run"] for s in same); m = min(same, key=lambda s: abs(s["run"] - run)); x0 = m["c"][0][0][0]; k = run / m["run"]
+            run = on_grid(ex + st.median(s["run"] for s in same), a, b, ca, cb) - ex; m = min(same, key=lambda s: abs(s["run"] - run)); x0 = m["c"][0][0][0]; k = run / m["run"]
             cs = [tuple((ex + (x - x0) * k, y) for x, y in c) for c in m["c"]]
             if cb not in STEM and cb not in "лмяґб":  # без угла: последний рычаг по касательной буквы
                 q0, q1, q2, q3 = cs[-1]; dx, dy = start_dir(b); L = math.dist(q2, q3) * (.7 if cb == "з" else 1); cs[-1] = (q0, q1, (q3[0] - dx * L, q3[1] - dy * L), q3)
@@ -263,6 +296,7 @@ class Hand:
         o = f"{a if a.endswith('^') and a in CAP_OUT else ca}|out"
         if o in RUNS: run = RUNS[o] + (B[kb] if kb else st.median(B.values()))  # заглавная
         run = RUNS.get(run_key(ca, cb, top, ny), run)
+        run = on_grid(ex + run, a, b, ca, cb) - ex
         if a in CAP_OUT: return ex, ey, run, fmt(cap_arc(a, b, ca, cb, run)), lift, "заглавная"
         # начало: ход пера этой буквы (у «о», «ю» сначала возврат по овалу), дальше одна дуга
         group = lambda c: next((g for g in (STEM, set("аодбфсєегз"), set("лмяґ")) if c in g), {c})
@@ -319,7 +353,7 @@ class Hand:
                     ink = [u for p in ps for u, y in zip(xy(p)[::2], xy(p)[1::2]) if y > -30.5]
                     q = max(ink) + (22 if plain[i] == "б" else 12)
                     paths.append(f"M {q:.4f} -31 C {q+4.5:.4f} -31 {q+5.5:.4f} -24.5 {q-2.5:.4f} -21"); dots.append([q, -31])
-                    x = q + 9 - min(v for p in b for v in p[::2])
+                    x += on_grid(q + 9 - min(v for p in b for v in p[::2]) - x, f, forms[i + 1][0], plain[i], plain[i + 1])
                 continue
             ex, ey, run, path, lift, h = self.join(f, forms[i + 1][0], plain[i], plain[i + 1])
             paths.append(mapx(path, lambda v: v + x)); how.append(plain[i:i + 2] + ":" + h); x += ex + run

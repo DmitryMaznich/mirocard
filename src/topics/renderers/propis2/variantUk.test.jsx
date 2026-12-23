@@ -61,6 +61,36 @@ describe("propis2: Ukrainian", () => {
     expect(handRuns([..."МАма"], hand)).toEqual(["М", "Ама"]);
   });
 
+  it("every letter of a word stands on a slant line, whatever its neighbours and an apostrophe", () => {
+    const step = hand.slantStep;
+    const off = (word) => { const { anchors } = handWord(word, hand); return anchors.map((x) => Math.abs((x - anchors[0]) - step * Math.round((x - anchors[0]) / step))); };
+    for (const p of ["", "о", "в", "н", "і"]) for (const a of letters) for (const b of letters) for (const n of ["", "а", "л", "ж"]) expect(Math.max(...off(p + a + b + n)), p + a + b + n).toBeLessThan(0.1);
+    for (const a of capitals) for (const b of letters) expect(Math.max(...off(a + b)), a + b).toBeLessThan(0.1);
+    for (const w of ["об’їзд", "п’ять", "Львів", "Їжак", "В’юн"]) expect(Math.max(...off(w)), w).toBeLessThan(0.1);
+  });
+
+  it("the page puts those places on the drawn lines, a letter alone too", () => {
+    const snap = snapXFor({ narrowRows: true, simpleGrid: "uk", margin: "off", format: "a5", narrow17: true });
+    const { guides } = fourLinePaper("uk");
+    const step = mmToNativeUnits(guides.stepMm);
+    const words = ["Львів", "Їжак", "Жук", "Оля", "Сова", ...letters, ...capitals];
+    const { placed } = layoutWideLinesIntoRows(words.map((w) => `${w}#1`), map, snap, false, 0.5);
+    const width = (list) => getPathEndpoints(list.filter((q) => !q.dot).at(-1).d).end[0] - getPathEndpoints(list[0].d).start[0];
+    const main = (list, n) => list.slice(0, n);
+    const n = handWord("мама", hand).strokes.length;
+    const mama = layoutWideLinesIntoRows(["мама#1"], map, snap, false, 0.5).placed[0].segments[0].strokes;
+    const k = width(main(mama, n)) / width(handWord("мама", hand).strokes);
+    expect(k * hand.slantStep / step).toBeCloseTo(1, 2);
+    placed.forEach((row, i) => {
+      // the word as the rules draw it, laid over the word on the page: the shift of its first point gives the place of the first anchor
+      const { strokes, anchors } = handWord(words[i], hand);
+      const [x0, y0] = getPathEndpoints(strokes[0].d).start;
+      const [px, py] = getPathEndpoints(row.segments[0].strokes[0].d).start;
+      const x = px + (anchors[0] - x0 - y0 * guides.tan) * k;
+      expect(Math.abs(snap(row.rowIndex, x, py) - x), words[i]).toBeLessThan(0.05 * step);
+    });
+  });
+
   it("О and Ю are written to the left, as the copybook's arrow shows", () => {
     for (const [form, i] of [["О", 0], ["О^", 0], ["Ю", 2]]) {
       const pts = samplePath(hand.forms[form].s[i], 40);

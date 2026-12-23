@@ -2,21 +2,12 @@
 """Лист в разлиновке прописи Федієнко, все размеры измерены по сканам (docs/propis2-uk.md, «Разлиновка»).
 Слова стоят в каждой строке, как в прописи, и так, чтобы на косые легло больше палочек. python3 sheet.py out.html 'слово,слово' ; печатает уход палочек от косых."""
 import math, statistics as st, sys
-from hand import FORMS, WORDS, Hand, cubics, xy
-T, W = math.tan(math.radians(25)), 760
+from hand import FORMS, STEP, T, WORDS, Hand, anchor, cubics, stems, xy
+W = 760
 # единица = единица букв (строчная 30); в скане 1 единица = 2 px
-ROW, XLINE, UNDER, STEP = 70, -31.1, 7.75, 19.25  # шаг строк; пунктир строчных; пунктир под базой; шаг косых (редкие косые = каждая шестая)
+ROW, XLINE, UNDER = 70, -31.1, 7.75  # шаг строк; пунктир строчных; пунктир под базой; шаг косых (редкие косые = каждая шестая)
 SOLID, DASH, SLANT, SIXTH = 2, 1.5, 1.2, 1.6      # толщины: база; оба пунктира; косые; каждая шестая косая
 LONG, SHORT = "6.5 3.5", "3.25 3.75"             # штрих и пробел: пунктир строчных; пунктир под базой
-def stems(paths):
-    """x прямых палочек, приведённый по наклону к базовой линии"""
-    out = []
-    for p in paths:
-        for a, b, c, d in cubics(p):
-            if abs(d[1] - a[1]) > 9 and abs((d[0] - a[0]) / (d[1] - a[1]) + T) < .03 and abs(math.dist(a, b) * 3 - math.dist(a, d)) < .1:
-                x = a[0] + a[1] * T
-                if all(abs(x - q) > 3 for q in out): out.append(x)
-    return sorted(out)
 def phase(s):
     """сдвиг косых, на который ложится больше палочек (средняя палочка «ж» в прописи стоит между косыми)"""
     return max((i * STEP / 200 for i in range(200)), key=lambda f: sum(max(0, 4 - abs(off(x, f))) for x in s), default=0)
