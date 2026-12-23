@@ -66,22 +66,28 @@ export function letterPage({ title, letter, joins, words }) {
   ] };
 }
 
-// The Ukrainian notebooks after the copybook (docs/propis2-uk.md, «Зошити»): a spread per letter, both pages of one plan — the letter (small on
-// the left page, the capital on the right one) traced all along the row, fading out, once and the child's own; `joins` fading out, a row each;
-// `words` as everywhere (`word`); `copy` — a sentence once and an empty row under it for the child, `copy2` — two empty rows.
-export function spreadPage({ title, main, joins = [], words = [], copy = [], copy2 = [] }) {
-  return { title, rows: [
-    ...(main ? [row(main, "all"), row(main, "fade"), row(main, "one", "one", { asText: false })] : []),
-    ...joins.map((j) => row(j, "fade", "all", { gap: 1 })), ...words.flatMap(word),
-    ...copy.flatMap((t) => [row(t, "one", "one", { asText: false }), blank()]),
-    ...copy2.flatMap((t) => [row(t, "one", "one", { asText: false }), blank(), blank()]),
-  ] };
+// The Ukrainian series, part 1 «Літери» (docs/propis2-uk.md, «Серия»): a page per letter, 16 rows, no words. The small letter takes what the
+// rest leaves (all along the row, fading out, then the child's own), the capital four rows, the pair «Аа» one, the syllables one row each.
+// Legs never hang into a capital: an empty row before it (WITH_LEG), and under Ц Щ themselves (CAPITAL_WITH_LEG).
+const UK_ROWS = 16;
+const once = (t) => row(t, "one", "one", { asText: false });
+const faded = (t) => row(t, "fade", "all", { gap: 1 });
+export function drillPage({ title, letter, syllables }) {
+  const cap = letter.toUpperCase(), all = (t) => row(t, "all"), fade = (t) => row(t, "fade");
+  const capital = letter === "ь" ? [] : CAPITAL_WITH_LEG.includes(letter)
+    ? [blank(), all(cap), blank(), fade(cap), blank(), once(cap)]
+    : [...(WITH_LEG.includes(letter) ? [blank()] : []), all(cap), fade(cap), once(cap), once(cap), faded(cap + letter)];
+  const n = UK_ROWS - capital.length - syllables.length;
+  const guided = n > 6 ? [all, all, fade, fade] : [all, fade, fade];
+  return { title, rows: [...guided.map((f) => f(letter)), ...Array.from({ length: n - guided.length }, () => once(letter)), ...capital, ...syllables.map(faded)] };
 }
+// A revision page: each pair «Аа» fading out, an empty row under it; then rows of letters to copy, an empty row under each.
+export const drillReview = ({ title, pairs, lines }) => ({ title, rows: [...pairs.map(faded), ...lines.map(once)].flatMap((r) => [r, blank()]) });
 
 export function buildLatinKits(spec) {
   return spec.kits.map(({ pages, ...kit }) => ({
     ...kit,
     page: { ...spec.page, ...(kit.page ?? {}) },
-    pages: pages.map((p) => (p.spread ? spreadPage(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
+    pages: pages.map((p) => (p.syllables ? drillPage(p) : p.pairs ? drillReview(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
   }));
 }

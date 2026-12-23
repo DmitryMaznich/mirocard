@@ -42,40 +42,39 @@ const LETTERS = [
   ["ґ", "ґа аґ ґу", "ґудзик ґанок ґава аґрус"],
 ];
 
-// The notebooks after the copybook's system (the owner, 2026-12-23; docs/propis2-uk.md, «Зошити»): a spread per letter — the small one, then the
-// capital with sentences — and four pages of revision. [letter, small: joins, words; capital: joins, words, sentences to copy].
-// Only letters already met; the first three spreads take syllables of the first five letters. A page is 16 rows: letter 3, a join 1, the rest 2.
-const NOTEBOOK_1 = [
-  ["и", "ии иии ил", "ли ши ми им иш", "иии", "Ии Ил Иш Им лили лиш", []],
-  ["і", "іі иі іи", "лі ші мі іл ім", "Іі", "Іл Іш Ім Іи милі миші", []],
-  ["ш", "ши ші иш", "іш шл шм шил лиш", "Ши", "Ші Шл Шм шил шили миші", []],
-  ["л", "ли лі іл", "лиш лили шили мили лишили", "Ли", "Лі Лиш Лілі лили шили лишили", []],
-  ["м", "ми мі им", "мили милі миші милим імлі", "Мл", "Ми Мі", ["Ми шили.", "Ми мили.", "Миші милі.", "Лілі і миші."]],
-  ["н", "ни ні ин", "нині млин шини лини інші", "Ни", "Ні Ніл", ["Ми мили шини.", "Нині ми шили.", "Ніл і Лілі.", "Миші і млин."]],
-  ["о", "но ол мо", "лом мило шило лимон шолом", "Ол", "Он Ом", ["Он лимон.", "Ми мололи.", "Он шило і мило.", "Он миші і млин."]],
-  ["а", "ма ан ша", "мама лама шина малина машина", "Ам", "Анна Аліна", ["Мама шила.", "Алла мала лимон.", "Аліна мила шини.", "Он наша машина."]],
-];
-const REVISION_1 = [
-  { words: "млин шини мило лимон шолом шина малина машина".split(" ") },
-  { words: "Лілі Ніл Анна Алла Ніна Аліна Ілона Мілана".split(" ") },
-  { copy: ["Ніна і Анна.", "Он мила лама.", "Ми шили мамі.", "Мама мала лимони.", "Миші мали млин.", "Ілона мала шолом.", "Аліна мила лимон.", "Наша машина мала."] },
-  { joins: ["Аа"], copy2: ["Он наша мама.", "Ми мали лимони.", "Анна шила мамі.", "Лілі і Ніл малі.", "Ніна мила машини."] },
-];
-const spreads = (letters, revision) => [
-  ...letters.flatMap(([letter, joins, words, capJoins, capWords, copy]) => [
-    { spread: true, title: letter, main: letter, joins: joins.split(" "), words: words.split(" ") },
-    { spread: true, title: letter.toUpperCase(), main: letter.toUpperCase(), joins: capJoins.split(" "), words: capWords.split(" "), copy },
-  ]),
-  ...revision.map((p) => ({ spread: true, title: "Повторення", ...p })),
-];
+// The series (the owner, 2026-12-23: levels of difficulty apart, as in the Russian one; docs/propis2-uk.md, «Серия»). Part 1: letters and
+// syllables, two notebooks, a page per letter; a syllable has only letters already met. After five or six letters — a page of revision.
+const PART_1 = [[
+  [["и", "ии иии"], ["і", "іі иі іи"], ["ш", "ши ші иш іш"], ["л", "ли лі ил шл"], ["м", "ми мі им мл"], ["н", "ни ні ин мн"]],
+  [["о", "но мо ол ош"], ["а", "ма на ал ша"], ["с", "са со ас сл"], ["п", "па по оп пл"], ["т", "та то ат ст"], ["р", "ра ро ар тр"]],
+  [["к", "ка ко ок кр"], ["у", "ку му ус ру"], ["г", "га го уг гр"], ["е", "не ле ер ме"], ["в", "во ві ав вл"]],
+], [
+  [["д", "да до ід др"], ["б", "ба бо аб бр"], ["я", "ня ля як яб"], ["ь", "ль нь сь ть дь ось ень"], ["й", "ай ой ий йо"]],
+  [["ї", "їм їс аї ої"], ["ц", "ца це ці ец"], ["щ", "ща ще щі ощ"], ["ч", "ча чо оч чк"], ["з", "за зо аз зі"]],
+  [["х", "ха хо ух хл"], ["є", "єм ає оє ує"], ["ж", "жа жу ож жи"], ["ю", "лю ню юр ою"], ["ф", "фа фо фі уф"], ["ґ", "ґа ґу ґе аґ"]],
+]];
+const revision = (group) => {
+  const small = group.map(([ch]) => ch), capital = small.filter((ch) => ch !== "ь").map((ch) => ch.toUpperCase());
+  const mixed = small.map((ch, i) => (i % 2 && ch !== "ь" ? ch.toUpperCase() : ch)).reverse();
+  return {
+    title: "Повторення", pairs: small.map((ch) => (ch === "ь" ? ch : ch.toUpperCase() + ch)),
+    lines: [small, capital, ...(small.length < 6 ? [mixed] : [])].map((l) => l.join(" ")),
+  };
+};
+const APOSTROPHE = { title: "’", pairs: "п’я м’я в’я б’ю р’я п’є в’ї з’є".split(" "), lines: [] };
+const drill = (groups) => groups.flatMap((g) => [...g.map(([letter, syllables]) => ({ title: letter, letter, syllables: syllables.split(" ") })), revision(g)]);
 
 const out = {
   note: "Готовые тетради украинского языка (docs/propis2-uk.md, «Готовые тетради»): собирает tools/propis2/build-uk-kits.mjs (не править руками).",
   page: { gridKind: "uk", format: "a5" },
   kits: [{
-    id: "uk-1", title: "Зошит 1: и і ш л м н о а", group: "Крок за кроком",
-    description: "Розворот на кожну літеру: мала з’єднується в склади та слова, велика — в імена й перші речення. Наприкінці чотири сторінки повторення.",
-    pages: spreads(NOTEBOOK_1, REVISION_1),
+    id: "uk-1a", title: "1. Літери та склади, частина 1", group: "Крок за кроком",
+    description: "Сторінка на літеру: мала, велика й перші склади. и і ш л м н о а с п т р к у г е в. Після кожних 5–6 літер — повторення.",
+    pages: drill(PART_1[0]),
+  }, {
+    id: "uk-1b", title: "1. Літери та склади, частина 2", group: "Крок за кроком",
+    description: "Сторінка на літеру: мала, велика й перші склади. д б я ь й ї ц щ ч з х є ж ю ф ґ та апостроф. Після кожних 5–6 літер — повторення.",
+    pages: [...drill(PART_1[1]), APOSTROPHE],
   }, {
     id: "uk-letters", title: "Літери", group: "Абетка",
     description: "Сторінка на кожну літеру, від простих до складних: мала й велика, з’єднання та слова. Обведи, а потім напиши самостійно.",
