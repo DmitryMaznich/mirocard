@@ -213,8 +213,8 @@ const entry = own
     version: VERSION,
     title: { ru: topic.meta.title, en: "Copybook" },
     description: {
-      ru: "Конструктор тетрадей по письму и тренажёры букв на русском, болгарском, казахском, английском и словенском: вы отмечаете свои языки, остальные не мешают. Прописные, печатные и книжные стили, страницы из элементов, букв, слов, цифр и текстов, готовые тетради, показ анимации, печать; режимы «Узнай букву», «Строчная и заглавная», «Диктант» (русский).",
-      en: "Handwriting notebook builder and letter trainers in Russian, Bulgarian, Kazakh, English and Slovenian: pick your languages, the others stay out of the way. Cursive, print and book styles, pages of elements, letters, words, digits and texts, ready notebooks, pen animation, printing; modes: Recognise the letter, Upper and lower case, Dictation (Russian).",
+      ru: "Конструктор тетрадей по письму и тренажёры букв на русском, болгарском, казахском, украинском, английском и словенском: вы отмечаете свои языки, остальные не мешают. Прописные, печатные и книжные стили, страницы из элементов, букв, слов, цифр и текстов, готовые тетради, показ анимации, печать; режимы «Узнай букву», «Строчная и заглавная», «Диктант» (русский).",
+      en: "Handwriting notebook builder and letter trainers in Russian, Bulgarian, Kazakh, Ukrainian, English and Slovenian: pick your languages, the others stay out of the way. Cursive, print and book styles, pages of elements, letters, words, digits and texts, ready notebooks, pen animation, printing; modes: Recognise the letter, Upper and lower case, Dictation (Russian).",
     },
     url: `./decks/propis2_v${VERSION}.zip`,
     status: "release",

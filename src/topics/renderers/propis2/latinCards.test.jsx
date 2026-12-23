@@ -17,7 +17,7 @@ const modes = deck.modes.filter((m) => ["letters_recognize", "letters_case"].inc
 describe("letter cards in English", () => {
   it("the card modes offer every language of the deck (since 0.11.0; the app narrows them to «Мои языки») with their styles", () => {
     for (const m of modes) {
-      expect(m.params.writingLang.values).toEqual(["ru", "bg", "kk", "en", "sl"]);
+      expect(m.params.writingLang.values).toEqual(["ru", "bg", "kk", "uk", "en", "sl"]);
       expect(m.params.writingLang.default).toBe("ru");
       // the Russian «Печатные» is no card style (cards: false); «Строчная и заглавная» has no capitals-only style (sl_caps)
       expect(m.params.writingStyle.values).toEqual(["cursive", "print", "british", "british_joined", "british_slanted", "playwrite_us_trad", ...(m.type === "letters_case" ? [] : ["sl_caps"]), "sl_print", "sl_cursive"]);

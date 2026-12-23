@@ -29,7 +29,7 @@ export function topicDownloadDescriptor(record) {
 }
 
 export function nativeLanguageName(code) {
-  return ({ ru: "Русский", sl: "Slovenščina", en: "English", bg: "Български", kk: "Қазақша" })[code] ?? code;
+  return ({ ru: "Русский", sl: "Slovenščina", en: "English", bg: "Български", kk: "Қазақша", uk: "Українська" })[code] ?? code;
 }
 
 export function hasInstalledPackage(record, language, part) {
