@@ -54,7 +54,7 @@
       "short": "УКР",
       "status": "ready",
       "from": "tools/propis2/variants/uk/variant.json",
-      "kitsFile": "tools/propis2/uk-kits.json"
+      "kitsFile": "tools/propis2/uk-kits.json", "elementSetFile": "tools/propis2/variants/uk/elements.json"
     },
     {
       "id": "en",

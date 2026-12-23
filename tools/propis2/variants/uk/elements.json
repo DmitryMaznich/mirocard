@@ -1,0 +1,372 @@
+{
+ "papers": [
+  "uk",
+  "square",
+  "ruled"
+ ],
+ "numbers": {
+  "uk-stick": 201,
+  "uk-hook-down": 202,
+  "uk-garland": 203,
+  "uk-hook-up": 204,
+  "uk-arch": 205,
+  "uk-arcade": 206,
+  "uk-hooks": 207,
+  "uk-rise": 208,
+  "uk-half-oval": 209,
+  "uk-oval": 210,
+  "uk-stick-long": 211,
+  "uk-loop-down": 212,
+  "uk-loop-up": 213,
+  "uk-tall": 214,
+  "uk-tall-hook-up": 215,
+  "uk-tall-left": 216,
+  "uk-tall-right": 217,
+  "uk-cap": 218,
+  "uk-tall-half-oval": 219,
+  "uk-tall-oval": 220
+ },
+ "groups": [
+  {
+   "title": "Палочки, крючки, овалы",
+   "ids": [
+    "uk-stick",
+    "uk-hook-down",
+    "uk-garland",
+    "uk-hook-up",
+    "uk-arch",
+    "uk-arcade",
+    "uk-hooks",
+    "uk-rise",
+    "uk-half-oval",
+    "uk-oval"
+   ]
+  },
+  {
+   "title": "Длинные и петли",
+   "ids": [
+    "uk-stick-long",
+    "uk-loop-down",
+    "uk-loop-up"
+   ]
+  },
+  {
+   "title": "Для заглавных",
+   "ids": [
+    "uk-tall",
+    "uk-tall-hook-up",
+    "uk-tall-left",
+    "uk-tall-right",
+    "uk-cap",
+    "uk-tall-half-oval",
+    "uk-tall-oval"
+   ]
+  }
+ ],
+ "glyphs": [
+  {
+   "label": "uk-stick",
+   "labelRu": "Паличка",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    10
+   ],
+   "strokes": [
+    {
+     "d": "M 100 10 C 91.92 27.33 83.83 44.67 75.75 62"
+    }
+   ]
+  },
+  {
+   "label": "uk-hook-down",
+   "labelRu": "Гачок унизу",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    10
+   ],
+   "strokes": [
+    {
+     "d": "M 100 10 C 94.07 22.71 88.14 35.43 82.22 48.13 C 77.9 57.37 78.35 62 83.53 62 C 91.04 62 101.44 55.64 114.73 42.93"
+    }
+   ]
+  },
+  {
+   "label": "uk-garland",
+   "labelRu": "Гірлянда",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    10
+   ],
+   "repeatContinuous": true,
+   "tileRepeat": 2,
+   "strokes": [
+    {
+     "d": "M 100 10 C 94.3 22.22 88.61 34.44 82.91 46.66 C 73.84 75.02 101.16 60.87 115.05 45.52 C 120.57 37.21 126.75 25.37 133.37 10"
+    }
+   ]
+  },
+  {
+   "label": "uk-hook-up",
+   "labelRu": "Гачок угорі",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    127.65,
+    25.6
+   ],
+   "strokes": [
+    {
+     "d": "M 100 25.6 C 106.93 19.53 117.33 10 123.4 10 C 130.33 10 131.69 16.93 127.65 25.6 C 121.99 37.73 116.33 49.87 110.67 62"
+    }
+   ]
+  },
+  {
+   "label": "uk-arch",
+   "labelRu": "Арка",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    62
+   ],
+   "strokes": [
+    {
+     "d": "M 100 62 C 109.52 42.07 132.92 10 145.05 10 C 153.72 10 154.58 17.8 151.15 23.87 C 147.37 31.96 143.61 40.04 139.83 48.13 C 135.52 57.37 135.97 62 141.15 62 C 146.92 62 156.18 55.36 168.88 42.07"
+    }
+   ]
+  },
+  {
+   "label": "uk-arcade",
+   "labelRu": "Аркада",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    62
+   ],
+   "repeatContinuous": true,
+   "tileRepeat": 2,
+   "strokes": [
+    {
+     "d": "M 100 62 C 109.52 42.07 132.92 10 145.05 10 C 153.72 10 154.58 17.8 151.15 23.87 C 145.22 36.58 139.3 49.29 133.37 62"
+    }
+   ]
+  },
+  {
+   "label": "uk-hooks",
+   "labelRu": "Гачок угорі й унизу",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    127.65,
+    25.6
+   ],
+   "strokes": [
+    {
+     "d": "M 100 25.6 C 106.93 19.53 117.33 10 123.4 10 C 130.33 10 131.69 16.93 127.65 25.6 C 124.27 32.83 120.9 40.04 117.54 47.27 C 113.09 56.8 109.1 62 118.2 62 C 123.97 62 131.49 55.64 140.73 42.93"
+    }
+   ]
+  },
+  {
+   "label": "uk-rise",
+   "labelRu": "Лінія вгору",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    151.98,
+    10
+   ],
+   "strokes": [
+    {
+     "d": "M 100 51.17 C 100.19 58.39 102.43 62 106.71 62 C 115.6 62 130.7 44.67 151.98 10"
+    }
+   ]
+  },
+  {
+   "label": "uk-half-oval",
+   "labelRu": "Півовал",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    82.2,
+    62
+   ],
+   "strokes": [
+    {
+     "d": "M 100 24.42 C 105.25 15.69 111.46 10 115.93 10 C 122.26 10 125.38 14.44 125.31 23.33 C 125.38 14.44 122.26 10 115.93 10 C 111.46 10 105.25 15.69 100 24.42 C 90.93 39.5 89.83 62 104.25 62 C 110.02 62 117.54 55.64 126.78 42.93"
+    }
+   ]
+  },
+  {
+   "label": "uk-oval",
+   "labelRu": "Овал",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    118.77,
+    62
+   ],
+   "strokes": [
+    {
+     "d": "M 100 29.93 C 106.93 17.8 116.47 10 125.13 10 C 133.23 10 136.4 14.63 134.67 23.87 C 136.4 14.63 133.23 10 125.13 10 C 116.47 10 106.93 17.8 100 29.93 C 93.07 42.07 90.47 62 102.6 62 C 116.47 62 132.93 41.2 134.67 23.87"
+    }
+   ]
+  },
+  {
+   "label": "uk-stick-long",
+   "labelRu": "Довга паличка",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    10
+   ],
+   "strokes": [
+    {
+     "d": "M 100 10 C 82.22 48.13 64.43 86.27 46.65 124.4"
+    }
+   ]
+  },
+  {
+   "label": "uk-loop-down",
+   "labelRu": "Петля вниз",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    10
+   ],
+   "strokes": [
+    {
+     "d": "M 100 10 C 91.92 27.33 83.83 44.67 75.75 62 C 57.1 101.87 43.23 131.33 30.23 124.4 C 15.5 114.87 34.57 89.73 75.75 62 C 80.45 58.64 87.97 52.29 98.28 42.93"
+    }
+   ]
+  },
+  {
+   "label": "uk-loop-up",
+   "labelRu": "Петля вгору",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    75.75,
+    62
+   ],
+   "strokes": [
+    {
+     "d": "M 100 10 C 119.07 -5.6 133.8 -22.93 133.8 -35.07 C 133.8 -45.47 125.86 -45.47 119.4 -31.6 C 111.04 -13.69 102.69 4.23 94.35 22.13 C 88.15 35.42 81.96 48.71 75.76 62"
+    }
+   ]
+  },
+  {
+   "label": "uk-tall",
+   "labelRu": "Висока паличка",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    -42
+   ],
+   "strokes": [
+    {
+     "d": "M 100 -42 C 83.83 -7.33 67.67 27.33 51.5 62"
+    }
+   ]
+  },
+  {
+   "label": "uk-tall-hook-up",
+   "labelRu": "Висока з гачком угорі",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    95.94,
+    45.79
+   ],
+   "strokes": [
+    {
+     "d": "M 100 -20.91 C 125.31 -48.76 138.46 -49.45 124.96 -19.21 C 115.29 2.46 105.62 24.13 95.94 45.79 C 93.42 51.2 90.91 56.6 88.39 62"
+    }
+   ]
+  },
+  {
+   "label": "uk-tall-left",
+   "labelRu": "Висока з гачком уліво",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    -43.11
+   ],
+   "strokes": [
+    {
+     "d": "M 100 -43.11 C 87.42 -14.63 74.85 13.85 62.27 42.33 C 52.07 65.38 32.4 69.8 27.27 46.83"
+    }
+   ]
+  },
+  {
+   "label": "uk-tall-right",
+   "labelRu": "Висока з гачком управо",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    -41.2
+   ],
+   "strokes": [
+    {
+     "d": "M 100 -41.2 C 86.46 -12.15 72.93 16.9 59.39 45.95 C 47.64 71.15 71.85 62.73 86.77 47.56"
+    }
+   ]
+  },
+  {
+   "label": "uk-cap",
+   "labelRu": "Шапочка",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    100,
+    -16.71
+   ],
+   "strokes": [
+    {
+     "d": "M 100 -16.71 C 101.51 -33.02 107.89 -43.11 120.3 -43.11 C 139.69 -43.11 159.07 -43.11 178.45 -43.11"
+    }
+   ]
+  },
+  {
+   "label": "uk-tall-half-oval",
+   "labelRu": "Великий півовал",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    14.75,
+    62
+   ],
+   "strokes": [
+    {
+     "d": "M 100 -17.87 C 98.23 -64.46 55.42 -37.22 40.7 8.27 C 22.83 63.47 57.83 78.88 85.77 41.62"
+    }
+   ]
+  },
+  {
+   "label": "uk-tall-oval",
+   "labelRu": "Великий овал",
+   "noLiftExit": true,
+   "noOverrides": true,
+   "stemAnchor": [
+    72.61,
+    62
+   ],
+   "strokes": [
+    {
+     "d": "M 100 -37.13 C 93.29 -44.31 80.92 -43.96 66.98 -34.32 C 38.07 -14.35 13.07 44.91 35.81 59.75 C 56.06 72.95 94.33 25.08 102.91 -5.37 C 107.14 -20.39 105.49 -31.27 100 -37.13"
+    }
+   ]
+  }
+ ]
+}

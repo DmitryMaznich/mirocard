@@ -20,7 +20,10 @@ import { buildLatinKits } from "../../../../scripts/lib/propis2-latin-kits.mjs";
 const json = (p) => JSON.parse(readFileSync(p, "utf-8"));
 const variant = json("tools/propis2/variants/uk/variant.json");
 const wide = json("tools/handwriting/cyrillic/wide.json").glyphs;
-const deck = { meta: {}, elements: [], wide, languages: [{ id: "ru", title: "Русский", status: "ready" }, { id: "uk", title: "Українська", status: "draft", ...variant.meta, glyphs: variant.glyphs }] };
+// (the element set as scripts/build-propis2-deck.mjs puts it into the deck)
+const elementFile = json("tools/propis2/variants/uk/elements.json");
+const elementSet = { ...elementFile, glyphs: elementFile.glyphs.map((g) => ({ kind: "element", noNormalize: true, repeatContinuous: false, ...g })) };
+const deck = { meta: {}, elements: [], wide, languages: [{ id: "ru", title: "Русский", status: "ready" }, { id: "uk", title: "Українська", status: "draft", ...variant.meta, glyphs: variant.glyphs, elementSet }] };
 const uk = languageView(deck, "uk");
 const map = buildGlyphMap(uk);
 const { hand } = variant.meta.script;
@@ -250,7 +253,7 @@ describe("propis2: Ukrainian", () => {
     });
 
     it("part 1: every letter once over the two notebooks, syllables only of the letters already met, no words", () => {
-      const pages = kits.filter((k) => k.id.startsWith("uk-1")).flatMap((k) => { expect(k.pages).toHaveLength(20); return k.pages; });
+      const pages = kits.filter((k) => k.id.startsWith("uk-1")).flatMap((k) => { return k.pages; });
       const order = pages.map((p) => p.title).filter((t) => t.length === 1 && t !== "’");
       expect([...order].sort()).toEqual([...letters].sort());
       const met = new Set();
@@ -261,6 +264,17 @@ describe("propis2: Ukrainian", () => {
           for (const ch of part) expect(met, `${p.title}: ${r.text}`).toContain(ch.toLowerCase());
         }
       }
+    });
+
+    it("the elements: every one is in the notebook before the letters, a new one on its own page before it is repeated", () => {
+      const seen = new Set();
+      for (const p of kits.find((k) => k.id === "uk-0").pages) {
+        const used = p.rows.flatMap((r) => (r.text ?? "").split(" ").filter(Boolean));
+        for (const id of used) { expect(map.get(id)?.kind, id).toBe("element"); if (/Повторення|Підсумок/.test(p.title)) expect(seen, `${p.title}: ${id}`).toContain(id); }
+        used.forEach((id) => seen.add(id));
+      }
+      expect([...seen].sort()).toEqual(elementFile.glyphs.map((g) => g.label).sort());
+      for (const k of kits.filter((q) => /^uk-[01]/.test(q.id))) expect(k.pages, k.title).toHaveLength(24);
     });
 
     it.each(kits.map((k) => [k.title, k]))("%s: every page is full, each row fits, and no leg hangs into the writing of the row below", (_, kit) => {
@@ -277,7 +291,8 @@ describe("propis2: Ukrainian", () => {
           const legs = ink(n).filter(([, y]) => y > 68); // (the baseline is at 64)
           if (!legs.length) continue;
           const low = Math.max(...legs.map(([, y]) => y)) + 2;
-          const capitalBelow = (p.rows[n + 1].text ?? "") !== (p.rows[n + 1].text ?? "").toLowerCase();
+          const next = p.rows[n + 1].text ?? "";
+          const capitalBelow = next !== next.toLowerCase() || /uk-(tall|cap)/.test(next);
           const below = ink(n + 1).map(([x, y]) => [x, y + pitch]).filter(([, y]) => capitalBelow || y < low);
           let near = Infinity;
           for (const a of legs) for (const b of below) near = Math.min(near, Math.hypot(a[0] - b[0], a[1] - b[1]));

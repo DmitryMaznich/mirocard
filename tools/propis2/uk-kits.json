@@ -6,8 +6,238 @@
  },
  "kits": [
   {
+   "id": "uk-0",
+   "title": "1. Палички, гачки, петлі",
+   "group": "Крок за кроком",
+   "description": "Елементи, з яких складаються літери: палички, гачки, арки, овали, петлі та високі елементи великих літер.",
+   "pages": [
+    {
+     "title": "Паличка",
+     "elements": [
+      "uk-stick"
+     ]
+    },
+    {
+     "title": "Паличка",
+     "elements": [
+      "uk-stick"
+     ]
+    },
+    {
+     "title": "Гачок унизу",
+     "elements": [
+      "uk-hook-down"
+     ]
+    },
+    {
+     "title": "Гачок унизу",
+     "elements": [
+      "uk-hook-down"
+     ]
+    },
+    {
+     "title": "Гірлянда",
+     "elements": [
+      "uk-garland"
+     ]
+    },
+    {
+     "title": "Повторення",
+     "mix": [
+      "uk-stick",
+      "=uk-stick",
+      "uk-hook-down",
+      "=uk-hook-down",
+      "uk-garland",
+      "=uk-garland",
+      "uk-stick uk-hook-down",
+      "=uk-stick uk-hook-down",
+      "uk-hook-down uk-stick",
+      "=uk-hook-down uk-stick",
+      "uk-stick",
+      "=uk-stick",
+      "uk-hook-down",
+      "=uk-hook-down",
+      "uk-garland",
+      "=uk-garland"
+     ]
+    },
+    {
+     "title": "Гачок угорі",
+     "elements": [
+      "uk-hook-up"
+     ]
+    },
+    {
+     "title": "Арка",
+     "elements": [
+      "uk-arch"
+     ]
+    },
+    {
+     "title": "Аркада",
+     "elements": [
+      "uk-arcade"
+     ]
+    },
+    {
+     "title": "Гачок угорі й унизу",
+     "elements": [
+      "uk-hooks"
+     ]
+    },
+    {
+     "title": "Повторення",
+     "mix": [
+      "uk-hook-up",
+      "=uk-hook-up",
+      "uk-arch",
+      "=uk-arch",
+      "uk-hooks",
+      "=uk-hooks",
+      "uk-arcade",
+      "=uk-arcade",
+      "uk-stick uk-arch",
+      "=uk-stick uk-arch",
+      "uk-hook-up uk-hook-down",
+      "=uk-hook-up uk-hook-down",
+      "uk-hooks uk-stick",
+      "=uk-hooks uk-stick",
+      "uk-garland",
+      "=uk-garland"
+     ]
+    },
+    {
+     "title": "Лінія вгору",
+     "elements": [
+      "uk-rise"
+     ]
+    },
+    {
+     "title": "Півовал",
+     "elements": [
+      "uk-half-oval"
+     ]
+    },
+    {
+     "title": "Овал",
+     "elements": [
+      "uk-oval"
+     ]
+    },
+    {
+     "title": "Повторення",
+     "mix": [
+      "uk-rise",
+      "=uk-rise",
+      "uk-half-oval",
+      "=uk-half-oval",
+      "uk-oval",
+      "=uk-oval",
+      "uk-half-oval uk-hook-down",
+      "=uk-half-oval uk-hook-down",
+      "uk-oval uk-stick",
+      "=uk-oval uk-stick",
+      "uk-rise uk-hook-down",
+      "=uk-rise uk-hook-down",
+      "uk-hooks",
+      "=uk-hooks",
+      "uk-arch",
+      "=uk-arch"
+     ]
+    },
+    {
+     "title": "Довга паличка",
+     "elements": [
+      "uk-stick-long"
+     ]
+    },
+    {
+     "title": "Петля вниз",
+     "elements": [
+      "uk-loop-down"
+     ]
+    },
+    {
+     "title": "Петля вгору",
+     "elements": [
+      "uk-loop-up"
+     ]
+    },
+    {
+     "title": "Повторення",
+     "mix": [
+      "uk-loop-up",
+      "=uk-loop-up",
+      "uk-stick-long",
+      "=uk-stick-long",
+      "uk-loop-down",
+      "=uk-loop-down",
+      "uk-stick-long uk-arch",
+      "=uk-stick-long uk-arch",
+      "uk-hook-down uk-loop-down",
+      "=uk-hook-down uk-loop-down",
+      "uk-oval uk-hook-down",
+      "=uk-oval uk-hook-down",
+      "uk-stick",
+      "=uk-stick",
+      "uk-garland",
+      "=uk-garland"
+     ]
+    },
+    {
+     "title": "Високі палички",
+     "elements": [
+      "uk-tall",
+      "uk-tall-hook-up"
+     ]
+    },
+    {
+     "title": "Високі гачки",
+     "elements": [
+      "uk-tall-left",
+      "uk-tall-right"
+     ]
+    },
+    {
+     "title": "Шапочка і півовал",
+     "elements": [
+      "uk-cap",
+      "uk-tall-half-oval"
+     ]
+    },
+    {
+     "title": "Великий овал",
+     "elements": [
+      "uk-tall-oval"
+     ]
+    },
+    {
+     "title": "Підсумок",
+     "mix": [
+      "uk-tall",
+      "=uk-tall",
+      "uk-tall-left",
+      "=uk-tall-left",
+      "uk-tall-right",
+      "=uk-tall-right",
+      "uk-stick",
+      "=uk-stick",
+      "uk-hook-down",
+      "=uk-hook-down",
+      "uk-arch",
+      "=uk-arch",
+      "uk-oval",
+      "=uk-oval",
+      "uk-loop-down",
+      "=uk-loop-down"
+     ]
+    }
+   ]
+  },
+  {
    "id": "uk-1a",
-   "title": "1. Літери та склади, частина 1",
+   "title": "2. Літери та склади, частина 1",
    "group": "Крок за кроком",
    "description": "Сторінка на літеру: мала, велика й перші склади. и і ш л м н о а с п т р к у г е в. Після кожних 5–6 літер — повторення.",
    "pages": [
@@ -81,6 +311,19 @@
      "lines": [
       "и і ш л м н",
       "И І Ш Л М Н"
+     ]
+    },
+    {
+     "title": "Склади",
+     "only": [
+      "ни",
+      "ми",
+      "ши",
+      "лі",
+      "ні",
+      "мі",
+      "ин",
+      "ил"
      ]
     },
     {
@@ -159,6 +402,19 @@
      ]
     },
     {
+     "title": "Склади",
+     "only": [
+      "со",
+      "но",
+      "са",
+      "ма",
+      "ра",
+      "то",
+      "по",
+      "ро"
+     ]
+    },
+    {
      "title": "к",
      "letter": "к",
      "syllables": [
@@ -222,12 +478,39 @@
       "К У Г Е В",
       "в Е г У к"
      ]
+    },
+    {
+     "title": "Склади",
+     "only": [
+      "ку",
+      "ту",
+      "ге",
+      "ме",
+      "ка",
+      "га",
+      "ве",
+      "не"
+     ]
+    },
+    {
+     "title": "Підсумок",
+     "pairs": [],
+     "lines": [
+      "и і ш л м н",
+      "И І Ш Л М Н",
+      "о а с п т р",
+      "О А С П Т Р",
+      "к у г е в",
+      "К У Г Е В",
+      "ма но лі шу",
+      "ве ка то пі"
+     ]
     }
    ]
   },
   {
    "id": "uk-1b",
-   "title": "1. Літери та склади, частина 2",
+   "title": "3. Літери та склади, частина 2",
    "group": "Крок за кроком",
    "description": "Сторінка на літеру: мала, велика й перші склади. д б я ь й ї ц щ ч з х є ж ю ф ґ та апостроф. Після кожних 5–6 літер — повторення.",
    "pages": [
@@ -300,6 +583,19 @@
      ]
     },
     {
+     "title": "Склади",
+     "only": [
+      "бо",
+      "би",
+      "де",
+      "дя",
+      "ль",
+      "бі",
+      "ой",
+      "ня"
+     ]
+    },
+    {
      "title": "ї",
      "letter": "ї",
      "syllables": [
@@ -362,6 +658,19 @@
       "ї ц щ ч з",
       "Ї Ц Щ Ч З",
       "з Ч щ Ц ї"
+     ]
+    },
+    {
+     "title": "Склади",
+     "only": [
+      "ці",
+      "че",
+      "ще",
+      "їм",
+      "ча",
+      "за",
+      "зе",
+      "щу"
      ]
     },
     {
@@ -440,6 +749,19 @@
      ]
     },
     {
+     "title": "Склади",
+     "only": [
+      "хо",
+      "жо",
+      "же",
+      "ює",
+      "фе",
+      "хи",
+      "ґа",
+      "жі"
+     ]
+    },
+    {
      "title": "’",
      "pairs": [
       "п’я",
@@ -452,6 +774,20 @@
       "з’є"
      ],
      "lines": []
+    },
+    {
+     "title": "Підсумок",
+     "pairs": [],
+     "lines": [
+      "а б в г ґ д е є",
+      "ж з и і ї й к л",
+      "м н о п р с т у",
+      "ф х ц ч ш щ ь ю я",
+      "А Б В Г Ґ Д Е Є",
+      "Ж З И І Ї Й К Л",
+      "М Н О П Р С Т У",
+      "Ф Х Ц Ч Ш Щ Ю Я"
+     ]
     }
    ]
   },

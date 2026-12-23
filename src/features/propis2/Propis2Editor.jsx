@@ -335,7 +335,7 @@ export default function Propis2Editor({ page, nav, topicRecord, onChange, onBack
   // The English warm-ups are a language-wide set. They use the sheet's ruling independently of the letters' style.
   const englishElements = language?.id === "en" && Boolean(elementSet);
   const elementsFit = !isPrintPaper(gridKind) && (elementSet
-    ? englishElements || (activeStyle === elementSet.style && elementSet.papers.includes(gridKind))
+    ? englishElements || ((!elementSet.style || activeStyle === elementSet.style) && elementSet.papers.includes(gridKind))
     : (!language?.alphabet || scriptOf(language) === "cyrillic")
       && (!styles || !selected || (activeStyle ?? styles.value) === styles.options?.[0]?.id));
   const rowOpts = (() => {

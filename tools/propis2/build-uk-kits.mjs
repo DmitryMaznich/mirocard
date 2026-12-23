@@ -61,20 +61,53 @@ const revision = (group) => {
     lines: [small, capital, ...(small.length < 6 ? [mixed] : [])].map((l) => l.join(" ")),
   };
 };
+// after the revision, a page of syllables of all the letters met so far (24 pages: six A4 sheets folded in half — the owner, 2026-12-23)
+const drill = (groups, syllables) => groups.flatMap((g, i) => [
+  ...g.map(([letter, own]) => ({ title: letter, letter, syllables: own.split(" ") })), revision(g), { title: "Склади", only: syllables[i].split(" ") },
+]);
 const APOSTROPHE = { title: "’", pairs: "п’я м’я в’я б’ю р’я п’є в’ї з’є".split(" "), lines: [] };
-const drill = (groups) => groups.flatMap((g) => [...g.map(([letter, syllables]) => ({ title: letter, letter, syllables: syllables.split(" ") })), revision(g)]);
+const inRows = (text) => ({ title: "Підсумок", pairs: [], lines: text.split("|") });
+
+// The elements of the letters, before part 1 (variants/uk/build_elements.mjs): sticks and hooks → arches → ovals → legs and loops → the
+// tall ones of the capitals. `null` — an empty row; «=id» — once, the row is the child's.
+const E = (title, ...elements) => ({ title, elements: elements.map((id) => `uk-${id}`) });
+const M = (title, list) => ({ title, mix: list.split("|").map((r) => (r === "" ? null : r)) });
+const again = (...ids) => ids.flatMap((id) => [`uk-${id}`, `=uk-${id}`]).join("|");
+const turn = (a, b) => `uk-${a} uk-${b}|=uk-${a} uk-${b}`;
+const ELEMENTS = [
+  E("Паличка", "stick"), E("Паличка", "stick"), E("Гачок унизу", "hook-down"), E("Гачок унизу", "hook-down"), E("Гірлянда", "garland"),
+  M("Повторення", [again("stick", "hook-down", "garland"), turn("stick", "hook-down"), turn("hook-down", "stick"), again("stick", "hook-down", "garland")].join("|")),
+  E("Гачок угорі", "hook-up"), E("Арка", "arch"), E("Аркада", "arcade"), E("Гачок угорі й унизу", "hooks"),
+  M("Повторення", [again("hook-up", "arch", "hooks", "arcade"), turn("stick", "arch"), turn("hook-up", "hook-down"), turn("hooks", "stick"), again("garland")].join("|")),
+  E("Лінія вгору", "rise"), E("Півовал", "half-oval"), E("Овал", "oval"),
+  M("Повторення", [again("rise", "half-oval", "oval"), turn("half-oval", "hook-down"), turn("oval", "stick"), turn("rise", "hook-down"), again("hooks", "arch")].join("|")),
+  E("Довга паличка", "stick-long"), E("Петля вниз", "loop-down"), E("Петля вгору", "loop-up"),
+  M("Повторення", [again("loop-up", "stick-long", "loop-down"), turn("stick-long", "arch"), turn("hook-down", "loop-down"), turn("oval", "hook-down"), again("stick", "garland")].join("|")),
+  E("Високі палички", "tall", "tall-hook-up"), E("Високі гачки", "tall-left", "tall-right"), E("Шапочка і півовал", "cap", "tall-half-oval"), E("Великий овал", "tall-oval"),
+  M("Підсумок", [again("tall", "tall-left", "tall-right", "stick", "hook-down", "arch", "oval", "loop-down")].join("|")),
+];
 
 const out = {
   note: "Готовые тетради украинского языка (docs/propis2-uk.md, «Готовые тетради»): собирает tools/propis2/build-uk-kits.mjs (не править руками).",
   page: { gridKind: "uk", format: "a5" },
   kits: [{
-    id: "uk-1a", title: "1. Літери та склади, частина 1", group: "Крок за кроком",
-    description: "Сторінка на літеру: мала, велика й перші склади. и і ш л м н о а с п т р к у г е в. Після кожних 5–6 літер — повторення.",
-    pages: drill(PART_1[0]),
+    id: "uk-0", title: "1. Палички, гачки, петлі", group: "Крок за кроком",
+    description: "Елементи, з яких складаються літери: палички, гачки, арки, овали, петлі та високі елементи великих літер.",
+    pages: ELEMENTS,
   }, {
-    id: "uk-1b", title: "1. Літери та склади, частина 2", group: "Крок за кроком",
+    id: "uk-1a", title: "2. Літери та склади, частина 1", group: "Крок за кроком",
+    description: "Сторінка на літеру: мала, велика й перші склади. и і ш л м н о а с п т р к у г е в. Після кожних 5–6 літер — повторення.",
+    pages: [
+      ...drill(PART_1[0], ["ни ми ши лі ні мі ин ил", "со но са ма ра то по ро", "ку ту ге ме ка га ве не"]),
+      inRows("и і ш л м н|И І Ш Л М Н|о а с п т р|О А С П Т Р|к у г е в|К У Г Е В|ма но лі шу|ве ка то пі"),
+    ],
+  }, {
+    id: "uk-1b", title: "3. Літери та склади, частина 2", group: "Крок за кроком",
     description: "Сторінка на літеру: мала, велика й перші склади. д б я ь й ї ц щ ч з х є ж ю ф ґ та апостроф. Після кожних 5–6 літер — повторення.",
-    pages: [...drill(PART_1[1]), APOSTROPHE],
+    pages: [
+      ...drill(PART_1[1], ["бо би де дя ль бі ой ня", "ці че ще їм ча за зе щу", "хо жо же ює фе хи ґа жі"]), APOSTROPHE,
+      inRows("а б в г ґ д е є|ж з и і ї й к л|м н о п р с т у|ф х ц ч ш щ ь ю я|А Б В Г Ґ Д Е Є|Ж З И І Ї Й К Л|М Н О П Р С Т У|Ф Х Ц Ч Ш Щ Ю Я"),
+    ],
   }, {
     id: "uk-letters", title: "Літери", group: "Абетка",
     description: "Сторінка на кожну літеру, від простих до складних: мала й велика, з’єднання та слова. Обведи, а потім напиши самостійно.",

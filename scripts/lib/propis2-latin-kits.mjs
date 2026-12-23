@@ -84,10 +84,24 @@ export function drillPage({ title, letter, syllables }) {
 // A revision page: each pair «Аа» fading out, an empty row under it; then rows of letters to copy, an empty row under each.
 export const drillReview = ({ title, pairs, lines }) => ({ title, rows: [...pairs.map(faded), ...lines.map(once)].flatMap((r) => [r, blank()]) });
 
+// The elements before the letters. `elements`: one element fills the page, two share it; `mix`: elements met before, each traced, fading out
+// and once, `rows` — two in turn («uk-stick uk-hook-down»). A blank row wherever a leg would run into a tall one (`null` in the list).
+const el = (r) => ({ ...r, kind: "element" });
+const chain = (t) => /garland|arcade/.test(t); // one unbroken line along the row: it has no copies to fade
+export function elementPage({ title, elements }) {
+  const part = (t, n) => (chain(t)
+    ? [...Array.from({ length: n / 2 }, () => el(row(t, "all"))), ...Array.from({ length: n / 2 }, () => el(once(t)))]
+    : [...Array(n / 8).fill("all"), ...Array(n / 4).fill("fade")].map((r) => el(row(t, r))).concat(Array.from({ length: n / 4 }, () => el(row(t, "one", "all", { asText: false }))), Array.from({ length: n - n / 8 - n / 2 }, () => el(once(t)))));
+  return { title, rows: elements.flatMap((t) => part(t, UK_ROWS / elements.length)) };
+}
+export const elementMix = ({ title, mix }) => ({ title, rows: [...mix.map((t) => (t === null ? blank() : t.startsWith("=") ? el(once(t.slice(1))) : el(row(t, chain(t) ? "all" : "fade")))), ...Array.from({ length: UK_ROWS - mix.length }, blank)] });
+// Syllables of the letters just met: each fading out, then once and the child's own.
+export const syllablePage = ({ title, words }) => ({ title, rows: words.flatMap(word) });
+
 export function buildLatinKits(spec) {
   return spec.kits.map(({ pages, ...kit }) => ({
     ...kit,
     page: { ...spec.page, ...(kit.page ?? {}) },
-    pages: pages.map((p) => (p.syllables ? drillPage(p) : p.pairs ? drillReview(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
+    pages: pages.map((p) => (p.elements ? elementPage(p) : p.mix ? elementMix(p) : p.only ? syllablePage({ ...p, words: p.only }) : p.syllables ? drillPage(p) : p.pairs ? drillReview(p) : p.review ? reviewPage(p.review) : p.letter ? letterPage(p) : p.pair ? pairPage(p) : seriesPage(p))),
   }));
 }
