@@ -86,6 +86,11 @@ describe("propis2: Ukrainian", () => {
     expect(right[8][0]).toBeGreaterThan(right[0][0]);
     expect(stem.at(-1)[0]).toBeLessThan(stem[0][0] - 20);
     expect(stem[0][1]).toBeLessThan(-55);
+    // both ovals touch the stem (owner, 2026-12-23)
+    const along = (pts) => pts.map(([x, y]) => x + y * Math.tan((25 * Math.PI) / 180));
+    const line = along(stem)[0];
+    expect(Math.abs(Math.max(...along(samplePath(s[0], 400))) - line)).toBeLessThan(0.3);
+    expect(Math.abs(Math.min(...along(samplePath(s[1], 400))) - line)).toBeLessThan(0.3);
   });
 
   it("every letter of a word stands on a slant line, whatever its neighbours and an apostrophe", () => {
