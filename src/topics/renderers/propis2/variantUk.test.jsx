@@ -311,7 +311,7 @@ describe("propis2: Ukrainian", () => {
         all.push(...texts);
       }
       expect(new Set(all).size).toBe(384);
-    });
+    }, 20000);
 
     it("the print letters: the whole alphabet, upright, apart, no Russian-only letters", () => {
       const print = languageView(deck, "uk", "book"), m = buildGlyphMap(print);

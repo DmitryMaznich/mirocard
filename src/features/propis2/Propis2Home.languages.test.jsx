@@ -56,6 +56,25 @@ describe("propis2: languages per notebook in «Мои тетради»", () => {
     useAppStore.setState({ topicRecords: [record], activeTopicId: "propis2", activeStudentId: "s1", students: [{ id: "s1", name: "1А" }], studentTopicLinks: {}, screen: "params" });
   });
 
+  it("a Ukrainian adult: the whole series of ready notebooks; the print samples stand on the sheet of the last one", async () => {
+    const db = await openDb("p2lang-uk-" + Date.now());
+    await kv.set(db, PREFS_KEY, { langs: ["uk"], updatedAt: 1 });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(<Propis2Home db={db} />); await tick(50); });
+    const edit = (t) => host.querySelector(`[aria-label="Изменить тетрадь ${t}"]`);
+    const last = "6. З друкованого — прописом";
+    for (let i = 0; i < 40 && !edit(last); i += 1) await act(async () => { await tick(50); });
+    for (const { title } of record.languages.find((l) => l.id === "uk").kits) expect(edit(title), title).toBeTruthy();
+    await click(edit(last));
+    for (let i = 0; i < 40 && !host.querySelector(".propis-paper"); i += 1) await act(async () => { await tick(50); });
+    expect(host.querySelector(".propis-paper")).toBeTruthy();
+    expect(host.innerHTML).toContain("Кінь біжить.");
+    await act(async () => { root.unmount(); });
+    host.remove();
+  }, 20000);
+
   it("a Russian adult who has picked no languages: Russian only — its ready notebooks, no marks, no filter (deck 0.8.0)", async () => {
     const db = await openDb("p2lang-default-" + Date.now());
     const host = document.createElement("div");
