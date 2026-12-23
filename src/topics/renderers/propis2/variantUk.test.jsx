@@ -216,19 +216,42 @@ describe("propis2: Ukrainian", () => {
     if (process.env.UK_OUT) writeFileSync(process.env.UK_OUT, html);
   });
 
-  it("the ready notebook: a full page per letter, every row is written by hand and fits the paper", () => {
+  describe("the ready notebook «Літери»", () => {
     const [kit] = buildLatinKits(json("tools/propis2/uk-kits.json"));
     const page = newPage("x", kit.page);
     const snap = snapXFor({ narrowRows: true, simpleGrid: "uk", margin: "off", format: "a5", narrow17: true });
-    for (const p of kit.pages) {
-      expect(p.rows, p.title).toHaveLength(rowsPerPage(page));
-      const texts = p.rows.map((r) => r.text);
-      for (const t of texts) {
-        expect(t.toLowerCase(), `${p.title}: ${t}`).toContain(p.title);
-        for (const ch of t.toLowerCase()) expect(letters, t).toContain(ch);
+
+    it("a page per letter of the alphabet, the words only of letters already met", () => {
+      expect(kit.pages.map((p) => p.title).sort()).toEqual([...letters].sort());
+      kit.pages.forEach((p, n) => {
+        const met = kit.pages.slice(0, Math.max(5, n + 1)).map((q) => q.title); // (the first pages: syllables of the first five letters)
+        const texts = p.rows.filter((r) => r.kind !== "blank").map((r) => r.text);
+        for (const t of texts) {
+          expect(t.toLowerCase(), `${p.title}: ${t}`).toContain(p.title);
+          for (const ch of t.toLowerCase()) expect(met, `${p.title}: ${t}`).toContain(ch);
+        }
+      });
+    });
+
+    it("every page is full, each row fits, and no leg hangs into the writing of the row below", () => {
+      const hits = [];
+      const pitch = mmToNativeUnits(12);
+      for (const p of kit.pages) {
+        expect(p.rows, p.title).toHaveLength(rowsPerPage(page));
+        const { placed } = layoutWideLinesIntoRows(p.rows.map(rowToLine), map, snap, true, 0.5);
+        expect(new Set(placed.map((r) => r.rowIndex)).size, p.title).toBe(p.rows.length);
+        const ink = (n) => placed.filter((r) => r.rowIndex === n).flatMap((r) => r.segments.flatMap((g) => g.strokes.filter((q) => !(q.opacity < 0.2)).flatMap((q) => samplePath(q.d, 40))));
+        for (let n = 0; n + 1 < p.rows.length; n += 1) {
+          const legs = ink(n).filter(([, y]) => y > 68); // (the baseline is at 64)
+          if (!legs.length) continue;
+          const below = ink(n + 1).map(([x, y]) => [x, y + pitch]);
+          let near = Infinity;
+          for (const a of legs) for (const b of below) near = Math.min(near, Math.hypot(a[0] - b[0], a[1] - b[1]));
+          const capitalBelow = (p.rows[n + 1].text ?? "") !== (p.rows[n + 1].text ?? "").toLowerCase();
+          if (near < (capitalBelow ? 100 : 2)) hits.push(`${p.title}: ${p.rows[n].text} / ${p.rows[n + 1].text} ${near.toFixed(1)}`);
+        }
       }
-      const { placed } = layoutWideLinesIntoRows(p.rows.map(rowToLine), map, snap, false, 0.5);
-      expect(new Set(placed.map((r) => r.rowIndex)).size, p.title).toBe(p.rows.length);
-    }
+      expect(hits.join("; ")).toBe("");
+    });
   });
 });
