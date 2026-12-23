@@ -102,14 +102,16 @@ test("Stripe keys are not required in production while checkout is disabled (LEG
   }
 });
 
-test("once checkout is enabled (LEGAL_DOCS_VERSION set), a missing Stripe key fails startup in production", async () => {
+test("with checkout enabled (LEGAL_DOCS_VERSION set), production starts without Stripe keys (Paddle is the rail)", async () => {
   const saved = { ...process.env };
   setCoreProductionSecrets();
-  process.env.LEGAL_DOCS_VERSION = "2026-10-15";
+  process.env.LEGAL_DOCS_VERSION = "2026-12-22";
   delete process.env.STRIPE_SECRET_KEY;
   delete process.env.STRIPE_WEBHOOK_SECRET;
   try {
-    await assert.rejects(freshConfigImport(), /STRIPE_SECRET_KEY must be set/);
+    const config = await freshConfigImport();
+    assert.equal(config.STRIPE_SECRET_KEY, "");
+    assert.equal(config.LEGAL_DOCS_VERSION, "2026-12-22");
   } finally {
     process.env = saved;
   }

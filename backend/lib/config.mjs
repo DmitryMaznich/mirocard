@@ -115,8 +115,12 @@ export const PAYWALL_ENFORCED = readEnv("PAYWALL_ENFORCED") === "1";
 // first deploy. Flipping LEGAL_DOCS_VERSION without the keys still fails
 // startup loudly instead of letting checkout 500.
 const CHECKOUT_ENABLED = LEGAL_DOCS_VERSION !== "draft";
-export const STRIPE_SECRET_KEY     = CHECKOUT_ENABLED ? requiredInProduction("STRIPE_SECRET_KEY", "") : readEnv("STRIPE_SECRET_KEY");
-export const STRIPE_WEBHOOK_SECRET = CHECKOUT_ENABLED ? requiredInProduction("STRIPE_WEBHOOK_SECRET", "") : readEnv("STRIPE_WEBHOOK_SECRET");
+// 2026-12-23: Paddle replaced Stripe as the live rail, so Stripe's keys are
+// optional now (requiring them crashed the quiet-launch deploy the moment
+// LEGAL_DOCS_VERSION was set). Paddle's own keys are checked where checkout
+// opens (isPaddleCheckoutOpen), which refuses checkout without them.
+export const STRIPE_SECRET_KEY     = readEnv("STRIPE_SECRET_KEY");
+export const STRIPE_WEBHOOK_SECRET = readEnv("STRIPE_WEBHOOK_SECRET");
 
 // Billing — Lava Top (Mir/SBP rail). Deliberately NOT required-in-production:
 // its integration is unverified against Lava Top's real API (see
