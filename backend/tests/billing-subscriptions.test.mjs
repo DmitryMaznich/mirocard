@@ -8,6 +8,7 @@ import {
 } from "../lib/billing-repository.mjs";
 import {
   processPaddleEvent, getProviderSubscriptionSummary, reconcileProviderSubscriptions, PAST_DUE_GRACE_DAYS,
+  retireSandboxSubscriptions, hasUsedSubscriptionTrial,
 } from "../lib/billing-subscriptions.mjs";
 
 const AT = "2026-11-07T12:00:00.000Z";
@@ -189,4 +190,19 @@ test("reconciliation applies the provider's current state", async () => {
   assert.equal(changed, 1);
   assert.equal(getProviderSubscriptionSummary(db, acc.id).status, "canceled");
   assert.equal(subscriptionEntitlement(db).ends_at, plus(2));
+});
+
+test("sandbox subscriptions are retired when production goes live: no access, no 'already subscribed', trial still free", () => {
+  const { db, acc } = setup();
+  processPaddleEvent(db, subEvent(acc, { status: "trialing" }, "subscription.created"), { at: AT });
+  assert.equal(getProviderSubscriptionSummary(db, acc.id).renews, true);
+  assert.equal(hasUsedSubscriptionTrial(db, acc.id), true);
+
+  const later = "2026-12-23T12:30:00.000Z";
+  assert.equal(retireSandboxSubscriptions(db, { before: "2026-12-23T12:00:00.000Z", at: later }), 1);
+  assert.equal(getProviderSubscriptionSummary(db, acc.id), null);
+  assert.equal(hasUsedSubscriptionTrial(db, acc.id), false);
+  assert.equal(hasActiveEntitlement(db, acc.id, later), false);
+  // Runs on every start: nothing left to retire the second time.
+  assert.equal(retireSandboxSubscriptions(db, { before: "2026-12-23T12:00:00.000Z", at: later }), 0);
 });

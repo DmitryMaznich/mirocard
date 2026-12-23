@@ -83,6 +83,7 @@ import {
 import {
   processPaddleEvent, getLatestProviderSubscriptionForAccount, getProviderSubscriptionSummary,
   reconcileProviderSubscriptions, applySubscriptionState, hasUsedSubscriptionTrial, subscriptionWithProvider,
+  retireSandboxSubscriptions,
 } from "./lib/billing-subscriptions.mjs";
 import { gitSha } from "../scripts/git-sha.mjs";
 import { pruneBackups, DEFAULT_KEEP as DEFAULT_BACKUP_KEEP } from "../scripts/railway-backup-loop.mjs";
@@ -121,6 +122,13 @@ function signupPaused() {
 }
 
 migratePhotoData(db);
+// The live Paddle account doesn't know sandbox subscriptions (see retireSandboxSubscriptions).
+if (PADDLE_ENV === "production") {
+  try {
+    const n = retireSandboxSubscriptions(db);
+    if (n) console.log(`[billing] retired ${n} sandbox subscription(s)`);
+  } catch (err) { console.error("[billing] retiring sandbox subscriptions failed:", err); }
+}
 migrateStudentPeopleData(db);
 // «Контрольные по математике» to everyone who has «Прописи» (owner, 2026-12-08): the same catalog flags as propis2.
 try {

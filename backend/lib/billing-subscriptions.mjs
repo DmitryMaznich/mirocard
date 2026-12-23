@@ -44,7 +44,7 @@ export function getProviderSubscription(db, providerSubscriptionId) {
 // The account's most recently updated provider subscription, if any.
 export function getLatestProviderSubscriptionForAccount(db, accountId) {
   return db.prepare(
-    "SELECT * FROM provider_subscriptions WHERE account_id = ? ORDER BY updated_at DESC LIMIT 1"
+    "SELECT * FROM provider_subscriptions WHERE account_id = ? AND provider <> 'paddle_sandbox' ORDER BY updated_at DESC LIMIT 1"
   ).get(accountId) ?? null;
 }
 
@@ -55,7 +55,7 @@ function accountExists(db, accountId) {
 // The free trial is given once per account (terms §6): any subscription the
 // account ever had at the provider, in whatever state, used it up.
 export function hasUsedSubscriptionTrial(db, accountId) {
-  return Boolean(db.prepare("SELECT 1 FROM provider_subscriptions WHERE account_id = ? LIMIT 1").get(accountId));
+  return Boolean(db.prepare("SELECT 1 FROM provider_subscriptions WHERE account_id = ? AND provider <> 'paddle_sandbox' LIMIT 1").get(accountId));
 }
 
 // custom_data.accountId first (set by our checkout), then what we already
@@ -134,6 +134,30 @@ function upsertSubscriptionEntitlement(db, accountId, { subscriptionId, plan, st
       ${renewed ? ", reminder_5d_sent_at = NULL, reminder_1d_sent_at = NULL, reminder_expired_sent_at = NULL, reminder_trial_sent_at = NULL" : ""}
     WHERE id = ?
   `).run(plan, status, startsAt, endsAt, cancelAtPeriodEnd ? 1 : 0, at, row.id);
+}
+
+// Subscriptions bought in Paddle's sandbox before production switched to the
+// live account (2026-12-23). The live API doesn't know their ids, so they
+// would block checkout ("already_subscribed"), use up the free trial and
+// break «Сменить план». Kept as history under provider 'paddle_sandbox',
+// canceled, without access. Live had no subscriptions before the cutoff.
+export const SANDBOX_SUBSCRIPTIONS_BEFORE = "2026-12-23T12:00:00.000Z";
+
+export function retireSandboxSubscriptions(db, { before = SANDBOX_SUBSCRIPTIONS_BEFORE, at = nowIso() } = {}) {
+  return withTransaction(db, () => {
+    const rows = db.prepare(
+      "SELECT provider_subscription_id FROM provider_subscriptions WHERE provider = 'paddle' AND created_at < ?"
+    ).all(before);
+    for (const row of rows) {
+      revokeSubscriptionEntitlement(db, row.provider_subscription_id, at);
+      db.prepare(`
+        UPDATE provider_subscriptions
+        SET provider = 'paddle_sandbox', status = 'canceled', scheduled_cancel_at = NULL, grace_until = NULL, updated_at = ?
+        WHERE provider_subscription_id = ?
+      `).run(at, row.provider_subscription_id);
+    }
+    return rows.length;
+  });
 }
 
 function revokeSubscriptionEntitlement(db, subscriptionId, at) {
