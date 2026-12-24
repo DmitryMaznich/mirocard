@@ -102,7 +102,14 @@
      "i": 4,
      "kind": "voice"
     }
-   ]
+   ],
+   "check": {
+    "word": "арбузы",
+    "letter": "З",
+    "pair": "ЗС",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "ослик",
@@ -572,7 +579,14 @@
     }
    ],
    "emoji": "🐺",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "волки",
+    "letter": "К",
+    "pair": "ГК",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "сова",
@@ -897,7 +911,14 @@
     }
    ],
    "emoji": "🪲",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "жуки",
+    "letter": "К",
+    "pair": "ГК",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "жираф",
@@ -932,7 +953,14 @@
      "i": 1,
      "kind": "zhi"
     }
-   ]
+   ],
+   "check": {
+    "word": "жирафы",
+    "letter": "Ф",
+    "pair": "ВФ",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "лыжи",
@@ -1049,7 +1077,14 @@
     }
    ],
    "emoji": "☂️",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "зонты",
+    "letter": "Т",
+    "pair": "ДТ",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "замок",
@@ -1132,7 +1167,14 @@
     }
    ],
    "emoji": "🐈",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "коты",
+    "letter": "Т",
+    "pair": "ДТ",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "кошка",
@@ -1306,7 +1348,14 @@
     }
    ],
    "emoji": "✏️",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "карандаши",
+    "letter": "Ш",
+    "pair": "ЖШ",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "лук",
@@ -1646,7 +1695,14 @@
     }
    ],
    "emoji": null,
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "малыши",
+    "letter": "Ш",
+    "pair": "ЖШ",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "мышь",
@@ -1708,7 +1764,14 @@
     }
    ],
    "emoji": "👃",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "носы",
+    "letter": "С",
+    "pair": "ЗС",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "слон",
@@ -1794,7 +1857,14 @@
     }
    ],
    "emoji": "🕷️",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "пауки",
+    "letter": "К",
+    "pair": "ГК",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "птица",
@@ -1898,7 +1968,14 @@
     }
    ],
    "emoji": "🍲",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "супы",
+    "letter": "П",
+    "pair": "БП",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "пальто",
@@ -1968,7 +2045,14 @@
     }
    ],
    "emoji": "🦞",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "раки",
+    "letter": "К",
+    "pair": "ГК",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "рука",
@@ -2106,7 +2190,14 @@
     }
    ],
    "emoji": "🧃",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "соки",
+    "letter": "К",
+    "pair": "ГК",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "сом",
@@ -2293,7 +2384,14 @@
     }
    ],
    "emoji": "🍍",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "ананасы",
+    "letter": "С",
+    "pair": "ЗС",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "тапки",
@@ -2501,7 +2599,14 @@
      "i": 3,
      "kind": "voice"
     }
-   ]
+   ],
+   "check": {
+    "word": "флаги",
+    "letter": "Г",
+    "pair": "ГК",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "фартук",
@@ -2591,7 +2696,14 @@
     }
    ],
    "emoji": "🗄️",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "шкафы",
+    "letter": "Ф",
+    "pair": "ВФ",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "хвост",
@@ -2674,7 +2786,14 @@
      "i": 3,
      "kind": "voice"
     }
-   ]
+   ],
+   "check": {
+    "word": "хлеба",
+    "letter": "Б",
+    "pair": "БП",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "петух",
@@ -3187,7 +3306,14 @@
     }
    ],
    "emoji": "🐋",
-   "traps": []
+   "traps": [],
+   "check": {
+    "word": "киты",
+    "letter": "Т",
+    "pair": "ДТ",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "жилет",
@@ -3476,6 +3602,132 @@
    ]
   },
   {
+   "id": "кактус",
+   "word": "кактус",
+   "pic": "кактус в горшке",
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true,
+   "check": {
+    "word": "кактусы",
+    "letter": "С",
+    "pair": "ЗС",
+    "trap": false,
+    "holdout": false
+   }
+  },
+  {
+   "id": "глобус",
+   "word": "глобус",
+   "pic": "глобус на подставке",
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true,
+   "check": {
+    "word": "глобусы",
+    "letter": "С",
+    "pair": "ЗС",
+    "trap": false,
+    "holdout": false
+   }
+  },
+  {
+   "id": "бинт",
+   "word": "бинт",
+   "pic": "рулон белого бинта",
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true,
+   "check": {
+    "word": "бинты",
+    "letter": "Т",
+    "pair": "ДТ",
+    "trap": false,
+    "holdout": true
+   }
+  },
+  {
+   "id": "букет",
+   "word": "букет",
+   "pic": "букет цветов",
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true,
+   "check": {
+    "word": "букеты",
+    "letter": "Т",
+    "pair": "ДТ",
+    "trap": false,
+    "holdout": false
+   }
+  },
+  {
+   "id": "душ",
+   "word": "душ",
+   "pic": "душ: лейка, из неё льётся вода",
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Д",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true,
+   "check": {
+    "word": "души",
+    "letter": "Ш",
+    "pair": "ЖШ",
+    "trap": false,
+    "holdout": false
+   }
+  },
+  {
+   "id": "шалаш",
+   "word": "шалаш",
+   "pic": "шалаш из веток в лесу",
+   "note": "",
+   "aligned": true,
+   "typeable": true,
+   "only": null,
+   "firstLetter": "Ш",
+   "targets": [],
+   "emoji": null,
+   "traps": [],
+   "typeOnly": true,
+   "check": {
+    "word": "шалаши",
+    "letter": "Ш",
+    "pair": "ЖШ",
+    "trap": false,
+    "holdout": false
+   }
+  },
+  {
    "id": "рот",
    "word": "рот",
    "pic": "крупный план рта ребёнка: губы и зубы, без глаз",
@@ -3501,7 +3753,14 @@
    "targets": [],
    "emoji": null,
    "traps": [],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "леса",
+    "letter": "С",
+    "pair": "ЗС",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "мел",
@@ -3725,7 +3984,14 @@
    "targets": [],
    "emoji": null,
    "traps": [],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "торты",
+    "letter": "Т",
+    "pair": "ДТ",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "лимон",
@@ -4327,7 +4593,14 @@
    "targets": [],
    "emoji": null,
    "traps": [],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "кулаки",
+    "letter": "К",
+    "pair": "ГК",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "пятка",
@@ -4551,7 +4824,14 @@
    "targets": [],
    "emoji": null,
    "traps": [],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "шарфы",
+    "letter": "Ф",
+    "pair": "ВФ",
+    "trap": false,
+    "holdout": false
+   }
   },
   {
    "id": "трусы",
@@ -4862,6 +5142,638 @@
    "typeOnly": true
   },
   {
+   "id": "паровоз",
+   "word": "паровоз",
+   "pic": "старинный паровоз с трубой, целиком сбоку, крупно на весь кадр",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 6,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "паровозы",
+    "letter": "З",
+    "pair": "ЗС",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "таз",
+   "word": "таз",
+   "pic": "круглый металлический таз, пустой, крупно",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Т",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 2,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "тазы",
+    "letter": "З",
+    "pair": "ЗС",
+    "trap": true,
+    "holdout": true
+   }
+  },
+  {
+   "id": "водолаз",
+   "word": "водолаз",
+   "pic": "водолаз в гидрокостюме, маске и с баллонами под водой, целиком",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "В",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 6,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "водолазы",
+    "letter": "З",
+    "pair": "ЗС",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "краб",
+   "word": "краб",
+   "pic": "красный краб на песке, крупно",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "крабы",
+    "letter": "Б",
+    "pair": "БП",
+    "trap": true,
+    "holdout": true
+   }
+  },
+  {
+   "id": "столб",
+   "word": "столб",
+   "pic": "деревянный столб с проводами на фоне неба, целиком",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "С",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 4,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "столбы",
+    "letter": "Б",
+    "pair": "БП",
+    "trap": true,
+    "holdout": true
+   }
+  },
+  {
+   "id": "утюг",
+   "word": "утюг",
+   "pic": "утюг сбоку, крупно на весь кадр",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "У",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "утюги",
+    "letter": "Г",
+    "pair": "ГК",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "пирог",
+   "word": "пирог",
+   "pic": "круглый румяный пирог на тарелке, крупно",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 4,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "пироги",
+    "letter": "Г",
+    "pair": "ГК",
+    "trap": true,
+    "holdout": true
+   }
+  },
+  {
+   "id": "круг",
+   "word": "круг",
+   "pic": "надувной спасательный круг для плавания, крупно",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "круги",
+    "letter": "Г",
+    "pair": "ГК",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "велосипед",
+   "word": "велосипед",
+   "pic": "детский велосипед сбоку, целиком",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "В",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 8,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "велосипеды",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "пароход",
+   "word": "пароход",
+   "pic": "белый пароход с трубой на реке, целиком сбоку",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 6,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "пароходы",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": true
+   }
+  },
+  {
+   "id": "бутерброд",
+   "word": "бутерброд",
+   "pic": "бутерброд с сыром и колбасой на тарелке, крупно",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 8,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "бутерброды",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "огород",
+   "word": "огород",
+   "pic": "огород с грядками, на грядках растут капуста и морковь",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "О",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 0,
+     "kind": "vowel"
+    },
+    {
+     "i": 2,
+     "kind": "vowel"
+    },
+    {
+     "i": 5,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "огороды",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "город",
+   "word": "город",
+   "pic": "город: улица с многоэтажными домами",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 4,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "города",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "верблюд",
+   "word": "верблюд",
+   "pic": "верблюд с двумя горбами целиком сбоку",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "В",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 6,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "верблюды",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": true
+   }
+  },
+  {
+   "id": "морж",
+   "word": "морж",
+   "pic": "морж с бивнями на льдине",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "М",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "моржи",
+    "letter": "Ж",
+    "pair": "ЖШ",
+    "trap": true,
+    "holdout": true
+   }
+  },
+  {
+   "id": "гараж",
+   "word": "гараж",
+   "pic": "гараж с открытыми воротами, внутри машина",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Г",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 4,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "гаражи",
+    "letter": "Ж",
+    "pair": "ЖШ",
+    "trap": true,
+    "holdout": true
+   }
+  },
+  {
+   "id": "пляж",
+   "word": "пляж",
+   "pic": "пляж: песок, зонтик от солнца, море",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "пляжи",
+    "letter": "Ж",
+    "pair": "ЖШ",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "остров",
+   "word": "остров",
+   "pic": "маленький остров с пальмой посреди моря",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "О",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 4,
+     "kind": "vowel"
+    },
+    {
+     "i": 5,
+     "kind": "voice"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "острова",
+    "letter": "В",
+    "pair": "ВФ",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "лебедь",
+   "word": "лебедь",
+   "pic": "белый лебедь на воде",
+   "note": "",
+   "aligned": false,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Л",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    },
+    {
+     "i": 4,
+     "kind": "voice"
+    },
+    {
+     "i": 5,
+     "kind": "sign"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "лебеди",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": false
+   }
+  },
+  {
+   "id": "пылесос",
+   "word": "пылесос",
+   "pic": "пылесос",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "П",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "пылесосы",
+    "letter": "С",
+    "pair": "ЗС",
+    "trap": false,
+    "holdout": false
+   }
+  },
+  {
+   "id": "кокос",
+   "word": "кокос",
+   "pic": "кокос целый и половинка",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "К",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "кокосы",
+    "letter": "С",
+    "pair": "ЗС",
+    "trap": false,
+    "holdout": true
+   }
+  },
+  {
+   "id": "бегемот",
+   "word": "бегемот",
+   "pic": "бегемот целиком",
+   "note": "",
+   "aligned": true,
+   "typeable": false,
+   "only": null,
+   "firstLetter": "Б",
+   "targets": [],
+   "emoji": null,
+   "traps": [
+    {
+     "i": 1,
+     "kind": "vowel"
+    },
+    {
+     "i": 3,
+     "kind": "vowel"
+    }
+   ],
+   "typeOnly": true,
+   "check": {
+    "word": "бегемоты",
+    "letter": "Т",
+    "pair": "ДТ",
+    "trap": false,
+    "holdout": false
+   }
+  },
+  {
    "id": "дуб",
    "word": "дуб",
    "pic": null,
@@ -4878,7 +5790,14 @@
      "kind": "voice"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "дубы",
+    "letter": "Б",
+    "pair": "БП",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "зуб",
@@ -4897,7 +5816,14 @@
      "kind": "voice"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "зубы",
+    "letter": "Б",
+    "pair": "БП",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "лёд",
@@ -4954,7 +5880,14 @@
      "kind": "voice"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "сады",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "лев",
@@ -4992,7 +5925,14 @@
      "kind": "voice"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "ножи",
+    "letter": "Ж",
+    "pair": "ЖШ",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "ель",
@@ -5167,7 +6107,14 @@
      "kind": "voice"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "грибы",
+    "letter": "Б",
+    "pair": "БП",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "снег",
@@ -5186,7 +6133,14 @@
      "kind": "voice"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "снега",
+    "letter": "Г",
+    "pair": "ГК",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "глаз",
@@ -5205,7 +6159,14 @@
      "kind": "voice"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "глаза",
+    "letter": "З",
+    "pair": "ЗС",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "яма",
@@ -5688,7 +6649,14 @@
      "kind": "voice"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "сапоги",
+    "letter": "Г",
+    "pair": "ГК",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "носок",
@@ -5730,7 +6698,14 @@
      "kind": "voice"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "морозы",
+    "letter": "З",
+    "pair": "ЗС",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "олень",
@@ -6237,7 +7212,14 @@
      "kind": "sign"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "лошади",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "морковь",
@@ -6314,7 +7296,14 @@
      "kind": "sign"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "тетради",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "молоток",
@@ -6539,7 +7528,14 @@
      "kind": "sign"
     }
    ],
-   "typeOnly": true
+   "typeOnly": true,
+   "check": {
+    "word": "медведи",
+    "letter": "Д",
+    "pair": "ДТ",
+    "trap": true,
+    "holdout": false
+   }
   },
   {
    "id": "телефон",
