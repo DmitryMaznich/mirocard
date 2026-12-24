@@ -50,10 +50,14 @@ window.start = (modeId, params = {}, pickSrc) => {
   return task;
 };
 // caption: where = "top" | "bottom" | number (px from top)
-window.caption = (title, sub, where = "bottom") => {
+const esc = (x) => String(x || "").replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]);
+// *word* in a title is the highlighted word; n is the badge (the number of the kind of lesson)
+window.caption = (title, sub, where = "bottom", n = "") => {
   const c = document.getElementById("cap");
   c.classList.remove("on");
-  c.querySelector(".t").textContent = title || ""; c.querySelector(".s").textContent = sub || "";
+  c.className = window.capStyle ? "st-" + window.capStyle : "";
+  c.querySelector(".t").innerHTML = esc(title).replace(/\*([^*]+)\*/g, "<mark>$1</mark>");
+  c.querySelector(".s").textContent = sub || ""; c.querySelector(".n").textContent = n || "";
   c.style.top = c.style.bottom = "";
   c.querySelector(".b").style.width = where && where.wide ? "100%" : "";
   if (where === "bottom") c.style.bottom = "130px"; else if (where === "top") c.style.top = "104px";
