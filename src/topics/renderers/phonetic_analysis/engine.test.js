@@ -209,7 +209,7 @@ describe("pa_voice_pair (mode 7)", () => {
   it("takes only the chosen pairs, about a third control words, no word twice in a row", () => {
     const tasks = generateTasks(mode, [], 0, { pairs: ["ЗС"] });
     expect(tasks.length).toBe(40);
-    expect(tasks.every((t) => t.check.pair === "ЗС" && [...t.pair].sort().join("") === "ЗС" && !t.check.holdout)).toBe(true);
+    expect(tasks.every((t) => t.check.pair === "ЗС" && t.pair.join("") === "ЗС" && !t.check.holdout)).toBe(true);
     const controls = tasks.filter((t) => !t.check.trap).length;
     expect(controls).toBeGreaterThan(10);
     expect(controls).toBeLessThan(17);
@@ -225,12 +225,6 @@ describe("pa_voice_pair (mode 7)", () => {
       expect(t.pair).toContain(t.letter);
       expect(t.check.word.toUpperCase().startsWith(t.word.word.toUpperCase().replace(/Ь$/, ""))).toBe(true);
     }
-  });
-  it("«Кнопки»: mixed by default, fixed — voiced first", () => {
-    const mixed = generateTasks(mode, [], 0, { pairs: ["ЗС"] });
-    expect(new Set(mixed.map((t) => t.pair.join(""))).size).toBe(2);
-    const fixed = generateTasks(mode, [], 0, { pairs: ["ЗС"], buttons: "fixed" });
-    expect(fixed.every((t) => t.pair.join("") === "ЗС")).toBe(true);
   });
   it("«Новые» — only the held-out words", () => {
     const tasks = generateTasks(mode, [], 0, { pairs: ["ЗС", "БП", "ГК", "ДТ", "ЖШ", "ВФ"], words: "new" });
