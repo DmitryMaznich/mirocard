@@ -1,0 +1,64 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=1080,initial-scale=1">
+<link rel="stylesheet" href="/@fs/home/user/mirocard/node_modules/@fontsource/nunito/900.css">
+<link rel="stylesheet" href="/@fs/home/user/mirocard/node_modules/@fontsource/nunito/800.css">
+<link rel="stylesheet" href="/@fs/home/user/mirocard/node_modules/@fontsource/nunito/700.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:Nunito,sans-serif;color:#1c3634;background:#fdf8ef}
+#stage{position:absolute;left:0;top:0;width:540px;height:960px;overflow:hidden;transform:scale(2);transform-origin:0 0;background:radial-gradient(120% 70% at 85% 0%,#d9efe9 0%,rgba(217,239,233,0) 60%),radial-gradient(90% 60% at 0% 100%,#fbe9c4 0%,rgba(251,233,196,0) 60%),#fdf8ef}
+.cap{position:absolute;left:0;right:0;top:124px;height:110px;padding:0 34px;text-align:center}
+.cap .chip{display:inline-flex;align-items:center;gap:8px;background:#1c3634;color:#fff;font-weight:800;font-size:17px;padding:6px 14px;border-radius:999px;letter-spacing:.02em}
+.cap h1{margin:8px 0 4px;font-size:40px;line-height:1.02;font-weight:900}
+.cap p{margin:0;font-size:21px;line-height:1.2;font-weight:700;color:#3f6662}
+.cap.in .chip,.cap.in h1,.cap.in p{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+.cap.in h1{animation-delay:.06s}.cap.in p{animation-delay:.14s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.phone{position:absolute;left:50%;top:238px;width:390px;height:780px;transform:translateX(-50%) scale(.725);transform-origin:top center;border-radius:48px;background:#111;padding:12px;box-shadow:0 30px 60px rgba(28,54,52,.25),0 0 0 2px #2c2c2c inset}
+.phone .scr{position:relative;width:366px;height:756px;border-radius:38px;overflow:hidden;background:#fdfcf9}
+.phone iframe{position:absolute;inset:0;width:366px;height:756px;border:0;transition:opacity .35s}
+.foot{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:center;gap:10px;font-weight:800;font-size:16px;color:#3f6662}
+.foot img{height:20px}
+.tap{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-width:6px !important;border-radius:50%;background:rgba(37,99,235,.28);border:3px solid rgba(37,99,235,.75);pointer-events:none;animation:tap .55s ease-out forwards;z-index:20}
+@keyframes tap{from{transform:scale(.4);opacity:1}to{transform:scale(1.25);opacity:0}}
+.dot{position:absolute;width:80px;height:80px;margin:-40px 0 0 -40px;border-width:6px !important;border-radius:50%;background:rgba(37,99,235,.3);border:3px solid rgba(37,99,235,.8);pointer-events:none;z-index:20;display:none}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;z-index:30;opacity:0;pointer-events:none;transition:opacity .45s;background:radial-gradient(120% 70% at 85% 0%,#d9efe9 0%,rgba(217,239,233,0) 60%),radial-gradient(90% 60% at 0% 100%,#fbe9c4 0%,rgba(251,233,196,0) 60%),#fdf8ef}
+.card.on{opacity:1}
+.card .ava{width:150px;height:150px;border-radius:36px;box-shadow:0 18px 40px rgba(28,54,52,.18)}
+.card h2{font-size:56px;line-height:1;margin:28px 0 12px;font-weight:900}
+.card p{font-size:24px;line-height:1.25;margin:0;font-weight:700;color:#3f6662}
+.card .modes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:26px;max-width:440px}
+.card .modes span{background:#fff;border:2px solid #cfe7e2;border-radius:999px;padding:6px 12px;font-weight:800;font-size:16px}
+.card .logo{height:40px;margin-bottom:22px}
+.card .url{margin-top:26px;font-size:26px;font-weight:900;color:#1c3634;background:#fff;border-radius:16px;padding:10px 20px;box-shadow:0 8px 20px rgba(28,54,52,.12)}
+.card.on > *{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.card.on > *:nth-child(2){animation-delay:.08s}.card.on > *:nth-child(3){animation-delay:.16s}.card.on > *:nth-child(4){animation-delay:.24s}
+</style>
+<div id="stage">
+<div class="cap" id="cap"><div class="chip" id="chip"></div><h1 id="title"></h1><p id="sub"></p></div>
+<div class="phone"><div class="scr" id="scr"></div></div>
+<div class="card" id="intro">
+  <img class="ava" src="/@fs/home/user/mirocard/tools/phonetic_analysis/media/avatar.svg" onerror="this.style.display='none'">
+  <h2>Буквы и звуки</h2>
+  <p>Слышать звук в слове и знать, какая это буква</p>
+  <div class="modes"><span>Найди букву</span><span>Где звук?</span><span>Лото</span><span>Буквы в клетки</span><span>Что пропало?</span><span>Какую букву пишем?</span><span>Набери слово ★</span></div>
+</div>
+<div class="card" id="outro">
+  <img class="logo" src="mironium-logo.svg" alt="Mironium">
+  <h2 style="font-size:44px">Буквы и звуки</h2>
+  <p>Живой голос, настоящие фото,<br>задания только из пройденных букв</p>
+  <div class="url">app.mironium.com</div>
+</div>
+</div>
+<div class="dot" id="dot"></div>
+<script>
+window.__sounds=[];window.__t0=performance.now();
+window.__sound=(f)=>window.__sounds.push({t:(performance.now()-window.__t0)/1000,f});
+window.frame=(i)=>document.getElementById("f"+i);
+window.caption=(chip,title,sub)=>{const c=document.getElementById("cap");c.classList.remove("in");void c.offsetWidth;
+  document.getElementById("chip").textContent=chip;document.getElementById("title").textContent=title;document.getElementById("sub").textContent=sub;c.classList.add("in");};
+window.showFrame=(i)=>{document.querySelectorAll("#scr iframe").forEach(f=>{const on=f.id==="f"+i;f.style.opacity=on?1:0;f.style.pointerEvents=on?"auto":"none";f.style.zIndex=on?2:1;})};
+window.card=(id,on)=>document.getElementById(id).classList.toggle("on",on);
+window.tap=(x,y)=>{const d=document.createElement("div");d.className="tap";d.style.left=x+"px";d.style.top=y+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),700)};
+window.dot=(x,y)=>{const d=document.getElementById("dot");if(x==null){d.style.display="none";return}d.style.display="block";d.style.left=x+"px";d.style.top=y+"px"};
+for(let i=0;i<7;i++){const f=document.createElement("iframe");f.id="f"+i;f.src="app.html";f.style.opacity=0;f.style.pointerEvents="none";document.getElementById("scr").appendChild(f)}
+</script></html>
