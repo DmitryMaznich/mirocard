@@ -1,6 +1,7 @@
 // Voice for the check words of mode 7 «Какую букву пишем?» (docs/letters-and-sounds.md §4а):
 // tools/phonetic_analysis/audio/check/<check word>.mp3 — «глаза», «грибы»… The same voice, model and
-// delivery tag as generate-audio.mjs; the stress is marked in the text (a plural often moves it: город — города́).
+// model as generate-audio.mjs, but WITHOUT the delivery tag: with it every second word began with a stammer
+// («Г-грибы», «Зз-зонты» — the owner, 2026-12-24); without it 0 of 20 test takes did; the stress is marked in the text (a plural often moves it: город — города́).
 // Every file is checked for a pause inside (a word said twice).
 // Usage: NODE_USE_ENV_PROXY=1 node tools/phonetic_analysis/generate-check-audio.mjs [--words=глаза] [--force]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -12,7 +13,6 @@ const DIR = dirname(fileURLToPath(import.meta.url));
 const OUT = join(DIR, "audio", "check");
 const VOICE_ID = "R2G2Gb9OjCtLhIBQErXd";
 const MODEL_ID = "eleven_v4";
-const TAG = "[calm, clear, like a teacher dictating to a class]";
 const args = process.argv.slice(2);
 const only = args.find((a) => a.startsWith("--words="))?.split("=")[1]?.split(",");
 const FORCE = args.includes("--force");
@@ -38,7 +38,7 @@ async function synth(text) {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "xi-api-key": process.env.ELEVENLABS_API_KEY || "via-proxy" },
-      body: JSON.stringify({ text: `${TAG} ${text}`, model_id: MODEL_ID }),
+      body: JSON.stringify({ text, model_id: MODEL_ID }),
     });
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     const body = await res.text();
