@@ -8,7 +8,7 @@ const OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true }); const sleep
   await page.goto("http://localhost:5299/full.html"); await page.waitForFunction(() => typeof window.start === "function");
   await page.evaluate(() => document.fonts.ready); await sleep(1000);
   const click = async (loc) => { const bx = await loc.boundingBox(); await page.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); };
-  for (const st of ["sticker", "glass", "bold", "marker"]) {
+  for (const st of (process.argv[3] || "sticker,glass,bold,marker").split(",")) {
     await page.evaluate((st) => { window.capStyle = st; }, st);
     const t2 = await page.evaluate(() => window.start("pa_where", { where: ["start", "middle", "end"] }, "t.word.id === 'санки'"));
     await sleep(900); await click(page.locator(".pa-cell").nth(t2.answer));
