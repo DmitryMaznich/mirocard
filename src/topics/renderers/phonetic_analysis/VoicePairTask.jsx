@@ -57,6 +57,8 @@ export default function VoicePairTask({ task, topicId, playTopicFile, onCorrect,
   const n = task.letters.length;
   return (
     <div className="session-body pa-stage pa-stage--vp">
+      {/* The task said in words, as in the other modes (owner, 2026-12-24: the card waited without a question). */}
+      <div className="pa-prompt">Вставь букву</div>
       <div className="pa-hero">
         <Picture className="pa-pic--hero" topicId={topicId} word={task.word} playing={playing === task.word.id} onTap={play} />
       </div>
