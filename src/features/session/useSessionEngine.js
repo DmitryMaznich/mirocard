@@ -115,6 +115,15 @@ export function resolveModeSelection(topicRecord, mode, link, isReading, activeT
   return { sessionParams, selectedConceptIds };
 }
 
+// A copy of tasks[index] put 3 tasks later (or at the end), once: a copy is not copied again.
+export function insertCopyLater(tasks, index, gap = 3) {
+  const task = tasks?.[index];
+  if (!task || task.retry) return tasks;
+  const copy = { ...task, retry: true, ...(task.taskId ? { taskId: `${task.taskId}_r` } : {}) };
+  const at = Math.min(index + 1 + gap, tasks.length);
+  return [...tasks.slice(0, at), copy, ...tasks.slice(at)];
+}
+
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -730,7 +739,10 @@ export function useSessionEngine() {
   const onCorrect = useCallback((conceptId, cardId, options = {}) => {
     if (options.assisted && !isPlacementBoard) {
       setSessionState((s) => {
-        const next = advanceTask(recordResponse(markSessionAction(withWork(s, options.work)), "assisted"));
+        // retryLater: the task answered only with help comes back 3 tasks later, as a copy
+        // («Буквы и звуки», mode 7 «Какую букву пишем?»).
+        const base = options.retryLater ? { ...s, tasks: insertCopyLater(s.tasks, s.taskIndex) } : s;
+        const next = advanceTask(recordResponse(markSessionAction(withWork(base, options.work)), "assisted"));
         if (next.status === "deck_exhausted") { setDeckExhausted(true); return next; }
         if (next.status === "completed") finishSession(next);
         return next;

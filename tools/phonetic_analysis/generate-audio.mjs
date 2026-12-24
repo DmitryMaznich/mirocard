@@ -32,10 +32,20 @@ const CHECK = args.includes("--check"); // only re-check the files for a pause i
 // What to send instead of the plain word, where the plain word came out wrong:
 // «Аист.» merged into «айст» (heard as «Iced»); the stress mark keeps two vowels.
 // «замок»: the picture is a padlock — замо́к, while «Диктант» says за́мок, so it is not copied.
-const SAY = { аист: "Аи́ст.", замок: "Замо́к." };
+const SAY = { аист: "Аи́ст.", замок: "Замо́к.",
+  // 2026-12-24, слова режима 7 «Какую букву пишем?»: ударение знаком — модель не гадает
+  паровоз: "Парово́з.", водолаз: "Водола́з.", утюг: "Утю́г.", пирог: "Пиро́г.", велосипед: "Велосипе́д.", пароход: "Парохо́д.",
+  бутерброд: "Бутербро́д.", огород: "Огоро́д.", город: "Го́род.", верблюд: "Верблю́д.", гараж: "Гара́ж.", остров: "О́стров.",
+  лебедь: "Ле́бедь.", пылесос: "Пылесо́с.", кокос: "Коко́с.", бегемот: "Бегемо́т.", кактус: "Ка́ктус.", глобус: "Гло́бус.",
+  букет: "Буке́т.", шалаш: "Шала́ш.",
+  // the «Диктант» copies of these began with a stammer too (2026-12-24) — made anew, without the tag
+  зонт: "Зонт.", волк: "Волк.", лошадь: "Ло́шадь.", флаг: "Флаг." };
 // Sent without the delivery tag: with it «замо́к» came out with a drawn-out «з» and the
 // stress still on А; the plain «Замо́к.» (eleven_v4) is the owner's pick (2026-11-18).
-const NO_TAG = new Set(["замок"]);
+// 2026-12-24: the mode-7 words too — with the tag every second one began with a stammer (the owner heard it).
+const NO_TAG = new Set(["замок", "паровоз", "таз", "водолаз", "краб", "столб", "утюг", "пирог", "круг", "велосипед", "пароход",
+  "бутерброд", "огород", "город", "верблюд", "морж", "гараж", "пляж", "остров", "лебедь", "пылесос", "кокос", "бегемот",
+  "кактус", "глобус", "бинт", "букет", "душ", "шалаш", "зонт", "волк", "лошадь", "флаг"]);
 // After synthesis each file was checked by speech recognition (ElevenLabs scribe_v1);
 // «лыжи», «вагон» came out stuttered («Л-лыжи», «В вагон») and were redone.
 const words = JSON.parse(readFileSync(join(DIR, "words.json"), "utf8")).words.filter((w) => !ONLY || ONLY.has(w.id));

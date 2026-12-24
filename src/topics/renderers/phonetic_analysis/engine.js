@@ -275,9 +275,47 @@ function missingTasks(learned, count, difficulty, unit, voiced) {
   });
 }
 
+// «Какую букву пишем?» (mode 7, docs/letters-and-sounds.md §4а): the last letter of the word is
+// a paired consonant, the child picks it between the pair (З/С …). Words carry `check`
+// (words.src.py CHECK): the check word «один — много», `trap` — written voiced though heard
+// voiceless (глаз), else a control word written as heard (нос). About a third are control
+// words, always: without them the child learns «press the one you don't hear».
+// «Пары»: which pairs; «Слова: Новые» — only the held-out words (`check.holdout`), the test
+// that the child checks by the rule and doesn't just remember the word.
+export const VOICE_PAIRS = ["ЗС", "БП", "ГК", "ДТ", "ЖШ", "ВФ"];
+export function voicePairTasks(words, count, params = {}) {
+  const pairs = Array.isArray(params.pairs) && params.pairs.length ? params.pairs : ["ЗС"];
+  const fresh = params.words === "new";
+  const pool = words.filter((w) => w.check && pairs.includes(w.check.pair) && Boolean(w.check.holdout) === fresh);
+  if (!pool.length) return needMore(fresh
+    ? "Для выбранных пар новых слов нет. Добавьте пары в «Изменить»."
+    : "Для выбранных пар нет слов. Добавьте пары в «Изменить».");
+  const traps = pool.filter((w) => w.check.trap);
+  const controls = pool.filter((w) => !w.check.trap);
+  const nControls = traps.length ? (controls.length ? Math.round(count / 3) : 0) : count;
+  const picked = [...cycle(traps, count - nControls), ...cycle(controls, nControls)];
+  // Shuffled, never the same word twice in a row.
+  let order = shuffle(picked);
+  for (let i = 1; i < order.length; i += 1) {
+    if (order[i].id !== order[i - 1].id) continue;
+    const j = order.findIndex((w, k) => k > i && w.id !== order[i].id && order[k - 1]?.id !== w.id && order[k + 1]?.id !== w.id);
+    if (j > 0) [order[i], order[j]] = [order[j], order[i]];
+  }
+  const hint = params.hint === "always" ? "always" : "after_error";
+  return order.map((w) => {
+    const letters = [...w.word.toUpperCase()];
+    const at = w.word.replace(/ь$/, "").length - 1;
+    return {
+      type: "pa_voice_pair", conceptId: w.check.letter, letter: w.check.letter, word: w, letters, at,
+      pair: [...w.check.pair], check: w.check, hint,
+    };
+  });
+}
+
 export function generateTasks(mode, cards, _sessionSize, params = {}) {
   const learned = lettersOf(cards);
-  if (!learned.length) return [];
+  // Mode 7 is built from its pairs, not from the learned letters.
+  if (!learned.length && mode?.type !== "pa_voice_pair") return [];
   const count = DEFAULT_COUNT; // a stored «Заданий в занятии» from deck ≤ 2.4 is ignored
   // Every other mode shows the picture; «Набери слово ★» also takes words without one.
   const words = (mode?.words ?? []).filter((w) => mode?.type === "pa_type_word" || hasPicture(w));
@@ -310,6 +348,7 @@ function build(type, words, learned, count, params, voiced) {
     case "pa_find_letter": return findLetterTasks(learned, count, params.difficulty, params.unit, voiced);
     case "pa_missing": return missingTasks(learned, count, params.difficulty, params.unit, voiced);
     case "pa_find_all": return findAllTasks(learned, learned, count);
+    case "pa_voice_pair": return voicePairTasks(words, count, params);
     default: return [];
   }
 }

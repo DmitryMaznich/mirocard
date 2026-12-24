@@ -524,9 +524,9 @@
     },
     {
       "id": "phonetic_analysis",
-      "version": "2.13.5",
-      "url": "./decks/phonetic_analysis_v2.13.5.zip",
-      "zipUrl": "phonetic_analysis_v2.13.5.zip",
+      "version": "2.14.0",
+      "url": "./decks/phonetic_analysis_v2.14.0.zip",
+      "zipUrl": "phonetic_analysis_v2.14.0.zip",
       "title": {
         "ru": "Буквы и звуки",
         "en": "Letters and Sounds"

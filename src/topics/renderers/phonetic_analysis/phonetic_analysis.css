@@ -373,3 +373,46 @@ button.pa-plate { font-family: inherit; font-weight: 800; color: #1f2937; cursor
 .pa-listen:active { transform: translateY(7px); box-shadow: none; }
 .pa-listen svg { width: 52%; height: 52%; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pa-listen--playing { box-shadow: 0 7px 0 #2a6b60, 0 0 0 12px rgba(74, 155, 143, 0.22), 0 0 0 26px rgba(74, 155, 143, 0.1); }
+
+/* --- 7. «Какую букву пишем?» (VoicePairTask) ---
+   Read from top to bottom: question → picture → word → the pair → (after an error) the check word.
+   The check word's place is kept from the start (visibility, not display): when it appears nothing moves,
+   and the pair is never the lowest thing on the screen — far from the phone's system bar (Android back /
+   recent apps, iPhone home indicator; owner, 2026-12-24). The picture takes the height that is left.
+   Landscape: the picture on the left, the word, the pair and the check word on the right. */
+.pa-stage--vp { padding-top: clamp(6px, 1.8vh, 20px); padding-bottom: calc(clamp(14px, 2.5vh, 28px) + var(--app-safe-bottom, 0px)); }
+.pa-vp {
+  flex: 1 1 auto; min-height: 0; width: 100%; max-width: 680px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2vh, 22px);
+}
+.pa-vp .pa-prompt { flex: 0 0 auto; font-size: clamp(26px, 4.4vmin, 42px); }
+.pa-vp .pa-hero { flex: 1 1 0; width: 100%; min-height: 120px; max-height: 46vh; }
+.pa-vp-side { flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.2vh, 24px); }
+.pa-vp-check {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px 16px; border: 0; border-radius: 18px; background: #fef3c7;
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.25s;
+}
+.pa-vp-check--hidden { visibility: hidden; opacity: 0; }
+.pa-vp-check__label { font-size: clamp(18px, 3vmin, 26px); font-weight: 700; color: #92400e; line-height: 1.1; }
+.pa-scheme--small .pa-cell--small { --cell: min(clamp(30px, 7.5vw, 46px), 5.2vh, calc((100vw - 72px) / var(--n, 6))); }
+.pa-cell--strong { background: #fde68a; border-color: #d97706; z-index: 1; }
+.pa-cell--strong .pa-cell__letter { color: #92400e; }
+.pa-vp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 4vmin, 32px); width: min(72%, 34vh, 380px); container-type: inline-size; }
+.pa-vp-pair .pa-tile--option { font-size: 26cqi; border-radius: 22px; }
+.pa-tile--hint { border-color: #22c55e; box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.45), 0 4px 0 #86efac; animation: pa-hint-pulse 1.2s ease-in-out infinite; }
+@keyframes pa-hint-pulse { 50% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0.2), 0 4px 0 #86efac; } }
+@media (min-aspect-ratio: 5/4) {
+  .pa-vp {
+    max-width: 1200px; padding-inline: clamp(8px, 2vw, 24px); box-sizing: border-box; display: grid; column-gap: clamp(24px, 5vw, 64px); row-gap: clamp(12px, 3vh, 28px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    grid-template-areas: "hero ." "hero prompt" "hero side" "hero .";
+  }
+  .pa-vp .pa-hero { grid-area: hero; height: 100%; max-height: none; }
+  .pa-vp .pa-prompt { grid-area: prompt; }
+  .pa-vp-side { grid-area: side; }
+  .pa-vp-side .pa-cell { --cell: min(72px, calc((50vw - 72px) / var(--n, 6)), 9vh); }
+  .pa-vp-pair { width: min(76%, 40vh, 360px); }
+}
