@@ -3,7 +3,7 @@ import { Picture, useSayOnce, useWordVoice, wait } from "./voice";
 
 // «Какую букву пишем?» (mode 7, docs/letters-and-sounds.md §4а; mockup
 // docs/mockups/letters-and-sounds/voice-pair-2026-12-23/index.html). The word sounds, its cells
-// show every letter but the last paired consonant; two buttons — only the pair, voiced first.
+// show every letter but the last paired consonant; two buttons — only the pair (random order by default, «Кнопки: Звонкая слева» — voiced first).
 // No hint before the answer (unless «Подсказка: Сразу»). A wrong letter reddens and fades, the
 // check word «скажи: много — ГРИБЫ» appears and sounds with the letter marked, the right button
 // is lit and the child presses it himself — the last action is always right. Such a task gives

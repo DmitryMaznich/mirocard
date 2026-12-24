@@ -307,7 +307,9 @@ export function voicePairTasks(words, count, params = {}) {
     const at = w.word.replace(/ь$/, "").length - 1;
     return {
       type: "pa_voice_pair", conceptId: w.check.letter, letter: w.check.letter, word: w, letters, at,
-      pair: [...w.check.pair], check: w.check, hint,
+      // «Кнопки: Вперемешку» (default, owner 2026-12-24): the pair in random order, so the place of a
+      // button says nothing; «Звонкая слева» — always voiced first.
+      pair: params.buttons === "fixed" ? [...w.check.pair] : shuffle([...w.check.pair]), check: w.check, hint,
     };
   });
 }
