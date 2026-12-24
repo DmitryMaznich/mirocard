@@ -275,6 +275,24 @@ function missingTasks(learned, count, difficulty, unit, voiced) {
   });
 }
 
+// The same item never twice in a row: each repeat is swapped with an item elsewhere whose move
+// makes no new repeat on either side (2026-12-24: a one-pass swap left «мороз, мороз» now and then).
+export function spreadOut(list, key = (x) => x) {
+  const out = [...list];
+  const ok = (i, item) => (i === 0 || key(out[i - 1]) !== key(item)) && (i === out.length - 1 || key(out[i + 1]) !== key(item));
+  for (let i = 1; i < out.length; i += 1) {
+    if (key(out[i]) !== key(out[i - 1])) continue;
+    for (let j = 0; j < out.length; j += 1) {
+      if (Math.abs(j - i) <= 1 || key(out[j]) === key(out[i])) continue;
+      const a = out[i], b = out[j];
+      out[i] = b; out[j] = a;
+      if (ok(i, b) && ok(j, a)) break;
+      out[i] = a; out[j] = b;
+    }
+  }
+  return out;
+}
+
 // «Какую букву пишем?» (mode 7, docs/letters-and-sounds.md §4а): the last letter of the word is
 // a paired consonant, the child picks it between the pair (З/С …). Words carry `check`
 // (words.src.py CHECK): the check word «один — много», `trap` — written voiced though heard
@@ -294,13 +312,7 @@ export function voicePairTasks(words, count, params = {}) {
   const controls = pool.filter((w) => !w.check.trap);
   const nControls = traps.length ? (controls.length ? Math.round(count / 3) : 0) : count;
   const picked = [...cycle(traps, count - nControls), ...cycle(controls, nControls)];
-  // Shuffled, never the same word twice in a row.
-  let order = shuffle(picked);
-  for (let i = 1; i < order.length; i += 1) {
-    if (order[i].id !== order[i - 1].id) continue;
-    const j = order.findIndex((w, k) => k > i && w.id !== order[i].id && order[k - 1]?.id !== w.id && order[k + 1]?.id !== w.id);
-    if (j > 0) [order[i], order[j]] = [order[j], order[i]];
-  }
+  const order = spreadOut(shuffle(picked), (w) => w.id);
   const hint = params.hint === "always" ? "always" : "after_error";
   return order.map((w) => {
     const letters = [...w.word.toUpperCase()];

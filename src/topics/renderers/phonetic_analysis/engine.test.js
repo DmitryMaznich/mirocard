@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateTasks, lottoBoard, distractors, pairedExtras } from "./engine";
+import { generateTasks, lottoBoard, distractors, pairedExtras, spreadOut } from "./engine";
 import WORDS_JSON from "../../../../tools/phonetic_analysis/words.json";
 
 const WORDS = WORDS_JSON.words.map((w) => ({ ...w, audio: `audio/${w.id}.mp3` })); // build.mjs adds the recordings
@@ -203,10 +203,25 @@ describe("«Набери слово ★»", () => {
   });
 });
 
+describe("spreadOut", () => {
+  it("leaves no item twice in a row, keeps every item", () => {
+    for (let n = 0; n < 300; n += 1) {
+      const list = Array.from({ length: 40 }, (_, i) => "абвгд"[i % 5]).sort(() => Math.random() - 0.5);
+      const out = spreadOut(list);
+      expect([...out].sort()).toEqual([...list].sort());
+      for (let i = 1; i < out.length; i += 1) expect(out[i]).not.toBe(out[i - 1]);
+    }
+  });
+});
+
 describe("pa_voice_pair (mode 7)", () => {
   const words = WORDS_JSON.words.filter((w) => w.check).map((w) => ({ ...w, image: `media/${w.id}.webp` }));
   const mode = { type: "pa_voice_pair", words };
   it("takes only the chosen pairs, about a third control words, no word twice in a row", () => {
+    for (let run = 0; run < 50; run += 1) {
+      const t2 = generateTasks(mode, [], 0, { pairs: ["ЗС", "БП"] });
+      for (let i = 1; i < t2.length; i += 1) expect(t2[i].word.id).not.toBe(t2[i - 1].word.id);
+    }
     const tasks = generateTasks(mode, [], 0, { pairs: ["ЗС"] });
     expect(tasks.length).toBe(40);
     expect(tasks.every((t) => t.check.pair === "ЗС" && t.pair.join("") === "ЗС" && !t.check.holdout)).toBe(true);
