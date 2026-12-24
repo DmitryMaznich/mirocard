@@ -57,12 +57,14 @@ export default function VoicePairTask({ task, topicId, playTopicFile, onCorrect,
   const n = task.letters.length;
   return (
     <div className="session-body pa-stage pa-stage--vp">
+      <div className="pa-vp">
       {/* The task said in words, as in the other modes (owner, 2026-12-24: the card waited without a question). */}
       <div className="pa-prompt">Вставь букву</div>
       <div className="pa-hero">
         <Picture className="pa-pic--hero" topicId={topicId} word={task.word} playing={playing === task.word.id} onTap={play} />
       </div>
 
+      <div className="pa-vp-side">
       <div className="pa-scheme-wrap">
         <div className="pa-scheme" style={{ "--n": Math.max(n, checkLetters.length) }}>
           {task.letters.map((L, i) => {
@@ -78,6 +80,21 @@ export default function VoicePairTask({ task, topicId, playTopicFile, onCorrect,
         </div>
       </div>
 
+
+      <div className="pa-vp-pair">
+        {task.pair.map((L) => {
+          const cls = ["pa-tile", "pa-tile--option"];
+          if (phase === "right") cls.push(L === right ? "pa-tile--ok" : "pa-tile--faded");
+          else if (L === bad) cls.push("pa-tile--bad", "pa-tile--faded");
+          else if (phase === "hint" && L === right) cls.push("pa-tile--hint");
+          if (shake === L) cls.push("pa-tile--shake");
+          return (
+            <button key={L} type="button" className={cls.join(" ")} disabled={L === bad || phase === "right"} onClick={(e) => { e.stopPropagation(); pick(L); }}>
+              {L}
+            </button>
+          );
+        })}
+      </div>
       <button
         type="button"
         className={`pa-vp-check${showCheck ? "" : " pa-vp-check--hidden"}`}
@@ -94,20 +111,7 @@ export default function VoicePairTask({ task, topicId, playTopicFile, onCorrect,
           ))}
         </span>
       </button>
-
-      <div className="pa-vp-pair">
-        {task.pair.map((L) => {
-          const cls = ["pa-tile", "pa-tile--option"];
-          if (phase === "right") cls.push(L === right ? "pa-tile--ok" : "pa-tile--faded");
-          else if (L === bad) cls.push("pa-tile--bad", "pa-tile--faded");
-          else if (phase === "hint" && L === right) cls.push("pa-tile--hint");
-          if (shake === L) cls.push("pa-tile--shake");
-          return (
-            <button key={L} type="button" className={cls.join(" ")} disabled={L === bad || phase === "right"} onClick={(e) => { e.stopPropagation(); pick(L); }}>
-              {L}
-            </button>
-          );
-        })}
+      </div>
       </div>
     </div>
   );
