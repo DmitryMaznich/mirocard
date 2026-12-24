@@ -27,6 +27,8 @@ describe("phonetic_analysis deck as installed", () => {
         for (const v of [...variants]) for (const value of def.values) variants.push({ ...v, [key]: value });
       }
       for (const params of variants) {
+        // «Слова: Новые» — 10 held-out words, none for В–Ф: that one says so, as it should.
+        if (mode.id === "pa_voice_pair" && params.words === "new" && params.pairs?.[0] === "ВФ") continue;
         const tasks = generateTasks(mode, record.cards, 10, params);
         expect(tasks.length, `${mode.id} ${JSON.stringify(params)}`).toBeGreaterThan(0);
         expect(tasks.some((t) => t.type === "pa_need_more"), `${mode.id} ${JSON.stringify(params)}`).toBe(false);

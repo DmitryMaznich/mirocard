@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, "..", "..");
-const VERSION = "2.13.5";
+const VERSION = "2.14.0";
 
 // Pictures in a frame / pasted as a small square / with a tiny subject never reach the deck
 // (2026-12-21); --skip-picture-check only to build while a reshoot is pending.
@@ -29,7 +29,10 @@ if (!process.argv.includes("--skip-picture-check")) {
 const words = JSON.parse(readFileSync(join(DIR, "words.json"), "utf8")).words.map((w) => {
   const image = `media/${w.id}.webp`;
   const audio = `audio/${w.id}.mp3`;
-  return { ...w, image: existsSync(join(DIR, image)) ? image : undefined, audio: existsSync(join(DIR, audio)) ? audio : undefined };
+  // Mode 7: the check word's recording (generate-check-audio.mjs).
+  const checkAudio = w.check && `audio/check/${w.check.word}.mp3`;
+  const check = w.check && { ...w.check, audio: existsSync(join(DIR, checkAudio)) ? checkAudio : undefined };
+  return { ...w, image: existsSync(join(DIR, image)) ? image : undefined, audio: existsSync(join(DIR, audio)) ? audio : undefined, ...(check ? { check } : {}) };
 });
 
 const GROUPS = [
@@ -83,7 +86,7 @@ const topic = {
       finalGoal: "Ребёнок слышит, где в слове звук, и знает, какая это буква.",
       flow: [
         "В «Изменить» отметьте пройденные буквы — все задания строятся только из них.",
-        "1 — повтор букв и слогов, 5 «Что пропало?» — тоже. 2 «Где звук?»: начало → конец → середина (кнопки «Где может быть звук»). 3 «Лото» — первая буква. 4 «Буквы в клетки»: Последняя буква → Всё слово. 6 «Набери слово ★» — потом: слово на полной клавиатуре, с картинкой → на слух, короткие → длинные, как слышим → с ловушками.",
+        "1 — повтор букв и слогов, 5 «Что пропало?» — тоже. 2 «Где звук?»: начало → конец → середина (кнопки «Где может быть звук»). 3 «Лото» — первая буква. 4 «Буквы в клетки»: Последняя буква → Всё слово. 6 «Набери слово ★» — потом: слово на полной клавиатуре, с картинкой → на слух, короткие → длинные, как слышим → с ловушками. 7 «Какую букву пишем?» — звонкая или глухая на конце слова, перед «С ловушками».",
         "Слово звучит само; нажать на картинку — ещё раз. В «Где звук?» перед словом звучит сам звук (пока у гласных), нажать на букву в вопросе — ещё раз.",
       ],
     },
@@ -133,10 +136,20 @@ const topic = {
       length: { type: "enum", label: { ru: "Длина" }, values: ["short", "medium", "long", "all"], labels: { ru: { short: "3–4 буквы", medium: "5–6 букв", long: "7 и больше", all: "Любая" } }, default: "all" },
       picture: { type: "enum", label: { ru: "Картинка" }, values: ["yes", "no"], labels: { ru: { yes: "Есть", no: "Нет" } }, default: "yes" },
     } }),
+    mode("pa_voice_pair", "7. Какую букву пишем?", {
+      summary: "Последняя буква слова — звонкая или глухая: выбрать из пары (З или С, Б или П…). Ошибся — подсказка «скажи: много».",
+      text: "Слово звучит само; под картинкой слово клетками, последняя согласная пустая, внизу две кнопки — только пара (З С, Б П, Г К, Д Т, Ж Ш, В Ф). Глаз — слышим [с], пишем З: проверка «один — много» — глаза. Около трети заданий — слова, где пишем как слышим (нос — носы): без них ребёнок выучит «жми не то, что слышишь». Подсказки до ответа нет. Ошибка: буква краснеет и гаснет, появляется и звучит проверочное слово с выделенной буквой, нужная кнопка светится — ребёнок нажимает её сам; звезды за это задание нет, слово вернётся через 3 задания. Верно сразу — слово и проверочное звучат всё равно. «Подсказка: Сразу» — проверочное слово видно с начала: только первые 1–2 занятия, чтобы показать правило. «Пары»: начинайте с З–С, потом Б–П, Г–К, потом остальные. «Слова: Новые» — 10 слов, которых не было в занятиях: решает их с первого раза — значит проверяет, а не помнит. Потом — «Набери слово ★ → С ловушками».",
+      goal: "Знать, что на конце слова звонкая согласная слышится глухой, и проверять букву словом «много».",
+      duration: "3 минуты",
+    }, { words: words.filter((w) => w.check), params: {
+      pairs: { type: "multi", label: { ru: "Пары" }, values: ["ЗС", "БП", "ГК", "ДТ", "ЖШ", "ВФ"], labels: { ru: { ЗС: "З–С", БП: "Б–П", ГК: "Г–К", ДТ: "Д–Т", ЖШ: "Ж–Ш", ВФ: "В–Ф" } }, default: ["ЗС"] },
+      hint: { type: "enum", label: { ru: "Подсказка" }, values: ["after_error", "always"], labels: { ru: { after_error: "После ошибки", always: "Сразу" } }, default: "after_error" },
+      words: { type: "enum", label: { ru: "Слова" }, values: ["known", "new"], labels: { ru: { known: "Обычные", new: "Новые" } }, default: "known" },
+    } }),
   ],
 };
 
-const files = new Set(["media/avatar.svg", ...words.flatMap((w) => [w.image, w.audio].filter(Boolean)), ...Object.values(sounds), ...Object.values(syllableSounds)]);
+const files = new Set(["media/avatar.svg", ...words.flatMap((w) => [w.image, w.audio, w.check?.audio].filter(Boolean)), ...Object.values(sounds), ...Object.values(syllableSounds)]);
 writeFileSync(join(DIR, "topic.json"), `${JSON.stringify(topic, null, 2)}\n`);
 
 console.log("Building renderer…");

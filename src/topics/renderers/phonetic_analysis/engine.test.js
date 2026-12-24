@@ -202,3 +202,32 @@ describe("«Набери слово ★»", () => {
     expect(tasks[0].type).toBe("pa_need_more");
   });
 });
+
+describe("pa_voice_pair (mode 7)", () => {
+  const words = WORDS_JSON.words.filter((w) => w.check).map((w) => ({ ...w, image: `media/${w.id}.webp` }));
+  const mode = { type: "pa_voice_pair", words };
+  it("takes only the chosen pairs, about a third control words, no word twice in a row", () => {
+    const tasks = generateTasks(mode, [], 0, { pairs: ["ЗС"] });
+    expect(tasks.length).toBe(40);
+    expect(tasks.every((t) => t.check.pair === "ЗС" && t.pair.join("") === "ЗС" && !t.check.holdout)).toBe(true);
+    const controls = tasks.filter((t) => !t.check.trap).length;
+    expect(controls).toBeGreaterThan(10);
+    expect(controls).toBeLessThan(17);
+    for (let i = 1; i < tasks.length; i += 1) expect(tasks[i].word.id).not.toBe(tasks[i - 1].word.id);
+  });
+  it("puts the empty cell before a final Ь, and the right letter is in the pair", () => {
+    const tasks = generateTasks(mode, [], 0, { pairs: ["ДТ"] });
+    const horse = tasks.find((t) => t.word.id === "лошадь");
+    expect(horse.at).toBe(4);
+    expect(horse.letters[horse.at]).toBe("Д");
+    for (const t of tasks) {
+      expect(t.letters[t.at]).toBe(t.letter);
+      expect(t.pair).toContain(t.letter);
+      expect(t.check.word.toUpperCase().startsWith(t.word.word.toUpperCase().replace(/Ь$/, ""))).toBe(true);
+    }
+  });
+  it("«Новые» — only the held-out words", () => {
+    const tasks = generateTasks(mode, [], 0, { pairs: ["ЗС", "БП", "ГК", "ДТ", "ЖШ", "ВФ"], words: "new" });
+    expect(new Set(tasks.map((t) => t.word.id))).toEqual(new Set(words.filter((w) => w.check.holdout).map((w) => w.id)));
+  });
+});
