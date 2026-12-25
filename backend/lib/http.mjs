@@ -66,7 +66,8 @@ export function getClientIp(request) {
 // (Authorization-header-bearing) cross-origin request against this API on
 // a visitor's behalf, using a token it had no business having but the
 // browser would happily attach if the visitor was signed in via some other
-// means... except tokens live in JS memory/localStorage here, not cookies,
+// means... except requests are authorized by a header, not cookies
+// (mc_session is read only by /auth/restore and /auth/logout),
 // so the practical exposure was more about response-reading than
 // credential-riding -- still, "any origin" is strictly more than this API
 // needs. applyCors sets the actual CORS headers once, centrally, in

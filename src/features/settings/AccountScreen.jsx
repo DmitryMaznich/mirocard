@@ -5,6 +5,7 @@ import { useAppStore } from "@/core/store";
 import { getDb } from "@/core/db";
 import { api } from "@/core/api";
 import { clearUserIdbData } from "@/core/bootstrap";
+import { markSignedOut } from "@/features/account/signedOutMark";
 import AccountCard from "./AccountCard";
 import ChangePasswordModal from "./ChangePasswordModal";
 import DangerZone from "./DangerZone";
@@ -30,6 +31,7 @@ export default function AccountScreen() {
   }
 
   async function handleLogout() {
+    markSignedOut();
     try { await api.post("/auth/logout"); } catch {
       // Local logout should still proceed when the network request fails.
     }

@@ -27,7 +27,7 @@ import {
   createAccount, findAccountByEmail, findAccountByEmailAny, findAccountById,
   updateAccount, updateAccountPasswordHash, activateAccount,
   serializeAccount,
-  storeAuthToken, findAccountByToken, deleteAuthToken,
+  storeAuthToken, findAccountByToken, deleteAuthToken, renewAuthToken, deleteAccountTokens,
   getAccountSettings, updateAccountSettings,
   getRevision,
   createPasswordResetToken, consumePasswordResetToken,
@@ -146,10 +146,21 @@ function hashToken(raw) {
   return createHash("sha256").update(raw).digest("hex");
 }
 
+const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+// A second copy of the sign-in token, out of reach of a browser that wipes the app's storage
+// (docs/storage-resilience-plan.md). No request is ever authorized by it: only /auth/restore and
+// /auth/logout read it, so the API itself stays header-only and immune to CSRF.
+const SESSION_COOKIE = "mc_session";
+function setSessionCookie(res, raw) {
+  const secure = APP_BASE_URL.startsWith("https:") ? "; Secure" : "";
+  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=${raw}; HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=${raw ? TOKEN_TTL_MS / 1000 : 0}${secure}`);
+}
+
 function makeToken(accountId) {
   const raw = randomUUID();
   const tokenHash = hashToken(raw);
-  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + TOKEN_TTL_MS).toISOString();
   storeAuthToken(db, { tokenHash, accountId, expiresAt });
   return raw;
 }
@@ -481,9 +492,26 @@ async function handleLogin(req, res) {
 }
 
 async function handleLogout(req, res) {
-  const raw = getBearerToken(req);
-  if (raw) deleteAuthToken(db, hashToken(raw));
+  for (const raw of [getBearerToken(req), parseCookies(req)[SESSION_COOKIE]]) {
+    if (raw) deleteAuthToken(db, hashToken(raw));
+  }
+  setSessionCookie(res, "");
   writeNoContent(res);
+}
+
+// The app found its storage empty: 204 means "nobody was signed in here", the usual first visit.
+async function handleRestoreSession(req, res) {
+  const site = req.headers["sec-fetch-site"];
+  if (site && site !== "same-origin") return writeJson(res, 403, { error: "Same origin only" });
+  const raw = parseCookies(req)[SESSION_COOKIE];
+  if (!raw) return writeNoContent(res);
+  const account = findAccountByToken(db, hashToken(raw));
+  if (!account) {
+    setSessionCookie(res, "");
+    return writeNoContent(res);
+  }
+  trackEvent("session_restored", { device: parseDevice(req.headers["user-agent"]) });
+  writeJson(res, 200, { account: serializeAccount(account), token: raw });
 }
 
 async function handleForgotPassword(req, res) {
@@ -514,6 +542,8 @@ async function handleResetPassword(req, res) {
   if (!accountId) return writeJson(res, 400, { error: "Invalid or expired reset token" });
 
   updateAccountPasswordHash(db, accountId, createPasswordHash(newPassword));
+  // Sign-ins no longer run out while in use, so a new password has to end the old ones.
+  deleteAccountTokens(db, accountId);
 
   const account = findAccountById(db, accountId);
   clearLegacyPasswordHashes(account.email);
@@ -787,6 +817,7 @@ async function handleChangePassword(req, res) {
   }
 
   updateAccountPasswordHash(db, account.id, createPasswordHash(newPassword));
+  deleteAccountTokens(db, account.id, hashToken(getBearerToken(req)));
   clearLegacyPasswordHashes(account.email);
   writeJson(res, 200, { ok: true });
 }
@@ -795,6 +826,7 @@ async function handleDeleteAccount(req, res) {
   const account = requireAuth(req);
   await stopRenewingSubscriptionBeforeDeletion(account.id);
   archiveAccount(db, account.id, "self");
+  setSessionCookie(res, "");
   writeNoContent(res);
 }
 
@@ -879,6 +911,10 @@ async function handleBootstrap(req, res) {
   const url = new URL(req.url, "http://localhost");
   const since = Number(url.searchParams.get("since") || 0);
   touchAccountSeen(db, account.id);
+  // Every way of signing in and every start of the app come through here.
+  const raw = getBearerToken(req);
+  renewAuthToken(db, hashToken(raw), new Date(Date.now() + TOKEN_TTL_MS).toISOString());
+  setSessionCookie(res, raw);
   const archivedTopicIds = (loadCatalog().decks ?? []).filter(d => getTopicPublication(d) === "archived").map(d => d.id);
   writeJson(res, 200, { ...buildBootstrap(db, account.id, since), archivedTopicIds });
 }
@@ -2291,6 +2327,7 @@ async function router(req, res) {
     if (method === "POST"   && p === "/auth/register")            return await handleRegister(req, res);
     if (method === "POST"   && p === "/auth/login")               return await handleLogin(req, res);
     if (method === "POST"   && p === "/auth/logout")              return await handleLogout(req, res);
+    if (method === "POST"   && p === "/auth/restore")             return await handleRestoreSession(req, res);
     if (method === "POST"   && p === "/auth/forgot-password")     return await handleForgotPassword(req, res);
     if (method === "POST"   && p === "/auth/reset-password")      return await handleResetPassword(req, res);
     if (method === "GET"    && p === "/auth/verify-email")        return await handleVerifyEmail(req, res);

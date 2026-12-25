@@ -353,6 +353,17 @@ export function findAccountByToken(db, tokenHash) {
   return row ?? null;
 }
 
+// A sign-in in use never runs out. Written at most once a day: bootstrap is requested often.
+export function renewAuthToken(db, tokenHash, expiresAt) {
+  const dayEarlier = new Date(Date.parse(expiresAt) - 24 * 60 * 60 * 1000).toISOString();
+  db.prepare("UPDATE auth_tokens SET expires_at = ? WHERE token_hash = ? AND expires_at < ?")
+    .run(expiresAt, tokenHash, dayEarlier);
+}
+
+export function deleteAccountTokens(db, accountId, exceptTokenHash = "") {
+  db.prepare("DELETE FROM auth_tokens WHERE account_id = ? AND token_hash != ?").run(accountId, exceptTokenHash);
+}
+
 export function deleteAuthToken(db, tokenHash) {
   db.prepare("DELETE FROM auth_tokens WHERE token_hash = ?").run(tokenHash);
 }

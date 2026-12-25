@@ -21,6 +21,7 @@ import RegisterScreen from "@/features/account/RegisterScreen";
 import VerifyEmailSentScreen from "@/features/account/VerifyEmailSentScreen";
 import VerifyEmailScreen from "@/features/account/VerifyEmailScreen";
 import GoogleCompleteProfileScreen from "@/features/account/GoogleCompleteProfileScreen";
+import { restoreSession } from "@/features/account/sessionRestore";
 import { handleGoogleCode } from "@/features/account/googleSignIn";
 import { googleAuthErrorKey } from "@/features/account/authErrors";
 import { loginDiagnosticCode } from "@/features/account/loginDiagnostics";
@@ -333,7 +334,7 @@ export default function App() {
             }
             flushQueue().catch(() => {});
           })();
-        } else {
+        } else if (!await restoreSession()) {
           setScreen("login");
         }
       } catch (error) {

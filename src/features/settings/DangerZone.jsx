@@ -2,6 +2,7 @@ import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { useState } from "react";
 import { useAppStore } from "@/core/store";
 import { getDb } from "@/core/db";
+import { markSignedOut } from "@/features/account/signedOutMark";
 import { api } from "@/core/api";
 import { clearUserIdbData } from "@/core/bootstrap";
 import Button from "@/shared/components/Button";
@@ -24,6 +25,7 @@ export default function DangerZone() {
     setError("");
     try {
       await api.delete("/account");
+      markSignedOut();
       const db = await getDb();
       await clearUserIdbData(db);
       logout();

@@ -1,3 +1,4 @@
+import { clearSignedOut } from "./signedOutMark";
 import { markLoginFailure } from "./loginDiagnostics";
 import { useAppStore } from "@/core/store";
 import { migrateStudentPeople } from "../../../shared/student-people.mjs";
@@ -14,6 +15,7 @@ export async function completeLogin({ account, token }) {
   useAppStore.setState({ loginRecovery: null });
   try {
     setApiToken(token);
+    clearSignedOut();
 
     const db = await getDb();
     localDatabaseName = db.name;
