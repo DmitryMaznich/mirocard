@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useInstallPrompt } from "@/shared/hooks/useInstallPrompt";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import IosInstallGuideModal from "@/shared/components/IosInstallGuideModal";
 import FirefoxInstallGuideModal from "@/shared/components/FirefoxInstallGuideModal";
 import AndroidInstallGuideModal from "@/shared/components/AndroidInstallGuideModal";
 
 export default function InstallBanner() {
+  const { t } = useUiTranslation();
   const { visible, install, dismiss, isIos, isIosNonSafari, isAndroid, isFirefoxAndroid, hasNativePrompt } = useInstallPrompt();
   const [showGuide, setShowGuide] = useState(false);
   const bannerRef = useRef(null);
@@ -27,20 +29,20 @@ export default function InstallBanner() {
 
   return (
     <>
-      <div ref={bannerRef} className="install-banner" role="complementary" aria-label="Установка приложения">
+      <div ref={bannerRef} className="install-banner" role="complementary" aria-label={t("installBanner.label")}>
         <div className="install-banner__icon">📲</div>
         <div className="install-banner__body">
-          <div className="install-banner__title">Установить приложение</div>
-          <div className="install-banner__hint">Работает без интернета, удобнее на планшете</div>
+          <div className="install-banner__title">{t("installBanner.title")}</div>
+          <div className="install-banner__hint">{t("installBanner.hint")}</div>
         </div>
         <div className="install-banner__actions">
           <button
             className="install-banner__btn install-banner__btn--primary"
             onClick={hasNativePrompt ? install : () => setShowGuide(true)}
           >
-            Установить
+            {t("installBanner.install")}
           </button>
-          <button className="install-banner__btn install-banner__btn--dismiss" onClick={dismiss} aria-label="Закрыть">
+          <button className="install-banner__btn install-banner__btn--dismiss" onClick={dismiss} aria-label={t("common.close")}>
             ✕
           </button>
         </div>

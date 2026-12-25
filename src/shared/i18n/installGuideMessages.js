@@ -1,5 +1,9 @@
 export const INSTALL_GUIDE_MESSAGES = {
   ru: {
+    "installBanner.title": "Установить приложение",
+    "installBanner.hint": "Работает без интернета, данные хранятся надёжнее",
+    "installBanner.install": "Установить",
+    "installBanner.label": "Установка приложения",
     "installGuide.android.title": "Установка на Android",
     "installGuide.android.tab": "Откройте Mironium в обычной, не приватной вкладке браузера.",
     "installGuide.android.menu": "Дождитесь загрузки страницы и откройте меню браузера.",
@@ -20,6 +24,10 @@ export const INSTALL_GUIDE_MESSAGES = {
     "installGuide.ios.add": "Нажмите «Добавить» в правом верхнем углу",
   },
   sl: {
+    "installBanner.title": "Namestite aplikacijo",
+    "installBanner.hint": "Deluje brez interneta, podatki so bolje zaščiteni",
+    "installBanner.install": "Namesti",
+    "installBanner.label": "Namestitev aplikacije",
     "installGuide.android.title": "Namestitev v Androidu",
     "installGuide.android.tab": "Odprite Mironium v običajnem zavihku brskalnika, brez zasebnega brskanja.",
     "installGuide.android.menu": "Počakajte, da se stran naloži, in odprite meni brskalnika.",
@@ -40,6 +48,10 @@ export const INSTALL_GUIDE_MESSAGES = {
     "installGuide.ios.add": "V zgornjem desnem kotu pritisnite »Dodaj«",
   },
   en: {
+    "installBanner.title": "Install the app",
+    "installBanner.hint": "Works offline, and your data is kept more safely",
+    "installBanner.install": "Install",
+    "installBanner.label": "App installation",
     "installGuide.android.title": "Install on Android",
     "installGuide.android.tab": "Open Mironium in a regular browser tab.",
     "installGuide.android.menu": "Wait for the page to load, then open the browser menu.",
