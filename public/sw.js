@@ -32,10 +32,22 @@ self.addEventListener("message", (e) => {
   }
 });
 
+// What earlier versions of this worker kept: topic ZIPs and the whole app saved again as favicon.ico.
+// A failure here must not stop the worker from taking over.
+function removeUselessCopies() {
+  return caches.open(CACHE)
+    .then((cache) => cache.keys().then((requests) => Promise.all(requests.filter((request) => {
+      const { pathname } = new URL(request.url);
+      return (pathname.startsWith("/decks/") && pathname.endsWith(".zip")) || pathname === "/favicon.ico";
+    }).map((request) => cache.delete(request)))))
+    .catch(() => {});
+}
+
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(removeUselessCopies)
       .then(() => self.clients.claim())
   );
 });
@@ -84,29 +96,9 @@ self.addEventListener("fetch", (e) => {
   // API — всегда сеть, без кеша
   if (url.pathname.startsWith("/api/")) return;
 
-  // ZIP-файлы тем — cache-first (оффлайн доступ после загрузки)
-  if (url.pathname.startsWith("/decks/") && url.pathname.endsWith(".zip")) {
-    e.respondWith(
-      caches.open(CACHE).then(async (cache) => {
-        // _refresh означает принудительное обновление: всегда с сети, обновляем кеш по чистому URL
-        if (url.searchParams.has("_refresh")) {
-          const resp = await fetch(e.request);
-          if (resp.ok) {
-            const cleanUrl = new URL(e.request.url);
-            cleanUrl.search = "";
-            await cache.put(cleanUrl.href, resp.clone());
-          }
-          return resp;
-        }
-        const cached = await cache.match(e.request, { ignoreSearch: false });
-        if (cached) return cached;
-        const resp = await fetch(e.request);
-        if (resp.ok) cache.put(e.request, resp.clone());
-        return resp;
-      })
-    );
-    return;
-  }
+  // Topic ZIPs are never cached: the app unpacks them into IndexedDB and never reads the archive again. Keeping a
+  // copy (of every version ever released) only filled the device and brought eviction closer (docs/storage-resilience-plan.md).
+  if (url.pathname.startsWith("/decks/") && url.pathname.endsWith(".zip")) return;
 
   if (e.request.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith(".html")) {
     e.respondWith(
@@ -130,7 +122,9 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetchWithRetry(e.request)
       .then((resp) => {
-        if (resp.ok && e.request.method === "GET") {
+        // An unknown path is answered with the app page itself (8 MB) — that is not the asset asked for.
+        const isPage = (resp.headers.get("content-type") ?? "").includes("text/html");
+        if (resp.ok && e.request.method === "GET" && !isPage) {
           const cloned = resp.clone();
           caches.open(CACHE).then((c) => c.put(e.request, cloned));
         }

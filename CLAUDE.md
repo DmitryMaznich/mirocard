@@ -248,6 +248,7 @@ hard-coded letter string. Read `docs/propis2-variants.md` before continuing.
 
 Браузер стёр IndexedDB — темы аккаунта видны бледными плитками и возвращаются кнопкой «Загрузить все».
 Удаление темы пишет отметку `topics:removed:<id>` в аккаунт. **Read `docs/topic-restore.md`.**
+Общий план (меньше места, вход, учёт сбросов) и что из него сделано — **`docs/storage-resilience-plan.md`**.
 
 ## Важные даты (important dates) for the "Сегодня" screen
 
