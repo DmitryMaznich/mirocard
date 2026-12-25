@@ -60,8 +60,8 @@ window.caption = (title, sub, where = "bottom", n = "") => {
   c.querySelector(".s").textContent = sub || ""; c.querySelector(".n").textContent = n || "";
   if (where && where.kinetic) { // words pop in one after another; *word* lights up
     c.classList.add("kin"); let i = 0;
-    const words = (el, txt, delay0) => { el.innerHTML = String(txt || "").split(/\s+/).filter(Boolean).map((w) => {
-      const hl = /^\*.*\*[.,!?»]*$/.test(w); const clean = esc(w.replace(/\*/g, ""));
+    const words = (el, txt, delay0) => { el.innerHTML = String(txt || "").replace(/\*[^*]+\*/g, (m) => m.replace(/ /g, "\u0001")).split(/\s+/).filter(Boolean).map((w) => {
+      const hl = /^\*.*\*[.,!?»]*$/.test(w); const clean = esc(w.replace(/\*/g, "")).replace(/\u0001/g, "\u00a0");
       return `<span class="w${hl ? " hl" : ""}" style="animation-delay:${delay0 + 120 * i++}ms">${clean}</span>`; }).join(" "); };
     words(c.querySelector(".t"), title, 0); words(c.querySelector(".s"), sub, 250);
   }

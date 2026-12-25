@@ -33,12 +33,10 @@ const Z = 1080 / 414;
   // 1. Menu
   await sleep(200); await cap("Буквы и звуки", "*7* видов занятий: от буквы к слову", { over: "#menu", at: 0.905, kinetic: true }); await sleep(2700);
 
-  // 2. Find the letter — accent: the sound-alike distractor (Ж next to Ш), ringed with a note
-  await start("pa_find_letter", { difficulty: "medium" }, "t.letter === 'Ш' && t.options.includes('Ж')"); await sleep(600);
-  await cap("Найди *букву*", "среди похожих", { kinetic: true, over: ".pa-options", at: -0.28 }); await sleep(1300);
-  await page.evaluate(() => { window.hideCaption(); const z = [...document.querySelectorAll(".pa-options .pa-tile--option")].find((e) => e.textContent.trim() === "Ж"); z.id = "zh";
-    const g = window.ink.ring("#zh", 0, 6); window.ink.note("звучит похоже", Math.max(12, g.cx - 50), g.cy - g.ry - 18, 30, -4, 450); }); await sleep(2000);
-  await tap(page.locator(".pa-options .pa-tile--option", { hasText: /^Ш$/ }).first()); await sleep(1300);
+  // 2. Find the letter — a visual match: the letter on top, the same one among the tiles
+  await start("pa_find_letter", { difficulty: "medium" }, "t.letter === 'Ш'"); await sleep(600);
+  await cap("Найди *такую же*", "среди других букв", { kinetic: true, over: ".pa-options", at: -0.28 }); await sleep(2300);
+  await tap(page.locator(".pa-options .pa-tile--option", { hasText: /^Ш$/ }).first()); await sleep(1500);
   // 3. Where is the sound
   const t2 = await start("pa_where", { where: ["start", "middle", "end"] }, "t.word.id === 'санки'"); await sleep(700);
   await cap("Где звучит *буква*?", "в начале, середине или конце", kin(".pa-hero", 0.8)); await sleep(1800);
