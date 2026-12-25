@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Звуки букв: проверка</title>
+<meta name="claude:search" content="Страница прослушивания записей звуков русских букв. По каждой букве несколько вариантов записи: отрезок из диктанта, протяжный звук, один удар. Слушатель отмечает годный вариант или помечает букву на переделку и видит сводку.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#14201f);--card:light-dark(#fff,#1d2b2a);--ink:light-dark(#1c2b2a,#eef3f1);--mute:light-dark(#6b7876,#9aaba8);--line:light-dark(#e4dfd4,#2c3c3a);--teal:#1f8a7a;--ok:light-dark(#d9f2e6,#1f4a3c);--redo:light-dark(#ffe1d6,#5a2a1f);--hot:#e8663d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:2;background:var(--teal);color:#fff;padding:14px 16px}
+header .in{max-width:900px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font:900 26px/1.1 Nunito,sans-serif;margin:0;flex:1 1 220px}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.3);flex:1 1 100%;overflow:hidden}.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.stat{font-weight:800}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:6px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header button{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:#fff}
+header button[aria-pressed=true]{background:#fff;color:var(--teal)}
+main{max-width:900px;margin:auto;padding:14px 16px 60px}
+.note{color:var(--mute);margin:4px 0 16px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:12px}
+.row.ok{border-color:#3aa57e;background:var(--ok)}.row.redo{border-color:var(--hot);background:var(--redo)}
+.L{font:900 54px/1 Nunito,sans-serif;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.L small{font:700 12px/1.2 Nunito;color:var(--mute)}
+.ctx{font-size:13px;min-height:34px;padding:2px 8px;border-radius:10px}
+.cands{display:flex;flex-wrap:wrap;gap:8px}
+.c{display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.c button{border:0;border-radius:0;min-height:48px}
+.c .play{display:flex;gap:8px;align-items:center;padding:6px 12px}
+.c .play::before{content:"";width:0;height:0;border-left:12px solid var(--teal);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.c.playing .play::before{border:0;width:12px;height:14px;background:linear-gradient(90deg,var(--hot) 35%,transparent 35% 65%,var(--hot) 65%)}
+.c .pick{border-left:2px solid var(--line);font-weight:800;color:var(--mute);padding:6px 12px}
+.c.chosen{border-color:#3aa57e}.c.chosen .pick{background:#3aa57e;color:#fff}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.act .redo[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.act input{font:inherit;font-size:16px;flex:1 1 200px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+#sum{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin-top:20px}
+#sum pre{white-space:pre-wrap;font:600 14px/1.5 ui-monospace,monospace;margin:10px 0 0}
+#saved{font-size:13px;opacity:.85}
+@media(max-width:520px){.row{grid-template-columns:1fr}.L{flex-direction:row;justify-content:flex-start;gap:12px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Звуки букв: что годно</h1>
+  <span class="stat" id="stat">Отмечено 0 из 31</span>
+  <button id="only" aria-pressed="false">Только неотмеченные</button>
+  <div class="bar"><i id="prog"></i></div>
+  <span id="saved">Отметки сохраняются на этом устройстве</span>
+</div></header>
+<main>
+  <p class="note">У каждой буквы — до четырёх вариантов. Послушайте и нажмите «Годно» у лучшего, или «Переделать», если не годится ни один. «Строчная …» — запись из диктанта целиком, для сравнения. Ъ и Ь не нужны: у них нет звука.</p>
+  <div id="list"></div>
+  <section id="sum">
+    <strong>Итог</strong> — скопируйте и пришлите в чат, если отметки не сохранились у меня.
+    <div class="act"><button id="copy">Скопировать итог</button><span id="copied"></span></div>
+    <pre id="out"></pre>
+  </section>
+</main>
+<script>
+{
+const ROWS = /*DATA*/[];
+const KEY = "letter-sound-review:v1";
+let marks = {};
+try { marks = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+let db = null;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const list = document.getElementById("list");
+list.innerHTML = ROWS.map((r) => `
+  <div class="row" id="r-${r.L}" data-l="${r.L}">
+    <div class="L">${r.L.toUpperCase()}<small>${r.vowel ? "гласная" : "согласная"}</small>
+      ${r.ctx ? `<button class="ctx" data-ctx="${r.L}">«Строчная ${r.L}»</button>` : ""}</div>
+    <div>
+      <div class="cands">${r.cands.map(([id, label]) => `
+        <div class="c" data-c="${id}"><button class="play" data-play="${id}">${esc(label)}</button><button class="pick" data-pick="${id}" aria-pressed="false">Годно</button></div>`).join("")}</div>
+      <div class="act"><button class="redo" data-redo aria-pressed="false">Переделать</button>
+        <input id="n-${r.L}" placeholder="Заметка: что не так" aria-label="Заметка к букве ${r.L}"></div>
+    </div>
+  </div>`).join("");
+const byL = Object.fromEntries(ROWS.map((r) => [r.L, r]));
+let audio = null, playingEl = null;
+function play(src, el) {
+  if (audio) { audio.pause(); playingEl?.classList.remove("playing"); }
+  if (!src) return;
+  audio = new Audio(src); playingEl = el; el?.classList.add("playing");
+  audio.onended = () => el?.classList.remove("playing");
+  audio.play().catch(() => el?.classList.remove("playing"));
+}
+function label(L, id) { return byL[L].cands.find((c) => c[0] === id)?.[1] || id; }
+function render() {
+  let done = 0;
+  for (const r of ROWS) {
+    const m = marks[r.L] || {}, row = document.getElementById("r-" + r.L);
+    row.classList.toggle("ok", !!m.pick); row.classList.toggle("redo", !!m.redo);
+    row.querySelectorAll(".c").forEach((c) => { const on = m.pick === c.dataset.c; c.classList.toggle("chosen", on); c.querySelector(".pick").setAttribute("aria-pressed", on); });
+    row.querySelector("[data-redo]").setAttribute("aria-pressed", !!m.redo);
+    const n = document.getElementById("n-" + r.L); if (document.activeElement !== n) n.value = m.note || "";
+    if (m.pick || m.redo) done++;
+    row.hidden = only && !!(m.pick || m.redo);
+  }
+  document.getElementById("stat").textContent = `Отмечено ${done} из ${ROWS.length}`;
+  document.getElementById("prog").style.width = (100 * done / ROWS.length) + "%";
+  const ok = ROWS.filter((r) => marks[r.L]?.pick), redo = ROWS.filter((r) => marks[r.L]?.redo), none = ROWS.filter((r) => !marks[r.L]?.pick && !marks[r.L]?.redo);
+  document.getElementById("out").textContent =
+    `Годно (${ok.length}):\n` + ok.map((r) => `  ${r.L.toUpperCase()} — ${label(r.L, marks[r.L].pick)}${marks[r.L].note ? " · " + marks[r.L].note : ""}`).join("\n") +
+    `\n\nПеределать (${redo.length}):\n` + redo.map((r) => `  ${r.L.toUpperCase()}${marks[r.L].note ? " — " + marks[r.L].note : ""}`).join("\n") +
+    `\n\nНе отмечено (${none.length}): ${none.map((r) => r.L.toUpperCase()).join(" ")}`;
+}
+let only = false;
+function save(L) {
+  try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (e) {}
+  if (db) db.doc("marks/" + L).set({ letter: L, pick: marks[L]?.pick || null, redo: !!marks[L]?.redo, note: marks[L]?.note || "", at: Date.now() })
+    .then(() => { document.getElementById("saved").textContent = "Отметки сохранены — Claude их видит"; }).catch(() => {});
+}
+list.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const L = b.closest(".row")?.dataset.l; if (!L) return;
+  const m = marks[L] = marks[L] || {};
+  if (b.dataset.play) play(byL[L].cands.find((c) => c[0] === b.dataset.play)[2], b.closest(".c"));
+  else if (b.dataset.ctx) play(byL[L].ctx, null);
+  else if (b.dataset.pick) { m.pick = m.pick === b.dataset.pick ? null : b.dataset.pick; if (m.pick) m.redo = false; save(L); render(); }
+  else if ("redo" in b.dataset) { m.redo = !m.redo; if (m.redo) m.pick = null; save(L); render(); }
+});
+let t = {};
+list.addEventListener("input", (e) => {
+  if (!e.target.id?.startsWith("n-")) return; const L = e.target.id.slice(2);
+  (marks[L] = marks[L] || {}).note = e.target.value;
+  clearTimeout(t[L]); t[L] = setTimeout(() => { save(L); render(); }, 600);
+});
+document.getElementById("only").addEventListener("click", (e) => { only = !only; e.currentTarget.setAttribute("aria-pressed", only); render(); });
+document.getElementById("copy").addEventListener("click", () => {
+  navigator.clipboard.writeText(document.getElementById("out").textContent)
+    .then(() => { document.getElementById("copied").textContent = "Скопировано"; })
+    .catch(() => { document.getElementById("copied").textContent = "Не вышло — выделите текст ниже вручную"; });
+});
+render();
+window.claude?.use?.("db").then(async (d) => {
+  if (!d) return; db = d;
+  try {
+    const snap = await db.collection("marks").get();
+    for (const s of snap.docs) { const v = s.data(); if (v.letter && byL[v.letter]) marks[v.letter] = { pick: v.pick || null, redo: !!v.redo, note: v.note || "" }; }
+    document.getElementById("saved").textContent = "Отметки сохраняются — Claude их видит";
+    render();
+  } catch (e) {}
+}).catch(() => {});
+}
+</script>
+</body>
+</html>
