@@ -1522,3 +1522,12 @@ body:has(dialog[open]) {
 
 #topic-error:empty {display:none}
 #topics-message {padding:0 20px}
+
+#storage-view .directory + .directory { margin-top: 20px; }
+#storage-message { padding-inline: 24px; }
+#storage-days { min-width: 120px; }
+@media (max-width: 700px) {
+  #storage-message { padding-inline: 12px; }
+  #storage-devices td[data-label]::before { content: attr(data-label) ": "; color: #66738a; }
+  .nav-item > span[aria-hidden] { display: none; }
+}

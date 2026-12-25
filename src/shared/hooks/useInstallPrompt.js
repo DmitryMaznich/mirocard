@@ -15,7 +15,7 @@ function isIosNonSafariBrowser() {
   return /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo|Mercury/i.test(navigator.userAgent);
 }
 
-function isStandalone() {
+export function isStandalone() {
   const mq = (query) => typeof window.matchMedia === "function" && window.matchMedia(query).matches;
   return mq("(display-mode: standalone)") || mq("(display-mode: fullscreen)") || Boolean(navigator.standalone);
 }

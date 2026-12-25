@@ -18,7 +18,7 @@ export function createApiClient({ baseUrl = BASE_URL, token = null, timeoutMs = 
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     const notifyError = code => {
-      if (token && path !== "/sync" && path !== "/heartbeat" && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("mrc-api-error", {detail:{code}}));
+      if (token && path !== "/sync" && path !== "/heartbeat" && !path.startsWith("/client/") && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("mrc-api-error", {detail:{code}}));
     };
     let res;
     try {

@@ -1,5 +1,6 @@
 import { assignWordProblemsPreview } from "./lib/word-problems-preview.mjs";
 import { getUsageReport } from "./lib/usage-repository.mjs";
+import { recordStorageReport, getStorageOverview } from "./lib/storage-reports.mjs";
 import { patchAccountLanguages } from "./lib/account-languages.mjs";
 import { isLessonLanguage } from "../shared/languages.mjs";
 import { alignTopicSettingsOnce, applyCatalogOverrides, topicRegistry, updateTopicCatalog } from "./lib/topic-catalog.mjs";
@@ -304,6 +305,16 @@ function sanitizeEmail(email) {
   return String(email || "").trim().toLowerCase();
 }
 
+// What a device says about its storage: its state once a day, and every wipe and restore.
+async function handleStorageReport(req, res) {
+  const account = requireAuth(req);
+  recordStorageReport(db, {
+    accountId: account.id, tokenHash: hashToken(getBearerToken(req)),
+    device: parseDevice(req.headers["user-agent"]), report: await readJsonBody(req),
+  });
+  writeNoContent(res);
+}
+
 function parseDevice(ua) {
   if (!ua) return null;
   const s = ua.toLowerCase();
@@ -510,7 +521,6 @@ async function handleRestoreSession(req, res) {
     setSessionCookie(res, "");
     return writeNoContent(res);
   }
-  trackEvent("session_restored", { device: parseDevice(req.headers["user-agent"]) });
   writeJson(res, 200, { account: serializeAccount(account), token: raw });
 }
 
@@ -2211,7 +2221,7 @@ function serveStaticFile(res, absPath, { headOnly = false } = {}) {
   // deployment, even though the server already has the current version.
   // The service worker and manifest must be checked fresh for the same reason.
   const fileName = path.basename(absPath);
-  const isAppShell = ["index.html", "sw.js", "manifest.json", "admin.html", "admin.js", "admin-model.js", "admin-topics.js", "admin.css", "audio-review.html", "audio-review.css", "audio-review-manifest.json", "admin-audio-review.js"].includes(fileName);
+  const isAppShell = ["index.html", "sw.js", "manifest.json", "admin.html", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js", "admin.css", "audio-review.html", "audio-review.css", "audio-review-manifest.json", "admin-audio-review.js"].includes(fileName);
   // The catalog stays at one fixed URL while each deck ZIP has a versioned
   // filename. Cache the ZIPs, but always revalidate the catalog so a newly
   // published topic is visible as soon as the deployment switches over.
@@ -2339,6 +2349,7 @@ async function router(req, res) {
 
     // Account
     if (method === "POST"   && p === "/heartbeat")                 return await handleHeartbeat(req, res);
+    if (method === "POST"   && p === "/client/storage")            return await handleStorageReport(req, res);
     if (method === "POST"   && p === "/client/deck-install-timing") return await handleDeckInstallTiming(req, res);
     if (method === "GET"    && p === "/account/bootstrap")        return await handleBootstrap(req, res);
     if (method === "GET"    && p === "/account/kv")              return await handleGetAccountKv(req, res);
@@ -2397,6 +2408,10 @@ async function router(req, res) {
       const id = p.split("/")[3];
       if (!db.prepare("SELECT id FROM accounts WHERE id = ?").get(id)) return writeJson(res, 404, {error:"Account not found"});
       return writeJson(res, 200, getUsageReport(db, id, new URL(req.url, "http://localhost").searchParams.get("period") ?? "30"));
+    }
+    if (method === "GET" && p === "/admin/storage") {
+      requireAdmin(req);
+      return writeJson(res, 200, getStorageOverview(db, Number(url.searchParams.get("days"))));
     }
     if (method === "GET" && p === "/admin/deletion-surveys") {
       requireAdmin(req);

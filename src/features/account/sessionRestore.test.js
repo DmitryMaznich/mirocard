@@ -15,7 +15,7 @@ describe("restoreSession", () => {
     const session = { account: { id: "a" }, token: "t" };
     fetch.mockResolvedValue(answer(200, session));
     expect(await restoreSession()).toBe(true);
-    expect(completeLogin).toHaveBeenCalledWith(session);
+    expect(completeLogin).toHaveBeenCalledWith(session, { restored: true });
   });
 
   it("leaves a first visit, a server error and no network to the login screen", async () => {

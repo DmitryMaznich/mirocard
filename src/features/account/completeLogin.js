@@ -1,20 +1,22 @@
-import { clearSignedOut } from "./signedOutMark";
+import { clearSignedOut, isSignedOut } from "./signedOutMark";
 import { markLoginFailure } from "./loginDiagnostics";
 import { useAppStore } from "@/core/store";
 import { migrateStudentPeople } from "../../../shared/student-people.mjs";
 import { api, setApiToken } from "@/core/api";
+import { reportStorageEvent } from "@/core/storageReport";
 import { getDb, kv } from "@/core/db";
 import { persistBootstrap, applyBootstrapToStore, indexStudentTopicLinks, mergeStudents, clearUserIdbData } from "@/core/bootstrap";
 
 // Everything after the server has handed us { account, token }: shared by
 // password login and Google sign-in so both keep offline edits for the same
 // account, never leak another account's local data, and land on home.
-export async function completeLogin({ account, token }) {
+export async function completeLogin({ account, token }, { restored = false } = {}) {
   let stage = "open-storage";
   let localDatabaseName;
   useAppStore.setState({ loginRecovery: null });
   try {
     setApiToken(token);
+    const signedOutHere = isSignedOut();
     clearSignedOut();
 
     const db = await getDb();
@@ -134,6 +136,9 @@ export async function completeLogin({ account, token }) {
     stage = "apply-account";
     applyBootstrapToStore(payload);
     useAppStore.getState().setScreen("home");
+    // Nobody signed out here and yet the device is empty: a new one, or a wipe that took the cookie
+    // too. The server tells them apart by the account's other sign-ins.
+    if (!storedAccountId && !signedOutHere && !restored) reportStorageEvent("empty_login");
   } catch (error) {
     markLoginFailure(error, stage);
     if (stage === "read-local-data") {

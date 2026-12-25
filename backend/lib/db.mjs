@@ -387,6 +387,10 @@ export function initDb(dbPath = DB_PATH) {
     device TEXT, version TEXT, visit_id TEXT,
     PRIMARY KEY(account_id, id)
   ); CREATE INDEX IF NOT EXISTS idx_usage_account_time ON usage_events(account_id, occurred_at);`);
+  db.exec(`CREATE TABLE IF NOT EXISTS storage_events (
+    id INTEGER PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id),
+    kind TEXT NOT NULL, at TEXT NOT NULL, device TEXT, version TEXT, data_json TEXT NOT NULL
+  ); CREATE INDEX IF NOT EXISTS idx_storage_events_at ON storage_events(at);`);
   // Ensure unique email at DB level. Older DBs may lack the constraint if the
   // table was created before UNIQUE was in the schema. IF NOT EXISTS is safe to
   // run on every startup — it's a no-op once the index exists. We skip only
@@ -423,7 +427,8 @@ export function initDb(dbPath = DB_PATH) {
   if (!tokenColumns.includes("last_topic_id")) {
     db.exec("ALTER TABLE auth_tokens ADD COLUMN last_topic_id TEXT");
   }
-  for (const col of ["client_version", "current_screen"]) {
+  // What the device last said about its storage; copied into storage_events when the storage is wiped.
+  for (const col of ["client_version", "current_screen", "storage_json"]) {
     if (!tokenColumns.includes(col)) {
       db.exec(`ALTER TABLE auth_tokens ADD COLUMN ${col} TEXT`);
     }

@@ -11,7 +11,7 @@ const mime = {
 const server = createServer((req, res) => {
   const file = req.url.slice(1);
   if (
-    !["admin.html", "admin.css", "admin.js", "admin-model.js", "admin-topics.js"].includes(file)
+    !["admin.html", "admin.css", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js"].includes(file)
   ) {
     res.writeHead(404);
     res.end();
@@ -551,4 +551,28 @@ test("builtin topic has a visibility control rather than catalog publication or 
   await page.locator("#topic-status").selectOption("release");await page.locator('#topic-form button[type="submit"]').click();await page.locator("#confirm-submit").click();
   await page.waitForFunction(()=>document.querySelector("#topic-status").value==="release"&&!document.querySelector('#topic-form button[type="submit"]').disabled);
   assert.deepEqual(errors,[]);await page.close();
+});
+
+test("storage view lists wipes with the state before them and escapes what devices sent", async () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }]) {
+    const { page, errors } = await fixture(viewport);
+    const before = { usedMB: 420, quotaMB: 1500, topics: 14, persistence: "not_granted", standalone: false };
+    await page.route("**/api/admin/storage?*", (route) => route.fulfill({ json: {
+      days: 30, counts: { wiped: 1, topics_restored: 1 },
+      devices: [{ device: "iPad", count: 3, protected: 1, standalone: 2, usedMB: 420, quotaMB: null }],
+      events: [
+        { kind: "wiped", at: "2026-12-25T10:00:00Z", device: "iPad", email: "<img src=x>@example.test", data: { ok: true, before } },
+        { kind: "topics_restored", at: "2026-12-25T10:01:00Z", device: "iPad", email: "a@example.test", data: { total: 14, done: 9, failed: 1, noSpace: true, seconds: 80 } },
+      ],
+    } }));
+    await page.locator('[data-view="storage"]').click();
+    await page.locator("#storage-events tr").first().waitFor();
+    assert.match(await page.locator("#storage-events").innerText(), /занято 420 МБ из 1,5 ГБ, тем 14, без защиты, в браузере/);
+    assert.match(await page.locator("#storage-events").innerText(), /вернулось 9 из 14 за 80 с, не хватило места/);
+    assert.equal(await page.locator("#storage-view img").count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({ path: `output/admin-qa/storage-${viewport.width}.png`, fullPage: true });
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
 });

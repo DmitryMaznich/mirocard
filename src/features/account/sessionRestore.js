@@ -1,4 +1,5 @@
 import { createApiClient } from "@/core/api";
+import { reportStorageEvent } from "@/core/storageReport";
 import { completeLogin } from "./completeLogin";
 import { isSignedOut } from "./signedOutMark";
 
@@ -16,6 +17,12 @@ export async function restoreSession() {
   let session;
   try { session = await client.post("/auth/restore"); } catch { return false; }
   if (!session?.token || !session.account) return false;
-  await completeLogin(session);
+  try {
+    await completeLogin(session, { restored: true });
+  } catch (error) {
+    reportStorageEvent("wiped", { ok: false });
+    throw error;
+  }
+  reportStorageEvent("wiped", { ok: true });
   return true;
 }

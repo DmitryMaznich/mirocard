@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { getDb, kv } from "@/core/db";
 import { api } from "@/core/api";
 import { pushOp } from "@/core/syncApi";
+import { reportStorageEvent } from "@/core/storageReport";
 import { requestStoragePersistence } from "@/core/storagePersistence";
 import { useAppStore } from "@/core/store";
 import { hasPaidAccess } from "@/features/billing/entitlement";
@@ -114,8 +115,10 @@ export async function restoreTopics(entries) {
   const { account, buildInfo } = useAppStore.getState();
   useTopicRestore.setState({ ...IDLE, running: true, total: entries.length });
   void requestStoragePersistence({ force: true });
+  const startedAt = Date.now();
   const failedIds = [];
   let noSpace = false;
+  let done = 0;
   try {
     for (const [index, entry] of entries.entries()) {
       if (useAppStore.getState().account?.id !== account?.id) return;
@@ -130,6 +133,7 @@ export async function restoreTopics(entries) {
           if (useAppStore.getState().account?.id !== account?.id) return;
           useAppStore.getState().upsertTopicRecord(record);
         }
+        done += 1;
       } catch (error) {
         failedIds.push(entry.id);
         if (error?.name === "QuotaExceededError") { noSpace = true; break; }
@@ -137,5 +141,6 @@ export async function restoreTopics(entries) {
     }
   } finally {
     useTopicRestore.setState({ ...IDLE, failedIds, noSpace });
+    reportStorageEvent("topics_restored", { total: entries.length, done, failed: failedIds.length, noSpace, seconds: Math.round((Date.now() - startedAt) / 1000) });
   }
 }

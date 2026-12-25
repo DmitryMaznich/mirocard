@@ -21,6 +21,7 @@ import RegisterScreen from "@/features/account/RegisterScreen";
 import VerifyEmailSentScreen from "@/features/account/VerifyEmailSentScreen";
 import VerifyEmailScreen from "@/features/account/VerifyEmailScreen";
 import GoogleCompleteProfileScreen from "@/features/account/GoogleCompleteProfileScreen";
+import { reportStorageState } from "@/core/storageReport";
 import { restoreSession } from "@/features/account/sessionRestore";
 import { handleGoogleCode } from "@/features/account/googleSignIn";
 import { googleAuthErrorKey } from "@/features/account/authErrors";
@@ -188,6 +189,14 @@ export default function App() {
   const pendingCheckoutPlan = useAppStore((s) => s.pendingCheckoutPlan);
   const closeTimer = useCallback(() => setIsOpen(false), [setIsOpen]);
   const storageRequestAttempted = useRef(false);
+
+  // After the start, not during it: a weak tablet has enough to do then.
+  const accountId = account?.id;
+  useEffect(() => {
+    if (!accountId) return;
+    const timer = setTimeout(() => void reportStorageState(), 15_000);
+    return () => clearTimeout(timer);
+  }, [accountId]);
 
   useEffect(() => {
     if (!account || screen === "boot" || storageRequestAttempted.current) return;

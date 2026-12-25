@@ -1,4 +1,5 @@
 import { createAdminTopics } from "./admin-topics.js";
+import { createAdminStorage } from "./admin-storage.js";
 import {
   accountName,
   isOnline,
@@ -19,6 +20,7 @@ const esc = (value) =>
       ],
   );
 const topicManager = createAdminTopics({api,confirmAction,onChanged:async()=>{catalog=(await api("/catalog")).decks??[];catalogLoaded=true;}});
+const storageReport = createAdminStorage({ api });
 const FLAGS = [
   ["planner", "Меню и магазин"],
   ["lesson_plan", "План занятий"],
@@ -142,6 +144,7 @@ async function api(path, options = {}) {
 function logout() {
   generation++;
   topicManager.clear();
+  storageReport.clear();
   clearInterval(refreshTimer);
   sessionStorage.removeItem("mrc_admin_token");
   token = "";
@@ -356,6 +359,7 @@ $("refresh").addEventListener("click", () => {
   loadData();
   if (!$("promos-view").hidden) loadPromos();
   if (!$("topics-view").hidden) topicManager.load();
+  if (!$("storage-view").hidden) storageReport.load();
 });
 for (const id of [
   "search",
@@ -406,8 +410,8 @@ document.querySelectorAll("[data-view]").forEach((button) =>
   button.addEventListener("click", () => {
     const view = button.dataset.view;
     const promos = view === "promos";
-    for (const id of ["users","promos","topics"]) $(id+"-view").hidden = id!==view;
-    $("breadcrumb").textContent = {users:"Пользователи",promos:"Промокоды",topics:"Темы"}[view];
+    for (const id of ["users","promos","topics","storage"]) $(id+"-view").hidden = id!==view;
+    $("breadcrumb").textContent = {users:"Пользователи",promos:"Промокоды",topics:"Темы",storage:"Хранилище"}[view];
     document.querySelectorAll("[data-view]").forEach((b) => {
       const current = b === button;
       b.classList.toggle("selected", current);
@@ -416,6 +420,7 @@ document.querySelectorAll("[data-view]").forEach((button) =>
     });
     if (promos) loadPromos();
     if (view==="topics") topicManager.load();
+    if (view==="storage") storageReport.load();
   }),
 );
 function openAccount(id) {
