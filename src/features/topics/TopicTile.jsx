@@ -190,7 +190,7 @@ export default function TopicTile({
       access={access} presentation={presentation} status={status} badgeLabel={badgeLabel} canOpen={canOpen}
       loading={loading} progress={progress} error={error} disabled={disabled}
       downloadUrl={(entry?.access ?? "free") === "free" && entry?.url && !entry.languageDownload ? entry.url.replace(/^\.\//, "/") : null}
-      onOpen={handleTileClick} onAction={handlePreviewAction}
+      onOpen={presentation === "installed" && status === "install" ? handlePreviewAction : handleTileClick} onAction={handlePreviewAction}
       onMenu={() => onMenu?.(installedRecord)} /> : <>
     <article
       className={`topic-tile-row${canOpen ? " topic-tile-row--open" : ""}${isSoon ? " topic-tile-row--soon" : ""}`}

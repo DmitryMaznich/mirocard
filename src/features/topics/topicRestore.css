@@ -1,0 +1,17 @@
+.topic-restore { margin: 16px 0; padding: 16px; box-sizing: border-box; border: 1px solid #cfe0cb; border-radius: 22px; background: #fffdf9; color: #263b31; font-family: Nunito, sans-serif; box-shadow: 0 6px 18px rgba(47, 91, 87, .08); }
+.topic-restore h2 { margin: 0 0 6px; font-size: 18px; line-height: 1.25; }
+.topic-restore p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; color: #3f5a49; overflow-wrap: anywhere; }
+.topic-restore .topic-restore__note { margin: 10px 0 0; font-size: 13px; color: #6f8273; }
+.topic-restore .topic-restore__error { color: #9e5948; }
+.topic-restore button { display: block; width: 100%; min-height: 48px; border: 0; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.topic-restore__primary { min-height: 56px; padding: 8px 14px; border-radius: 16px; background: #4a9b8f; color: #fff; font-size: 17px; font-weight: 800; box-shadow: 0 4px 0 #2a6b60; }
+.topic-restore__primary:active { transform: translateY(3px); box-shadow: none; }
+.topic-restore__secondary { margin-top: 8px; background: transparent; color: #5e7464; font-size: 14.5px; font-weight: 700; }
+.topic-restore button:focus-visible { outline: 3px solid #4a9b8f; outline-offset: 3px; }
+.topic-restore__bar { height: 9px; border-radius: 9px; background: #d8e3d1; overflow: hidden; }
+.topic-restore__bar > span { display: block; height: 100%; border-radius: 9px; background: #4a9b8f; transition: width .3s ease; }
+
+/* A topic of the account whose files are not on this device: the same tile, dimmed. */
+.topic-ui-tile.topic-ui-tile--missing { border-style: dashed; border-color: #bfd0bf; background: transparent; }
+.topic-ui-tile--missing .topic-cover, .topic-ui-tile--missing strong, .topic-ui-tile--missing .topic-ui-short { opacity: .6; }
+.topic-ui-tile--missing .topic-ui-access { color: #3d6c58; }

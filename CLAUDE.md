@@ -244,6 +244,11 @@ hard-coded letter string. Read `docs/propis2-variants.md` before continuing.
 Кому — `topics`, `accountsCreatedBefore`, `languages`, `flags` (проверка на своём аккаунте), `match`; `date` и `until` обязательны.
 Все объявления аккаунта за год — раздел «Что нового» в меню. **Read `docs/announcements.md`.**
 
+## Восстановление тем после сброса хранилища (с 2026-12-25)
+
+Браузер стёр IndexedDB — темы аккаунта видны бледными плитками и возвращаются кнопкой «Загрузить все».
+Удаление темы пишет отметку `topics:removed:<id>` в аккаунт. **Read `docs/topic-restore.md`.**
+
 ## Важные даты (important dates) for the "Сегодня" screen
 
 Birthdays, holidays and one-off events kept on the student

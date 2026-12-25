@@ -1034,6 +1034,13 @@ async function handleDeleteTopic(req, res) {
 
 // ─── Decks catalog + claim + download ────────────────────────────────────────
 
+// The ZIP's size, so «Загрузить все» can say how much it is going to download.
+function withDownloadSize(entry) {
+  if (!/^\.\/decks\/[\w.-]+\.zip$/.test(entry.url ?? "")) return entry;
+  try { return { ...entry, bytes: statSync(path.join(DECKS_DIR, path.basename(entry.url))).size }; }
+  catch { return entry; }
+}
+
 async function handleGetDecksCatalog(req, res) {
   // Auth is optional here on purpose: local-mode / logged-out visitors need
   // to see the free catalog too. What must never happen regardless of auth
@@ -1062,8 +1069,8 @@ async function handleGetDecksCatalog(req, res) {
         if (getTopicPublication(d) !== "beta") return [];
         return [{ ...withoutDownloadUrls(d), comingSoon: true }];
       }
-      if ((d.access ?? "free") === "free") return [d];
-      return [withoutDownloadUrls(d)];
+      const sized = withDownloadSize(d);
+      return [(d.access ?? "free") === "free" ? sized : withoutDownloadUrls(sized)];
     });
   const archivedTopicIds = (catalog.decks ?? []).filter(d => getTopicPublication(d) === "archived").map(d => d.id);
   writeJson(res, 200, { ...catalog, decks, archivedTopicIds });

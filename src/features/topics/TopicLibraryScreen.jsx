@@ -32,6 +32,8 @@ import { isPickableMode } from "@/shared/utils/topicUtils";
 import { useTopicUiPreview } from "@/core/topicUiPreview";
 import { previewTopicDestination, rememberPreviewChoice } from "./topicUiPreviewModel";
 import TopicLibraryPreview from "./TopicLibraryPreview";
+import TopicRestoreCard from "./TopicRestoreCard";
+import { loadTopicRestore, missingTopicEntries, rememberTopicAdded, rememberTopicDeleted, useTopicRestore } from "./topicRestore";
 import "./topicUiPreview.css";
 
 export default function TopicLibraryScreen({ embedded = false } = {}) {
@@ -78,13 +80,34 @@ export default function TopicLibraryScreen({ embedded = false } = {}) {
     if (catalog === null) loadCatalog();
   }, [catalog, loadCatalog]);
 
+  // Topics of the account whose files are not on this device (docs/topic-restore.md).
+  const restore = useTopicRestore();
+  const missing = account?.id && token && catalog
+    ? missingTopicEntries({ decks: catalog.decks, ownedTopics, topicRecords, account, subscription }) : [];
+  const canRestore = Boolean(account?.id && token && catalog);
+  useEffect(() => {
+    if (!canRestore) return;
+    const state = useAppStore.getState();
+    const ownedIds = new Set(state.ownedTopics.filter((o) => o.source !== "request").map((o) => o.topicId));
+    loadTopicRestore({
+      accountId: account.id,
+      missingIds: missingTopicEntries({ ...state, decks: catalog.decks }).map((entry) => entry.id),
+      hasDownloaded: state.topicRecords.some((r) => !r.meta.builtin && ownedIds.has(r.meta.id)),
+    }).catch(() => { /* nothing is offered; the catalog still works */ });
+  }, [canRestore, account?.id, catalog]);
+  const restorable = restore.accountId === account?.id ? missing.filter((entry) => !restore.removed.includes(entry.id)) : [];
+  const offered = restorable.filter((entry) => !restore.dismissed.includes(entry.id));
+  const offeredIds = new Set(offered.map((entry) => entry.id));
+
   const installCatalogEntry = useCallback(async (entry, { onProgress } = {}) => {
     const owned = (ownedTopics ?? []).find((o) => o.topicId === entry.id);
     const isGranted = owned != null && owned.source !== "request";
     const isFreeStaticDeck = isFreeStaticInstall(entry);
     if (entry.languageDownload) {
       if ((entry.access ?? "free") !== "free" && !hasPaidAccess(account, subscription)) { setScreen("subscription"); return; }
-      return requestTopicLanguage({ entry, record: topicRecords.find((r) => r.meta.id === entry.id) });
+      const installed = await requestTopicLanguage({ entry, record: topicRecords.find((r) => r.meta.id === entry.id) });
+      if (installed) await rememberTopicAdded(entry.id).catch(() => {});
+      return installed;
     }
 
     // A free deck is a self-contained public file. Download it first, rather
@@ -125,6 +148,7 @@ export default function TopicLibraryScreen({ embedded = false } = {}) {
     }
     const record = await fetchCatalogTopic(entry, buildInfo.version, { onProgress });
     upsertTopicRecord(record);
+    await rememberTopicAdded(entry.id).catch(() => {});
 
     // Keep the account library in sync when possible, without turning a free
     // installation into a no-op if the API is unavailable.
@@ -159,6 +183,7 @@ export default function TopicLibraryScreen({ embedded = false } = {}) {
   async function handleDelete() {
     const db = await getDb();
     await deleteTopicRecord(db, deleting.meta.id);
+    await rememberTopicDeleted(deleting.meta.id).catch(() => {});
     setTopicRecords(topicRecords.filter((r) => r.meta.id !== deleting.meta.id));
     setDeleting(null);
   }
@@ -230,7 +255,7 @@ export default function TopicLibraryScreen({ embedded = false } = {}) {
   // alphabetical, same as the connector picker in Claude Desktop — no
   // per-category headers, just chips to narrow the one list down.
   const filteredItems = (filter === "mine"
-    ? allItems.filter((item) => item.installedRecord != null)
+    ? allItems.filter((item) => item.installedRecord != null || offeredIds.has(item.id))
     : filter === "all"
       ? allItems
       : allItems.filter((item) => item.category === filter)
@@ -266,6 +291,7 @@ export default function TopicLibraryScreen({ embedded = false } = {}) {
         materialLanguages={item.entry?.materialLanguages ?? (item.installedRecord?.meta.language ? [item.installedRecord.meta.language] : null)}
         materialLanguage={item.installedRecord?.languageContract ? topicLanguageForStudent(item.installedRecord, { activeStudentId, studentTopicLinks }) : null}
         personalCaption={personalCaption}
+        disabled={restore.running && !item.installedRecord}
         onInstall={installCatalogEntry}
         onSelect={handleSelectTopic}
         onMenu={setActionSheetRecord}
@@ -283,7 +309,8 @@ export default function TopicLibraryScreen({ embedded = false } = {}) {
 
   return (
     <div className={preview ? `topic-ui-library${embedded ? " topic-ui-library--embedded" : " screen topic-ui-library--catalog"}` : "screen"}>
-      {preview ? <TopicLibraryPreview embedded={embedded} items={allItems} renderItem={renderItem}
+      {preview ? <TopicLibraryPreview embedded={embedded} items={allItems} missingIds={offeredIds}
+        newcomer={!ownedNonPendingIds.size} restoreCard={<TopicRestoreCard entries={embedded ? offered : restorable} dismissible={embedded} />} renderItem={renderItem}
         query={query} onQuery={setQuery} filter={filter} onFilter={setFilter}
         loading={!catalog && !catalogError} error={catalogError} onRetry={loadCatalog}
         onHome={() => setScreen("home")} onCatalog={() => setScreen("topics")} /> : <>
@@ -303,6 +330,8 @@ export default function TopicLibraryScreen({ embedded = false } = {}) {
       </div>
 
       <div className="topics-screen-body">
+        {!trimmedQuery && <TopicRestoreCard entries={offered} dismissible />}
+
         {!trimmedQuery && activeRecord && (
           <ContinueStrip record={activeRecord} onContinue={() => setScreen("home")} />
         )}

@@ -38,11 +38,13 @@ export default function HomePreview() {
   const records = !account || isLocalModeProfile(account, token)
     ? topicRecords
     : topicRecords.filter((record) => record.meta.builtin || owned.has(record.meta.id));
-  const last = continueContext(withTopicVisit(recentTopicContext(sessions, studentId, snapshot), readTopicVisit(studentId)), records, readContinueChoice(studentId));
+  const recent = withTopicVisit(recentTopicContext(sessions, studentId, snapshot), readTopicVisit(studentId));
+  const last = continueContext(recent, records, readContinueChoice(studentId));
 
   return <div className="topic-ui-home-body">
     {last ? <ContinueCard last={last} t={t} language={language} onStart={start} onChange={change} />
-      : <section className="topic-ui-continue">
+      // Lessons are there, only the latest topic is not on the device: not a «first lesson».
+      : recent ? null : <section className="topic-ui-continue">
         <div className="topic-ui-continue-label">{t("preview.firstLesson")}</div>
         <p className="topic-ui-continue-help topic-ui-continue-help--last">{t("preview.firstLessonHelp")}</p>
       </section>}
