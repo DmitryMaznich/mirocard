@@ -5,6 +5,7 @@ import { getTopicTitle } from "@/shared/utils/format";
 import { generateTasks } from "./engine";
 import { StoryFrame, StoryPictures } from "./StoryPictures";
 import { getLineText, storyQuizSearchHint, StoryQuizTargetText, useStoryQuizChoice } from "./storyQuizText";
+import SentencePicture from "./SentencePicture";
 import "./microReader.css";
 
 /*
@@ -83,7 +84,7 @@ function AdultSheet({ open, onClose, task, questions, answers }) {
   </section>;
 }
 
-export default function MicroStoryReader({ task, topicId, textStyle, onAdvance, onPrevious }) {
+export default function MicroStoryReader({ sentences, picturesVisible = true, onPicturesChange, task, topicId, textStyle, onAdvance, onPrevious }) {
   const topicRecord = useAppStore((state) => state.topicRecords.find((record) => record.meta.id === topicId));
   const { speak, cancel } = useSpeech();
   const [view, setView] = useState("read"); // read | ask
@@ -103,11 +104,12 @@ export default function MicroStoryReader({ task, topicId, textStyle, onAdvance, 
   const bodyRef = useRef(null);
 
   const text = task.text;
-  const lines = text.lines ?? [];
+  // Quiz choices depend on the original line IDs and word offsets.
+  const lines = view === "read" && sentences ? sentences : (text.lines ?? []);
   const frames = text.images?.length ? text.images : (text.image ? [{ file: text.image }] : []);
-  const questions = useMemo(() => task.storyQuestions ?? (topicRecord ? generateTasks({ type: "story_quiz" }, topicRecord, task.textId, {
+  const questions = useMemo(() => task.storyQuestions ?? (topicRecord && text.sentenceLayout ? generateTasks({ type: "story_quiz" }, topicRecord, task.textId, {
     storyStage: "micro", selectedMicroStories: [task.textId],
-  }).map(({ question, expectedAnswer }) => ({ ...question, expectedAnswer })) : []), [task.storyQuestions, task.textId, topicRecord]);
+  }).map(({ question, expectedAnswer }) => ({ ...question, expectedAnswer })) : []), [task.storyQuestions, task.textId, topicRecord, text.sentenceLayout]);
   const question = questions[questionIndex];
   const answered = answers.some((item) => item.id === question?.id);
   const discussing = question?.kind === "discuss";
@@ -115,11 +117,16 @@ export default function MicroStoryReader({ task, topicId, textStyle, onAdvance, 
   const isLastStory = task.storyCount && task.storyIndex === task.storyCount - 1;
 
   useLayoutEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, [view, questionIndex, finished]);
+  useLayoutEffect(() => {
+    if (reading && sentences) {
+      bodyRef.current?.querySelector(".msr-line.is-now")?.scrollIntoView?.({ block: "nearest", behavior: "instant" });
+    }
+  }, [reading, activeLine, sentences]);
   // The question is spoken when it appears (the child may not read it yet).
   useEffect(() => {
     if (view === "ask" && !finished && question?.prompt) speak(question.prompt);
   }, [view, questionIndex, finished]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => cancel(), [cancel]);
+  useEffect(() => () => { speechToken.current += 1; cancel(); }, [cancel]);
 
   function stopReading() {
     speechToken.current += 1;
@@ -132,7 +139,7 @@ export default function MicroStoryReader({ task, topicId, textStyle, onAdvance, 
     setReading(true);
     const sayLine = (index) => {
       if (speechToken.current !== token) return;
-      if (index >= lines.length) { setReading(false); setActiveLine(null); return; }
+      if (index >= lines.length) { setReading(false); if (!sentences) setActiveLine(null); return; }
       setActiveLine(index);
       speak(strip(getLineText(lines[index])), { onEnd: () => sayLine(index + 1) });
     };
@@ -198,6 +205,9 @@ export default function MicroStoryReader({ task, topicId, textStyle, onAdvance, 
   const tools = <div className="msr-tools">
     {view === "ask" && !finished ? <QuestionTrack questions={questions} index={questionIndex} answers={answers} finished={finished} /> : <span />}
     <div className="msr-tools__right">
+      {view === "read" && sentences && <button type="button" className="msr-picture-toggle" aria-label={picturesVisible ? "Без картинок" : "С картинками"} onClick={() => onPicturesChange(!picturesVisible)}>
+        {picturesVisible ? "Без картинок" : "С картинками"}
+      </button>}
       {view === "read" && canSpeak() && <button type="button" className={`msr-icon-btn${reading ? " is-on" : ""}`} aria-label={reading ? "Остановить чтение" : "Прочитать вслух"} onClick={readAloud}>{reading ? Icon.stop : Icon.speaker}</button>}
       {view === "ask" && !finished && <button type="button" className="msr-icon-btn" aria-label="Рассказ" onClick={backToStory}>{Icon.book}</button>}
       <button type="button" className="msr-icon-btn msr-icon-btn--quiet" aria-label="Для взрослого" onClick={() => setAdultOpen(true)}>{Icon.lock}</button>
@@ -221,8 +231,11 @@ export default function MicroStoryReader({ task, topicId, textStyle, onAdvance, 
   if (view === "read") {
     return <div ref={bodyRef} className="session-body msr msr--read">
       {tools}
-      <div className="msr-spread">
-        {frames.length > 0 && <div className="msr-frame">
+      <div className={sentences ? "msr-spread msr-spread--sentences" + (picturesVisible ? "" : " msr-spread--plain") : "msr-spread"}>
+        {sentences && picturesVisible && <div className="msr-frame">
+          <SentencePicture storyId={text.id} index={activeLine ?? 0} label={getLineText(lines[activeLine ?? 0])} />
+        </div>}
+        {!sentences && frames.length > 0 && <div className="msr-frame">
           <StoryFrame key={frames[shownFrame].file} topicId={topicId} frame={frames[shownFrame]} />
           {frames.length > 1 && <input className="msr-frame__slider" type="range"
             min={1} max={frames.length} step={1} value={shownFrame + 1}
@@ -235,7 +248,12 @@ export default function MicroStoryReader({ task, topicId, textStyle, onAdvance, 
         <div className="msr-page">
           <h2 className="msr-title">{getTopicTitle(text.title)}</h2>
           <div className="msr-lines">
-            {lines.map((line, i) => <p key={line.id ?? i} className={`msr-line${activeLine === null ? "" : activeLine === i ? " is-now" : " is-faded"}`}
+            {sentences ? lines.map((line, i) => <button key={i} type="button"
+              className={`msr-line${(activeLine ?? 0) === i ? " is-now" : ""}`}
+              aria-pressed={(activeLine ?? 0) === i}
+              onClick={() => { if (reading) stopReading(); setActiveLine(i); }}>
+              <span>{getLineText(line, textStyle)}</span>
+            </button>) : lines.map((line, i) => <p key={line.id ?? i} className={`msr-line${activeLine === null ? "" : activeLine === i ? " is-now" : " is-faded"}`}
               onClick={() => setActiveLine(activeLine === i ? null : i)}><span>{getLineText(line, textStyle)}</span></p>)}
           </div>
         </div>

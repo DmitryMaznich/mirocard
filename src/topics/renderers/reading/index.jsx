@@ -6,6 +6,7 @@ import { splitAfter } from "@/shared/utils/splitAfter";
 import { getTopicTitle } from "@/shared/utils/format";
 import { generateTasks, tokenizeReadingLine } from "./engine";
 import { getLineText, storyQuizSearchHint, StoryQuizTargetText, useStoryQuizChoice } from "./storyQuizText";
+import { illustratedSentences } from "./illustratedSentences";
 import MicroStoryReader from "./MicroStoryReader";
 import { StoryFrame, StoryPictures, StoryPictureSupport } from "./StoryPictures";
 import FillBlankTask from "../word_agreement/FillBlankTask";
@@ -441,10 +442,12 @@ function StorySwipeNav({ onAdvance, onPrevious, navRef, minimal = false, storyIn
 function StoryReadTask({ task, topicId, textStyle, onAdvance, onPrevious }) {
   const lines = task.text?.lines ?? [];
   const hasImage = !!task.text?.image && !task.text?.cornerPhotos;
-  const isMicro = !!task.text?.sentenceLayout;
+  const [picturesVisible, setPicturesVisible] = useState(true);
+  const sentences = useMemo(() => topicId === "reading_short_stories" ? illustratedSentences(task.text) : null, [topicId, task.text]);
+  const isMicro = !!task.text?.sentenceLayout || !!sentences;
   const fit = useStoryFit(!isMicro, [task.text?.id, textStyle, lines.length], { spreadCapable: hasImage });
 
-  if (isMicro) return <MicroStoryReader key={task.textId} task={task} topicId={topicId} textStyle={textStyle} onAdvance={onAdvance} onPrevious={onPrevious} />;
+  if (isMicro) return <MicroStoryReader sentences={sentences} picturesVisible={picturesVisible} onPicturesChange={setPicturesVisible} key={task.textId} task={task} topicId={topicId} textStyle={textStyle} onAdvance={onAdvance} onPrevious={onPrevious} />;
 
   return (
     <div className={`session-body reading-body reading-page story-screen${hasImage ? " story-screen--with-image" : ""}${task.text?.sentenceLayout ? " story-screen--micro" : ""}`} ref={fit.bodyRef}>

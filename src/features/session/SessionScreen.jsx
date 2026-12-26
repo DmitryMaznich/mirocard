@@ -51,7 +51,7 @@ export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer,
 // These app-owned modes use the current component even when IndexedDB still
 // holds an older topic renderer.
 export function shouldPreferBundledRenderer(renderer, modeType, topicId) {
-  return modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
+  return (topicId === "reading_short_stories" && modeType === "read_text") || modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
     (topicId === "comparison" && renderer === "comparison" && modeType === "compare_sign") ||
     (renderer === "drawing" && (modeType === "drawing_steps" || modeType === FIGURE_GRID_MODE));
 }
@@ -366,7 +366,8 @@ export default function SessionScreen() {
   const rewardPerPath = isNumberPath && numberPathRewardPerCard(currentTask.size);
   const isWardrobe = isClothesSort && currentTask?.rule === "wardrobe";
   const tapToAdvanceOnBoard = currentTask?.type !== "story_forms" && !isNumberPath && !gridDrawing && !isWardrobe && !isProducts && (isCorrectFeedback || isAdvanceGateActive);
-  const rendererTaskKey = isProducts ? `${sessionState.id}:${taskIndex}`
+  const readingStories = topicRecord.meta.id === "reading_short_stories" && currentTask?.type === "read_text";
+  const rendererTaskKey = readingStories ? sessionState.id : isProducts ? `${sessionState.id}:${taskIndex}`
     : isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
     : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsReadingProgressOnMistake
       ? String(taskIndex)
@@ -395,7 +396,7 @@ export default function SessionScreen() {
   const isDailyOrientation = topicRecord.meta.renderer === "daily_orientation";
 
   return (
-    <div className={`session-screen${topicRecord.meta.id === CLOTHES_TOPIC_ID ? " session-screen--clothes" : ""}${isDailyOrientation ? " session-screen--daily-orientation" : ""}${currentTask?.text?.storyStage === "micro" ? " session-screen--micro-reading" : ""}${isNumberPath ? " session-screen--number-path" : ""}${gridDrawing ? " session-screen--graphic-matrix" : ""}`}>
+    <div className={`session-screen${topicRecord.meta.id === CLOTHES_TOPIC_ID ? " session-screen--clothes" : ""}${isDailyOrientation ? " session-screen--daily-orientation" : ""}${readingStories || currentTask?.text?.storyStage === "micro" ? " session-screen--micro-reading" : ""}${isNumberPath ? " session-screen--number-path" : ""}${gridDrawing ? " session-screen--graphic-matrix" : ""}`}>
       {sessionExitPromptOpen && (
         <SessionExitPrompt onContinue={closeSessionExitPrompt} onFinish={handleFinishSession} />
       )}

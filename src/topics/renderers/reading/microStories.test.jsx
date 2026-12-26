@@ -295,15 +295,15 @@ describe("questions inside the micro-story reader", () => {
       expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(1);
     } finally { h.close(); useAppStore.setState({ topicRecords: records }); }
   });
-  it("keeps every found question and actual answer through all fifteen agreed stories", () => {
+  it("keeps every found question and actual answer through all agreed stories", () => {
     expect(readTasks).toHaveLength(16);
     for (const task of readTasks) {
       const h = mount(task);
       try {
         // One big frame on the reading spread; no pictures during questions.
-        expect(h.container.querySelectorAll("img")).toHaveLength(1);
+        expect(h.container.querySelectorAll(".msr-scene")).toHaveLength(1);
         click(h.container, "Вопросы");
-        expect(h.container.querySelectorAll("img")).toHaveLength(0);
+        expect(h.container.querySelectorAll("img, .msr-scene")).toHaveLength(0);
         const questions = task.storyQuestions.filter((q) => q.kind !== "discuss");
         expect(questions.length).toBeGreaterThanOrEqual(7);
         const found = [];
@@ -388,17 +388,51 @@ describe("questions inside the micro-story reader", () => {
     } finally { h.close(); }
   });
 
-  it("moves the frame with the marked sentence on the reading spread", () => {
-    const h = mount(ballRead);
+  it.each(topic.texts)("shows a distinct picture for every sentence in $id", (text) => {
+    const h = mount({ type: "read_text", textId: text.id, text, storyQuestions: [] });
     try {
-      const src = () => h.container.querySelector(".msr-frame img").getAttribute("src");
-      expect(src()).toContain("micro_ball_1");
-      const lines = h.container.querySelectorAll(".msr-line");
-      act(() => lines[3].click());
-      expect(lines[3].className).toContain("is-now");
-      expect(src()).toContain("micro_ball_2");
+      const lines = [...h.container.querySelectorAll("button.msr-line")];
+      expect(lines.map(line => line.textContent).join(" ")).toBe(text.lines.map(line => line.text).join(" "));
+      const scene = () => h.container.querySelector(".msr-scene");
+      const pictures = new Set();
+      for (const line of lines) {
+        act(() => line.click());
+        expect(line.getAttribute("aria-pressed")).toBe("true");
+        expect(scene().getAttribute("aria-label")).toBe(line.textContent);
+        pictures.add(scene().innerHTML);
+      }
+      expect(pictures.size).toBe(lines.length);
+      click(h.container, "Без картинок");
+      expect(scene()).toBeNull();
       act(() => lines[0].click());
-      expect(src()).toContain("micro_ball_1");
+      expect(scene()).toBeNull();
+      click(h.container, "С картинками");
+      expect(scene().getAttribute("aria-label")).toBe(lines[0].textContent);
+    } finally { h.close(); }
+  });
+
+  it("keeps the reading preference and resets the sentence across stories in syllable mode", () => {
+    const container = document.createElement("div");
+    const root = createRoot(container);
+    const render = (task) => act(() => root.render(createElement(ReadingRenderer, {
+      task, topicId: topic.meta.id, sessionParams: { textStyle: "syllables" },
+    })));
+    try {
+      render(ballRead);
+      act(() => container.querySelectorAll(".msr-line")[2].click());
+      click(container, "Без картинок");
+      render(readTasks[0]);
+      expect(container.querySelector(".msr-scene")).toBeNull();
+      click(container, "С картинками");
+      expect(container.querySelector(".msr-line.is-now").textContent).toBe(micro[0].lines[0].syllableText);
+      expect(container.querySelector(".msr-scene").getAttribute("aria-label")).toBe(micro[0].lines[0].text);
+    } finally { act(() => root.unmount()); }
+  });
+
+  it("uses the original pictures for an older story under the same id", () => {
+    const h = mount({ ...ballRead, text: { ...ballRead.text, lines: ballRead.text.lines.slice(1) } });
+    try {
+      expect(h.container.querySelector(".msr-frame img").getAttribute("src")).toContain("micro_ball_1");
     } finally { h.close(); }
   });
 });

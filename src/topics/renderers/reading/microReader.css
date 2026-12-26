@@ -262,3 +262,26 @@
   .msr-frame { container-type: normal; }
   .msr-frame .story-frame { width: min(100%, 70vh); }
 }
+
+/* Keep the scene in view while long stories scroll independently. */
+.msr-picture-toggle {
+  border-radius: 20px; border: 1px solid var(--msr-rule);
+  background: var(--msr-paper-2); color: var(--msr-ink);
+  padding: 8px 12px; font: inherit; font-size: 15px; cursor: pointer;
+}
+.msr-scene { display: block; width: min(100%, 150cqh); border-radius: 20px; }
+.msr-spread--sentences button.msr-line {
+  background: transparent; padding: 3px 4px; border: none; font-family: inherit;
+  color: inherit; text-align: left; transition: none;
+}
+.msr-spread--sentences .msr-line:focus-visible { outline: 2px solid var(--msr-teal); outline-offset: -2px; }
+.msr-spread--sentences .msr-page { overflow-y: auto; max-height: 100%; }
+@media (orientation: portrait) {
+  .msr-spread--sentences { grid-template-rows: minmax(0, 40%) minmax(0, 1fr); }
+  .msr-spread--sentences .msr-page { order: 0; align-self: start; }
+}
+.msr-spread.msr-spread--plain { grid-template: minmax(0, 1fr) / minmax(0, 1fr); max-width: 760px; }
+@media (max-height: 480px) {
+  .msr-spread--sentences { flex: 1 1 0; min-height: 160px; }
+  .msr-spread--sentences .msr-frame { container-type: size; }
+}
