@@ -25,11 +25,11 @@ function fixture() {
   const fresh = add(db, { created: "2026-12-13T23:30:00Z", seen: "2026-12-13T23:40:00Z", optIn: 1, source: "friend", role: "specialist" });
   use(db, fresh, "2026-12-13T23:35:00Z");
   add(db, { created: "2026-10-27T10:00:00Z", optIn: 1 });
-  add(db, { created: "2026-12-24T10:00:00Z" });
+  add(db, { created: "2026-12-24T10:00:00Z", flags: ["all_access"] }); // a gift, still a user
   add(db, { created: "2026-12-15T10:00:00Z", status: "pending" });
   const gone = add(db, { created: "2026-11-01T10:00:00Z", status: "archived" });
   db.prepare("INSERT INTO admin_account_events VALUES ('x', ?, 'archive', 'self', '', '{}', '2026-12-16T10:00:00Z')").run(gone);
-  const own = add(db, { created: "2026-05-01T10:00:00Z", seen: "2026-12-26T09:00:00Z", flags: ["all_access"] });
+  const own = add(db, { created: "2026-05-01T10:00:00Z", seen: "2026-12-26T09:00:00Z", flags: ["all_access", "catalog_all_access"] });
   for (const d of [15, 16, 17, 18]) use(db, own, `2026-12-${d}T10:00:00Z`, "comparison");
   db.exec("DELETE FROM telegram_notifications");
   return { db, loyal };

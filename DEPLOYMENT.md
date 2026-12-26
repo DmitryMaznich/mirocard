@@ -158,8 +158,8 @@ The same queue carries two more kinds of events (since 2026-12-26):
   gets the totals of the week that ended — sign-ups and their sources, deletions, active accounts,
   paying accounts, top topics — next to the week before. Numbers only. Sent weeks: table
   `owner_weekly_reports`; a missed Monday is sent at the next start. The admin page's section
-  «Сводка» (`GET /api/admin/audience`, cached for 10 minutes) comes from the same module. Accounts with the flags
-  `all_access`, `catalog_all_access`, `beta` or `experimental` (the owner, testers) are left out of both.
+  «Сводка» (`GET /api/admin/audience`, cached for 10 minutes) comes from the same module. The developer's account
+  (flag `catalog_all_access`) and accounts at `@mironium.com` are left out of both; `all_access` users count.
 
 ### Email delivery
 
