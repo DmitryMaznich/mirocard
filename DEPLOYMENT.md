@@ -137,14 +137,22 @@ The same queue carries two more kinds of events (since 2026-12-26):
   pause, end, plan change, refund, chargeback. Repeated webhooks and the daily reconciliation
   send nothing new.
 - **Letters to hello@mironium.com** (`backend/lib/mailbox-watch.mjs`): the backend checks the
-  cPanel mailbox over IMAP every 2 minutes, read-only, and sends the sender, subject and time —
-  never the text (Telegram gives no DPA; `backend/legal/*/privacy.html` says exactly this, keep
-  them in step). Set on the Railway service: `SUPPORT_IMAP_HOST` (cPanel → Email Accounts →
+  cPanel mailbox over IMAP every 2 minutes, read-only, and sends the sender, subject, time, text
+  (up to 2,800 characters) and the names of attachments. The privacy policy
+  (`backend/legal/*/privacy.html`) says exactly what goes to Telegram; keep them in step. Set on the Railway service: `SUPPORT_IMAP_HOST` (cPanel → Email Accounts →
   Connect Devices → Incoming Server), `SUPPORT_IMAP_USER` (the full address) and
   `SUPPORT_IMAP_PASSWORD`. Without all three the check is off. The first run reports the last
   100 days: a summary, every letter from a registered user, the latest 30 from others; newsletters
   and automatic mail are only counted. Only INBOX is read, not the spam folder. After three
   failed checks in a row the bot says that the mailbox can't be read. Position: table `mailbox_state`.
+- **Answering from Telegram** (`backend/lib/support-replies.mjs`): the owner replies to the bot's
+  message about a letter, and the text is emailed through Resend from `SUPPORT_REPLY_FROM`
+  (default hello@mironium.com) in the same mail thread; the bot confirms or says why not. Text
+  only. Telegram calls `POST /api/telegram/webhook`; its secret is derived from the bot token.
+  The webhook is set only when the mailbox is configured, and re-set every 10 minutes. **A bot has
+  either a webhook or polling:** the old testers' bot (`feedback-bot/`, 👀 in the group) can't
+  receive messages with the same token while this is on. `support_letters` maps a Telegram message to a
+  letter (no text; kept a year, removed with the account).
 
 ### Email delivery
 

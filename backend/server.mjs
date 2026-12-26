@@ -25,6 +25,7 @@ import { setMarketingConsent } from "./lib/marketing-consent.mjs";
 import { getDb, withTransaction } from "./lib/db.mjs";
 import { startTelegramNotifications } from "./lib/telegram-notifications.mjs";
 import { startMailboxWatch } from "./lib/mailbox-watch.mjs";
+import { createSupportReplies, isTelegramWebhookAuthentic, keepTelegramWebhook } from "./lib/support-replies.mjs";
 import {
   createAccount, findAccountByEmail, findAccountByEmailAny, findAccountById,
   updateAccount, updateAccountPasswordHash, activateAccount,
@@ -55,7 +56,7 @@ import { writeJson, writeNoContent, readJsonBody, readRawBody, readFormBody, par
 import { createRateLimiter } from "./lib/rate-limit.mjs";
 import {
   sendPasswordResetEmail, sendEmailVerificationEmail, sendPromoGrantEmail, sendPurchaseConfirmationEmail, sendSubscriptionStartedEmail,
-  sendMaterialsLinkEmail, sendDeletionSurveyEmail, setEmailBudget,
+  sendMaterialsLinkEmail, sendDeletionSurveyEmail, sendSupportReplyEmail, setEmailBudget,
 } from "./lib/mailer.mjs";
 import { buildBootstrap } from "./lib/snapshot-builder.mjs";
 import { sessionToApi, getSessionStatistics, restoreSessionHistory } from "./lib/session-statistics.mjs";
@@ -92,7 +93,7 @@ import { pruneBackups, DEFAULT_KEEP as DEFAULT_BACKUP_KEEP } from "../scripts/ra
 import { prepareDeletion, confirmDeletion, blockAccount, restoreAccount, cancelScheduledErasure, archiveAccount, eraseAccount, eraseStudent } from "./lib/account-lifecycle.mjs";
 import { reportError, trackEvent } from "./lib/observability.mjs";
 import { startDeletionSurveyLoop, getDeletionSurveyStatus } from "./lib/deletion-survey.mjs";
-import { DELETION_SURVEY_FROM, DELETION_SURVEY_REPLY_TO } from "./lib/config.mjs";
+import { DELETION_SURVEY_FROM, DELETION_SURVEY_REPLY_TO, SUPPORT_REPLY_FROM } from "./lib/config.mjs";
 
 // ─── Init ──────────────────────────────────────────────────────────────────────
 
@@ -1528,6 +1529,20 @@ async function handleBillingCheckout(req, res) {
   }
 }
 
+// The owner's messages to the Telegram bot: a reply to a letter is emailed to its author.
+const handleSupportReply = createSupportReplies(db, {
+  token: process.env.FEEDBACK_BOT_TOKEN, ownerId: process.env.FEEDBACK_BOT_OWNER_ID,
+  from: SUPPORT_REPLY_FROM, send: sendSupportReplyEmail,
+});
+
+async function handleTelegramWebhook(req, res) {
+  if (!isTelegramWebhookAuthentic(req.headers["x-telegram-bot-api-secret-token"], process.env.FEEDBACK_BOT_TOKEN)) {
+    return writeJson(res, 401, { error: "Invalid auth" });
+  }
+  await handleSupportReply(await readJsonBody(req));
+  writeJson(res, 200, { ok: true });
+}
+
 // ─── Paddle (auto-renewing subscriptions) ───────────────────────────────────
 
 // Sandbox checkouts move no real money, so they're open as soon as the keys
@@ -2446,6 +2461,7 @@ async function router(req, res) {
 
     // Billing
     if (method === "POST" && p === "/billing/checkout") return await handleBillingCheckout(req, res);
+    if (method === "POST" && p === "/telegram/webhook")          return await handleTelegramWebhook(req, res);
     if (method === "POST" && p === "/billing/webhook/stripe")    return await handleStripeWebhook(req, res);
     if (method === "POST" && p === "/billing/webhook/lava-top")  return await handleLavaTopWebhook(req, res);
     if (method === "POST" && p === "/billing/paddle/checkout")   return await handlePaddleCheckout(req, res);
@@ -2514,6 +2530,7 @@ if (isMainModule) {
   cancelScheduledErasure(db);
   startTelegramNotifications(db);
   startMailboxWatch(db);
+  keepTelegramWebhook({ baseUrl: APP_BASE_URL });
   startDeletionSurveyLoop(db, {
     send: sendDeletionSurveyEmail,
     // Keep the existing reserve for verification retries and password resets.

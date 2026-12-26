@@ -35,6 +35,17 @@ export function initDb(dbPath = DB_PATH) {
       last_uid INTEGER NOT NULL,
       last_received_at TEXT NOT NULL
     );
+    -- Which letter a Telegram message is about, so that replying to the
+    -- message answers the letter (lib/support-replies.mjs). No letter text.
+    CREATE TABLE IF NOT EXISTS support_letters (
+      telegram_message_id INTEGER PRIMARY KEY,
+      account_id TEXT NOT NULL,
+      reply_to TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      message_id TEXT,
+      reference_ids TEXT,
+      created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS topic_catalog_overrides (
       topic_id TEXT PRIMARY KEY, settings_json TEXT NOT NULL,
       revision INTEGER NOT NULL, updated_at TEXT NOT NULL

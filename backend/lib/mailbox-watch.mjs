@@ -1,11 +1,12 @@
 import { ImapFlow } from "imapflow";
 import { withTransaction } from "./db.mjs";
 import { enqueueMailNotification } from "./telegram-notifications.mjs";
+import { findTextPart, listAttachments, toPlainText } from "./letter-text.mjs";
 
 // Watches the support mailbox (hello@mironium.com, cPanel IMAP) and tells the
-// owner in Telegram who wrote. Only the envelope is read -- sender, subject,
-// date -- never the text, and the mailbox is opened read-only: nothing is
-// marked as read, moved or deleted.
+// owner in Telegram who wrote and what; answering is support-replies.mjs. The
+// mailbox is opened read-only: nothing is marked as read, moved or deleted.
+// The text stays in the queue only until Telegram has accepted the message.
 
 const DAY_MS = 86400000;
 export const FIRST_SCAN_DAYS = 100;
@@ -15,6 +16,8 @@ export const FIRST_SCAN_OTHERS = 30;
 const POLL_MS = 2 * 60_000;
 const MAX_DELAY_MS = 30 * 60_000;
 const FAILURES_BEFORE_ALERT = 3;
+const MAX_TEXT_BYTES = 200_000;
+const LETTERS_KEPT_DAYS = 365;
 
 function isAutomatic(message) {
   const headers = message.headers?.toString("utf8") ?? "";
@@ -24,9 +27,10 @@ function isAutomatic(message) {
     || /^(mailer-daemon|postmaster|no-?reply|do-?not-?reply)\b/i.test(message.envelope?.from?.[0]?.address ?? "");
 }
 
-// `messages`: imapflow fetch results. Queues notifications and moves the
-// position forward in one transaction, so a crash neither loses nor repeats any.
-export function recordMessages(db, { mailbox, uidValidity, messages, firstScan }) {
+const messageIds = (value) => String(value ?? "").match(/<[^<>\s]+>/g) ?? [];
+
+// Which of the fetched messages to report, and what about them.
+function selectLetters(db, { mailbox, messages, firstScan }) {
   const findAccount = db.prepare("SELECT id FROM accounts WHERE email = ?");
   const letters = [];
   let automatic = 0;
@@ -37,7 +41,13 @@ export function recordMessages(db, { mailbox, uidValidity, messages, firstScan }
     const accountId = email ? findAccount.get(email)?.id : undefined;
     // A user's letter is always reported, even if it looks automatic.
     if (!accountId && isAutomatic(message)) { automatic += 1; continue; }
-    letters.push({ accountId, payload: {
+    const headers = message.headers?.toString("utf8").replace(/\r?\n[ \t]+/g, " ") ?? "";
+    const messageId = messageIds(message.envelope?.messageId)[0] ?? null;
+    const thread = messageIds(/^references:(.*)$/im.exec(headers)?.[1]).slice(-10);
+    letters.push({ message, accountId, payload: {
+      replyTo: String(message.envelope?.replyTo?.[0]?.address || email).trim().toLowerCase(),
+      messageId, references: [...thread, messageId].filter(Boolean).join(" ") || null,
+      attachments: listAttachments(message.bodyStructure),
       registered: Boolean(accountId), name: from.name || "", email,
       subject: message.envelope?.subject || "", receivedAt: new Date(message.internalDate).toISOString(),
     } });
@@ -45,17 +55,40 @@ export function recordMessages(db, { mailbox, uidValidity, messages, firstScan }
 
   const others = letters.filter((l) => !l.accountId);
   const omitted = new Set(firstScan ? others.slice(0, Math.max(0, others.length - FIRST_SCAN_OTHERS)) : []);
+  return { letters: letters.filter((l) => !omitted.has(l)), summary: {
+    fromUsers: letters.length - others.length, fromOthers: others.length, omitted: omitted.size, automatic,
+  } };
+}
 
+async function readText(client, message) {
+  const part = findTextPart(message.bodyStructure);
+  if (!part) return "";
+  try {
+    const { content } = await client.download(message.uid, part.part, { uid: true, maxBytes: MAX_TEXT_BYTES });
+    const chunks = [];
+    for await (const chunk of content) chunks.push(chunk);
+    return toPlainText(Buffer.concat(chunks).toString("utf8"), part.type);
+  } catch (err) {
+    // One unreadable letter is reported without its text; a lost connection
+    // is a failed check, to be repeated whole.
+    if (!client.usable) throw err;
+    return "";
+  }
+}
+
+// Queues notifications and moves the position forward in one transaction, so
+// a crash neither loses nor repeats any.
+function recordLetters(db, { mailbox, uidValidity, messages, letters, summary, firstScan }) {
   withTransaction(db, () => {
     if (firstScan) {
       enqueueMailNotification(db, "mail_summary", {
-        mailbox, days: FIRST_SCAN_DAYS, fromUsers: letters.length - others.length,
-        fromOthers: others.length, omitted: omitted.size, automatic,
+        mailbox, days: FIRST_SCAN_DAYS, ...summary,
       });
     }
     for (const letter of letters) {
-      if (!omitted.has(letter)) enqueueMailNotification(db, "mail", letter.payload, { accountId: letter.accountId });
+      enqueueMailNotification(db, "mail", letter.payload, { accountId: letter.accountId });
     }
+    db.prepare("DELETE FROM support_letters WHERE created_at < ?").run(new Date(Date.now() - LETTERS_KEPT_DAYS * DAY_MS).toISOString());
     const previous = getState(db, mailbox);
     const sameNumbering = previous?.uid_validity === uidValidity;
     const lastUid = Math.max(sameNumbering ? previous.last_uid : 0, ...messages.map((m) => m.uid));
@@ -68,7 +101,6 @@ export function recordMessages(db, { mailbox, uidValidity, messages, firstScan }
         last_received_at = excluded.last_received_at`)
       .run(mailbox, uidValidity, lastUid, new Date(lastReceived || Date.now()).toISOString());
   });
-  return letters.length;
 }
 
 function getState(db, mailbox) {
@@ -101,8 +133,8 @@ export async function checkMailbox(db, { mailbox, createClient, now = Date.now }
     let messages = [];
     if (uids.length) {
       for await (const message of client.fetch(uids, {
-        uid: true, envelope: true, internalDate: true,
-        headers: ["list-unsubscribe", "list-id", "auto-submitted", "precedence"],
+        uid: true, envelope: true, internalDate: true, bodyStructure: true,
+        headers: ["list-unsubscribe", "list-id", "auto-submitted", "precedence", "references"],
       }, { uid: true })) messages.push(message);
     }
     if (state && !continues) {
@@ -115,7 +147,11 @@ export async function checkMailbox(db, { mailbox, createClient, now = Date.now }
         return 0;
       }
     }
-    return recordMessages(db, { mailbox, uidValidity, messages, firstScan: !state });
+    const firstScan = !state;
+    const { letters, summary } = selectLetters(db, { mailbox, messages, firstScan });
+    for (const letter of letters) letter.payload.text = await readText(client, letter.message);
+    recordLetters(db, { mailbox, uidValidity, messages, letters, summary, firstScan });
+    return letters.length;
   } finally {
     client.close();
   }
@@ -146,14 +182,22 @@ export function createMailboxPoller(db, { mailbox, createClient, logger = consol
   };
 }
 
-export function startMailboxWatch(db, env = process.env) {
+// null while the support mailbox isn't set up (or bot messages are off).
+export function mailboxConfig(env = process.env) {
   const { SUPPORT_IMAP_HOST: host, SUPPORT_IMAP_USER: user, SUPPORT_IMAP_PASSWORD: pass } = env;
-  if (env.TELEGRAM_ACCOUNT_NOTIFICATIONS !== "1" || !host || !user || !pass) return;
+  if (env.TELEGRAM_ACCOUNT_NOTIFICATIONS !== "1" || !host || !user || !pass) return null;
+  return { host: host.trim(), user: user.trim(), pass };
+}
+
+export function startMailboxWatch(db, env = process.env) {
+  const config = mailboxConfig(env);
+  if (!config) return;
+  const { host, user, pass } = config;
   const createClient = () => new ImapFlow({
-    host: host.trim(), port: 993, secure: true, auth: { user: user.trim(), pass }, logger: false,
+    host, port: 993, secure: true, auth: { user, pass }, logger: false,
     connectionTimeout: 20_000, greetingTimeout: 20_000, socketTimeout: 60_000,
   });
-  const poll = createMailboxPoller(db, { mailbox: user.trim(), createClient });
+  const poll = createMailboxPoller(db, { mailbox: user, createClient });
   const run = async () => { setTimeout(run, await poll()).unref(); };
   void run();
 }

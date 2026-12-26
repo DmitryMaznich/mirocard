@@ -43,10 +43,12 @@ const BILLING_TITLES = {
   chargeback: "🚨 Спор по платежу (chargeback)",
 };
 const PLAN_NAMES = { monthly: "Месяц", half_year: "Полгода", annual: "Год" };
+// Telegram takes 4096 characters a message; the rest is left for the header lines.
+const MAX_LETTER_CHARS = 2800;
 const TIME_ZONE = "Europe/Ljubljana";
 
 // Plain text, bounded fields: user input cannot inject Telegram formatting.
-const clean = (value, max = 180) => String(value ?? "").replace(/[\r\n\t]/g, " ").slice(0, max);
+const clean = (value, max = 180) => String(value ?? "").replace(/[\r\n\t]/g, " ").slice(0, max).toWellFormed();
 const formatTime = (iso) =>
   `${new Intl.DateTimeFormat("ru-RU", { timeZone: TIME_ZONE, dateStyle: "short", timeStyle: "medium" }).format(new Date(iso))} (Любляна)`;
 const formatDay = (iso) => new Intl.DateTimeFormat("ru-RU", { timeZone: TIME_ZONE, dateStyle: "long" }).format(new Date(iso));
@@ -78,15 +80,23 @@ function formatMail(p, type) {
       `от пользователей Mironium — ${p.fromUsers}`,
       `от других людей — ${p.fromOthers}${p.omitted ? ` (показаны последние ${p.fromOthers - p.omitted})` : ""}`,
       `рассылок и автоматических — ${p.automatic} (не показываю)`,
+      "",
+      "Чтобы ответить человеку, ответьте на сообщение с его письмом («Ответить»): текст уйдёт ему по почте.",
     ];
     return lines.join("\n");
   }
-  return [
+  const lines = [
     p.registered ? "✉️ Письмо от пользователя" : "✉️ Письмо (адреса нет среди пользователей)",
     [p.name, p.email].filter(Boolean).map((v) => clean(v)).join(" · "),
     `Тема: ${clean(p.subject) || "без темы"}`,
     `Получено: ${formatTime(p.receivedAt)}`,
-  ].join("\n");
+  ];
+  if (p.replyTo && p.replyTo !== p.email) lines.push(`Ответ уйдёт на: ${clean(p.replyTo)}`);
+  if (p.attachments?.length) lines.push(`📎 Вложения (открыть в почте): ${clean(p.attachments.join(", "), 300)}`);
+  const text = String(p.text ?? "");
+  lines.push("", text ? text.slice(0, MAX_LETTER_CHARS).toWellFormed() : "(текста нет или его не удалось прочитать)");
+  if (text.length > MAX_LETTER_CHARS) lines.push("… письмо длиннее, целиком — в почте");
+  return lines.join("\n");
 }
 
 export function formatAccountNotification(row) {
@@ -107,6 +117,35 @@ export function formatAccountNotification(row) {
   return lines.join("\n");
 }
 
+// Throws an Error with `code` (HTTP status) and `retryAfter`; never lets a
+// fetch error out as is: it can contain the bot token in its URL.
+export async function callTelegram(token, method, body, fetchImpl = fetch) {
+  let response;
+  let result;
+  try {
+    response = await fetchImpl(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(10_000),
+    });
+    result = await response.json();
+  } catch {
+    throw Object.assign(new Error(`Telegram ${method} failed`), { code: "network" });
+  }
+  if (!response.ok || result.ok !== true) {
+    throw Object.assign(new Error(`Telegram rejected ${method}`), {
+      code: String(response.status), retryAfter: Math.max(0, Number(result.parameters?.retry_after) || 0),
+    });
+  }
+  return result.result;
+}
+
+export function rememberLetter(db, telegramMessageId, { accountId = "", replyTo, subject = "", messageId = null, references = null }) {
+  if (!telegramMessageId || !replyTo) return;
+  db.prepare(`INSERT OR REPLACE INTO support_letters
+    (telegram_message_id, account_id, reply_to, subject, message_id, reference_ids, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+    .run(telegramMessageId, accountId, replyTo, subject, messageId, references, new Date().toISOString());
+}
+
 export function createTelegramDispatcher(db, {
   token, chatId, fetchImpl = fetch, now = Date.now, logger = console,
 } = {}) {
@@ -119,28 +158,18 @@ export function createTelegramDispatcher(db, {
       const rows = db.prepare(`SELECT * FROM telegram_notifications
         WHERE next_attempt_at <= ? ORDER BY created_at, rowid LIMIT 1`).all(now());
       for (const row of rows) {
-        let retrySeconds = 0;
-        let errorCode = "network";
         try {
-          const response = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: chatId, text: formatNotification(row) }),
-            signal: AbortSignal.timeout(10_000),
-          });
-          const result = await response.json();
-          if (!response.ok || result.ok !== true) {
-            retrySeconds = Math.max(0, Number(result.parameters?.retry_after) || 0);
-            errorCode = String(response.status);
-            throw new Error("Telegram rejected notification");
-          }
+          const sent = await callTelegram(token, "sendMessage", {
+            chat_id: chatId, text: formatNotification(row), link_preview_options: { is_disabled: true },
+          }, fetchImpl);
+          if (row.type === "mail") rememberLetter(db, sent?.message_id, { ...JSON.parse(row.payload), accountId: row.account_id });
           // Successful delivery does not retain a second copy of personal data.
           db.prepare("DELETE FROM telegram_notifications WHERE id=?").run(row.id);
-        } catch {
-          const delay = Math.max(retrySeconds * 1000, Math.min(3_600_000, 5000 * 2 ** Math.min(row.attempts, 10)));
+        } catch (err) {
+          const delay = Math.max((err.retryAfter ?? 0) * 1000, Math.min(3_600_000, 5000 * 2 ** Math.min(row.attempts, 10)));
           db.prepare(`UPDATE telegram_notifications SET attempts=attempts+1, next_attempt_at=? WHERE id=?`)
             .run(now() + delay, row.id);
-          // Never log a fetch error: it can contain the bot token in its URL.
-          logger.warn(`[telegram] notification ${row.id} failed (${errorCode}); retry scheduled`);
+          logger.warn(`[telegram] notification ${row.id} failed (${err.code ?? "internal"}); retry scheduled`);
         }
       }
     } finally {

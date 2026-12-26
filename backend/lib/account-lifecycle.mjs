@@ -318,6 +318,7 @@ export function eraseAccount(db, id, now = Date.now()) {
     // Keep only the fact of the operation, with no names, email or credentials.
     event(db, id, "erase_account", "Удаление аккаунта администратором", {}, now);
     db.prepare("DELETE FROM telegram_notifications WHERE account_id=?").run(id);
+    db.prepare("DELETE FROM support_letters WHERE account_id=?").run(id);
     enqueueAccountNotification(db, a, "erased", { now });
     return {ok:true, erased:true};
   });

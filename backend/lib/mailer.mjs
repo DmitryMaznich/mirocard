@@ -6,11 +6,11 @@ import { EmailBudgetExceeded } from "./email-budget.mjs";
 // are rare, so they are counted but never held back.
 // The subscription emails are promised by the terms (reminder before the
 // first charge), so they are exempt too.
-const BUDGET_EXEMPT_KINDS = new Set(["purchase_confirmation", "subscription_started", "trial_ending"]);
+const BUDGET_EXEMPT_KINDS = new Set(["purchase_confirmation", "subscription_started", "trial_ending", "support_reply"]);
 let budget = null;
 export function setEmailBudget(b) { budget = b; }
 
-async function sendEmail({ to, subject, text, html, kind, from = SMTP_FROM, replyTo, idempotencyKey }) {
+async function sendEmail({ to, subject, text, html, kind, from = SMTP_FROM, replyTo, idempotencyKey, headers }) {
   if (!RESEND_API_KEY) {
     console.log("[mailer] (dev) email:", subject, "→", to);
     return;
@@ -24,7 +24,7 @@ async function sendEmail({ to, subject, text, html, kind, from = SMTP_FROM, repl
       "Content-Type": "application/json",
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
-    body: JSON.stringify({ from, to, subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    body: JSON.stringify({ from, to, subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}), ...(headers ? { headers } : {}) }),
     signal: AbortSignal.timeout(15000),
   });
 
@@ -48,6 +48,12 @@ async function sendEmail({ to, subject, text, html, kind, from = SMTP_FROM, repl
 export async function sendDeletionSurveyEmail(payload, idempotencyKey) {
   if (!RESEND_API_KEY) throw new Error("Deletion survey email requires a configured sender");
   return sendEmail({ ...payload, kind: "deletion_survey", idempotencyKey });
+}
+
+// The owner's answer to a letter, written in Telegram (support-replies.mjs).
+export async function sendSupportReplyEmail(payload, idempotencyKey) {
+  if (!RESEND_API_KEY) throw new Error("Support reply requires a configured sender");
+  return sendEmail({ ...payload, kind: "support_reply", idempotencyKey });
 }
 
 export async function sendPasswordResetEmail(email, resetToken) {

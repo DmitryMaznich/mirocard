@@ -9,7 +9,9 @@ import { createAccount } from "../lib/account-repository.mjs";
 import { eraseAccount } from "../lib/account-lifecycle.mjs";
 import { createOrder } from "../lib/billing-repository.mjs";
 import { processPaddleEvent } from "../lib/billing-subscriptions.mjs";
-import { formatNotification } from "../lib/telegram-notifications.mjs";
+import { createTelegramDispatcher, formatNotification } from "../lib/telegram-notifications.mjs";
+import { createSupportReplies, isTelegramWebhookAuthentic, telegramWebhookSecret } from "../lib/support-replies.mjs";
+import { findTextPart, listAttachments, toPlainText } from "../lib/letter-text.mjs";
 import { checkMailbox, createMailboxPoller, FIRST_SCAN_OTHERS } from "../lib/mailbox-watch.mjs";
 
 const MAILBOX = "hello@example.test";
@@ -75,11 +77,13 @@ test("a purchase without a trial is a first payment", () => {
 const DAY = 86400000;
 const letter = (uid, address, over = {}) => ({
   uid, internalDate: new Date(Date.now() - DAY + uid * 1000), headers: Buffer.from(over.headers ?? ""),
-  envelope: { from: [{ name: over.name ?? "", address }], subject: over.subject ?? `Письмо ${uid}` },
+  bodyStructure: { type: "text/plain" },
+  envelope: { from: [{ name: over.name ?? "", address }], subject: over.subject ?? `Письмо ${uid}`, messageId: `<m${uid}@x>`, replyTo: over.replyTo },
 });
 function fakeMailbox(box) {
   return () => ({
-    on() {}, close() {},
+    usable: true, on() {}, close() {},
+    async download(uid, part) { assert.equal(part, "1"); return { content: [Buffer.from(`Текст ${uid}`)] }; },
     async connect() { if (box.error) throw box.error; },
     async mailboxOpen(_name, options) { assert.equal(options.readOnly, true); return { uidValidity: BigInt(box.validity) }; },
     async search(q) {
@@ -109,7 +113,7 @@ test("first scan summarises and lists letters; later checks report only new ones
   assert.equal(rest.length, 0);
   assert.match(formatNotification(summary), /пользователей Mironium — 1\nот других людей — 1\nрассылок и автоматических — 1/);
   assert.equal(user.account_id, acc.id);
-  assert.match(formatNotification(user), /^✉️ Письмо от пользователя\nАнна · anna@example\.test\nТема: Не открывается {2}тема\nПолучено: /);
+  assert.match(formatNotification(user), /^✉️ Письмо от пользователя\nАнна · anna@example\.test\nТема: Не открывается {2}тема\nПолучено: .*\n\nТекст 2$/);
   assert.match(formatNotification(stranger), /адреса нет среди пользователей/);
 
   await check();
@@ -175,4 +179,81 @@ test("an existing database loses the old type CHECK and keeps its queue", () => 
       db.close();
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("replying to a letter in Telegram emails its author, once, in the same thread", async () => {
+  const { db, acc } = setup();
+  await checkMailbox(db, { mailbox: MAILBOX, createClient: fakeMailbox({ validity: 1, messages: [
+    letter(7, "anna@example.test", { subject: "Вопрос", headers: "References: <a@x>\r\n <b@x>\r\n" }),
+  ] }) });
+  let id = 100;
+  const said = [];
+  const fetchImpl = async (_url, opts) => {
+    said.push(JSON.parse(opts.body).text);
+    return { ok: true, json: async () => ({ ok: true, result: { message_id: ++id } }) };
+  };
+  const dispatch = createTelegramDispatcher(db, { token: "t", chatId: "5", fetchImpl, now: () => Date.now() + 1000 });
+  await dispatch(); // summary → 101
+  await dispatch(); // letter → 102
+  assert.equal(rows(db).length, 0);
+
+  const sent = [];
+  let fail = [];
+  const handle = createSupportReplies(db, { token: "t", ownerId: "5", from: "Д <hello@example.test>", fetchImpl, logger: { warn() {} },
+    send: async (email, key) => { const err = fail.shift(); if (err) throw err; sent.push({ ...email, key }); } });
+  const say = (message_id, reply, over = {}) => handle({ message: {
+    message_id, chat: { id: 5, type: "private" }, from: { id: 5 }, text: "Здравствуйте!\n<b>",
+    ...(reply ? { reply_to_message: { message_id: reply } } : {}), ...over } });
+
+  await say(200, 102, { from: { id: 6 } });                          // not the owner
+  await say(200, 102, { chat: { id: -1, type: "supergroup" } });     // testers group
+  assert.equal(sent.length, 0);
+  assert.equal(said.length, 2);
+  await say(201);
+  assert.match(said.at(-1), /Никому не отправлено/);
+  await say(202, 102, { text: undefined, photo: [{}] });
+  assert.match(said.at(-1), /только текст/);
+  assert.equal(sent.length, 0);
+
+  await say(203, 102);
+  assert.equal(sent[0].to, "anna@example.test");
+  assert.equal(sent[0].subject, "Re: Вопрос");
+  assert.deepEqual(sent[0].headers, { "In-Reply-To": "<m7@x>", References: "<a@x> <b@x> <m7@x>" });
+  assert.match(sent[0].html, /Здравствуйте!\n&lt;b&gt;/);
+  assert.equal(said.at(-1), "✅ Отправлено на anna@example.test");
+
+  fail = [new Error("timeout")];
+  await say(204, id); // a reply to the confirmation; the first attempt fails
+  assert.equal(sent.length, 2);
+  fail = [1, 2].map(() => Object.assign(new Error("x"), { resendStatus: 429 }));
+  await say(205, 102);
+  assert.equal(sent.length, 2);
+  assert.match(said.at(-1), /не отправлено.*429/);
+
+  eraseAccount(db, acc.id);
+  assert.equal(db.prepare("SELECT count(*) n FROM support_letters").get().n, 0);
+  db.close();
+});
+
+test("webhook secret", () => {
+  assert.equal(isTelegramWebhookAuthentic(telegramWebhookSecret("t"), "t"), true);
+  for (const [header, token] of [["x", "t"], [undefined, "t"], [telegramWebhookSecret("other"), "t"], ["", undefined]]) {
+    assert.equal(isTelegramWebhookAuthentic(header, token), false);
+  }
+});
+
+test("letter text: part choice, HTML, quoted history, length limit", () => {
+  const structure = { type: "multipart/mixed", childNodes: [
+    { type: "multipart/alternative", childNodes: [{ type: "text/html", part: "1.2" }, { type: "text/plain", part: "1.1" }] },
+    { type: "image/png", part: "2", disposition: "attachment", dispositionParameters: { filename: "экран.png" } },
+  ] };
+  assert.deepEqual(findTextPart(structure), { part: "1.1", type: "text/plain" });
+  assert.deepEqual(listAttachments(structure), ["экран.png"]);
+  assert.equal(toPlainText("Спасибо!\r\n\r\n> старое\r\n> письмо\r\n", "text/plain"), "Спасибо!");
+  assert.equal(toPlainText("<style>x{}</style><p>Не&nbsp;работает</p><div>5 &lt; 6 &#1071;</div><blockquote>старое</blockquote>", "text/html"), "Не работает\n5 < 6 Я");
+  const text = formatNotification({ type: "mail", created_at: new Date().toISOString(), payload: JSON.stringify({
+    registered: true, name: "я".repeat(500), email: "e".repeat(500), replyTo: "r".repeat(500), subject: "s".repeat(500),
+    receivedAt: new Date().toISOString(), attachments: ["a".repeat(900)], text: "😀".repeat(4000) }) });
+  assert.ok(text.length <= 4096);
+  assert.ok(text.isWellFormed());
 });
