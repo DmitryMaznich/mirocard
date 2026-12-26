@@ -444,7 +444,7 @@ function StoryReadTask({ task, topicId, textStyle, onAdvance, onPrevious }) {
   const hasImage = !!task.text?.image && !task.text?.cornerPhotos;
   const [picturesVisible, setPicturesVisible] = useState(true);
   const sentences = useMemo(() => topicId === "reading_short_stories" ? illustratedSentences(task.text) : null, [topicId, task.text]);
-  const isMicro = !!task.text?.sentenceLayout || !!sentences;
+  const isMicro = !!task.text?.sentenceLayout;
   const fit = useStoryFit(!isMicro, [task.text?.id, textStyle, lines.length], { spreadCapable: hasImage });
 
   if (isMicro) return <MicroStoryReader sentences={sentences} picturesVisible={picturesVisible} onPicturesChange={setPicturesVisible} key={task.textId} task={task} topicId={topicId} textStyle={textStyle} onAdvance={onAdvance} onPrevious={onPrevious} />;

@@ -1,19 +1,10 @@
-// Guard against installed decks with different stories under the same ID.
+// Some installed decks use the same story ID for a different text.
 import captions from "./sentenceCaptions.json";
-const cut = /(?<=[.!?])\s+(?=[А-ЯЁ])/u;
+
 export function illustratedSentences(text) {
-  const expected = captions[text?.id];
-  if (!Array.isArray(expected)) return null;
-  const lines = text.lines.flatMap((line) => {
-    const parts = line.text?.split(cut) ?? [];
-    const syllables = line.syllableText?.split(cut);
-    return parts.map((part, index) => ({
-      text: part,
-      syllableText: syllables?.[index],
-    }));
-  });
-  return lines.length === expected.length &&
-    lines.every((l, i) => l.text === expected[i])
-    ? lines
-    : null;
+  if (text?.storyStage !== "micro" || !text.sentenceLayout) return null;
+  const expected = captions[text.id];
+  const lines = text.lines;
+  return Array.isArray(expected) && lines?.length === expected.length &&
+    lines.every((line, i) => line.text === expected[i]) ? lines : null;
 }

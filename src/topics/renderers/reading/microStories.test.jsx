@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { generateTasks } from "./engine";
 import { getSelectedReadingStories, getStoryQuizTargetMatches, isStoryQuizFunctionWord, mergeStoryQuizText, parseStoryQuizText, validateStoryQuizText } from "./storyQuiz";
 import ReadingRenderer from "./index";
+import { illustratedSentences } from "./illustratedSentences";
 import { useAppStore } from "@/core/store";
 
 vi.mock("@/shared/hooks/useTopicFile", () => ({ useTopicFile: (_topic, path) => path ? `/preview/${path}` : null }));
@@ -388,7 +389,11 @@ describe("questions inside the micro-story reader", () => {
     } finally { h.close(); }
   });
 
-  it.each(topic.texts)("shows a distinct picture for every sentence in $id", (text) => {
+  it.each(topic.texts.filter(t => t.storyStage === "extended"))("keeps the original reader for $id", (text) => {
+    expect(illustratedSentences(text)).toBeNull();
+  });
+
+  it.each(micro)("shows a distinct picture for every sentence in $id", (text) => {
     const h = mount({ type: "read_text", textId: text.id, text, storyQuestions: [] });
     try {
       const lines = [...h.container.querySelectorAll("button.msr-line")];

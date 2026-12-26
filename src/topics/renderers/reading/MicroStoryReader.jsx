@@ -104,8 +104,7 @@ export default function MicroStoryReader({ sentences, picturesVisible = true, on
   const bodyRef = useRef(null);
 
   const text = task.text;
-  // Quiz choices depend on the original line IDs and word offsets.
-  const lines = view === "read" && sentences ? sentences : (text.lines ?? []);
+  const lines = text.lines ?? [];
   const frames = text.images?.length ? text.images : (text.image ? [{ file: text.image }] : []);
   const questions = useMemo(() => task.storyQuestions ?? (topicRecord && text.sentenceLayout ? generateTasks({ type: "story_quiz" }, topicRecord, task.textId, {
     storyStage: "micro", selectedMicroStories: [task.textId],
