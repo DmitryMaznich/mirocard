@@ -29,6 +29,6 @@ fs.mkdirSync(`${S}/cap`, { recursive: true });
 const shot = async (id, html) => { const p = await b.newPage({ viewport: { width: 405, height: 720 }, deviceScaleFactor: 1080 / 405 }); await p.setContent(`<meta charset=utf-8><style>${css}</style>${html}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150); await p.screenshot({ path: `${S}/cap/${id}.png`, omitBackground: true }); await p.close(); };
 await Promise.all([
   ...Object.entries(CAPTIONS).map(([id, [text, label, y = 500]]) => shot(id, `<div class=c style="top:${y}px">${label ? `<div class=l>${label}</div>` : ""}<p>${text}</p></div>`)),
-  shot("end", `<div class=e><img src="${uri("mironium-logo-white.svg", "image/svg+xml")}"><h1>Создайте прописи<br>для своего ребёнка<br><b>за несколько минут</b></h1><p>Быстро. Просто. Под вас.</p><span>mironium.com</span></div>`),
+  shot("end", `<div class=e><img src="${uri("mironium-logo-white.svg", "image/svg+xml")}"><h1>Создайте прописи<br>для своего ребёнка<br><b>за несколько минут</b></h1><p>Быстро и просто</p><span>mironium.com</span></div>`),
 ]);
 await b.close();
