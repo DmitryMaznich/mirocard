@@ -24,6 +24,7 @@ import { createEmailBudget } from "./lib/email-budget.mjs";
 import { setMarketingConsent } from "./lib/marketing-consent.mjs";
 import { getDb, withTransaction } from "./lib/db.mjs";
 import { startTelegramNotifications } from "./lib/telegram-notifications.mjs";
+import { startMailboxWatch } from "./lib/mailbox-watch.mjs";
 import {
   createAccount, findAccountByEmail, findAccountByEmailAny, findAccountById,
   updateAccount, updateAccountPasswordHash, activateAccount,
@@ -2512,6 +2513,7 @@ const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === path.
 if (isMainModule) {
   cancelScheduledErasure(db);
   startTelegramNotifications(db);
+  startMailboxWatch(db);
   startDeletionSurveyLoop(db, {
     send: sendDeletionSurveyEmail,
     // Keep the existing reserve for verification retries and password resets.

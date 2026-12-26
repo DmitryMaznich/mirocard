@@ -130,6 +130,22 @@ telegram_notifications GROUP BY type` on the runtime database. Setting the switc
 to `0` pauses delivery without discarding queued events. After fixing bot access,
 delivery resumes automatically. Registration and deletion never await Telegram.
 
+The same queue carries two more kinds of events (since 2026-12-26):
+
+- **Subscriptions and money** (`enqueueBillingNotification`, from the Paddle webhook): trial
+  started, first payment, each later charge, cancellation scheduled / undone, failed payment,
+  pause, end, plan change, refund, chargeback. Repeated webhooks and the daily reconciliation
+  send nothing new.
+- **Letters to hello@mironium.com** (`backend/lib/mailbox-watch.mjs`): the backend checks the
+  cPanel mailbox over IMAP every 2 minutes, read-only, and sends the sender, subject and time —
+  never the text (Telegram gives no DPA; `backend/legal/*/privacy.html` says exactly this, keep
+  them in step). Set on the Railway service: `SUPPORT_IMAP_HOST` (cPanel → Email Accounts →
+  Connect Devices → Incoming Server), `SUPPORT_IMAP_USER` (the full address) and
+  `SUPPORT_IMAP_PASSWORD`. Without all three the check is off. The first run reports the last
+  100 days: a summary, every letter from a registered user, the latest 30 from others; newsletters
+  and automatic mail are only counted. Only INBOX is read, not the spam folder. After three
+  failed checks in a row the bot says that the mailbox can't be read. Position: table `mailbox_state`.
+
 ### Email delivery
 
 Email verification and password-reset emails send via the Resend HTTP API (`RESEND_API_KEY`, `backend/lib/mailer.mjs`), not SMTP — the old `mail.kaplieva.help` SMTP relay (unreachable from Railway's network) is no longer used for this. The `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS` variables may still linger on the Railway service from before the switch; they're dead config, not read by `mailer.mjs`.

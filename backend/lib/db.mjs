@@ -21,13 +21,20 @@ export function initDb(dbPath = DB_PATH) {
     CREATE TABLE IF NOT EXISTS telegram_notifications (
       id TEXT PRIMARY KEY,
       account_id TEXT NOT NULL,
-      type TEXT NOT NULL CHECK (type IN ('registered', 'archived', 'erased')),
+      type TEXT NOT NULL,
       payload TEXT NOT NULL,
       created_at TEXT NOT NULL,
       attempts INTEGER NOT NULL DEFAULT 0,
       next_attempt_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS telegram_notifications_due ON telegram_notifications(next_attempt_at);
+    -- How far the support mailbox has been read (lib/mailbox-watch.mjs).
+    CREATE TABLE IF NOT EXISTS mailbox_state (
+      mailbox TEXT PRIMARY KEY,
+      uid_validity TEXT NOT NULL,
+      last_uid INTEGER NOT NULL,
+      last_received_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS topic_catalog_overrides (
       topic_id TEXT PRIMARY KEY, settings_json TEXT NOT NULL,
       revision INTEGER NOT NULL, updated_at TEXT NOT NULL
@@ -654,9 +661,28 @@ export function initDb(dbPath = DB_PATH) {
   backfillOrdersAndEntitlementsFromLegacySubscriptions(db);
   grantAllAccessToExistingAccounts(db);
 
+  dropTelegramTypeCheck(db);
   initDeletionSurveySchema(db);
 
   return db;
+}
+
+// Until 2026-12-26 a CHECK allowed only the three account events; SQLite can't
+// drop a constraint, so the table is rebuilt once, keeping undelivered rows.
+function dropTelegramTypeCheck(db) {
+  const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='telegram_notifications'").get();
+  if (!/CHECK\s*\(type IN/i.test(sql)) return;
+  withTransaction(db, () => db.exec(`
+    CREATE TABLE telegram_notifications_new (
+      id TEXT PRIMARY KEY, account_id TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL,
+      created_at TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at INTEGER NOT NULL
+    );
+    INSERT INTO telegram_notifications_new (id, account_id, type, payload, created_at, attempts, next_attempt_at)
+      SELECT id, account_id, type, payload, created_at, attempts, next_attempt_at FROM telegram_notifications ORDER BY rowid;
+    DROP TABLE telegram_notifications;
+    ALTER TABLE telegram_notifications_new RENAME TO telegram_notifications;
+    CREATE INDEX telegram_notifications_due ON telegram_notifications(next_attempt_at);
+  `));
 }
 
 // One-time (but safe to re-run) backfill from the old one-row-per-account
