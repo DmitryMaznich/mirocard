@@ -23,10 +23,18 @@ CUT = [
     *[("en", f"style{i}", f"style{i}", 0.75, f"style{i}", (1, 1), (0, 0)) for i in range(4)],
     ("en", "style4", "style4", 1.4, "style4", (1, 1), (0, 0)),
     ("print", "fill", "show", 3.0, ("print", 1.3), (1, 1), (0, 0)),
+    ("kits", "list", "book", 2.1, ("kits", 0.3), (1, 1), (0, 0)),
+    ("kits", "leaf", "leaf", 1.4, ("kits", 0.3), (1, 1), (0, 0)),
+    ("kits", "pdf", "booklet", 2.5, ("staple", 1.0), (1, 1), (0, 0)),
     (None, None, None, 3.0, "end", (1, 1), (0, 0)),
 ]
 
 CAPTION_Y = {"parts": 118}  # as in captions.mjs: over the header, the strokes' window is where the captions usually are
+
+SHORT = bool(os.environ.get("SHORT"))  # the shorter cut: no papers, the languages run faster
+if SHORT:
+    CUT = [(s, a, b, 1.1 if s in ("ru", "uk", "bg", "kk") else sec, *rest) for s, a, b, sec, *rest in CUT if a != "papers"]
+FILE = f"{OUT}/propis-stories{'-short' if SHORT else ''}.mp4"
 
 
 @lru_cache(64)
@@ -65,14 +73,14 @@ def plan():
             for w in weight:
                 acc += w
                 ends.append(acc / total * (sec - hold))
-        same = cap.startswith("style") and (prev or "").startswith("style") or cap in ("uk", "bg", "kk")
+        same = cap.startswith("style") and (prev or "").startswith("style") or cap in ("uk", "bg", "kk") or cap == prev
         for f in range(n):
             t = f / FPS
             if st:
                 k = next((q for q, e in enumerate(ends) if t < e), len(st) - 1)
                 r = st[k]
                 since = t - (ends[k - 1] if k else 0)
-                frames.append((f"{OUT}/rec/{scene}/{r['f']}", r["tap"], since, cap, 1.0 if same else min(1, (f + 1) / 5), zoom, at, f / max(1, n - 1)))
+                frames.append((f"{OUT}/rec/{scene}/{r['f']}", r["tap"] if r["k"].endswith(":tap") else None, since, cap, 1.0 if same else min(1, (f + 1) / 5), zoom, at, f / max(1, n - 1)))
             else:
                 frames.append((None, None, 0, cap, min(1, (f + 1) / 6), zoom, at, 0))
         prev = cap
@@ -116,7 +124,7 @@ def draw(fr):
 
 frames = plan()
 ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                       "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{OUT}/propis-stories.mp4"], stdin=subprocess.PIPE)
+                       "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", FILE], stdin=subprocess.PIPE)
 with ThreadPoolExecutor(4) as pool:
     for i in range(0, len(frames), 40):
         for data in pool.map(draw, frames[i:i + 40]):

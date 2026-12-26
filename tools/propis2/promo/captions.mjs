@@ -18,7 +18,9 @@ export const CAPTIONS = {
   style2: ["<b>5 стилей</b> письма", "С соединениями"],
   style3: ["<b>5 стилей</b> письма", "С наклоном"],
   style4: ["<b>5 стилей</b> письма", "Американская пропись"],
-  print: ["Готово. <b>Печатайте</b>"],
+  print: ["Лист готов,<br>можно <b>печатать</b>"],
+  kits: ["А ещё есть<br><b>готовые тетради</b>"],
+  staple: ["Распечатайте<br>и <b>скрепите</b>"],
 };
 const uri = (f, m) => `data:${m};base64,${fs.readFileSync(new URL(`../../../landing/${f}`, import.meta.url)).toString("base64")}`;
 const RANGE = { latin: "U+0-FF,U+2000-206F", "latin-ext": "U+100-24F", cyrillic: "U+400-45F,U+490-491", "cyrillic-ext": "U+460-48F,U+492-52F" };

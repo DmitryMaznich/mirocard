@@ -7,7 +7,7 @@ export OUT=/abs/out && mkdir -p $OUT/deck && unzip -qo public/decks/propis2_v<в
 node tools/propis2/promo/server.mjs &        # стенд на :5199
 node tools/propis2/promo/record.mjs          # состояния экрана по сценам → $OUT/rec (имена сцен — переснять только их)
 node tools/propis2/promo/captions.mjs        # титры → $OUT/cap
-python3 tools/propis2/promo/video.py         # → $OUT/propis-stories.mp4 (сценарий — массив CUT)
+python3 tools/propis2/promo/video.py         # → $OUT/propis-stories.mp4 (сценарий — массив CUT); SHORT=1 — короткая версия: без разлиновки, языки быстрее
 ```
 
 Решения владельца (2026-12-26): не «с именем ребёнка», а «прописи для вашего ребёнка»; кириллица — русский, украинский, болгарский,

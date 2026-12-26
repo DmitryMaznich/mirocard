@@ -1,4 +1,4 @@
-/* global document, WheelEvent */
+/* global document, getComputedStyle, WheelEvent */
 // Records the scenes of the stories video: every state of the real screen is a picture, $OUT/rec/<scene>/NNN.jpg + rec.json
 // ([{ f, k, tap }]: k — the key this state is found by in video.py, tap — where the finger is, css px of the 405x720 screen).
 import fs from "node:fs";
@@ -88,6 +88,27 @@ await Promise.all([
     for (let i = 0; i < rows.length; i++) { if (i) await s.p.keyboard.press("Enter"); if (rows[i]) await s.p.keyboard.type(rows[i]); await s.p.waitForTimeout(150); await s.snap("fill"); }
     await s.tap(s.p.locator('[aria-label="Показать ученику"]'), "show", 1200);
     await s.tap(s.p.locator('[aria-label="Печать"]'), "pdf", 800);
+  }),
+  // the ready notebooks: the list runs by, one is opened and leafed through, then printed as a booklet
+  scene("kits", "ru", async (s) => {
+    const glide = async (sel, from, to, n, k) => {
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, y = from + (to - from) * u * u * (3 - 2 * u);
+        await s.p.evaluate(([q, top]) => { let el = document.querySelector(q); while (el && !(el.scrollHeight > el.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; (el ?? document.scrollingElement).scrollTop = top; }, [sel, y]);
+        await s.snap(k);
+      }
+    };
+    const book = s.p.locator('[aria-label="Открыть тетрадь 14. Слова и фразы"]');
+    const top = (await book.boundingBox()).y - 330;
+    await glide('[aria-label="Открыть тетрадь 14. Слова и фразы"]', 0, top, 44, "list");
+    await s.tap(book, "book", 1200);
+    for (let i = 0; i < 6; i++) { await s.p.locator('[aria-label="Следующая страница"]').click(); await s.p.waitForTimeout(500); await s.snap("leaf"); }
+    await s.tap(s.p.locator('[aria-label="Печать"]'), "pdf", 800);
+    await glide(".p2-print-note", 0, 190, 8, "cover");
+    for (let i = 0; i < 6; i++) await s.snap("cover");
+    const end = await s.p.evaluate(() => { const c = document.querySelector(".p2-print-card"); return c.scrollHeight - c.clientHeight; });
+    await glide(".p2-print-note", 190, end, 10, "booklet");
+    await s.tap(s.p.getByRole("radio", { name: "Тетрадью" }), "booklet");
   }),
   sentence("ru", "Светит солнце."),
   sentence("uk", "Світить сонце."),
