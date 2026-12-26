@@ -1,4 +1,4 @@
-/* global document, window, WheelEvent, process */
+/* global document, WheelEvent */
 // Records the scenes of the stories video: every state of the real screen is a picture, $OUT/rec/<scene>/NNN.jpg + rec.json
 // ([{ f, k, tap }]: k — the key this state is found by in video.py, tap — where the finger is, css px of the 405x720 screen).
 import fs from "node:fs";
@@ -13,6 +13,7 @@ async function scene(name, lang, run) {
   const dir = `${S}/rec/${name}`;
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   const p = await open(b, lang, DSF);
+  p.setDefaultTimeout(5000);
   const list = [];
   const field = p.locator('[aria-label="Текст страницы"]');
   const snap = async (k = "", tap = null) => { const f = `${String(list.length).padStart(3, "0")}.jpg`; await p.screenshot({ path: `${dir}/${f}`, type: "jpeg", quality: 95 }); list.push({ f, k, tap }); };
@@ -53,16 +54,33 @@ const sentence = (lang, text, z = 1.38, re) => scene(lang, lang, async (s) => {
 await Promise.all([
   scene("build", "ru", async (s) => {
     await s.start(); await s.snap("blank");
-    await s.field.focus(); await s.p.keyboard.type("Ж"); await s.zoom(1.4); await s.snap("letter"); await s.type("ж", "letter");
+    await s.field.focus(); await s.p.keyboard.type("ж"); await s.zoom(1.4); await s.snap("letter");
+    // «Штрихи»: a row for each element of the letter, the other strokes switched off
+    const strokes = s.p.locator(".p2-parts > button");
+    const hit = s.p.locator(".p2-partpad-hit");
+    // a stroke is tapped at a point ON it (the middle of its box may be beside the line, or on another stroke)
+    const tapStroke = async (i, k) => {
+      const at = await hit.nth(i).evaluate((el) => {
+        const m = el.getScreenCTM(), n = el.getTotalLength();
+        for (const u of [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9]) { const q = el.getPointAtLength(n * u), pt = [q.x * m.a + m.e, q.y * m.d + m.f]; if (document.elementFromPoint(...pt) === el) return pt; }
+        return null;
+      });
+      await s.snap(`${k}:tap`, at); await s.p.mouse.click(...at); await s.p.waitForTimeout(300); await s.snap(k, at);
+    };
+    await s.tap(strokes, "parts"); const n = await hit.count(); console.log("strokes", n);
+    for (let row = 0; row < n; row++) {
+      if (row) { await s.p.keyboard.press("Enter"); await s.p.keyboard.type("ж"); await s.p.waitForTimeout(250); await s.snap("parts"); await s.tap(strokes, "parts"); }
+      for (let i = 0; i < n; i++) if (i !== row) await tapStroke(i, "parts");
+      await strokes.click(); await s.p.mouse.move(200, 300); await s.p.waitForTimeout(250); await s.snap("parts");
+    }
+    await s.p.keyboard.press("Enter"); await s.type("Жж", "word");
     await s.p.keyboard.press("Enter"); await s.type("жук", "word");
-    await s.p.keyboard.press("Enter"); await s.type("Маша", "word2");
     await s.p.keyboard.press("Enter"); await s.type("У Маши живёт жук.", "sentence");
-    await s.p.keyboard.press("Enter"); await s.p.keyboard.press("Enter"); await s.type("Он жужжит.", "sentence2");
     await s.tap(s.p.locator('[aria-label="Лист целиком"]'), "whole");
     await s.tap(s.p.locator('[data-testid="propis2-page-tab"], .p2-page-tab').first(), "page");
     await s.tap(s.tool("gridKind"), "papers");
-    const n = await s.names(); console.log(n.join("; "));
-    for (let i = 0; i < n.length; i++) await s.tap(s.opts.nth(i), `paper${i}`, 400);
+    const papers = await s.names();
+    for (let i = 0; i < papers.length; i++) await s.tap(s.opts.nth(i), `paper${i}`, 400);
   }),
   scene("print", "ru", async (s) => {
     await s.start(); await s.field.focus();
@@ -75,6 +93,6 @@ await Promise.all([
   sentence("uk", "Світить сонце."),
   sentence("bg", "Слънцето свети."),
   sentence("kk", "Күн жарқырап тұр."),
-  sentence("en", "I love you.", 1.3, /(мерик|США).*5 ?мм|5 ?мм.*(мерик|США)/),
+  sentence("en", "The sun shines.", 1.15, /(мерик|США).*5 ?мм|5 ?мм.*(мерик|США)/),
 ]);
 await b.close();

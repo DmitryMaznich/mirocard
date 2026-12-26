@@ -11,10 +11,10 @@ PX = W / 405  # a css px of the recorded screen
 # (scene, first key, last key, seconds, caption or (caption, seconds the last state holds), camera zoom from -> to, the point it goes to in css px)
 CUT = [
     ("print", "show", "show", 2.2, "hook", (1.42, 1.27), (6, 112)),
-    ("build", "blank", "letter", 1.6, "letter", (1, 1), (0, 0)),
-    ("build", "word", "word2", 1.7, "words", (1, 1), (0, 0)),
-    ("build", "sentence", "sentence2", 2.4, "sentence", (1, 1), (0, 0)),
-    ("build", "papers", "paper4", 2.6, "paper", (1, 1), (0, 0)),
+    ("build", "blank", "letter", 1.5, ("letter", 0.8), (1, 1), (0, 0)),
+    ("build", "parts", "parts", 5.2, ("parts", 0.6), (1, 1), (0, 0)),
+    ("build", "word", "sentence", 2.6, ("words", 0.6), (1, 1), (0, 0)),
+    ("build", "papers", "paper4", 2.1, "paper", (1, 1), (0, 0)),
     ("ru", "type", "again", 1.4, "ru", (1, 1), (0, 0)),
     ("uk", "type", "again", 1.4, "uk", (1, 1), (0, 0)),
     ("bg", "type", "again", 1.4, "bg", (1, 1), (0, 0)),
@@ -23,8 +23,10 @@ CUT = [
     *[("en", f"style{i}", f"style{i}", 0.75, f"style{i}", (1, 1), (0, 0)) for i in range(4)],
     ("en", "style4", "style4", 1.4, "style4", (1, 1), (0, 0)),
     ("print", "fill", "show", 3.0, ("print", 1.3), (1, 1), (0, 0)),
-    (None, None, None, 2.6, "end", (1, 1), (0, 0)),
+    (None, None, None, 3.0, "end", (1, 1), (0, 0)),
 ]
+
+CAPTION_Y = {"parts": 118}  # as in captions.mjs: over the header, the strokes' window is where the captions usually are
 
 
 @lru_cache(64)
@@ -105,7 +107,7 @@ def draw(fr):
         k = 0.86 + 0.14 * pop
         small = c.resize((int(W * k), int(H * k)), Image.BILINEAR)
         c = Image.new("RGBA", (W, H))
-        cy = 500 * PX
+        cy = CAPTION_Y.get(cap, 500) * PX
         c.paste(small, (int((W - W * k) / 2), int(cy - cy * k)))
         c.putalpha(c.getchannel("A").point(lambda v: int(v * pop)))
     im.paste(c, (0, 0), c)

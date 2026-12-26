@@ -1,4 +1,3 @@
-/* global process */
 // Vite for the stand: serves the published deck's topic.json (unzipped into $OUT/deck) next to the app's sources.
 import { createServer } from "vite";
 import fs from "node:fs";
