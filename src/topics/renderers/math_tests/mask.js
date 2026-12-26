@@ -600,7 +600,11 @@ function itemOf(m, form, ex) {
       return out;
     };
     const eqs = pts.slice(1).map((p) => [...termsOf(pts[0], 1), ...termsOf(p, -1)]);
-    item.eq = { rel: "=", parts: eqs[0], more: eqs.slice(1) };
+    // a window with a link keeps its link (47 + 5 = 47 + 3 + 2: the 3 is «10 − 7», not any split of 5)
+    const ties = linksOf(m).filter((l) => blankOf[l.row] != null).map((l) => ({
+      blank: blankOf[l.row], at: l.at, rel: l.rel, srcAt: l.srcAt, ...(blankOf[l.src] != null ? { srcBlank: blankOf[l.src] } : { srcV: ex.nums[l.src] }),
+    }));
+    item.eq = { rel: "=", parts: eqs[0], more: eqs.slice(1), ...(ties.length ? { ties } : {}) };
   } else if (wins.length > 1 || (wins.length && INEQ.has(relSign(m)))) {
     // the equality (or the inequality) of the item, for checking any right set of answers
     const rel = relIndex(m);
@@ -632,6 +636,11 @@ export function eqHolds(eq, values) {
     sum += p.c * v;
   }
   if (!Array.isArray(eq) && eq.more?.length && !eq.more.every((p) => eqHolds({ rel: "=", parts: p }, values))) return false;
+  if (!Array.isArray(eq) && eq.ties?.length && !eq.ties.every((t) => {
+    const src = t.srcBlank != null ? Number(values[t.srcBlank]) : t.srcV;
+    const d = digitAt(src, t.srcAt), have = digitAt(Number(values[t.blank]), t.at);
+    return d !== null && have !== null && linkDigit(t.rel, d) === have;
+  })) return false;
   return rel === ">" ? sum > 0 : rel === "<" ? sum < 0 : sum === 0;
 }
 
@@ -663,6 +672,12 @@ export const MASK_PRESETS = [
   { id: "find", group: "addsub", title: "Найди число", sample: "3 + ☐ = 10", mask: { rows: [num(cAny()), sign("+"), num(cAny()), sign("="), num(cDig(1), cDig(0))], seeks: [2] } },
   { id: "make10", group: "addsub", title: "Состав числа 10", sample: "10 = 3 + ☐", mask: { rows: [num(cDig(1), cDig(0)), sign("="), num(cAny()), sign("+"), num(cAny())], seeks: [4] } },
   { id: "sign", group: "addsub", title: "Поставь знак", sample: "7 ☐ 3 = 4", mask: { rows: [num(cDig(5, "ge")), sign("±"), num(cDig(4, "le")), sign("="), num(cAny())], seeks: [1] } },
+  // через десяток по частям (owner, 2026-12-26): 47 + 5 = 47 + 3 + 2 = 50 + 2 = 52 — the complement is «10 − units»,
+  // the round number ends in 0, its partner is the remainder
+  { id: "bridge10", group: "addsub", title: "Через десяток по частям", sample: "47 + 5 = 47 + ☐ + ☐ = ☐ + ☐ = ☐", worked: true, mask: { rows: [
+    num(cAny(), cDig(1, "ge")), sign("+", "with"), num(cAny()), sign("="),
+    num(cLink(0, 1), cLink(0, 0)), sign("+"), num(cLink(0, 0, "to10")), sign("+"), num(cAny()), sign("="),
+    num(cOpt(), cAny(), cDig(0)), sign("+"), num(cLink(8, 0)), sign("="), num(cOpt(), cAny(), cAny())], seeks: [6, 8, 10, 12, 14] } },
   { id: "chain", group: "addsub", title: "Несколько действий", sample: "5 + 3 − 2 = ☐", mask: { rows: [num(cAny()), sign("+"), num(cDig(3, "le")), sign("−"), num(cDig(2, "le")), sign("="), num(cOpt(), cAny())], seeks: [6] } },
   { id: "gt", group: "compare", title: "Выбери больше", sample: "7 > ☐", mask: { rows: [num(cAny()), sign(">"), num(cAny())], seeks: [2] } },
   { id: "lt", group: "compare", title: "Выбери меньше", sample: "☐ < 6", mask: { rows: [num(cAny()), sign("<"), num(cAny())], seeks: [0] } },

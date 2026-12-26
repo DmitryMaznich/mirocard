@@ -313,7 +313,7 @@ describe("math_tests «Образец» — a worked example over the block", ()
   });
 
   it("is on in the ready «Разложи» masks, off elsewhere", () => {
-    expect(MASK_PRESETS.filter((p) => p.worked).map((p) => p.id).sort()).toEqual(["place", "place0"]);
+    expect(MASK_PRESETS.filter((p) => p.worked).map((p) => p.id).sort()).toEqual(["bridge10", "place", "place0"]);
     expect(normalizeBlock({ type: "expr", worked: "yes" }).worked).toBeUndefined();
   });
 });
@@ -357,5 +357,28 @@ describe("mask chain of equal parts", () => {
   it("limits a chain's numbers part by part", () => {
     const lim = limits(chain());
     expect(lim[10][1]).toBeLessThanOrEqual(99 + 9);
+  });
+});
+
+describe("preset «Через десяток по частям»", () => {
+  const p = MASK_PRESETS.find((x) => x.id === "bridge10");
+  it("makes 47 + 5 = 47 + 3 + 2 = 50 + 2 = 52 and checks the method, not only the sums", () => {
+    const b = buildMaskBlock({ mask: normalizeMask(p.mask), count: 8, seed: 11, form: "line", worked: true });
+    expect(b.why).toBe("");
+    expect(b.items.length).toBe(8);
+    expect(b.worked).toBeTruthy();
+    for (const it of b.items) {
+      const nums = it.tokens.filter((t) => t.t === "num").map((t) => t.v);
+      const [a, bb] = nums;
+      const [d, e, x, y, ans] = it.answers;
+      expect(d).toBe(10 - (a % 10));
+      expect(a + d).toBe(x);
+      expect(e).toBe(y);
+      expect(ans).toBe(a + bb);
+      const vals = Object.fromEntries(it.answers.map((v, i) => [i, String(v)]));
+      expect(eqHolds(it.eq, vals)).toBe(true);
+      // another split of the same sum is refused: the complement must be «10 − units»
+      if (d > 1) expect(eqHolds(it.eq, { ...vals, 0: String(d - 1), 1: String(e + 1), 3: String(y + 1), 2: String(x - 1) })).toBe(false);
+    }
   });
 });

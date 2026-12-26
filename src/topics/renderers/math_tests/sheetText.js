@@ -21,6 +21,7 @@ const ROWS = [
   ["Ответы", "Rešitve", "Answers"],
   ["продолжение", "nadaljevanje", "continued"],
   ["Образец", "Primer", "Example"],
+  ["Через десяток по частям", "Prehod čez desetico po delih", "Bridging ten in steps"],
   ["мой вариант", "moja različica", "my version"],
   ["копия", "kopija", "copy"],
 
