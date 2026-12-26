@@ -11,7 +11,7 @@ const mime = {
 const server = createServer((req, res) => {
   const file = req.url.slice(1);
   if (
-    !["admin.html", "admin.css", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js"].includes(file)
+    !["admin.html", "admin.css", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js", "admin-audience.js"].includes(file)
   ) {
     res.writeHead(404);
     res.end();
@@ -572,6 +572,31 @@ test("storage view lists wipes with the state before them and escapes what devic
     assert.equal(await page.locator("#storage-view img").count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.screenshot({ path: `output/admin-qa/storage-${viewport.width}.png`, fullPage: true });
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});
+
+test("audience view shows totals, weeks, topics and escapes titles", async () => {
+  const weeks = Array.from({ length: 12 }, (_, i) => ({ from: "2026-12-21", to: "2026-12-27", joined: i === 8 ? 1402 : 20 + i, old: 20, returned: 6, complete: i > 1 }));
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }]) {
+    const { page, errors } = await fixture(viewport);
+    await page.route("**/api/admin/audience", (route) => route.fulfill({ json: {
+      generatedAt: "2026-12-26T10:00:00Z", periodDays: 30, coreDays: 4, internal: 9,
+      totals: { active: 2343, specialists: 1390, parents: 953, pending: 113, removed: 61, withoutTopics: 807, seen7: 147, seen30: 495, core: 144, paying: 0, old: 2300, returned: 546 },
+      letters: { total: 1219, loyal: 165, recent: 100, away: 954 }, weeks,
+      sources: [{ source: "instagram", joined: 2000, old: 1900, returned: 400 }, { source: "friend", joined: 343, old: 300, returned: 146 }],
+      topics: [{ id: "propis2", title: "Прописи", people: 361, hours: 125.5 }, { id: "x", title: "<img src=x>", people: 53, hours: 8.7 }],
+    } }));
+    await page.locator('[data-view="audience"]').click();
+    await page.locator("#audience-weeks tr").first().waitFor();
+    assert.match(await page.locator("#audience-stats").innerText(), /24 %/);
+    assert.equal(await page.locator("#audience-weeks tr").count(), 12);
+    assert.match(await page.locator("#audience-weeks tr").first().innerText(), /ещё рано/);
+    assert.match(await page.locator("#audience-topics").innerText(), /125,5 ч/);
+    assert.equal(await page.locator("#audience-view img").count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({ path: `output/admin-qa/audience-${viewport.width}.png`, fullPage: true });
     assert.deepEqual(errors, []);
     await page.close();
   }

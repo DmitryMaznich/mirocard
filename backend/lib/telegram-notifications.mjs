@@ -29,6 +29,11 @@ export function enqueueMailNotification(db, type, payload, { accountId = "", now
   enqueue(db, accountId, type, payload, now);
 }
 
+// The weekly totals (lib/audience-report.mjs): numbers only, no one's data.
+export function enqueueOwnerReport(db, report, now = Date.now()) {
+  enqueue(db, "", "weekly_report", report, now);
+}
+
 const BILLING_TITLES = {
   subscription_trial: "💳 Оформлена подписка (пробный период)",
   payment_first: "💰 Покупка подписки",
@@ -58,7 +63,34 @@ export function formatNotification(row) {
   const p = JSON.parse(row.payload);
   if (BILLING_TITLES[row.type]) return formatBilling(row, p);
   if (row.type.startsWith("mail")) return formatMail(p, row.type);
+  if (row.type === "weekly_report") return formatWeeklyReport(p);
   return formatAccountNotification(row);
+}
+
+const SOURCE_NAMES = { instagram: "Instagram", friend: "от знакомых", developer: "от разработчика", other: "другое" };
+
+function formatWeeklyReport(p) {
+  const day = (d) => `${d.slice(8)}.${d.slice(5, 7)}`;
+  const line = (label, key) => `${label}: ${p.current[key]} (неделей раньше ${p.previous[key]})`;
+  const lines = [
+    `📊 Неделя ${day(p.from)} – ${day(p.to)}`, "",
+    line("Новые регистрации", "joined"),
+  ];
+  const sources = Object.entries(p.sources).sort((a, b) => b[1] - a[1]);
+  if (sources.length) lines.push(`Откуда: ${sources.map(([s, n]) => `${SOURCE_NAMES[s] ?? clean(s)} ${n}`).join(", ")}`);
+  lines.push(
+    line("Удалили аккаунт", "removed"), "",
+    line("Заходили за неделю", "active"),
+    line("Из них не новички", "returning"),
+    line(`Были ${p.coreDays} дня и больше`, "core"),
+    `Платят сейчас: ${p.paying}`,
+  );
+  if (p.topics.length) {
+    lines.push("", "Больше всего занимались:");
+    for (const t of p.topics) lines.push(`• ${clean(t.title)} — ${String(t.hours).replace(".", ",")} ч, человек: ${t.people}`);
+  }
+  lines.push("", "Подробнее — в админке, раздел «Сводка».");
+  return lines.join("\n");
 }
 
 function formatBilling(row, p) {

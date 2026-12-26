@@ -154,6 +154,13 @@ The same queue carries two more kinds of events (since 2026-12-26):
   receive messages with the same token while this is on. `support_letters` maps a Telegram message to a
   letter (no text; kept a year, removed with the account).
 
+- **Weekly report** (`backend/lib/audience-report.mjs`): every Monday from 9:00 (Ljubljana) the bot
+  gets the totals of the week that ended — sign-ups and their sources, deletions, active accounts,
+  paying accounts, top topics — next to the week before. Numbers only. Sent weeks: table
+  `owner_weekly_reports`; a missed Monday is sent at the next start. The admin page's section
+  «Сводка» (`GET /api/admin/audience`, cached for 10 minutes) comes from the same module. Accounts with the flags
+  `all_access`, `catalog_all_access`, `beta` or `experimental` (the owner, testers) are left out of both.
+
 ### Email delivery
 
 Email verification and password-reset emails send via the Resend HTTP API (`RESEND_API_KEY`, `backend/lib/mailer.mjs`), not SMTP — the old `mail.kaplieva.help` SMTP relay (unreachable from Railway's network) is no longer used for this. The `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS` variables may still linger on the Railway service from before the switch; they're dead config, not read by `mailer.mjs`.

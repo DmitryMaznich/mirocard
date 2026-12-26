@@ -96,6 +96,8 @@ test("the admin overview needs the admin and sums devices up", async () => {
   await report(token, { kind: "state", state: state({ persistence: "granted", standalone: true }) }, "Mozilla/5.0 (Linux; Android 10; K) Chrome/158.0");
   await report(token, { kind: "topics_restored", total: 1, done: 1, failed: 0, seconds: 1 });
   assert.equal((await call("GET", "/admin/storage", { token })).status, 403);
+  assert.equal((await call("GET", "/admin/audience", { token })).status, 403);
+  assert.equal((await (await call("GET", "/admin/audience", { token: process.env.MIROCARD_ADMIN_TOKEN })).json()).periodDays, 30);
   const r = await (await call("GET", "/admin/storage?days=7", { token: process.env.MIROCARD_ADMIN_TOKEN })).json();
   assert.equal(r.days, 7);
   assert.deepEqual(r.devices.find((d) => d.device === "Android tablet"), { device: "Android tablet", count: 1, protected: 1, standalone: 1, usedMB: 90, quotaMB: 1000 });

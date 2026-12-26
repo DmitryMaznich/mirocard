@@ -28,6 +28,8 @@ export function initDb(dbPath = DB_PATH) {
       next_attempt_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS telegram_notifications_due ON telegram_notifications(next_attempt_at);
+    -- Weeks (local Monday) whose summary went to the owner (lib/audience-report.mjs).
+    CREATE TABLE IF NOT EXISTS owner_weekly_reports (week TEXT PRIMARY KEY, created_at TEXT NOT NULL);
     -- How far the support mailbox has been read (lib/mailbox-watch.mjs).
     CREATE TABLE IF NOT EXISTS mailbox_state (
       mailbox TEXT PRIMARY KEY,

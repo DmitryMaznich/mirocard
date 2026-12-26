@@ -24,6 +24,7 @@ import { createEmailBudget } from "./lib/email-budget.mjs";
 import { setMarketingConsent } from "./lib/marketing-consent.mjs";
 import { getDb, withTransaction } from "./lib/db.mjs";
 import { startTelegramNotifications } from "./lib/telegram-notifications.mjs";
+import { createAudienceSummary, startWeeklyReport } from "./lib/audience-report.mjs";
 import { startMailboxWatch } from "./lib/mailbox-watch.mjs";
 import { createSupportReplies, isTelegramWebhookAuthentic, keepTelegramWebhook } from "./lib/support-replies.mjs";
 import {
@@ -1290,6 +1291,8 @@ async function handleDownloadMaterial(req, res) {
 
 // ─── Admin ────────────────────────────────────────────────────────────────────
 
+const getAudienceSummary = createAudienceSummary(db);
+
 async function handleAdminSetFlags(req, res) {
   requireAdmin(req);
   const body = await readJsonBody(req);
@@ -2425,6 +2428,10 @@ async function router(req, res) {
       if (!db.prepare("SELECT id FROM accounts WHERE id = ?").get(id)) return writeJson(res, 404, {error:"Account not found"});
       return writeJson(res, 200, getUsageReport(db, id, new URL(req.url, "http://localhost").searchParams.get("period") ?? "30"));
     }
+    if (method === "GET" && p === "/admin/audience") {
+      requireAdmin(req);
+      return writeJson(res, 200, await getAudienceSummary());
+    }
     if (method === "GET" && p === "/admin/storage") {
       requireAdmin(req);
       return writeJson(res, 200, getStorageOverview(db, Number(url.searchParams.get("days"))));
@@ -2533,6 +2540,7 @@ if (isMainModule) {
   // after the start, long enough for open connections to time out: connect after it.
   setTimeout(() => {
     startMailboxWatch(db);
+    startWeeklyReport(db);
     keepTelegramWebhook({ baseUrl: APP_BASE_URL });
   }, 5000);
   startDeletionSurveyLoop(db, {

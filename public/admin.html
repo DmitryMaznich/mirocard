@@ -46,6 +46,7 @@
             <span aria-hidden="true">◎</span> Пользователи
             <span id="nav-count" class="nav-count">—</span>
           </button>
+          <button class="nav-item" data-view="audience"><span aria-hidden="true">◔</span> Сводка</button>
           <button class="nav-item" data-view="topics"><span aria-hidden="true">▦</span> Темы</button>
           <button class="nav-item" data-view="storage"><span aria-hidden="true">▤</span> Хранилище</button>
           <button class="nav-item" data-view="promos">
@@ -224,6 +225,19 @@
             <div id="topics-stats" class="stats"></div>
             <section class="directory"><div class="topic-filters"><input id="topics-search" type="search" placeholder="Название или ID темы" aria-label="Поиск темы"><select id="topics-filter" aria-label="Статус темы"><option value="all">Все темы</option><option value="release">Опубликованные</option><option value="beta">Beta</option><option value="individual">Индивидуальные</option><option value="hidden">Скрытые</option><option value="archived">Архив</option><option value="draft">Вне каталога</option><option value="removed">Удалённые из каталога</option><option value="builtin">Встроенные</option><option value="builtin_hidden">Встроенные скрытые</option></select><select id="topics-sort" aria-label="Сортировка тем"><option value="title">По названию</option><option value="updated">Последние изменения</option><option value="status">По статусу</option></select></div>
             <p id="topics-message" class="empty-note" role="status"></p><div class="table-scroll"><table class="topics-table users-table"><thead><tr><th>Тема</th><th>Версии</th><th>Изменения</th><th>Статус</th><th>Флаги</th><th>Пакет</th><th></th></tr></thead><tbody id="topics-body"></tbody></table></div></section>
+          </section>
+          <section id="audience-view" hidden aria-labelledby="audience-heading">
+            <div class="page-heading"><div><p class="eyebrow">СТАТИСТИКА</p><h1 id="audience-heading">Сводка</h1><p id="audience-message" class="muted" role="status"></p></div></div>
+            <div id="audience-stats" class="stats"></div>
+            <div class="audience-grid">
+            <div>
+            <section class="directory"><div class="directory-heading"><h2>Регистрации по неделям</h2><span class="caption">Вернулись – заходили через неделю и позже</span></div><div class="table-scroll"><table class="audience-table"><thead><tr><th>Неделя</th><th>Пришли</th><th>Вернулись</th></tr></thead><tbody id="audience-weeks"></tbody></table></div></section>
+            <section class="directory"><div class="directory-heading"><h2>Кому можно писать</h2><span class="caption">Согласились получать письма с новостями</span></div><div class="table-scroll"><table class="audience-table"><thead><tr><th>Группа</th><th>Человек</th></tr></thead><tbody id="audience-letters"></tbody></table></div></section>
+            </div><div>
+            <section class="directory"><div class="directory-heading"><h2>Темы за 30 дней</h2><span class="caption">Часы активных занятий</span></div><div class="table-scroll"><table class="audience-table"><thead><tr><th>Тема</th><th>Время</th><th>Человек</th></tr></thead><tbody id="audience-topics"></tbody></table></div></section>
+            <section class="directory"><div class="directory-heading"><h2>Откуда узнали</h2><span class="caption">Ответ при регистрации</span></div><div class="table-scroll"><table class="audience-table"><thead><tr><th>Источник</th><th>Пришли</th><th>Вернулись</th></tr></thead><tbody id="audience-sources"></tbody></table></div></section>
+            </div>
+            </div>
           </section>
           <section id="storage-view" hidden aria-labelledby="storage-heading">
             <div class="page-heading"><div><p class="eyebrow">ПАМЯТЬ УСТРОЙСТВ</p><h1 id="storage-heading">Хранилище</h1><p class="muted">Как часто браузер стирает данные приложения и вернулись ли темы.</p></div><select id="storage-days" aria-label="Период"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="180">180 дней</option></select></div>
