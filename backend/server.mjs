@@ -2529,8 +2529,12 @@ const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === path.
 if (isMainModule) {
   cancelScheduledErasure(db);
   startTelegramNotifications(db);
-  startMailboxWatch(db);
-  keepTelegramWebhook({ baseUrl: APP_BASE_URL });
+  // The first hourly backup (below) blocks the process for half a minute right
+  // after the start, long enough for open connections to time out: connect after it.
+  setTimeout(() => {
+    startMailboxWatch(db);
+    keepTelegramWebhook({ baseUrl: APP_BASE_URL });
+  }, 5000);
   startDeletionSurveyLoop(db, {
     send: sendDeletionSurveyEmail,
     // Keep the existing reserve for verification retries and password resets.
