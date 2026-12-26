@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES, cLink, linkDigit, relParts, cellName, linkFormula, parseFormula,
+  MASK_PRESETS, normalizeMask, generate, rowValues, limits, maxPlaces, formWhyNot, eqHolds, num, sign, cAny, cAll, cDig, cOpt, growRows, MAX_PLACES, cLink, linkDigit, relParts, cellName, linkFormula, parseFormula, relAllowed, buildMaskBlock,
 } from "./mask.js";
 import { normalizeBlock, buildBlock } from "./blocks.js";
 import { layoutTest, blanksOf } from "./layout.js";
@@ -315,5 +315,47 @@ describe("math_tests «Образец» — a worked example over the block", ()
   it("is on in the ready «Разложи» masks, off elsewhere", () => {
     expect(MASK_PRESETS.filter((p) => p.worked).map((p) => p.id).sort()).toEqual(["place", "place0"]);
     expect(normalizeBlock({ type: "expr", worked: "yes" }).worked).toBeUndefined();
+  });
+});
+
+// a chain of equal parts: several «=» (owner, 2026-12-26: 93 + 8 = 93 + 7 + 1 = 101)
+describe("mask chain of equal parts", () => {
+  const chain = () => normalizeMask({
+    rows: [num(cAny(), cAny()), sign("+"), num(cAny()), sign("="),
+      num(cLink(0, 1), cLink(0, 0)), sign("+"), num(cLink(0, 0, "to10")), sign("+"), num(cAny()), sign("="),
+      num(cOpt(), cAny(), cAny())],
+    seeks: [8, 10],
+  });
+  it("keeps a second «=» and refuses a second ≶ > <", () => {
+    expect(chain().rows.length).toBe(11);
+    const mixed = normalizeMask({ rows: [num(cAny()), sign("="), num(cAny()), sign(">"), num(cAny())], seeks: [] });
+    expect(mixed.rows.length).toBe(3);
+    expect(relAllowed(chain(), "=")).toBe(true);
+    expect(relAllowed(chain(), ">")).toBe(false);
+    expect(relAllowed(normalizeMask({ rows: [num(cAny()), sign("="), num(cAny())], seeks: [] }), ">", 1)).toBe(true);
+  });
+  it("makes 93 + 8 = 93 + 7 + 1 = 101 kind of examples", () => {
+    const g = generate(chain(), 10, 5);
+    expect(g.why).toBe("");
+    expect(g.items.length).toBeGreaterThan(5);
+    for (const { nums } of g.items) {
+      const a = nums[0], b = nums[2];
+      expect(nums[4]).toBe(a);
+      expect(nums[6]).toBe(10 - (a % 10));
+      expect(nums[4] + nums[6] + nums[8]).toBe(a + b);
+      expect(nums[10]).toBe(a + b);
+    }
+  });
+  it("checks every equality of the chain", () => {
+    const b = buildMaskBlock({ mask: chain(), count: 4, seed: 3, form: "line" });
+    const it0 = b.items[0];
+    expect(it0.eq.more.length).toBe(1);
+    expect(eqHolds(it0.eq, { 0: String(it0.answers[0]), 1: String(it0.answers[1]) })).toBe(true);
+    expect(eqHolds(it0.eq, { 0: String(it0.answers[0]), 1: String(it0.answers[1] + 1) })).toBe(false);
+    expect(eqHolds(it0.eq, { 0: String(it0.answers[0] + 1), 1: String(it0.answers[1]) })).toBe(false);
+  });
+  it("limits a chain's numbers part by part", () => {
+    const lim = limits(chain());
+    expect(lim[10][1]).toBeLessThanOrEqual(99 + 9);
   });
 });

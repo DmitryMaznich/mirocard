@@ -138,7 +138,8 @@ export function normalizeMask(m) {
       rows.push(num(...cells.map((c, i) => normCell(c, i === 0 && cells.length > 1))));
     } else {
       if (r?.t !== "sign" || !(ACT.has(r.s) || REL.has(r.s))) break;
-      if (REL.has(r.s)) { if (relSeen) break; relSeen = true; }
+      // several «=» make a chain of equal parts (93 + 8 = 93 + 7 + 1 = 101; owner, 2026-12-26); ≶ > < stay alone
+      if (REL.has(r.s)) { if (relSeen && (r.s !== "=" || relSeen !== "=")) break; relSeen = r.s; }
       rows.push(sign(r.s, REGROUP.includes(r.rg) ? r.rg : "any"));
     }
   }
@@ -157,6 +158,19 @@ export function normalizeMask(m) {
 export const relIndex = (m) => m.rows.findIndex((r) => r.t === "sign" && REL.has(r.s));
 export const relSign = (m) => (relIndex(m) >= 0 ? m.rows[relIndex(m)].s : null);
 export const isSeek = (m, i) => m.seeks.includes(i);
+// the «=» rows of a chain of equal parts, and the parts themselves as [from, to] row ranges
+export const eqRows = (m) => m.rows.map((r, i) => (r.t === "sign" && r.s === "=" ? i : -1)).filter((i) => i >= 0);
+export const isEqChain = (m) => eqRows(m).length > 1;
+export function partsOf(m) {
+  const cut = [-1, ...eqRows(m), m.rows.length];
+  return cut.slice(1).map((c, k) => [cut[k] + 1, c - 1]);
+}
+// may sign g go at row `at` (null — a new sign at the end)? one ≶ > < per example; «=» may repeat, alone of its kind
+export function relAllowed(m, g, at = null) {
+  if (!REL.has(g)) return true;
+  const others = m.rows.filter((r, i) => i !== at && r.t === "sign" && REL.has(r.s)).map((r) => r.s);
+  return !others.length || (g === "=" && others.every((s) => s === "="));
+}
 
 // rows that may be windows
 export function seekable(m) {
@@ -246,6 +260,19 @@ export function cellOfSpan(lo, hi, lead, single, opt = false) {
 // with «=»: the range each number can take given the others — how many places it may have
 export function limits(m) {
   if (relSign(m) !== "=") return {};
+  if (isEqChain(m)) {
+    const parts = partsOf(m), out = {};
+    for (let k = 1; k < parts.length; k++) {
+      const sub = { ...m, rows: [...m.rows.slice(parts[0][0], parts[0][1] + 1), sign("="), ...m.rows.slice(parts[k][0], parts[k][1] + 1)] };
+      const back = (j) => (j <= parts[0][1] ? j : j - (parts[0][1] + 2) + parts[k][0]);
+      const lim = limits(sub);
+      for (const [j, [lo, hi]] of Object.entries(lim)) {
+        const i = back(Number(j));
+        out[i] = out[i] ? [Math.max(out[i][0], lo), Math.min(out[i][1], hi)] : [lo, hi];
+      }
+    }
+    return out;
+  }
   const T = terms(m);
   const rangeOf = (i) => { const v = rowValues(m.rows[i]); return v.length ? [v[0], v[v.length - 1]] : [0, 0]; };
   const out = {};
@@ -379,6 +406,7 @@ export function generate(maskIn, count, seed) {
   const r = relIndex(m), last = m.rows.length - 1;
   if (r === 0 || r === last) return { items: [], why: translateUi("mathTests.mask.whyRelSides") };
   for (const row of m.rows) if (row.t === "num" && !rowValues(row).length) return { items: [], why: translateUi("mathTests.mask.whyNoValues") };
+  if (isEqChain(m)) return generateChain(m, count, seed);
   const rng = makeRng(seed ?? 1);
   const pick = (a) => a[Math.floor(rng() * a.length)];
   const sol = solvedIndex(m);
@@ -449,6 +477,72 @@ export function generate(maskIn, count, seed) {
   return { items, why: "" };
 }
 
+// A chain of equal parts: the first part is drawn at random, every other part works out one of its numbers — its
+// window, or its last number — so that it equals the first (93 + 8 = 93 + 7 + ☐ = ☐)
+function chainSolved(m) {
+  return partsOf(m).slice(1).map(([a, b]) => {
+    const nums = [];
+    for (let i = a; i <= b; i++) if (m.rows[i].t === "num") nums.push(i);
+    const wins = nums.filter((i) => isSeek(m, i));
+    return wins.length === 1 ? wins[0] : nums[nums.length - 1];
+  });
+}
+function generateChain(m, count, seed) {
+  const rng = makeRng(seed ?? 1);
+  const pick = (a) => a[Math.floor(rng() * a.length)];
+  const parts = partsOf(m);
+  const sols = chainSolved(m);
+  const solSet = new Set(sols);
+  const links = linksOf(m);
+  const free = links.filter((l) => !solSet.has(l.row) && !solSet.has(l.src));
+  const seen = new Set(), items = [];
+  const flip = Math.floor(rng() * 2);
+  let since = 0;
+  for (let tries = 0; items.length < count && tries < 8000; tries++, since++) {
+    const nums = {}, ops = {};
+    m.rows.forEach((row, i) => {
+      if (row.t === "sign") ops[i] = row.s !== "±" ? row.s : since < 300 ? ((items.length + i + flip) % 2 ? "+" : "−") : pick(["+", "−"]);
+      else if (!solSet.has(i)) nums[i] = pick(rowValues(row));
+    });
+    if (free.length && !putLinks(m, free, nums, -1)) continue;
+    const V = side(m, parts[0][0], parts[0][1], nums, ops).v;
+    if (V < 0) continue;
+    let ok = true;
+    parts.slice(1).forEach(([a, b], k) => {
+      if (!ok) return;
+      const x0 = sols[k];
+      let rest = 0, cx = 0;
+      for (let i = a; i <= b; i++) {
+        if (m.rows[i].t !== "num") continue;
+        const c = i === a ? 1 : ops[i - 1] === "−" ? -1 : 1;
+        if (i === x0) cx = c; else rest += c * nums[i];
+      }
+      const x = (V - rest) / cx;
+      if (!Number.isInteger(x) || x < 0 || x > 9999 || !rowValues(m.rows[x0]).includes(x)) ok = false;
+      else nums[x0] = x;
+    });
+    if (!ok) continue;
+    if (links.length && !linksHold(links, nums)) continue;
+    if (!parts.every(([a, b]) => { const P = side(m, a, b, nums, ops); return P.v === V && stepsOk(P.list, P.o, P.rg); })) continue;
+    const key = JSON.stringify([nums, ops]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ nums, ops, cmp: null });
+    since = 0;
+  }
+  if (!items.length) {
+    const strict = m.rows.filter((row) => row.t === "sign" && ACT.has(row.s) && (row.rg ?? "any") !== "any");
+    if (strict.length) {
+      const loose = { ...m, rows: m.rows.map((row) => (row.t === "sign" && ACT.has(row.s) ? { ...row, rg: "any" } : row)) };
+      if (generateChain(loose, 1, seed).items.length) {
+        return { items: [], why: translateUi(strict.every((row) => row.rg === "none") ? "mathTests.mask.whyNoneEmpty" : "mathTests.mask.whyWithEmpty") };
+      }
+    }
+    return { items: [], why: translateUi("mathTests.mask.whyEmpty") };
+  }
+  return { items, why: "" };
+}
+
 // ───────────── sheet items ─────────────
 const OP = { "+": "add", "−": "subtract" };
 // all windows of an example are one width on the sheet — the widest form, so the boxes don't tell which is which
@@ -490,7 +584,24 @@ function itemOf(m, form, ex) {
     else tokens.push({ t: "op", op: OP[ex.ops[i]] });
   });
   const item = { tokens, answers };
-  if (wins.length > 1 || (wins.length && INEQ.has(relSign(m)))) {
+  if (wins.length > 1 && isEqChain(m)) {
+    // a chain: every part equals the first — one equality per part, all of them must hold
+    const pts = partsOf(m);
+    const blankOf = {};
+    let b = 0;
+    m.rows.forEach((row, i) => { if (isSeek(m, i) && row.t === "num") blankOf[i] = b++; else if (isSeek(m, i)) b++; });
+    const termsOf = ([a, z], sgn) => {
+      const out = [];
+      for (let i = a; i <= z; i++) {
+        if (m.rows[i].t !== "num") continue;
+        const c = sgn * (i === a ? 1 : ex.ops[i - 1] === "−" ? -1 : 1);
+        out.push(isSeek(m, i) ? { c, blank: blankOf[i], cells: m.rows[i].cells } : { c, v: ex.nums[i] });
+      }
+      return out;
+    };
+    const eqs = pts.slice(1).map((p) => [...termsOf(pts[0], 1), ...termsOf(p, -1)]);
+    item.eq = { rel: "=", parts: eqs[0], more: eqs.slice(1) };
+  } else if (wins.length > 1 || (wins.length && INEQ.has(relSign(m)))) {
     // the equality (or the inequality) of the item, for checking any right set of answers
     const rel = relIndex(m);
     const parts = [];
@@ -520,6 +631,7 @@ export function eqHolds(eq, values) {
     if (!Number.isInteger(v) || !rowValues({ cells: p.cells }).includes(v)) return false;
     sum += p.c * v;
   }
+  if (!Array.isArray(eq) && eq.more?.length && !eq.more.every((p) => eqHolds({ rel: "=", parts: p }, values))) return false;
   return rel === ">" ? sum > 0 : rel === "<" ? sum < 0 : sum === 0;
 }
 
