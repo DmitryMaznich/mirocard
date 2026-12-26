@@ -1,3 +1,5 @@
+import { pencilScene } from './pencils/index.js';
+import { pencilAudio } from './pencils/audio.js';
 import { createTrainSound, setupTrain } from './train.js';
 import { createCarHorn } from './hornSound.js';
 import { createCatMeow } from './meowSound.js';
@@ -24,7 +26,8 @@ export function createDrawingFinale(svg, lesson, options = {}) {
   const meow = lesson.finale?.type === 'cat' ? options.meow ?? createCatMeow() : null;
   const helicopter = lesson.finale?.type === 'helicopter-takeoff';
   const isTrain = lesson.finale?.type === "steam-train";
-  const engineSound = isTrain ? options.engineSound ?? createTrainSound() : helicopter || lesson.finale?.type === 'plane-takeoff'
+  const series = lesson.finale?.type === 'pencil-series' && pencilScene(lesson.id);
+  const engineSound = series ? pencilAudio(series.soundtrack) : isTrain ? options.engineSound ?? createTrainSound() : helicopter || lesson.finale?.type === 'plane-takeoff'
     ? options.engineSound ?? createPlaneEngineSound({ helicopter }) : null;
   function stop() {
     if (frame !== null) cancelAnimationFrame(frame);
@@ -1068,8 +1071,8 @@ export function createDrawingFinale(svg, lesson, options = {}) {
     if (config?.type === 'car-drive') return playCar(config, reducedMotion);
     if (config?.type === 'cat') return playCat(config, reducedMotion);
     if (reducedMotion) return false;
-    if (isTrain) {
-      const scene = setupTrain(svg);
+    if (isTrain || series) {
+      const scene = series ? series.scene(svg, lesson, options.temporary) : setupTrain(svg);
       if (!scene) return false;
       cleanup = scene.restore;
       engineSound.play();
