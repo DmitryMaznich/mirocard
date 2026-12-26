@@ -17,4 +17,4 @@ python3 tools/propis2/promo/video.py         # → $OUT/propis-stories.mp4 (сц
 предложении, не на одном слове; музыка потом. Титры — в нижней части листа: сверху они закрывали бы написанные строки.
 Тексты титров — `CAPTIONS` в `captions.mjs`. Черновик без музыки, титры ждут согласования.
 
-Обложка «актуального» в Instagram («ж» из трёх элементов): `node tools/propis2/promo/cover.mjs` → `$OUT/cover.png`.
+Обложка «актуального» в Instagram («ж» из трёх элементов): `node tools/propis2/promo/cover.mjs` → `$OUT/cover.png`; там же обложка Reels `cover-reels.png`.
