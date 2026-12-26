@@ -154,7 +154,7 @@ function PartsPicker({ glyph, text, map, keep, onToggle, partial }) {
   const wrapRef = useRef(null);
   const btnRef = useRef(null);
   const panelRef = useRef(null);
-  const panelStyle = usePopupPos(open, btnRef, 300, () => setOpen(false));
+  const panelStyle = usePopupPos(open, btnRef, 300, () => setOpen(false), true); // up over the sheet when the strip is at the bottom (a phone)
   const { bind, tip } = useHint(t("propis2.strokesLabel"));
   useEffect(() => {
     if (!open) return undefined;
@@ -173,7 +173,7 @@ function PartsPicker({ glyph, text, map, keep, onToggle, partial }) {
       </button>
       {open && (
         <PopupLayer>
-        <div className="p2-parts-panel" ref={panelRef} role="dialog" aria-label={t("propis2.whatWeWrite")} onMouseDown={(e) => e.preventDefault()} style={panelStyle ? { ...panelStyle, bottom: "auto", right: "auto" } : undefined}>
+        <div className="p2-parts-panel" ref={panelRef} role="dialog" aria-label={t("propis2.whatWeWrite")} onMouseDown={(e) => e.preventDefault()} style={panelStyle ? { bottom: "auto", right: "auto", ...panelStyle } : undefined}>
           <PartsPad glyph={glyph} text={text} map={map} keep={keep} onToggle={onToggle} />
         </div>
         </PopupLayer>
