@@ -1,3 +1,4 @@
+/* global document, window, WheelEvent, process */
 import { createRequire } from "module"; const require=createRequire("/opt/x/"); 
 export const { chromium } = require("playwright");
 export const S=process.env.OUT; // the output folder
