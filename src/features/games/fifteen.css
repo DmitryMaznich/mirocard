@@ -1,0 +1,184 @@
+/* Пятнашки. Макет и решения — docs/games-fifteen.md. */
+body:has(.fifteen-game) { min-height: 100dvh; }
+.fifteen-game, .fifteen-board, .fifteen-mini {
+  --fifteen-ink: #36505b;
+  --fifteen-frame: #dfb27a;
+  --fifteen-plank: #e6c392;
+  --fifteen-floor: #a87a4e;
+  --fifteen-tile: #fffaf0;
+  --fifteen-edge: #d8bd95;
+}
+.games-home.fifteen-game {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: #fcf7ed;
+  color: var(--fifteen-ink);
+  padding: calc(10px + var(--app-safe-top, 0px)) calc(14px + var(--app-safe-right, 0px)) calc(10px + var(--app-safe-bottom, 0px)) calc(14px + var(--app-safe-left, 0px));
+}
+.fifteen-content {
+  position: relative;
+  height: 100%;
+  display: grid;
+  gap: clamp(8px, 2vmin, 20px);
+  grid-template: "side" auto "stage" minmax(0, 1fr) "action" auto / minmax(0, 1fr);
+}
+.fifteen-back.games-icon { position: absolute; z-index: 5; left: 0; top: 0; width: 48px; height: 48px; }
+.fifteen-side { grid-area: side; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 48px; padding-inline: 56px; }
+.fifteen-stage { grid-area: stage; container-type: size; display: grid; place-items: center; min-width: 0; }
+.fifteen-action { grid-area: action; display: grid; place-items: center; min-height: 76px; }
+.fifteen-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Поле: рамка и углублённое дно; свободное место — просто видимое дно. */
+.fifteen-board {
+  /* Safari 15 не знает cq-единиц: там размер поля считается от экрана за вычетом образца и кнопок. */
+  --room-x: calc(100vw - 28px);
+  --room-y: calc(100vh - 330px);
+  --pad: 10px;
+  --cell: min(calc((var(--room-x) - 2 * var(--pad)) / var(--columns)), calc((var(--room-y) - 2 * var(--pad)) / var(--rows)), 260px);
+  display: block;
+  padding: var(--pad);
+  border-radius: calc(var(--pad) * 1.6);
+  background: var(--fifteen-frame);
+  color: var(--fifteen-ink);
+  box-shadow: inset 0 2px 0 #ffffff70, inset 0 -3px 0 #b98d5760, 0 6px 18px #6b451d2e;
+}
+@supports (width: 1cqw) {
+  .fifteen-board { --room-x: 100cqw; --room-y: 100cqh; --pad: clamp(8px, 2.2cqmin, 18px); }
+}
+.fifteen-board--preview { --pad: 7px; --cell: 44px; }
+.fifteen-well {
+  position: relative;
+  display: block;
+  width: calc(var(--cell) * var(--columns));
+  height: calc(var(--cell) * var(--rows));
+  background: var(--fifteen-floor);
+  box-shadow: inset 0 calc(var(--cell) * .06) calc(var(--cell) * .09) #4e301399, inset 0 0 0 1px #8a6038;
+}
+.fifteen-tile, .fifteen-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  transform: translate(calc(var(--x) * 100% + var(--dx, 0px)), calc(var(--y) * 100% + var(--dy, 0px)));
+}
+.fifteen-tile { transition: transform .24s ease-in-out; -webkit-tap-highlight-color: transparent; }
+.fifteen-game .fifteen-tile { touch-action: none; }
+.fifteen-game .fifteen-tile[aria-disabled=true] { cursor: default; }
+.fifteen-face {
+  position: absolute;
+  inset: 2.6%;
+  display: grid;
+  place-items: center;
+  padding-bottom: 4.5%;
+  border-radius: 13%;
+  background: linear-gradient(#fffdf8, var(--fifteen-tile));
+  box-shadow: inset 0 calc(var(--cell) * -.045) 0 var(--fifteen-edge), 0 calc(var(--cell) * .025) calc(var(--cell) * .05) #4e301366;
+  font-size: calc(var(--cell) * .5);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.03em;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background .35s, box-shadow .35s, inset .35s, border-radius .35s, transform .2s;
+}
+.fifteen-tile[data-drag] { transition: none; z-index: 3; }
+.fifteen-tile[data-goal] { z-index: 2; }
+.fifteen-tile[data-drag] .fifteen-face, .fifteen-tile[data-goal] .fifteen-face {
+  transform: scale(1.05);
+  box-shadow: inset 0 calc(var(--cell) * -.045) 0 var(--fifteen-edge), 0 calc(var(--cell) * .08) calc(var(--cell) * .13) #4e3013a0;
+}
+/* Готовый ряд срастается с рамкой в одну дощечку: двигать нечего. */
+.fifteen-tile[data-fixed] .fifteen-face { inset: 0 -.6px; border-radius: 0; background: var(--fifteen-plank); box-shadow: none; }
+
+/* Подсказка «цель»: прозрачная фишка едет на своё место, остальные цифры бледнеют. */
+.fifteen-number { transition: opacity .25s; }
+.fifteen-well[data-aim] .fifteen-tile:not([data-goal]) .fifteen-number { opacity: .22; }
+.fifteen-ghost { z-index: 4; pointer-events: none; animation: fifteen-travel 1.9s ease-in-out .15s 3 both; }
+.fifteen-ghost .fifteen-face { background: #fffaf0f5; box-shadow: none; outline: 3px dashed var(--fifteen-ink); outline-offset: -5px; }
+@keyframes fifteen-travel {
+  from { opacity: 0; transform: translate(calc(var(--from-x) * 100%), calc(var(--from-y) * 100%)); }
+  12% { opacity: 1; }
+  62%, to { opacity: 1; transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); }
+}
+/* Подсказка «ход»: фишка сама подаётся к свободному месту. */
+.fifteen-tile[data-nudge] { z-index: 3; }
+.fifteen-tile[data-nudge] .fifteen-face { outline: max(4px, calc(var(--cell) * .035)) solid var(--fifteen-ink); outline-offset: -2px; animation: fifteen-nudge 1.25s ease-in-out infinite; }
+@keyframes fifteen-nudge {
+  0%, 25%, 100% { transform: none; }
+  60% { transform: translate(calc(var(--nx) * 26%), calc(var(--ny) * 26%)); }
+}
+
+.fifteen-sample {
+  --size: clamp(28px, 4.6vmin, 46px);
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--size));
+  padding: 5px;
+  border: 1.5px solid #e2d3bd;
+  border-radius: 9px;
+  background: #fffdf8;
+}
+.fifteen-sample i { height: var(--size); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: calc(var(--size) * .52); color: #5c717a; }
+.fifteen-progress { display: flex; gap: 8px; }
+.fifteen-progress i { width: 26px; height: 26px; border: 2.5px solid #cdb795; border-radius: 7px; }
+.fifteen-progress i[data-state=now] { border-color: var(--fifteen-ink); }
+.fifteen-progress i[data-state=done] { background: var(--fifteen-plank); border-color: #b98d57; }
+
+.fifteen-game .fifteen-hint, .fifteen-game .fifteen-next { min-height: 56px; padding: 8px 24px; border-radius: 16px; font-weight: 800; font-size: clamp(18px, 2.4vmin, 22px); }
+.fifteen-hint { border: 1.5px solid #ddcdb7; background: #fffaf1; color: var(--fifteen-ink); }
+.fifteen-bell { width: clamp(104px, 17vmin, 160px); aspect-ratio: 1.38; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.fifteen-bell:active .parking-bell-plunger { transform: translateY(7%); }
+
+@supports not (width: 1cqw) {
+  @media (min-aspect-ratio: 1/1) {
+    .fifteen-board { --room-x: calc(100vw - 390px); --room-y: calc(100vh - 50px - var(--app-safe-top, 0px) - var(--app-safe-bottom, 0px)); }
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  .fifteen-content { grid-template: "side stage action" minmax(0, 1fr) / minmax(160px, 1fr) minmax(0, max-content) minmax(160px, 1fr); }
+  .fifteen-stage {
+    width: min(
+      calc(100dvw - 390px - var(--app-safe-left, 0px) - var(--app-safe-right, 0px)),
+      calc((100dvh - 20px - var(--app-safe-top, 0px) - var(--app-safe-bottom, 0px)) * var(--ratio, 1)));
+  }
+  .fifteen-side { flex-direction: column; padding: 56px 0; }
+  .fifteen-sample { --size: clamp(28px, 4.4vmin, 36px); }
+}
+
+/* Окна: содержимое прокручивается, кнопки всегда видны. */
+.games-dialog.fifteen-dialog { display: flex; flex-direction: column; padding: 0; overflow: hidden; color: var(--race-ink); }
+.games-dialog.fifteen-dialog--start { max-width: 780px; }
+.fifteen-dialog-body { min-height: 0; overflow-y: auto; padding: 24px 26px 8px; }
+.games-dialog.fifteen-dialog h2 { margin: 0 0 14px; }
+.games-dialog.fifteen-dialog p { margin: 0 0 14px; }
+.fifteen-dialog .games-dialog-actions { flex: none; margin: 0; padding: 12px 26px 20px; }
+.fifteen-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.fifteen-game .fifteen-steps button { display: grid; justify-items: center; gap: 6px; padding: 9px 4px 6px; border: 2px solid #e6ddcf; border-radius: 16px; background: #fffdf8; color: var(--race-ink); font-size: 16px; font-weight: 900; }
+.fifteen-game .fifteen-steps button[aria-checked=true] { border-color: var(--race-ink); background: #f7ead6; box-shadow: inset 0 0 0 1px var(--race-ink); }
+.fifteen-mini-slot { height: 78px; display: grid; place-items: center; }
+.fifteen-mini { --size: min(16px, calc(var(--mini-width, 64px) / var(--columns))); display: grid; grid-template-columns: repeat(var(--columns), var(--size)); padding: 3px; border: 2.5px solid var(--fifteen-frame); border-radius: 5px; background: var(--fifteen-floor); color: var(--fifteen-ink); }
+.fifteen-mini i { height: calc(var(--size) - 1.4px); display: grid; place-items: center; margin: .7px; border-radius: 3px; background: var(--fifteen-tile); font-size: calc(var(--size) * .62); font-style: normal; font-weight: 900; line-height: 1; }
+.fifteen-mini i[data-empty] { background: none; }
+.fifteen-mini i[data-fixed] { height: var(--size); margin: 0; border-radius: 0; background: var(--fifteen-plank); }
+.fifteen-detail { min-height: 66px; padding: 10px 14px; border-radius: 14px; background: #f5ecdf; }
+.fifteen-game .fifteen-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 48px; padding: 4px 2px; border: 0; background: none; color: var(--race-ink); font-size: 17px; font-weight: 800; text-align: left; }
+.fifteen-toggle::after { content: ""; flex: none; width: 50px; height: 30px; border-radius: 15px; background: radial-gradient(circle at 15px 15px, #fff 11px, transparent 12px) #a39b8d; }
+.fifteen-toggle[aria-checked=true]::after { background: radial-gradient(circle at 35px 15px, #fff 11px, transparent 12px) var(--race-ink); }
+.fifteen-resume { display: flex; align-items: center; gap: 20px; margin-bottom: 8px; }
+.fifteen-resume .fifteen-mini { --size: 32px; flex: none; }
+.games-dialog.fifteen-dialog .fifteen-resume p { margin: 0; }
+@media (max-width: 480px) {
+  .fifteen-steps { --mini-width: 52px; gap: 6px; }
+  .fifteen-dialog-body, .fifteen-dialog .games-dialog-actions { padding-inline: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fifteen-tile, .fifteen-face, .fifteen-number { transition: none; }
+  .fifteen-ghost { animation: none; }
+  .fifteen-tile[data-nudge] .fifteen-face { animation: none; transform: translate(calc(var(--nx) * 20%), calc(var(--ny) * 20%)); }
+}
+.games-tile .games-tile__art--fifteen { background: #f7ead6; }

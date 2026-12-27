@@ -4,13 +4,13 @@ export function buildGamesTopicRecord() {
     meta: {
       id: "games",
       renderer: "games",
-      version: "1.7.0",
+      version: "1.8.0",
       title: { ru: "Игры", sl: "Igre" },
       avatar: "media/avatar_games.svg",
       builtin: true,
       about: {
-        description: "Игры с ребёнком и настоящими кубиками: гонки, строительство небоскрёбов, наполнение стаканов, перетягивание каната и парковка.",
-        goals: ["Сравнивать числа от 1 до 6.", "Соблюдать правила совместной игры."],
+        description: "Игры с ребёнком и настоящими кубиками: гонки, строительство небоскрёбов, наполнение стаканов, перетягивание каната. Головоломки без кубиков: парковка и пятнашки.",
+        goals: ["Сравнивать числа от 1 до 6.", "Соблюдать правила совместной игры.", "Расставлять числа по порядку и планировать несколько ходов."],
         flow: ["Выберите игру и её правила.", "Играйте вместе, соблюдая очередность ходов."],
       },
     },
@@ -37,6 +37,9 @@ export function buildGamesTopicRecord() {
     }, {
       id: "parking", type: "parking", evaluation: "none", hideVideoReward: true, hideConceptPicker: true,
       ui: { title: { ru: "Парковка", sl: "Parkirišče", en: "Parking" }, instruction: { ru: "Расставь машинки по цветным гаражам", sl: "Parkiraj avtomobile po barvah", en: "Park the cars by colour" } },
+    }, {
+      id: "fifteen", type: "fifteen", evaluation: "none", hideVideoReward: true, hideConceptPicker: true,
+      ui: { title: { ru: "Пятнашки", sl: "Petnajst", en: "Fifteen Puzzle" }, instruction: { ru: "Расставь числа по порядку", sl: "Uredi števila po vrsti", en: "Put the numbers in order" } },
     }],
     cards: [],
     installedAt: "builtin",

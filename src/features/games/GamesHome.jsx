@@ -1,4 +1,5 @@
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation";
+import { FifteenPreview } from "./FifteenArt";
 import { ParkingPreview } from "./ParkingArt";
 import { useAppStore } from "@/core/store";
 import { endContinuePick, isContinuePick, saveContinueChoice } from "@/features/topics/topicUiPreviewModel";
@@ -62,6 +63,12 @@ export default function GamesHome() {
         <strong>{t("parking.title")}</strong>
         <span>{t("parking.description")}</span>
         <span className="games-tile__play">{t("parking.play")} <span aria-hidden="true">→</span></span>
+      </button>
+      <button className="games-tile" onClick={() => chooseGame("fifteen")}>
+        <span className="games-tile__art games-tile__art--fifteen"><FifteenPreview /></span>
+        <strong>{t("fifteen.title")}</strong>
+        <span>{t("fifteen.description")}</span>
+        <span className="games-tile__play">{t("fifteen.play")} <span aria-hidden="true">→</span></span>
       </button>
     </div>
   </main>;
