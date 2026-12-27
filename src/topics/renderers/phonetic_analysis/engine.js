@@ -233,11 +233,24 @@ export const SHAPE_ALIKES = {
   Щ: ["Ш", "Ц"], Ь: ["Ъ", "Б", "Р"], Ъ: ["Ь", "Б"], Ы: ["Ь"], Э: ["З", "С", "Е"], Ю: ["О", "Ы", "Я"],
   Я: ["Ю", "Р", "А"],
 };
+// Families of print shapes: the second tier after SHAPE_ALIKES. A match by eye needs no learned
+// letter, so lookalikes come from the whole alphabet (owner, 2026-12-27: with 12 learned letters
+// Ш got Т А У С Р — nothing alike).
+const SHAPE_FAMILIES = [
+  "ИЙНПШЩЦМЛД", // upright strokes and bars
+  "ОСЭЕЁЗЮФ", // ovals and half-ovals
+  "БВРЬЪЫЯ", // an upright with a loop
+  "ЖХКУЧА", // slanting strokes
+  "ГТПЕ", // a bar on top
+];
 export function shapeAlikes(target, learned, count) {
   const out = [];
   const add = (l) => { if (l && l !== target && !out.includes(l) && out.length < count) out.push(l); };
-  shuffle(SHAPE_ALIKES[target] ?? []).filter((l) => learned.includes(l)).forEach(add);
+  const learnedFirst = (list) => { const sh = shuffle(list); return [...sh.filter((l) => learned.includes(l)), ...sh.filter((l) => !learned.includes(l))]; };
+  learnedFirst(SHAPE_ALIKES[target] ?? []).forEach(add);
+  learnedFirst([...new Set(SHAPE_FAMILIES.filter((f) => f.includes(target)).join(""))]).forEach(add);
   shuffle(learned).forEach(add);
+  shuffle(Object.keys(SHAPE_ALIKES)).forEach(add);
   return out;
 }
 // Wrong options close to the target: for a letter — alike in shape (the letter is shown) or in

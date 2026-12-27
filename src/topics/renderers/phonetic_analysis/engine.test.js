@@ -148,6 +148,16 @@ describe("letter games", () => {
     expect(new Set(t.options).size).toBe(6);
   });
 
+  it("shape lookalikes come from the whole alphabet: Ш gets Щ И Ц even if they are not learned", () => {
+    const learned = [..."АОУМСТКЛРНПШ"];
+    for (let i = 0; i < 20; i += 1) {
+      const out = shapeAlikes("Ш", learned, 5);
+      expect(out).toEqual(expect.arrayContaining(["Щ", "И", "Ц"]));
+      expect(out).not.toContain("Ш");
+      expect(new Set(out).size).toBe(5);
+    }
+  });
+
   it("find letter with the letter shown: lookalikes by shape (Ш → Щ/И/Ц), not by sound (Ж)", () => {
     expect(SHAPE_ALIKES.Ш).toEqual(expect.arrayContaining(["Щ", "И", "Ц"]));
     const learned = [..."ШЩИЦЖАОУ"];
