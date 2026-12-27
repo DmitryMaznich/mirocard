@@ -149,7 +149,7 @@
 
 ## 11. Макет (2026-12-27)
 
-`docs/mockups/fifteen-2026-12-27/index.html` — один файл, все семь ступеней играются. Кнопка «Экраны макета» слева внизу: 18 экранов, варианты,
+`docs/mockups/fifteen-2026-12-27/index.html` — один файл, все семь ступеней играются. Кнопка «Экраны макета» слева внизу: 19 экранов, варианты,
 оттенки серого, вырез iPhone. Адрес: `?s=<экран>`, `&lock=a|b`, `&goal=a|b`, `&gray`, `&safe`, `&bare` (без панели).
 Правится `fifteen.src.html`; правила — `engine.js` (можно взять за основу `fifteenEngine.js`); сборка —
 `node build.mjs <nunito-latin.woff2> <nunito-cyrillic.woff2>` (шрифты из npm-пакета `@fontsource-variable/nunito`).
