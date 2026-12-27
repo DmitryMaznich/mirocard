@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, normalizeMask, fixSeeks, relSign, relIndex, isSeek, seekable, limits, maxPlaces,
+  MASK_PRESETS, PRESET_GROUPS, REL, ACT, INEQ, normalizeMask, fixSeeks, relSign, relIndex, relAllowed, isSeek, seekable, limits, maxPlaces,
   formWhyNot, formOf, cAny, cLink, relParts, relOf, num, cellName, linkFormula, parseFormula, sign, growRows, cellSpan, cellOfSpan, rowValues,
 } from "./mask.js";
 import { buildBlock } from "./blocks.js";
@@ -371,11 +371,12 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
   const selOk = sel && (sel.kind === "add" || (m.rows[sel.row] && (sel.kind === "sign" ? m.rows[sel.row].t === "sign" : m.rows[sel.row].t === "num" && m.rows[sel.row].cells[sel.cell])));
   if (selOk && (sel.kind === "sign" || sel.kind === "add")) {
     const row = sel.kind === "sign" ? m.rows[sel.row] : null;
-    const relUsed = relIndex(m) >= 0 && (sel.kind === "add" || !REL.has(row.s));
+    const at = sel.kind === "add" ? null : sel.row;
+    const relUsed = ["≶", ">", "<"].some((g) => !relAllowed(m, g, at)); // «=» may still repeat — a chain of equal parts
     const pickSign = (g) => {
       const rows = rowsCopy();
       let seeks = m.seeks;
-      if (sel.kind === "add") { rows.push(sign(g), num(cAny())); if (REL.has(g)) seeks = []; setSel(null); }
+      if (sel.kind === "add") { rows.push(sign(g), num(cAny())); if (REL.has(g) && relIndex(m) < 0) seeks = []; setSel(null); }
       else { rows[sel.row] = sign(g, rows[sel.row].rg ?? "any"); if (REL.has(g)) seeks = []; }
       set(rows, seeks);
     };
@@ -385,7 +386,7 @@ export default function MaskEditor({ block, onPatch, preview = null, lang = "ru"
         <div className="mx-picker-t">{tr(sel.kind === "add" ? "mathTests.mask.nextSign" : "mathTests.mask.signWord")}: {tr("mathTests.mask.signHelp")}{relUsed ? tr("mathTests.mask.relUsed") : ""}</div>
         <div className="mx-tiles">
           {["+", "−", "±", "=", "≶", ">", "<"].map((g) => (
-            <button key={g} type="button" className={`mx-tile mx-tile--sign${row?.s === g ? " is-on" : ""}`} disabled={REL.has(g) && relUsed} onClick={() => pickSign(g)}>{g}</button>
+            <button key={g} type="button" className={`mx-tile mx-tile--sign${row?.s === g ? " is-on" : ""}`} disabled={!relAllowed(m, g, at)} onClick={() => pickSign(g)}>{g}</button>
           ))}
           {sel.kind === "sign" && <button type="button" className="mx-tile mx-tile--del" onClick={() => { set(rowsCopy().slice(0, sel.row), m.seeks.filter((s) => s < sel.row)); setSel(null); }}>{tr("mathTests.mask.dropSign")}</button>}
         </div>

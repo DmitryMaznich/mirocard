@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.64.0",
+    "version": "0.65.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -924,6 +924,126 @@
       "label": "Зелёный паровозик",
       "image": "media/green_steam_train.svg",
       "lessonFile": "lessons/green_steam_train.json"
+    },
+    {
+      "id": "three_balloons",
+      "conceptId": "three_balloons",
+      "primary": true,
+      "label": "Три воздушных шарика",
+      "image": "media/three_balloons.svg",
+      "lessonFile": "lessons/three_balloons.json"
+    },
+    {
+      "id": "apples_caterpillar",
+      "conceptId": "apples_caterpillar",
+      "primary": true,
+      "label": "Яблоки и гусеница",
+      "image": "media/apples_caterpillar.svg",
+      "lessonFile": "lessons/apples_caterpillar.json"
+    },
+    {
+      "id": "two_mushrooms",
+      "conceptId": "two_mushrooms",
+      "primary": true,
+      "label": "Два мухомора",
+      "image": "media/two_mushrooms.svg",
+      "lessonFile": "lessons/two_mushrooms.json"
+    },
+    {
+      "id": "three_tulips",
+      "conceptId": "three_tulips",
+      "primary": true,
+      "label": "Три тюльпана",
+      "image": "media/three_tulips.svg",
+      "lessonFile": "lessons/three_tulips.json"
+    },
+    {
+      "id": "watermelon_slices",
+      "conceptId": "watermelon_slices",
+      "primary": true,
+      "label": "Арбуз и долька",
+      "image": "media/watermelon_slices.svg",
+      "lessonFile": "lessons/watermelon_slices.json"
+    },
+    {
+      "id": "ladybird_leaf",
+      "conceptId": "ladybird_leaf",
+      "primary": true,
+      "label": "Божья коровка",
+      "image": "media/ladybird_leaf.svg",
+      "lessonFile": "lessons/ladybird_leaf.json"
+    },
+    {
+      "id": "chick_shell",
+      "conceptId": "chick_shell",
+      "primary": true,
+      "label": "Цыплёнок и скорлупка",
+      "image": "media/chick_shell.svg",
+      "lessonFile": "lessons/chick_shell.json"
+    },
+    {
+      "id": "penguin_ice",
+      "conceptId": "penguin_ice",
+      "primary": true,
+      "label": "Пингвин на льдине",
+      "image": "media/penguin_ice.svg",
+      "lessonFile": "lessons/penguin_ice.json"
+    },
+    {
+      "id": "boat_sun",
+      "conceptId": "boat_sun",
+      "primary": true,
+      "label": "Парусник",
+      "image": "media/boat_sun.svg",
+      "lessonFile": "lessons/boat_sun.json"
+    },
+    {
+      "id": "rocket_stars",
+      "conceptId": "rocket_stars",
+      "primary": true,
+      "label": "Ракета и звёзды",
+      "image": "media/rocket_stars.svg",
+      "lessonFile": "lessons/rocket_stars.json"
+    },
+    {
+      "id": "whale_fountain",
+      "conceptId": "whale_fountain",
+      "primary": true,
+      "label": "Голубой кит",
+      "image": "media/whale_fountain.svg",
+      "lessonFile": "lessons/whale_fountain.json"
+    },
+    {
+      "id": "tractor",
+      "conceptId": "tractor",
+      "primary": true,
+      "label": "Зелёный трактор",
+      "image": "media/tractor.svg",
+      "lessonFile": "lessons/tractor.json"
+    },
+    {
+      "id": "bee_daisy",
+      "conceptId": "bee_daisy",
+      "primary": true,
+      "label": "Пчёлка и ромашка",
+      "image": "media/bee_daisy.svg",
+      "lessonFile": "lessons/bee_daisy.json"
+    },
+    {
+      "id": "butterfly_flowers",
+      "conceptId": "butterfly_flowers",
+      "primary": true,
+      "label": "Бабочка над цветами",
+      "image": "media/butterfly_flowers.svg",
+      "lessonFile": "lessons/butterfly_flowers.json"
+    },
+    {
+      "id": "turtle_flower",
+      "conceptId": "turtle_flower",
+      "primary": true,
+      "label": "Черепашка и цветок",
+      "image": "media/turtle_flower.svg",
+      "lessonFile": "lessons/turtle_flower.json"
     },
     {
       "id": "first_lines:short_line",

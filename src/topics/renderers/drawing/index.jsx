@@ -127,11 +127,12 @@ function Lesson({ card, saved, choices, onChoice, soundEnabled, onSave, onDrawin
     // The component is keyed by card id. Restore only on mount, after SVG is attached.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson, prefix]);
+  const waitingForPencilFinale = lesson.finale?.type === 'pencil-series' && state.finalePlaying;
   // Last step: once the drawing is done, the pencil signs the sheet (title + date) in its emptiest corner.
   useEffect(() => {
-    if (phase !== 'done' || isFigureGrid) return undefined;
+    if (phase !== 'done' || isFigureGrid || waitingForPencilFinale) return undefined;
     return writeSignature(svg.current, lesson.title, { upper: choices.signatureCase === 'upper', reduced: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
-  }, [phase, isFigureGrid, lesson.title, choices.signatureCase]);
+  }, [phase, isFigureGrid, lesson.title, choices.signatureCase, waitingForPencilFinale]);
   useEffect(() => { player.current?.setSpeed(choices.speed); }, [choices.speed]);
   useEffect(() => { player.current?.setSoundEnabled(soundEnabled && choices.pencilSound); }, [soundEnabled, choices.pencilSound]);
   useEffect(() => { player.current?.setEffectsSoundEnabled(soundEnabled); }, [soundEnabled]);

@@ -30,6 +30,29 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
   const occlusionDefs = lesson.steps.some(step => step.paths?.some(item => item.occlusion))
     ? element('defs', { 'data-occlusions': '' }, svg) : null;
   const occludedNodes = [];
+  const paintMasks = [];
+  // Hide only the portion of a crossing line already covered by pencil.
+  function coverLine(node, { d, paintSteps }) {
+    const id = prefix + "-paint-" + paintMasks.length;
+    const mask = element("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 520, height: 520 }, occlusionDefs);
+    element("rect", { width: 520, height: 520, fill: "white" }, mask);
+    node.setAttribute("mask", "url(#"+id+")");
+    for (const number of paintSteps) {
+      const clipId = id + "-" + number;
+      const clip = element("clipPath", { id: clipId }, occlusionDefs);
+      const edge = element("path", { d: "", stroke: "none", fill: "black" }, clip);
+      const shape = paintSteps.length === 1 ? d : steps[number-1].d;
+      element("path", { d: shape, fill: "black", stroke: "none", "fill-rule": "evenodd", "clip-path": "url(#"+clipId+")" }, mask);
+      paintMasks.push({ edge, number });
+    }
+  }
+  function updatePaintMasks(point) {
+    for (const {edge, number} of paintMasks) {
+      if (point && number !== index+1) continue;
+      const height = point ? point.y + .32*point.x - 2 : index >= number ? 700 : 0;
+      edge.setAttribute("d", height ? "M0 0 H520 V"+(height-166.4)+" L0 "+height+"Z" : "");
+    }
+  }
   const labels = (lesson.labels ?? []).map(label => {
     const attrs = Object.fromEntries(Object.entries(drawingLabelAttributes(label)).map(([key, value]) => [svgAttributeName(key), value]));
     const node = element('text', { ...attrs, 'data-label': label.id, visibility: 'hidden' }, captions);
@@ -43,7 +66,19 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
   element("path", { d: "M-1.3 -4 L0 0 L1.3 -4 Z", style: "fill:#514535;stroke:none" }, pencilBody);
   const tip = element("circle", { r: 4, fill: "#749b80", visibility: "hidden" }, svg);
   let finalePlaying = false;
-  const finale = createDrawingFinale(svg, lesson, { onPlayingChange(value) { finalePlaying = value; emit(); } });
+  // Some scenes need the complete background behind a moving character.
+  // Detach its rendered nodes before disposing the temporary player.
+  function temporary(target, data) {
+    return { restore(count) {
+      const painter = createDrawingPlayer(target, { ...data, finale: null }, undefined, prefix + "-scene");
+      painter.restore(count);
+      const nodes = [...target.childNodes];
+      target.replaceChildren();
+      painter.dispose();
+      target.append(...nodes);
+    } };
+  }
+  const finale = createDrawingFinale(svg, lesson, { temporary, onPlayingChange(value) { finalePlaying = value; emit(); } });
   finale.setSoundEnabled(options.effectsSoundEnabled !== false);
   const steps = lesson.steps;
   const sound = options.sound ?? createPencilSound();
@@ -57,6 +92,7 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
       else node.removeAttribute('clip-path');
     }
     for (const { node, afterStep } of labels) node.setAttribute('visibility', index >= afterStep ? 'visible' : 'hidden');
+    if (!busy) updatePaintMasks();
     onChange({ index, busy, paused, finalePlaying });
   };
   const path = (item, step) => {
@@ -70,7 +106,8 @@ export function createDrawingPlayer(svg, lesson, onChange = () => {}, prefix = "
     const part = item.part ?? step?.part;
     if (part) node.dataset.finishPart = part;
     if (step?.actor) node.dataset.finishActor = step.actor;
-    if (item.occlusion && occlusionDefs) {
+    if (item.occlusion?.paintSteps) coverLine(node, item.occlusion);
+    else if (item.occlusion && occlusionDefs) {
       const { d, afterStep } = item.occlusion;
       const clipId = `${prefix}-occlusion-${occludedNodes.length}`;
       const clip = element('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, occlusionDefs);
@@ -157,7 +194,7 @@ function revealRegion(region,distance){
 
   function redraw() {
     finale.stop();
-    occlusionDefs?.replaceChildren(); occludedNodes.length = 0;
+    occlusionDefs?.replaceChildren(); occludedNodes.length = 0; paintMasks.length = 0;
     drawing.replaceChildren(); colors.replaceChildren(); accents.replaceChildren();
     backgroundColors?.replaceChildren(); backgroundDrawing?.replaceChildren();
     for (let i = 0; i < index; i++) {
@@ -219,7 +256,7 @@ function revealRegion(region,distance){
         sound.beginStroke();
         const region = buildRegion(parts[j], regionId(step, index, j)); pencil.setAttribute("visibility", "visible");
         pencil.querySelector("path").style.fill = region.fill;
-        await animate(Math.max(650, Math.min(7000, region.length * .36)) * pace, token, t => { const point = revealRegion(region, region.length*t); if (!paused) sound.move(point.x, point.y, region.cursor); });
+        await animate(Math.max(650, Math.min(7000, region.length * .36)) * pace, token, t => { const point = revealRegion(region, region.length*t); updatePaintMasks(point); if (!paused) sound.move(point.x, point.y, region.cursor); });
       }
     }
     if (token !== version || disposed) return;
