@@ -363,7 +363,7 @@ button.pa-plate { font-family: inherit; font-weight: 800; color: #1f2937; cursor
 .pa-enter--done .pa-enter__shape { filter: drop-shadow(0 4px 0 #15803d); }
 .pa-enter--done .pa-enter__shape path { fill: #22c55e; stroke: #16a34a; }
 @keyframes pa-hint { 50% { box-shadow: 0 4px 0 #2a6b60, 0 0 0 10px rgba(74, 155, 143, 0.22); } }
-/* «Картинка: Нет» — a big speaker in the picture's place */
+/* «Образец: Только звук» (was «Картинка: Нет») — a big speaker in the picture's place */
 .pa-listen {
   width: min(70cqmin, 260px); height: min(70cqmin, 260px); border-radius: 50%;
   border: none; background: #4a9b8f; box-shadow: 0 7px 0 #2a6b60; display: grid; place-items: center; padding: 0;

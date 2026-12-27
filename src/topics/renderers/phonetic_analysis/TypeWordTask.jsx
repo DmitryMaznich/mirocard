@@ -2,7 +2,7 @@
 // the word is typed on a full ЙЦУКЕН keyboard, each letter into the next cell of the sound
 // scheme, left to right. A wrong key shakes and the cell stays empty (nothing to erase);
 // after 2 mistakes on one cell the right key glows (teal — help, not «correct»).
-// «Картинка: Нет» — a big speaker in the picture's place: the word is typed by ear.
+// «Образец: Только звук» — a big speaker in the picture's place: the word is typed by ear.
 // Enter (owner, 2026-12-20): a big key as on a real keyboard — the word counts only once the
 // child presses it. Shaped like an ISO Enter (owner): an upside-down L over the home row and the
 // bottom row, wide on top, narrower below; «Ввод» on top, the arrow below (owner). Pressed too early it shakes (not a mistake); left

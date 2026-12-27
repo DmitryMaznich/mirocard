@@ -132,7 +132,7 @@ function allLettersTasks(words, learned, count) {
 // «mistake»; «С ловушками» — only words with a letter not as heard (`traps`: безударная, оглушение,
 // ЖИ ШИ, Ь, Е Ё Ю Я = two sounds, a silent consonant). «Длина»: 3–4 → 5–6 → 7+ letters, or all.
 // Only words with a recording — the owner wants no speech synthesis here. Words without a
-// picture (`typeOnly`, most of the 2026-12-20 bank) come only with «Картинка: Нет».
+// picture (`typeOnly`, most of the 2026-12-20 bank) come only with «Образец: Только звук».
 export const TYPE_LENGTHS = { short: [3, 4], medium: [5, 6], long: [7, 99], all: [1, 99] };
 function typeWordTasks(words, learned, count, params) {
   const picture = params.picture !== "no";
@@ -147,7 +147,7 @@ function typeWordTasks(words, learned, count, params) {
     const withoutPicture = picture && words.some((w) => w.audio && (traps ? !w.typeable : w.typeable)
       && w.word.length >= min && w.word.length <= max && [...w.word.toUpperCase()].every(known));
     return needMore(withoutPicture
-      ? "Для таких слов картинок пока нет. Поставьте «Картинка: Нет» — слово будет звучать."
+      ? "Для таких слов картинок пока нет. Поставьте «Образец: Только звук» — слово будет звучать."
       : "Нет слов только из выбранных букв. Добавьте буквы или выберите другую длину в «Изменить».");
   }
   return cycle(pool, count).map((w) => {
