@@ -187,6 +187,17 @@ export function buildGeneratedSessionState({
     tasks = generateTasks
       ? generateTasks(mode, topicRecord, activeTextId, sessionParams, activeText)
       : [];
+    // Persist the order with the task so returning to the text never changes the question.
+    if (topicRecord.meta.id === "reading_short_stories" && mode.type === "read_text") {
+      tasks = tasks.map(task => {
+        if (!task.storyQuestions?.length) return task;
+        const search = task.storyQuestions.filter(q => q.kind === "find");
+        if (search.length < 2) return task;
+        const mixed = shuffle([...search]);
+        if (mixed.every((q, i) => q === search[i])) mixed.push(mixed.shift());
+        return { ...task, storyQuestions: [...mixed, ...task.storyQuestions.filter(q => q.kind !== "find")] };
+      });
+    }
   } else if (renderer === "flashcards") {
     const allConcepts = deriveConcepts(topicRecord.cards);
     // These drills do not use parent-selectable picture concepts. Their one
@@ -728,6 +739,16 @@ export function useSessionEngine() {
     };
   }, [activeStudent, sessionParams, topicRecord]);
 
+  // A grammar answer is a subtask, not a request to advance the story.
+  const onStoryForm = useCallback(attempt => {
+    setSessionState(previous => {
+      if (previous?.status !== "task_active" || previous.tasks[previous.taskIndex]?.textId !== attempt.textId) return previous;
+      const state = markSessionAction(previous);
+      return { ...state, statistics: { ...state.statistics,
+        storyForms: [...(state.statistics?.storyForms ?? []), attempt] } };
+    });
+  }, []);
+
   const onSelectStory = useCallback((index) => {
     setSessionState(s => {
       if (s?.status !== "task_active" || !Number.isInteger(index) || index === s.taskIndex) return s;
@@ -948,7 +969,7 @@ export function useSessionEngine() {
     finishCurrentSession,
     onCorrect,
     onPrevious,
-    onSelectStory,
+    onSelectStory, onStoryForm,
     onIncorrect,
     onMistake,
     onStreakReset,
