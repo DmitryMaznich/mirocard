@@ -41,14 +41,25 @@ export function useForms({ task, active, muted, record }) {
 
   useEffect(() => {
     if (!active || muted) audio.current?.pause();
-    return () => { audio.current?.pause(); };
+    return () => {
+      const clip = audio.current;
+      audio.current = null;
+      if (clip) {
+        clip.onerror = null;
+        clip.pause();
+      }
+    };
   }, [active, index, muted]);
 
   function play() {
     if (muted) return;
     audio.current?.pause();
+    setUnavailable(false);
     const clip = new Audio(`/audio/micro-stories/${task.textId}/${item.line + 1}.mp3`);
     audio.current = clip;
+    clip.onerror = () => {
+      if (clip === audio.current) setUnavailable(true);
+    };
     clip.play().catch(error => {
       if (clip === audio.current && error.name !== "AbortError") setUnavailable(true);
     });
@@ -65,6 +76,7 @@ export function useForms({ task, active, muted, record }) {
 
   function reset(next) {
     audio.current?.pause();
+    audio.current = null;
     setIndex(next);
     setTrial(fresh());
     setUnavailable(false);
