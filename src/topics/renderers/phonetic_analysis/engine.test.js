@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateTasks, lottoBoard, distractors, pairedExtras, spreadOut } from "./engine";
+import { generateTasks, lottoBoard, distractors, pairedExtras, spreadOut, shapeAlikes, SHAPE_ALIKES } from "./engine";
 import WORDS_JSON from "../../../../tools/phonetic_analysis/words.json";
 
 const WORDS = WORDS_JSON.words.map((w) => ({ ...w, audio: `audio/${w.id}.mp3` })); // build.mjs adds the recordings
@@ -146,6 +146,24 @@ describe("letter games", () => {
     expect(t.options).toContain(t.letter);
     expect(t.options).toHaveLength(6);
     expect(new Set(t.options).size).toBe(6);
+  });
+
+  it("find letter with the letter shown: lookalikes by shape (Ш → Щ/И/Ц), not by sound (Ж)", () => {
+    expect(SHAPE_ALIKES.Ш).toEqual(expect.arrayContaining(["Щ", "И", "Ц"]));
+    const learned = [..."ШЩИЦЖАОУ"];
+    for (let i = 0; i < 20; i += 1) expect(shapeAlikes("Ш", learned, 3)).toEqual(expect.arrayContaining(["Щ", "И", "Ц"]));
+    const t = generateTasks({ type: "pa_find_letter" }, cards([..."ШЩ"]), 0, { difficulty: "medium" })[0];
+    expect(t.show).toBeUndefined();
+  });
+
+  it("find letter «Только звук»: only letters with a recording, the task says so", () => {
+    const mode = { type: "pa_find_letter", sounds: { Ш: "sounds/ш.mp3", Ж: "sounds/ж.mp3" } };
+    const tasks = generateTasks(mode, cards([..."ШЖЬ"]), 0, { show: "sound", difficulty: "medium" });
+    expect(tasks.length).toBeGreaterThan(0);
+    for (const t of tasks) { expect(t.show).toBe("sound"); expect(["Ш", "Ж"]).toContain(t.letter); expect(t.sound).toBeTruthy(); }
+    const hard = generateTasks(mode, cards([..."ШЖЬ"]), 0, { show: "sound", difficulty: "hard" });
+    for (const t of hard) { expect(t.type).toBe("pa_find_all"); expect(t.show).toBe("sound"); }
+    expect(generateTasks({ type: "pa_find_letter" }, cards([..."ШЖ"]), 0, { show: "sound" })[0].type).toBe("pa_need_more");
   });
 
   it("find letter «Трудно» is the 5×5 field with exactly `total` copies", () => {

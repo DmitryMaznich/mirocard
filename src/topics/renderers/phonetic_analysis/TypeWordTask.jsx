@@ -68,7 +68,7 @@ function useEnterShape(boardRef) {
   return shape;
 }
 
-function Speaker() {
+export function Speaker() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff" />

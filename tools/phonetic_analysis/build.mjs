@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, "..", "..");
-const VERSION = "2.14.1";
+const VERSION = "2.15.0";
 
 // Pictures in a frame / pasted as a small square / with a tiny subject never reach the deck
 // (2026-12-21); --skip-picture-check only to build while a reshoot is pending.
@@ -54,10 +54,10 @@ const mode = (id, title, methodology, extra = {}) => ({
   ui: { title, ...(iconOf(id) ? { icon: iconOf(id) } : {}) }, methodology, params: {}, ...extra,
 });
 const withWords = { words };
-// Letter sounds for «Где звук?» (sounds/<letter>.mp3). Vowels are cut from the
-// «Диктант» clips (lo_<letter>.mp3 «Строчная а» → «а», owner 2026-11-18);
-// consonants wait for the owner's own recording — synthesis says the letter's
-// name or adds a vowel. A letter without a file: only the word is voiced.
+// Letter sounds (sounds/<letter>.mp3) for «Где звук?», «Найди букву» (incl. «Только звук») and
+// «Что пропало?»: the owner's own recording, 2026-12-27, all 31 letters (sound-review/own,
+// cut by sound-review/own/cut.py; dictation cuts and generated takes were rejected).
+// A letter without a file: only the word is voiced.
 // Syllable voice (syllables/<слог>.mp3, generate-syllables.mjs) for «Найди букву» and «Что пропало?».
 const syllableSounds = Object.fromEntries(allSyllables()
   .map((S) => [S, `syllables/${S.toLowerCase()}.mp3`]).filter(([, f]) => existsSync(join(DIR, f))));
@@ -94,11 +94,12 @@ const topic = {
   cards,
   modes: [
     mode("pa_find_letter", "1. Найди букву", {
-      summary: "Буква или слог показаны — найти такие же: среди 3, среди 6 или все на поле.",
-      text: "«Что искать»: буквы или слоги (слоги собираются сами из пройденных букв: согласная + гласная — МА, МО, СУ…). Сверху образец, он звучит (нажать — ещё раз). «Легко» — найти среди 3 непохожих. «Средне» — среди 6, есть похожие: для букв — по звучанию и написанию, для слогов — перевёртыш (АМ), та же согласная (МО), та же гласная (НА). «Трудно» — поле, найти все такие; кружки сверху показывают, сколько осталось. Неверная карточка вздрагивает и бледнеет, верная зеленеет.",
-      goal: "Узнавать пройденные буквы и слоги целиком, различать похожие.",
+      summary: "Буква или слог показаны (или только звучат) — найти такие же: среди 3, среди 6 или все на поле.",
+      text: "«Что искать»: буквы или слоги (слоги собираются сами из пройденных букв: согласная + гласная — МА, МО, СУ…). «Образец»: «Буква и звук» — сверху буква, она звучит (нажать — ещё раз), ребёнок находит такую же глазами; «Только звук» — сверху только кнопка со звуком, букву надо найти на слух (после неверного нажатия звук повторяется). «Легко» — найти среди 3 непохожих. «Средне» — среди 6, есть похожие: когда буква показана — похожие по написанию (Ш — Щ, П — Н), когда только звучит — по звучанию (Ш — Ж, Б — П); для слогов — перевёртыш (АМ), та же согласная (МО), та же гласная (НА). «Трудно» — поле, найти все такие; кружки сверху показывают, сколько осталось. Неверная карточка вздрагивает и бледнеет, верная зеленеет.",
+      goal: "Узнавать пройденные буквы и слоги целиком и по звуку, различать похожие.",
+      tips: ["Сначала «Буква и звук», потом «Только звук» на «Легко»: на слух найти букву труднее, чем глазами."],
       duration: "2–3 минуты",
-    }, { sounds, syllableSounds, params: { unit: UNIT("Что искать"), difficulty: { type: "enum", label: { ru: "Сложность" }, values: ["easy", "medium", "hard"], labels: { ru: { easy: "Легко", medium: "Средне", hard: "Трудно" } }, default: "easy" } } }),
+    }, { sounds, syllableSounds, params: { unit: UNIT("Что искать"), show: { type: "enum", label: { ru: "Образец" }, values: ["letter", "sound"], labels: { ru: { letter: "Буква и звук", sound: "Только звук" } }, default: "letter" }, difficulty: { type: "enum", label: { ru: "Сложность" }, values: ["easy", "medium", "hard"], labels: { ru: { easy: "Легко", medium: "Средне", hard: "Трудно" } }, default: "easy" } } }),
     mode("pa_where", "2. Где звук?", {
       summary: "Нажать на клетку, где в слове звук.",
       text: "Сначала звучит звук, потом слово (нажать на букву в вопросе — звук ещё раз, на картинку — слово). Под картинкой клетка на каждый звук слова, все открыты; ребёнок нажимает на клетку, где звук, — там появляется фишка. «Где может быть звук» — включите места: начало, середина, конец (можно несколько); задания делятся между ними поровну. Начинают с начала, потом конец, середина — последней. После ответа в клетках появляется слово: видно, где эта буква. Ошибка — палец показывает, где звук, ребёнок нажимает ещё раз.",

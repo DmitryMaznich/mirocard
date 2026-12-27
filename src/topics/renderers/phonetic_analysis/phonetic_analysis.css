@@ -372,6 +372,9 @@ button.pa-plate { font-family: inherit; font-weight: 800; color: #1f2937; cursor
 }
 .pa-listen:active { transform: translateY(7px); box-shadow: none; }
 .pa-listen svg { width: 52%; height: 52%; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* «Найди букву», «Образец: Только звук» — the speaker in the letter plate's place */
+.pa-listen--sample { width: clamp(100px, 24vmin, 200px); height: clamp(100px, 24vmin, 200px); flex: none; }
+.pa-listen--small { width: clamp(72px, 16vmin, 120px); height: clamp(72px, 16vmin, 120px); }
 .pa-listen--playing { box-shadow: 0 7px 0 #2a6b60, 0 0 0 12px rgba(74, 155, 143, 0.22), 0 0 0 26px rgba(74, 155, 143, 0.1); }
 
 /* --- 7. «Какую букву пишем?» (VoicePairTask) ---

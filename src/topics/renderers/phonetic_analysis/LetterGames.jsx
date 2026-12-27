@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { wait } from "./voice";
+import { Speaker } from "./TypeWordTask";
 
 // The shown letter or syllable is voiced when the task appears and on a tap
 // (task.sound — the deck's recording; a letter or syllable without one is silent).
@@ -9,6 +10,14 @@ function useUnitVoice(task, topicId, playTopicFile) {
   return say;
 }
 const wide = (text) => (text?.length > 1 ? " pa-syl" : "");
+// The sample on top: the letter itself, or with «Образец: Только звук» a speaker (task.show).
+function Sample({ task, say, big }) {
+  if (task.show === "sound") {
+    return <button type="button" className={`pa-listen pa-listen--sample${big ? "" : " pa-listen--small"}`} aria-label="Послушать ещё раз"
+      onClick={(e) => { e.stopPropagation(); say(); }}><Speaker /></button>;
+  }
+  return <button type="button" className={`pa-plate${big ? " pa-plate--big" : ""}${wide(task.letter)}`} onClick={(e) => { e.stopPropagation(); say(); }}>{task.letter}</button>;
+}
 
 // «Найди букву»: the letter is shown, find it among 3 or 6. A wrong tap shakes
 // and fades; the right one turns green.
@@ -31,11 +40,12 @@ export function FindLetterTask({ task, topicId, playTopicFile, onCorrect, onStre
     setShake(i);
     setFaded((prev) => new Set(prev).add(i));
     window.setTimeout(() => setShake(null), 450);
+    if (task.show === "sound") window.setTimeout(say, 550); // by ear: hear it again after a miss
   }
   return (
     <div className="session-body pa-stage">
-      <div className="pa-prompt">{task.letter.length > 1 ? "Найди слог" : "Найди букву"}</div>
-      <button type="button" className={`pa-plate pa-plate--big${wide(task.letter)}`} onClick={(e) => { e.stopPropagation(); say(); }}>{task.letter}</button>
+      <div className="pa-prompt">{task.show === "sound" ? (task.letter.length > 1 ? "Послушай и найди слог" : "Послушай и найди букву") : task.letter.length > 1 ? "Найди слог" : "Найди букву"}</div>
+      <Sample task={task} say={say} big />
       <div className={`pa-options pa-options--${task.options.length > 4 ? 3 : task.options.length}`}>
         {task.options.map((l, i) => (
           <button
@@ -76,7 +86,7 @@ export function FindAllTask({ task, topicId, playTopicFile, onCorrect, onStreakR
   }
   return (
     <div className="session-body pa-stage">
-      <button type="button" className={`pa-plate${wide(task.letter)}`} onClick={(e) => { e.stopPropagation(); say(); }}>{task.letter}</button>
+      <Sample task={task} say={say} />
       <div className="pa-counter">
         {Array.from({ length: task.total }, (_, i) => <i key={i} className={i < found.size ? "on" : ""} />)}
       </div>

@@ -221,10 +221,30 @@ function unitsOf(learned, unit, voiced) {
 }
 const NEED_SYLLABLES = "Для слогов нужна хотя бы одна согласная и одна гласная. Добавьте буквы в «Изменить».";
 
-// Wrong options close to the target: for a letter — easily confused letters, for a
-// syllable — its reversal, the same consonant or the same vowel (lookalikeSyllables).
-function lookalikes(target, learned, count) {
-  return target.length > 1 ? lookalikeSyllables(target, learned, count) : distractors(target, learned, count);
+// Capitals alike in print (as on the tiles). «Найди букву» with the letter shown is a match
+// by eye, so its lookalikes are by shape (Ш–Щ, П–Н); with «Только звук» — by sound (Ш–Ж,
+// Б–П: distractors). Owner, 2026-12-25: Ж next to Ш is no trap for the eye.
+export const SHAPE_ALIKES = {
+  А: ["Д", "Л", "Я"], Б: ["В", "Ь", "Р"], В: ["Б", "З", "Р"], Г: ["Т", "П", "Е"], Д: ["Л", "А"],
+  Е: ["Ё", "Э", "Г"], Ё: ["Е"], Ж: ["Х", "К"], З: ["Э", "В", "Е"], И: ["Й", "Н", "П"], Й: ["И"],
+  К: ["Ж", "Х", "Н"], Л: ["Д", "А", "П"], М: ["Л", "Н", "А"], Н: ["П", "И"], О: ["С", "Ю"],
+  П: ["Н", "И", "Л", "Г"], Р: ["Ь", "В", "Б", "Я"], С: ["О", "Э", "Е"], Т: ["Г", "П"], У: ["Ч", "Х"],
+  Ф: ["О", "Ж", "Ю"], Х: ["Ж", "К", "У"], Ц: ["Щ", "Ш"], Ч: ["У", "Ц"], Ш: ["Щ", "И", "Ц"],
+  Щ: ["Ш", "Ц"], Ь: ["Ъ", "Б", "Р"], Ъ: ["Ь", "Б"], Ы: ["Ь"], Э: ["З", "С", "Е"], Ю: ["О", "Ы", "Я"],
+  Я: ["Ю", "Р", "А"],
+};
+export function shapeAlikes(target, learned, count) {
+  const out = [];
+  const add = (l) => { if (l && l !== target && !out.includes(l) && out.length < count) out.push(l); };
+  shuffle(SHAPE_ALIKES[target] ?? []).filter((l) => learned.includes(l)).forEach(add);
+  shuffle(learned).forEach(add);
+  return out;
+}
+// Wrong options close to the target: for a letter — alike in shape (the letter is shown) or in
+// sound («Только звук»), for a syllable — its reversal, the same consonant or the same vowel.
+function lookalikes(target, learned, count, show) {
+  if (target.length > 1) return lookalikeSyllables(target, learned, count);
+  return show === "sound" ? distractors(target, learned, count) : shapeAlikes(target, learned, count);
 }
 // Wrong options unlike the target («Легко»): for a syllable, no shared letter.
 function unlike(target, units, count) {
@@ -237,24 +257,30 @@ function unlike(target, units, count) {
 // «Найди букву»: the letter (or syllable) is shown, find it — «Легко» among 3 unlike,
 // «Средне» among 6 with lookalikes, «Трудно» every copy on a field (the former mode
 // «Найди все», merged in as a level by the owner, 2026-11-18).
-function findLetterTasks(learned, count, difficulty, unit, voiced) {
-  const units = unitsOf(learned, unit, voiced);
+// «Образец: Только звук» (owner, 2026-12-25): no letter on top, only its sound — find the letter
+// by ear. Only units with a recording (the owner's own, tools/phonetic_analysis/sounds).
+const NEED_SOUNDS = "Для «Только звук» нужны буквы со звуком — Ъ и Ь звука не имеют. Добавьте буквы в «Изменить».";
+function findLetterTasks(learned, count, difficulty, unit, voiced, show, hasVoice) {
+  let units = unitsOf(learned, unit, voiced);
   if (!units.length) return needMore(NEED_SYLLABLES);
-  if (difficulty === "hard") return findAllTasks(units, learned, count);
+  const bySound = show === "sound";
+  if (bySound) { units = units.filter(hasVoice); if (!units.length) return needMore(NEED_SOUNDS); }
+  const extra = bySound ? { show: "sound" } : {};
+  if (difficulty === "hard") return findAllTasks(units, learned, count, show).map((t) => ({ ...t, ...extra }));
   const medium = difficulty === "medium";
   return cycle(units, count).map((L) => ({
-    type: "pa_find_letter", conceptId: L, letter: L,
-    options: shuffle([L, ...(medium ? lookalikes(L, learned, 5) : unlike(L, units, 2))]),
+    type: "pa_find_letter", conceptId: L, letter: L, ...extra,
+    options: shuffle([L, ...(medium ? lookalikes(L, learned, 5, show) : unlike(L, units, 2))]),
   }));
 }
 
 // «Найди все»: a field (5×5 letters, 4×4 syllables), find every copy.
-function findAllTasks(units, learned, count) {
+function findAllTasks(units, learned, count, show) {
   return cycle(units, Math.min(count, 15)).map((L) => {
     const syllable = L.length > 1;
     const size = syllable ? 16 : 25;
     const n = (syllable ? 3 : 4) + Math.floor(Math.random() * 2);
-    const others = lookalikes(L, learned, 4);
+    const others = lookalikes(L, learned, 4, show);
     const field = shuffle([...Array(n).fill(L), ...Array.from({ length: size - n }, (_, i) => others[i % others.length])]);
     return { type: "pa_find_all", conceptId: L, letter: L, field, total: n, cols: syllable ? 4 : 5 };
   });
@@ -336,7 +362,8 @@ export function generateTasks(mode, cards, _sessionSize, params = {}) {
   // A letter's or a syllable's recording (mode.sounds / mode.syllableSounds: text → file).
   const voiceOf = (u) => (u?.length > 1 ? mode?.syllableSounds?.[u] : mode?.sounds?.[u]);
   const voiced = new Set(Object.keys(mode?.syllableSounds ?? {}));
-  const tasks = build(mode?.type, words, learned, count, params, voiced).map((t) => {
+  const hasVoice = (u) => !!voiceOf(u);
+  const tasks = build(mode?.type, words, learned, count, params, voiced, hasVoice).map((t) => {
     if (t.kind === "chip" || t.type === "pa_find_letter" || t.type === "pa_find_all") return voiceOf(t.letter) ? { ...t, sound: voiceOf(t.letter) } : t;
     if (t.type === "pa_missing") return { ...t, sounds: Object.fromEntries([...t.row, ...t.options].map((u) => [u, voiceOf(u)]).filter(([, f]) => f)) };
     return t;
@@ -345,7 +372,7 @@ export function generateTasks(mode, cards, _sessionSize, params = {}) {
   return tasks.map((t, i) => ({ ...t, taskId: `${t.type}_${run}_${i}` }));
 }
 
-function build(type, words, learned, count, params, voiced) {
+function build(type, words, learned, count, params, voiced, hasVoice) {
   switch (type) {
     // «Где звук?» (owner, 2026-11-18): one mode, the place set before the lesson.
     case "pa_where":
@@ -357,7 +384,7 @@ function build(type, words, learned, count, params, voiced) {
       return params.scope === "word" ? allLettersTasks(words, learned, count) : lastLetterTasks(words, learned, count);
     case "pa_type_word": return typeWordTasks(words, learned, count, params);
     case "pa_lotto": return lottoTasks(words, learned, params.direction, params.by === "last" ? "last" : "first");
-    case "pa_find_letter": return findLetterTasks(learned, count, params.difficulty, params.unit, voiced);
+    case "pa_find_letter": return findLetterTasks(learned, count, params.difficulty, params.unit, voiced, params.show, hasVoice);
     case "pa_missing": return missingTasks(learned, count, params.difficulty, params.unit, voiced);
     case "pa_find_all": return findAllTasks(learned, learned, count);
     case "pa_voice_pair": return voicePairTasks(words, count, params);
