@@ -1,10 +1,8 @@
-// Some installed decks use the same story ID for a different text.
-import captions from "./sentenceCaptions.json";
-
+// Older decks have just the two quiz pictures. Keep their original spread.
 export function illustratedSentences(text) {
   if (text?.storyStage !== "micro" || !text.sentenceLayout) return null;
-  const expected = captions[text.id];
-  const lines = text.lines;
-  return Array.isArray(expected) && lines?.length === expected.length &&
-    lines.every((line, i) => line.text === expected[i]) ? lines : null;
+  const { lines, sentenceImages } = text;
+  if (!lines?.length || sentenceImages?.length !== lines.length) return null;
+  return sentenceImages.every((frame, i) => frame?.file && frame.alt === lines[i].text)
+    ? sentenceImages : null;
 }

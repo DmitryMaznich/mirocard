@@ -4,7 +4,7 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { applyReleaseTopicCopy, RELEASE_TOPIC_COPY } from "../src/topics/releaseTopicCopy.js";
 
-const version = "2.0.7";
+const version = "2.0.8";
 const appVersion = JSON.parse(await readFile("package.json", "utf8")).version;
 const source = JSON.parse(await readFile("content/reading_short_stories/micro/stories.json", "utf8"));
 const illustrationTemplate = JSON.parse(await readFile("docs/design/reading-sheet-illustrations.template.json", "utf8"));
@@ -26,7 +26,7 @@ const stripSyllables = (value) => value.replace(/(\p{L})-(?=\p{L})/gu, "$1");
 const zip = await JSZip.loadAsync(await readFile("test-fixtures/decks/reading_short_stories_v1.6.4.zip"));
 const previous = JSON.parse(await zip.file("topic.json").async("string"));
 const legacyQuestions = await zip.file("questions.txt").async("string");
-const previousMicroZip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.6.zip"));
+const previousMicroZip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.7.zip"));
 const previousMicroManifest = JSON.parse(await previousMicroZip.file("topic.json").async("string"));
 // `?` plain search, `??` comprehension (answer still tapped in the text),
 // `*` unscored talking point for the adult — see storyQuiz.js.
@@ -71,7 +71,30 @@ for (const story of source) {
     const frameSpec = illustration.frames?.[index] ?? (story.id === "micro_ball" ? illustrationTemplate.frames[index] : illustrationTemplate.default_frame);
     images.push({ file, alt: story.frames[index], crop: frameCrop(half, height, frameSpec) });
   }
+  // The original pair still serves quizzes and word forms. Reuse those
+  // files and their framing when they also illustrate a sentence.
+  const sentenceImages = [];
+  if (new Set(story.originalFrameLines).size !== images.length || !story.originalFrameLines.every(n => Number.isInteger(n) && n > 0 && n <= story.lines.length)) {
+    throw new Error(`Invalid original frame mapping for ${story.id}`);
+  }
+  for (const [index, syllables] of story.lines.entries()) {
+    const number = index + 1;
+    const original = story.originalFrameLines.indexOf(number);
+    const alt = stripSyllables(syllables);
+    if (original >= 0) {
+      sentenceImages.push({ ...images[original], alt });
+      continue;
+    }
+    const filename = `${story.id}_line_${number}.webp`;
+    const file = `media/micro/${filename}`;
+    const bytes = await readFile(`content/reading_short_stories/micro/frames/${filename}`);
+    const { width, height } = await sharp(bytes).metadata();
+    if (width !== height || width < 480) throw new Error(`Invalid frame: ${file}`);
+    zip.file(file, bytes);
+    sentenceImages.push({ file, alt });
+  }
   microStories.push({
+    sentenceImages,
     id: story.id, kind: "story", title: { ru: story.title },
     storyStage: "micro", level: 1, microLevel: story.level, character: story.character,
     sentenceLayout: true, minimumFindQuestions: 5,
@@ -168,7 +191,7 @@ zip.file("topic.json", `${JSON.stringify(manifest, null, 2)}\n`);
 zip.file("questions.txt", questions);
 zip.file("micro-sources.json", JSON.stringify({
   text: "Original educational drafts prepared for this project; see content/reading_short_stories/micro/stories.json.",
-  illustrations: "Generated for this project with OpenAI image_gen. Five diptychs revised on 2026-11-03: cat water, puddle, watering can, kitten, ball throwing. Pencil story corrected on 2026-11-04: house drawing in both scenes is upright from Petya's viewpoint. No third-party storybook illustrations used.",
+  illustrations: "Generated for this project with OpenAI image_gen. Five diptychs revised on 2026-11-03: cat water, puddle, watering can, kitten, ball throwing. Pencil story corrected on 2026-11-04: house drawing in both scenes is upright from Petya's viewpoint. Additional sentence frames generated from the original pair for each story. No third-party storybook illustrations used.",
   sourceNotes: "Separate character reference, prompts and original two-panel images are retained in scripts/assets/reading_short_stories/micro/.",
 }, null, 2));
 const filename = `reading_short_stories_v${version}.zip`;

@@ -1,6 +1,7 @@
 [
   {
     "id": "micro_book",
+    "originalFrameLines": [3, 5],
     "title": "Книга на полке",
     "character": "Аня",
     "level": 1,
@@ -96,6 +97,7 @@
   },
   {
     "id": "micro_hands",
+    "originalFrameLines": [1, 4],
     "title": "Мокрые руки",
     "character": "Оля",
     "level": 1,
@@ -193,6 +195,7 @@
   },
   {
     "id": "micro_red_pencil",
+    "originalFrameLines": [3, 5],
     "title": "Котёнок",
     "character": "Аня",
     "level": 1,
@@ -301,6 +304,7 @@
   },
   {
     "id": "micro_ball",
+    "originalFrameLines": [2, 3],
     "title": "Мяч под стулом",
     "character": "Вова",
     "level": 2,
@@ -398,6 +402,7 @@
   },
   {
     "id": "micro_tower",
+    "originalFrameLines": [3, 5],
     "title": "Башня упала",
     "character": "Петя",
     "level": 2,
@@ -494,6 +499,7 @@
   },
   {
     "id": "micro_water",
+    "originalFrameLines": [2, 3],
     "title": "Пролитая вода",
     "character": "Аня",
     "level": 2,
@@ -601,6 +607,7 @@
   },
   {
     "id": "micro_pencil",
+    "originalFrameLines": [2, 5],
     "title": "Сломанный карандаш",
     "character": "Петя",
     "level": 2,
@@ -707,6 +714,7 @@
   },
   {
     "id": "micro_boots",
+    "originalFrameLines": [2, 5],
     "title": "Грязные сапоги",
     "character": "Вова",
     "level": 2,
@@ -814,6 +822,7 @@
   },
   {
     "id": "micro_puddle",
+    "originalFrameLines": [3, 4],
     "title": "Лужа на дорожке",
     "character": "Вова",
     "level": 2,
@@ -910,6 +919,7 @@
   },
   {
     "id": "micro_watering",
+    "originalFrameLines": [3, 4],
     "title": "Пустая лейка",
     "character": "Аня",
     "level": 2,
@@ -1005,6 +1015,7 @@
   },
   {
     "id": "micro_cat",
+    "originalFrameLines": [3, 5],
     "title": "Вода для кота",
     "character": "Петя",
     "level": 2,
@@ -1103,6 +1114,7 @@
   },
   {
     "id": "micro_pass",
+    "originalFrameLines": [2, 5],
     "title": "Игра с папой",
     "character": "Вова",
     "level": 3,
@@ -1198,6 +1210,7 @@
   },
   {
     "id": "micro_cookies",
+    "originalFrameLines": [2, 4],
     "title": "Печенье для бабушки",
     "character": "Петя",
     "level": 3,
@@ -1305,6 +1318,7 @@
   },
   {
     "id": "micro_napkin",
+    "originalFrameLines": [4, 5],
     "title": "Салфетка для папы",
     "character": "Оля",
     "level": 3,
@@ -1401,6 +1415,7 @@
   },
   {
     "id": "micro_bag",
+    "originalFrameLines": [3, 5],
     "title": "Оля помогает маме",
     "character": "Оля",
     "level": 3,
@@ -1509,6 +1524,7 @@
   },
   {
     "id": "micro_alina_doll",
+    "originalFrameLines": [2, 5],
     "title": "Кукла Алины",
     "character": "Алина",
     "level": 3,

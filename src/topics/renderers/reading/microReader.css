@@ -269,7 +269,7 @@
   background: var(--msr-paper-2); color: var(--msr-ink);
   padding: 8px 12px; font: inherit; font-size: 15px; cursor: pointer;
 }
-.msr-scene { display: block; width: min(100%, 150cqh); border-radius: 20px; }
+.msr-spread--sentences .msr-frame .story-frame { width: min(100cqw, 100cqh); }
 .msr-spread--sentences button.msr-line {
   background: transparent; padding: 3px 4px; border: none; font-family: inherit;
   color: inherit; text-align: left; transition: none;

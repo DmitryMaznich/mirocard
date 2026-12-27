@@ -1611,15 +1611,15 @@
         "ru": "Чтение: Короткие рассказы",
         "en": "Reading: Short Stories"
       },
-      "version": "2.0.7",
+      "version": "2.0.8",
       "renderer": "reading",
       "sources": [
-        "public/decks/reading_short_stories_v2.0.7.zip",
+        "public/decks/reading_short_stories_v2.0.8.zip",
         "src/topics/renderers/reading"
       ],
       "bundle": {
-        "version": "2.0.7",
-        "url": "./decks/reading_short_stories_v2.0.7.zip",
+        "version": "2.0.8",
+        "url": "./decks/reading_short_stories_v2.0.8.zip",
         "title": {
           "ru": "Чтение: Короткие рассказы",
           "en": "Reading: Short Stories"
@@ -1632,7 +1632,7 @@
       "builtin": false,
       "catalogEntry": {
         "id": "reading_short_stories",
-        "version": "2.0.7",
+        "version": "2.0.8",
         "title": {
           "ru": "Чтение: Короткие рассказы",
           "en": "Reading: Short Stories"
@@ -1641,7 +1641,7 @@
           "ru": "Короткие иллюстрированные рассказы по 4–5 предложений. В чтении ребёнок отвечает на вопросы о событиях. В тренировке форм он выбирает слово для предложения по знакомому кадру. Прежние рассказы подлиннее доступны отдельно.",
           "en": "Short illustrated stories with comprehension questions and picture-supported word-form practice."
         },
-        "url": "./decks/reading_short_stories_v2.0.7.zip",
+        "url": "./decks/reading_short_stories_v2.0.8.zip",
         "status": "release",
         "access": "paid",
         "materialLanguages": [

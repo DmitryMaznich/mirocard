@@ -5,7 +5,6 @@ import { getTopicTitle } from "@/shared/utils/format";
 import { generateTasks } from "./engine";
 import { StoryFrame, StoryPictures } from "./StoryPictures";
 import { getLineText, storyQuizSearchHint, StoryQuizTargetText, useStoryQuizChoice } from "./storyQuizText";
-import SentencePicture from "./SentencePicture";
 import "./microReader.css";
 
 /*
@@ -232,7 +231,7 @@ export default function MicroStoryReader({ sentences, picturesVisible = true, on
       {tools}
       <div className={sentences ? "msr-spread msr-spread--sentences" + (picturesVisible ? "" : " msr-spread--plain") : "msr-spread"}>
         {sentences && picturesVisible && <div className="msr-frame">
-          <SentencePicture storyId={text.id} index={activeLine ?? 0} label={getLineText(lines[activeLine ?? 0])} />
+          <StoryFrame key={activeLine ?? 0} topicId={topicId} frame={sentences[activeLine ?? 0]} />
         </div>}
         {!sentences && frames.length > 0 && <div className="msr-frame">
           <StoryFrame key={frames[shownFrame].file} topicId={topicId} frame={frames[shownFrame]} />

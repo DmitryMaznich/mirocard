@@ -10,7 +10,7 @@ import { illustratedSentences } from "./illustratedSentences";
 import { useAppStore } from "@/core/store";
 
 vi.mock("@/shared/hooks/useTopicFile", () => ({ useTopicFile: (_topic, path) => path ? `/preview/${path}` : null }));
-const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.7.zip"));
+const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.8.zip"));
 const topic = JSON.parse(await zip.file("topic.json").async("string"));
 const micro = topic.texts.filter((story) => story.storyStage === "micro");
 const findTasks = generateTasks({ type: "story_quiz" }, topic, micro[0].id, {});
@@ -302,9 +302,9 @@ describe("questions inside the micro-story reader", () => {
       const h = mount(task);
       try {
         // One big frame on the reading spread; no pictures during questions.
-        expect(h.container.querySelectorAll(".msr-scene")).toHaveLength(1);
+        expect(h.container.querySelectorAll(".msr-frame img")).toHaveLength(1);
         click(h.container, "Вопросы");
-        expect(h.container.querySelectorAll("img, .msr-scene")).toHaveLength(0);
+        expect(h.container.querySelectorAll("img")).toHaveLength(0);
         const questions = task.storyQuestions.filter((q) => q.kind !== "discuss");
         expect(questions.length).toBeGreaterThanOrEqual(7);
         const found = [];
@@ -398,13 +398,15 @@ describe("questions inside the micro-story reader", () => {
     try {
       const lines = [...h.container.querySelectorAll("button.msr-line")];
       expect(lines.map(line => line.textContent).join(" ")).toBe(text.lines.map(line => line.text).join(" "));
-      const scene = () => h.container.querySelector(".msr-scene");
+      const scene = () => h.container.querySelector(".msr-frame img");
       const pictures = new Set();
       for (const line of lines) {
         act(() => line.click());
         expect(line.getAttribute("aria-pressed")).toBe("true");
-        expect(scene().getAttribute("aria-label")).toBe(line.textContent);
-        pictures.add(scene().innerHTML);
+        expect(scene().getAttribute("alt")).toBe(line.textContent);
+        const file = scene().getAttribute("src").replace("/preview/", "");
+        expect(zip.file(file), file).not.toBeNull();
+        pictures.add(file);
       }
       expect(pictures.size).toBe(lines.length);
       click(h.container, "Без картинок");
@@ -412,7 +414,7 @@ describe("questions inside the micro-story reader", () => {
       act(() => lines[0].click());
       expect(scene()).toBeNull();
       click(h.container, "С картинками");
-      expect(scene().getAttribute("aria-label")).toBe(lines[0].textContent);
+      expect(scene().getAttribute("alt")).toBe(lines[0].textContent);
     } finally { h.close(); }
   });
 
@@ -427,10 +429,10 @@ describe("questions inside the micro-story reader", () => {
       act(() => container.querySelectorAll(".msr-line")[2].click());
       click(container, "Без картинок");
       render(readTasks[0]);
-      expect(container.querySelector(".msr-scene")).toBeNull();
+      expect(container.querySelector(".msr-frame img")).toBeNull();
       click(container, "С картинками");
       expect(container.querySelector(".msr-line.is-now").textContent).toBe(micro[0].lines[0].syllableText);
-      expect(container.querySelector(".msr-scene").getAttribute("aria-label")).toBe(micro[0].lines[0].text);
+      expect(container.querySelector(".msr-frame img").getAttribute("alt")).toBe(micro[0].lines[0].text);
     } finally { act(() => root.unmount()); }
   });
 
