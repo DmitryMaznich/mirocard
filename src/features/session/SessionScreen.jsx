@@ -410,11 +410,11 @@ export default function SessionScreen() {
               <path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/>
             </svg>
           </button>
-          <select aria-label="Рассказ" value={taskIndex} onChange={event => onSelectStory(Number(event.target.value))}>
+          <select aria-label={t("session.storyPicker")} value={taskIndex} onChange={event => onSelectStory(Number(event.target.value))}>
             {tasks.map(({ text }, index) => <option key={text.id} value={index}>{index + 1}. {getTopicTitle(text.title)}</option>)}
           </select>
           <button type="button" className="msr-style" onClick={() => setStoryStyle(readingStyle === "syllables" ? "normal" : "syllables")}>
-            {readingStyle === "syllables" ? "Словами" : "По слогам"}
+            {readingStyle === "syllables" ? t("session.readByWords") : t("session.readBySyllables")}
           </button>
           <button type="button" onClick={openSessionExitPrompt} aria-label={t("session.finish")}>✕</button>
         </header>
