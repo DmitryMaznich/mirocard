@@ -77,14 +77,22 @@ function createSmallLayout({columns,rows,distance,maxDistance=distance,minMispla
   return {start:sample(candidates,random),missingColumn,palette};
 }
 
-export function createParking(level='first',random=Math.random,playMode='solo') {
+// A ready car park for a prize earned earlier: only the bell is left.
+function solvedLayout(layout,columns,rows) {
+  const blank=(rows-1)*columns+layout.missingColumn;
+  const start=Array.from({length:columns*rows},(_,i)=>i===blank?'_':String(i%columns)).join('');
+  return {...layout,start,...(layout.route&&{route:[]})};
+}
+
+export function createParking(level='first',random=Math.random,playMode='solo',solved=false) {
   const selected=Object.hasOwn(PARKING_LEVELS,level)?level:'first';
   const rules=PARKING_LEVELS[selected];
   const {columns,rows}=rules;
-  const {start,...layout}=selected==='expert'?createExpertLayout(random):createSmallLayout(rules,random);
+  const made=selected==='expert'?createExpertLayout(random):createSmallLayout(rules,random);
+  const {start,...layout}=solved?solvedLayout(made,columns,rows):made;
   const counts=Array(columns).fill(0);
   const board=start.split('').map(color=>color==='_'?null:{color:Number(color),id:`car-${color}-${counts[Number(color)]++}`});
-  return {level:selected,playMode:playMode==='together'?'together':'solo',columns,rows,...layout,palette:[...layout.palette],board,turn:0,phase:'playing',moves:0};
+  return {level:selected,playMode:playMode==='together'?'together':'solo',columns,rows,...layout,palette:[...layout.palette],board,turn:0,phase:solved?'ready':'playing',moves:0};
 }
 export function parkingCanMove(state,index) {
   return Number.isInteger(index)&&index>=0&&index<state.board.length&&state.board[index]!==null&&parkingNeighbors(state.board.indexOf(null),state.columns,state.rows).includes(index);

@@ -1,7 +1,8 @@
 import {test,expect} from '@playwright/test';
-async function start(page,{level='Первый успех',partner='Папа',animated=false,together=false}={}){
+async function start(page,{level='Первый успех',partner='Папа',animated=false,together=false,boards=1,query=''}={}){
   await page.emulateMedia({reducedMotion:animated?'no-preference':'reduce'});
-  await page.goto('/tests/responsive/games.html');
+  await page.goto('/tests/responsive/games.html'+query);
+  if(boards)await page.evaluate(goal=>localStorage.setItem('games:prize:race-kid',JSON.stringify({tracks:Object.fromEntries(['first','practice','big','expert'].map(level=>['parking:'+level,{goal}]))})),boards);
   await page.getByRole('button',{name:/Парковка/}).click();
   if(together){
     await page.getByRole('radio',{name:/^Вместе/}).click();
@@ -244,4 +245,63 @@ test('expert 4 × 4 fits the tablet and small phone and can be solved with hints
     new DOMMatrix(getComputedStyle(element).transform).d<.15))).toBe(true);
   await expect(board).toHaveAttribute('data-phase','finished');
   await expect(page.locator('.reward-modal__title')).toHaveText('Парковка готова!');
+});
+
+test('the adult sets how many boards earn a video and the child sees the track',async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await start(page,{boards:0});
+  const track=done=>page.getByRole('img',{name:`До видео собрано полей: ${done} из 10`,exact:true});
+  const bell=page.getByRole('button',{name:'Колокольчик — парковка готова',exact:true});
+  await expect(track(0)).toBeVisible();
+  await hintedMove(page);
+  await expect(track(1)).toBeVisible();await expect(bell).toHaveCount(0);
+  await page.screenshot({path:'.cache/parking-results/track-1180.png'});
+
+  // The game is closed; the cells wait, the new number starts after the promised video.
+  await page.goto('/tests/responsive/games.html');
+  await page.getByRole('button',{name:/Парковка/}).click();
+  for(let i=0;i<7;i++)await page.getByRole('button',{name:'Меньше полей',exact:true}).click();
+  await expect(page.getByText('Собрано 1 из 10. Новое число — 3 — начнёт действовать после этого видео.')).toBeVisible();
+  await page.screenshot({path:'.cache/parking-results/settings-1180.png'});
+  await page.getByRole('button',{name:'Начать',exact:true}).click();
+  for(let done=2;done<=10;done++){
+    await hintedMove(page);
+    await expect(track(done)).toBeVisible();
+    if(done<10)await page.getByRole('button',{name:'Дальше',exact:true}).click();
+  }
+  // Closed before the bell: the earned video is not lost, and is given once.
+  await page.goto('/tests/responsive/games.html');
+  await page.getByRole('button',{name:/Парковка/}).click();
+  await page.getByRole('button',{name:'Начать',exact:true}).click();
+  await page.screenshot({path:'.cache/parking-results/track-full-1180.png'});
+  await bell.click();
+  await expect(page.locator('.reward-modal__title')).toHaveText('Парковка готова!');
+  await page.getByRole('button',{name:'Вернуться к парковке',exact:true}).click();
+  await page.getByRole('button',{name:'Играть ещё',exact:true}).click();
+  await expect(page.getByRole('img',{name:'До видео собрано полей: 0 из 3',exact:true})).toBeVisible();
+  await expect(page.locator('.parking-grid')).toHaveAttribute('data-phase','playing');
+});
+
+test('without videos nothing is promised and every board ends with the bell',async({page})=>{
+  await start(page,{boards:0,query:'?novideo'});
+  await expect(page.locator('.prize-track')).toHaveCount(0);
+  await hintedMove(page);
+  await page.getByRole('button',{name:'Колокольчик — парковка готова',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Парковка готова!'})).toBeVisible();
+  await page.getByRole('button',{name:'Настроить игру',exact:true}).click();
+  await expect(page.getByText('Видео у ученика не добавлены — играем без приза.')).toBeVisible();
+});
+
+test('a long track fits every screen beside the board',async({page})=>{
+  await start(page,{boards:20,level:'Сложная парковка'});
+  for(const size of [{width:1180,height:820},{width:820,height:1180},{width:390,height:844},{width:320,height:700},{width:844,height:390},{width:568,height:320}]){
+    await page.setViewportSize(size);
+    const boxes=await page.evaluate(()=>['.parking-lot','.prize-track','.parking-hint'].map(name=>{const {left,top,right,bottom}=document.querySelector(name).getBoundingClientRect();return {name,left,top,right,bottom};}));
+    for(const box of boxes){
+      expect(box.left,`${size.width} ${box.name}`).toBeGreaterThanOrEqual(0);expect(box.right,`${size.width} ${box.name}`).toBeLessThanOrEqual(size.width);
+      expect(box.top,`${size.width} ${box.name}`).toBeGreaterThanOrEqual(0);expect(box.bottom,`${size.width} ${box.name}`).toBeLessThanOrEqual(size.height);
+      for(const other of boxes)if(other!==box)expect(box.left<other.right-1&&other.left<box.right-1&&box.top<other.bottom-1&&other.top<box.bottom-1,`${size.width} ${box.name}/${other.name}`).toBe(false);
+    }
+    await page.screenshot({path:`.cache/parking-results/long-${size.width}.png`});
+  }
 });

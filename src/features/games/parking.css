@@ -163,9 +163,11 @@ body:has(.parking-game) { min-height: 100dvh; }
 
 .parking-actions {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--parking-action-width);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  max-width: 100%;
   height: var(--parking-action-height);
 }
 .parking-game .parking-hint {
@@ -176,7 +178,8 @@ body:has(.parking-game) { min-height: 100dvh; }
   font-weight: 800;
 }
 .parking-game .parking-bell {
-  width: min(100%, calc(var(--parking-action-height) * 1.38));
+  width: calc(var(--parking-action-height) * 1.38);
+  max-width: var(--parking-action-width);
   height: var(--parking-action-height);
   padding: 0;
   border: 0;
@@ -247,6 +250,7 @@ body:has(.parking-game) { min-height: 100dvh; }
     --parking-board-height: 100cqh;
     flex-direction: row;
   }
+  .parking-actions { flex-direction: column; width: var(--parking-action-width); height: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .parking-game .parking-piece { transition: none; }
@@ -256,3 +260,4 @@ body:has(.parking-game) { min-height: 100dvh; }
   .parking-lot[data-phase=celebrating] .parking-shutter { animation: parking-close-gate 1ms step-end forwards; }
   .parking-lot[data-phase=celebrating] .parking-piece-surface { animation: none; visibility: hidden; }
 }
+.parking-game .parking-next { min-height: 48px; padding: 8px 18px; }

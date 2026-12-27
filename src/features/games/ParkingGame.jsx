@@ -5,8 +5,10 @@ import {normalizeRewardVideoIds} from '@/shared/utils/rewardVideoPicker';
 import {setBackInterceptor} from '@/shared/navigation/backInterceptor';
 import {BackArrowIcon} from '@/shared/components/ArrowIcons';
 import RewardVideoModal from '@/shared/components/RewardVideoModal';
-import {createParking,parkingReducer,parkingCanMove,parkingHint,PARKING_LEVELS,PARKING_MOVE_MS} from './parkingEngine';
+import {createParking,parkingReducer,parkingCanMove,parkingHint,parkingSolved,PARKING_LEVELS,PARKING_MOVE_MS} from './parkingEngine';
 import {ParkingSprite,ParkingBell,ParkingBuilding} from './ParkingArt';
+import {PrizeSettings,PrizeTrack} from './PuzzlePrize';
+import {usePuzzlePrize} from './usePuzzlePrize';
 import './games.css';
 import './parking.css';
 
@@ -18,6 +20,8 @@ const SYMBOLS=['●','▲','■','◆'];
 export default function ParkingGame({student,initialAdultName,onNameChange,onStart,onBack}) {
   const {t}=useUiTranslation();
   const settings=useRewardSettings(student.id);
+  const prize=usePuzzlePrize(student.id,'parking');
+  const [hinted,setHinted]=useState(false);
   const [state,dispatch]=useReducer(parkingReducer,undefined,()=>createParking());
   const [configure,setConfigure]=useState(true),[level,setLevel]=useState('first');
   const [puzzleNumber,setPuzzleNumber]=useState(0);
@@ -32,14 +36,20 @@ export default function ParkingGame({student,initialAdultName,onNameChange,onSta
   const ready=state.phase==='ready',locked=configure||paused||state.phase!=='playing';
   const hasVideo=normalizeRewardVideoIds(configure?student.rewardVideos??[]:reward?.videos??[]).length>0;
   const rewardOpen=finished&&!configure&&hasVideo&&!rewardClaimed;
+  const track=prize.track(state.level),last=!hasVideo||track.full;
   const together=state.playMode==='together';
   const celebrationText=t(together?'parking.celebrating':'parking.soloCelebrating');
 
   useEffect(()=>{
     if(paused||state.phase!=='moving')return undefined;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer=setTimeout(()=>dispatch({type:'settled'}),reduced?60:PARKING_MOVE_MS);
+    const timer=setTimeout(()=>{
+      if(hasVideo&&parkingSolved(state.board,state.columns))prize.add(state.level,hinted);
+      dispatch({type:'settled'});
+    },reduced?60:PARKING_MOVE_MS);
     return()=>clearTimeout(timer);
+    // The board and the counters do not change while a car moves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[state.phase,paused]);
   useEffect(()=>{
     setBackInterceptor(()=>{
@@ -51,10 +61,15 @@ export default function ParkingGame({student,initialAdultName,onNameChange,onSta
     return()=>setBackInterceptor(null);
   },[rewardOpen,configure,finished,onBack]);
 
+  function openPuzzle(puzzle) {
+    setPuzzleNumber(number=>number+1);dispatch({type:'new',puzzle});setHint(null);setHinted(false);
+  }
   function begin() {
     onStart();
     if(playMode==='together'){const name=adultName.trim()||t('parking.defaultPartner');setAdultName(name);onNameChange(name);}
-    setPuzzleNumber(number=>number+1);dispatch({type:'new',puzzle:createParking(level,Math.random,playMode)});setHint(null);setPaused(false);
+    // A full track without its bell (the game was closed): the prize is still waiting.
+    openPuzzle(createParking(level,Math.random,playMode,configure&&hasVideo&&prize.due(level)));
+    prize.renew();setPaused(false);
     setReward({settings,videos:[...(student.rewardVideos??[])]});setRewardClaimed(false);setConfigure(false);
   }
   function move(index) {
@@ -69,6 +84,7 @@ export default function ParkingGame({student,initialAdultName,onNameChange,onSta
       sound.currentTime=0;
       sound.play().catch(()=>{});
     }
+    if(hasVideo)prize.claim(state.level);
     dispatch({type:'bell'});
   }
   function toggleSound() {
@@ -78,6 +94,7 @@ export default function ParkingGame({student,initialAdultName,onNameChange,onSta
   function showHint() {
     const index=parkingHint(state);
     setHint(index===null?null:state.board[index].id);
+    if(index!==null)setHinted(true);
   }
 
   const vacancy=state.board.indexOf(null);
@@ -92,7 +109,7 @@ export default function ParkingGame({student,initialAdultName,onNameChange,onSta
         {together&&!ready&&!celebrating&&!finished&&<span className="parking-player" data-active="true">{t('parking.turn',{name:names[state.turn]})}</span>}
       </div>
       <span className="parking-announcement" role="status">
-        {ready?t('parking.ready'):celebrating?celebrationText:''}
+        {ready?t(last?'parking.ready':'parking.result'):celebrating?celebrationText:''}
       </span>
       <div className="parking-play-area">
         <div className="parking-play-layout">
@@ -123,7 +140,9 @@ export default function ParkingGame({student,initialAdultName,onNameChange,onSta
             </div>
           </section>
           <div className="parking-actions">
-            <button type="button" className="parking-bell" hidden={!ready&&!celebrating} disabled={celebrating}
+            {!configure&&hasVideo&&<PrizeTrack track={track} skipped={hinted&&!prize.countHinted} />}
+            {ready&&!last&&<button type="button" className="games-primary parking-next" onClick={()=>openPuzzle(createParking(state.level,Math.random,state.playMode))}>{t('gamesPrize.next')}</button>}
+            <button type="button" className="parking-bell" hidden={!last||(!ready&&!celebrating)} disabled={celebrating}
               data-ringing={celebrating} aria-hidden={celebrating||undefined} aria-label={t('parking.bellLabel')} onClick={ring}>
               <ParkingBell />
             </button>
@@ -132,7 +151,7 @@ export default function ParkingGame({student,initialAdultName,onNameChange,onSta
         </div>
       </div>
     </div>
-    {configure&&<div className="games-overlay"><section className="games-dialog parking-dialog" role="dialog" aria-modal="true" aria-labelledby="parking-start-title"><h2 id="parking-start-title">{t(playMode==='solo'?'parking.soloIntroTitle':'parking.introTitle')}</h2><p>{t('parking.intro')}</p><p>{t(playMode==='solo'?'parking.soloRule':'parking.turnRule')}</p><fieldset className="parking-levels parking-mode-picker"><legend>{t('parking.playMode')}</legend><div role="radiogroup" aria-label={t('parking.playMode')}>{['solo','together'].map(mode=><button type="button" key={mode} role="radio" aria-checked={playMode===mode} onClick={()=>setPlayMode(mode)}><strong>{t('parking.'+mode)}</strong><span>{t('parking.'+mode+'Detail')}</span></button>)}</div></fieldset>{playMode==='together'&&<label className="race-adult-name">{t('parking.partner')}<input maxLength={24} value={adultName} onChange={event=>setAdultName(event.target.value)} /></label>}<fieldset className="parking-levels"><legend>{t('parking.level')}</legend><div role="radiogroup" aria-label={t('parking.level')}>{Object.keys(PARKING_LEVELS).map(id=><button type="button" key={id} role="radio" aria-checked={level===id} onClick={()=>setLevel(id)}><strong>{t('parking.'+id)}</strong><span>{t('parking.'+id+'Detail')}</span></button>)}</div></fieldset><p className="games-prize-rule">{t(hasVideo?'parking.rewardRule':'parking.noVideoRule')}</p><div className="games-dialog-actions"><button className="games-secondary" onClick={onBack}>{t('parking.back')}</button><button className="games-primary" autoFocus onClick={begin}>{t('parking.start')}</button></div></section></div>}
+    {configure&&<div className="games-overlay"><section className="games-dialog parking-dialog" role="dialog" aria-modal="true" aria-labelledby="parking-start-title"><h2 id="parking-start-title">{t(playMode==='solo'?'parking.soloIntroTitle':'parking.introTitle')}</h2><p>{t('parking.intro')}</p><p>{t(playMode==='solo'?'parking.soloRule':'parking.turnRule')}</p><fieldset className="parking-levels parking-mode-picker"><legend>{t('parking.playMode')}</legend><div role="radiogroup" aria-label={t('parking.playMode')}>{['solo','together'].map(mode=><button type="button" key={mode} role="radio" aria-checked={playMode===mode} onClick={()=>setPlayMode(mode)}><strong>{t('parking.'+mode)}</strong><span>{t('parking.'+mode+'Detail')}</span></button>)}</div></fieldset>{playMode==='together'&&<label className="race-adult-name">{t('parking.partner')}<input maxLength={24} value={adultName} onChange={event=>setAdultName(event.target.value)} /></label>}<fieldset className="parking-levels"><legend>{t('parking.level')}</legend><div role="radiogroup" aria-label={t('parking.level')}>{Object.keys(PARKING_LEVELS).map(id=><button type="button" key={id} role="radio" aria-checked={level===id} onClick={()=>setLevel(id)}><strong>{t('parking.'+id)}</strong><span>{t('parking.'+id+'Detail')}</span></button>)}</div></fieldset><PrizeSettings prize={prize} level={level} hasVideo={hasVideo} /><div className="games-dialog-actions"><button className="games-secondary" onClick={onBack}>{t('parking.back')}</button><button className="games-primary" autoFocus onClick={begin}>{t('parking.start')}</button></div></section></div>}
     {paused&&<div className="games-overlay">
       <section className="games-dialog" role="dialog" aria-modal="true" aria-labelledby="parking-pause-title">
         <h2 id="parking-pause-title">{t('parking.pause')}</h2>
@@ -144,7 +163,7 @@ export default function ParkingGame({student,initialAdultName,onNameChange,onSta
         </div>
       </section>
     </div>}
-    {finished&&!rewardOpen&&!configure&&<div className="games-overlay"><section className="games-dialog" role="dialog" aria-modal="true" aria-labelledby="parking-result-title"><h2 id="parking-result-title">{t('parking.result')}</h2><p>{celebrationText}</p><div className="games-dialog-actions"><button className="games-secondary" onClick={onBack}>{t('parking.back')}</button><button className="games-primary" autoFocus onClick={begin}>{t('parking.replay')}</button><button className="games-secondary" onClick={()=>setConfigure(true)}>{t('parking.configure')}</button></div></section></div>}
+    {finished&&!rewardOpen&&!configure&&<div className="games-overlay"><section className="games-dialog" role="dialog" aria-modal="true" aria-labelledby="parking-result-title"><h2 id="parking-result-title">{t('parking.result')}</h2><p>{celebrationText}</p><div className="games-dialog-actions"><button className="games-secondary" onClick={onBack}>{t('parking.back')}</button><button className="games-primary" autoFocus onClick={begin}>{t('parking.replay')}</button><button className="games-secondary" onClick={()=>{prize.renew();setConfigure(true);}}>{t('parking.configure')}</button></div></section></div>}
     {rewardOpen&&<RewardVideoModal studentId={student.id} rewardVideos={reward.videos} settingsOverride={reward.settings} title={t('parking.result')} continueLabel={t('parking.return')} onDismiss={()=>setRewardClaimed(true)} />}
   </main>;
 }
