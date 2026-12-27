@@ -45,7 +45,7 @@ jobs:
               return samples;
             },{id,lines});
             count+=lines.length;
-            if(!['micro_book','micro_alina_doll','micro_tower','micro_bag'].includes(id))continue;
+            if(['micro_book','micro_alina_doll','micro_tower','micro_bag'].includes(id))continue;
             const pcm=Buffer.from(new Int16Array(samples).buffer).toString('base64');
             for(let i=0;i<pcm.length;i+=12000)console.log('LISTEN '+id+' '+pcm.slice(i,i+12000));
           }
