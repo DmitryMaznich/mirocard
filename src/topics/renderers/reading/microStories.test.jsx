@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { generateTasks } from "./engine";
 import { getSelectedReadingStories, getStoryQuizTargetMatches, isStoryQuizFunctionWord, mergeStoryQuizText, parseStoryQuizText, validateStoryQuizText } from "./storyQuiz";
 import ReadingRenderer from "./index";
+import { exercisesFor, nextOrder } from "./MicroForms";
 import { illustratedSentences } from "./illustratedSentences";
 import { useAppStore } from "@/core/store";
 
@@ -157,7 +158,7 @@ function mount(task) {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
-  const callbacks = { onCorrect: vi.fn(), onIncorrect: vi.fn(), onQualityAnswer: vi.fn(), onAdvance: vi.fn() };
+  const callbacks = { onStoryForm: vi.fn(), onCorrect: vi.fn(), onIncorrect: vi.fn(), onQualityAnswer: vi.fn(), onAdvance: vi.fn() };
   act(() => root.render(createElement(ReadingRenderer, { task, topicId: topic.meta.id, sessionParams: {}, ...callbacks })));
   return { container, ...callbacks, close() { act(() => root.unmount()); container.remove(); } };
 }
@@ -503,4 +504,60 @@ it("creates an independent series with a shared story frame and no dependence on
   const cases = generateTasks(mode, topic, null, { formsSkill: "case" });
   expect(cases).toHaveLength(6);
   expect(cases.every((task) => task.card.skill === "case")).toBe(true);
+});
+
+describe("Micro story forms inside the existing reader", () => {
+  it("uses every sentence and offers four distinct answers per item", () => {
+    const stories = readTasks.filter(task => task.text?.storyStage === "micro");
+    expect(stories).toHaveLength(16);
+    for (const task of stories) {
+      const items = exercisesFor(task);
+      expect(items, task.textId).toHaveLength(6);
+      expect(new Set(items.map(item => item.line)).size).toBe(task.text.lines.length);
+      for (const item of items) {
+        expect(new Set(item.ends).size).toBe(4);
+        expect(task.text.lines[item.line].text).toContain(item.cue);
+      }
+    }
+  });
+
+  it("moves all four options after each miss", () => {
+    let order = nextOrder();
+    for (let i = 0; i < 50; i++) {
+      const next = nextOrder(order);
+      expect([...next].sort()).toEqual([0, 1, 2, 3]);
+      expect(next.every((n, j) => order[j] !== n)).toBe(true);
+      order = next;
+    }
+  });
+
+  it("can go straight to grammar, records attempts, and speaks only on success", () => {
+    vi.useFakeTimers();
+    const play = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("Audio", class { play = play; pause() {} });
+    const h = mount(ballRead);
+    try {
+      click(h.container, "Тренируем формы");
+      const labels = () => [...h.container.querySelectorAll(".msr-options-grid button")].map(b => b.textContent);
+      const before = labels();
+      expect(before).toHaveLength(4);
+      click(h.container, "мячу");
+      expect(play).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(350));
+      expect(labels().every((s, i) => s !== before[i])).toBe(true);
+      click(h.container, "мячом");
+      expect(play).toHaveBeenCalledOnce();
+      expect(h.onStoryForm.mock.calls.map(([attempt]) => attempt.correct)).toEqual([false, true]);
+      expect(h.onAdvance).not.toHaveBeenCalled();
+      click(h.container, "Дальше");
+      click(h.container, "Только окончания");
+      expect(labels()).toContain("л");
+      click(h.container, "Читать рассказ");
+      expect(h.container.querySelector(".msr-lines")).toBeTruthy();
+    } finally {
+      h.close();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
 });
