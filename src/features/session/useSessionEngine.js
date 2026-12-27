@@ -728,6 +728,16 @@ export function useSessionEngine() {
     };
   }, [activeStudent, sessionParams, topicRecord]);
 
+  const onSelectStory = useCallback((index) => {
+    setSessionState(s => {
+      if (s?.status !== "task_active" || !Number.isInteger(index) || index === s.taskIndex) return s;
+      const task = s.tasks[index];
+      if (task?.type !== "read_text" || task.text?.storyStage !== "micro") return s;
+      return { ...rewardAttemptComplete(markSessionAction(s)), taskIndex: index,
+        ...(s.statistics ? { statistics: { ...s.statistics, current: null } } : {}) };
+    });
+  }, []);
+
   const onPrevious = useCallback(() => {
     setSessionState(s => {
       if (s.mode?.id === PEOPLE_MODE_ID) return s;
@@ -938,6 +948,7 @@ export function useSessionEngine() {
     finishCurrentSession,
     onCorrect,
     onPrevious,
+    onSelectStory,
     onIncorrect,
     onMistake,
     onStreakReset,

@@ -268,6 +268,7 @@
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .msr-host .msr--read {
+  font-family: sans-serif;
   container-type: size; background: inherit; overflow: hidden;
   --msr-ink: #303630; color: var(--msr-ink);
 }
@@ -359,3 +360,18 @@
 }
 .msr-spread.msr-spread--plain { display: flex; justify-content: center; max-width: 860px; }
 .msr-spread--plain .msr-page { max-height: 100%; width: 100%; }
+
+.msr-picker {
+  display: flex; align-items: center; justify-content: center; gap: clamp(2px, 1vw, 14px);
+  flex: none; padding: calc(4px + var(--app-safe-top, 0px)) 4px 4px;
+  background: #fffcf5; color: #48665f;
+}
+.msr-picker button, .msr-picker select {
+  border: none; background: transparent; color: inherit; font: 15px sans-serif;
+  min-height: 40px; padding: 0 6px; cursor: pointer;
+}
+.msr-picker select { min-width: 0; max-width: 65vw; }
+.msr-picker button { display: grid; place-items: center; min-width: 36px; white-space: nowrap; }
+.msr-picker .msr-style { background: #f1eee4; padding: 0 12px; border-radius: 20px; }
+.msr-picker button:first-child { margin-right: auto; }
+.msr-picker button:last-child { margin-left: auto; }
