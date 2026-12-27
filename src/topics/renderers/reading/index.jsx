@@ -439,7 +439,7 @@ function StorySwipeNav({ onAdvance, onPrevious, navRef, minimal = false, storyIn
   );
 }
 
-function StoryReadTask({ task, topicId, textStyle, onAdvance, onPrevious }) {
+function StoryReadTask({ task, topicId, textStyle, onAdvance, onPrevious, onStoryForm, soundEnabled }) {
   const lines = task.text?.lines ?? [];
   const hasImage = !!task.text?.image && !task.text?.cornerPhotos;
   const [picturesVisible, setPicturesVisible] = useState(true);
@@ -447,7 +447,7 @@ function StoryReadTask({ task, topicId, textStyle, onAdvance, onPrevious }) {
   const isMicro = !!task.text?.sentenceLayout;
   const fit = useStoryFit(!isMicro, [task.text?.id, textStyle, lines.length], { spreadCapable: hasImage });
 
-  if (isMicro) return <MicroStoryReader sentences={sentences} picturesVisible={picturesVisible} onPicturesChange={setPicturesVisible} task={task} topicId={topicId} textStyle={textStyle} onAdvance={onAdvance} onPrevious={onPrevious} />;
+  if (isMicro) return <MicroStoryReader sentences={sentences} picturesVisible={picturesVisible} onPicturesChange={setPicturesVisible} task={task} topicId={topicId} textStyle={textStyle} onAdvance={onAdvance} onPrevious={onPrevious} onStoryForm={onStoryForm} soundEnabled={soundEnabled} />;
 
   return (
     <div className={`session-body reading-body reading-page story-screen${hasImage ? " story-screen--with-image" : ""}${task.text?.sentenceLayout ? " story-screen--micro" : ""}`} ref={fit.bodyRef}>
@@ -594,10 +594,10 @@ function StoryQuizDiscussTask({ task, topicId, sessionParams, onCorrect, onQuali
   );
 }
 
-function ReadTextTask({ task, topicId, sessionParams, onAdvance, onPrevious }) {
+function ReadTextTask({ task, topicId, sessionParams, onAdvance, onPrevious, onStoryForm, soundEnabled }) {
   const textStyle = sessionParams?.textStyle ?? "normal";
   if (task.text?.kind === "story") {
-    return <StoryReadTask task={task} topicId={topicId} textStyle={textStyle} onAdvance={onAdvance} onPrevious={onPrevious} />;
+    return <StoryReadTask task={task} topicId={topicId} textStyle={textStyle} onAdvance={onAdvance} onPrevious={onPrevious} onStoryForm={onStoryForm} soundEnabled={soundEnabled} />;
   }
 
   return <ReadTextTaskClassic task={task} topicId={topicId} sessionParams={sessionParams} onAdvance={onAdvance} />;
@@ -1792,7 +1792,7 @@ const TASK_RENDERERS = {
   read_poem_book:      ReadPoemBookTask,
 };
 
-export default function ReadingRenderer({ task, topicId, sessionParams, soundEnabled, playFeedback, playTopicFile, onMistake, onCorrect, onIncorrect, onAdvance, onPrevious, onQualityAnswer, onClose, onCardShown, onTap }) {
+export default function ReadingRenderer({ task, topicId, sessionParams, soundEnabled, playFeedback, playTopicFile, onMistake, onCorrect, onIncorrect, onAdvance, onPrevious, onStoryForm, onQualityAnswer, onClose, onCardShown, onTap }) {
   if (task?.type === "story_forms") {
     return (
       <div className="session-body reading-body story-forms">
@@ -1817,6 +1817,7 @@ export default function ReadingRenderer({ task, topicId, sessionParams, soundEna
       onIncorrect={onIncorrect}
       onAdvance={onAdvance}
       onPrevious={onPrevious}
+      onStoryForm={onStoryForm}
       onQualityAnswer={onQualityAnswer}
       onClose={onClose}
     />
