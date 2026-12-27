@@ -1,8 +1,9 @@
 import {test,expect} from '@playwright/test';
 
-async function openGame(page,{motion='reduce'}={}) {
+async function openGame(page,{motion='reduce',boards}={}) {
   await page.emulateMedia({reducedMotion:motion});
   await page.goto('/tests/responsive/games.html');
+  if(boards)await page.evaluate(goal=>localStorage.setItem('games:prize:race-kid',JSON.stringify({tracks:Object.fromEntries([1,2,3,4,5,6,7].map(step=>['fifteen:'+step,{goal}]))})),boards);
   await page.getByRole('button',{name:/^Пятнашки/}).click();
 }
 async function start(page,step,options) {
@@ -25,12 +26,12 @@ async function solve(page) {
 const indexOf=(page,tile)=>page.locator(`[data-tile="${tile}"]`).getAttribute('data-index');
 const bell=page=>page.getByRole('button',{name:'Колокольчик — всё собрано',exact:true});
 
-test('an easy step needs three boards, then the bell and one prize video',async({page})=>{
-  await start(page,1);
+test('the track fills board by board, then the bell and one prize video',async({page})=>{
+  await start(page,1,{boards:3});
   for(const done of [1,2]) {
     await solve(page);
     await expect(bell(page)).toHaveCount(0);
-    await expect(page.getByRole('img',{name:`Собрано полей: ${done} из 3`,exact:true})).toBeVisible();
+    await expect(page.getByRole('img',{name:`До видео собрано полей: ${done} из 3`,exact:true})).toBeVisible();
     await page.getByRole('button',{name:'Дальше',exact:true}).click();
   }
   await solve(page);
@@ -86,7 +87,7 @@ test('the first hint sends a ghost tile home, the second shows the tile to move'
 });
 
 test('an unfinished board survives a reload; a finished round does not come back',async({page})=>{
-  await start(page,5);
+  await start(page,5,{boards:1});
   await hintedMove(page);await hintedMove(page);
   const read=()=>page.locator('.fifteen-tile').evaluateAll(tiles=>tiles.map(item=>`${item.dataset.tile}:${item.dataset.index}`).join());
   const before=await read();
@@ -117,11 +118,11 @@ test('the standard board is solved by hints and pauses on the way',async({page})
 
 test('every step fits tablets and phones with safe areas',async({page})=>{
   for(const step of [1,2,4,7]) {
-    await start(page,step);
+    await start(page,step,{boards:20});
     await page.evaluate(()=>{for(const [side,size] of [['top',44],['right',20],['bottom',24],['left',20]])document.documentElement.style.setProperty('--app-safe-'+side,size+'px');});
     for(const size of [{width:1180,height:820},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:844,height:390}]) {
       await page.setViewportSize(size);
-      const boxes=await page.evaluate(()=>['.fifteen-back','.fifteen-sample','.fifteen-board','.fifteen-hint'].map(name=>{
+      const boxes=await page.evaluate(()=>['.fifteen-back','.fifteen-sample','.fifteen-board','.fifteen-hint','.prize-track'].map(name=>{
         const {left,top,right,bottom}=document.querySelector(name).getBoundingClientRect();return {name,left,top,right,bottom};
       }));
       for(const box of boxes) {
@@ -153,4 +154,18 @@ test('the start dialog and the library tile fit the screen',async({page})=>{
     expect(button.y+button.height).toBeLessThanOrEqual(size.height);
     await page.screenshot({path:`.cache/fifteen-results/start-${size.width}.png`});
   }
+});
+
+test('a board with a shown move can be left out of the track',async({page})=>{
+  await openGame(page);
+  await page.getByRole('radio',{name:/^Ступень 2\./}).click();
+  await page.getByRole('switch',{name:'Засчитывать поля с подсказкой хода',exact:true}).click();
+  await page.getByRole('button',{name:'Начать',exact:true}).click();
+  await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(1);
+  await hintedMove(page);
+  await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(0);
+  await solve(page);
+  await expect(page.getByRole('img',{name:'До видео собрано полей: 0 из 5',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Дальше',exact:true}).click();
+  await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(1);
 });

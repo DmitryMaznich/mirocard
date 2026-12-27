@@ -1,0 +1,27 @@
+/* Дорожка к видео в головоломках — docs/games-rewards.md. */
+.prize-track { --cell-size: clamp(15px, 2.4vmin, 19px); display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.prize-track__cells { display: grid; grid-template-columns: repeat(var(--in-row), var(--cell-size)); gap: 4px; }
+.prize-track__cells i { width: var(--cell-size); height: var(--cell-size); border: 2px solid #cdb795; border-radius: 30%; background: #fffdf8; }
+.prize-track__cells i[data-state=now] { border-color: #36505b; }
+.prize-track__cells i[data-state=done] { background: #d99a4a; border-color: #a86f29; animation: prize-cell .45s ease-out; }
+@keyframes prize-cell { from { transform: scale(.2); } 65% { transform: scale(1.25); } to { transform: none; } }
+.prize-track__screen { width: calc(var(--cell-size) * 2); height: auto; flex: none; }
+.prize-track__case { fill: #8d979c; stroke: #36505b; stroke-width: 3; }
+.prize-track__stand { stroke: #36505b; stroke-width: 3; stroke-linecap: round; }
+.prize-track__play { fill: #dfe3e4; }
+.prize-track__screen[data-full=true] .prize-track__case { fill: #ffd766; }
+.prize-track__screen[data-full=true] .prize-track__play { fill: #36505b; }
+@media (orientation: landscape) and (max-height: 500px) { .prize-track { --cell-size: 12px; gap: 6px; } .prize-track__cells { gap: 3px; } }
+
+.prize-settings { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: #f5ecdf; color: var(--race-ink); }
+.prize-settings__row { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 17px; }
+.prize-settings__row--track { justify-content: flex-start; min-height: 40px; margin-top: 10px; font-size: 15px; }
+.prize-settings__stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+.prize-settings__stepper output { min-width: 38px; text-align: center; font-size: 24px; font-weight: 900; }
+.games-home .prize-settings__stepper button { width: 48px; height: 48px; border: 0; border-radius: 14px; background: #fffdf8; color: var(--race-ink); font-size: 26px; font-weight: 900; line-height: 1; }
+.games-home .prize-settings__stepper button:disabled { opacity: .4; }
+.games-home .prize-settings__toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 48px; padding: 4px 0; border: 0; background: none; color: var(--race-ink); font-size: 16px; font-weight: 700; text-align: left; }
+.prize-settings__toggle::after { content: ""; flex: none; width: 50px; height: 30px; border-radius: 15px; background: radial-gradient(circle at 15px 15px, #fff 11px, transparent 12px) #a39b8d; }
+.prize-settings__toggle[aria-checked=true]::after { background: radial-gradient(circle at 35px 15px, #fff 11px, transparent 12px) var(--race-ink); }
+.games-dialog .prize-settings__none { padding: 12px 15px; border-radius: 14px; background: #f5ecdf; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .prize-track__cells i { animation: none !important; } }

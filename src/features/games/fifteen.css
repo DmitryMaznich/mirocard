@@ -26,7 +26,7 @@ body:has(.fifteen-game) { min-height: 100dvh; }
 .fifteen-back.games-icon { position: absolute; z-index: 5; left: 0; top: 0; width: 48px; height: 48px; }
 .fifteen-side { grid-area: side; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 48px; padding-inline: 56px; }
 .fifteen-stage { grid-area: stage; container-type: size; display: grid; place-items: center; min-width: 0; }
-.fifteen-action { grid-area: action; display: grid; place-items: center; min-height: 76px; }
+.fifteen-action { grid-area: action; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 76px; }
 .fifteen-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Поле: рамка и углублённое дно; свободное место — просто видимое дно. */
@@ -124,10 +124,6 @@ body:has(.fifteen-game) { min-height: 100dvh; }
   background: #fffdf8;
 }
 .fifteen-sample i { height: var(--size); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: calc(var(--size) * .52); color: #5c717a; }
-.fifteen-progress { display: flex; gap: 8px; }
-.fifteen-progress i { width: 26px; height: 26px; border: 2.5px solid #cdb795; border-radius: 7px; }
-.fifteen-progress i[data-state=now] { border-color: var(--fifteen-ink); }
-.fifteen-progress i[data-state=done] { background: var(--fifteen-plank); border-color: #b98d57; }
 
 .fifteen-game .fifteen-hint, .fifteen-game .fifteen-next { min-height: 56px; padding: 8px 24px; border-radius: 16px; font-weight: 800; font-size: clamp(18px, 2.4vmin, 22px); }
 .fifteen-hint { border: 1.5px solid #ddcdb7; background: #fffaf1; color: var(--fifteen-ink); }
@@ -147,6 +143,7 @@ body:has(.fifteen-game) { min-height: 100dvh; }
       calc((100dvh - 20px - var(--app-safe-top, 0px) - var(--app-safe-bottom, 0px)) * var(--ratio, 1)));
   }
   .fifteen-side { flex-direction: column; padding: 56px 0; }
+  .fifteen-action { flex-direction: column; }
   .fifteen-sample { --size: clamp(28px, 4.4vmin, 36px); }
 }
 
@@ -165,7 +162,7 @@ body:has(.fifteen-game) { min-height: 100dvh; }
 .fifteen-mini i { height: calc(var(--size) - 1.4px); display: grid; place-items: center; margin: .7px; border-radius: 3px; background: var(--fifteen-tile); font-size: calc(var(--size) * .62); font-style: normal; font-weight: 900; line-height: 1; }
 .fifteen-mini i[data-empty] { background: none; }
 .fifteen-mini i[data-fixed] { height: var(--size); margin: 0; border-radius: 0; background: var(--fifteen-plank); }
-.fifteen-detail { min-height: 66px; padding: 10px 14px; border-radius: 14px; background: #f5ecdf; }
+.fifteen-detail { padding: 10px 14px; border-radius: 14px; background: #f5ecdf; }
 .fifteen-game .fifteen-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 48px; padding: 4px 2px; border: 0; background: none; color: var(--race-ink); font-size: 17px; font-weight: 800; text-align: left; }
 .fifteen-toggle::after { content: ""; flex: none; width: 50px; height: 30px; border-radius: 15px; background: radial-gradient(circle at 15px 15px, #fff 11px, transparent 12px) #a39b8d; }
 .fifteen-toggle[aria-checked=true]::after { background: radial-gradient(circle at 35px 15px, #fff 11px, transparent 12px) var(--race-ink); }

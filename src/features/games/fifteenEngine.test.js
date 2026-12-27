@@ -39,7 +39,7 @@ describe('fifteen starts',()=>{
     const graphs={1:distances(2,2),2:distances(3,2),3:distances(3,3),5:distances(4,2)};
     graphs[4]=graphs[3];
     for(const [step,lists] of Object.entries(FIFTEEN_STARTS)) {
-      expect(lists).toHaveLength(FIFTEEN_STEPS[step].boards);
+      expect(lists).toHaveLength(ranges[step].length);
       lists.forEach((list,i)=>list.forEach(text=>{
         const board=parse(text);
         // Step 5 is the bottom half of a 4 × 4 board under two ready rows.
@@ -65,7 +65,7 @@ describe('fifteen starts',()=>{
 describe('fifteen game',()=>{
   it('is solved by its own hints on every step, with and without frozen rows',()=>{
     const random=seeded(11);
-    for(const step of [1,2,3,4,5,6,7])for(let boardNumber=0;boardNumber<FIFTEEN_STEPS[step].boards;boardNumber++)for(let i=0;i<12;i++)
+    for(const step of [1,2,3,4,5,6,7])for(let boardNumber=0;boardNumber<(FIFTEEN_STARTS[step]?.length??1);boardNumber++)for(let i=0;i<12;i++)
       expect(playByHints(createFifteen({step,boardNumber,random})).phase).toBe('ready');
     for(let i=0;i<12;i++)expect(playByHints(createFifteen({step:7,locking:false,random})).phase).toBe('ready');
   });
@@ -95,19 +95,22 @@ describe('fifteen game',()=>{
     expect(fifteenReducer(state,{type:'hint'}).hint.kind).toBe('move');
     expect(fifteenPlan(fifteenGoal(9),3,3)).toBeNull();
   });
-  it('rings the bell only after the last board of the round',()=>{
-    const early=createFifteen({step:1,board:fifteenGoal(4)});
-    expect(fifteenReducer(early,{type:'bell'})).toBe(early);
-    const last=createFifteen({step:1,boardNumber:2,board:fifteenGoal(4)});
-    const celebrating=fifteenReducer(last,{type:'bell'});
+  it('rings the bell on a solved board and remembers a shown move',()=>{
+    const playing=createFifteen({step:4,board:[5,2,3,7,0,6,8,4,1]});
+    expect(fifteenReducer(playing,{type:'bell'})).toBe(playing);
+    const aimed=fifteenReducer(playing,{type:'hint'});
+    expect(aimed.hinted).toBe(false);
+    expect(fifteenReducer(aimed,{type:'hint'}).hinted).toBe(true);
+    const solved=createFifteen({step:1,board:fifteenGoal(4)});
+    const celebrating=fifteenReducer(solved,{type:'bell'});
     expect(celebrating.phase).toBe('celebrating');
     expect(fifteenReducer(celebrating,{type:'celebrated'}).phase).toBe('finished');
-    expect(fifteenSolved(last.board)).toBe(true);
+    expect(fifteenSolved(solved.board)).toBe(true);
   });
 });
 
 describe('fifteen saved round',()=>{
-  const record={step:6,sample:false,locking:true,round:{board:[1,2,3,4,5,6,7,0,9,10,11,8,13,14,15,12],boardNumber:0}};
+  const record={step:6,sample:false,locking:true,round:{board:[1,2,3,4,5,6,7,0,9,10,11,8,13,14,15,12],moves:9,hinted:true}};
   it('returns the board of the same student only',()=>{
     const storage=memory();
     saveFifteen('a',record,storage);
@@ -115,7 +118,7 @@ describe('fifteen saved round',()=>{
     expect(loadFifteen('b',storage)).toEqual({step:1,sample:true,locking:true,round:null});
   });
   it('drops a damaged or unsolvable round and keeps the settings',()=>{
-    const storage=memory(),bad=board=>{saveFifteen('a',{...record,round:{board,boardNumber:0}},storage);return loadFifteen('a',storage);};
+    const storage=memory(),bad=board=>{saveFifteen('a',{...record,round:{board}},storage);return loadFifteen('a',storage);};
     expect(bad([1,2,3])).toEqual({...record,round:null});
     expect(bad([1,2,3,4,5,6,7,8,9,10,11,12,13,15,14,0]).round).toBeNull();
     expect(bad([2,1,4,3,5,6,7,8,9,10,11,12,13,14,15,0]).round).toBeNull();

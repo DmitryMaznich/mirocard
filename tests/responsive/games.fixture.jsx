@@ -8,10 +8,11 @@ import { buildGamesTopicRecord } from "../../src/topics/builtinGamesTopic.js";
 import "../../src/styles.css";
 
 const withPreviousLesson = new URLSearchParams(location.search).has("recent");
+const rewardVideos = new URLSearchParams(location.search).has("novideo") ? [] : ["https://youtu.be/aaaaaaaaaaa"];
 const previousTopic = { meta: { id: "previous_topic", title: { ru: "Предыдущая тема" } }, modes: [], cards: [] };
 useAppStore.setState({
   screen:"modes", activeStudentId:"race-kid", activeTopicId:"games", activeModeId:"dice_race",
-  students:[{id:"race-kid",name:"Мирон",sex:"m",rewardSettings:{duration:"60"},rewardVideos:["https://youtu.be/aaaaaaaaaaa"]}],
+  students:[{id:"race-kid",name:"Мирон",sex:"m",rewardSettings:{duration:"60"},rewardVideos}],
   topicRecords:withPreviousLesson?[previousTopic,buildGamesTopicRecord()]:[buildGamesTopicRecord()],
   sessions:withPreviousLesson?[{studentId:"race-kid",topicId:"previous_topic",completedAt:new Date(Date.now()-60_000).toISOString()}]:[],
 });

@@ -1,15 +1,15 @@
 import {FIFTEEN_STARTS} from './fifteenStarts.js';
 
 // Board: row by row, 0 is the empty space. Method and rules — docs/games-fifteen.md.
-// lock — rows already assembled at the start; boards — how many boards make one prize.
+// lock — rows already assembled at the start.
 export const FIFTEEN_STEPS=Object.freeze({
-  1:{columns:2,rows:2,lock:0,boards:3},
-  2:{columns:3,rows:2,lock:0,boards:3},
-  3:{columns:3,rows:3,lock:0,boards:2},
-  4:{columns:3,rows:3,lock:0,boards:1},
-  5:{columns:4,rows:4,lock:2,boards:1},
-  6:{columns:4,rows:4,lock:1,boards:1},
-  7:{columns:4,rows:4,lock:0,boards:1},
+  1:{columns:2,rows:2,lock:0},
+  2:{columns:3,rows:2,lock:0},
+  3:{columns:3,rows:3,lock:0},
+  4:{columns:3,rows:3,lock:0},
+  5:{columns:4,rows:4,lock:2},
+  6:{columns:4,rows:4,lock:1},
+  7:{columns:4,rows:4,lock:0},
 });
 export const FIFTEEN_MOVE_MS=250;
 
@@ -96,14 +96,15 @@ function shuffled({columns,rows,lock},random) {
 export function fifteenStart(step,boardNumber=0,random=Math.random) {
   const lists=FIFTEEN_STARTS[step];
   if(!lists)return shuffled(FIFTEEN_STEPS[step],random);
-  const list=lists[Math.min(boardNumber,lists.length-1)];
+  // Easy steps go round their distances (1, 2, 3, 1, 2, 3…) along the prize track.
+  const list=lists[boardNumber%lists.length];
   return Array.from(list[Math.min(list.length-1,Math.floor(random()*list.length))],cell=>Number.parseInt(cell,16));
 }
 
 const fixedRows=(board,{step,columns,rows,locking})=>fifteenSolved(board)?rows:step===7&&!locking?0:lockedRows(board,columns,rows);
-export function createFifteen({step=1,locking=true,boardNumber=0,board,random=Math.random}={}) {
-  const {columns,rows,boards}=FIFTEEN_STEPS[step];
-  const base={step,columns,rows,boards,locking,boardNumber,board:board??fifteenStart(step,boardNumber,random),moves:0,hint:null,aimed:''};
+export function createFifteen({step=1,locking=true,boardNumber=0,board,moves=0,hinted=false,random=Math.random}={}) {
+  const {columns,rows}=FIFTEEN_STEPS[step];
+  const base={step,columns,rows,locking,board:board??fifteenStart(step,boardNumber,random),moves,hinted,hint:null,aimed:''};
   return {...base,fixed:fixedRows(base.board,base),phase:fifteenSolved(base.board)?'ready':'playing'};
 }
 export function fifteenCanMove(state,index) {
@@ -117,9 +118,9 @@ export function fifteenReducer(state,action) {
   if(action.type==='hint'&&state.phase==='playing') {
     // First press: which tile goes where. Next presses for the same goal: which tile to move.
     const {tiles,path}=fifteenPlan(state.board,state.columns,state.rows),aimed=tiles.join();
-    return {...state,aimed,hint:state.aimed===aimed?{kind:'move',tile:state.board[path[0]]}:{kind:'goal',tiles}};
+    return state.aimed===aimed?{...state,hinted:true,hint:{kind:'move',tile:state.board[path[0]]}}:{...state,aimed,hint:{kind:'goal',tiles}};
   }
-  if(action.type==='bell'&&state.phase==='ready'&&state.boardNumber===state.boards-1)return {...state,phase:'celebrating'};
+  if(action.type==='bell'&&state.phase==='ready')return {...state,phase:'celebrating'};
   if(action.type==='celebrated'&&state.phase==='celebrating')return {...state,phase:'finished'};
   if(action.type==='new'&&action.game)return action.game;
   return state;
@@ -133,10 +134,10 @@ export function loadFifteen(studentId,storage) {
     const saved=JSON.parse((storage??globalThis.localStorage).getItem(saveKey(studentId)));
     if(!saved||!Object.hasOwn(FIFTEEN_STEPS,saved.step))return result;
     Object.assign(result,{step:Number(saved.step),sample:saved.sample!==false,locking:saved.locking!==false});
-    const {columns,rows,boards,lock}=FIFTEEN_STEPS[result.step],board=saved.round?.board,boardNumber=saved.round?.boardNumber;
+    const {columns,rows,lock}=FIFTEEN_STEPS[result.step],board=saved.round?.board;
     if(Array.isArray(board)&&board.length===columns*rows&&fifteenGoal(board.length).every(value=>board.includes(value))
-      &&fifteenSolvable(board,columns,rows)&&(fifteenSolved(board)||lockedRows(board,columns,rows)>=lock)
-      &&Number.isInteger(boardNumber)&&boardNumber>=0&&boardNumber<boards)result.round={board,boardNumber};
+      &&fifteenSolvable(board,columns,rows)&&(fifteenSolved(board)||lockedRows(board,columns,rows)>=lock))
+      result.round={board,moves:Math.max(1,Number(saved.round.moves)||1),hinted:saved.round.hinted===true};
   } catch { /* storage is off or the record is damaged: start afresh */ }
   return result;
 }
