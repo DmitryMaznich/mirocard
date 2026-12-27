@@ -118,6 +118,13 @@ export default function MicroStoryReader(props) {
   return props.sentences ? <div ref={host} className={`msr-host${expanded ? " is-expanded" : ""}`}>{story}</div> : story;
 }
 
+function MenuAction({ action, children }) {
+  return <button type="button" onClick={event => {
+    event.currentTarget.closest("details").open = false;
+    action();
+  }}>{children}</button>;
+}
+
 function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentences, picturesVisible = true, onPicturesChange, task, topicId, textStyle, onAdvance, onPrevious }) {
   const topicRecord = useAppStore((state) => state.topicRecords.find((record) => record.meta.id === topicId));
   const { speak, cancel } = useSpeech();
@@ -275,10 +282,6 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
     setView(stage);
   }
 
-  const menuAction = (label, action) => <button type="button" onClick={event => {
-    event.currentTarget.closest("details").open = false;
-    action();
-  }}>{label}</button>;
 
   const questionAction = view === "ask" && !finished && (discussing
         ? <><div className="msr-slot msr-slot--talk">Скажи, покажи или разыграй</div>
@@ -307,14 +310,14 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
       }}>
         <summary className="msr-icon-btn" aria-label="Настройки чтения"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{[5,12,19].map(x => <circle key={x} cx={x} cy="12" r="2" />)}</svg></summary>
         <div className="msr-menu">
-          {view !== "read" && menuAction("Читать рассказ", () => switchStage("read"))}
-          {view === "forms" && questions.length > 0 && menuAction(finished ? "Пересказ" : "Вопросы", openQuestions)}
-          {hasForms && view !== "forms" && !(view === "ask" && finished) && menuAction("Тренируем формы", () => switchStage("forms"))}
+          {view !== "read" && <MenuAction action={() => switchStage("read")}>{"Читать рассказ"}</MenuAction>}
+          {view === "forms" && questions.length > 0 && <MenuAction action={openQuestions}>{finished ? "Пересказ" : "Вопросы"}</MenuAction>}
+          {hasForms && view !== "forms" && !(view === "ask" && finished) && <MenuAction action={() => switchStage("forms")}>{"Тренируем формы"}</MenuAction>}
           {view === "forms" && <>
-            {!forms.trial.solved && forms.trial.hint < 3 && menuAction("Подсказка", forms.help)}
-            {forms.trial.solved && soundEnabled !== false && menuAction("Послушать ещё раз", forms.play)}
-            {menuAction(forms.endings ? "Слово целиком" : "Только окончания", forms.toggle)}
-            {menuAction("Начать формы заново", forms.restart)}
+            {!forms.trial.solved && forms.trial.hint < 3 && <MenuAction action={forms.help}>{"Подсказка"}</MenuAction>}
+            {forms.trial.solved && soundEnabled !== false && <MenuAction action={forms.play}>{"Послушать ещё раз"}</MenuAction>}
+            {<MenuAction action={forms.toggle}>{forms.endings ? "Слово целиком" : "Только окончания"}</MenuAction>}
+            {<MenuAction action={forms.restart}>{"Начать формы заново"}</MenuAction>}
           </>}
           <button type="button" onClick={e => { e.currentTarget.closest("details").open = false; onPicturesChange(!picturesVisible); }}>{Icon.picture}{picturesVisible ? "Без картинок" : "С картинками"}</button>
           <button type="button" onClick={e => { e.currentTarget.closest("details").open = false; setAdultOpen(true); }}>{Icon.lock}Для взрослого</button>
