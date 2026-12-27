@@ -211,6 +211,30 @@ describe("micro-story reading support", () => {
 });
 
 describe("questions inside the micro-story reader", () => {
+  it("reads the story on demand but keeps questions and answer feedback silent", () => {
+    const speak = vi.fn();
+    vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn(), getVoices: () => [] });
+    vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(text) { this.text = text; } });
+    const h = mount(ballRead);
+    try {
+      click(h.container, "Прочитать вслух");
+      expect(speak).toHaveBeenCalledTimes(1);
+      const firstLine = speak.mock.calls[0][0];
+      speak.mockClear();
+      click(h.container, "Вопросы");
+      act(() => firstLine.onend());
+      expect(h.container.querySelector('[aria-label="Повторить вопрос"]')).toBeNull();
+      click(h.container, "Вова");
+      click(h.container, "Ответить");
+      click(h.container, "Дальше");
+      expect(h.container.querySelector("#micro-current-question").textContent).toBe(ballRead.storyQuestions[1].prompt);
+      expect(speak).not.toHaveBeenCalled();
+    } finally {
+      h.close();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("treats every candidate equally and grades only the confirmed choice", () => {
     const h = mount(ballRead);
     try {

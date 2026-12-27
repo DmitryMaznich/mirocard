@@ -152,10 +152,6 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       bodyRef.current?.querySelector(".msr-line.is-now")?.scrollIntoView?.({ block: "nearest", behavior: "instant" });
     }
   }, [reading, activeLine, sentences]);
-  // The question is spoken when it appears (the child may not read it yet).
-  useEffect(() => {
-    if (view === "ask" && !finished && question?.prompt) speak(question.prompt);
-  }, [view, questionIndex, finished]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { speechToken.current += 1; cancel(); }, [cancel]);
 
   function stopReading() {
@@ -195,10 +191,8 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       answerGate.current = true;
       const answer = result.attempts.at(-1).answer;
       setAnswers((previous) => [...previous, { id: question.id, kind: question.kind, prompt: question.prompt, answer, assisted: assisted.current, ...result }]);
-      speak(`Верно! ${answer}`);
     }, () => {
       setMisses((value) => value + 1);
-      if (choice.selected?.near) speak("Ты рядом.");
     });
   }
   // After two misses the sentence holding the answer is lit faintly: help,
@@ -362,7 +356,6 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       <div className="msr-bubble">
         {kindLabel && <span className="msr-bubble__kind">{kindLabel}</span>}
         <h2 id="micro-current-question">{question.prompt}</h2>
-        {canSpeak() && <button type="button" className="msr-icon-btn msr-bubble__say" aria-label="Повторить вопрос" onClick={() => speak(question.prompt)}>{Icon.speaker}</button>}
       </div>
     </div>
     <div className="msr-textcard">
