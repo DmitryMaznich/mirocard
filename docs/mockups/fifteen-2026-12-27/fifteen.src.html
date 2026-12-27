@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пятнашки — макет</title>
+<meta name="claude:search" content="Играбельный макет детской игры «Пятнашки» (15 puzzle, sliding tiles): семь ступеней от поля 2×2 до стандартного 4×4. Деревянное поле с кремовыми фишками, образец, подсказка в два шага, закрепление готовых рядов. Кнопка «Экраны макета» переключает экраны и варианты оформления.">
+<style>
+/* Макет по docs/games-fifteen.md. Параметры адреса: ?s=<экран> &lock=a|b &goal=a|b &gray &safe &bare */
+@font-face { font-family: Nunito; font-weight: 200 1000; src: url(FONT_LATIN) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 200 1000; src: url(FONT_CYR) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+:root {
+  --app-safe-top: env(safe-area-inset-top, 0px); --app-safe-right: env(safe-area-inset-right, 0px);
+  --app-safe-bottom: env(safe-area-inset-bottom, 0px); --app-safe-left: env(safe-area-inset-left, 0px);
+  --ground: #fcf7ed; --ink: #36505b; --dark: #20324e;
+  --frame: #dfb27a; --plank: #e6c392; --floor: #a87a4e; --tile: #fffaf0; --edge: #d8bd95;
+  color-scheme: light;
+}
+html.safe { --app-safe-top: 59px; --app-safe-bottom: 34px; }
+@media (orientation: landscape) { html.safe { --app-safe-top: 0px; --app-safe-bottom: 21px; --app-safe-left: 59px; --app-safe-right: 59px; } }
+html.gray body { filter: grayscale(1); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); font-family: Nunito, system-ui, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid #254f91; outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.game {
+  position: fixed; inset: 0; display: grid; gap: clamp(8px, 2vmin, 20px);
+  padding: calc(10px + var(--app-safe-top)) calc(14px + var(--app-safe-right)) calc(10px + var(--app-safe-bottom)) calc(14px + var(--app-safe-left));
+  grid-template: "side" auto "stage" minmax(0, 1fr) "act" auto / minmax(0, 1fr);
+}
+.back { position: absolute; z-index: 5; left: calc(14px + var(--app-safe-left)); top: calc(10px + var(--app-safe-top)); width: 48px; height: 48px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #f9e8d6; }
+.back svg { width: 26px; }
+.side { grid-area: side; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 48px; padding-inline: 56px; }
+.stage { grid-area: stage; container-type: size; display: grid; place-items: center; min-width: 0; }
+.act { grid-area: act; display: grid; place-items: center; min-height: 76px; }
+.progress { display: flex; gap: 8px; }
+
+/* Поле: рамка и углублённое дно; свободное место — просто видимое дно. */
+.board {
+  --pad: clamp(8px, 2.2cqmin, 18px);
+  --cell: min(calc((100cqw - 2 * var(--pad)) / var(--C)), calc((100cqh - 2 * var(--pad)) / var(--R)), 260px);
+  padding: var(--pad); border-radius: calc(var(--pad) * 1.6); background: var(--frame);
+  box-shadow: inset 0 2px 0 #ffffff70, inset 0 -3px 0 #b98d5760, 0 6px 18px #6b451d2e;
+}
+.well { position: relative; width: calc(var(--cell) * var(--C)); height: calc(var(--cell) * var(--R)); background: var(--floor); box-shadow: inset 0 calc(var(--cell) * .06) calc(var(--cell) * .09) #4e301399, inset 0 0 0 1px #8a6038; }
+.tile, .ghost { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); padding: 0; border: 0; background: none;
+  transform: translate(calc(var(--x) * 100% + var(--dx, 0px)), calc(var(--y) * 100% + var(--dy, 0px))); transition: transform .24s ease-in-out; touch-action: none; }
+.tile[data-drag] { transition: none; z-index: 3; }
+.face { position: absolute; inset: 2.6%; border-radius: 13%; display: grid; place-items: center; background: linear-gradient(#fffdf8, var(--tile));
+  box-shadow: inset 0 calc(var(--cell) * -.045) 0 var(--edge), 0 calc(var(--cell) * .025) calc(var(--cell) * .05) #4e301366;
+  font-weight: 900; font-size: calc(var(--cell) * .5); line-height: 1; padding-bottom: 4.5%; font-variant-numeric: tabular-nums; letter-spacing: -.03em; user-select: none; -webkit-user-select: none;
+  transition: background .35s, box-shadow .35s, inset .35s, border-radius .35s, transform .2s; }
+.tile[data-drag] .face, .tile[data-goal] .face { transform: scale(1.05); box-shadow: inset 0 calc(var(--cell) * -.045) 0 var(--edge), 0 calc(var(--cell) * .08) calc(var(--cell) * .13) #4e3013a0; }
+.tile[data-goal] { z-index: 2; }
+
+/* Закреплённый ряд. А: ряд срастается с рамкой в одну дощечку. Б: отдельные плоские фишки вровень с полем. */
+.tile[data-fixed] { cursor: default; touch-action: manipulation; }
+.lock-a .tile[data-fixed] .face { inset: 0 -.6px; border-radius: 0; background: var(--plank); box-shadow: none; }
+.lock-b .tile[data-fixed] .face { inset: .8%; border-radius: 5%; background: #f0dcbb; box-shadow: none; }
+
+/* Подсказка «цель»: остальные цифры бледнеют. Б — призрак фишки едет на её место; А — место показывает образец. */
+.aim .tile:not([data-goal]) .num { opacity: .22; }
+.num { transition: opacity .25s; }
+.ghost { z-index: 4; pointer-events: none; animation: travel 1.9s ease-in-out .15s 3 both; }
+.ghost .face { background: #fffaf0f5; box-shadow: none; outline: 3px dashed var(--ink); outline-offset: -5px; }
+@keyframes travel { from { opacity: 0; transform: translate(calc(var(--fx) * 100%), calc(var(--fy) * 100%)); } 12% { opacity: 1; } 62%, to { opacity: 1; transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); } }
+/* Подсказка «ход»: фишка сама показывает, куда едет. */
+.tile[data-nudge] { z-index: 3; }
+.tile[data-nudge] .face { outline: max(4px, calc(var(--cell) * .035)) solid var(--ink); outline-offset: -2px; animation: nudge 1.25s ease-in-out infinite; }
+@keyframes nudge { 0%, 25%, 100% { transform: none; } 60% { transform: translate(calc(var(--nx) * 26%), calc(var(--ny) * 26%)); } }
+
+/* Образец: плоский, бумажный. */
+.sample { --s: clamp(28px, 4.6vmin, 46px); display: grid; grid-template-columns: repeat(var(--C), var(--s)); padding: 5px; border-radius: 9px; background: #fffdf8; border: 1.5px solid #e2d3bd; }
+.sample i { height: var(--s); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: calc(var(--s) * .52); color: #5c717a; border-radius: 6px; transition: color .25s; }
+.sample.aim i { color: #c3cacb; }
+.sample.aim i[data-goal] { color: var(--ink); background: var(--tile); font-weight: 900; box-shadow: 0 0 0 3px var(--ink); z-index: 1; }
+
+/* Поля до приза */
+.progress i { width: 26px; height: 26px; border-radius: 7px; border: 2.5px solid #cdb795; background: transparent; }
+.progress i.now { border-color: var(--ink); }
+.progress i.done { background: var(--plank); border-color: #b98d57; }
+
+.btn { min-height: 56px; padding: 8px 24px; border-radius: 16px; font-weight: 800; font-size: clamp(18px, 2.4vmin, 22px); }
+.btn-hint { border: 1.5px solid #ddcdb7; background: #fffaf1; }
+.btn-next { border: 0; background: var(--dark); color: #fff; font-weight: 900; }
+.bell { position: relative; border: 0; background: none; padding: 0; width: clamp(104px, 17vmin, 160px); aspect-ratio: 1.38; filter: drop-shadow(0 4px 3px #4c35153b); }
+.bell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; clip-path: inset(12% 0 0); }
+.bell img + img { clip-path: inset(0 0 88%); }
+.bell:active img + img { transform: translateY(7%); }
+
+@media (min-aspect-ratio: 1/1) {
+  .game { grid-template: "side stage act" minmax(0, 1fr) / minmax(160px, 1fr) minmax(0, max-content) minmax(160px, 1fr); }
+  .stage { width: min(calc(100dvw - 390px - var(--app-safe-left) - var(--app-safe-right)), calc((100dvh - 20px - var(--app-safe-top) - var(--app-safe-bottom)) * var(--ratio, 1))); }
+  .side { flex-direction: column; padding: 56px 0; }
+  .sample { --s: clamp(28px, 4.4vmin, 36px); }
+}
+
+/* ---------- окна (как .games-dialog) ---------- */
+.overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #27334a66; backdrop-filter: blur(6px);
+  padding: calc(12px + var(--app-safe-top)) calc(14px + var(--app-safe-right)) calc(12px + var(--app-safe-bottom)) calc(14px + var(--app-safe-left)); }
+.dialog { width: 100%; max-width: 530px; max-height: 100%; display: flex; flex-direction: column; background: #fffcf6; border: 1px solid #f1e6d8; border-radius: 28px; box-shadow: 0 24px 80px #1424372b; color: var(--dark); overflow: hidden; }
+.dialog.wide { max-width: 780px; }
+.body { overflow-y: auto; padding: 24px 26px 8px; }
+.dialog h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 900; line-height: 1.15; margin: 0 0 14px; }
+.dialog p { font-size: 17px; line-height: 1.45; margin: 0 0 14px; }
+.actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 12px 26px 20px; }
+.primary, .secondary { min-height: 48px; border: 0; border-radius: 17px; padding: 10px 22px; font-size: 18px; font-weight: 900; }
+.primary { background: var(--dark); color: #fff; } .secondary { background: #eee7dd; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.step { display: grid; justify-items: center; align-content: space-between; gap: 6px; padding: 9px 4px 6px; border: 2px solid #e6ddcf; border-radius: 16px; background: #fffdf8; font-size: 16px; font-weight: 900; color: var(--dark); }
+.step[aria-checked=true] { border-color: var(--dark); background: #f7ead6; box-shadow: inset 0 0 0 1px var(--dark); }
+.mini { --m: min(16px, calc(var(--u, 64px) / var(--C))); display: grid; grid-template-columns: repeat(var(--C), var(--m)); padding: 3px; border-radius: 5px; background: var(--floor); border: 2.5px solid var(--frame); color: var(--ink); }
+.mini i { height: var(--m); display: grid; place-items: center; font: 900 calc(var(--m) * .62)/1 Nunito; background: var(--tile); border-radius: 3px; margin: .7px; }
+.mini i.e { background: none; } .mini i.f { background: var(--plank); border-radius: 0; margin: 0; height: calc(var(--m) + 0px); }
+.mini-slot { height: 78px; display: grid; place-items: center; }
+.detail { background: #f5ecdf; border-radius: 14px; padding: 10px 14px; font-size: 16px !important; min-height: 66px; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 48px; border: 0; background: none; padding: 4px 2px; font-size: 17px; font-weight: 800; text-align: left; color: var(--dark); }
+.toggle::after { content: ""; flex: none; width: 50px; height: 30px; border-radius: 15px; background: radial-gradient(circle at 15px 15px, #fff 11px, transparent 12px) #c9c2b6; }
+.toggle[aria-checked=true]::after { background: radial-gradient(circle at 35px 15px, #fff 11px, transparent 12px) var(--dark); }
+.resume { display: flex; align-items: center; gap: 20px; margin-bottom: 8px; } .resume .mini { --m: 32px; } .resume p { margin: 0; }
+
+.library { position: fixed; inset: 0; overflow: auto; background: #fffaf3; color: var(--dark); padding: calc(20px + var(--app-safe-top)) calc(24px + var(--app-safe-right)) 20px calc(24px + var(--app-safe-left)); }
+.library header { display: flex; align-items: center; gap: 18px; } .library h1 { font-size: clamp(25px, 3.5vw, 44px); font-weight: 900; margin: 0; }
+.library .back { position: static; }
+.lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 350px)); gap: 24px; padding: 32px 0; }
+.card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; border: 2px solid #eedfce; background: #fffefa; border-radius: 28px; padding: 22px; text-align: left; box-shadow: 0 9px 28px #45321b08; color: var(--dark); }
+.card .art { width: 100%; height: 165px; border-radius: 20px; background: #f7ead6; display: grid; place-items: center; }
+.card .art .board { --cell: 44px; --pad: 7px; } .card .face { padding-bottom: 5%; }
+.card strong { font-size: 30px; font-weight: 900; } .card > span { font-size: 17px; }
+.card .go { width: 100%; margin-top: 14px; display: flex; justify-content: space-between; font-weight: 900; color: #a93d35; }
+
+@media (max-width: 480px) { .steps { --u: 52px; gap: 6px; } .body { padding-inline: 18px; } .actions { padding-inline: 18px; } }
+
+/* ---------- панель макета, не часть игры ---------- */
+.panel-btn { position: fixed; z-index: 60; left: calc(8px + var(--app-safe-left)); bottom: calc(8px + var(--app-safe-bottom)); min-height: 44px; border: 1px dashed #8a8f98; background: #ffffffe8; border-radius: 12px; font-size: 13px; font-weight: 700; padding: 0 12px; color: #444b57; }
+.panel { position: fixed; z-index: 59; inset: 0 auto 0 0; width: min(350px, 100%); overflow: auto; background: #fff; color: #2c333f; box-shadow: 8px 0 40px #0003; padding: calc(16px + var(--app-safe-top)) 16px calc(70px + var(--app-safe-bottom)); font-size: 14px; }
+.panel h3 { font-size: 13px; margin: 16px 0 6px; color: #6b7280; } .panel p { margin: 6px 0; line-height: 1.4; }
+.panel .list button, .panel .seg button { min-height: 44px; border: 1px solid #d9dce1; background: #fff; border-radius: 9px; padding: 6px 11px; font-weight: 700; }
+.panel .list { display: grid; gap: 4px; } .panel .list button { text-align: left; } .panel .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.panel [aria-pressed=true] { background: #2c333f; color: #fff; }
+html.bare .panel, html.bare .panel-btn { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .face, .num { transition: none; }
+  .ghost { animation: none; }
+  .tile[data-nudge] .face { animation: none; transform: translate(calc(var(--nx) * 20%), calc(var(--ny) * 20%)); }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal"></div>
+<button class="panel-btn" id="panelBtn" aria-expanded="false">Экраны макета</button>
+<aside class="panel" id="panel" hidden></aside>
+<audio id="bellSound" src="BELL_MP3" preload="auto"></audio>
+<script>
+/*ENGINE*/
+const STARTS = /*STARTS*/;
+const STEPS = {
+  1: { C: 2, R: 2, lock: 0, boards: 3, text: "Поле 2 × 2: фишка едет на свободное место. От 1 до 3 ходов." },
+  2: { C: 3, R: 2, lock: 0, boards: 3, text: "Поле из двух рядов, числа до 5. От 3 до 9 ходов." },
+  3: { C: 3, R: 3, lock: 0, boards: 2, text: "Поле 3 × 3, почти собрано. От 4 до 8 ходов." },
+  4: { C: 3, R: 3, lock: 0, boards: 1, text: "Поле 3 × 3, хорошо перемешано. Верные фишки иногда придётся сдвигать." },
+  5: { C: 4, R: 4, lock: 2, boards: 1, text: "Поле 4 × 4, два верхних ряда уже собраны." },
+  6: { C: 4, R: 4, lock: 1, boards: 1, text: "Поле 4 × 4, верхний ряд уже собран." },
+  7: { C: 4, R: 4, lock: 0, boards: 1, text: "Стандартные пятнашки: числа от 1 до 15, всё перемешано." },
+};
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const opt = { lock: qs.get("lock") === "b" ? "b" : "a", goal: qs.get("goal") === "a" ? "a" : "b", gray: qs.has("gray"), safe: qs.has("safe"), sample: true, locking: true };
+const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>';
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+let g = null, timers = [], step = 4;
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+
+function startOf(st, n, rnd = Math.random) {
+  const s = STEPS[st];
+  if (st >= 6) return shuffled(s.C, s.R, s.lock, rnd);
+  const l = STARTS[st][n] || STARTS[st][0];
+  return [...l[Math.floor(rnd() * l.length)]];
+}
+const fixedRows = () => (g.done ? g.R : g.st === 7 && !opt.locking ? 0 : Math.max(g.locked, lockedRows(g.a, g.C, g.R)));
+function play(st, { a, n = 0 } = {}) {
+  const s = STEPS[st]; step = st;
+  g = { st, C: s.C, R: s.R, n, a: a || startOf(st, n), done: false, busy: false, locked: s.lock, hint: null, aimed: "" };
+  g.fixed = fixedRows();
+  mount();
+}
+function mount() {
+  $("root").innerHTML = `<main class="game lock-${opt.lock}" style="--ratio:${g.C / g.R}">
+    <button class="back" id="back" aria-label="К играм">${BACK}</button>
+    <div class="side"><div class="sample" id="sample" role="img" aria-label="Образец: числа по порядку" style="--C:${g.C}" ${opt.sample ? "" : "hidden"}></div>
+      ${STEPS[g.st].boards > 1 ? `<div class="progress" id="progress" role="img"></div>` : ""}</div>
+    <div class="stage"><div class="board" style="--C:${g.C};--R:${g.R}"><div class="well" id="well" role="group" aria-label="Игровое поле"></div></div></div>
+    <div class="act" id="act"></div></main>`;
+  $("back").onclick = pause;
+  const w = $("well");
+  for (let v = 1; v < g.C * g.R; v++) {
+    const b = document.createElement("button");
+    b.className = "tile"; b.id = "t" + v; b.setAttribute("aria-label", "Фишка " + v);
+    b.innerHTML = `<span class="face"><span class="num">${v}</span></span>`;
+    wire(b, v); w.append(b);
+  }
+  paint();
+}
+function paint() {
+  const { a, C } = g, blank = a.indexOf(0), near = neighbors(blank, C, g.R), aim = g.hint && g.hint.kind === "goal" ? g.hint.tiles : [];
+  document.querySelectorAll(".ghost").forEach(x => x.remove());
+  a.forEach((v, i) => {
+    if (!v) return;
+    const t = $("t" + v), fixed = i < g.fixed * C, x = i % C, y = Math.floor(i / C);
+    t.style.setProperty("--x", x); t.style.setProperty("--y", y);
+    const flag = (k, on) => on ? t.setAttribute(k, "") : t.removeAttribute(k);
+    flag("data-fixed", fixed);
+    flag("data-goal", aim.includes(v)); flag("data-nudge", g.hint && g.hint.kind === "move" && g.hint.tile === v);
+    t.style.setProperty("--nx", blank % C - x); t.style.setProperty("--ny", Math.floor(blank / C) - y);
+    t.setAttribute("aria-disabled", g.done || fixed || !near.includes(i));
+    if (opt.goal === "b" && aim.includes(v) && i !== v - 1) {
+      const h = document.createElement("div"), home = v - 1; h.className = "ghost"; h.setAttribute("aria-hidden", "true");
+      h.innerHTML = `<span class="face">${v}</span>`;
+      h.style.cssText = `--fx:${x};--fy:${y};--x:${home % C};--y:${Math.floor(home / C)}`; $("well").append(h);
+    }
+  });
+  $("well").classList.toggle("aim", aim.length > 0);
+  const s = $("sample"), onSample = opt.goal === "a" && aim.length > 0;
+  s.classList.toggle("aim", onSample);
+  s.innerHTML = goalOf(a.length).map(v => `<i ${onSample && aim.includes(v) ? "data-goal" : ""}>${v || ""}</i>`).join("");
+  const n = STEPS[g.st].boards, p = $("progress");
+  if (p) { const d = g.n + (g.done ? 1 : 0); p.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < d ? "done" : i === d ? "now" : ""}"></i>`).join(""); p.setAttribute("aria-label", `Собрано полей: ${d} из ${n}`); }
+  const act = g.done ? (g.n + 1 < n ? "next" : "bell") : "hint";
+  if ($("act").dataset.kind !== act) {
+    $("act").dataset.kind = act;
+    $("act").innerHTML = act === "hint" ? `<button class="btn btn-hint">Подсказка</button>` : act === "next" ? `<button class="btn btn-next">Дальше</button>`
+      : `<button class="bell" aria-label="Колокольчик — всё собрано"><img src="BELL_IMG" alt=""><img src="BELL_IMG" alt=""></button>`;
+    $("act").firstElementChild.onclick = act === "hint" ? hint : act === "next" ? () => play(g.st, { n: g.n + 1 }) : ring;
+  }
+}
+const canMove = v => !g.done && !g.busy && g.a.indexOf(v) >= g.fixed * g.C && neighbors(g.a.indexOf(0), g.C, g.R).includes(g.a.indexOf(v));
+function move(v) {
+  if (!canMove(v)) return false;
+  g.a = slide(g.a, g.a.indexOf(v)); g.hint = null; g.busy = true; paint();
+  const cur = g;
+  later(() => { if (g !== cur) return; g.busy = false; g.done = isSolved(g.a); g.fixed = fixedRows(); paint(); }, 250);
+  return true;
+}
+// Нажатие или протягивание: фишка идёт за пальцем только в сторону свободного места.
+function wire(b, v) {
+  let d = null;
+  b.onpointerdown = e => {
+    if (!canMove(v)) return;
+    const i = g.a.indexOf(v), z = g.a.indexOf(0), r = b.offsetWidth;
+    d = { x: e.clientX, y: e.clientY, sx: z % g.C - i % g.C, sy: Math.floor(z / g.C) - Math.floor(i / g.C), r, k: 0, far: false };
+    b.setPointerCapture(e.pointerId);
+  };
+  b.onpointermove = e => {
+    if (!d) return;
+    const along = (e.clientX - d.x) * d.sx + (e.clientY - d.y) * d.sy;
+    if (Math.abs(along) > 6) { d.far = true; b.setAttribute("data-drag", ""); }
+    d.k = Math.max(0, Math.min(1, along / d.r));
+    if (d.far) { b.style.setProperty("--dx", d.k * d.r * d.sx + "px"); b.style.setProperty("--dy", d.k * d.r * d.sy + "px"); }
+  };
+  const drop = ok => { if (!d) return; const go = ok && (!d.far || d.k > .3); d = null; b.removeAttribute("data-drag"); b.style.removeProperty("--dx"); b.style.removeProperty("--dy"); if (go) move(v); };
+  b.onpointerup = () => drop(true); b.onpointercancel = () => drop(false);
+  b.onclick = e => { if (e.detail === 0) move(v); };
+}
+function hint() {
+  if (g.done || g.busy) return;
+  const p = planOf(g.a, g.C, g.R), key = p.tiles.join();
+  g.hint = g.aimed === key ? { kind: "move", tile: g.a[p.path[0]] } : { kind: "goal", tiles: p.tiles };
+  g.aimed = key; paint();
+}
+function ring() { const s = $("bellSound"); s.currentTime = 0; s.play().catch(() => {}); later(() => result(), 700); }
+
+/* ---------- окна ---------- */
+function dialog(html, wide) { $("modal").innerHTML = `<div class="overlay"><section class="dialog ${wide ? "wide" : ""}" role="dialog" aria-modal="true">${html}</section></div>`; if ($("root").firstChild) $("root").inert = true; }
+function close() { $("modal").innerHTML = ""; $("root").inert = false; }
+const on = (id, f) => { $(id).onclick = f; };
+const mini = (a, C, R, lock) => `<span class="mini" style="--C:${C};" aria-hidden="true">${a.map((v, i) => `<i class="${!v ? "e" : i < lock * C ? "f" : ""}">${v || ""}</i>`).join("")}</span>`;
+function pause() {
+  dialog(`<div class="body"><h2>Пауза</h2><p>Поле подождёт: все фишки останутся на своих местах.</p></div><div class="actions"><button class="secondary" id="end">Закончить игру</button><button class="primary" id="cont">Продолжить</button></div>`);
+  on("end", () => show("library")); on("cont", close);
+}
+function result() {
+  dialog(`<div class="body"><h2>Всё по порядку!</h2><p>У тебя получилось!</p><p class="detail">В игре здесь сразу открывается любимое видео. Это окно видно, если видео у ученика не настроены.</p></div><div class="actions"><button class="secondary" id="lib">К играм</button><button class="secondary" id="conf">Настроить игру</button><button class="primary" id="more">Играть ещё</button></div>`);
+  on("lib", () => show("library")); on("conf", startDialog); on("more", () => { close(); play(g.st); });
+}
+function startDialog() {
+  const r = seeded(11), minis = Object.keys(STEPS).map(k => { const s = STEPS[k]; return mini(startOf(+k, +k < 4 ? s.boards - 1 : 0, r), s.C, s.R, s.lock); });
+  const draw = () => {
+    const s = STEPS[step], prize = s.boards > 1 ? `Приз за ${s.boards} поля.` : "Приз за одно поле.";
+    dialog(`<div class="body"><h2>Пятнашки</h2><div class="steps" role="radiogroup" aria-label="Ступень">${Object.keys(STEPS).map((k, i) => `<button class="step" role="radio" data-k="${k}" aria-checked="${+k === step}" aria-label="Ступень ${k}. ${STEPS[k].text}"><span class="mini-slot">${minis[i]}</span>${k}</button>`).join("")}</div>
+      <p class="detail">${s.text} ${prize}</p>
+      <button class="toggle" role="switch" id="tS" aria-checked="${opt.sample}">Показывать образец</button>
+      ${step === 7 ? `<button class="toggle" role="switch" id="tL" aria-checked="${opt.locking}">Закреплять готовые ряды</button>` : ""}</div>
+      <div class="actions"><button class="secondary" id="lib">К играм</button><button class="primary" id="go">Начать</button></div>`, true);
+    document.querySelectorAll(".step").forEach(b => (b.onclick = () => { step = +b.dataset.k; redraw(`[data-k="${step}"]`); }));
+    on("tS", () => { opt.sample = !opt.sample; redraw("#tS"); }); if ($("tL")) on("tL", () => { opt.locking = !opt.locking; redraw("#tL"); });
+    on("lib", () => show("library")); on("go", () => { close(); play(step); });
+  };
+  const redraw = sel => { const y = document.querySelector(".body").scrollTop; draw(); document.querySelector(".body").scrollTop = y; document.querySelector(sel).focus({ preventScroll: true }); };
+  draw();
+}
+function library() {
+  $("root").innerHTML = `<main class="library"><header><button class="back" aria-label="На главный экран">${BACK}</button><h1>Игры</h1></header><div class="lib"><button class="card" id="card"><span class="art"><span class="board" style="--C:3;--R:3"><span class="well" style="display:block">${[1, 2, 3, 4, 0, 5, 7, 8, 6].map((v, i) => v ? `<span class="tile" style="--x:${i % 3};--y:${Math.floor(i / 3)}"><span class="face">${v}</span></span>` : "").join("")}</span></span></span><strong>Пятнашки</strong><span>Расставь числа по порядку</span><span class="go">Играть <span aria-hidden="true">→</span></span></button></div></main>`;
+  $("card").onclick = () => show("start");
+}
+// Доводит поле решателем до нужного момента.
+function until(st, stop) { const s = STEPS[st]; let a = startOf(st, 0, seeded(23)); for (let i = 0; i < 400; i++) { const p = planOf(a, s.C, s.R); if (!p || stop(p, a)) break; a = slide(a, p.path[0]); } return a; }
+const SCREENS = {
+  library: ["Плитка в списке игр", "Поле с фишками вместо персонажа.", library],
+  start: ["Старт: выбор ступени", "Ступени — маленькие поля: видны размер и готовые ряды. Окно взрослого.", () => { play(4, { a: startOf(4, 0, seeded(5)) }); startDialog(); }],
+  resume: ["Старт: есть неоконченная партия", "Показано то самое поле, на котором остановились.", () => {
+    const a = until(6, p => p.tiles[0] === 9); play(6, { a });
+    dialog(`<div class="body"><h2>Продолжим?</h2><div class="resume">${mini(a, 4, 4, 2)}<p>Ступень 6. Собрано два ряда.</p></div></div><div class="actions"><button class="secondary" id="again">Начать заново</button><button class="primary" id="cont">Продолжить</button></div>`);
+    on("again", startDialog); on("cont", close); }],
+  ...Object.fromEntries(Object.keys(STEPS).map(k => ["s" + k, ["Ступень " + k, STEPS[k].text + " Играется по-настоящему.", () => play(+k, qs.has("bare") ? { a: startOf(+k, 0, seeded(5)) } : {})]])),
+  drag: ["Фишка под пальцем", "Фишка приподнята и едет только в сторону свободного места.", () => {
+    play(4, { a: startOf(4, 0, seeded(5)) }); const z = g.a.indexOf(0), i = neighbors(z, 3, 3)[0], t = $("t" + g.a[i]);
+    t.setAttribute("data-drag", ""); t.style.setProperty("--dx", (z % 3 - i % 3) * t.offsetWidth * .45 + "px"); t.style.setProperty("--dy", (Math.floor(z / 3) - Math.floor(i / 3)) * t.offsetWidth * .45 + "px"); }],
+  lock: ["Ряд закрепляется", "Последняя фишка ряда встаёт сама через секунду, ряд срастается с полем. Сравните варианты А и Б.", () => {
+    const a = until(6, (p, b) => p.path.length === 1 && p.tiles.includes(8)); play(6, { a }); const v = a[planOf(a, 4, 4).path[0]]; later(() => move(v), 1000); }],
+  goal1: ["Подсказка «цель»: одна фишка", "Какую фишку ставим и куда. Сравните варианты А и Б.", () => { play(4, { a: until(4, p => p.tiles.length === 1) }); hint(); }],
+  goal2: ["Подсказка «цель»: две фишки", "Конец ряда ставят вместе.", () => { play(6, { a: until(6, p => p.tiles.length === 2 && p.path.length > 6) }); hint(); }],
+  move: ["Подсказка «ход»", "Второе нажатие: фишка сама показывает, куда едет. Двигает ребёнок.", () => { play(6, { a: until(6, p => p.tiles.length === 2 && p.path.length > 6) }); hint(); hint(); }],
+  next: ["Поле собрано, есть ещё поля", "Ступени 1–3: кнопка «Дальше» и заполненная клетка в полоске.", () => { play(2, { a: goalOf(6) }); g.done = true; g.fixed = 2; paint(); }],
+  bell: ["Поле собрано, колокольчик", "Ребёнок сам сообщает, что закончил, — как в «Парковке».", () => { play(7, { a: goalOf(16) }); g.done = true; g.fixed = 4; paint(); }],
+  pause: ["Пауза", "", () => { play(4, { a: startOf(4, 0, seeded(5)) }); pause(); }],
+  result: ["Итог без видео", "", () => { play(7, { a: goalOf(16) }); g.done = true; g.fixed = 4; paint(); result(); }],
+};
+let current = "s4";
+function show(id) { timers.forEach(clearTimeout); timers = []; g = null; close(); current = id; SCREENS[id][2](); panel(); }
+function panel() {
+  const h = document.documentElement; h.classList.toggle("gray", opt.gray); h.classList.toggle("safe", opt.safe); h.classList.toggle("bare", qs.has("bare"));
+  const seg = (k, l) => `<div class="seg">${l.map(([v, t]) => `<button data-o="${k}" data-v="${v}" aria-pressed="${String(opt[k]) === v}">${t}</button>`).join("")}</div>`;
+  $("panel").innerHTML = `<b>${SCREENS[current][0]}</b><p>${SCREENS[current][1]}</p>
+    <h3>Закреплённый ряд</h3>${seg("lock", [["a", "А: дощечка"], ["b", "Б: плоские фишки"]])}
+    <h3>Подсказка «цель»</h3>${seg("goal", [["a", "А: место на образце"], ["b", "Б: фишка едет домой"]])}
+    <h3>Проверка</h3><div class="seg"><button data-t="gray" aria-pressed="${opt.gray}">Оттенки серого</button><button data-t="safe" aria-pressed="${opt.safe}">Вырез iPhone</button></div>
+    <h3>Экраны</h3><div class="list">${Object.keys(SCREENS).map(k => `<button data-s="${k}" aria-pressed="${k === current}">${SCREENS[k][0]}</button>`).join("")}</div>`;
+  $("panel").onclick = e => {
+    const d = (e.target.closest("button") || { dataset: {} }).dataset;
+    if (d.s) { togglePanel(false); show(d.s); }
+    if (d.o) { opt[d.o] = d.v; if (["lock", "goal1", "goal2"].includes(current)) show(current); else { const m = document.querySelector(".game"); if (m) { m.classList.remove("lock-a", "lock-b"); m.classList.add("lock-" + opt.lock); paint(); } panel(); } }
+    if (d.t) { opt[d.t] = !opt[d.t]; panel(); }
+  };
+}
+function togglePanel(v = $("panel").hidden) { $("panel").hidden = !v; $("panelBtn").setAttribute("aria-expanded", v); $("panelBtn").textContent = v ? "Закрыть" : "Экраны макета"; }
+$("panelBtn").onclick = () => togglePanel();
+show(SCREENS[qs.get("s")] ? qs.get("s") : "library");
+</script>
+</body>
+</html>
