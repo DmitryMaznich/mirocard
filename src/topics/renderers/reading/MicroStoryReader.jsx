@@ -5,7 +5,8 @@ import { getTopicTitle } from "@/shared/utils/format";
 import { generateTasks } from "./engine";
 import { StoryFrame, StoryPictures } from "./StoryPictures";
 import { getLineText, storyQuizSearchHint, StoryQuizTargetText, useStoryQuizChoice } from "./storyQuizText";
-import { FormExercise, useForms } from "./MicroForms";
+import { FormExercise } from "./MicroForms";
+import { useForms } from "./useForms";
 import "./microReader.css";
 
 /*
@@ -279,7 +280,19 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
     action();
   }}>{label}</button>;
 
-  const bookNav = (primary) => <footer className="msr-controls">
+  const questionAction = view === "ask" && !finished && (discussing
+        ? <><div className="msr-slot msr-slot--talk">Скажи, покажи или разыграй</div>
+          <button type="button" className="msr-btn" onClick={finishDiscussion}>Обсудили</button></>
+        : <>
+          <div className={`msr-slot${answered ? " msr-slot--ok" : choice.rejected ? " msr-slot--miss" : choice.selected ? " msr-slot--filled" : ""}`} aria-label="Выбранный ответ">
+            {answered && Icon.check}
+            {choice.selected ? (answered ? choice.selected.answerText ?? choice.selected.text : choice.selected.text) : ""}
+          </div>
+          {answered
+            ? <button type="button" className="msr-btn" onClick={nextQuestion}>Дальше {Icon.next}</button>
+            : <button type="button" className="msr-btn" onClick={confirm} disabled={!choice.selected || choice.rejected}>Ответить</button>}
+        </>);
+  const bookNav = <footer className="msr-controls">
     <button type="button" className="msr-icon-btn" aria-label="Предыдущий рассказ" onClick={onPrevious} disabled={task.storyIndex === 0}>{Icon.back}</button>
     <span className="msr-count">{task.storyIndex + 1} / {task.storyCount ?? 1}</span>
     <button type="button" className="msr-icon-btn" aria-label={isLastStory ? "Завершить" : "Следующий рассказ"} onClick={onAdvance}>{Icon.next}</button>
@@ -310,15 +323,21 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
       {view === "read" && canSpeak() && <button type="button" className={`msr-icon-btn${reading ? " is-on" : ""}`} aria-label={reading ? "Остановить чтение" : "Прочитать вслух"} onClick={readAloud}>{reading ? Icon.stop : Icon.speaker}</button>}
       {screenButton}
     </div>
-    {primary}
+    {view === "forms" && forms.trial.solved && <button type="button" className="msr-btn" onClick={forms.last ? onAdvance : forms.next}>
+      {forms.last && isLastStory ? "Завершить" : "Дальше"} {Icon.next}
+    </button>}
+    {view === "read" && questions.length > 0 && <button type="button" className="msr-btn" onClick={openQuestions}>
+      {finished ? "Пересказ" : "Вопросы"} {Icon.next}
+    </button>}
+    {hasForms && ((view === "ask" && finished) || (view === "read" && !questions.length)) &&
+      <button type="button" className="msr-btn" onClick={() => switchStage("forms")}>Формы {Icon.next}</button>}
+    {questionAction}
   </footer>;
 
   if (view === "forms" && hasForms) {
     return <div ref={bodyRef} className="session-body msr msr--read">
       <FormExercise forms={forms} task={task} topicId={topicId} sentences={sentences} picturesVisible={picturesVisible} />
-      {bookNav(forms.trial.solved && <button type="button" className="msr-btn" onClick={forms.last ? onAdvance : forms.next}>
-        {forms.last && isLastStory ? "Завершить" : "Дальше"} {Icon.next}
-      </button>)}
+      {bookNav}
       <AdultSheet open={adultOpen} onClose={() => setAdultOpen(false)} task={task} questions={questions} answers={answers} />
     </div>;
   }
@@ -348,9 +367,7 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
           </div>
         </div>
       </div>
-      {sentences ? bookNav(questions.length > 0
-        ? <button type="button" className="msr-btn" onClick={openQuestions}>{finished ? "Пересказ" : "Вопросы"} {Icon.next}</button>
-        : hasForms && <button type="button" className="msr-btn" onClick={() => switchStage("forms")}>Формы {Icon.next}</button>) : storyNav}
+      {sentences ? bookNav : storyNav}
       <AdultSheet open={adultOpen} onClose={() => setAdultOpen(false)} task={task} questions={questions} answers={answers} />
     </div>;
   }
@@ -376,26 +393,12 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
         </div>
         <button type="button" className="msr-btn msr-btn--ghost" onClick={restartQuestions}>{Icon.again} Ещё раз</button>
       </div>
-      {hasForms ? bookNav(<button type="button" className="msr-btn" onClick={() => switchStage("forms")}>Формы {Icon.next}</button>) : storyNav}
+      {hasForms ? bookNav : storyNav}
       <AdultSheet open={adultOpen} onClose={() => setAdultOpen(false)} task={task} questions={questions} answers={answers} />
     </div>;
   }
 
   // ── Ask ─────────────────────────────────────────────────────────────────
-  function questionAction() {
-    return (discussing
-        ? <><div className="msr-slot msr-slot--talk">Скажи, покажи или разыграй</div>
-          <button type="button" className="msr-btn" onClick={finishDiscussion}>Обсудили</button></>
-        : <>
-          <div className={`msr-slot${answered ? " msr-slot--ok" : choice.rejected ? " msr-slot--miss" : choice.selected ? " msr-slot--filled" : ""}`} aria-label="Выбранный ответ">
-            {answered && Icon.check}
-            {choice.selected ? (answered ? choice.selected.answerText ?? choice.selected.text : choice.selected.text) : ""}
-          </div>
-          {answered
-            ? <button type="button" className="msr-btn" onClick={nextQuestion}>Дальше {Icon.next}</button>
-            : <button type="button" className="msr-btn" onClick={confirm} disabled={!choice.selected || choice.rejected}>Ответить</button>}
-        </>);
-  }
   const kindLabel = question.kind === "gist" ? "Подумай" : discussing ? "Поговорим" : null;
   const status = answered ? "Ответ найден." : storyQuizSearchHint(question.prompt, choice.rejected, choice.selected?.near);
   return <div ref={bodyRef} className={`session-body msr msr--ask${discussing ? " msr--talk" : ""}`}>
@@ -419,7 +422,7 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
     </div>
     </div>
     <p className="msr-sr" role="status">{discussing ? "" : status}</p>
-    {sentences ? bookNav(questionAction()) : <footer className="msr-answer">{questionAction()}</footer>}
+    {sentences ? bookNav : <footer className="msr-answer">{questionAction}</footer>}
     <AdultSheet open={adultOpen} onClose={() => setAdultOpen(false)} task={task} questions={questions} answers={answers} />
   </div>;
 }
