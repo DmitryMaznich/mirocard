@@ -447,7 +447,7 @@ function StoryReadTask({ task, topicId, textStyle, onAdvance, onPrevious }) {
   const isMicro = !!task.text?.sentenceLayout;
   const fit = useStoryFit(!isMicro, [task.text?.id, textStyle, lines.length], { spreadCapable: hasImage });
 
-  if (isMicro) return <MicroStoryReader sentences={sentences} picturesVisible={picturesVisible} onPicturesChange={setPicturesVisible} key={task.textId} task={task} topicId={topicId} textStyle={textStyle} onAdvance={onAdvance} onPrevious={onPrevious} />;
+  if (isMicro) return <MicroStoryReader sentences={sentences} picturesVisible={picturesVisible} onPicturesChange={setPicturesVisible} task={task} topicId={topicId} textStyle={textStyle} onAdvance={onAdvance} onPrevious={onPrevious} />;
 
   return (
     <div className={`session-body reading-body reading-page story-screen${hasImage ? " story-screen--with-image" : ""}${task.text?.sentenceLayout ? " story-screen--micro" : ""}`} ref={fit.bodyRef}>

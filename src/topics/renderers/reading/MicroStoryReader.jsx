@@ -83,7 +83,40 @@ function AdultSheet({ open, onClose, task, questions, answers }) {
   </section>;
 }
 
-export default function MicroStoryReader({ sentences, picturesVisible = true, onPicturesChange, task, topicId, textStyle, onAdvance, onPrevious }) {
+// Keep the full-screen host mounted while the keyed story changes.
+export default function MicroStoryReader(props) {
+  const host = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const sync = () => setExpanded(document.fullscreenElement === host.current);
+    const escape = (event) => {
+      if (event.key === "Escape" && !document.fullscreenElement) setExpanded(false);
+    };
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("fullscreenchange", sync);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [expanded]);
+
+  function toggleScreen() {
+    if (expanded) {
+      if (document.fullscreenElement === host.current) document.exitFullscreen().catch(() => {});
+      setExpanded(false);
+    } else {
+      // The fixed layout also works in embedded browsers without Fullscreen API.
+      setExpanded(true);
+      host.current.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+    }
+  }
+
+  const story = <StoryPage key={props.task.textId} {...props} expanded={expanded} toggleScreen={toggleScreen} />;
+  return props.sentences ? <div ref={host} className={`msr-host${expanded ? " is-expanded" : ""}`}>{story}</div> : story;
+}
+
+function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, onPicturesChange, task, topicId, textStyle, onAdvance, onPrevious }) {
   const topicRecord = useAppStore((state) => state.topicRecords.find((record) => record.meta.id === topicId));
   const { speak, cancel } = useSpeech();
   const [view, setView] = useState("read"); // read | ask
@@ -200,12 +233,26 @@ export default function MicroStoryReader({ sentences, picturesVisible = true, on
     setView("read");
   }
 
+  useEffect(() => {
+    if (!sentences) return;
+    const dismiss = event => {
+      const menu = bodyRef.current?.querySelector(".msr-options details[open]");
+      if (menu && !menu.contains(event.target)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [sentences]);
+
+  const screenLabel = expanded ? "Выйти из полноэкранного режима" : "На весь экран";
+  const screenButton = <button type="button" className="msr-icon-btn" title={screenLabel} aria-label={screenLabel} onClick={toggleScreen}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={expanded ? "M3 8h5V3m8 0v5h5m0 8h-5v5m-8 0v-5H3" : "M8 3H3v5m18 0V3h-5m0 18h5v-5M3 16v5h5"} />
+    </svg>
+  </button>;
   const tools = <div className="msr-tools">
     {view === "ask" && !finished ? <QuestionTrack questions={questions} index={questionIndex} answers={answers} finished={finished} /> : <span />}
     <div className="msr-tools__right">
-      {view === "read" && sentences && <button type="button" className="msr-picture-toggle" aria-label={picturesVisible ? "Без картинок" : "С картинками"} onClick={() => onPicturesChange(!picturesVisible)}>
-        {picturesVisible ? "Без картинок" : "С картинками"}
-      </button>}
+      {expanded && screenButton}
       {view === "read" && canSpeak() && <button type="button" className={`msr-icon-btn${reading ? " is-on" : ""}`} aria-label={reading ? "Остановить чтение" : "Прочитать вслух"} onClick={readAloud}>{reading ? Icon.stop : Icon.speaker}</button>}
       {view === "ask" && !finished && <button type="button" className="msr-icon-btn" aria-label="Рассказ" onClick={backToStory}>{Icon.book}</button>}
       <button type="button" className="msr-icon-btn msr-icon-btn--quiet" aria-label="Для взрослого" onClick={() => setAdultOpen(true)}>{Icon.lock}</button>
@@ -225,10 +272,35 @@ export default function MicroStoryReader({ sentences, picturesVisible = true, on
       : <button type="button" className="msr-btn" onClick={onAdvance}>{isLastStory ? "Завершить" : "Дальше"} {Icon.next}</button>}
   </footer>;
 
+  const bookNav = <footer className="msr-controls">
+    <button type="button" className="msr-icon-btn" aria-label="Предыдущий рассказ" onClick={onPrevious} disabled={task.storyIndex === 0}>{Icon.back}</button>
+    <span className="msr-count">{task.storyIndex + 1} / {task.storyCount ?? 1}</span>
+    <button type="button" className="msr-icon-btn" aria-label={isLastStory ? "Завершить" : "Следующий рассказ"} onClick={onAdvance}>{Icon.next}</button>
+    <div className="msr-options">
+      <details onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }} onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary").focus();
+        }
+      }}>
+        <summary className="msr-icon-btn" aria-label="Настройки чтения"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{[5,12,19].map(x => <circle key={x} cx={x} cy="12" r="2" />)}</svg></summary>
+        <div className="msr-menu">
+          <button type="button" onClick={e => { e.currentTarget.closest("details").open = false; onPicturesChange(!picturesVisible); }}>{Icon.picture}{picturesVisible ? "Без картинок" : "С картинками"}</button>
+          <button type="button" onClick={e => { e.currentTarget.closest("details").open = false; setAdultOpen(true); }}>{Icon.lock}Для взрослого</button>
+        </div>
+      </details>
+      {canSpeak() && <button type="button" className={`msr-icon-btn${reading ? " is-on" : ""}`} aria-label={reading ? "Остановить чтение" : "Прочитать вслух"} onClick={readAloud}>{reading ? Icon.stop : Icon.speaker}</button>}
+      {screenButton}
+    </div>
+    {questions.length > 0 && !finished && <button type="button" className="msr-btn" onClick={openQuestions}>Вопросы {Icon.next}</button>}
+  </footer>;
+
   // ── Read ────────────────────────────────────────────────────────────────
   if (view === "read") {
     return <div ref={bodyRef} className="session-body msr msr--read">
-      {tools}
+      {!sentences && tools}
       <div className={sentences ? "msr-spread msr-spread--sentences" + (picturesVisible ? "" : " msr-spread--plain") : "msr-spread"}>
         {sentences && picturesVisible && <div className="msr-frame">
           <StoryFrame key={activeLine ?? 0} topicId={topicId} frame={sentences[activeLine ?? 0]} />
@@ -256,7 +328,7 @@ export default function MicroStoryReader({ sentences, picturesVisible = true, on
           </div>
         </div>
       </div>
-      {storyNav}
+      {sentences ? bookNav : storyNav}
       <AdultSheet open={adultOpen} onClose={() => setAdultOpen(false)} task={task} questions={questions} answers={answers} />
     </div>;
   }

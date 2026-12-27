@@ -436,6 +436,18 @@ describe("questions inside the micro-story reader", () => {
     } finally { act(() => root.unmount()); }
   });
 
+  it("can enter distraction-free reading and exit from the questions", () => {
+    const h = mount(ballRead);
+    try {
+      click(h.container, "На весь экран");
+      expect(h.container.querySelector(".msr-host.is-expanded")).toBeTruthy();
+      click(h.container, "Вопросы");
+      click(h.container, "Выйти из полноэкранного режима");
+      expect(h.container.querySelector(".msr-host.is-expanded")).toBeNull();
+      expect(h.container.querySelector("#micro-current-question")).toBeTruthy();
+    } finally { h.close(); }
+  });
+
   it("uses the original pictures for an older story under the same id", () => {
     const h = mount({ ...ballRead, text: { ...ballRead.text, lines: ballRead.text.lines.slice(1) } });
     try {
