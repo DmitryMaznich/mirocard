@@ -112,6 +112,8 @@ function normalizeAdjustment(data) {
     transactionId: data.transaction_id ?? null,
     subscriptionId: data.subscription_id ?? null,
     customerId: data.customer_id ?? null,
+    amountMinor: data.totals?.total != null ? Number(data.totals.total) : null,
+    currency: data.currency_code ?? null,
   };
 }
 

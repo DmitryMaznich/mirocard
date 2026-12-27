@@ -4,6 +4,7 @@ import { expect } from "@playwright/test";
 export const APP = `http://127.0.0.1:${process.env.E2E_APP_PORT || 4310}`;
 export const MAIL = `http://127.0.0.1:${process.env.E2E_MAIL_PORT || 4311}`;
 export const PASSWORD = "correct horse battery";
+export const ADMIN_TOKEN = "test-admin-token"; // scripts/test-env/run-prod-like.mjs
 
 // The app allows 10 registrations/hour per client IP, and every test comes from
 // 127.0.0.1. The backend trusts X-Forwarded-For (finding R6), so each test poses

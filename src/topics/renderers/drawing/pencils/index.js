@@ -1,0 +1,36 @@
+import * as balloons from "./balloons.js";
+import * as apples from "./apples.js";
+import * as mushrooms from "./mushrooms.js";
+import * as tulips from "./tulips.js";
+import * as melon from "./melon.js";
+import * as bug from "./bug.js";
+import * as chick from "./chick.js";
+import * as penguin from "./penguin.js";
+import * as boat from "./boat.js";
+import * as rocket from "./rocket.js";
+import * as whale from "./whale.js";
+import * as tractor from "./tractor.js";
+import * as bee from "./bee.js";
+import * as butterfly from "./butterfly.js";
+import * as turtle from "./turtle.js";
+
+const lessons = new Map(
+  Object.entries({
+    three_balloons: balloons,
+    apples_caterpillar: apples,
+    two_mushrooms: mushrooms,
+    three_tulips: tulips,
+    watermelon_slices: melon,
+    ladybird_leaf: bug,
+    chick_shell: chick,
+    penguin_ice: penguin,
+    boat_sun: boat,
+    rocket_stars: rocket,
+    whale_fountain: whale,
+    tractor: tractor,
+    bee_daisy: bee,
+    butterfly_flowers: butterfly,
+    turtle_flower: turtle,
+  }),
+);
+export const pencilScene = (id) => lessons.get(id);

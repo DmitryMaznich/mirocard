@@ -1,5 +1,6 @@
 import { assignWordProblemsPreview } from "./lib/word-problems-preview.mjs";
 import { getUsageReport } from "./lib/usage-repository.mjs";
+import { recordStorageReport, getStorageOverview } from "./lib/storage-reports.mjs";
 import { patchAccountLanguages } from "./lib/account-languages.mjs";
 import { isLessonLanguage } from "../shared/languages.mjs";
 import { alignTopicSettingsOnce, applyCatalogOverrides, topicRegistry, updateTopicCatalog } from "./lib/topic-catalog.mjs";
@@ -23,11 +24,14 @@ import { createEmailBudget } from "./lib/email-budget.mjs";
 import { setMarketingConsent } from "./lib/marketing-consent.mjs";
 import { getDb, withTransaction } from "./lib/db.mjs";
 import { startTelegramNotifications } from "./lib/telegram-notifications.mjs";
+import { createAudienceSummary, startWeeklyReport } from "./lib/audience-report.mjs";
+import { startMailboxWatch } from "./lib/mailbox-watch.mjs";
+import { createSupportReplies, isTelegramWebhookAuthentic, keepTelegramWebhook } from "./lib/support-replies.mjs";
 import {
   createAccount, findAccountByEmail, findAccountByEmailAny, findAccountById,
   updateAccount, updateAccountPasswordHash, activateAccount,
   serializeAccount,
-  storeAuthToken, findAccountByToken, deleteAuthToken,
+  storeAuthToken, findAccountByToken, deleteAuthToken, renewAuthToken, deleteAccountTokens,
   getAccountSettings, updateAccountSettings,
   getRevision,
   createPasswordResetToken, consumePasswordResetToken,
@@ -53,7 +57,7 @@ import { writeJson, writeNoContent, readJsonBody, readRawBody, readFormBody, par
 import { createRateLimiter } from "./lib/rate-limit.mjs";
 import {
   sendPasswordResetEmail, sendEmailVerificationEmail, sendPromoGrantEmail, sendPurchaseConfirmationEmail, sendSubscriptionStartedEmail,
-  sendMaterialsLinkEmail, sendDeletionSurveyEmail, setEmailBudget,
+  sendMaterialsLinkEmail, sendDeletionSurveyEmail, sendSupportReplyEmail, setEmailBudget,
 } from "./lib/mailer.mjs";
 import { buildBootstrap } from "./lib/snapshot-builder.mjs";
 import { sessionToApi, getSessionStatistics, restoreSessionHistory } from "./lib/session-statistics.mjs";
@@ -90,7 +94,7 @@ import { pruneBackups, DEFAULT_KEEP as DEFAULT_BACKUP_KEEP } from "../scripts/ra
 import { prepareDeletion, confirmDeletion, blockAccount, restoreAccount, cancelScheduledErasure, archiveAccount, eraseAccount, eraseStudent } from "./lib/account-lifecycle.mjs";
 import { reportError, trackEvent } from "./lib/observability.mjs";
 import { startDeletionSurveyLoop, getDeletionSurveyStatus } from "./lib/deletion-survey.mjs";
-import { DELETION_SURVEY_FROM, DELETION_SURVEY_REPLY_TO } from "./lib/config.mjs";
+import { DELETION_SURVEY_FROM, DELETION_SURVEY_REPLY_TO, SUPPORT_REPLY_FROM } from "./lib/config.mjs";
 
 // ─── Init ──────────────────────────────────────────────────────────────────────
 
@@ -146,10 +150,21 @@ function hashToken(raw) {
   return createHash("sha256").update(raw).digest("hex");
 }
 
+const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+// A second copy of the sign-in token, out of reach of a browser that wipes the app's storage
+// (docs/storage-resilience-plan.md). No request is ever authorized by it: only /auth/restore and
+// /auth/logout read it, so the API itself stays header-only and immune to CSRF.
+const SESSION_COOKIE = "mc_session";
+function setSessionCookie(res, raw) {
+  const secure = APP_BASE_URL.startsWith("https:") ? "; Secure" : "";
+  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=${raw}; HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=${raw ? TOKEN_TTL_MS / 1000 : 0}${secure}`);
+}
+
 function makeToken(accountId) {
   const raw = randomUUID();
   const tokenHash = hashToken(raw);
-  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + TOKEN_TTL_MS).toISOString();
   storeAuthToken(db, { tokenHash, accountId, expiresAt });
   return raw;
 }
@@ -291,6 +306,16 @@ function requireDeployToken(req) {
 
 function sanitizeEmail(email) {
   return String(email || "").trim().toLowerCase();
+}
+
+// What a device says about its storage: its state once a day, and every wipe and restore.
+async function handleStorageReport(req, res) {
+  const account = requireAuth(req);
+  recordStorageReport(db, {
+    accountId: account.id, tokenHash: hashToken(getBearerToken(req)),
+    device: parseDevice(req.headers["user-agent"]), report: await readJsonBody(req),
+  });
+  writeNoContent(res);
 }
 
 function parseDevice(ua) {
@@ -481,9 +506,25 @@ async function handleLogin(req, res) {
 }
 
 async function handleLogout(req, res) {
-  const raw = getBearerToken(req);
-  if (raw) deleteAuthToken(db, hashToken(raw));
+  for (const raw of [getBearerToken(req), parseCookies(req)[SESSION_COOKIE]]) {
+    if (raw) deleteAuthToken(db, hashToken(raw));
+  }
+  setSessionCookie(res, "");
   writeNoContent(res);
+}
+
+// The app found its storage empty: 204 means "nobody was signed in here", the usual first visit.
+async function handleRestoreSession(req, res) {
+  const site = req.headers["sec-fetch-site"];
+  if (site && site !== "same-origin") return writeJson(res, 403, { error: "Same origin only" });
+  const raw = parseCookies(req)[SESSION_COOKIE];
+  if (!raw) return writeNoContent(res);
+  const account = findAccountByToken(db, hashToken(raw));
+  if (!account) {
+    setSessionCookie(res, "");
+    return writeNoContent(res);
+  }
+  writeJson(res, 200, { account: serializeAccount(account), token: raw });
 }
 
 async function handleForgotPassword(req, res) {
@@ -514,6 +555,8 @@ async function handleResetPassword(req, res) {
   if (!accountId) return writeJson(res, 400, { error: "Invalid or expired reset token" });
 
   updateAccountPasswordHash(db, accountId, createPasswordHash(newPassword));
+  // Sign-ins no longer run out while in use, so a new password has to end the old ones.
+  deleteAccountTokens(db, accountId);
 
   const account = findAccountById(db, accountId);
   clearLegacyPasswordHashes(account.email);
@@ -787,6 +830,7 @@ async function handleChangePassword(req, res) {
   }
 
   updateAccountPasswordHash(db, account.id, createPasswordHash(newPassword));
+  deleteAccountTokens(db, account.id, hashToken(getBearerToken(req)));
   clearLegacyPasswordHashes(account.email);
   writeJson(res, 200, { ok: true });
 }
@@ -795,6 +839,7 @@ async function handleDeleteAccount(req, res) {
   const account = requireAuth(req);
   await stopRenewingSubscriptionBeforeDeletion(account.id);
   archiveAccount(db, account.id, "self");
+  setSessionCookie(res, "");
   writeNoContent(res);
 }
 
@@ -879,6 +924,10 @@ async function handleBootstrap(req, res) {
   const url = new URL(req.url, "http://localhost");
   const since = Number(url.searchParams.get("since") || 0);
   touchAccountSeen(db, account.id);
+  // Every way of signing in and every start of the app come through here.
+  const raw = getBearerToken(req);
+  renewAuthToken(db, hashToken(raw), new Date(Date.now() + TOKEN_TTL_MS).toISOString());
+  setSessionCookie(res, raw);
   const archivedTopicIds = (loadCatalog().decks ?? []).filter(d => getTopicPublication(d) === "archived").map(d => d.id);
   writeJson(res, 200, { ...buildBootstrap(db, account.id, since), archivedTopicIds });
 }
@@ -1034,6 +1083,13 @@ async function handleDeleteTopic(req, res) {
 
 // ─── Decks catalog + claim + download ────────────────────────────────────────
 
+// The ZIP's size, so «Загрузить все» can say how much it is going to download.
+function withDownloadSize(entry) {
+  if (!/^\.\/decks\/[\w.-]+\.zip$/.test(entry.url ?? "")) return entry;
+  try { return { ...entry, bytes: statSync(path.join(DECKS_DIR, path.basename(entry.url))).size }; }
+  catch { return entry; }
+}
+
 async function handleGetDecksCatalog(req, res) {
   // Auth is optional here on purpose: local-mode / logged-out visitors need
   // to see the free catalog too. What must never happen regardless of auth
@@ -1062,8 +1118,8 @@ async function handleGetDecksCatalog(req, res) {
         if (getTopicPublication(d) !== "beta") return [];
         return [{ ...withoutDownloadUrls(d), comingSoon: true }];
       }
-      if ((d.access ?? "free") === "free") return [d];
-      return [withoutDownloadUrls(d)];
+      const sized = withDownloadSize(d);
+      return [(d.access ?? "free") === "free" ? sized : withoutDownloadUrls(sized)];
     });
   const archivedTopicIds = (catalog.decks ?? []).filter(d => getTopicPublication(d) === "archived").map(d => d.id);
   writeJson(res, 200, { ...catalog, decks, archivedTopicIds });
@@ -1234,6 +1290,8 @@ async function handleDownloadMaterial(req, res) {
 }
 
 // ─── Admin ────────────────────────────────────────────────────────────────────
+
+const getAudienceSummary = createAudienceSummary(db);
 
 async function handleAdminSetFlags(req, res) {
   requireAdmin(req);
@@ -1472,6 +1530,20 @@ async function handleBillingCheckout(req, res) {
     console.error(`[billing] checkout session creation failed for order ${orderId}:`, err.message);
     writeJson(res, 502, { error: "Payment provider error" });
   }
+}
+
+// The owner's messages to the Telegram bot: a reply to a letter is emailed to its author.
+const handleSupportReply = createSupportReplies(db, {
+  token: process.env.FEEDBACK_BOT_TOKEN, ownerId: process.env.FEEDBACK_BOT_OWNER_ID,
+  from: SUPPORT_REPLY_FROM, send: sendSupportReplyEmail,
+});
+
+async function handleTelegramWebhook(req, res) {
+  if (!isTelegramWebhookAuthentic(req.headers["x-telegram-bot-api-secret-token"], process.env.FEEDBACK_BOT_TOKEN)) {
+    return writeJson(res, 401, { error: "Invalid auth" });
+  }
+  await handleSupportReply(await readJsonBody(req));
+  writeJson(res, 200, { ok: true });
 }
 
 // ─── Paddle (auto-renewing subscriptions) ───────────────────────────────────
@@ -2168,7 +2240,7 @@ function serveStaticFile(res, absPath, { headOnly = false } = {}) {
   // deployment, even though the server already has the current version.
   // The service worker and manifest must be checked fresh for the same reason.
   const fileName = path.basename(absPath);
-  const isAppShell = ["index.html", "sw.js", "manifest.json", "admin.html", "admin.js", "admin-model.js", "admin-topics.js", "admin.css", "audio-review.html", "audio-review.css", "audio-review-manifest.json", "admin-audio-review.js"].includes(fileName);
+  const isAppShell = ["index.html", "sw.js", "manifest.json", "admin.html", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js", "admin.css", "audio-review.html", "audio-review.css", "audio-review-manifest.json", "admin-audio-review.js"].includes(fileName);
   // The catalog stays at one fixed URL while each deck ZIP has a versioned
   // filename. Cache the ZIPs, but always revalidate the catalog so a newly
   // published topic is visible as soon as the deployment switches over.
@@ -2284,6 +2356,7 @@ async function router(req, res) {
     if (method === "POST"   && p === "/auth/register")            return await handleRegister(req, res);
     if (method === "POST"   && p === "/auth/login")               return await handleLogin(req, res);
     if (method === "POST"   && p === "/auth/logout")              return await handleLogout(req, res);
+    if (method === "POST"   && p === "/auth/restore")             return await handleRestoreSession(req, res);
     if (method === "POST"   && p === "/auth/forgot-password")     return await handleForgotPassword(req, res);
     if (method === "POST"   && p === "/auth/reset-password")      return await handleResetPassword(req, res);
     if (method === "GET"    && p === "/auth/verify-email")        return await handleVerifyEmail(req, res);
@@ -2295,6 +2368,7 @@ async function router(req, res) {
 
     // Account
     if (method === "POST"   && p === "/heartbeat")                 return await handleHeartbeat(req, res);
+    if (method === "POST"   && p === "/client/storage")            return await handleStorageReport(req, res);
     if (method === "POST"   && p === "/client/deck-install-timing") return await handleDeckInstallTiming(req, res);
     if (method === "GET"    && p === "/account/bootstrap")        return await handleBootstrap(req, res);
     if (method === "GET"    && p === "/account/kv")              return await handleGetAccountKv(req, res);
@@ -2354,6 +2428,14 @@ async function router(req, res) {
       if (!db.prepare("SELECT id FROM accounts WHERE id = ?").get(id)) return writeJson(res, 404, {error:"Account not found"});
       return writeJson(res, 200, getUsageReport(db, id, new URL(req.url, "http://localhost").searchParams.get("period") ?? "30"));
     }
+    if (method === "GET" && p === "/admin/audience") {
+      requireAdmin(req);
+      return writeJson(res, 200, await getAudienceSummary());
+    }
+    if (method === "GET" && p === "/admin/storage") {
+      requireAdmin(req);
+      return writeJson(res, 200, getStorageOverview(db, Number(url.searchParams.get("days"))));
+    }
     if (method === "GET" && p === "/admin/deletion-surveys") {
       requireAdmin(req);
       return writeJson(res, 200, getDeletionSurveyStatus(db));
@@ -2386,6 +2468,7 @@ async function router(req, res) {
 
     // Billing
     if (method === "POST" && p === "/billing/checkout") return await handleBillingCheckout(req, res);
+    if (method === "POST" && p === "/telegram/webhook")          return await handleTelegramWebhook(req, res);
     if (method === "POST" && p === "/billing/webhook/stripe")    return await handleStripeWebhook(req, res);
     if (method === "POST" && p === "/billing/webhook/lava-top")  return await handleLavaTopWebhook(req, res);
     if (method === "POST" && p === "/billing/paddle/checkout")   return await handlePaddleCheckout(req, res);
@@ -2453,6 +2536,13 @@ const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === path.
 if (isMainModule) {
   cancelScheduledErasure(db);
   startTelegramNotifications(db);
+  // The first hourly backup (below) blocks the process for half a minute right
+  // after the start, long enough for open connections to time out: connect after it.
+  setTimeout(() => {
+    startMailboxWatch(db);
+    startWeeklyReport(db);
+    keepTelegramWebhook({ baseUrl: APP_BASE_URL });
+  }, 5000);
   startDeletionSurveyLoop(db, {
     send: sendDeletionSurveyEmail,
     // Keep the existing reserve for verification retries and password resets.

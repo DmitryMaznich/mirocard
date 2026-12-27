@@ -309,7 +309,7 @@ export function eraseAccount(db, id, now = Date.now()) {
     const tables = ["checkout_consents", "orders", "subscriptions", "provider_subscriptions", "payment_events", "entitlements",
       "promo_redemptions", "sessions", "student_topic_links", "students", "account_topics",
       "account_topic_assignments", "account_settings", "account_identities", "account_kv",
-      "audio_overrides", "sync_revision", "usage_events", "erased_students", "account_lifecycle", "marketing_consent_events"];
+      "audio_overrides", "sync_revision", "usage_events", "storage_events", "erased_students", "account_lifecycle", "marketing_consent_events"];
     for (const table of tables) db.prepare(`DELETE FROM ${table} WHERE account_id=?`).run(id);
     db.prepare("DELETE FROM materials_leads WHERE lower(email)=lower(?)").run(a.email);
     db.prepare("DELETE FROM admin_account_events WHERE account_id=?").run(id);
@@ -318,6 +318,7 @@ export function eraseAccount(db, id, now = Date.now()) {
     // Keep only the fact of the operation, with no names, email or credentials.
     event(db, id, "erase_account", "Удаление аккаунта администратором", {}, now);
     db.prepare("DELETE FROM telegram_notifications WHERE account_id=?").run(id);
+    db.prepare("DELETE FROM support_letters WHERE account_id=?").run(id);
     enqueueAccountNotification(db, a, "erased", { now });
     return {ok:true, erased:true};
   });

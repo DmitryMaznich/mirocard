@@ -6,10 +6,11 @@ import { describe, expect, it, vi } from "vitest";
 import { generateTasks } from "./engine";
 import { getSelectedReadingStories, getStoryQuizTargetMatches, isStoryQuizFunctionWord, mergeStoryQuizText, parseStoryQuizText, validateStoryQuizText } from "./storyQuiz";
 import ReadingRenderer from "./index";
+import { illustratedSentences } from "./illustratedSentences";
 import { useAppStore } from "@/core/store";
 
 vi.mock("@/shared/hooks/useTopicFile", () => ({ useTopicFile: (_topic, path) => path ? `/preview/${path}` : null }));
-const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.7.zip"));
+const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.8.zip"));
 const topic = JSON.parse(await zip.file("topic.json").async("string"));
 const micro = topic.texts.filter((story) => story.storyStage === "micro");
 const findTasks = generateTasks({ type: "story_quiz" }, topic, micro[0].id, {});
@@ -210,6 +211,30 @@ describe("micro-story reading support", () => {
 });
 
 describe("questions inside the micro-story reader", () => {
+  it("reads the story on demand but keeps questions and answer feedback silent", () => {
+    const speak = vi.fn();
+    vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn(), getVoices: () => [] });
+    vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(text) { this.text = text; } });
+    const h = mount(ballRead);
+    try {
+      click(h.container, "Прочитать вслух");
+      expect(speak).toHaveBeenCalledTimes(1);
+      const firstLine = speak.mock.calls[0][0];
+      speak.mockClear();
+      click(h.container, "Вопросы");
+      act(() => firstLine.onend());
+      expect(h.container.querySelector('[aria-label="Повторить вопрос"]')).toBeNull();
+      click(h.container, "Вова");
+      click(h.container, "Ответить");
+      click(h.container, "Дальше");
+      expect(h.container.querySelector("#micro-current-question").textContent).toBe(ballRead.storyQuestions[1].prompt);
+      expect(speak).not.toHaveBeenCalled();
+    } finally {
+      h.close();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("treats every candidate equally and grades only the confirmed choice", () => {
     const h = mount(ballRead);
     try {
@@ -295,13 +320,13 @@ describe("questions inside the micro-story reader", () => {
       expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(1);
     } finally { h.close(); useAppStore.setState({ topicRecords: records }); }
   });
-  it("keeps every found question and actual answer through all fifteen agreed stories", () => {
+  it("keeps every found question and actual answer through all agreed stories", () => {
     expect(readTasks).toHaveLength(16);
     for (const task of readTasks) {
       const h = mount(task);
       try {
         // One big frame on the reading spread; no pictures during questions.
-        expect(h.container.querySelectorAll("img")).toHaveLength(1);
+        expect(h.container.querySelectorAll(".msr-frame img")).toHaveLength(1);
         click(h.container, "Вопросы");
         expect(h.container.querySelectorAll("img")).toHaveLength(0);
         const questions = task.storyQuestions.filter((q) => q.kind !== "discuss");
@@ -388,17 +413,77 @@ describe("questions inside the micro-story reader", () => {
     } finally { h.close(); }
   });
 
-  it("moves the frame with the marked sentence on the reading spread", () => {
+  it.each(topic.texts.filter(t => t.storyStage === "extended"))("keeps the original reader for $id", (text) => {
+    expect(illustratedSentences(text)).toBeNull();
+  });
+
+  it.each(micro)("shows a distinct picture for every sentence in $id", (text) => {
+    const h = mount({ type: "read_text", textId: text.id, text, storyQuestions: [] });
+    try {
+      const lines = [...h.container.querySelectorAll("button.msr-line")];
+      expect(lines.map(line => line.textContent).join(" ")).toBe(text.lines.map(line => line.text).join(" "));
+      const scene = () => h.container.querySelector(".msr-frame img");
+      expect(h.container.querySelector("input[type=range]")).toBeNull();
+      const pictures = new Set();
+      for (const line of lines) {
+        act(() => line.click());
+        expect(h.container.querySelector(".msr-line.is-faded")).toBeNull();
+        expect(line.getAttribute("aria-pressed")).toBe("true");
+        expect(scene().getAttribute("alt")).toBe(line.textContent);
+        const file = scene().getAttribute("src").replace("/preview/", "");
+        expect(zip.file(file), file).not.toBeNull();
+        pictures.add(file);
+      }
+      expect(pictures.size).toBe(lines.length);
+      click(h.container, "Без картинок");
+      expect(scene()).toBeNull();
+      act(() => lines[0].click());
+      expect(scene()).toBeNull();
+      click(h.container, "С картинками");
+      expect(scene().getAttribute("alt")).toBe(lines[0].textContent);
+    } finally { h.close(); }
+  });
+
+  it("keeps the reading preference and resets the sentence across stories in syllable mode", () => {
+    const container = document.createElement("div");
+    const root = createRoot(container);
+    const render = (task) => act(() => root.render(createElement(ReadingRenderer, {
+      task, topicId: topic.meta.id, sessionParams: { textStyle: "syllables" },
+    })));
+    try {
+      render(ballRead);
+      act(() => container.querySelectorAll(".msr-line")[2].click());
+      click(container, "Без картинок");
+      render(readTasks[0]);
+      expect(container.querySelector(".msr-frame img")).toBeNull();
+      click(container, "С картинками");
+      expect(container.querySelector(".msr-line.is-now").textContent).toBe(micro[0].lines[0].syllableText);
+      expect(container.querySelector(".msr-frame img").getAttribute("alt")).toBe(micro[0].lines[0].text);
+    } finally { act(() => root.unmount()); }
+  });
+
+  it("can enter distraction-free reading and exit from the questions", () => {
     const h = mount(ballRead);
     try {
-      const src = () => h.container.querySelector(".msr-frame img").getAttribute("src");
-      expect(src()).toContain("micro_ball_1");
-      const lines = h.container.querySelectorAll(".msr-line");
-      act(() => lines[3].click());
-      expect(lines[3].className).toContain("is-now");
-      expect(src()).toContain("micro_ball_2");
-      act(() => lines[0].click());
-      expect(src()).toContain("micro_ball_1");
+      click(h.container, "На весь экран");
+      expect(h.container.querySelector(".msr-host.is-expanded")).toBeTruthy();
+      click(h.container, "Вопросы");
+      click(h.container, "Выйти из полноэкранного режима");
+      expect(h.container.querySelector(".msr-host.is-expanded")).toBeNull();
+      expect(h.container.querySelector("#micro-current-question")).toBeTruthy();
+    } finally { h.close(); }
+  });
+
+  it("uses the original pictures for an older story under the same id", () => {
+    const h = mount({ ...ballRead, text: { ...ballRead.text, lines: ballRead.text.lines.slice(1) } });
+    try {
+      expect(h.container.querySelector(".msr-frame img").getAttribute("src")).toContain("micro_ball_1");
+      expect(h.container.querySelector("input[type=range]")).toBeNull();
+      const lines = [...h.container.querySelectorAll(".msr-line")];
+      act(() => lines.at(-1).click());
+      expect(lines.at(-1).className).toContain("is-now");
+      expect(lines[0].className).toBe("msr-line");
+      expect(h.container.querySelector(".msr-frame img").getAttribute("src")).toContain("micro_ball_2");
     } finally { h.close(); }
   });
 });

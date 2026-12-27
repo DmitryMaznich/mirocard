@@ -51,7 +51,7 @@ export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer,
 // These app-owned modes use the current component even when IndexedDB still
 // holds an older topic renderer.
 export function shouldPreferBundledRenderer(renderer, modeType, topicId) {
-  return modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
+  return (topicId === "reading_short_stories" && modeType === "read_text") || modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
     (topicId === "comparison" && renderer === "comparison" && modeType === "compare_sign") ||
     (renderer === "drawing" && (modeType === "drawing_steps" || modeType === FIGURE_GRID_MODE));
 }
@@ -77,7 +77,7 @@ export default function SessionScreen() {
     completedRecord, rewardProgress, streakCount, bestStreak, answersPerStar,
     rewardPending, clearRewardPending, rewardChangeReason,
     deckExhausted, sessionSaveError, handleRestartDeck, handleFinishDeck, finishCurrentSession,
-    onCorrect, onPrevious, onIncorrect, onMistake, onStreakReset, onAdvance, onQualityAnswer,
+    onCorrect, onPrevious, onSelectStory, onIncorrect, onMistake, onStreakReset, onAdvance, onQualityAnswer,
     onCardShown, onTap, onQuality, onPeopleEvent,
   } = useSessionEngine();
 
@@ -87,6 +87,7 @@ export default function SessionScreen() {
 
   const { soundEnabled, stopTopicAudio, playFeedback, playTopicFile, playTopicFiles, isAudioPlaying, isTopicAudioPlaying } = useAudio();
   const pendingAudioAdvanceRef = useRef(null);
+  const [storyStyle, setStoryStyle] = useState(null);
   const [manualAdvanceGate, setManualAdvanceGate] = useState({ key: null, state: null });
   const [pillFlash, setPillFlash] = useState(null);
 
@@ -366,7 +367,9 @@ export default function SessionScreen() {
   const rewardPerPath = isNumberPath && numberPathRewardPerCard(currentTask.size);
   const isWardrobe = isClothesSort && currentTask?.rule === "wardrobe";
   const tapToAdvanceOnBoard = currentTask?.type !== "story_forms" && !isNumberPath && !gridDrawing && !isWardrobe && !isProducts && (isCorrectFeedback || isAdvanceGateActive);
-  const rendererTaskKey = isProducts ? `${sessionState.id}:${taskIndex}`
+  const readingStories = currentTask?.text?.storyStage === "micro" && currentTask?.type === "read_text";
+  const readingStyle = storyStyle ?? sessionParams?.textStyle ?? "normal";
+  const rendererTaskKey = readingStories ? sessionState.id : isProducts ? `${sessionState.id}:${taskIndex}`
     : isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
     : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsReadingProgressOnMistake
       ? String(taskIndex)
@@ -400,7 +403,22 @@ export default function SessionScreen() {
         <SessionExitPrompt onContinue={closeSessionExitPrompt} onFinish={handleFinishSession} />
       )}
       {sessionSaveError && !deckExhausted && <div role="alert" style={{ padding: "12px 16px" }}>{t(sessionSaveError)}</div>}
-      {!isDailyOrientation && <div className={`session-header-wrap${(mode.evaluation === "none" || isClothesSort || ownAnswerFeedback) ? " session-header-wrap--compact" : ""}`}>
+      {readingStories ? (
+        <header className="msr-picker">
+          <button type="button" onClick={handleOpenModeSettings} aria-label={t("session.settingsAria")}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/>
+            </svg>
+          </button>
+          <select aria-label="Рассказ" value={taskIndex} onChange={event => onSelectStory(Number(event.target.value))}>
+            {tasks.map(({ text }, index) => <option key={text.id} value={index}>{index + 1}. {getTopicTitle(text.title)}</option>)}
+          </select>
+          <button type="button" className="msr-style" onClick={() => setStoryStyle(readingStyle === "syllables" ? "normal" : "syllables")}>
+            {readingStyle === "syllables" ? "Словами" : "По слогам"}
+          </button>
+          <button type="button" onClick={openSessionExitPrompt} aria-label={t("session.finish")}>✕</button>
+        </header>
+      ) : !isDailyOrientation && <div className={`session-header-wrap${(mode.evaluation === "none" || isClothesSort || ownAnswerFeedback) ? " session-header-wrap--compact" : ""}`}>
         <SessionHeader
           topicTitle={topicTitle}
           modeTitle={modeTitle}
@@ -443,7 +461,7 @@ export default function SessionScreen() {
             topicId={topicRecord.meta.id}
             topicRecord={topicRecord}
             accountKv={accountKv}
-            sessionParams={sessionParams}
+            sessionParams={readingStories ? { ...sessionParams, textStyle: readingStyle } : sessionParams}
             uiLanguage={uiLanguage}
             languageContext={sessionState.languageContext}
             student={activeStudent}

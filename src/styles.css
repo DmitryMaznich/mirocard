@@ -19688,7 +19688,7 @@ body { background: #eef0ef; }
 }
 
 @media (max-width: 380px) {
-  .install-banner__hint { display: none; }
+  .install-banner__icon { display: none; } /* the room goes to the text: why install matters most here */
 }
 
 /* ── iOS install guide (inside shared Modal) ─────────────────────────── */

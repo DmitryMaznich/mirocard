@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { withTransaction } from "./db.mjs";
 import { incrementRevision } from "./account-repository.mjs";
 import { recordPaymentEvent, getOrderByExternalId, completeOrder } from "./billing-repository.mjs";
+import { enqueueBillingNotification } from "./telegram-notifications.mjs";
 
 // Recurring subscriptions at a payment provider (Paddle). The provider is the
 // source of truth; webhooks keep `provider_subscriptions` in step, and every
@@ -104,6 +105,8 @@ export function applySubscriptionState(db, accountId, sub, { provider = "paddle"
       sub.periodStart, sub.periodEnd, sub.scheduledCancelAt, graceUntil, sub.updatedAt, at, at);
   }
 
+  notifySubscriptionChange(db, accountId, existing, { ...sub, plan }, accessEnd);
+
   upsertSubscriptionEntitlement(db, accountId, {
     subscriptionId: sub.subscriptionId, plan, startsAt: sub.periodStart ?? at, endsAt: accessEnd,
     // A subscription that will renew is not "ending" -- the expiry reminders
@@ -112,6 +115,22 @@ export function applySubscriptionState(db, accountId, sub, { provider = "paddle"
     at,
   });
   return true;
+}
+
+// Tells the owner what the user did with a subscription we already know. Compared
+// with the stored state, so a repeated webhook or the daily reconciliation is
+// silent. A new subscription and charges are announced from the transaction.
+function notifySubscriptionChange(db, accountId, before, sub, accessEnd) {
+  if (!before) return;
+  const notify = (type, until) => enqueueBillingNotification(db, accountId, type, { plan: sub.plan, until });
+  if (sub.status !== before.status && ["past_due", "paused", "canceled"].includes(sub.status)) {
+    notify(`subscription_${sub.status}`, sub.status === "past_due" ? accessEnd : undefined);
+    return;
+  }
+  const live = ["active", "trialing", "past_due"].includes(sub.status);
+  if (live && sub.scheduledCancelAt && !before.scheduled_cancel_at) notify("subscription_cancel_scheduled", sub.scheduledCancelAt);
+  if (live && !sub.scheduledCancelAt && before.scheduled_cancel_at) notify("subscription_cancel_undone");
+  if (sub.plan !== before.plan && before.plan !== "unknown") notify("subscription_plan_changed");
 }
 
 function upsertSubscriptionEntitlement(db, accountId, { subscriptionId, plan, startsAt, endsAt, cancelAtPeriodEnd, at }) {
@@ -166,6 +185,17 @@ function revokeSubscriptionEntitlement(db, subscriptionId, at) {
   ).run(at, at, subscriptionId);
 }
 
+// Zero-amount transactions other than a trial's start (a card update) are not news.
+function notifyTransaction(db, accountId, tx, order) {
+  const first = order?.account_id === accountId && order.status === "pending";
+  const plan = (tx.subscriptionId && getProviderSubscription(db, tx.subscriptionId)?.plan) || order?.plan;
+  if (first && tx.amountMinor === 0) return enqueueBillingNotification(db, accountId, "subscription_trial", { plan });
+  if (!first && !tx.amountMinor) return;
+  enqueueBillingNotification(db, accountId, first ? "payment_first" : "payment_renewal", {
+    plan, amountMinor: tx.amountMinor, currency: tx.currency,
+  });
+}
+
 // Processes one normalized Paddle webhook (billing-providers/paddle.mjs →
 // parsePaddleWebhookEvent). Same contract as processBillingEvent: never throws
 // for a delivery that doesn't apply, returns { ok, reason? | kind? }; the HTTP
@@ -200,6 +230,7 @@ export function processPaddleEvent(db, event, { rawBody = "{}", at = nowIso() } 
       const tx = event.transaction;
       if (event.eventType !== "transaction.completed") return { ok: true, reason: "ignored_event_type" };
       const order = tx.orderId ? getOrderByExternalId(db, tx.orderId) : null;
+      notifyTransaction(db, accountId, tx, order);
       // Renewals carry the subscription's custom_data (the first order's id)
       // too; only the first, still-pending order is "completed" here. Access
       // itself comes from the subscription events, not from this.
@@ -213,6 +244,9 @@ export function processPaddleEvent(db, event, { rawBody = "{}", at = nowIso() } 
 
     if (event.kind === "adjustment") {
       const adj = event.adjustment;
+      if (adj.status === "approved" && ["refund", "chargeback"].includes(adj.action)) {
+        enqueueBillingNotification(db, accountId, adj.action, { amountMinor: adj.amountMinor, currency: adj.currency });
+      }
       const takesAccessAway = adj.status === "approved"
         && (adj.action === "chargeback" || (adj.action === "refund" && adj.type === "full"));
       if (!takesAccessAway || !adj.subscriptionId) return { ok: true, reason: "adjustment_keeps_access" };

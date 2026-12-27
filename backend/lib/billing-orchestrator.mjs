@@ -1,5 +1,6 @@
 import { incrementRevision } from "./account-repository.mjs";
 import { withTransaction } from "./db.mjs";
+import { enqueueBillingNotification } from "./telegram-notifications.mjs";
 import {
   getOrderByExternalId, recordPaymentEvent, completeOrder, markOrderRefunded,
   extendEntitlementForOrder, revokeEntitlementsForOrder, finalizeDiscountRedemption,
@@ -74,6 +75,9 @@ export function processBillingEvent(db, { provider, event, rawBody }) {
       extendEntitlementForOrder(db, order);
       finalizeDiscountRedemption(db, order.applied_code, order.account_id);
       incrementRevision(db, order.account_id);
+      enqueueBillingNotification(db, order.account_id, "payment_first", {
+        plan: order.plan, amountMinor: order.amount_minor, currency: order.currency,
+      });
       return { ok: true, kind: "completed", orderId: order.id, accountId: order.account_id };
     }
 
@@ -81,6 +85,9 @@ export function processBillingEvent(db, { provider, event, rawBody }) {
     if (order.status !== "completed") return { ok: true, reason: "order_not_completed" };
     markOrderRefunded(db, order.id, event.eventType);
     revokeEntitlementsForOrder(db, order.id);
+    enqueueBillingNotification(db, order.account_id, event.eventType === "chargeback.initiated" ? "chargeback" : "refund", {
+      plan: order.plan, amountMinor: order.amount_minor, currency: order.currency,
+    });
     if (db.prepare("SELECT status FROM accounts WHERE id = ?").get(order.account_id)?.status !== "purged") incrementRevision(db, order.account_id);
     return { ok: true, kind: "refunded", orderId: order.id, accountId: order.account_id };
   });

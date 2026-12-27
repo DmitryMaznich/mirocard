@@ -130,6 +130,37 @@ telegram_notifications GROUP BY type` on the runtime database. Setting the switc
 to `0` pauses delivery without discarding queued events. After fixing bot access,
 delivery resumes automatically. Registration and deletion never await Telegram.
 
+The same queue carries two more kinds of events (since 2026-12-26):
+
+- **Subscriptions and money** (`enqueueBillingNotification`, from the Paddle webhook): trial
+  started, first payment, each later charge, cancellation scheduled / undone, failed payment,
+  pause, end, plan change, refund, chargeback. Repeated webhooks and the daily reconciliation
+  send nothing new.
+- **Letters to hello@mironium.com** (`backend/lib/mailbox-watch.mjs`): the backend checks the
+  cPanel mailbox over IMAP every 2 minutes, read-only, and sends the sender, subject, time, text
+  (up to 2,800 characters) and the names of attachments. The privacy policy
+  (`backend/legal/*/privacy.html`) says exactly what goes to Telegram; keep them in step. Set on the Railway service: `SUPPORT_IMAP_HOST` (cPanel → Email Accounts →
+  Connect Devices → Incoming Server), `SUPPORT_IMAP_USER` (the full address) and
+  `SUPPORT_IMAP_PASSWORD`. Without all three the check is off. The first run reports the last
+  100 days: a summary, every letter from a registered user, the latest 30 from others; newsletters
+  and automatic mail are only counted. Only INBOX is read, not the spam folder. After three
+  failed checks in a row the bot says that the mailbox can't be read. Position: table `mailbox_state`.
+- **Answering from Telegram** (`backend/lib/support-replies.mjs`): the owner replies to the bot's
+  message about a letter, and the text is emailed through Resend from `SUPPORT_REPLY_FROM`
+  (default hello@mironium.com) in the same mail thread; the bot confirms or says why not. Text
+  only. Telegram calls `POST /api/telegram/webhook`; its secret is derived from the bot token.
+  The webhook is set only when the mailbox is configured, and re-set every 10 minutes. **A bot has
+  either a webhook or polling:** the old testers' bot (`feedback-bot/`, 👀 in the group) can't
+  receive messages with the same token while this is on. `support_letters` maps a Telegram message to a
+  letter (no text; kept a year, removed with the account).
+
+- **Weekly report** (`backend/lib/audience-report.mjs`): every Monday from 9:00 (Ljubljana) the bot
+  gets the totals of the week that ended — sign-ups and their sources, deletions, active accounts,
+  paying accounts, top topics — next to the week before. Numbers only. Sent weeks: table
+  `owner_weekly_reports`; a missed Monday is sent at the next start. The admin page's section
+  «Сводка» (`GET /api/admin/audience`, cached for 10 minutes) comes from the same module. The developer's account
+  (flag `catalog_all_access`) and accounts at `@mironium.com` are left out of both; `all_access` users count.
+
 ### Email delivery
 
 Email verification and password-reset emails send via the Resend HTTP API (`RESEND_API_KEY`, `backend/lib/mailer.mjs`), not SMTP — the old `mail.kaplieva.help` SMTP relay (unreachable from Railway's network) is no longer used for this. The `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS` variables may still linger on the Railway service from before the switch; they're dead config, not read by `mailer.mjs`.

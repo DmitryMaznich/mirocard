@@ -18,7 +18,7 @@ const TOOL_TOPIC_IDS = new Set(["streak_tracker"]);
 // «Добавить тему» as the last tile: a rare action, so not at the top.
 // catalog — «Добавить тему»: only what is not added yet; the added ones are
 // one tap away under the list. A search looks through everything.
-export default function TopicLibraryPreview({ embedded, items, renderItem, query, onQuery,
+export default function TopicLibraryPreview({ embedded, items, missingIds = new Set(), newcomer = true, restoreCard = null, renderItem, query, onQuery,
   filter, onFilter, loading, error, onRetry, onHome, onCatalog }) {
   const { t, language } = useUiTranslation();
   const [showInstalled, setShowInstalled] = useState(false);
@@ -46,19 +46,22 @@ export default function TopicLibraryPreview({ embedded, items, renderItem, query
     // tile breathes like the old Home's onboarding spotlight until the first
     // topic from the catalog is added, and the first time the screen's hint
     // card (the 💡 hints) opens by itself next to it.
-    const onlyBuiltin = installed.every((item) => item.installedRecord.meta.builtin);
+    // An account that already has topics is no newcomer, even when none are on this device.
+    const onlyBuiltin = newcomer && installed.every((item) => item.installedRecord.meta.builtin);
     const addHintSteps = [{ targetRef: addTileRef, title: t("preview.addTopic"), text: t("preview.addTopicHint") }];
+    const tiles = items.filter((item) => item.installedRecord || missingIds.has(item.id)).sort((a, b) => toolLast(a, b) || byTitle(a, b));
     return <>
+      {restoreCard}
       <div className="topic-ui-section-title"><h2>{t("preview.myTopics")}</h2><span>{installed.length}</span></div>
       <div className="topic-ui-installed-grid">
-        {installed.map(renderItem)}
+        {tiles.map(renderItem)}
         <button ref={addTileRef} className={`topic-ui-add-tile${onlyBuiltin ? " topic-ui-add-tile--spotlight" : ""}`}
           onClick={() => { closeAddHint(); onCatalog(); }}>
           <span aria-hidden="true">+</span>{t("preview.addTopic")}
         </button>
       </div>
       {onlyBuiltin && !addHintSeen && <ScreenHints steps={addHintSteps} onClose={closeAddHint} />}
-      {installed.length === 0 && <div className="topic-ui-empty"><h2>{t("preview.emptyTitle")}</h2><p>{t("preview.emptyHelp")}</p></div>}
+      {tiles.length === 0 && <div className="topic-ui-empty"><h2>{t("preview.emptyTitle")}</h2><p>{t("preview.emptyHelp")}</p></div>}
     </>;
   }
 
@@ -91,6 +94,7 @@ export default function TopicLibraryPreview({ embedded, items, renderItem, query
       {["all", ...CATEGORY_ORDER].map((category) => <button key={category} aria-pressed={filter === category}
         onClick={() => onFilter(category)}>{category === "all" ? t("topics.all") : t(CATEGORY_LABEL_KEYS[category])}</button>)}
     </nav>
+    {!searching && restoreCard}
     <div className="topic-ui-catalog-list">{listed.map(renderItem)}</div>
     {!searching && !loading && !error && ready.length === 0 && !showInstalled && !showSoon && <p className="topic-ui-empty">{t("preview.nothingNew")}</p>}
     {searching && !listed.length && !loading && !error && <p className="topic-ui-empty">{t("topics.noResults")}</p>}

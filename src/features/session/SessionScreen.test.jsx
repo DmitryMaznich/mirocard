@@ -47,3 +47,9 @@ describe("shouldPreferBundledRenderer", () => {
     expect(shouldPreferBundledRenderer('drawing', 'drawing_coloring')).toBe(false);
   });
 });
+
+it("uses the bundled sentence reader only in the short story reading mode", () => {
+  expect(shouldPreferBundledRenderer("reading", "read_text", "reading_short_stories")).toBe(true);
+  expect(shouldPreferBundledRenderer("reading", "read_text", "reading_poems")).toBe(false);
+  expect(shouldPreferBundledRenderer("reading", "story_forms", "reading_short_stories")).toBe(false);
+});

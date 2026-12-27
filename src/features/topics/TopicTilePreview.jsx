@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import TopicCover from "@/shared/components/TopicCover";
 import { ArrowDownSmallIcon, ArrowUpSmallIcon, CheckmarkIcon, ClockSmallIcon, MoreDotsIcon } from "@/shared/components/ArrowIcons";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation";
-import { localeFor } from "../../../shared/ui-languages.mjs";
+import { formatSize } from "./topicSize";
 
 // Presentation only. TopicTile remains the owner of access checks, downloads,
 // errors and progress for both interfaces.
@@ -33,16 +33,16 @@ export default function TopicTilePreview({ title, topicId, avatarPath, categoryL
     <button onClick={onAction} disabled={!canAct}>{t("common.retry")}</button></div>;
 
   if (presentation === "installed") {
-    return <article className="topic-ui-tile topic-ui-tile--installed" data-topic-id={topicId}>
+    return <article className={`topic-ui-tile topic-ui-tile--installed${installed ? "" : " topic-ui-tile--missing"}`} data-topic-id={topicId}>
       <button className="topic-ui-topic-open" disabled={!canAct} onClick={onOpen}>
         {cover}
         <strong>{title}{status === "update" && <span className="topic-ui-new">{t("preview.new")}</span>}</strong>
         {shortDescription && <span className="topic-ui-short">{shortDescription}</span>}
-        {!canOpen && <span className="topic-ui-access">{badgeLabel}</span>}
+        {!canOpen && <span className="topic-ui-access">{!installed && status === "install" ? `↓ ${t("restore.one")}` : badgeLabel}</span>}
       </button>
-      <button className="topic-ui-more" aria-label={`${t("topics.actions")}: ${title}`} onClick={onMenu}>
+      {installed && <button className="topic-ui-more" aria-label={`${t("topics.actions")}: ${title}`} onClick={onMenu}>
         <MoreDotsIcon size={18} />
-      </button>
+      </button>}
       {download}{failure}
     </article>;
   }
@@ -114,12 +114,4 @@ function useDownloadSize(url) {
     return () => { cancelled = true; };
   }, [url]);
   return size;
-}
-
-// «11 МБ», «2,5 MB», «< 1 MB» — unit name and decimal mark from the language's locale.
-function formatSize(bytes, language) {
-  const mb = bytes / (1024 * 1024);
-  const format = (value, digits) => new Intl.NumberFormat(localeFor(language), { style: "unit", unit: "megabyte", maximumFractionDigits: digits }).format(value);
-  if (mb < 1) return `< ${format(1, 0)}`;
-  return format(mb < 10 ? Math.round(mb * 10) / 10 : Math.round(mb), mb < 10 ? 1 : 0);
 }
