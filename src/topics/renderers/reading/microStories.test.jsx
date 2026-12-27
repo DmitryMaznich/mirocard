@@ -399,9 +399,11 @@ describe("questions inside the micro-story reader", () => {
       const lines = [...h.container.querySelectorAll("button.msr-line")];
       expect(lines.map(line => line.textContent).join(" ")).toBe(text.lines.map(line => line.text).join(" "));
       const scene = () => h.container.querySelector(".msr-frame img");
+      expect(h.container.querySelector("input[type=range]")).toBeNull();
       const pictures = new Set();
       for (const line of lines) {
         act(() => line.click());
+        expect(h.container.querySelector(".msr-line.is-faded")).toBeNull();
         expect(line.getAttribute("aria-pressed")).toBe("true");
         expect(scene().getAttribute("alt")).toBe(line.textContent);
         const file = scene().getAttribute("src").replace("/preview/", "");
@@ -452,6 +454,12 @@ describe("questions inside the micro-story reader", () => {
     const h = mount({ ...ballRead, text: { ...ballRead.text, lines: ballRead.text.lines.slice(1) } });
     try {
       expect(h.container.querySelector(".msr-frame img").getAttribute("src")).toContain("micro_ball_1");
+      expect(h.container.querySelector("input[type=range]")).toBeNull();
+      const lines = [...h.container.querySelectorAll(".msr-line")];
+      act(() => lines.at(-1).click());
+      expect(lines.at(-1).className).toContain("is-now");
+      expect(lines[0].className).toBe("msr-line");
+      expect(h.container.querySelector(".msr-frame img").getAttribute("src")).toContain("micro_ball_2");
     } finally { h.close(); }
   });
 });

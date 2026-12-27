@@ -114,13 +114,12 @@
   min-width: 0; min-height: 0; container-type: size;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.msr-frame .story-frame { margin: 0; width: min(100cqw, calc(100cqh - 36px)); }
+.msr-frame .story-frame { margin: 0; width: min(100cqw, 100cqh); }
 .msr-frame .story-frame__image {
   position: relative; overflow: hidden; aspect-ratio: 1;
   border-radius: clamp(18px, 2.6vw, 28px); background: var(--msr-paper-2);
 }
 .msr-frame .story-frame__image img { position: absolute; display: block; max-width: none; }
-.msr-frame__slider { width: min(94%, 360px); min-height: 36px; margin: 0; accent-color: var(--msr-ink); }
 
 .msr-page { min-width: 0; min-height: 0; align-self: center; max-height: 100%; overflow-y: auto; }
 .msr-title { margin: 0 0 clamp(8px, 1.8vh, 22px); font-size: clamp(24px, min(3.2vw, 4.3vh), 36px); line-height: 1.15; font-weight: 900; letter-spacing: -.01em; }
@@ -128,9 +127,7 @@
 .msr-line {
   margin: 0; cursor: pointer;
   font-size: clamp(19px, min(2.8vw, 3.9vh), 31px); line-height: 1.38;
-  transition: opacity .2s;
 }
-.msr-line.is-faded { opacity: .36; }
 .msr-line.is-now > span {
   background: linear-gradient(transparent 60%, #f3e3b8 60%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
@@ -260,7 +257,7 @@
   .session-body.msr { overflow-y: auto; }
   .msr-spread, .msr-done { flex: 1 0 auto; }
   .msr-frame { container-type: normal; }
-  .msr-frame .story-frame { width: min(100%, 70vh); }
+  .msr-spread:not(.msr-spread--sentences) .msr-frame .story-frame { width: min(100%, 70vh); }
 }
 
 /* Keep the scene in view while long stories scroll independently. */
@@ -283,7 +280,6 @@
   grid-template-rows: minmax(0,1fr); gap: 4cqw;
 }
 .msr-spread--sentences .msr-frame { container-type: size; align-items: flex-end; }
-.msr-spread--sentences .msr-frame .story-frame { width: min(100cqw,100cqh); }
 .msr-spread--sentences .story-frame__image { border-radius: 6%; }
 .msr-spread--sentences .msr-page {
   order: 0; max-height: 100%; align-self: center; overflow-y: auto;

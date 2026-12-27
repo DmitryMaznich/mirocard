@@ -124,7 +124,6 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
   const [activeLine, setActiveLine] = useState(null);
-  const [frameIndex, setFrameIndex] = useState(0);
   const [reading, setReading] = useState(false);
   const [adultOpen, setAdultOpen] = useState(false);
   const [picturesOpen, setPicturesOpen] = useState(false);
@@ -144,7 +143,7 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
   const question = questions[questionIndex];
   const answered = answers.some((item) => item.id === question?.id);
   const discussing = question?.kind === "discuss";
-  const shownFrame = activeLine === null ? frameIndex : frameForLine(activeLine, lines.length, frames.length);
+  const shownFrame = frameForLine(activeLine ?? 0, lines.length, frames.length);
   const isLastStory = task.storyCount && task.storyIndex === task.storyCount - 1;
 
   useLayoutEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, [view, questionIndex, finished]);
@@ -307,13 +306,6 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
         </div>}
         {!sentences && frames.length > 0 && <div className="msr-frame">
           <StoryFrame key={frames[shownFrame].file} topicId={topicId} frame={frames[shownFrame]} />
-          {frames.length > 1 && <input className="msr-frame__slider" type="range"
-            min={1} max={frames.length} step={1} value={shownFrame + 1}
-            aria-label="Кадр рассказа" aria-valuetext={`Кадр ${shownFrame + 1} из ${frames.length}`}
-            onChange={(event) => {
-              setActiveLine(null);
-              setFrameIndex(Number(event.target.value) - 1);
-            }} />}
         </div>}
         <div className="msr-page">
           <h2 className="msr-title">{getTopicTitle(text.title)}</h2>
@@ -323,7 +315,7 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
               aria-pressed={(activeLine ?? 0) === i}
               onClick={() => { if (reading) stopReading(); setActiveLine(i); }}>
               <span>{getLineText(line, textStyle)}</span>
-            </button>) : lines.map((line, i) => <p key={line.id ?? i} className={`msr-line${activeLine === null ? "" : activeLine === i ? " is-now" : " is-faded"}`}
+            </button>) : lines.map((line, i) => <p key={line.id ?? i} className={`msr-line${activeLine === i ? " is-now" : ""}`}
               onClick={() => setActiveLine(activeLine === i ? null : i)}><span>{getLineText(line, textStyle)}</span></p>)}
           </div>
         </div>
