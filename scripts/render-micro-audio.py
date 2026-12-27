@@ -30,7 +30,13 @@ def run(*args):
 
 def render(voice, text, source, out):
     with wave.open(str(source), "wb") as stream:
-        voice.synthesize_wav(text, stream, syn_config=SynthesisConfig(length_scale=1.13))
+        # A file is exactly one sentence. Piper 1.3 may also synthesize a
+        # spurious empty trailing chunk after a closing quote or IPA block.
+        first = next(voice.synthesize(text, syn_config=SynthesisConfig(length_scale=1.13)))
+        stream.setframerate(first.sample_rate)
+        stream.setnchannels(first.sample_channels)
+        stream.setsampwidth(first.sample_width)
+        stream.writeframes(first.audio_int16_bytes)
     run("ffmpeg", "-v", "error", "-y", "-i", str(source),
         "-af", "apad=pad_dur=0.18,loudnorm=I=-18:TP=-2:LRA=7",
         "-ar", "24000", "-ac", "1", "-b:a", "96k", str(out))
