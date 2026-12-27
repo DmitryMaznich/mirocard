@@ -521,6 +521,19 @@ describe("Micro story forms inside the existing reader", () => {
     }
   });
 
+  it("ships an MP3 asset for each illustrated sentence", async () => {
+    const paths = micro.flatMap(story => story.lines.map((_, i) =>
+      `public/audio/micro-stories/${story.id}/${i + 1}.mp3`));
+    expect(new Set(paths).size).toBe(76);
+    for (const path of paths) {
+      const file = await readFile(path);
+      expect(file.length, path).toBeGreaterThan(1000);
+      const tag = file.toString("ascii", 0, 3) === "ID3";
+      const frame = file[0] === 255 && (file[1] & 224) === 224;
+      expect(tag || frame, path).toBe(true);
+    }
+  });
+
   it("moves all four options after each miss", () => {
     let order = nextOrder();
     for (let i = 0; i < 50; i++) {
