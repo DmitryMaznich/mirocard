@@ -120,6 +120,31 @@ describe('products learning interaction', () => {
     click('Шкаф');
     expect(props.onCorrect).toHaveBeenCalledWith('apple', 'apple', { assisted: true });
   });
+  it('speaks the place in the recorded words: question, rule after a mistake, answer instead of the chime', async () => {
+    const voice = { ru: { word: 'Яблочко', name: 'name.mp3', question: 'where.mp3',
+      places: { cupboard: { answer: 'answer.mp3', seconds: 1.5, rule: 'rule.mp3' } } } };
+    const spoken = { ...kitchenTask, product: { ...apple, voice } };
+    await mount(spoken, { playTopicFiles: vi.fn().mockResolvedValue(true) });
+    const question = ['products_basic', ['name.mp3', 'where.mp3']];
+    expect(props.playTopicFiles).toHaveBeenCalledWith(...question);
+    expect(container.querySelector('.pk-word b').textContent).toBe('Яблочко');
+    click('Холодильник'); await act(async () => {});
+    expect(props.playTopicFile).toHaveBeenLastCalledWith('products_basic', 'rule.mp3');
+    click('Холодильник'); await act(async () => {});
+    expect(props.playTopicFiles).toHaveBeenCalledTimes(2);
+    expect(props.playTopicFiles).toHaveBeenLastCalledWith(...question);
+    click('Шкаф'); await act(async () => {});
+    expect(props.playTopicFile).toHaveBeenLastCalledWith('products_basic', 'answer.mp3');
+    expect(props.onCorrect).toHaveBeenCalledWith('apple', 'apple', { assisted: true, holdMs: 2200 });
+    expect(props.playFeedback).not.toHaveBeenCalled();
+  });
+  it('without recordings for the language, or with the sound off, the kitchen neither speaks the answer nor waits', async () => {
+    await mount(kitchenTask, { playTopicFiles: vi.fn() });
+    click('Шкаф');
+    expect(props.playTopicFiles).not.toHaveBeenCalled();
+    expect(props.playFeedback).toHaveBeenCalledWith('correct');
+    expect(props.onCorrect).toHaveBeenCalledWith('apple', 'apple', { assisted: false });
+  });
   it('with sound and movement off the first mistake already lifts the sample', async () => {
     await mount(kitchenTask, { soundEnabled: false });
     click('Холодильник');

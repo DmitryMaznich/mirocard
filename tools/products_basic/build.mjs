@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { cutBackground } from './cut-background.mjs';
+import { baseName, question, rules, where, zonesOf } from './voice/phrases.mjs';
 import { productsModes } from '../../src/topics/renderers/products/modes.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const source = JSON.parse(await readFile(path.join(root, 'tools/products_basic/topic.json'), 'utf8'));
@@ -15,6 +16,25 @@ for (const card of source.cards) for (const variant of card.variants) {
   const file = zip.file(variant.image);
   zip.file(variant.image, await cutBackground(await file.async('nodebuffer'), path.basename(variant.image, '.webp')), { date });
   variant.cut = true;
+}
+// The voice of the kitchen: voice/ru/*.mp3 (texts — voice/phrases.mjs, cutting — voice/cut.mjs).
+const clips = JSON.parse(await readFile(path.join(root, 'tools/products_basic/voice/clips.json'), 'utf8'));
+const clip = async text => {
+  const { file, seconds } = clips[text];
+  const target = `audio/ru/kitchen/${file}`;
+  if (!zip.file(target)) zip.file(target, await readFile(path.join(root, 'tools/products_basic/voice/ru', file)), { date });
+  return { file: target, seconds };
+};
+for (const card of source.cards) {
+  const zones = zonesOf(card);
+  if (!zones.length) continue;
+  const word = baseName(card);
+  const places = {};
+  for (const zone of zones) {
+    const answer = await clip(`${word} — ${where[zone]}.`);
+    places[zone] = { answer: answer.file, seconds: answer.seconds, rule: (await clip(rules[zone])).file };
+  }
+  card.voice = { ru: { word, name: (await clip(`${word}.`)).file, question: (await clip(question)).file, places } };
 }
 zip.file('deck.json', JSON.stringify({ ...source, modes: productsModes }, null, 2), { date });
 // Scene art: the kitchen is one picture (art/kitchen-room.webp, 5056 × 3392, lossless source). The deck gets

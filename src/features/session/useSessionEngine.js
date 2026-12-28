@@ -782,7 +782,10 @@ export function useSessionEngine() {
     });
   }, []);
 
+  // holdMs: the board stays until its spoken answer ends (the kitchen, «Рис — в шкаф»).
+  const answerHoldRef = useRef(0);
   const onCorrect = useCallback((conceptId, cardId, options = {}) => {
+    answerHoldRef.current = Number(options.holdMs) || 0;
     if (options.assisted && !isPlacementBoard) {
       setSessionState((s) => {
         // retryLater: the task answered only with help comes back 3 tasks later, as a copy
@@ -914,7 +917,7 @@ export function useSessionEngine() {
   useEffect(() => {
     if ((!isGridDrawingMode(mode?.type) && !isPlacementBoard) || sessionState?.status !== "answer_correct"
         || rewardPending || rewardPendingRef.current) return;
-    const delay = wardrobeZone ? wardrobePlacementDelay(wardrobeZone) : mode?.type === PRODUCT_KITCHEN ? 550 : 650;
+    const delay = wardrobeZone ? wardrobePlacementDelay(wardrobeZone) : Math.max(mode?.type === PRODUCT_KITCHEN ? 550 : 650, answerHoldRef.current);
     const timer = setTimeout(() => advanceCompletedCard(), delay);
     return () => clearTimeout(timer);
   }, [mode?.type, sessionState?.status, sessionState?.taskIndex, rewardPending, wardrobeZone, isPlacementBoard]);

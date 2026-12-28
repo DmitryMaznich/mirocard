@@ -23,4 +23,7 @@ is drawn from it. Verify places visually if the artwork changes.
 Since deck 1.3.0 the builder cuts the white background off every food picture (`cut-background.mjs`; white
 packages have their own profile there — check a new picture on a coloured background).
 
+Since deck 1.4.0 the kitchen speaks (Russian): `voice/phrases.mjs` holds the texts, `voice/cut.mjs` cuts the recorded
+batches into `voice/ru/`, the builder packs them and writes `card.voice`.
+
 Methodology, limitations and the redesign rationale: `docs/products-methodology.md`.

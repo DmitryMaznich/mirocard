@@ -123,6 +123,22 @@ describe("products deck", () => {
     expect(faded.every(task => !task.support)).toBe(true);
   });
 
+  it("has a recorded phrase for every answer of every basket", async () => {
+    const { meta } = JSON.parse(await readFile("tools/products_basic/topic.json", "utf8"));
+    const zip = await JSZip.loadAsync(await readFile(`public/decks/products_basic_v${meta.version}.zip`));
+    for (const card of JSON.parse(await zip.file("deck.json").async("string")).cards) {
+      const places = ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"];
+      const { place, shelf, ambiguous } = card.storage;
+      if (ambiguous || !places.includes(place)) { expect(card.voice, card.id).toBeUndefined(); continue; }
+      const { name, question, places: spoken } = card.voice.ru;
+      const zones = [place, ...(shelf && (shelf !== "drawer" || card.group === "vegetable") ? [shelf] : [])];
+      expect(Object.keys(spoken).sort(), card.id).toEqual(zones.sort());
+      for (const { answer, rule, seconds } of Object.values(spoken)) {
+        expect(seconds).toBeGreaterThan(.8);
+        for (const file of [name, question, answer, rule]) expect(zip.file(file), file).toBeTruthy();
+      }
+    }
+  });
   it("knows where every food is kept", () => {
     for (const card of cards) expect(card.storage, card.id).toBeTruthy();
     const ambiguous = cards.filter(card => card.storage.ambiguous).map(card => card.id);

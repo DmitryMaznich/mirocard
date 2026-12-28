@@ -87,7 +87,7 @@ function flyingCopy(node, left, top) {
 }
 
 export default function ProductsTask({
-  task, topicId, sessionStatus, interactionDisabled, playTopicFile, soundEnabled, stopTopicAudio, playFeedback,
+  task, topicId, sessionStatus, interactionDisabled, playTopicFile, playTopicFiles, soundEnabled, stopTopicAudio, playFeedback,
   adultConfirmAdvance, tapToAdvance, onCorrect, onMistake, onAdvance, onPrevious, onFinishWardrobe,
 }) {
   const { product, language, type } = task;
@@ -101,7 +101,9 @@ export default function ProductsTask({
   const autoplay = intro || sorting || kitchen || listening;
   const answerStatus = sessionStatus === "answer_correct";
   const completed = kitchen && sessionStatus === "deck_exhausted";
-  const audioFile = product.audio[language];
+  // The kitchen has its own recordings (deck 1.4.0, Russian): «Рис. Куда?», «Рис — в шкаф», the rule of the place.
+  const voice = kitchen && playTopicFiles ? product.voice?.[language] : null;
+  const promptFiles = voice ? `${voice.name}|${voice.question}` : product.audio[language];
   const [audioStatus, setAudioStatus] = useState(autoplay && soundEnabled ? "playing" : "idle");
   const [mistake, setMistake] = useState({ count: 0, zone: null });
   const [hint, setHint] = useState(false);
@@ -117,18 +119,29 @@ export default function ProductsTask({
   const flight = useRef(null);
   const audioRequest = useRef(0);
 
+  // One file or several joined with «|». Resolves to null when something newer has taken over.
+  function request(files) {
+    const token = ++audioRequest.current;
+    return Promise.resolve().then(() => files.includes("|") ? playTopicFiles(topicId, files.split("|")) : playTopicFile(topicId, files))
+      .catch(() => false).then(played => {
+        if (token !== audioRequest.current) return null;
+        setAudioStatus(played ? "ready" : "unavailable");
+        return Boolean(played);
+      });
+  }
+
+  function play(files) {
+    setAudioStatus("playing");
+    return request(files);
+  }
+
   // Playback failure must never leave the answer controls locked. In a
   // listening task the visible fallback is explicitly counted as assistance.
   useEffect(() => {
     if (!autoplay || !soundEnabled || completed) return undefined;
-    const token = ++audioRequest.current;
-    Promise.resolve().then(() => playTopicFile(topicId, audioFile)).then(played => {
-      if (audioRequest.current === token) setAudioStatus(played ? "ready" : "unavailable");
-    }).catch(() => {
-      if (audioRequest.current === token) setAudioStatus("unavailable");
-    });
+    request(promptFiles);
     return () => { audioRequest.current += 1; stopTopicAudio(); };
-  }, [autoplay, soundEnabled, completed, topicId, audioFile, playTopicFile, stopTopicAudio]);
+  }, [autoplay, soundEnabled, completed, topicId, promptFiles, playTopicFile, playTopicFiles, stopTopicAudio]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => {
     audioRequest.current += 1;
@@ -149,13 +162,7 @@ export default function ProductsTask({
 
   function repeat() {
     if (pictureChoice && !listening) setAssisted(true);
-    const token = ++audioRequest.current;
-    setAudioStatus("playing");
-    Promise.resolve().then(() => playTopicFile(topicId, audioFile)).then(played => {
-      if (token === audioRequest.current) setAudioStatus(played ? "ready" : "unavailable");
-    }).catch(() => {
-      if (token === audioRequest.current) setAudioStatus("unavailable");
-    });
+    play(promptFiles);
   }
 
   function fly(zone, from) {
@@ -204,10 +211,11 @@ export default function ProductsTask({
     return true;
   }
 
-  // Help grows with every mistake, without red. The name sounds again (not where reading is the task: there it is
-  // the answer); then, in the kitchen, the sample lifts up and the place pulses, elsewhere the answer is shown.
+  // Help grows with every mistake, without red. In the kitchen the first one is answered by the rule of the right place
+  // («Холодное — в холодильник»); otherwise the name sounds again (not where reading is the task: there it is the answer); then, in the kitchen, the sample lifts up and the place pulses, elsewhere the answer is shown.
   function helpAfterMistake(count, zone, from) {
-    if (autoplay && soundEnabled) repeat();
+    const rule = count === 1 && voice?.places[task.correct]?.rule;
+    if (autoplay && soundEnabled) play(rule || promptFiles);
     if (kitchen) {
       // Neither movement nor sound (both switched off): the first mistake already lifts the sample.
       const answered = flyBack(zone, from) || soundEnabled;
@@ -226,8 +234,12 @@ export default function ProductsTask({
     submitted.current = true;
     stopTopicAudio();
     if (kitchen) fly(zone, from);
-    if (!withHelp) playFeedback?.("correct");
-    onCorrect(product.id, product.id, { assisted: withHelp, ...(sorting ? { autoAdvance: true, autoAdvanceDelayMs: 900 } : {}) });
+    // The phrase «Рис — в шкаф» is the model to repeat, so it stands instead of the chime, after help as well.
+    // holdMs: the next purchase waits for its end plus a moment to repeat it.
+    const answer = soundEnabled ? voice?.places[task.correct] : null;
+    if (answer) play(answer.answer).then(played => { if (played === false && !withHelp) playFeedback?.("correct"); });
+    else if (!withHelp) playFeedback?.("correct");
+    onCorrect(product.id, product.id, { assisted: withHelp, ...(answer ? { holdMs: Math.round(answer.seconds * 1000) + 700 } : {}), ...(sorting ? { autoAdvance: true, autoAdvanceDelayMs: 900 } : {}) });
   }
 
   function startDrag(event) {
@@ -283,7 +295,7 @@ export default function ProductsTask({
       <ProductPhoto product={product} topicId={topicId} language={language} />
     </div>;
     const word = !completed && !answerStatus && <>
-      <b>{productsText(product.packageName ?? product.names, language)}</b>
+      <b>{voice?.word ?? productsText(product.packageName ?? product.names, language)}</b>
       <button type="button" className="pk-sound" aria-label={text("sound")} title={text("sound")} data-active={audioStatus === "playing"}
         disabled={!soundEnabled || blocked} onClick={repeat}><Icon name="sound" /></button>
     </>;
