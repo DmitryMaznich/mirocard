@@ -8,15 +8,18 @@ const mime = {
   css: "text/css",
   js: "application/javascript",
 };
+const csp = readFileSync(new URL("../../backend/server.mjs", import.meta.url), "utf8").match(/"Content-Security-Policy", "([^"]+)"/)[1];
 const server = createServer((req, res) => {
   const file = req.url.slice(1);
   if (
-    !["admin.html", "admin.css", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js", "admin-audience.js"].includes(file)
+    !["admin.html", "admin.css", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js", "admin-audience.js", "admin-newsletters.js"].includes(file)
   ) {
     res.writeHead(404);
     res.end();
     return;
   }
+  // The page is served with a strict CSP (server.mjs): what it blocks must fail here too.
+  if (file === "admin.html") res.setHeader("Content-Security-Policy", csp);
   res.setHeader("Content-Type", mime[file.split(".").at(-1)]);
   res.end(readFileSync(new URL("../../public/" + file, import.meta.url)));
 });
@@ -595,8 +598,62 @@ test("audience view shows totals, weeks, topics and escapes titles", async () =>
     assert.match(await page.locator("#audience-weeks tr").first().innerText(), /ещё рано/);
     assert.match(await page.locator("#audience-topics").innerText(), /125,5 ч/);
     assert.equal(await page.locator("#audience-view img").count(), 0);
+    assert.ok((await page.locator("#audience-topics .bar > span").first().boundingBox()).width > 20);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.screenshot({ path: `output/admin-qa/audience-${viewport.width}.png`, fullPage: true });
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});
+
+test("newsletters: template, group, own test first, then send with the shown number", async () => {
+  const { newsletterProblems, buildNewsletterEmail } = await import("../../backend/lib/newsletter-email.mjs");
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }]) {
+    const { page, errors } = await fixture(viewport);
+    const blocked = [];
+    page.on("console", (m) => { if (/Content Security Policy/.test(m.text())) blocked.push(m.text()); });
+    const calls = [];
+    let letters = [{ id: "old", subject: "<img src=x>", preview: "", body: "Текст", audience: "all", state: "done", startedAt: "2026-12-20T10:00:00Z", stats: { total: 10, sent: 9, failed: 1, skipped: 0, pending: 0, came: 4, left: 1 } }];
+    const list = () => ({ perDay: 50, testTo: "owner@example.test", tired: 3, groups: { everyone: { loyal: 163, recent: 85, away: 978, all: 1226 }, withoutFreeAccess: { loyal: 160, recent: 85, away: 975, all: 1220 } }, letters });
+    await page.route("**/api/admin/newsletters**", async (route) => {
+      const path = new URL(route.request().url()).pathname.split("/newsletters")[1];
+      const body = route.request().method() === "POST" ? route.request().postDataJSON() : null;
+      if (body && path !== "/preview") calls.push([path, body]);
+      if (path === "/preview") return route.fulfill({ json: { ...buildNewsletterEmail({ ...body, name: "Анна", unsubscribeUrl: "https://app.mironium.com/", assetBase: "https://app.mironium.com" }), problems: newsletterProblems(body) } });
+      if (path === "" && body) { letters = [{ ...body, id: "new", state: "draft", tested: false, createdAt: "2026-12-28T10:00:00Z" }, ...letters.filter((n) => n.id !== "new")]; return route.fulfill({ json: { id: "new" } }); }
+      if (path === "/new/test") letters[0].tested = true;
+      if (path === "/new/send") letters[0] = { ...letters[0], state: "sending", stats: { total: 160, sent: 0, came: 0, left: 0 } };
+      return route.fulfill({ json: list() });
+    });
+    await page.route("https://app.mironium.com/**", (route) => route.fulfill({ contentType: "image/png", body: readFileSync(new URL("../../public/email/logo.png", import.meta.url)) }));
+    await page.locator('[data-view="newsletters"]').click();
+    await page.locator("#nl-frame").contentFrame().getByText("Здравствуйте, Анна!").waitFor();
+    assert.equal(await page.locator("#nl-send").isDisabled(), true);
+    await page.locator('[data-kind="2"]').click();
+    await page.locator("#nl-problems li").first().waitFor();
+    await page.locator('[data-kind="0"]').click();
+    await page.locator("#nl-problems").waitFor({ state: "hidden" });
+    await page.locator("#nl-skip").check();
+    await page.locator("#nl-test").click();
+    await page.waitForFunction(() => !document.querySelector("#nl-send").disabled);
+    assert.equal(await page.locator("#nl-send").innerText(), "Отправить: 160");
+    await page.locator("#nl-frame").scrollIntoViewIfNeeded();
+    const button = await page.locator("#nl-frame").contentFrame().locator("td").nth(2).evaluate((el) => getComputedStyle(el).backgroundColor);
+    assert.equal(button, "rgb(255, 255, 255)", "the letter's own styles pass the page's CSP");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: `output/admin-qa/newsletters-${viewport.width}.png`, fullPage: true });
+    // An edit after the test asks for a new one.
+    await page.locator("#nl-subject").fill("Другая тема");
+    assert.equal(await page.locator("#nl-send").isDisabled(), true);
+    await page.locator("#nl-test").click();
+    await page.waitForFunction(() => !document.querySelector("#nl-send").disabled);
+    await page.locator("#nl-send").click();
+    await page.locator("#confirm-submit").click();
+    await page.getByText("Отправлено 0 из 160").waitFor();
+    assert.deepEqual(calls.at(-1), ["/new/send", { confirmed: true, expected: 160 }]);
+    assert.equal(await page.locator("#nl-list img").count(), 0);
+    assert.deepEqual(blocked, []);
     assert.deepEqual(errors, []);
     await page.close();
   }

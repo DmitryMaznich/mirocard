@@ -1552,3 +1552,31 @@ body:has(dialog[open]) {
   .sidebar nav { justify-content: flex-start; }
   .nav-item { flex: 0 0 auto; padding-inline: 10px; }
 }
+
+.nl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.nl-grid .surface { margin-bottom: 20px; }
+.nl-grid h2 { margin-bottom: 12px; }
+.nl-side { position: sticky; top: 16px; }
+.nl-options { display: grid; gap: 8px; }
+.nl-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 14px; text-align: left; color: inherit; background: #fff; border: 1px solid #dce2ec; border-radius: 10px; }
+.nl-option:hover { background: #f2f5fa; }
+.nl-option[aria-checked="true"] { background: var(--soft); border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.nl-option b, .nl-option small { display: block; }
+.nl-option i { margin-left: auto; font-style: normal; font-weight: 650; }
+.nl-check { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; }
+.nl-check input { width: 18px; height: 18px; }
+.nl-text label { display: block; margin-top: 12px; color: var(--muted); }
+.nl-text input, .nl-text textarea { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #dce2ec; border-radius: 8px; }
+.nl-text textarea { resize: vertical; line-height: 1.5; }
+.nl-text .caption { margin-top: 8px; }
+.nl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#nl-check { margin-bottom: 14px; }
+.nl-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.nl-head h2 { margin: 0; }
+.nl-head [aria-pressed="true"] { background: var(--soft); border-color: var(--primary); }
+#nl-frame { display: block; width: 100%; height: 720px; margin: 14px auto 0; background: #f7f1e7; border: 1px solid var(--line); border-radius: 10px; }
+#nl-frame.nl-phone { max-width: 375px; }
+#nl-problems { margin: 12px 0 0; padding-left: 20px; }
+.nl-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 24px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .nl-grid { grid-template-columns: minmax(0, 1fr); } .nl-side { position: static; } }
+@media (max-width: 700px) { .nl-grid .surface { padding: 16px; } .nl-row { flex-direction: column; align-items: flex-start; padding: 14px 16px; } #nl-frame { height: 600px; } }

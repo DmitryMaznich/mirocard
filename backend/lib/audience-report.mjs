@@ -13,7 +13,7 @@ const WEEKS = 12;
 const CACHE_MS = 10 * 60_000;
 // The developer's account would drown everyone else's hours; our own domain is technical accounts.
 // Free access for good (all_access) is a gift to real users: they count.
-const isInternal = (a) => parseFlags(a.feature_flags).includes("catalog_all_access") || a.email.endsWith("@mironium.com");
+export const isInternalAccount = (a) => parseFlags(a.feature_flags).includes("catalog_all_access") || a.email.endsWith("@mironium.com");
 
 const dayFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Ljubljana", year: "numeric", month: "2-digit", day: "2-digit" });
 const hourFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Ljubljana", hour: "2-digit", hourCycle: "h23" });
@@ -24,12 +24,12 @@ export const mondayOf = (day) => shiftDay(day, -((new Date(`${day}T00:00:00Z`).g
 
 const parseFlags = (text) => { try { return JSON.parse(text) ?? []; } catch { return []; } };
 const age = (iso, now) => (iso ? now - Date.parse(iso) : Infinity);
-const returnedAfterWeek = (a) => Boolean(a.last_seen_at) && Date.parse(a.last_seen_at) - Date.parse(a.created_at) >= 7 * DAY;
+export const returnedAfterWeek = (a) => Boolean(a.last_seen_at) && Date.parse(a.last_seen_at) - Date.parse(a.created_at) >= 7 * DAY;
 
 function loadAccounts(db) {
   const all = db.prepare(`SELECT id, email, role, status, created_at, last_seen_at, marketing_opt_in, referral_source, feature_flags,
     (SELECT COUNT(*) FROM account_topics t WHERE t.account_id = a.id AND t.deleted_at IS NULL) AS topics FROM accounts a`).all();
-  const accounts = all.filter((a) => !isInternal(a));
+  const accounts = all.filter((a) => !isInternalAccount(a));
   return { accounts, internal: all.length - accounts.length };
 }
 

@@ -65,6 +65,9 @@ export const RESEND_API_URL = readEnv("RESEND_API_URL") || "https://api.resend.c
 // Resend free plan quota guard (see backend/lib/email-budget.mjs). Signup cap
 // is lower so already-registered people can still get resend/reset emails.
 export const EMAIL_DAILY_CAP  = Number(readEnv("EMAIL_DAILY_CAP") || 90);
+// Newsletters use what is left after a reserve for sign-ups and password resets.
+export const NEWSLETTER_DAILY_CAP = Number(readEnv("NEWSLETTER_DAILY_CAP") || Math.max(0, EMAIL_DAILY_CAP - 40));
+export const NEWSLETTER_FROM = readEnv("NEWSLETTER_FROM") || "Дмитрий из Mironium <hello@mironium.com>";
 export const EMAIL_SIGNUP_CAP = Number(readEnv("EMAIL_SIGNUP_CAP") || 80);
 // Free landing PDFs share the same daily quota; they stop well below the signup
 // cap so a burst of downloads can never lock new users out of verification.

@@ -47,6 +47,7 @@
             <span id="nav-count" class="nav-count">—</span>
           </button>
           <button class="nav-item" data-view="audience"><span aria-hidden="true">◔</span> Сводка</button>
+          <button class="nav-item" data-view="newsletters"><span aria-hidden="true">✉</span> Рассылки</button>
           <button class="nav-item" data-view="topics"><span aria-hidden="true">▦</span> Темы</button>
           <button class="nav-item" data-view="storage"><span aria-hidden="true">▤</span> Хранилище</button>
           <button class="nav-item" data-view="promos">
@@ -238,6 +239,27 @@
             <section class="directory"><div class="directory-heading"><h2>Откуда узнали</h2><span class="caption">Ответ при регистрации</span></div><div class="table-scroll"><table class="audience-table"><thead><tr><th>Источник</th><th>Пришли</th><th>Вернулись</th></tr></thead><tbody id="audience-sources"></tbody></table></div></section>
             </div>
             </div>
+          </section>
+          <section id="newsletters-view" hidden aria-labelledby="newsletters-heading">
+            <div class="page-heading"><div><p class="eyebrow">ПИСЬМА ПОЛЬЗОВАТЕЛЯМ</p><h1 id="newsletters-heading">Рассылки</h1><p id="nl-message" class="muted" role="status"></p></div><button id="nl-new" class="btn">Новое письмо</button></div>
+            <div class="nl-grid">
+              <div>
+                <section class="surface"><h2>1. Начать с шаблона</h2><div id="nl-kinds" class="nl-options"></div></section>
+                <section class="surface"><h2>2. Кому</h2><div id="nl-groups" class="nl-options" role="radiogroup" aria-label="Кому"></div>
+                  <label class="nl-check"><input id="nl-skip" type="checkbox" /> Не писать тем, у кого вечный доступ</label><p id="nl-tired" class="caption"></p></section>
+                <section class="surface nl-text"><h2>3. Текст</h2>
+                  <label>Тема<input id="nl-subject" maxlength="200" autocomplete="off" /></label>
+                  <label>Строка под темой в списке писем<input id="nl-preview" maxlength="200" autocomplete="off" /></label>
+                  <label>Письмо<textarea id="nl-body" rows="18"></textarea></label>
+                  <p class="caption">{имя} – имя читателя. **важное** – жирный. Строки с «- » – список. Отдельной строкой: [Надпись](https://…) – кнопка, ![описание](https://…) – картинка.</p></section>
+                <section class="surface"><h2>4. Отправка</h2><p id="nl-check" class="muted"></p>
+                  <div class="nl-actions"><button id="nl-save" class="btn">Сохранить черновик</button><button id="nl-test" class="btn">Отправить пробу себе</button><button id="nl-send" class="btn primary" disabled></button></div></section>
+              </div>
+              <div class="nl-side"><section class="surface"><div class="nl-head"><h2>Как увидит читатель</h2><div class="nl-actions"><button class="btn" data-width="phone" aria-pressed="true">Телефон</button><button class="btn" data-width="wide" aria-pressed="false">Компьютер</button></div></div>
+                <p><b>Дмитрий из Mironium</b><br /><b id="nl-subject-shown"></b><br /><span id="nl-preview-shown" class="muted"></span></p><ul id="nl-problems" class="error" hidden></ul>
+                <iframe id="nl-frame" class="nl-phone" title="Письмо" sandbox></iframe></section></div>
+            </div>
+            <section class="directory"><div class="directory-heading"><h2>Письма</h2><span class="caption">«Зашли» – открыли приложение в течение 7 дней после письма</span></div><div id="nl-list"></div></section>
           </section>
           <section id="storage-view" hidden aria-labelledby="storage-heading">
             <div class="page-heading"><div><p class="eyebrow">ПАМЯТЬ УСТРОЙСТВ</p><h1 id="storage-heading">Хранилище</h1><p class="muted">Как часто браузер стирает данные приложения и вернулись ли темы.</p></div><select id="storage-days" aria-label="Период"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="180">180 дней</option></select></div>

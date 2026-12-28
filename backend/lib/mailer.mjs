@@ -50,6 +50,12 @@ export async function sendDeletionSurveyEmail(payload, idempotencyKey) {
   return sendEmail({ ...payload, kind: "deletion_survey", idempotencyKey });
 }
 
+// Letters from the admin page's «Рассылки» (newsletters.mjs).
+export async function sendNewsletterEmail(payload, idempotencyKey) {
+  if (!RESEND_API_KEY) throw new Error("Newsletter requires a configured sender");
+  return sendEmail({ ...payload, kind: "newsletter", idempotencyKey });
+}
+
 // The owner's answer to a letter, written in Telegram (support-replies.mjs).
 export async function sendSupportReplyEmail(payload, idempotencyKey) {
   if (!RESEND_API_KEY) throw new Error("Support reply requires a configured sender");

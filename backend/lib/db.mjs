@@ -674,6 +674,26 @@ export function initDb(dbPath = DB_PATH) {
   backfillOrdersAndEntitlementsFromLegacySubscriptions(db);
   grantAllAccessToExistingAccounts(db);
 
+  // Newsletters (lib/newsletters.mjs, docs/newsletters.md).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS newsletters (
+      id TEXT PRIMARY KEY, subject TEXT NOT NULL, preview TEXT NOT NULL, body TEXT NOT NULL,
+      audience TEXT NOT NULL, skip_free_access INTEGER NOT NULL DEFAULT 0,
+      state TEXT NOT NULL,             -- draft | sending | paused | done
+      pause_reason TEXT, tested_hash TEXT,
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL, started_at TEXT, finished_at TEXT
+    );
+    -- One row per person: the key is what makes a second copy impossible. No address or name here.
+    CREATE TABLE IF NOT EXISTS newsletter_recipients (
+      newsletter_id TEXT NOT NULL REFERENCES newsletters(id), account_id TEXT NOT NULL REFERENCES accounts(id),
+      state TEXT NOT NULL,             -- pending | sent | failed | skipped
+      first_attempt_at INTEGER, sent_at TEXT, error TEXT,
+      PRIMARY KEY (newsletter_id, account_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_newsletter_recipients_account ON newsletter_recipients(account_id, sent_at);
+    CREATE TABLE IF NOT EXISTS newsletter_tokens (account_id TEXT PRIMARY KEY REFERENCES accounts(id), token TEXT NOT NULL UNIQUE);
+  `);
+
   dropTelegramTypeCheck(db);
   initDeletionSurveySchema(db);
 

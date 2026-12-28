@@ -16,7 +16,7 @@ import {
   DATA_DIR, PORT, DEPLOY_TOKEN, DEPLOY_FRONTEND_DIR, ADMIN_TOKEN,
   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_SUBJECT, SERVE_STATIC, LEGAL_DOCS_VERSION, PAYWALL_ENFORCED,
   PADDLE_ENV, PADDLE_API_KEY, PADDLE_CLIENT_TOKEN, SUBSCRIPTION_TRIAL_DAYS,
-  CORS_ALLOWED_ORIGINS, EMAIL_DAILY_CAP, EMAIL_SIGNUP_CAP, EMAIL_MATERIALS_CAP, GOOGLE_CLIENT_ID, GOOGLE_JWKS_URL, APP_BASE_URL,
+  CORS_ALLOWED_ORIGINS, EMAIL_DAILY_CAP, EMAIL_SIGNUP_CAP, EMAIL_MATERIALS_CAP, NEWSLETTER_DAILY_CAP, NEWSLETTER_FROM, GOOGLE_CLIENT_ID, GOOGLE_JWKS_URL, APP_BASE_URL,
 } from "./lib/config.mjs";
 import { verifyGoogleIdToken } from "./lib/google-auth.mjs";
 import { createOneTimeCode, consumeOneTimeCode } from "./lib/one-time-codes.mjs";
@@ -25,6 +25,9 @@ import { setMarketingConsent } from "./lib/marketing-consent.mjs";
 import { getDb, withTransaction } from "./lib/db.mjs";
 import { startTelegramNotifications } from "./lib/telegram-notifications.mjs";
 import { createAudienceSummary, startWeeklyReport } from "./lib/audience-report.mjs";
+import {
+  deleteDraft, listNewsletters, previewNewsletter, saveNewsletter, sendTest, setPaused, startNewsletter, startNewsletterLoop, unsubscribeByToken,
+} from "./lib/newsletters.mjs";
 import { startMailboxWatch } from "./lib/mailbox-watch.mjs";
 import { createSupportReplies, isTelegramWebhookAuthentic, keepTelegramWebhook } from "./lib/support-replies.mjs";
 import {
@@ -57,7 +60,7 @@ import { writeJson, writeNoContent, readJsonBody, readRawBody, readFormBody, par
 import { createRateLimiter } from "./lib/rate-limit.mjs";
 import {
   sendPasswordResetEmail, sendEmailVerificationEmail, sendPromoGrantEmail, sendPurchaseConfirmationEmail, sendSubscriptionStartedEmail,
-  sendMaterialsLinkEmail, sendDeletionSurveyEmail, sendSupportReplyEmail, setEmailBudget,
+  sendMaterialsLinkEmail, sendDeletionSurveyEmail, sendSupportReplyEmail, sendNewsletterEmail, setEmailBudget,
 } from "./lib/mailer.mjs";
 import { buildBootstrap } from "./lib/snapshot-builder.mjs";
 import { sessionToApi, getSessionStatistics, restoreSessionHistory } from "./lib/session-statistics.mjs";
@@ -1293,6 +1296,52 @@ async function handleDownloadMaterial(req, res) {
 
 const getAudienceSummary = createAudienceSummary(db);
 
+// ─── Newsletters (lib/newsletters.mjs) ───────────────────────────────────────
+
+const NEWSLETTER_TEST_TO = process.env.NEWSLETTER_TEST_TO || DELETION_SURVEY_REPLY_TO;
+const sendNewsletter = (mail, key) => sendNewsletterEmail({ ...mail, from: NEWSLETTER_FROM }, key);
+
+async function handleAdminNewsletters(req, res, id, action) {
+  requireAdmin(req);
+  const list = () => listNewsletters(db, { perDay: NEWSLETTER_DAILY_CAP, testTo: NEWSLETTER_TEST_TO });
+  if (req.method === "GET" && !id) return writeJson(res, 200, list());
+  if (req.method !== "POST") return writeJson(res, 404, { error: "Not found" });
+  const body = await readJsonBody(req) ?? {};
+  if (id === "preview") return writeJson(res, 200, previewNewsletter(body, { baseUrl: APP_BASE_URL }));
+  if (!id) return writeJson(res, 200, { id: saveNewsletter(db, body).id });
+  if (action === "test") {
+    try {
+      await sendTest(db, id, { send: sendNewsletter, to: NEWSLETTER_TEST_TO, baseUrl: APP_BASE_URL });
+    } catch (err) {
+      if (err?.status) throw err;
+      reportEmailFailure("newsletter_test", err);
+      return writeJson(res, 502, { error: "Пробное письмо не ушло: почтовая служба не приняла его или исчерпан дневной лимит." });
+    }
+  } else if (action === "send") {
+    if (body.confirmed !== true) return writeJson(res, 400, { error: "Подтвердите отправку." });
+    startNewsletter(db, id, { expected: Number(body.expected) });
+  } else if (action === "pause" || action === "resume") setPaused(db, id, action === "pause");
+  else if (action === "delete") deleteDraft(db, id);
+  else return writeJson(res, 404, { error: "Not found" });
+  writeJson(res, 200, list());
+}
+
+// GET only shows a button: mail filters open every link in a letter. POST unsubscribes; mail apps send it themselves (RFC 8058).
+async function handleNewsletterUnsubscribe(req, res) {
+  const token = new URL(req.url, "http://localhost").searchParams.get("t") ?? "";
+  const known = /^[\w-]{20,60}$/.test(token);
+  const done = req.method === "POST" && known && unsubscribeByToken(db, token);
+  const content = done
+    ? "<h1>Вы отписались</h1><p>Писем с новостями больше не будет. Аккаунт и занятия остались как были. Подписаться снова можно в приложении, в разделе «Аккаунт».</p>"
+    : req.method === "GET" && known
+      ? `<h1>Отписаться от новостей Mironium?</h1><p>Письма о входе и оплате продолжат приходить, это служебные письма.</p><form method="post" action="?t=${token}"><button>Отписаться</button></form>`
+      : "<h1>Ссылка не сработала</h1><p>Откройте её ещё раз из письма или напишите на hello@mironium.com, мы отпишем вас сами.</p>";
+  res.writeHead(done || (req.method === "GET" && known) ? 200 : 400, {
+    "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex",
+  });
+  res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mironium</title><style>body{margin:0;background:#f7f1e7;color:#263131;font:18px/1.6 Nunito,"Segoe UI",Arial,sans-serif}main{max-width:520px;margin:12vh auto;padding:0 24px}h1{font-size:26px;line-height:1.3}button{font:700 18px/1.2 inherit;font-size:18px;color:#fff;background:#2a6b60;border:0;border-radius:12px;padding:16px 28px;cursor:pointer}</style></head><body><main>${content}</main></body></html>`);
+}
+
 async function handleAdminSetFlags(req, res) {
   requireAdmin(req);
   const body = await readJsonBody(req);
@@ -2240,13 +2289,13 @@ function serveStaticFile(res, absPath, { headOnly = false } = {}) {
   // deployment, even though the server already has the current version.
   // The service worker and manifest must be checked fresh for the same reason.
   const fileName = path.basename(absPath);
-  const isAppShell = ["index.html", "sw.js", "manifest.json", "admin.html", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js", "admin.css", "audio-review.html", "audio-review.css", "audio-review-manifest.json", "admin-audio-review.js"].includes(fileName);
+  const isAppShell = ["index.html", "sw.js", "manifest.json", "admin.html", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js", "admin-audience.js", "admin-newsletters.js", "admin.css", "audio-review.html", "audio-review.css", "audio-review-manifest.json", "admin-audio-review.js"].includes(fileName);
   // The catalog stays at one fixed URL while each deck ZIP has a versioned
   // filename. Cache the ZIPs, but always revalidate the catalog so a newly
   // published topic is visible as soon as the deployment switches over.
   const isDeckCatalog = fileName === "catalog.json" && path.dirname(absPath).endsWith(`${path.sep}decks`);
   if (fileName === "admin.html") {
-    res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'self'; img-src 'self' https://app.mironium.com https://mironium.com https://www.mironium.com; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
@@ -2428,6 +2477,9 @@ async function router(req, res) {
       if (!db.prepare("SELECT id FROM accounts WHERE id = ?").get(id)) return writeJson(res, 404, {error:"Account not found"});
       return writeJson(res, 200, getUsageReport(db, id, new URL(req.url, "http://localhost").searchParams.get("period") ?? "30"));
     }
+    if ((method === "GET" || method === "POST") && p === "/newsletter/unsubscribe") return await handleNewsletterUnsubscribe(req, res);
+    { const m = p.match(/^\/admin\/newsletters(?:\/([\w-]+)(?:\/([a-z]+))?)?$/);
+      if (m) return await handleAdminNewsletters(req, res, m[1], m[2]); }
     if (method === "GET" && p === "/admin/audience") {
       requireAdmin(req);
       return writeJson(res, 200, await getAudienceSummary());
@@ -2541,6 +2593,7 @@ if (isMainModule) {
   setTimeout(() => {
     startMailboxWatch(db);
     startWeeklyReport(db);
+    startNewsletterLoop(db, { send: sendNewsletter, canSend: () => emailBudget.used() < NEWSLETTER_DAILY_CAP, baseUrl: APP_BASE_URL });
     keepTelegramWebhook({ baseUrl: APP_BASE_URL });
   }, 5000);
   startDeletionSurveyLoop(db, {
