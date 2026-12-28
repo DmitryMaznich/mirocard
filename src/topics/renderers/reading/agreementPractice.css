@@ -1,0 +1,25 @@
+.session-body.agreement-practice {
+  overflow:auto; padding:12px clamp(12px,4vw,36px); color:#253c3c; background:#fcfbf7;
+  font:600 18px Nunito,sans-serif; text-align:center;
+}
+.ap-content { margin:auto; width:min(100%,660px); }
+.ap-content h2 { font-size:clamp(20px,4vw,27px); color:#28695e; margin:0 0 clamp(16px,5vh,50px); }
+.ap-content p { margin:0 0 .2em; font-size:clamp(23px,6.6vw,38px); line-height:1.45; text-wrap:balance; }
+.ap-content mark { color:inherit; background:#ffe8ab; border-radius:.2em; }
+.ap-gap { display:inline-block; min-width:3.3em; background:#f1eee5; border-bottom:3px solid #9aab9e; border-radius:9px; padding:0 6px; }
+.ap-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; width:min(100%,560px); margin:clamp(20px,5vh,46px) auto 8px; }
+.agreement-practice button { color:inherit; font:800 17px Nunito,sans-serif; background:none; border:0; cursor:pointer; min-height:46px; padding:8px; border-radius:16px; touch-action:manipulation; }
+.ap-choices button { font-size:clamp(17px,4.6vw,30px); border:2px solid #e3e1d7; box-shadow:0 4px #eae6da; background:white; min-height:clamp(56px,9vh,84px); }
+.agreement-practice .ap-ok { color:#226153; background:#dcf1e7; border-color:#509784; }
+.ap-choices .ap-wrong { background:#ffeadf; border-color:#d28361; }
+.ap-actions { width:min(100%,760px); display:flex; align-items:center; justify-content:space-between; border-top:1px solid #e4e3da; padding-top:12px; color:#356c62; }
+.ap-actions .ap-next { background:#28695e; color:white; border-radius:30px; padding:12px 20px; }
+.ap-actions button:disabled { opacity:.42; cursor:default; }
+@media (max-height:520px) {
+  .ap-content p { font-size:22px; }
+  .ap-choices { margin-top:12px; }
+  .ap-choices button { font-size:19px; min-height:42px; }
+  .ap-content h2 { margin-bottom:6px; }
+}
+
+.ap-question { color:#28695e; font-weight:800; font-size:.8em; }

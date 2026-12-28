@@ -1,3 +1,4 @@
+import AgreementPractice from "./AgreementPractice";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Fragment } from "react";
 import { useAppStore } from "@/core/store";
 import { useTopicFile } from "@/shared/hooks/useTopicFile";
@@ -1792,8 +1793,12 @@ const TASK_RENDERERS = {
   read_poem_book:      ReadPoemBookTask,
 };
 
-export default function ReadingRenderer({ task, topicId, sessionParams, soundEnabled, playFeedback, playTopicFile, onMistake, onCorrect, onIncorrect, onAdvance, onPrevious, onStoryForm, onQualityAnswer, onClose, onCardShown, onTap }) {
+export default function ReadingRenderer({ sessionStatus, interactionDisabled, task, topicId, sessionParams, soundEnabled, playFeedback, playTopicFile, onMistake, onCorrect, onIncorrect, onAdvance, onPrevious, onStoryForm, onQualityAnswer, onClose, onCardShown, onTap }) {
   if (task?.type === "story_forms") {
+    if (task.card.practice === "agreement") {
+      return <AgreementPractice key={task.card.id} {...{ task, topicId, sessionParams, sessionStatus, interactionDisabled,
+        onCorrect, onMistake, onAdvance, onCardShown, onTap }} />;
+    }
     return (
       <div className="session-body reading-body story-forms">
         <StoryFrame topicId={topicId} frame={task.frame} />

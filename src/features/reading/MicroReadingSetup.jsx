@@ -1,6 +1,10 @@
 import { useRef, useState } from "react";
 import "./MicroReadingSetup.css";
 
+function SetupBook() {
+  return <svg aria-hidden="true" className="setup-book" width="66" height="54" viewBox="0 0 66 54" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"><path d="M33 18Q22 10 5 13V43Q21 40 33 48Q45 40 61 43V13Q44 10 33 18V48" fill="#dfefe8"/><path d="M33 9V3M21 7L18 3M45 7L48 3" stroke="#d59e48"/></svg>;
+}
+
 function Choice({ title, options, value, onChange }) {
   return <fieldset>
     <legend>{title}</legend>
@@ -32,7 +36,7 @@ export default function MicroReadingSetup({ definition, params, setParams, onBac
   return <div className="screen micro-setup">
     <main>
       <button type="button" className="setup-back" aria-label="Назад" onClick={onBack}>{children}</button>
-      <svg aria-hidden="true" className="setup-book" width="66" height="54" viewBox="0 0 66 54" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"><path d="M33 18Q22 10 5 13V43Q21 40 33 48Q45 40 61 43V13Q44 10 33 18V48" fill="#dfefe8"/><path d="M33 9V3M21 7L18 3M45 7L48 3" stroke="#d59e48"/></svg>
+      <SetupBook />
       <h1>Читаем и отвечаем</h1>
       <section>
         <Choice title="Вид текста" options={{ normal: "Обычный", syllables: "По слогам" }}
@@ -61,5 +65,28 @@ export default function MicroReadingSetup({ definition, params, setParams, onBac
         Готово · {draft.length} из {ids.length}
       </button>
     </dialog>
+  </div>;
+}
+
+export function FormsSetup({ definitions, params, setParams, onBack, onStart, disabled, reward, children }) {
+  const change = key => value => setParams(previous => ({ ...previous, [key]: value }));
+  const skills = definitions.formsSkill;
+  return <div className="screen micro-setup forms-setup">
+    <main>
+      <button type="button" className="setup-back" aria-label="Назад" onClick={onBack}>{children}</button>
+      <SetupBook />
+      <h1>Тренируем формы</h1>
+      <section>
+        <label className="forms-category">Что тренируем
+          <select value={params.formsSkill} onChange={event => change("formsSkill")(event.target.value)}>
+            {skills.values.map(id => <option key={id} value={id}>{skills.labels.ru[id]}</option>)}
+          </select>
+        </label>
+        <Choice title="Что выбираем" options={definitions.formsAnswer.labels.ru}
+          value={params.formsAnswer} onChange={change("formsAnswer")} />
+      </section>
+      {reward}
+      <button type="button" className="primary" onClick={onStart} disabled={disabled}>Начать занятие</button>
+    </main>
   </div>;
 }

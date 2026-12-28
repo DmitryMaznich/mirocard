@@ -10,7 +10,7 @@ import { setUiLanguage } from "@/shared/i18n/uiLanguage.js";
 const mocks = vi.hoisted(() => ({ persist: vi.fn(), start: vi.fn() }));
 vi.mock("@/core/linkUtils", () => ({ persistStudentTopicLink: mocks.persist }));
 vi.mock("@/features/timer/TimerContext", () => ({ useTimer: () => ({ markSessionStart: mocks.start }) }));
-const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.8.zip"));
+const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.1.0.zip"));
 const topic = JSON.parse(await zip.file("topic.json").async("string"));
 const initial = useAppStore.getState();
 let root, host;
@@ -81,5 +81,32 @@ it("starts integrated reading with the chosen micro stories and reading options"
   expect(mocks.persist).toHaveBeenCalledWith("kid", topic.meta.id, expect.objectContaining({
     params: expect.objectContaining({ storyStage: "micro", selectedMicroStories: ["micro_ball"],
       questionSet: "find", textStyle: "syllables" }),
+  }));
+});
+
+it("saves the standalone exercise settings and prize independently of the reader", async () => {
+  useAppStore.setState({
+    activeModeId: "story_forms",
+    students: [{ id: "kid", name: "Миша", rewardVideos: [{ id: "test" }] }],
+  });
+  await act(async () => root.render(<ParamsScreen />));
+  const select = host.querySelector(".forms-category select");
+  expect(select.options).toHaveLength(6);
+  expect(host.textContent).not.toContain("Количество заданий");
+  expect(host.querySelector(".video-prize-card")).toBeTruthy();
+  await act(async () => {
+    select.value = "verbs";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await act(async () => host.querySelector(".pair button:last-child").click());
+  await act(async () => host.querySelector(".video-prize-card__head .param-toggle").click());
+  await act(async () => host.querySelector(".video-prize-card .enum-btn:last-child").click());
+  await act(async () => host.querySelector(".video-prize-card__head .param-toggle").click());
+  await act(async () => host.querySelector("main .primary").click());
+  expect(mocks.persist).toHaveBeenCalledWith("kid", topic.meta.id, expect.objectContaining({
+    answersPerStar: 3, videoRewardEnabled: false,
+    params: expect.objectContaining({ byMode: expect.objectContaining({
+      story_forms: { formsSkill: "verbs", formsAnswer: "ending" },
+    }) }),
   }));
 });

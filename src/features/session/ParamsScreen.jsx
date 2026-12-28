@@ -57,7 +57,7 @@ function useWideSetup() {
 import { MIN_FIGURES_FOR_REWARD, hasMinimumFigureSelection, requiredFigureSelectionCount } from "./figureSelection";
 import InstructionParamsContent from "@/features/reading/InstructionParamsContent";
 import SafeCodeParamsContent from "@/features/reading/SafeCodeParamsContent";
-import MicroReadingSetup from "@/features/reading/MicroReadingSetup";
+import MicroReadingSetup, { FormsSetup } from "@/features/reading/MicroReadingSetup";
 import MicroStoryShelf from "@/features/reading/MicroStoryShelf";
 import StoveHeatModal from "@/shared/components/StoveHeatModal";
 import { GLOBAL_MAX_PORTIONS, scalePortionQty } from "@/features/planner/recipeParser.js";
@@ -2126,7 +2126,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
       setScreen("texts");
       return;
     }
-    const bypassPin = mode?.requirePin === false || mode?.type === "daily_sentences" || isPropis;
+    const bypassPin = (mode?.type === "story_forms" && !hasVideos) || mode?.requirePin === false || mode?.type === "daily_sentences" || isPropis;
     if (!shouldRequestSessionStartPin({ videoRewardEnabled: videoReward && !isNavigatorFlashCards, bypassPin })) {
       launchSession();
       return;
@@ -2852,6 +2852,25 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
 
   // a mode that moved to another topic (the checks → «Листы по математике»); here, after every hook
   if (mode?.type === "topic_link") return <TopicLinkScreen mode={mode} onBack={() => setScreen("modes")} />;
+
+  if (isShortStories && mode?.type === "story_forms" && mode.params?.formsAnswer) {
+    return <>
+      <FormsSetup definitions={mode.params} params={params} setParams={setParams}
+        onBack={() => setScreen(modeBackScreen)} onStart={openPinGate} disabled={isStartDisabled}
+        reward={hasVideos && !hideVideoReward && <VideoPrizeCard
+          enabled={videoReward} onEnabled={setVideoReward}
+          answersPerStar={answersPerStar} onAnswersPerStar={setAnswersPerStar}
+          showStrict strict={strictStars} onStrict={setStrictStars}
+          rules={studentRewardSettings} onShowInfo={setActiveInfo} />}>
+        <BackArrowIcon />
+      </FormsSetup>
+      {activeInfo && <Modal title={activeInfo.title} onClose={() => setActiveInfo(null)}>
+        <p className="info-modal-text">{activeInfo.text}</p>
+      </Modal>}
+      {showPinGate && <PinGateModal pinHash={adultPinHash} onSuccess={launchSession}
+        onSetPin={handleSetPin} onCancel={() => setShowPinGate(false)} />}
+    </>;
+  }
 
   if (isShortStoriesReadingMode && mode?.params?.selectedMicroStories) {
     return <>

@@ -6,7 +6,7 @@
 .micro-setup section { background:#fff;border:1px solid #e8e5da;border-radius:26px;padding:clamp(16px,5vw,28px);box-shadow:0 5px 0 #eeeade }
 .micro-setup fieldset { padding:0;border:none;margin:0 0 26px;min-width:0 }
 .micro-setup legend { padding:0;margin-bottom:10px }
-.micro-setup button { cursor:pointer;font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation }
+.micro-setup :where(button:not(.video-prize-card button)) { cursor:pointer;font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation }
 .micro-setup .pair { display:grid;grid-template-columns:1fr 1fr;background:#f3f3ed;border-radius:16px;padding:4px;gap:3px }
 .micro-setup .pair button { font-size:clamp(14px,3.8vw,16px);min-height:48px;line-height:1.2;padding:6px;border-radius:13px;border:2px solid transparent;color:#596767;text-wrap:balance }
 .micro-setup .pair [aria-pressed=true] { background:#e2f2ec;border-color:#479384;color:#215e54 }
@@ -15,8 +15,8 @@
 .micro-setup .count { color:#286b60;font-size:16px;display:flex;align-items:center;gap:12px }
 .micro-setup .count:after { content:'';display:inline-block;width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:5px }
 .micro-setup .primary { background:#28695e;color:white;border-radius:50px;width:100%;padding:16px;margin-top:30px;box-shadow:0 4px #1a5148;font-size:19px }
-.micro-setup button:active { translate:0 1px }
-.micro-setup button:disabled { opacity:.4;cursor:default }
+.micro-setup :where(button:not(.video-prize-card button)):active { translate:0 1px }
+.micro-setup :where(button:not(.video-prize-card button)):disabled { opacity:.4;cursor:default }
 .micro-setup dialog { background:white;color:inherit;width:min(94%,480px);padding:20px;border:none;border-radius:24px;max-height:90dvh }
 .micro-setup dialog[open] { display:flex;flex-direction:column }
 .micro-setup dialog::backdrop { background:#15363360 }
@@ -31,3 +31,8 @@
 .micro-setup dialog { margin:auto }
 .micro-setup .story-list label { cursor:pointer }
 @media(max-height:650px){.micro-setup .setup-book{height:36px}.micro-setup h1{margin:8px 0 15px}.micro-setup fieldset{margin-bottom:14px}.micro-setup .primary{margin-top:18px}}
+
+.forms-category { display:block; margin-bottom:24px; }
+.forms-category select { display:block; width:100%; margin-top:9px; padding:14px; background:#f3f3ed; color:#215e54; font:800 17px Nunito,sans-serif; border:0; border-radius:14px; }
+.forms-setup fieldset { margin:0; }
+.forms-setup .video-prize-card { margin-top:22px; font-weight:600; }

@@ -4,7 +4,7 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { applyReleaseTopicCopy, RELEASE_TOPIC_COPY } from "../src/topics/releaseTopicCopy.js";
 
-const version = "2.0.8";
+const version = "2.1.0";
 const appVersion = JSON.parse(await readFile("package.json", "utf8")).version;
 const source = JSON.parse(await readFile("content/reading_short_stories/micro/stories.json", "utf8"));
 const illustrationTemplate = JSON.parse(await readFile("docs/design/reading-sheet-illustrations.template.json", "utf8"));
@@ -131,44 +131,37 @@ const modes = previous.modes.map((mode) => ({
   selectedStories: { ...mode.params.selectedStories, showWhen: { storyStage: "extended" } },
 } }));
 modes.push({
-  id: "story_forms", type: "story_forms", evaluation: "auto", learning: true, finite: true,
-  requirePin: false, hideVideoReward: true, paramsScope: "mode",
+  id: "story_forms", type: "story_forms", evaluation: "auto", learning: true, loop: true, reshuffleOnLoop: true,
+  paramsScope: "mode",
   ui: {
     title: { ru: "Тренируем формы" },
-    instruction: { ru: "Смотри на картинку и выбирай слово для предложения" },
+    instruction: { ru: "Выбери правильное слово" },
     icon: "media/icons/reading_read.svg",
   },
   params: {
     formsSkill: {
-      type: "enum", label: { ru: "Упражнения" }, values: ["mixed", "case"],
-      labels: { ru: { mixed: "Смешанная серия", case: "Падежи" } }, default: "mixed",
+      type: "enum", label: { ru: "Что тренируем" }, default: "mixed",
+      values: ["mixed", "case", "verbs", "numeral", "adjective", "possessive"],
+      labels: { ru: { mixed: "Всё вместе", case: "Падежи", verbs: "Глаголы", numeral: "Числительные", adjective: "Прилагательные", possessive: "Местоимения" } },
+    },
+    formsAnswer: {
+      type: "enum", label: { ru: "Что выбираем" }, default: "word",
+      values: ["word", "ending"], labels: { ru: { word: "Целое слово", ending: "Окончание" } },
     },
   },
 });
-const formCards = JSON.parse(await readFile("content/reading_short_stories/micro/forms.json", "utf8"));
 const agreementZip = await JSZip.loadAsync(await readFile("public/decks/word_agreement_ru_v1.8.8.zip"));
 const agreement = JSON.parse(await agreementZip.file("topic.json").async("string"));
-const microTexts = new Map(microStories.map((story) => [story.id, story]));
 const cards = [];
-for (const { sourceCard, ...card } of formCards) {
-  const story = microTexts.get(card.storyId);
-  const fullSentence = card.sentence.replace("{blank}", card.answer);
-  if (!story?.lines.some((line) => line.text === fullSentence) || !story.images[card.frame]
-    || !card.sentence.includes("{blank}") || card.options.length !== 4
-    || new Set(card.options).size !== 4 || !card.options.includes(card.answer)) {
-    throw new Error(`Invalid story form card: ${card.id}`);
-  }
-  if (sourceCard) {
-    const original = agreement.cards.find((item) => item.id === sourceCard);
-    if (original?.sentence !== card.sentence || original.answer !== card.answer
-      || (original.context ?? "") !== (card.context ?? "") || !agreementZip.file(original.audio)) {
-      throw new Error(`Recording does not match story form card: ${card.id}`);
-    }
-    card.audio = `audio/story_forms/${card.id}.mp3`;
-    zip.file(card.audio, await agreementZip.file(original.audio).async("nodebuffer"));
-  }
-  cards.push({ ...card, conceptId: card.id, label: { ru: fullSentence }, practice: "story_forms" });
+for (const original of agreement.cards) {
+  if (original.skill === "prepositions") continue;
+  const { id, label, sentence, context, answer, audio } = original;
+  const phrase = [context, sentence.replace("{blank}", answer)].filter(Boolean).join(" ");
+  if (phrase !== label || !agreementZip.file(audio)) throw new Error("Invalid recording " + id);
+  zip.file(audio, await agreementZip.file(audio).async("nodebuffer"));
+  cards.push({ ...original, conceptId: id, label: { ru: label }, practice: "agreement" });
 }
+if (new Set(cards.map(card => card.id)).size !== 220) throw new Error("Incomplete forms deck");
 const questions = `${microQuestions}\n\n${legacyQuestions.trim()}\n`;
 const manifest = applyReleaseTopicCopy({
   ...previous,
@@ -178,7 +171,7 @@ const manifest = applyReleaseTopicCopy({
     sessionConfig: { ...previous.meta.sessionConfig, maxSize: microStories.length + previous.texts.length },
     description: {
       ru: RELEASE_TOPIC_COPY.reading_short_stories.about.description,
-      en: "Short illustrated stories with comprehension questions and picture-supported word-form practice.",
+      en: "Short illustrated stories with comprehension questions and recorded grammar exercises.",
     },
   },
   modes,

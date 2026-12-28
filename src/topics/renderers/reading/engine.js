@@ -1,3 +1,4 @@
+import { agreementTasks } from "./agreementPractice";
 
 import { countStoryFindQuestions, getMinimumStoryFindQuestions, getSelectedReadingStories, mergeStoryQuizText, parseStoryQuizText, quizGroupsByStoryId } from "./storyQuiz";
 import { shuffle } from "@/shared/utils/shuffle";
@@ -99,6 +100,7 @@ function buildStoryQuizTasks(topicRecord, sessionParams) {
 }
 
 function buildStoryFormsTasks(topicRecord, skill = "mixed") {
+  if (topicRecord.cards?.[0]?.practice === "agreement") return agreementTasks(topicRecord.cards, skill);
   const stories = new Map((topicRecord.texts ?? []).map((story) => [story.id, story]));
   const groups = new Map();
   for (const card of shuffle(topicRecord.cards ?? [])) {
