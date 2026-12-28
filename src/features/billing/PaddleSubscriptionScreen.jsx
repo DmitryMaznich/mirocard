@@ -26,6 +26,12 @@ const SUPPORT_EMAIL = "hello@mironium.com";
 
 const PLAN_ORDER = ["annual", "half_year", "monthly"];
 
+// "€ 89,90 в год" → "€ 44,95": no «в год», the discount is for the first payment only.
+function discountedPrice(price, minor) {
+  const [, currency, separator] = price.match(/(€\s?)\d+([.,])\d\d/);
+  return currency + (minor / 100).toFixed(2).replace(".", separator);
+}
+
 export function subscriptionView(subscription) {
   const provider = subscription?.provider;
   if (!provider || provider.status === "canceled" || provider.status === "paused") return "plans";
@@ -71,6 +77,7 @@ export default function PaddleSubscriptionScreen() {
   const [error, setError] = useState(null);
   const [trialDays, setTrialDays] = useState(null); // null while loading
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [promo, setPromo] = useState(null); // { code, percentOff, prices: { plan: minor } } once accepted
   const [resumed, setResumed] = useState(false); // «Подписка возобновлена» after the resume button
   const legalLanguage = legalLanguageFor(language);
 
@@ -113,12 +120,21 @@ export default function PaddleSubscriptionScreen() {
     monthly: { name: tr("billing.month"), hint: tr("billing.p.monthHint"), price: tr("billing.p.monthPrice") },
   };
 
+  const discounted = Boolean(promo?.prices[planId]);
+  const payPrice = discounted ? discountedPrice(plans[planId].price, promo.prices[planId]) : plans[planId].price;
+
+  function acceptPromo(result) {
+    setPromo(result);
+    setError(null);
+    if (!result.prices[planId]) setPlanId(PLAN_ORDER.find((id) => result.prices[id]));
+  }
+
   async function subscribe() {
     setBusy(true);
     setError(null);
     try {
       const result = await api.post("/billing/paddle/checkout", {
-        plan: planId, consents: { termsAccepted: true }, locale: legalLanguage,
+        plan: planId, consents: { termsAccepted: true }, locale: legalLanguage, ...(discounted ? { code: promo.code } : {}),
       });
       setCheckout(null, result.orderId);
       if (checkoutOpensOnSite(result.environment)) {
@@ -142,6 +158,7 @@ export default function PaddleSubscriptionScreen() {
       });
     } catch (err) {
       if (err?.status === 409) { setError("already"); refresh(); }
+      else if (err?.status === 400 && discounted) { setPromo(null); setError("promo"); }
       else if (err?.status === 503) setError("unavailable");
       else if (err?.message === "paddle_unavailable") setError("load");
       else setError("generic");
@@ -172,7 +189,7 @@ export default function PaddleSubscriptionScreen() {
   const view = subscriptionView(subscription);
   const provider = subscription?.provider;
   const inTrial = view === "active" && provider?.status === "trialing";
-  const withTrial = trialDays > 0;
+  const withTrial = trialDays > 0 && !discounted;
   const termsHref = legalLanguage === "ru" ? "/terms" : `/${legalLanguage}/terms`;
   const helpHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tr("billing.p.helpSubject"))}`;
   const errorText = error && {
@@ -180,6 +197,7 @@ export default function PaddleSubscriptionScreen() {
     unavailable: tr("billing.p.unavailable"),
     load: tr("billing.p.loadFailed"),
     generic: tr("billing.p.unavailable"),
+    promo: tr("billing.p.promoExpired"),
     portal: tr("billing.p.portalFailed"),
     resume: tr("billing.p.resumeFailed"),
   }[error];
@@ -239,6 +257,7 @@ export default function PaddleSubscriptionScreen() {
 
         {view === "plans" && (
           <PlanPicker
+            promo={promo}
             tr={tr}
             subscription={subscription}
             plans={plans}
@@ -248,6 +267,8 @@ export default function PaddleSubscriptionScreen() {
           />
         )}
 
+        {view === "plans" && <PromoField tr={tr} promo={promo} onAccept={acceptPromo} onRemove={() => setPromo(null)} />}
+
         {errorText && <p className="subscription-error" role="alert">{errorText}</p>}
       </div>
 
@@ -255,7 +276,9 @@ export default function PaddleSubscriptionScreen() {
         {view === "plans" && (
           <>
             <p className="subscription-disclaimer">
-              {withTrial ? tr("billing.p.trialTerms", { days: trialDays, price: plans[planId].price }) : tr("billing.p.renewNote")}
+              {discounted
+                ? tr("billing.p.promoTerms", { price: payPrice, full: plans[planId].price })
+                : withTrial ? tr("billing.p.trialTerms", { days: trialDays, price: plans[planId].price }) : tr("billing.p.renewNote")}
             </p>
             <label className="subscription-consent subscription-consent--footer">
               <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} />
@@ -272,7 +295,7 @@ export default function PaddleSubscriptionScreen() {
             >
               {busy
                 ? tr("billing.p.opening")
-                : withTrial ? tr("billing.p.trialCta", { days: trialDays }) : tr("billing.p.subscribe", { price: plans[planId].price })}
+                : withTrial ? tr("billing.p.trialCta", { days: trialDays }) : tr("billing.p.subscribe", { price: payPrice })}
             </button>
             {paddleStatus && !paddleStatus.enabled && <p className="subscription-summary__note">{tr("billing.p.unavailable")}</p>}
           </>
@@ -296,6 +319,51 @@ export default function PaddleSubscriptionScreen() {
   );
 }
 
+function PromoField({ tr, promo, onAccept, onRemove }) {
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(null);
+
+  async function apply(event) {
+    event.preventDefault();
+    if (!code.trim() || busy) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const result = await api.post("/billing/paddle/promo", { code });
+      if (result?.ok) { onAccept(result); setCode(""); setOpen(false); }
+      else setProblem({ expired: "billing.p.promoExpired", exhausted: "billing.p.promoExpired", already_used: "billing.p.promoUsed" }[result?.reason] ?? "billing.invalidCode");
+    } catch {
+      setProblem("billing.p.promoFailed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (promo) {
+    return (
+      <p className="subscription-promo subscription-promo--on" role="status">
+        <span>{tr("billing.p.promoApplied", { code: promo.code, percent: promo.percentOff })}</span>
+        <button type="button" className="subscription-promo__link" onClick={onRemove}>{tr("billing.p.promoRemove")}</button>
+      </p>
+    );
+  }
+  if (!open) return <button type="button" className="subscription-promo__link" onClick={() => setOpen(true)}>{tr("billing.havePromo")}</button>;
+  return (
+    <>
+      <form className="subscription-promo" onSubmit={apply}>
+        <input
+          value={code} onChange={(e) => setCode(e.target.value)} aria-label={tr("billing.p.promoLabel")} placeholder={tr("billing.p.promoLabel")}
+          maxLength={80} autoFocus autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false}
+        />
+        <button type="submit" className="btn btn-primary" disabled={busy || !code.trim()}>{tr("billing.apply")}</button>
+      </form>
+      {problem && <p className="subscription-error" role="alert">{tr(problem)}</p>}
+    </>
+  );
+}
+
 function ManageRow({ label, hint, onClick }) {
   return (
     <button type="button" className="subscription-manage__row" onClick={onClick}>
@@ -308,7 +376,7 @@ function ManageRow({ label, hint, onClick }) {
   );
 }
 
-function PlanPicker({ tr, subscription: accessOrProvider, plans, planId, onPick, sandbox }) {
+function PlanPicker({ tr, subscription: accessOrProvider, plans, planId, onPick, sandbox, promo }) {
   // "inactive" = only Paddle's view, no access (subscriptionWithProvider on the server)
   const subscription = accessOrProvider?.status === "inactive" ? null : accessOrProvider;
   const unlimited = isUnlimitedPlan(subscription?.plan);
@@ -361,9 +429,11 @@ function PlanPicker({ tr, subscription: accessOrProvider, plans, planId, onPick,
               <span className="plan__radio" />
               <span className="plan__info">
                 <span className="plan__name">{p.name}</span>
-                <span className="plan__hint">{p.hint}</span>
+                <span className="plan__hint">{promo?.prices[id] ? tr("billing.p.promoHint") : p.hint}</span>
               </span>
-              <span className="plan__price">{p.price}</span>
+              {promo?.prices[id] ? (
+                <span className="plan__price"><s>{p.price}</s> {discountedPrice(p.price, promo.prices[id])}</span>
+              ) : <span className="plan__price">{p.price}</span>}
             </button>
           );
         })}

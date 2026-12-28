@@ -230,6 +230,7 @@ export function validatePromoCode(db, rawCode, { accountId, plan }) {
   return {
     ok: true,
     code,
+    appliesToPlan: row.applies_to_plan,
     kind: row.kind,
     value: row.value,
     currency: row.currency,

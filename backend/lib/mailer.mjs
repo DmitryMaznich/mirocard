@@ -207,7 +207,7 @@ const SUBSCRIPTION_EMAIL = {
     every: { monthly: "каждый месяц", half_year: "каждые полгода", annual: "каждый год" },
     startedSubject: "Подписка оформлена — Mironium",
     startedTrial: (o) => `Подписка Mironium оформлена: тариф «${o.plan}», ${o.amount}.\n\nПробный период до ${o.date}. До этого дня с карты ничего не спишется. ${o.date} будет списано ${o.amount}, дальше подписка продлевается автоматически ${o.every}. За несколько дней до первого списания мы пришлём напоминание.`,
-    startedPaid: (o) => `Подписка Mironium оформлена: тариф «${o.plan}», ${o.amount}. Подписка продлевается автоматически ${o.every}, следующее списание ${o.date}.`,
+    startedPaid: (o) => `Подписка Mironium оформлена: тариф «${o.plan}», ${o.amount}${o.renewal ? " по промокоду" : ""}. Подписка продлевается автоматически ${o.every}, следующее списание ${o.date}${o.renewal ? `: ${o.renewal}, по обычной цене` : ""}.`,
     trialSubject: "Скоро закончится пробный период — Mironium",
     trial: (o) => `Пробный период Mironium заканчивается ${o.date}. В этот день с вашей карты будет списано ${o.amount} за тариф «${o.plan}», дальше подписка будет продлеваться автоматически ${o.every}.\n\nЕсли не хотите продолжать, отмените подписку до ${o.date}, и ничего не спишется.`,
     cancel: "Отменить подписку можно в любой момент: в приложении «Аккаунт → Подписка → Управлять подпиской» или письмом на hello@mironium.com.",
@@ -220,7 +220,7 @@ const SUBSCRIPTION_EMAIL = {
     every: { monthly: "vsak mesec", half_year: "vsakih šest mesecev", annual: "vsako leto" },
     startedSubject: "Naročnina je sklenjena — Mironium",
     startedTrial: (o) => `Naročnina na Mironium je sklenjena: paket »${o.plan}«, ${o.amount}.\n\nPreizkusno obdobje traja do ${o.date}. Do tega dne kartica ne bo bremenjena. ${o.date} bo bremenjeno ${o.amount}, nato se naročnina samodejno podaljšuje ${o.every}. Nekaj dni pred prvo bremenitvijo vam pošljemo opomnik.`,
-    startedPaid: (o) => `Naročnina na Mironium je sklenjena: paket »${o.plan}«, ${o.amount}. Naročnina se samodejno podaljšuje ${o.every}, naslednja bremenitev ${o.date}.`,
+    startedPaid: (o) => `Naročnina na Mironium je sklenjena: paket »${o.plan}«, ${o.amount}${o.renewal ? " s promocijsko kodo" : ""}. Naročnina se samodejno podaljšuje ${o.every}, naslednja bremenitev ${o.date}${o.renewal ? `: ${o.renewal}, po redni ceni` : ""}.`,
     trialSubject: "Preizkusno obdobje se kmalu izteče — Mironium",
     trial: (o) => `Preizkusno obdobje Mironium se izteče ${o.date}. Tega dne bo vaša kartica bremenjena za ${o.amount} za paket »${o.plan}«, nato se naročnina samodejno podaljšuje ${o.every}.\n\nČe ne želite nadaljevati, naročnino prekličite do ${o.date} in ne bo bremenjeno nič.`,
     cancel: "Naročnino lahko kadar koli prekličete: v aplikaciji »Račun → Naročnina → Upravljaj naročnino« ali s sporočilom na hello@mironium.com.",
@@ -233,7 +233,7 @@ const SUBSCRIPTION_EMAIL = {
     every: { monthly: "every month", half_year: "every six months", annual: "every year" },
     startedSubject: "Your subscription has started — Mironium",
     startedTrial: (o) => `Your Mironium subscription has started: ${o.plan} plan, ${o.amount}.\n\nYour free trial runs until ${o.date}. Nothing is charged to your card before then. On ${o.date} you will be charged ${o.amount}, and the subscription then renews automatically ${o.every}. We will send you a reminder a few days before the first charge.`,
-    startedPaid: (o) => `Your Mironium subscription has started: ${o.plan} plan, ${o.amount}. It renews automatically ${o.every}; the next charge is on ${o.date}.`,
+    startedPaid: (o) => `Your Mironium subscription has started: ${o.plan} plan, ${o.amount}${o.renewal ? " with your promo code" : ""}. It renews automatically ${o.every}; the next charge is on ${o.date}${o.renewal ? `: ${o.renewal}, the regular price` : ""}.`,
     trialSubject: "Your free trial ends soon — Mironium",
     trial: (o) => `Your Mironium free trial ends on ${o.date}. On that day your card will be charged ${o.amount} for the ${o.plan} plan, and the subscription then renews automatically ${o.every}.\n\nIf you do not want to continue, cancel before ${o.date} and nothing will be charged.`,
     cancel: "You can cancel at any time: in the app («Account → Subscription → Manage subscription») or by emailing hello@mironium.com.",
@@ -242,11 +242,11 @@ const SUBSCRIPTION_EMAIL = {
   },
 };
 
-function subscriptionEmailParts(locale, { plan, amountMinor, currency, date }) {
+function subscriptionEmailParts(locale, { plan, amountMinor, currency, date, renewalMinor = null }) {
   const t = SUBSCRIPTION_EMAIL[locale] ?? SUBSCRIPTION_EMAIL.ru;
-  const amount = new Intl.NumberFormat(t.dateLocale, { style: "currency", currency: currency || "EUR" }).format(amountMinor / 100);
+  const money = (minor) => new Intl.NumberFormat(t.dateLocale, { style: "currency", currency: currency || "EUR" }).format(minor / 100);
   const when = date ? new Date(date).toLocaleDateString(t.dateLocale, { day: "numeric", month: "long", year: "numeric" }) : "";
-  return { t, o: { plan: t.plans[plan] ?? plan, amount, every: t.every[plan] ?? "", date: when } };
+  return { t, o: { plan: t.plans[plan] ?? plan, amount: money(amountMinor), renewal: renewalMinor == null ? "" : money(renewalMinor), every: t.every[plan] ?? "", date: when } };
 }
 
 const escapeHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -263,8 +263,8 @@ function sendSubscriptionEmail({ kind, email, t, subject, body, legalDocsVersion
 // Once, when the checkout that started the subscription is completed.
 // trialEndsAt set → the subscription began with the free trial and that is
 // the first charge's date; otherwise nextChargeAt is the next renewal.
-export async function sendSubscriptionStartedEmail(email, { plan, amountMinor, currency, trialEndsAt = null, nextChargeAt = null, locale = "ru", legalDocsVersion = LEGAL_DOCS_VERSION }) {
-  const { t, o } = subscriptionEmailParts(locale, { plan, amountMinor, currency, date: trialEndsAt ?? nextChargeAt });
+export async function sendSubscriptionStartedEmail(email, { plan, amountMinor, currency, renewalMinor = null, trialEndsAt = null, nextChargeAt = null, locale = "ru", legalDocsVersion = LEGAL_DOCS_VERSION }) {
+  const { t, o } = subscriptionEmailParts(locale, { plan, amountMinor, currency, renewalMinor, date: trialEndsAt ?? nextChargeAt });
   const body = trialEndsAt ? t.startedTrial(o) : t.startedPaid(o);
   await sendSubscriptionEmail({ kind: "subscription_started", email, t, subject: t.startedSubject, body, legalDocsVersion });
 }

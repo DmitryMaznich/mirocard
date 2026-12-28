@@ -122,6 +122,36 @@ describe("PaddleSubscriptionScreen", () => {
     expect(container.textContent).toContain("Оплата сейчас недоступна");
   });
 
+  it("a promo code shows the discounted price, what comes after it, and goes with the checkout", async () => {
+    const type = (input, value) => act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const answers = [{ ok: false, reason: "expired" }, { ok: true, code: "HALF30", percentOff: 30, prices: { half_year: 3493 } }];
+    const post = mockApi({ post: {
+      "/billing/paddle/promo": () => answers.shift(),
+      "/billing/paddle/checkout": () => ({ orderId: "o", transactionId: "t", clientToken: "c", environment: "production" }),
+    } });
+    await mount();
+    act(() => container.querySelector(".subscription-promo__link").click());
+    const submit = () => act(async () => container.querySelector("form.subscription-promo").requestSubmit());
+    type(container.querySelector(".subscription-promo input"), "old");
+    await submit();
+    expect(container.querySelector(".subscription-error").textContent).toContain("Срок этого промокода");
+    type(container.querySelector(".subscription-promo input"), "half30");
+    await submit();
+    // The code is for the half-year plan, so that plan gets selected.
+    expect(container.querySelectorAll(".plan")[1].getAttribute("aria-checked")).toBe("true");
+    expect(container.querySelector(".subscription-cta").textContent).toBe("Оформить за € 34,93");
+    expect(container.querySelector(".subscription-disclaimer").textContent).toContain("по обычной цене: € 49,90 за 6 месяцев");
+    act(() => container.querySelector(".subscription-consent input").click());
+    await act(async () => container.querySelector(".subscription-cta").click());
+    expect(post).toHaveBeenLastCalledWith("/billing/paddle/checkout", { plan: "half_year", consents: { termsAccepted: true }, locale: "ru", code: "HALF30" });
+    // Another plan is at its own price, with the free trial.
+    act(() => container.querySelectorAll(".plan")[2].click());
+    expect(container.querySelector(".subscription-cta").textContent).toBe("Попробовать 15 дней бесплатно");
+  });
+
   it("without the trial (already used) asks to pay from today", async () => {
     mockApi({ trialDays: 0 });
     await mount();

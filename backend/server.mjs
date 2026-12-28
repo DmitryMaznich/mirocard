@@ -1607,6 +1607,40 @@ function isPaddleCheckoutOpen() {
   return PADDLE_ENV === "sandbox" || LEGAL_DOCS_VERSION !== "draft";
 }
 
+// A promo code's discount is paid at once: the free trial and the discount don't add up, and Paddle
+// would spend the discount on the trial's zero payment. So only plans with a no-trial price take codes.
+const discountPrice = (plan) => {
+  const { priceId, trial } = paddlePriceFor(plan, { trialUsed: true });
+  return trial ? null : priceId;
+};
+if (PADDLE_API_KEY) {
+  const missing = Object.keys(PLAN_CATALOG).filter((plan) => !discountPrice(plan));
+  if (missing.length) console.warn(`[billing] promo codes are off for: ${missing.join(", ")} (no PADDLE_PRICE_*_NO_TRIAL)`);
+}
+
+// What a code does on the subscription screen → { ok, code, percentOff, prices: { plan: minor } } | { ok: false, reason }
+function paddlePromo(accountId, code) {
+  const result = validatePromoCode(db, code, { accountId, plan: null });
+  if (!result.ok) return { ok: false, reason: result.reason };
+  const prices = {};
+  if (result.kind === "percent_off" && result.value < 100) {
+    for (const [plan, def] of Object.entries(PLAN_CATALOG)) {
+      if ((!result.appliesToPlan || result.appliesToPlan === plan) && discountPrice(plan)) prices[plan] = applyDiscount(def.amountMinor, result);
+    }
+  }
+  if (!Object.keys(prices).length) return { ok: false, reason: "not_applicable" };
+  return { ok: true, code: result.code, percentOff: result.value, prices };
+}
+
+async function handlePaddlePromo(req, res) {
+  const account = requireAuth(req);
+  if (!checkPromoLimit(account.id)) return rateLimited(res);
+  const body = await readJsonBody(req);
+  const result = paddlePromo(account.id, body?.code);
+  trackEvent("promo_validated", { ok: result.ok, reason: result.reason });
+  writeJson(res, 200, result);
+}
+
 async function handlePaddleCheckout(req, res) {
   const account = requireAuth(req);
   if (!checkCheckoutLimit(account.id)) return rateLimited(res);
@@ -1632,19 +1666,24 @@ async function handlePaddleCheckout(req, res) {
   if (body?.consents?.termsAccepted !== true) return writeJson(res, 400, { error: "consent_required" });
   const locale = legalUiLanguages().some(({ code }) => code === body?.locale) ? body.locale : "ru";
 
-  const trialUsed = hasUsedSubscriptionTrial(db, account.id);
+  // The screen showed the discounted price: a code that stopped working must not turn into the full one.
+  const promo = body.code ? paddlePromo(account.id, body.code) : null;
+  if (promo && !promo.prices?.[plan]) return writeJson(res, 400, { error: "promo_invalid" });
+  const amountMinor = promo ? promo.prices[plan] : planDef.amountMinor;
+
+  const trialUsed = Boolean(promo) || hasUsedSubscriptionTrial(db, account.id);
   const { trial } = paddlePriceFor(plan, { trialUsed });
   const orderId = randomUUID();
   createOrder(db, account.id, {
-    provider: "paddle", plan, orderId, currency: planDef.currency, amountMinor: planDef.amountMinor,
+    provider: "paddle", plan, orderId, currency: planDef.currency, amountMinor, appliedCode: promo?.code ?? null,
   });
   recordCheckoutConsent(db, {
     accountId: account.id, orderId: getOrderByExternalId(db, orderId).id, legalDocsVersion: LEGAL_DOCS_VERSION,
     termsAccepted: true, pricePeriodConfirmed: true, digitalContentAck: false, locale,
   });
   try {
-    const { transactionId } = await createPaddleTransaction({ plan, accountId: account.id, orderId, trialUsed });
-    trackEvent("checkout_created", { plan, provider: "paddle", amountMinor: planDef.amountMinor, currency: planDef.currency, hasPromoCode: false, trial });
+    const { transactionId } = await createPaddleTransaction({ plan, accountId: account.id, orderId, trialUsed, percentOff: promo?.percentOff, promoCode: promo?.code });
+    trackEvent("checkout_created", { plan, provider: "paddle", amountMinor, currency: planDef.currency, hasPromoCode: Boolean(promo), trial });
     writeJson(res, 200, {
       orderId, transactionId, email: account.email,
       clientToken: PADDLE_CLIENT_TOKEN, environment: PADDLE_ENV,
@@ -1801,6 +1840,7 @@ function sendPaddleSubscriptionStarted(account, order, consent, { trialStarted }
   const nextChargeAt = trialStarted ? null : (sub?.currentPeriodEnd ?? fromNow(PLAN_CATALOG[order.plan]?.periodDays ?? 31));
   sendSubscriptionStartedEmail(account.email, {
     plan: order.plan, amountMinor: order.amount_minor, currency: order.currency,
+    renewalMinor: order.applied_code ? PLAN_CATALOG[order.plan]?.amountMinor : null,
     trialEndsAt, nextChargeAt,
     locale: consent?.locale ?? "ru",
     legalDocsVersion: consent?.legal_docs_version,
@@ -2530,6 +2570,7 @@ async function router(req, res) {
     if (method === "POST" && p === "/billing/resume")            return await handleBillingResume(req, res);
     if (method === "GET"  && p === "/billing/subscription")      return await handleGetSubscription(req, res);
     if (method === "GET"  && p === "/billing/order-status")      return await handleGetOrderStatus(req, res);
+    if (method === "POST" && p === "/billing/paddle/promo") return await handlePaddlePromo(req, res);
     if (method === "POST" && p === "/billing/validate-code") return await handleValidateCode(req, res);
     if (method === "POST" && p === "/billing/redeem-code")   return await handleRedeemCode(req, res);
 

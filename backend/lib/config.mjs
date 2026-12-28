@@ -62,16 +62,18 @@ export const SERVE_STATIC = readEnv("SERVE_STATIC") === "1";
 export const RESEND_API_KEY = requiredInProduction("RESEND_API_KEY", "");
 // Overridable only so test runs can point at a local fake (scripts/test-env/fake-resend.mjs).
 export const RESEND_API_URL = readEnv("RESEND_API_URL") || "https://api.resend.com/emails";
-// Resend free plan quota guard (see backend/lib/email-budget.mjs). Signup cap
+// Our own ceiling for all mail in 24 hours (backend/lib/email-budget.mjs). Resend Pro since
+// 2026-10-27: 50,000 a month, no daily limit; the ceiling guards against a runaway. Signup cap
 // is lower so already-registered people can still get resend/reset emails.
-export const EMAIL_DAILY_CAP  = Number(readEnv("EMAIL_DAILY_CAP") || 90);
-// Newsletters use what is left after a reserve for sign-ups and password resets.
-export const NEWSLETTER_DAILY_CAP = Number(readEnv("NEWSLETTER_DAILY_CAP") || Math.max(0, EMAIL_DAILY_CAP - 40));
+export const EMAIL_DAILY_CAP  = Number(readEnv("EMAIL_DAILY_CAP") || 2000);
+// Newsletters stop here (counting all mail): a new sender grows its volume gradually, and
+// sign-ups and password resets always keep a reserve.
+export const NEWSLETTER_DAILY_CAP = Number(readEnv("NEWSLETTER_DAILY_CAP") || Math.max(0, Math.min(500, EMAIL_DAILY_CAP - 40)));
 export const NEWSLETTER_FROM = readEnv("NEWSLETTER_FROM") || "Дмитрий из Mironium <hello@mironium.com>";
-export const EMAIL_SIGNUP_CAP = Number(readEnv("EMAIL_SIGNUP_CAP") || 80);
+export const EMAIL_SIGNUP_CAP = Number(readEnv("EMAIL_SIGNUP_CAP") || 1800);
 // Free landing PDFs share the same daily quota; they stop well below the signup
 // cap so a burst of downloads can never lock new users out of verification.
-export const EMAIL_MATERIALS_CAP = Number(readEnv("EMAIL_MATERIALS_CAP") || 50);
+export const EMAIL_MATERIALS_CAP = Number(readEnv("EMAIL_MATERIALS_CAP") || 1000);
 
 // Public OAuth client id (not a secret). Empty -> the Google button is hidden.
 export const GOOGLE_CLIENT_ID = readEnv("GOOGLE_CLIENT_ID");

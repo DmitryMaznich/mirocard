@@ -76,3 +76,10 @@ test("the subscription-started email names the trial's end as the first charge",
   assert.match(sent[0].text, /Paddle\.com Market Ltd/);
   assert.match(sent[0].text, /\/en\/terms/);
 });
+
+test("after a promo code the confirmation names today's price and the regular one", async () => {
+  const [mail] = await capturingEmails(() => sendSubscriptionStartedEmail("x@example.com", {
+    plan: "annual", amountMinor: 4495, renewalMinor: 8990, currency: "EUR", nextChargeAt: "2028-01-10T00:00:00.000Z", locale: "ru",
+  }));
+  assert.match(JSON.stringify(mail), /44,95.€ по промокоду.*10 января 2028.*89,90.€, по обычной цене/);
+});

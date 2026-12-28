@@ -258,3 +258,43 @@ test("the free trial is given once: a returning customer subscribes at the no-tr
   const txCall = paddleCalls.findLast((c) => c.url.endsWith("/transactions"));
   assert.deepEqual(txCall.body.items, [{ price_id: "pri_year_no_trial", quantity: 1 }]);
 });
+
+test("a promo code: discounted first payment without the trial, full price kept for renewals, one use per account", async () => {
+  const { createPromoCode } = await import("../lib/billing-repository.mjs");
+  createPromoCode(db, { code: "YEAR50", kind: "percent_off", value: 50, appliesToPlan: "annual" });
+  createPromoCode(db, { code: "OLD50", kind: "percent_off", value: 50, expiresAt: "2026-01-01T00:00:00.000Z" });
+  createPromoCode(db, { code: "HALF30", kind: "percent_off", value: 30, appliesToPlan: "half_year" });
+  const { accountId, auth } = await login("paddle-promo@example.test");
+  const post = async (p, body) => {
+    const res = await fetch(`${base}/api/billing/paddle/${p}`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { status: res.status, ...(await res.json()) };
+  };
+  assert.equal((await fetch(`${base}/api/billing/paddle/promo`, { method: "POST", body: "{}" })).status, 401);
+  assert.deepEqual(await post("promo", { code: " year50 " }), { status: 200, ok: true, code: "YEAR50", percentOff: 50, prices: { annual: 4495 } });
+  assert.equal((await post("promo", { code: "OLD50" })).reason, "expired");
+  assert.equal((await post("promo", { code: "NOPE" })).reason, "not_found");
+  // No no-trial price is configured for this plan here: Paddle would spend the discount on the trial.
+  assert.equal((await post("promo", { code: "HALF30" })).reason, "not_applicable");
+
+  const before = paddleCalls.length;
+  assert.equal((await post("checkout", { plan: "monthly", code: "YEAR50", ...AGREED })).error, "promo_invalid");
+  assert.equal(paddleCalls.length, before, "a code that does not fit never becomes a full-price payment");
+
+  const checkout = await post("checkout", { plan: "annual", code: "YEAR50", ...AGREED });
+  assert.equal(checkout.status, 200);
+  assert.equal(checkout.trialDays, 0);
+  const { body } = paddleCalls.findLast((c) => c.url.endsWith("/transactions"));
+  assert.deepEqual(body.items, [{ price_id: "pri_year_no_trial", quantity: 1 }]);
+  assert.deepEqual(body.discount, { type: "percentage", amount: "50", description: "Promo code YEAR50", recur: false });
+  const order = db.prepare("SELECT amount_minor, applied_code FROM orders WHERE external_contract_id = ?").get(checkout.orderId);
+  assert.deepEqual({ ...order }, { amount_minor: 4495, applied_code: "YEAR50" });
+  const used = () => db.prepare("SELECT redeemed_count AS n FROM promo_codes WHERE code = 'YEAR50'").get().n;
+  assert.equal(used(), 0, "opening the payment page does not use the code up");
+  const paid = await signedWebhook({
+    event_id: "evt_promo_paid", event_type: "transaction.completed", occurred_at: new Date().toISOString(),
+    data: { id: "txn_promo", status: "completed", customer_id: "ctm_promo", currency_code: "EUR", custom_data: { accountId, orderId: checkout.orderId }, details: { totals: { grand_total: "4495" } } },
+  });
+  assert.equal(paid.status, 200);
+  assert.equal(used(), 1);
+  assert.equal((await post("promo", { code: "YEAR50" })).reason, "already_used");
+});

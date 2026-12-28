@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { withTransaction } from "./db.mjs";
 import { incrementRevision } from "./account-repository.mjs";
-import { recordPaymentEvent, getOrderByExternalId, completeOrder } from "./billing-repository.mjs";
+import { recordPaymentEvent, getOrderByExternalId, completeOrder, finalizeDiscountRedemption } from "./billing-repository.mjs";
 import { enqueueBillingNotification } from "./telegram-notifications.mjs";
 
 // Recurring subscriptions at a payment provider (Paddle). The provider is the
@@ -237,6 +237,7 @@ export function processPaddleEvent(db, event, { rawBody = "{}", at = nowIso() } 
       if (!order || order.provider !== "paddle" || order.account_id !== accountId) return { ok: true, reason: "no_pending_order" };
       if (order.status !== "pending") return { ok: true, reason: "order_not_pending" };
       completeOrder(db, order.id);
+      finalizeDiscountRedemption(db, order.applied_code, accountId);
       incrementRevision(db, accountId);
       // A first transaction of 0 is a free trial's start (the card saved, nothing charged).
       return { ok: true, kind: "completed", orderId: order.id, accountId, trialStarted: tx.amountMinor === 0 };

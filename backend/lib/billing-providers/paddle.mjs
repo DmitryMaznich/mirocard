@@ -157,14 +157,15 @@ export function isPaddleConfiguredFor(plan) {
 // checkout with its id. accountId/orderId travel in custom_data, which Paddle
 // copies onto the subscription it creates -- that is how a webhook finds its
 // account. Created server-side so the client can't choose the price or the
-// account it pays for.
-export async function createPaddleTransaction({ plan, accountId, orderId, discountId = null, trialUsed = false }) {
+// account it pays for. `percentOff` is a promo code's discount: the first
+// payment only, renewals are at the full price (recur: false).
+export async function createPaddleTransaction({ plan, accountId, orderId, percentOff = null, promoCode = null, trialUsed = false }) {
   const { priceId } = paddlePriceFor(plan, { trialUsed });
   if (!priceId) throw new Error(`No Paddle price configured for plan ${plan}`);
   const transaction = await paddleRequest("POST", "/transactions", {
     items: [{ price_id: priceId, quantity: 1 }],
     custom_data: { accountId, orderId },
-    ...(discountId ? { discount_id: discountId } : {}),
+    ...(percentOff ? { discount: { type: "percentage", amount: String(percentOff), description: `Promo code ${promoCode}`, recur: false } } : {}),
   });
   return { transactionId: transaction.id };
 }
