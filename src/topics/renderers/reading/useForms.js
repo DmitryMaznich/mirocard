@@ -23,7 +23,7 @@ function fresh() {
 }
 
 export function sentenceRecording(textId, line) {
-  return new Audio(`/audio/micro-stories/${textId}/${line + 1}.mp3?v=2`);
+  return new Audio(`/audio/micro-stories/${textId}/${line + 1}.mp3?v=3`);
 }
 
 export function useForms({ task, active, muted, record }) {
