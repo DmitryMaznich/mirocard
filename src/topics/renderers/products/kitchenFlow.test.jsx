@@ -72,3 +72,30 @@ it('«Достань» has the same button', async () => {
   await render({ task: { ...board, type: PRODUCT_FETCH, product: milk, zone: 'fridge', correct: 'milk', items: [{ product: milk, zone: 'fridge' }] } });
   expect(q('.pk-screen-button').getAttribute('aria-label')).toBe('На весь экран');
 });
+it('the kitchen stays on the screen from food to food and every picture is loaded once', async () => {
+  const loadTopicFileUrl = vi.fn(async (_topic, file) => `/late/${file}`);
+  act(() => root.unmount()); root = createRoot(container);
+  await render({ loadTopicFileUrl });
+  const room = q('.pk-art');
+  expect(room.getAttribute('src')).toBe('/late/media/scenes/kitchen-room.webp');
+  await render({ sessionStatus: 'answer_correct' });
+  await act(async () => vi.advanceTimersByTime(700));
+  const rices = q('.pk-on-table img');
+  await render({ task: second, sessionStatus: 'task_active' });
+  expect(q('.pk-art')).toBe(room);
+  expect(q('.pk-on-table img')).toBe(rices);
+  expect(container.querySelectorAll('.pk-kept-item:not(:has(img))')).toHaveLength(0);
+  const files = loadTopicFileUrl.mock.calls.map(call => call[1]);
+  expect(files).toHaveLength(new Set(files).size);
+});
+it('mistakes and hints of one food do not stay for the next', async () => {
+  await act(async () => q('.pk-hint-button').click());
+  expect(q('.pk-hint-button').dataset.used).toBe('true');
+  await act(async () => q('[data-zone="fridge"]').click());
+  expect(props.onCorrect).toHaveBeenCalledOnce();
+  await render({ task: second });
+  expect(q('.pk-hint-button').dataset.used).toBe('false');
+  await act(async () => q('[data-zone="cupboard"]').click());
+  expect(props.onCorrect).toHaveBeenCalledTimes(2);
+  expect(props.onCorrect.mock.calls[1][2].assisted).toBe(false);
+});

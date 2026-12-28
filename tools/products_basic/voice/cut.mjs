@@ -29,7 +29,7 @@ for (const { file, texts } of JSON.parse(readFileSync(source, 'utf8'))) {
   const length = pause => pause ? pause[1] - pause[0] : 0;
   const shortest = length(pauses[texts.length - 2]);
   const inside = length(pauses[texts.length - 1]);
-  const sure = shortest > inside * 1.15;
+  const sure = texts.length === 1 || shortest > inside * 1.15;
   if (!sure) bad++;
   console.log(`${sure ? 'ok  ' : 'BAD '} ${file}: ${texts.length} texts, pause between ≥ ${shortest.toFixed(2)} s, inside ≤ ${inside.toFixed(2)} s`);
   if (!sure) continue;

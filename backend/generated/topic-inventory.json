@@ -1302,7 +1302,7 @@
         "sl": "Živila",
         "en": "Groceries"
       },
-      "version": "1.5.0",
+      "version": "1.5.1",
       "renderer": "flashcards",
       "sources": [
         "src/topics/renderers/flashcards",
@@ -1312,7 +1312,7 @@
       "builtin": false,
       "catalogEntry": {
         "id": "products_basic",
-        "version": "1.5.0",
+        "version": "1.5.1",
         "title": {
           "ru": "Продукты",
           "sl": "Živila",
@@ -1329,11 +1329,11 @@
           "sl",
           "en"
         ],
-        "url": "./decks/products_basic_v1.5.0.zip",
+        "url": "./decks/products_basic_v1.5.1.zip",
         "status": "release",
         "access": "paid"
       },
-      "sourceUpdatedAt": "2026-12-28T11:35:01+00:00"
+      "sourceUpdatedAt": "2026-12-28T18:29:08+00:00"
     },
     {
       "id": "propis",

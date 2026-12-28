@@ -73,16 +73,17 @@ function flyingCopy(node, left, top) {
 
 export default function ProductsTask(props) {
   const { task } = props;
-  // No food is asked twice in a lesson, so the food is the key of its board.
-  if (task.type === PRODUCT_FETCH) return <KitchenHost language={task.language}>{() => <KitchenFetch key={task.product.id} {...props} />}</KitchenHost>;
-  if (task.type === PRODUCT_KITCHEN) return <KitchenHost language={task.language}>{handed => <Exercise key={task.product.id} {...props} {...handed} />}</KitchenHost>;
-  if (props.task.type === PRODUCT_NAME) return <ProductName {...props} />;
+  // No key per food: the kitchen stays on the screen for the whole lesson, only what changed is redrawn (owner,
+  // 2026-12-28: the whole screen blinked after every food). The board resets itself when the food changes.
+  if (task.type === PRODUCT_FETCH) return <KitchenHost {...props}><KitchenFetch {...props} /></KitchenHost>;
+  if (task.type === PRODUCT_KITCHEN) return <KitchenHost {...props}><Exercise {...props} /></KitchenHost>;
+  if (task.type === PRODUCT_NAME) return <ProductName {...props} />;
   return <Exercise {...props} />;
 }
 
 function Exercise({
   task, topicId, sessionStatus, interactionDisabled, playTopicFile, playTopicFiles, soundEnabled, stopTopicAudio, playFeedback,
-  adultConfirmAdvance, tapToAdvance, onCorrect, onMistake, onAdvance, onPrevious, onFinishWardrobe, shown, setShown, pointerRef,
+  adultConfirmAdvance, tapToAdvance, onCorrect, onMistake, onAdvance, onPrevious, onFinishWardrobe,
 }) {
   const { product, language, type } = task;
   const text = key => productsText(words[key], language);
@@ -110,14 +111,28 @@ function Exercise({
   const [picked, setPicked] = useState(false);
   // The next purchase comes out of the bag while the answer for this one is still being said (`shown`), so the table is
   // never empty; taken at once, it ends the phrase and goes on with the same finger (`pointerRef`).
-  const [nextOut, setNextOut] = useState(false);
-  const [cameOut] = useState(shown === product.id);
+  const [shown, setShown] = useState(null);
+  const pointerRef = useRef(null);
   const submitted = useRef(false);
   const scene = useRef(null);
   const current = useRef(null);
   const drag = useRef(null);
   const flight = useRef(null);
   const audioRequest = useRef(0);
+
+  const [board, setBoard] = useState(product.id);
+  if (kitchen && board !== product.id) {
+    setBoard(product.id);
+    setAudioStatus(soundEnabled ? "playing" : "idle");
+    setMistake({ count: 0, zone: null });
+    setAssisted(false);
+    setHovering(null);
+    setHintLevel(0);
+    setDragging(false);
+    setReturning(false);
+    setPicked(false);
+  }
+  useEffect(() => { submitted.current = false; }, [product.id]);
 
   // One file or several joined with «|». Resolves to null when something newer has taken over.
   function request(files) {
@@ -141,7 +156,7 @@ function Exercise({
     if (!autoplay || !soundEnabled || completed) return undefined;
     request(promptFiles);
     return () => { audioRequest.current += 1; stopTopicAudio(); };
-  }, [autoplay, soundEnabled, completed, topicId, promptFiles, playTopicFile, playTopicFiles, stopTopicAudio]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [autoplay, soundEnabled, completed, topicId, product.id, promptFiles, playTopicFile, playTopicFiles, stopTopicAudio]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => {
     audioRequest.current += 1;
@@ -153,15 +168,16 @@ function Exercise({
   const next = kitchen && answerStatus ? task.inBag?.[0] : null;
   useEffect(() => {
     if (!next) return undefined;
-    const timer = setTimeout(() => { setShown(next.id); setNextOut(true); }, NEXT_OUT_MS);
+    const timer = setTimeout(() => setShown(next.id), NEXT_OUT_MS);
     return () => clearTimeout(timer);
-  }, [next, setShown]);
+  }, [next]);
+  const nextOut = Boolean(next) && shown === next.id;
   useEffect(() => {
-    const pointer = pointerRef?.current;
+    const pointer = pointerRef.current;
     if (!pointer) return;
     pointerRef.current = null;
     try { current.current.setPointerCapture(pointer.id); drag.current = pointer; } catch { /* already lifted */ }
-  }, [pointerRef]);
+  }, [product.id]);
 
   const blocked = interactionDisabled || answerStatus || completed;
   const fallback = listening && (!soundEnabled || audioStatus === "unavailable");
@@ -313,14 +329,14 @@ function Exercise({
         : hovering === zone ? "over"
           : zone === task.correct && pulse ? "hint" : undefined]));
     const hintButton = !completed && <button type="button" className="pk-hint-button" aria-label={text("hint")} title={text("hint")}
-      data-used={hintLevel > 0} disabled={blocked || hintLevel >= maxHint}
+      data-used={hintLevel > 0} data-spent={hintLevel >= maxHint} disabled={blocked || hintLevel >= maxHint}
       onClick={() => { setHintLevel(level => Math.min(level + 1, maxHint)); setAssisted(true); }}>
       <Icon name="hint" /></button>;
-    const onTable = !completed && (nextOut && next ? <div key={next.id} data-next={next.id}
+    const onTable = !completed && (nextOut ? <div key={next.id} data-next={next.id}
       className={`pk-on-table${next.variant.cut ? " pk-on-table--cut" : ""}`} onPointerDown={takeNext}>
       <ProductPhoto product={next} topicId={topicId} language={language} />
     </div> : <div ref={current} key={product.id}
-      className={`pk-on-table${product.variant.cut ? " pk-on-table--cut" : ""}${dragging || returning ? " pk-on-table--ghost" : ""}${answerStatus ? " pk-on-table--gone" : ""}${cameOut ? " pk-on-table--still" : ""}${picked ? " pk-on-table--picked" : ""}`}
+      className={`pk-on-table${product.variant.cut ? " pk-on-table--cut" : ""}${dragging || returning ? " pk-on-table--ghost" : ""}${answerStatus ? " pk-on-table--gone" : ""}${shown === product.id ? " pk-on-table--still" : ""}${picked ? " pk-on-table--picked" : ""}`}
       onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
       <ProductPhoto product={product} topicId={topicId} language={language} />
     </div>);

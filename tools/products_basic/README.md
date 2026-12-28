@@ -36,3 +36,5 @@ Since deck 1.5.0 two more modes. `products_fetch` («Достань продук
 child taps the one asked for. Only cards with `"fetch": true` in `topic.json` are used (recognisable without reading the package);
 their phrases come from `fetchPhrases`. Foods one request would fit twice never stand together (`ambiguousPairs` in `engine.js`).
 `products_name` («Назови продукт», `ProductName.jsx`): the adult asks and marks the answer.
+
+`art/foods/<id>.webp` (transparent background) replaces a food picture of the first release: the whole sausage, deck 1.5.1.

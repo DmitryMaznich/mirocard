@@ -39,6 +39,16 @@ export default function KitchenFetch({
   const timers = useRef([]);
   const flight = useRef(null);
 
+  // The kitchen stays mounted from food to food (ProductsTask): the board resets itself.
+  const [board, setBoard] = useState(product.id);
+  if (board !== product.id) {
+    setBoard(product.id);
+    setHelp(0);
+    setMistakes(0);
+    setOther(null);
+    setTaken(false);
+  }
+
   function request(files) {
     const mine = ++token.current;
     return Promise.resolve().then(() => files.length > 1 && playTopicFiles ? playTopicFiles(topicId, files) : playTopicFile(topicId, files.at(-1)))
@@ -56,11 +66,11 @@ export default function KitchenFetch({
   useEffect(() => {
     if (soundEnabled && !completed) request([prompt]);
     return () => { token.current += 1; stopTopicAudio(); };
-  }, [soundEnabled, completed, topicId, prompt, stopTopicAudio]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [soundEnabled, completed, topicId, product.id, prompt, stopTopicAudio]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const pending = timers.current;
-    return () => { pending.forEach(clearTimeout); flight.current?.remove(); };
-  }, []);
+    submitted.current = false;
+    return () => { timers.current.forEach(clearTimeout); timers.current = []; flight.current?.remove(); };
+  }, [product.id]);
 
   const blocked = interactionDisabled || answered || completed;
 
@@ -114,7 +124,7 @@ export default function KitchenFetch({
   }
 
   const hint = !completed && <button type="button" className="pk-hint-button" aria-label={text("hint")} title={text("hint")}
-    data-used={help > 0} disabled={blocked || help >= 2} onClick={giveHint}><Icon name="hint" /></button>;
+    data-used={help > 0} data-spent={help >= 2} disabled={blocked || help >= 2} onClick={giveHint}><Icon name="hint" /></button>;
   const phrase = answered && voice?.where ? voice.where.text : voice?.request?.text ?? productsText(product.packageName ?? product.names, language);
   const bubble = !completed && <>
     <b>{phrase}</b>

@@ -1,5 +1,5 @@
-import { useTopicFile } from "@/shared/hooks/useTopicFile";
 import { productsText } from "./modes";
+import { sceneFile, usePicture } from "./pictures";
 import { isDrawerFood } from "./engine";
 import "./kitchen.css";
 
@@ -83,12 +83,12 @@ const kitchenWords = {
 const box = ({ x, y, w, h }) => ({ left: `${x / W * 100}%`, top: `${y / H * 100}%`, width: `${w / W * 100}%`, height: `${h / H * 100}%` });
 
 function Art({ file, topicId, className, style }) {
-  const src = useTopicFile(topicId, `media/scenes/${file}.webp`);
+  const src = usePicture(topicId, sceneFile(file));
   return src ? <img className={className} src={src} alt="" draggable={false} style={style} /> : null;
 }
 
 function Kept({ product, topicId, raise, lean, pick, label, state, disabled }) {
-  const src = useTopicFile(topicId, product.variant.image);
+  const src = usePicture(topicId, product.variant.image);
   if (pick) return <button type="button" className={`pk-kept-item pk-kept-item--pick${product.variant.cut ? " pk-kept-item--cut" : ""}${raise ? " pk-kept-item--raise" : ""}`}
     data-food={product.id} data-state={state} aria-label={label} disabled={disabled} onClick={() => pick(product)}>
     {src && <img src={src} alt="" draggable={false} />}</button>;

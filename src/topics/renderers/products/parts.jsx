@@ -1,4 +1,4 @@
-import { useTopicFile } from "@/shared/hooks/useTopicFile";
+import { usePicture } from "./pictures";
 import { productsText } from "./modes";
 
 const icons = {
@@ -16,7 +16,7 @@ export function Icon({ name }) {
 
 export function ProductPhoto({ product, topicId, language, showLabel = true }) {
   const { variant } = product;
-  const src = useTopicFile(topicId, variant.image);
+  const src = usePicture(topicId, variant.image);
   const position = variant.label;
   const text = productsText(product.packageName ?? product.names, language);
   return <div className="products-photo">

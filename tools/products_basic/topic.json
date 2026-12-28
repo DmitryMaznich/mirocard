@@ -11,7 +11,7 @@
       "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
       "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
     },
-    "version": "1.5.0",
+    "version": "1.5.1",
     "minAppVersion": "1.1.287",
     "renderer": "flashcards",
     "customModesOnly": true,
@@ -1912,12 +1912,12 @@
       "primary": true,
       "image": "media/mix.webp",
       "label": {
-        "ru": "Замороженная овощная смесь",
+        "ru": "Замороженные овощи",
         "sl": "Zamrznjena zelenjavna mešanica",
         "en": "Frozen mixed vegetables"
       },
       "names": [
-        "Замороженная овощная смесь",
+        "Замороженные овощи",
         "Zamrznjena zelenjavna mešanica",
         "Frozen mixed vegetables"
       ],
@@ -1928,7 +1928,7 @@
       },
       "group": "frozen",
       "packageName": [
-        "Овощная смесь",
+        "Овощи",
         "Zelenjavna mešanica",
         "Mixed vegetables"
       ],
@@ -1946,8 +1946,7 @@
       ],
       "storage": {
         "place": "freezer"
-      },
-      "fetch": true
+      }
     },
     {
       "id": "cutletsFrozen",

@@ -1,6 +1,7 @@
 // Card media are preserved from the immutable first release. Behaviour and
 // mode metadata belong to the bundled renderer; this archive has no renderer.js.
 import { readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
@@ -12,19 +13,24 @@ import { productsModes } from '../../src/topics/renderers/products/modes.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const source = JSON.parse(await readFile(path.join(root, 'tools/products_basic/topic.json'), 'utf8'));
 const zip = await JSZip.loadAsync(await readFile(path.join(root, 'test-fixtures/decks/products_basic_v1.0.0.zip')));
+const clips = JSON.parse(await readFile(path.join(root, 'tools/products_basic/voice/clips.json'), 'utf8'));
 const date = new Date('2026-12-03T00:00:00Z');
 for (const card of source.cards) for (const variant of card.variants) {
+  // art/foods/<id>.webp replaces the picture of the first release; it has no background already.
+  const own = path.join(root, 'tools/products_basic/art/foods', path.basename(variant.image));
+  variant.cut = true;
+  if (existsSync(own)) { zip.file(variant.image, await readFile(own), { date }); continue; }
   const file = zip.file(variant.image);
   zip.file(variant.image, await cutBackground(await file.async('nodebuffer'), path.basename(variant.image, '.webp')), { date });
-  variant.cut = true;
 }
+// Renamed since the first release: the full name of the other modes, recorded anew.
+zip.file('audio/ru/mix.mp3', await readFile(path.join(root, 'tools/products_basic/voice/ru', clips['Замороженные овощи.'].file)), { date });
 for (const [id, layout] of Object.entries(groups)) {
   const [variant] = source.cards.find(card => card.id === id).variants;
   variant.group = `media/groups/${id}.webp`;
   zip.file(variant.group, await groupPicture(await zip.file(variant.image).async('nodebuffer'), layout), { date });
 }
 // The voice of the kitchen: voice/ru/*.mp3 (texts — voice/phrases.mjs, cutting — voice/cut.mjs).
-const clips = JSON.parse(await readFile(path.join(root, 'tools/products_basic/voice/clips.json'), 'utf8'));
 const clip = async text => {
   const { file, seconds } = clips[text];
   const target = `audio/ru/kitchen/${file}`;

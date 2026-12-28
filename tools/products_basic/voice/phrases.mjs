@@ -26,7 +26,8 @@ export const rules = {
   dark: 'Картофель и лук — в ящик.', breadbox: 'Хлеб — в хлебницу.', fruitBowl: 'Фрукты — в вазу.',
   door: 'Напитки — на дверцу.', ready: 'Готовая еда — на верхнюю полку.', raw: 'Сырое мясо и рыба — на среднюю полку.', drawer: 'Овощи — в ящик.',
 };
-export const question = 'Куда?';
+// Not a bare «Куда?»: its recording rose at the end and sounded like asking again (owner, 2026-12-28). This one falls.
+export const question = 'Куда положим?';
 
 // Places a food can go to: its storage place and, on step 3, its shelf (berries and herbs are not on step 3).
 export function zonesOf(card) {
@@ -38,7 +39,7 @@ export function zonesOf(card) {
 // «Достань» (stage 3): the request names the food, the answer says where it stands. Asked are the cards with `fetch` in
 // topic.json: recognisable without reading the package. The request is in the accusative.
 const accusative = { salmon: 'рыбу', sausage: 'колбасу', corn: 'кукурузу', beet: 'свёклу', cabbage: 'капусту', strawberry: 'клубнику',
-  raspberry: 'малину', mix: 'овощную смесь' };
+  raspberry: 'малину' };
 const inside = { fridge: 'в холодильнике', freezer: 'в морозилке', cupboard: 'в шкафу', dark: 'в ящике', breadbox: 'в хлебнице', fruitBowl: 'в вазе' };
 export function fetchPhrases(card) {
   if (!card.fetch) return null;

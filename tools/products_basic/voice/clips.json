@@ -191,10 +191,6 @@
   "file": "yagody.mp3",
   "seconds": 0.9
  },
- "Овощная смесь.": {
-  "file": "ovoschnaya-smes.mp3",
-  "seconds": 1.55
- },
  "Мясные котлеты.": {
   "file": "myasnye-kotlety.mp3",
   "seconds": 1.48
@@ -479,10 +475,6 @@
   "file": "yagody-v-morozilku.mp3",
   "seconds": 1.94
  },
- "Овощная смесь — в морозилку.": {
-  "file": "ovoschnaya-smes-v-morozilku.mp3",
-  "seconds": 2.27
- },
  "Мясные котлеты — в морозилку.": {
   "file": "myasnye-kotlety-v-morozilku.mp3",
   "seconds": 2.34
@@ -558,10 +550,6 @@
  "Овощи — в ящик.": {
   "file": "ovoschi-v-yaschik.mp3",
   "seconds": 1.66
- },
- "Куда?": {
-  "file": "kuda.mp3",
-  "seconds": 0.72
  },
  "Достань яблоки.": {
   "file": "dostan-yabloki.mp3",
@@ -694,10 +682,6 @@
  "Достань ягоды.": {
   "file": "dostan-yagody.mp3",
   "seconds": 1.37
- },
- "Достань овощную смесь.": {
-  "file": "dostan-ovoschnuyu-smes.mp3",
-  "seconds": 1.94
  },
  "Достань яйца.": {
   "file": "dostan-yayca.mp3",
@@ -859,10 +843,6 @@
   "file": "yagody-v-morozilke.mp3",
   "seconds": 2.05
  },
- "Овощная смесь — в морозилке.": {
-  "file": "ovoschnaya-smes-v-morozilke.mp3",
-  "seconds": 2.34
- },
  "Яйца — в холодильнике.": {
   "file": "yayca-v-holodilnike.mp3",
   "seconds": 1.98
@@ -886,5 +866,21 @@
  "Рыбные палочки — в холодильнике.": {
   "file": "rybnye-palochki-v-holodilnike.mp3",
   "seconds": 2.38
+ },
+ "Куда положим?": {
+  "file": "kuda-polozhim.mp3",
+  "seconds": 1.01
+ },
+ "Овощи.": {
+  "file": "ovoschi.mp3",
+  "seconds": 0.9
+ },
+ "Овощи — в морозилку.": {
+  "file": "ovoschi-v-morozilku.mp3",
+  "seconds": 1.84
+ },
+ "Замороженные овощи.": {
+  "file": "zamorozhennye-ovoschi.mp3",
+  "seconds": 1.62
  }
 }
