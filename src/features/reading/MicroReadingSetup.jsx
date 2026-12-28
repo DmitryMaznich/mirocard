@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import "./MicroReadingSetup.css";
 
 function Choice({ title, options, value, onChange }) {
@@ -12,6 +13,7 @@ function Choice({ title, options, value, onChange }) {
 }
 
 export default function MicroReadingSetup({ definition, params, setParams, onBack, onStart, disabled, children }) {
+  const { t } = useUiTranslation();
   const picker = useRef(null);
   const [draft, setDraft] = useState([]);
   const ids = definition.values;
@@ -31,24 +33,24 @@ export default function MicroReadingSetup({ definition, params, setParams, onBac
 
   return <div className="screen micro-setup">
     <main>
-      <button type="button" className="setup-back" aria-label="Назад" onClick={onBack}>{children}</button>
+      <button type="button" className="setup-back" aria-label={t("common.back")} onClick={onBack}>{children}</button>
       <svg aria-hidden="true" className="setup-book" width="66" height="54" viewBox="0 0 66 54" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"><path d="M33 18Q22 10 5 13V43Q21 40 33 48Q45 40 61 43V13Q44 10 33 18V48" fill="#dfefe8"/><path d="M33 9V3M21 7L18 3M45 7L48 3" stroke="#d59e48"/></svg>
-      <h1>Читаем и отвечаем</h1>
+      <h1>{t("reading.micro.title")}</h1>
       <section>
-        <Choice title="Вид текста" options={{ normal: "Обычный", syllables: "По слогам" }}
+        <Choice title={t("reading.micro.textStyle")} options={{ normal: t("reading.micro.textNormal"), syllables: t("reading.micro.textSyllables") }}
           value={params.textStyle} onChange={change("textStyle")} />
-        <Choice title="Вопросы" options={{ find: "Поиск в тексте", find_gist: "Поиск и понимание" }}
+        <Choice title={t("reading.micro.questions")} options={{ find: t("reading.micro.questionsFind"), find_gist: t("reading.micro.questionsFindGist") }}
           value={params.questionSet} onChange={change("questionSet")} />
         <button type="button" className="pick" aria-haspopup="dialog" onClick={openPicker}>
-          Рассказы<span className="count">{all ? `Все ${ids.length}` : `${selected.length} из ${ids.length}`}</span>
+          {t("reading.micro.stories")}<span className="count">{all ? t("reading.micro.allStories", { count: ids.length }) : t("reading.micro.storiesOf", { selected: selected.length, total: ids.length })}</span>
         </button>
       </section>
-      <button type="button" className="primary" onClick={onStart} disabled={disabled}>Начать занятие</button>
+      <button type="button" className="primary" onClick={onStart} disabled={disabled}>{t("setup.start")}</button>
     </main>
-    <dialog ref={picker} aria-label="Рассказы">
-      <header>Рассказы<button type="button" aria-label="Закрыть" onClick={() => picker.current.close()}>×</button></header>
+    <dialog ref={picker} aria-label={t("reading.micro.stories")}>
+      <header>{t("reading.micro.stories")}<button type="button" aria-label={t("common.close")} onClick={() => picker.current.close()}>×</button></header>
       <button type="button" className="bulk" onClick={() => setDraft(draft.length === ids.length ? [] : ids)}>
-        {draft.length === ids.length ? "Снять все отметки" : "Выбрать все"}
+        {draft.length === ids.length ? t("reading.micro.clearAll") : t("reading.micro.selectAll")}
       </button>
       <div className="story-list">
         {ids.map(id => <label key={id}>
@@ -58,7 +60,7 @@ export default function MicroReadingSetup({ definition, params, setParams, onBac
         </label>)}
       </div>
       <button type="button" className="primary" disabled={!draft.length} onClick={apply}>
-        Готово · {draft.length} из {ids.length}
+        {t("reading.micro.done", { selected: draft.length, total: ids.length })}
       </button>
     </dialog>
   </div>;
