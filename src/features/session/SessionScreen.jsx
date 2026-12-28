@@ -7,6 +7,7 @@ import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppStore } from "@/core/store";
 import { RENDERER_REGISTRY } from "@/topics/registry";
+import { StoryReviewContext } from "@/features/reading/StoryReviewContext";
 import { loadRenderer } from "@/topics/rendererLoader";
 import { accountKv } from "@/topics/accountKv";
 import { numberPathRewardPerCard } from "@/topics/renderers/math_houses/numberPathConfig.js";
@@ -77,10 +78,14 @@ export default function SessionScreen() {
     completedRecord, rewardProgress, streakCount, bestStreak, answersPerStar,
     rewardPending, clearRewardPending, rewardChangeReason,
     deckExhausted, sessionSaveError, handleRestartDeck, handleFinishDeck, finishCurrentSession,
-    onCorrect, onPrevious, onSelectStory, onStoryForm, onIncorrect, onMistake, onStreakReset, onAdvance, onQualityAnswer,
+    onCorrect, onPrevious, onSelectStory, onStoryForm, onStoryReview, onIncorrect, onMistake, onStreakReset, onAdvance, onQualityAnswer,
     onCardShown, onTap, onQuality, onPeopleEvent,
   } = useSessionEngine();
 
+  const [approval] = useState(() => useAppStore.getState().storyVideoApproval);
+  useEffect(() => {
+    if (approval) useAppStore.setState({ storyVideoApproval: null });
+  }, [approval]);
   const adultVideoBonus = useAdultVideoBonus({ student: activeStudent, enabled: mode?.adultVideoReward === true });
 
   const sessionRewardSettings = sessionState?.rewardSettings ?? effectiveRewardSettings(null);
@@ -447,6 +452,12 @@ export default function SessionScreen() {
           {...(isChoiceTask ? choiceFeedbackHandlers : {})}
           onClick={tapToAdvanceOnBoard && !advanceChoiceOnTap ? requestAdvance : undefined}
         >
+          <StoryReviewContext.Provider value={readingStories ? {
+            student: activeStudent, approved: Boolean(approval && approval === activeStudentId),
+            bar: sessionParams.storyVideo ? sessionParams.storyVideoBar : 0,
+            progress: sessionState.statistics?.storyReviews?.[currentTask.textId],
+            record: onStoryReview, finish: handleFinishSession,
+          } : null}>
           <Renderer
             key={rendererTaskKey}
             task={currentTask}
@@ -496,6 +507,7 @@ export default function SessionScreen() {
             bestStreak={bestStreak}
             answersPerStar={answersPerStar}
           />
+          </StoryReviewContext.Provider>
         </div>
       ) : !rendererReady ? (
         <div className="screen-center">{t("common.loading")}</div>

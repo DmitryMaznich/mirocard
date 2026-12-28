@@ -65,6 +65,12 @@ export function resolveModeSelection(topicRecord, mode, link, isReading, activeT
   // ZIP renderers forward intermediate mistakes; the engine applies strictness.
   let sessionParams = { ...applyParamLimits(mode?.params, readModeParams(link.params, mode)), strictStars: true,
     rewardPolicyVersion: 2, rewardLossMode: settings.lossMode };
+  if (mode?.id === "read_stories" && mode.params?.selectedMicroStories) {
+    const saved = readModeParams(link.params, mode);
+    sessionParams.storyVideo = saved.storyVideo === true;
+    sessionParams.storyVideoBar = [70, 80, 90, 100].includes(saved.storyVideoBar) ? saved.storyVideoBar : 80;
+    sessionParams.videoAtEnd = false;
+  }
   if (isProductsMode(mode?.type)) return { sessionParams, selectedConceptIds: [] };
   if (mode?.type === CLOTHES_SORT) {
     return { sessionParams: { ...sessionParams, sortVariant: getSortVariant(sessionParams) }, selectedConceptIds: [] };
@@ -764,6 +770,17 @@ export function useSessionEngine() {
     });
   }, []);
 
+  const onStoryReview = useCallback((textId, update) => {
+    setSessionState(previous => {
+      if (previous?.status !== "task_active" || previous.tasks[previous.taskIndex]?.textId !== textId) return previous;
+      const reviews = previous.statistics?.storyReviews ?? {};
+      const review = update(reviews[textId] ?? {});
+      if (review === reviews[textId]) return previous;
+      const state = markSessionAction(previous);
+      return { ...state, statistics: { ...state.statistics, storyReviews: { ...reviews, [textId]: review } } };
+    });
+  }, []);
+
   const onSelectStory = useCallback((index) => {
     setSessionState(s => {
       if (s?.status !== "task_active" || !Number.isInteger(index) || index === s.taskIndex) return s;
@@ -987,7 +1004,7 @@ export function useSessionEngine() {
     finishCurrentSession,
     onCorrect,
     onPrevious,
-    onSelectStory, onStoryForm,
+    onSelectStory, onStoryForm, onStoryReview,
     onIncorrect,
     onMistake,
     onStreakReset,

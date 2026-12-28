@@ -19,6 +19,8 @@ export default function RewardVideoModal({
   studentId,
   settingsOverride,
   onDismiss,
+  onPlaybackStart,
+  renderWatch,
   title,
   showSeriesStars = true,
   continueLabel,
@@ -52,8 +54,9 @@ export default function RewardVideoModal({
   useEffect(() => {
     if (!videoId || !hasStarted || viewRecordedRef.current) return;
     viewRecordedRef.current = true;
+    onPlaybackStart?.();
     recordRewardVideoView(studentId, videoId).catch((error) => console.error("Не удалось сохранить показ видео", error));
-  }, [videoId, hasStarted, studentId]);
+  }, [videoId, hasStarted, studentId, onPlaybackStart]);
 
   // Some callers (e.g. column_addition's "Контрольная работа") pass an
   // inline onDismiss that's a new function on every one of their renders.
@@ -219,7 +222,8 @@ export default function RewardVideoModal({
           <span className="video-reward-progress__label">{formatRewardTime(secondsLeft)}</span>
         </div>
       </div>
-      {!videoId && (
+      {!videoId && renderWatch && renderWatch(handleWatch, playerReady, playbackError)}
+      {!videoId && !renderWatch && (
         <div className="reward-modal-overlay" onClick={onDismiss}>
           <div className="reward-modal" onClick={(e) => e.stopPropagation()}>
             <div className="reward-modal__stars" aria-hidden="true">{showSeriesStars ? "⭐⭐⭐⭐⭐" : "🏆"}</div>

@@ -1,3 +1,5 @@
+import { reviewScore, firstTry } from "./StoryResult";
+import { StoryReviewContext } from "@/features/reading/StoryReviewContext";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { readFile } from "node:fs/promises";
@@ -153,13 +155,14 @@ describe("micro-story content and staircase", () => {
   });
 });
 
-function mount(task) {
+
+function mount(task, review = null) {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
   const callbacks = { onStoryForm: vi.fn(), onCorrect: vi.fn(), onIncorrect: vi.fn(), onQualityAnswer: vi.fn(), onAdvance: vi.fn() };
-  act(() => root.render(createElement(ReadingRenderer, { task, topicId: topic.meta.id, sessionParams: {}, ...callbacks })));
+  act(() => root.render(createElement(StoryReviewContext.Provider, { value: review }, createElement(ReadingRenderer, { task, topicId: topic.meta.id, sessionParams: {}, ...callbacks }))));
   return { container, ...callbacks, close() { act(() => root.unmount()); container.remove(); } };
 }
 
@@ -569,6 +572,41 @@ it("waits for an explicit next-story action on the last solved form", () => {
     const next = h.container.querySelector(".msr-complete .msr-btn");
     expect(next.textContent).toContain("Следующий рассказ");
     act(() => next.click());
+    expect(h.onAdvance).toHaveBeenCalledOnce();
+  } finally { h.close(); vi.unstubAllGlobals(); }
+});
+
+it("counts each first answer once and rounds the video threshold up", () => {
+  const questions = [...Array.from({ length: 7 }, (_, id) => ({ id })), { kind: "discuss" }];
+  let progress = firstTry("questions", 1, false)({});
+  for (let i = 0; i < 7; i++) progress = firstTry("questions", i, true)(progress);
+  for (let i = 0; i < 6; i++) progress = firstTry("forms", i, i !== 0)(progress);
+  expect(reviewScore(progress, questions, 6, 80)).toEqual({ correct: 11, total: 13, needed: 11 });
+});
+
+it("waits for the last recording, allows retry, and keeps a below-threshold result after PIN cancellation", () => {
+  let audio;
+  vi.stubGlobal("Audio", class { constructor() { audio = this; } play() { return Promise.resolve(); } pause() {} });
+  const review = { progress: {}, bar: 100, approved: true, student: { id: "kid", rewardVideos: ["video"] },
+    record: (_, update) => { review.progress = update(review.progress); } };
+  const h = mount({ ...ballRead, storyQuestions: [ballRead.storyQuestions[0], ballRead.storyQuestions.at(-1)] }, review);
+  try {
+    for (const label of ["Вопросы", "играл", "Вова", "Дальше", "Окончания"]) click(h.container, label);
+    for (const [i, item] of exercisesFor(ballRead).entries()) {
+      click(h.container, item.stem + item.ends[0]);
+      if (i < 5) click(h.container, "Дальше");
+    }
+    expect(h.container.querySelector(".msr-result")).toBeNull();
+    expect(h.container.querySelector('.msr-controls [aria-label="Следующий рассказ"]').disabled).toBe(true);
+    act(() => audio.onerror());
+    click(h.container, "Повторить");
+    act(() => audio.onended());
+    expect(h.container.querySelector(".msr-result strong").textContent).toBe("6 из 7");
+    click(h.container, "Включить видео по PIN");
+    click(h.container, "Отмена");
+    expect(review.progress.used).toBeUndefined();
+    expect(h.onAdvance).not.toHaveBeenCalled();
+    click(h.container, "Следующий рассказ");
     expect(h.onAdvance).toHaveBeenCalledOnce();
   } finally { h.close(); vi.unstubAllGlobals(); }
 });

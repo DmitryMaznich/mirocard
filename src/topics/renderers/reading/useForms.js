@@ -32,6 +32,8 @@ export function useForms({ task, active, muted, record }) {
   const [trial, setTrial] = useState(fresh);
   const [endings, setEndings] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [heard, setHeard] = useState(false);
   const audio = useRef(null);
   const item = items[index];
 
@@ -44,7 +46,7 @@ export function useForms({ task, active, muted, record }) {
   }, [trial.wrong, index]);
 
   useEffect(() => {
-    if (!active || muted) audio.current?.pause();
+    if (!active || muted) setPlaying(false);
     return () => {
       const clip = audio.current;
       audio.current = null;
@@ -56,17 +58,22 @@ export function useForms({ task, active, muted, record }) {
   }, [active, index, muted]);
 
   function play() {
-    if (muted) return;
+    setHeard(false);
     audio.current?.pause();
     setUnavailable(false);
     const clip = sentenceRecording(task.textId, item.line);
     audio.current = clip;
-    clip.onerror = () => {
-      if (clip === audio.current) setUnavailable(true);
+    setPlaying(true);
+    clip.onpause = () => {
+      if (clip === audio.current) setPlaying(false);
     };
-    clip.play().catch(error => {
-      if (clip === audio.current && error.name !== "AbortError") setUnavailable(true);
-    });
+    clip.onended = () => {
+      if (clip === audio.current) { setPlaying(false); setHeard(true); }
+    };
+    clip.onerror = () => {
+      if (clip === audio.current) { setPlaying(false); setUnavailable(true); }
+    };
+    clip.play().catch(clip.onerror);
   }
 
   function answer(option) {
@@ -75,18 +82,20 @@ export function useForms({ task, active, muted, record }) {
     const solved = option === 0;
     setTrial({ ...trial, attempts, solved, wrong: solved ? null : option });
     record?.({ textId: task.textId, index, line: item.line, endings, option, hints: trial.hint, correct: solved });
-    if (solved) play();
+    if (solved && !muted) play();
   }
 
   function reset(next) {
     audio.current?.pause();
     audio.current = null;
+    setHeard(false);
+    setPlaying(false);
     setIndex(next);
     setTrial(fresh());
     setUnavailable(false);
   }
 
-  return { items, item, trial, index, answer, endings, unavailable, play,
+  return { items, item, trial, index, answer, endings, unavailable, play, heard, playing,
     last: index === items.length - 1,
     next: () => reset(index + 1),
     restart: () => reset(0),

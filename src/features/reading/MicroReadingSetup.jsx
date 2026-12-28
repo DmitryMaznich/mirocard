@@ -16,7 +16,7 @@ function Choice({ title, options, value, onChange }) {
   </fieldset>;
 }
 
-export default function MicroReadingSetup({ definition, params, setParams, onBack, onStart, disabled, children }) {
+export default function MicroReadingSetup({ hasVideos, definition, params, setParams, onBack, onStart, disabled, children }) {
   const { t } = useUiTranslation();
   const picker = useRef(null);
   const [draft, setDraft] = useState([]);
@@ -48,6 +48,12 @@ export default function MicroReadingSetup({ definition, params, setParams, onBac
         <button type="button" className="pick" aria-haspopup="dialog" onClick={openPicker}>
           {t("reading.micro.stories")}<span className="count">{all ? t("reading.micro.allStories", { count: ids.length }) : t("reading.micro.storiesOf", { selected: selected.length, total: ids.length })}</span>
         </button>
+        {hasVideos && <Choice title={t("reading.micro.video")}
+          options={{ off: t("reading.micro.off"), on: t("reading.micro.on") }}
+          value={params.storyVideo ? "on" : "off"} onChange={v => change("storyVideo")(v === "on")} />}
+        {hasVideos && params.storyVideo && <Choice title={t("reading.micro.threshold")}
+          options={{ 70: "70%", 80: "80%", 90: "90%", 100: t("reading.micro.all") }}
+          value={String(params.storyVideoBar)} onChange={v => change("storyVideoBar")(Number(v))} />}
       </section>
       <button type="button" className="primary" onClick={onStart} disabled={disabled}>{t("setup.start")}</button>
     </main>
