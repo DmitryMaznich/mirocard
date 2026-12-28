@@ -139,6 +139,19 @@ describe("products deck", () => {
       }
     }
   });
+  it("shows several pieces in the kitchen where the word is plural, and one piece where the word itself is learnt", async () => {
+    const { meta } = JSON.parse(await readFile("tools/products_basic/topic.json", "utf8"));
+    const zip = await JSZip.loadAsync(await readFile(`public/decks/products_basic_v${meta.version}.zip`));
+    const { cards: built } = JSON.parse(await zip.file("deck.json").async("string"));
+    const orange = built.find(card => card.id === "orange");
+    expect(orange.voice.ru.word).toBe("Апельсины");
+    for (const card of built) if (card.variants[0].group) expect(zip.file(card.variants[0].group), card.id).toBeTruthy();
+    const pictures = (type, params, id = "orange") => new Set(Array.from({ length: 40 }, () => generateProductTasks(type, built, params)).flat()
+      .flatMap(task => [task.product, ...(task.seed ?? []).map(item => item.product)]).filter(product => product.id === id).map(product => product.variant.image));
+    expect([...pictures(PRODUCT_KITCHEN, { kitchenStep: "4", productLanguage: "ru" })]).toEqual(["media/groups/orange.webp"]);
+    expect([...pictures(PRODUCT_KITCHEN, { kitchenStep: "4", productLanguage: "sl" })]).toEqual(["media/orange.webp"]);
+    expect([...pictures(PRODUCT_INTRO, { productLanguage: "ru" }, "apple")]).toEqual(["media/apple.webp"]);
+  });
   it("knows where every food is kept", () => {
     for (const card of cards) expect(card.storage, card.id).toBeTruthy();
     const ambiguous = cards.filter(card => card.storage.ambiguous).map(card => card.id);

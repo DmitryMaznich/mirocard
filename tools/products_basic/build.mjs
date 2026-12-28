@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { cutBackground } from './cut-background.mjs';
+import { groupPicture, groups } from './group-picture.mjs';
 import { baseName, question, rules, where, zonesOf } from './voice/phrases.mjs';
 import { productsModes } from '../../src/topics/renderers/products/modes.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -16,6 +17,11 @@ for (const card of source.cards) for (const variant of card.variants) {
   const file = zip.file(variant.image);
   zip.file(variant.image, await cutBackground(await file.async('nodebuffer'), path.basename(variant.image, '.webp')), { date });
   variant.cut = true;
+}
+for (const [id, layout] of Object.entries(groups)) {
+  const [variant] = source.cards.find(card => card.id === id).variants;
+  variant.group = `media/groups/${id}.webp`;
+  zip.file(variant.group, await groupPicture(await zip.file(variant.image).async('nodebuffer'), layout), { date });
 }
 // The voice of the kitchen: voice/ru/*.mp3 (texts — voice/phrases.mjs, cutting — voice/cut.mjs).
 const clips = JSON.parse(await readFile(path.join(root, 'tools/products_basic/voice/clips.json'), 'utf8'));

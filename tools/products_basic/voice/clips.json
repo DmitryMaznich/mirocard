@@ -1,35 +1,35 @@
 {
- "Яблоко.": {
-  "file": "yabloko.mp3",
-  "seconds": 0.99
+ "Яблоки.": {
+  "file": "yabloki.mp3",
+  "seconds": 1.02
  },
- "Груша.": {
-  "file": "grusha.mp3",
+ "Груши.": {
+  "file": "grushi.mp3",
+  "seconds": 0.94
+ },
+ "Бананы.": {
+  "file": "banany.mp3",
   "seconds": 0.97
  },
- "Банан.": {
-  "file": "banan.mp3",
-  "seconds": 0.91
+ "Апельсины.": {
+  "file": "apelsiny.mp3",
+  "seconds": 1.1
  },
- "Апельсин.": {
-  "file": "apelsin.mp3",
-  "seconds": 0.99
+ "Мандарины.": {
+  "file": "mandariny.mp3",
+  "seconds": 1.12
  },
- "Мандарин.": {
-  "file": "mandarin.mp3",
-  "seconds": 0.99
+ "Лимоны.": {
+  "file": "limony.mp3",
+  "seconds": 0.94
  },
- "Лимон.": {
-  "file": "limon.mp3",
-  "seconds": 0.86
+ "Персики.": {
+  "file": "persiki.mp3",
+  "seconds": 0.89
  },
- "Персик.": {
-  "file": "persik.mp3",
-  "seconds": 0.84
- },
- "Слива.": {
-  "file": "sliva.mp3",
-  "seconds": 0.91
+ "Сливы.": {
+  "file": "slivy.mp3",
+  "seconds": 0.89
  },
  "Манго.": {
   "file": "mango.mp3",
@@ -39,9 +39,9 @@
   "file": "morkov.mp3",
   "seconds": 0.97
  },
- "Огурец.": {
-  "file": "ogurec.mp3",
-  "seconds": 0.94
+ "Огурцы.": {
+  "file": "ogurcy.mp3",
+  "seconds": 0.86
  },
  "Картофель.": {
   "file": "kartofel.mp3",
@@ -55,9 +55,9 @@
   "file": "svekla.mp3",
   "seconds": 1.02
  },
- "Кабачок.": {
-  "file": "kabachok.mp3",
-  "seconds": 0.99
+ "Кабачки.": {
+  "file": "kabachki.mp3",
+  "seconds": 0.89
  },
  "Перец.": {
   "file": "perec.mp3",
@@ -207,9 +207,9 @@
   "file": "myaso.mp3",
   "seconds": 0.81
  },
- "Котлета.": {
-  "file": "kotleta.mp3",
-  "seconds": 0.91
+ "Котлеты.": {
+  "file": "kotlety.mp3",
+  "seconds": 0.89
  },
  "Колбаса.": {
   "file": "kolbasa.mp3",
@@ -223,37 +223,37 @@
   "file": "rybnye-palochki.mp3",
   "seconds": 1.36
  },
- "Яблоко — в вазу.": {
-  "file": "yabloko-v-vazu.mp3",
-  "seconds": 1.7
- },
- "Груша — в вазу.": {
-  "file": "grusha-v-vazu.mp3",
-  "seconds": 1.65
- },
- "Банан — в вазу.": {
-  "file": "banan-v-vazu.mp3",
-  "seconds": 1.62
- },
- "Апельсин — в вазу.": {
-  "file": "apelsin-v-vazu.mp3",
-  "seconds": 1.7
- },
- "Мандарин — в вазу.": {
-  "file": "mandarin-v-vazu.mp3",
-  "seconds": 2.14
- },
- "Лимон — в вазу.": {
-  "file": "limon-v-vazu.mp3",
+ "Яблоки — в вазу.": {
+  "file": "yabloki-v-vazu.mp3",
   "seconds": 1.93
  },
- "Персик — в вазу.": {
-  "file": "persik-v-vazu.mp3",
-  "seconds": 1.88
+ "Груши — в вазу.": {
+  "file": "grushi-v-vazu.mp3",
+  "seconds": 1.85
  },
- "Слива — в вазу.": {
-  "file": "sliva-v-vazu.mp3",
+ "Бананы — в вазу.": {
+  "file": "banany-v-vazu.mp3",
   "seconds": 1.93
+ },
+ "Апельсины — в вазу.": {
+  "file": "apelsiny-v-vazu.mp3",
+  "seconds": 1.96
+ },
+ "Мандарины — в вазу.": {
+  "file": "mandariny-v-vazu.mp3",
+  "seconds": 1.96
+ },
+ "Лимоны — в вазу.": {
+  "file": "limony-v-vazu.mp3",
+  "seconds": 1.83
+ },
+ "Персики — в вазу.": {
+  "file": "persiki-v-vazu.mp3",
+  "seconds": 1.72
+ },
+ "Сливы — в вазу.": {
+  "file": "slivy-v-vazu.mp3",
+  "seconds": 1.78
  },
  "Манго — в вазу.": {
   "file": "mango-v-vazu.mp3",
@@ -267,13 +267,13 @@
   "file": "morkov-v-yaschik.mp3",
   "seconds": 1.78
  },
- "Огурец — в холодильник.": {
-  "file": "ogurec-v-holodilnik.mp3",
-  "seconds": 1.88
+ "Огурцы — в холодильник.": {
+  "file": "ogurcy-v-holodilnik.mp3",
+  "seconds": 2.01
  },
- "Огурец — в ящик.": {
-  "file": "ogurec-v-yaschik.mp3",
-  "seconds": 1.7
+ "Огурцы — в ящик.": {
+  "file": "ogurcy-v-yaschik.mp3",
+  "seconds": 1.78
  },
  "Картофель — в ящик.": {
   "file": "kartofel-v-yaschik.mp3",
@@ -291,13 +291,13 @@
   "file": "svekla-v-yaschik.mp3",
   "seconds": 2.06
  },
- "Кабачок — в холодильник.": {
-  "file": "kabachok-v-holodilnik.mp3",
-  "seconds": 1.91
+ "Кабачки — в холодильник.": {
+  "file": "kabachki-v-holodilnik.mp3",
+  "seconds": 1.88
  },
- "Кабачок — в ящик.": {
-  "file": "kabachok-v-yaschik.mp3",
-  "seconds": 1.93
+ "Кабачки — в ящик.": {
+  "file": "kabachki-v-yaschik.mp3",
+  "seconds": 1.78
  },
  "Перец — в холодильник.": {
   "file": "perec-v-holodilnik.mp3",
@@ -334,6 +334,54 @@
  "Голубика — в холодильник.": {
   "file": "golubika-v-holodilnik.mp3",
   "seconds": 1.99
+ },
+ "Красная смородина — в холодильник.": {
+  "file": "krasnaya-smorodina-v-holodilnik.mp3",
+  "seconds": 2.61
+ },
+ "Ежевика — в холодильник.": {
+  "file": "ezhevika-v-holodilnik.mp3",
+  "seconds": 2.14
+ },
+ "Чёрная смородина — в холодильник.": {
+  "file": "chernaya-smorodina-v-holodilnik.mp3",
+  "seconds": 2.46
+ },
+ "Укроп — в холодильник.": {
+  "file": "ukrop-v-holodilnik.mp3",
+  "seconds": 1.88
+ },
+ "Петрушка — в холодильник.": {
+  "file": "petrushka-v-holodilnik.mp3",
+  "seconds": 1.96
+ },
+ "Зелёный лук — в холодильник.": {
+  "file": "zelenyy-luk-v-holodilnik.mp3",
+  "seconds": 2.12
+ },
+ "Молоко — в холодильник.": {
+  "file": "moloko-v-holodilnik.mp3",
+  "seconds": 1.96
+ },
+ "Молоко — на дверцу.": {
+  "file": "moloko-na-dvercu.mp3",
+  "seconds": 1.78
+ },
+ "Кефир — в холодильник.": {
+  "file": "kefir-v-holodilnik.mp3",
+  "seconds": 1.78
+ },
+ "Кефир — на дверцу.": {
+  "file": "kefir-na-dvercu.mp3",
+  "seconds": 1.59
+ },
+ "Йогурт — в холодильник.": {
+  "file": "yogurt-v-holodilnik.mp3",
+  "seconds": 1.8
+ },
+ "Йогурт — на дверцу.": {
+  "file": "yogurt-na-dvercu.mp3",
+  "seconds": 1.7
  },
  "Сливочное масло — в холодильник.": {
   "file": "slivochnoe-maslo-v-holodilnik.mp3",
@@ -451,9 +499,9 @@
   "file": "myaso-na-srednyuyu-polku.mp3",
   "seconds": 2.04
  },
- "Котлета — в холодильник.": {
-  "file": "kotleta-v-holodilnik.mp3",
-  "seconds": 1.85
+ "Котлеты — в холодильник.": {
+  "file": "kotlety-v-holodilnik.mp3",
+  "seconds": 1.88
  },
  "Колбаса — в холодильник.": {
   "file": "kolbasa-v-holodilnik.mp3",
@@ -514,53 +562,5 @@
  "Куда?": {
   "file": "kuda.mp3",
   "seconds": 0.68
- },
- "Красная смородина — в холодильник.": {
-  "file": "krasnaya-smorodina-v-holodilnik.mp3",
-  "seconds": 2.61
- },
- "Ежевика — в холодильник.": {
-  "file": "ezhevika-v-holodilnik.mp3",
-  "seconds": 2.14
- },
- "Чёрная смородина — в холодильник.": {
-  "file": "chernaya-smorodina-v-holodilnik.mp3",
-  "seconds": 2.46
- },
- "Укроп — в холодильник.": {
-  "file": "ukrop-v-holodilnik.mp3",
-  "seconds": 1.88
- },
- "Петрушка — в холодильник.": {
-  "file": "petrushka-v-holodilnik.mp3",
-  "seconds": 1.96
- },
- "Зелёный лук — в холодильник.": {
-  "file": "zelenyy-luk-v-holodilnik.mp3",
-  "seconds": 2.12
- },
- "Молоко — в холодильник.": {
-  "file": "moloko-v-holodilnik.mp3",
-  "seconds": 1.96
- },
- "Молоко — на дверцу.": {
-  "file": "moloko-na-dvercu.mp3",
-  "seconds": 1.78
- },
- "Кефир — в холодильник.": {
-  "file": "kefir-v-holodilnik.mp3",
-  "seconds": 1.78
- },
- "Кефир — на дверцу.": {
-  "file": "kefir-na-dvercu.mp3",
-  "seconds": 1.59
- },
- "Йогурт — в холодильник.": {
-  "file": "yogurt-v-holodilnik.mp3",
-  "seconds": 1.8
- },
- "Йогурт — на дверцу.": {
-  "file": "yogurt-na-dvercu.mp3",
-  "seconds": 1.7
  }
 }

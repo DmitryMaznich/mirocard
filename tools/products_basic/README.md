@@ -27,3 +27,7 @@ Since deck 1.4.0 the kitchen speaks (Russian): `voice/phrases.mjs` holds the tex
 batches into `voice/ru/`, the builder packs them and writes `card.voice`.
 
 Methodology, limitations and the redesign rationale: `docs/products-methodology.md`.
+
+Kitchen words are plural for foods bought by the piece («Апельсины», `baseNames` in `voice/phrases.mjs`), and the kitchen shows
+three of them: `group-picture.mjs` builds `media/groups/<id>.webp` from the single picture (`variant.group`). `engine.js` uses it
+only in the kitchen and only for a language with recorded voice; other modes keep one piece and the singular word.

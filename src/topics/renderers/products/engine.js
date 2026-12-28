@@ -48,6 +48,12 @@ const withStorage = cards => cards.some(card => card.storage) ? cards
   : cards.map(card => legacyStorage[card.id] ? { ...card, storage: legacyStorage[card.id] } : card);
 
 const firstVariant = product => ({ ...product, variant: product.variants[0] });
+// The kitchen speaks of «апельсины», not of one orange: where that word is recorded, several of them are in the picture.
+const forKitchen = (product, language) => {
+  const shown = firstVariant(product);
+  const { group } = shown.variant;
+  return group && product.voice?.[language] ? { ...shown, variant: { ...shown.variant, image: group } } : shown;
+};
 
 function kitchenTasks(cards, params, base) {
   const step = kitchenStep(params);
@@ -71,13 +77,13 @@ function kitchenTasks(cards, params, base) {
       mixed = mixed.filter(item => item === loose || !isDrawerFood(item.product));
     }
     if (board.sometimes?.includes(zone) && Math.random() < .5) {
-      if (mixed.length) seed.push({ product: firstVariant(mixed[0].product), zone });
+      if (mixed.length) seed.push({ product: forKitchen(mixed[0].product, base.language), zone });
       continue;
     }
     required.push(zone);
     // A place with a single food (bread → bread box) keeps it for the basket instead.
     const rest = mixed.length > 1 ? mixed.slice(1) : mixed;
-    if (mixed.length > 1) seed.push({ product: firstVariant(mixed[0].product), zone });
+    if (mixed.length > 1) seed.push({ product: forKitchen(mixed[0].product, base.language), zone });
     basket.push(...rest.slice(0, board.most?.[zone] ?? board.perZone).map(item => ({ ...item, zone })));
   }
   const total = board.total ?? basket.length;
@@ -89,7 +95,7 @@ function kitchenTasks(cards, params, base) {
     const crowded = board.zones.map(other => chosen.filter(item => item.zone === other)).sort((a, b) => b.length - a.length)[0];
     if (missing && crowded.length > 1) chosen.splice(chosen.indexOf(crowded[0]), 1, missing);
   }
-  const items = shuffle(chosen).map(({ product, zone }) => ({ product: firstVariant(product), zone }));
+  const items = shuffle(chosen).map(({ product, zone }) => ({ product: forKitchen(product, base.language), zone }));
   return items.map(({ product, zone }, index) => ({
     ...base, step, scene: board.scene, product, correct: zone,
     zones: board.zones, veiled: board.veiled ?? [], seed, placed: items.slice(0, index).map(({ product: placed, zone: at }) => ({ product: placed, zone: at })),

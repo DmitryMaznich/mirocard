@@ -6,8 +6,11 @@ import { readFileSync } from 'node:fs';
 export const cards = JSON.parse(readFileSync(new URL('../topic.json', import.meta.url), 'utf8')).cards;
 
 // The word of the kitchen: basic, without «замороженный» or «в банке» — that is the rule's business, not the name's.
+// Foods bought by the piece are in the plural, with several of them in the picture (group-picture.mjs).
 const baseNames = {
-  onion: 'Лук', pepper: 'Перец', juice: 'Сок', beef: 'Мясо', salmon: 'Рыба', patty: 'Котлета', sausage: 'Колбаса',
+  apple: 'Яблоки', pear: 'Груши', banana: 'Бананы', orange: 'Апельсины', mandarin: 'Мандарины', lemon: 'Лимоны', peach: 'Персики',
+  plum: 'Сливы', cucumber: 'Огурцы', zucchini: 'Кабачки',
+  onion: 'Лук', pepper: 'Перец', juice: 'Сок', beef: 'Мясо', salmon: 'Рыба', patty: 'Котлеты', sausage: 'Колбаса',
   fishPatty: 'Рыбные палочки',
 };
 export const baseName = card => baseNames[card.id] ?? card.packageName?.[0] ?? card.names[0];
