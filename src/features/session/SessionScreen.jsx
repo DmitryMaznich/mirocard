@@ -52,7 +52,7 @@ export function shouldShowSessionStreak({ mode, isNavigatorFlashCards, renderer,
 // These app-owned modes use the current component even when IndexedDB still
 // holds an older topic renderer.
 export function shouldPreferBundledRenderer(renderer, modeType, topicId) {
-  return (topicId === "reading_short_stories" && modeType === "read_text") || modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
+  return (topicId === "reading_short_stories" && (modeType === "read_text" || modeType === "verses")) || modeType === CLOTHES_SORT || isProductsMode(modeType) || renderer === "spatial_prepositions" || renderer === "my_people" ||
     (topicId === "comparison" && renderer === "comparison" && modeType === "compare_sign") ||
     (renderer === "drawing" && (modeType === "drawing_steps" || modeType === FIGURE_GRID_MODE));
 }
@@ -138,7 +138,7 @@ export default function SessionScreen() {
     // (rather than just going home, like closing mid-session already does)
     // turned out to be an unwanted extra stop, not a useful "pick the next
     // mode for this text" nudge. Go straight home instead.
-    const skipSummary = topicRecord?.meta.renderer === "reading" && (mode?.type === "read_text" || mode?.type === "daily_sentences");
+    const skipSummary = topicRecord?.meta.renderer === "reading" && (mode?.type === "read_text" || mode?.type === "verses" || mode?.type === "daily_sentences");
     const isInstruction = mode?.type === "follow_instruction" || mode?.type === "shopping_list" || mode?.type === "safe_code";
     if (isInstruction && sessionReturnScreen) {
       setScreen(sessionReturnScreen);
@@ -403,7 +403,7 @@ export default function SessionScreen() {
   const isDailyOrientation = topicRecord.meta.renderer === "daily_orientation";
 
   return (
-    <div className={`session-screen${topicRecord.meta.id === CLOTHES_TOPIC_ID ? " session-screen--clothes" : ""}${isDailyOrientation ? " session-screen--daily-orientation" : ""}${currentTask?.text?.storyStage === "micro" ? " session-screen--micro-reading" : ""}${isNumberPath ? " session-screen--number-path" : ""}${gridDrawing ? " session-screen--graphic-matrix" : ""}`}>
+    <div className={`session-screen${topicRecord.meta.id === CLOTHES_TOPIC_ID ? " session-screen--clothes" : ""}${isDailyOrientation ? " session-screen--daily-orientation" : ""}${currentTask?.type === "verses" || currentTask?.text?.storyStage === "micro" ? " session-screen--micro-reading" : ""}${isNumberPath ? " session-screen--number-path" : ""}${gridDrawing ? " session-screen--graphic-matrix" : ""}`}>
       {sessionExitPromptOpen && (
         <SessionExitPrompt onContinue={closeSessionExitPrompt} onFinish={handleFinishSession} />
       )}

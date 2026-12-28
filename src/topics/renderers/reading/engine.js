@@ -213,6 +213,7 @@ function buildDailySentencesTasks(text, today = null, selectedLineIds = null, gr
 }
 
 export function generateTasks(mode, topicRecord, textId, sessionParams = null, textOverride = null) {
+  if (mode.type === "verses") return [{type:"verses", verseIndex:sessionParams?.verseIndex ?? 0}];
   if (mode.type === "story_forms") return buildStoryFormsTasks(topicRecord, sessionParams?.formsSkill);
   const text = getReadingText(topicRecord, textId, textOverride);
   if (!text) return [];

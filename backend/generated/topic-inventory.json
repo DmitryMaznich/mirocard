@@ -1594,28 +1594,28 @@
         "ru": "Чтение",
         "en": "Reading"
       },
-      "version": "2.1.0",
+      "version": "2.2.0",
       "renderer": "reading",
       "sources": [
-        "public/decks/reading_short_stories_v2.1.0.zip",
+        "public/decks/reading_short_stories_v2.2.0.zip",
         "src/topics/renderers/reading"
       ],
       "bundle": {
-        "version": "2.1.0",
-        "url": "./decks/reading_short_stories_v2.1.0.zip",
+        "version": "2.2.0",
+        "url": "./decks/reading_short_stories_v2.2.0.zip",
         "title": {
           "ru": "Чтение",
           "en": "Reading"
         },
         "description": "Тренируем чтение, понимание прочитанного и согласование слов в предложении. Ребёнок читает короткие рассказы, отвечает на вопросы, выбирает правильные окончания и слушает, как звучит фраза целиком.",
         "renderer": "reading",
-        "modes": 3,
+        "modes": 4,
         "cards": 220
       },
       "builtin": false,
       "catalogEntry": {
         "id": "reading_short_stories",
-        "version": "2.1.0",
+        "version": "2.2.0",
         "title": {
           "ru": "Чтение",
           "en": "Reading"
@@ -1624,14 +1624,14 @@
           "ru": "Тренируем чтение, понимание прочитанного и согласование слов в предложении. Ребёнок читает короткие рассказы, отвечает на вопросы, выбирает правильные окончания и слушает, как звучит фраза целиком.",
           "en": "Practice reading, reading comprehension and word agreement."
         },
-        "url": "./decks/reading_short_stories_v2.1.0.zip",
+        "url": "./decks/reading_short_stories_v2.2.0.zip",
         "status": "release",
         "access": "paid",
         "materialLanguages": [
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-22T17:13:48+00:00"
+      "sourceUpdatedAt": "2026-12-28T20:45:34+00:00"
     },
     {
       "id": "sentence_puzzle",

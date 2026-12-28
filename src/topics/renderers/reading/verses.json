@@ -1,0 +1,1682 @@
+[
+  {
+    "id": "verse_01",
+    "kind": "poem",
+    "title": {
+      "ru": "Зима (отрывок)"
+    },
+    "author": {
+      "ru": "Иван Суриков"
+    },
+    "level": 1,
+    "image": "media/verse_01.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Белый снег, пушистый",
+        "syllableText": "Бе-лый снег, пу-ши-стый",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "В воздухе кружится",
+        "syllableText": "В воз-ду-хе кру-жи-тся",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "И на землю тихо",
+        "syllableText": "И на зем-лю ти-хо",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Падает, ложится.",
+        "syllableText": "Па-да-ет, ло-жи-тся.",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "И под утро снегом",
+        "syllableText": "И под у-тро сне-гом",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Поле забелело,",
+        "syllableText": "По-ле за-бе-ле-ло,",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "Точно пеленою",
+        "syllableText": "Точ-но пе-ле-но-ю",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Всё его одело.",
+        "syllableText": "Всё е-го о-де-ло.",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "Тёмный лес что шапкой",
+        "syllableText": "Тём-ный лес что шап-кой",
+        "breakBefore": true
+      },
+      {
+        "id": "l10",
+        "text": "Принакрылся чудной",
+        "syllableText": "При-на-крыл-ся чуд-ной",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "И заснул под нею",
+        "syllableText": "И зас-нул под не-ю",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "Крепко, непробудно…",
+        "syllableText": "Креп-ко, неп-ро-буд-но…",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Иван Суриков (1841–1880)",
+    "source": "https://www.culture.ru/poems/27552/zima",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_02",
+    "kind": "poem",
+    "title": {
+      "ru": "Осень наступила (отрывок)"
+    },
+    "author": {
+      "ru": "Алексей Плещеев"
+    },
+    "level": 1,
+    "image": "media/verse_02.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Осень наступила,",
+        "syllableText": "О-сень на-сту-пи-ла,",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Высохли цветы,",
+        "syllableText": "Вы-сох-ли цве-ты,",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "И глядят уныло",
+        "syllableText": "И гля-дят у-ны-ло",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Голые кусты.",
+        "syllableText": "Го-лы-е ку-сты.",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Вянет и желтеет",
+        "syllableText": "Вя-нет и жел-те-ет",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Травка на лугах,",
+        "syllableText": "Трав-ка на лу-гах,",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "Только зеленеет",
+        "syllableText": "Толь-ко зе-ле-не-ет",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Озимь на полях.",
+        "syllableText": "О-зимь на по-лях.",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "Туча небо кроет,",
+        "syllableText": "Ту-ча не-бо кро-ет,",
+        "breakBefore": true
+      },
+      {
+        "id": "l10",
+        "text": "Солнце не блестит,",
+        "syllableText": "Сол-нце не бле-стит,",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "Ветер в поле воет,",
+        "syllableText": "Ве-тер в по-ле во-ет,",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "Дождик моросит.",
+        "syllableText": "Дож-дик мо-ро-сит.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Алексей Плещеев (1825–1893)",
+    "source": "https://www.culture.ru/poems/7768/osen-nastupila-vysokhli-cvety",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_03",
+    "kind": "poem",
+    "title": {
+      "ru": "Скучная картина"
+    },
+    "author": {
+      "ru": "Алексей Плещеев"
+    },
+    "level": 1,
+    "image": "media/verse_03.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Скучная картина!",
+        "syllableText": "Скуч-на-я кар-ти-на!",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Тучи без конца,",
+        "syllableText": "Ту-чи без кон-ца,",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Дождик так и льётся,",
+        "syllableText": "Дож-дик так и льё-тся,",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Лужи у крыльца...",
+        "syllableText": "Лу-жи у крыль-ца...",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Чахлая рябина",
+        "syllableText": "Чах-ла-я ря-би-на",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Мокнет под окном;",
+        "syllableText": "Мок-нет под ок-ном;",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "Смотрит деревушка",
+        "syllableText": "Смо-трит де-ре-вуш-ка",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Сереньким пятном.",
+        "syllableText": "Се-рень-ким пят-ном.",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "Что ты рано в гости,",
+        "syllableText": "Что ты ра-но в го-сти,",
+        "breakBefore": true
+      },
+      {
+        "id": "l10",
+        "text": "Осень, к нам пришла?",
+        "syllableText": "О-сень, к нам при-шла?",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "Ещё просит сердце",
+        "syllableText": "Е-щё про-сит сер-дце",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "Света и тепла!",
+        "syllableText": "Све-та и те-пла!",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Алексей Плещеев (1825–1893)",
+    "source": "сборник стихотворений Плещеева, 1861, с. 27.",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_04",
+    "kind": "poem",
+    "title": {
+      "ru": "Весна (отрывок)"
+    },
+    "author": {
+      "ru": "Иван Суриков"
+    },
+    "level": 1,
+    "image": "media/verse_04.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "В небо тучка набежала,",
+        "syllableText": "В не-бо туч-ка на-бе-жа-ла,",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Мелкий дождик сеет...",
+        "syllableText": "Мел-кий дож-дик се-ет...",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "В поле травка показалась,",
+        "syllableText": "В по-ле трав-ка по-ка-за-лась,",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Поле зеленеет.",
+        "syllableText": "По-ле зе-ле-не-ет.",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "На брединнике, на ивах",
+        "syllableText": "На бре-дин-ни-ке, на и-вах",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Развернулись почки,",
+        "syllableText": "Раз-вер-ну-лись поч-ки,",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "И глядят, как золотые,",
+        "syllableText": "И гля-дят, как зо-ло-ты-е,",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Светлые листочки.",
+        "syllableText": "Свет-лы-е ли-сточ-ки.",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "Вот и лес оделся, песни",
+        "syllableText": "Вот и лес о-дел-ся, пес-ни",
+        "breakBefore": true
+      },
+      {
+        "id": "l10",
+        "text": "Птичек зазвенели,",
+        "syllableText": "Пти-чек заз-ве-не-ли,",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "Над травой цветов головки",
+        "syllableText": "Над тра-вой цве-тов го-лов-ки",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "Ярко запестрели.",
+        "syllableText": "Яр-ко за-пе-стре-ли.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Иван Суриков (1841–1880)",
+    "source": "https://rvb.ru/19vek/surikov/bp/text/surikov/082.html",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_05",
+    "kind": "poem",
+    "title": {
+      "ru": "Ветер по морю гуляет (отрывок)"
+    },
+    "author": {
+      "ru": "Александр Пушкин"
+    },
+    "level": 1,
+    "image": "media/verse_05.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Ветер по морю гуляет",
+        "syllableText": "Ве-тер по мо-рю гу-ля-ет",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "И кораблик подгоняет;",
+        "syllableText": "И ко-ра-блик под-го-ня-ет;",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Он бежит себе в волнах",
+        "syllableText": "Он бе-жит се-бе в вол-нах",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "На раздутых парусах.",
+        "syllableText": "На раз-ду-тых па-ру-сах.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Александр Пушкин (1799–1837)",
+    "source": "https://www.culture.ru/poems/4415/skazka-o-care-saltane",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_06",
+    "kind": "poem",
+    "title": {
+      "ru": "Котик и козлик"
+    },
+    "author": {
+      "ru": "Василий Жуковский"
+    },
+    "level": 1,
+    "image": "media/verse_06.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Там котик усатый",
+        "syllableText": "Там ко-тик у-са-тый",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "По садику бродит,",
+        "syllableText": "По са-ди-ку бро-дит,",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "А козлик рогатый",
+        "syllableText": "А ко-злик ро-га-тый",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "За котиком ходит;",
+        "syllableText": "За ко-ти-ком хо-дит;",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "И лапочкой котик",
+        "syllableText": "И ла-поч-кой ко-тик",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Помадит свой ротик;",
+        "syllableText": "По-ма-дит свой ро-тик;",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "А козлик седою",
+        "syllableText": "А ко-злик се-до-ю",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Трясет бородою.",
+        "syllableText": "Тря-сет бо-ро-до-ю.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Василий Жуковский (1783–1852)",
+    "source": "https://www.culture.ru/poems/17805/kotik-i-kozlik",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_07",
+    "kind": "poem",
+    "title": {
+      "ru": "Бобина лошадка (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_07.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Мальчик Боб своей лошадке",
+        "syllableText": "Маль-чик Боб сво-ей ло-шад-ке",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Дал кусочек шоколадки, –",
+        "syllableText": "Дал ку-со-чек шо-ко-лад-ки, –",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "А она закрыла рот,",
+        "syllableText": "А о-на за-кры-ла рот,",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Шоколадки не берёт.",
+        "syllableText": "Шо-ко-лад-ки не бе-рёт.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://www.culture.ru/poems/43329/bobina-loshadka",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_08",
+    "kind": "poem",
+    "title": {
+      "ru": "Приставалка"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_08.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "– Отчего у мамочки",
+        "syllableText": "– От-че-го у ма-моч-ки",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "На щеках две ямочки?",
+        "syllableText": "На ще-ках две я-моч-ки?",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "– Отчего у кошки",
+        "syllableText": "– От-че-го у кош-ки",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Вместо ручек ножки?",
+        "syllableText": "Вме-сто ру-чек нож-ки?",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "– Отчего шоколадки",
+        "syllableText": "– От-че-го шо-ко-лад-ки",
+        "breakBefore": false
+      },
+      {
+        "id": "l6",
+        "text": "Не растут на кроватке?",
+        "syllableText": "Не ра-стут на кро-ват-ке?",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "– Отчего у няни",
+        "syllableText": "– От-че-го у ня-ни",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Волоса в сметане?",
+        "syllableText": "Во-ло-са в сме-та-не?",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "– Отчего у птичек",
+        "syllableText": "– От-че-го у пти-чек",
+        "breakBefore": false
+      },
+      {
+        "id": "l10",
+        "text": "Нет рукавичек?",
+        "syllableText": "Нет ру-ка-ви-чек?",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "– Отчего лягушки",
+        "syllableText": "– От-че-го ля-гуш-ки",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "Спят без подушки?…",
+        "syllableText": "Спят без по-душ-ки?…",
+        "breakBefore": false
+      },
+      {
+        "id": "l13",
+        "text": "– Оттого, что у моего сыночка",
+        "syllableText": "– От-то-го, что у мо-е-го сы-ноч-ка",
+        "breakBefore": true
+      },
+      {
+        "id": "l14",
+        "text": "Рот без замочка.",
+        "syllableText": "Рот без за-моч-ка.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://ru.wikisource.org/wiki/Приставалка_(Саша_Чёрный)",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_09",
+    "kind": "poem",
+    "title": {
+      "ru": "На коньках (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_09.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Мчусь, как ветер на коньках",
+        "syllableText": "Мчусь, как ве-тер на конь-ках",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Вдоль лесной опушки…",
+        "syllableText": "Вдоль лес-ной о-пуш-ки…",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Рукавицы на руках,",
+        "syllableText": "Ру-ка-ви-цы на ру-ках,",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Шапка на макушке…",
+        "syllableText": "Шап-ка на ма-куш-ке…",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://ru.wikisource.org/wiki/На_коньках_(Саша_Чёрный)",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_11",
+    "kind": "poem",
+    "title": {
+      "ru": "Кто? (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_11.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Сам вчера я видел чудо,",
+        "syllableText": "Сам вче-ра я ви-дел чу-до,",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Как мышонок влез на блюдо",
+        "syllableText": "Как мы-шо-нок влез на блю-до",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "И у носа спящей кошки",
+        "syllableText": "И у но-са спя-щей кош-ки",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Не спеша поел все крошки.",
+        "syllableText": "Не спе-ша по-ел все крош-ки.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://dslov.ru/txt/pe320/t320_18.htm",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_12",
+    "kind": "poem",
+    "title": {
+      "ru": "Про пчёл (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_12.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Есть в саду пчелиный домик —",
+        "syllableText": "Есть в са-ду пче-ли-ный до-мик —",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Ульем все его зовут.",
+        "syllableText": "Уль-ем все е-го зо-вут.",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "— Кто живет в нем? Сладкий гномик?",
+        "syllableText": "— Кто жи-вет в нем? Слад-кий гно-мик?",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "— Пчелы, милый, в нем живут.",
+        "syllableText": "— Пче-лы, ми-лый, в нем жи-вут.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://www.culture.ru/poems/43243/pro-pchel",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_14",
+    "kind": "poem",
+    "title": {
+      "ru": "Песня мухи (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_14.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Зу-зу-зу —",
+        "syllableText": "Зу-зу-зу —",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Пол внизу…",
+        "syllableText": "Пол вни-зу…",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Я ползу по потолку",
+        "syllableText": "Я пол-зу по по-тол-ку",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "В гости к черному крючку…",
+        "syllableText": "В го-сти к чер-но-му крюч-ку…",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Зы, как жарко, зу-зу-зу,",
+        "syllableText": "Зы, как жар-ко, зу-зу-зу,",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Ах, как чешется в глазу!",
+        "syllableText": "Ах, как че-ше-тся в гла-зу!",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "На клеенке на столе",
+        "syllableText": "На кле-ен-ке на сто-ле",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Капля сладкого желе…",
+        "syllableText": "Ка-пля слад-ко-го же-ле…",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://www.culture.ru/poems/43257/pesnya-mukhi",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_15",
+    "kind": "poem",
+    "title": {
+      "ru": "Скрут"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_15.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "— Кто живет под потолком?",
+        "syllableText": "— Кто жи-вет под по-тол-ком?",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "— Гном.",
+        "syllableText": "— Гном.",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "— У него есть борода?",
+        "syllableText": "— У не-го есть бо-ро-да?",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "— Да.",
+        "syllableText": "— Да.",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "— И манишка, и жилет?",
+        "syllableText": "— И ма-ниш-ка, и жи-лет?",
+        "breakBefore": false
+      },
+      {
+        "id": "l6",
+        "text": "— Нет…",
+        "syllableText": "— Нет…",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "— Как встает он по утрам?",
+        "syllableText": "— Как вста-ет он по у-трам?",
+        "breakBefore": true
+      },
+      {
+        "id": "l8",
+        "text": "— Сам.",
+        "syllableText": "— Сам.",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "— Кто с ним утром кофе пьет?",
+        "syllableText": "— Кто с ним у-тром ко-фе пьет?",
+        "breakBefore": false
+      },
+      {
+        "id": "l10",
+        "text": "— Кот.",
+        "syllableText": "— Кот.",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "— И давно он там живет?",
+        "syllableText": "— И дав-но он там жи-вет?",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "— Год.",
+        "syllableText": "— Год.",
+        "breakBefore": false
+      },
+      {
+        "id": "l13",
+        "text": "— Кто с ним бегает вдоль крыш?",
+        "syllableText": "— Кто с ним бе-га-ет вдоль крыш?",
+        "breakBefore": true
+      },
+      {
+        "id": "l14",
+        "text": "— Мышь.",
+        "syllableText": "— Мышь.",
+        "breakBefore": false
+      },
+      {
+        "id": "l15",
+        "text": "— Ну, а как его зовут?",
+        "syllableText": "— Ну, а как е-го зо-вут?",
+        "breakBefore": false
+      },
+      {
+        "id": "l16",
+        "text": "— Скрут.",
+        "syllableText": "— Скрут.",
+        "breakBefore": false
+      },
+      {
+        "id": "l17",
+        "text": "— Он капризничает, да?",
+        "syllableText": "— Он кап-риз-ни-ча-ет, да?",
+        "breakBefore": false
+      },
+      {
+        "id": "l18",
+        "text": "— Ни-ког-да!..",
+        "syllableText": "— Ни-ког-да!..",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://ru.wikisource.org/wiki/Скрут_(Саша_Чёрный)",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_16",
+    "kind": "poem",
+    "title": {
+      "ru": "Чижик (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_16.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "«Чижик, Чижик, где ты был?»",
+        "syllableText": "«Чи-жик, Чи-жик, где ты был?»",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "У Катюши кофе пил,",
+        "syllableText": "У Ка-тю-ши ко-фе пил,",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "С булкой, с маслом, с молоком",
+        "syllableText": "С бул-кой, с ма-слом, с мо-ло-ком",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "И с копченым языком.",
+        "syllableText": "И с коп-че-ным я-зы-ком.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://www.culture.ru/poems/43210/chizhik",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_17",
+    "kind": "poem",
+    "title": {
+      "ru": "На берегу (отрывок)"
+    },
+    "author": {
+      "ru": "Алексей Плещеев"
+    },
+    "level": 1,
+    "image": "media/verse_17.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Домик над рекою,",
+        "syllableText": "До-мик над ре-ко-ю,",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "В окнах огонёк,",
+        "syllableText": "В ок-нах о-го-нёк,",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Светлой полосою",
+        "syllableText": "Свет-лой по-ло-со-ю",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "На воду он лёг.",
+        "syllableText": "На во-ду он лёг.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Алексей Плещеев (1825–1893)",
+    "source": "https://www.culture.ru/poems/7765/na-beregu",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_18",
+    "kind": "poem",
+    "title": {
+      "ru": "Зайчик (отрывок)"
+    },
+    "author": {
+      "ru": "Александр Блок"
+    },
+    "level": 1,
+    "image": "media/verse_18.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Бедный зайчик прыгает",
+        "syllableText": "Бед-ный зай-чик пры-га-ет",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Возле мокрых сосен,",
+        "syllableText": "Во-зле мо-крых со-сен,",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Страшно в лапы волку",
+        "syllableText": "Страш-но в ла-пы вол-ку",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Серому попасть…",
+        "syllableText": "Се-ро-му по-пасть…",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Думает о лете,",
+        "syllableText": "Ду-ма-ет о ле-те,",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Прижимает уши,",
+        "syllableText": "При-жи-ма-ет у-ши,",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "На небо косится –",
+        "syllableText": "На не-бо ко-си-тся –",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Неба не видать…",
+        "syllableText": "Не-ба не ви-дать…",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "Только б потеплее,",
+        "syllableText": "Толь-ко б по-те-пле-е,",
+        "breakBefore": true
+      },
+      {
+        "id": "l10",
+        "text": "Только бы посуше…",
+        "syllableText": "Толь-ко бы по-су-ше…",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "Очень неприятно",
+        "syllableText": "О-чень неп-ри-ят-но",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "По воде ступать!",
+        "syllableText": "По во-де сту-пать!",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Александр Блок (1880–1921)",
+    "source": "https://www.culture.ru/poems/296/zaichik",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_19",
+    "kind": "poem",
+    "title": {
+      "ru": "Перед сном (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 2,
+    "image": "media/verse_19.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Каждый вечер перед сном",
+        "syllableText": "Каж-дый ве-чер пе-ред сном",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Прячу голову в подушку:",
+        "syllableText": "Пря-чу го-ло-ву в по-душ-ку:",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Из подушки лезет гном",
+        "syllableText": "Из по-душ-ки ле-зет гном",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "И везет на тачке хрюшку,",
+        "syllableText": "И ве-зет на тач-ке хрюш-ку,",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "А за хрюшкою дракон,",
+        "syllableText": "А за хрюш-ко-ю дра-кон,",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Длинный, словно макарона…",
+        "syllableText": "Длин-ный, слов-но ма-ка-ро-на…",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "За драконом — красный слон,",
+        "syllableText": "За дра-ко-ном — крас-ный слон,",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "На слоне сидит ворона,",
+        "syllableText": "На сло-не си-дит во-ро-на,",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "На вороне — стрекоза,",
+        "syllableText": "На во-ро-не — стре-ко-за,",
+        "breakBefore": true
+      },
+      {
+        "id": "l10",
+        "text": "На стрекозке — тетя Даша…",
+        "syllableText": "На стре-коз-ке — те-тя Да-ша…",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "Чуть прижму рукой глаза —",
+        "syllableText": "Чуть приж-му ру-кой гла-за —",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "И сейчас же все запляшут!",
+        "syllableText": "И сей-час же все за-пля-шут!",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://ru.wikisource.org/wiki/Перед_сном_(Саша_Чёрный)",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_20",
+    "kind": "poem",
+    "title": {
+      "ru": "Травка зеленеет (отрывок)"
+    },
+    "author": {
+      "ru": "Алексей Плещеев"
+    },
+    "level": 2,
+    "image": "media/verse_20.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Травка зеленеет,",
+        "syllableText": "Трав-ка зе-ле-не-ет,",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Солнышко блестит,",
+        "syllableText": "Сол-ныш-ко бле-стит,",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Ласточка с весною",
+        "syllableText": "Ла-сточ-ка с вес-но-ю",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "В сени к нам летит.",
+        "syllableText": "В се-ни к нам ле-тит.",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "С нею солнце краше",
+        "syllableText": "С не-ю сол-нце кра-ше",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "И весна милей…",
+        "syllableText": "И вес-на ми-лей…",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "Прощебечь с дороги",
+        "syllableText": "Про-ще-бечь с до-ро-ги",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Нам привет скорей.",
+        "syllableText": "Нам при-вет ско-рей.",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "Дам тебе я зёрен,",
+        "syllableText": "Дам те-бе я зё-рен,",
+        "breakBefore": true
+      },
+      {
+        "id": "l10",
+        "text": "А ты песню спой,",
+        "syllableText": "А ты пес-ню спой,",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "Что из стран далёких",
+        "syllableText": "Что из стран да-лё-ких",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "Принесла с собой.",
+        "syllableText": "При-не-сла с со-бой.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Алексей Плещеев (1825–1893)",
+    "source": "https://www.plus.ac.at/wp-content/uploads/2024/03/Endversion_Lyrikreader_klein.pdf#page=43",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_21",
+    "kind": "poem",
+    "title": {
+      "ru": "Детство (отрывок)"
+    },
+    "author": {
+      "ru": "Иван Суриков"
+    },
+    "level": 1,
+    "image": "media/verse_21.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Вот моя деревня;",
+        "syllableText": "Вот мо-я де-рев-ня;",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Вот мой дом родной;",
+        "syllableText": "Вот мой дом род-ной;",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Вот качусь я в санках",
+        "syllableText": "Вот ка-чусь я в сан-ках",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "По горе крутой;",
+        "syllableText": "По го-ре кру-той;",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Вот свернули санки,",
+        "syllableText": "Вот свер-ну-ли сан-ки,",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "И я на бок – хлоп!",
+        "syllableText": "И я на бок – хлоп!",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "Кубарем качуся",
+        "syllableText": "Ку-ба-рем ка-чу-ся",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Под гору, в сугроб.",
+        "syllableText": "Под го-ру, в су-гроб.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Иван Суриков (1841–1880)",
+    "source": "https://ru.wikisource.org/wiki/Детство_(Суриков)",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_22",
+    "kind": "poem",
+    "title": {
+      "ru": "Внучка (отрывок)"
+    },
+    "author": {
+      "ru": "Алексей Плещеев"
+    },
+    "level": 1,
+    "image": "media/verse_22.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Бабушка, ты тоже",
+        "syllableText": "Ба-буш-ка, ты то-же",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Маленькой была?",
+        "syllableText": "Ма-лень-кой бы-ла?",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "И любила бегать,",
+        "syllableText": "И лю-би-ла бе-гать,",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "И цветы рвала?",
+        "syllableText": "И цве-ты рва-ла?",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "И играла в куклы",
+        "syllableText": "И и-гра-ла в кук-лы",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Ты, бабуся, да?",
+        "syllableText": "Ты, ба-бу-ся, да?",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "Цвет волос какой был",
+        "syllableText": "Цвет во-лос ка-кой был",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "У тебя тогда?",
+        "syllableText": "У те-бя тог-да?",
+        "breakBefore": false
+      },
+      {
+        "id": "l9",
+        "text": "Значит, буду так же",
+        "syllableText": "Зна-чит, бу-ду так же",
+        "breakBefore": true
+      },
+      {
+        "id": "l10",
+        "text": "Бабушкой и я, —",
+        "syllableText": "Ба-буш-кой и я, —",
+        "breakBefore": false
+      },
+      {
+        "id": "l11",
+        "text": "Разве оставаться",
+        "syllableText": "Раз-ве о-ста-вать-ся",
+        "breakBefore": false
+      },
+      {
+        "id": "l12",
+        "text": "Маленькой нельзя?",
+        "syllableText": "Ма-лень-кой нель-зя?",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Алексей Плещеев (1825–1893)",
+    "source": "https://www.culture.ru/poems/7717/vnuchka",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_23",
+    "kind": "poem",
+    "title": {
+      "ru": "Уговор (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_23.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Ёж забрался в дом из леса!",
+        "syllableText": "Ёж за-брал-ся в дом из ле-са!",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Утром мы его нашли –",
+        "syllableText": "У-тром мы е-го на-шли –",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Он сидел в углу за печкой",
+        "syllableText": "Он си-дел в у-глу за печ-кой",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "И чихал в густой пыли.",
+        "syllableText": "И чи-хал в гу-стой пы-ли.",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Подошли мы – он свернулся.",
+        "syllableText": "По-до-шли мы – он свер-нул-ся.",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Ишь как иглами оброс.",
+        "syllableText": "Ишь как и-гла-ми о-брос.",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "Через пять минут очнулся,",
+        "syllableText": "Че-рез пять ми-нут оч-нул-ся,",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Лапки высунул и нос.",
+        "syllableText": "Лап-ки вы-су-нул и нос.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://ru.wikisource.org/wiki/Уговор_(Саша_Чёрный)",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_24",
+    "kind": "poem",
+    "title": {
+      "ru": "Зелёные стихи (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_24.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Зеленеют все опушки,",
+        "syllableText": "Зе-ле-не-ют все о-пуш-ки,",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Зеленеет пруд.",
+        "syllableText": "Зе-ле-не-ет пруд.",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "А зелёные лягушки",
+        "syllableText": "А зе-лё-ны-е ля-гуш-ки",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Песенку поют.",
+        "syllableText": "Пе-сен-ку по-ют.",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Ёлка – сноп зелёных свечек,",
+        "syllableText": "Ёл-ка – сноп зе-лё-ных све-чек,",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Мох – зелёный пол.",
+        "syllableText": "Мох – зе-лё-ный пол.",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "И зелёненький кузнечик",
+        "syllableText": "И зе-лё-нень-кий куз-не-чик",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Песенку завёл...",
+        "syllableText": "Пе-сен-ку за-вёл...",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://www.culture.ru/poems/43105/zelenye-stikhi",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_26",
+    "kind": "poem",
+    "title": {
+      "ru": "Колыбельная для маленького брата (отрывок)"
+    },
+    "author": {
+      "ru": "Саша Чёрный"
+    },
+    "level": 1,
+    "image": "media/verse_26.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Баю-бай! Васик-бай!",
+        "syllableText": "Ба-ю-бай! Ва-сик-бай!",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Ты, собачка, не лай!",
+        "syllableText": "Ты, со-бач-ка, не лай!",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Ты, бычок, не мычи!",
+        "syllableText": "Ты, бы-чок, не мы-чи!",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Ты медведь, не рычи!",
+        "syllableText": "Ты мед-ведь, не ры-чи!",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Волк, миленький, не вой,",
+        "syllableText": "Волк, ми-лень-кий, не вой,",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "Петушок, дружок, не пой!",
+        "syllableText": "Пе-ту-шок, дру-жок, не пой!",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "Все должны теперь молчать:",
+        "syllableText": "Все дол-жны те-перь мол-чать:",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Васик хочет спать...",
+        "syllableText": "Ва-сик хо-чет спать...",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Саша Чёрный (1880–1932)",
+    "source": "https://slova.org.ru/chernyy/pesenki/",
+    "collection": "verse"
+  },
+  {
+    "id": "verse_29",
+    "kind": "poem",
+    "title": {
+      "ru": "Чудная картина"
+    },
+    "author": {
+      "ru": "Афанасий Фет"
+    },
+    "level": 2,
+    "image": "media/verse_29.webp",
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Чудная картина,",
+        "syllableText": "Чуд-на-я кар-ти-на,",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Как ты мне родна:",
+        "syllableText": "Как ты мне род-на:",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Белая равнина,",
+        "syllableText": "Бе-ла-я рав-ни-на,",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Полная луна,",
+        "syllableText": "Пол-на-я лу-на,",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Свет небес высоких,",
+        "syllableText": "Свет не-бес вы-со-ких,",
+        "breakBefore": true
+      },
+      {
+        "id": "l6",
+        "text": "И блестящий снег,",
+        "syllableText": "И бле-стя-щий снег,",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "И саней далёких",
+        "syllableText": "И са-ней да-лё-ких",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "Одинокий бег.",
+        "syllableText": "О-ди-но-кий бег.",
+        "breakBefore": false
+      }
+    ],
+    "sourceAuthor": "Афанасий Фет (1820–1892)",
+    "source": "https://rvb.ru/19vek/fet/bp/text/126.html",
+    "collection": "verse"
+  }
+]

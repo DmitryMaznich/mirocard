@@ -1,3 +1,5 @@
+import Verses from "./Verses";
+import VersePicture from "./VersePicture";
 import AgreementPractice from "./AgreementPractice";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Fragment } from "react";
 import { useAppStore } from "@/core/store";
@@ -1794,6 +1796,7 @@ const TASK_RENDERERS = {
 };
 
 export default function ReadingRenderer({ sessionStatus, interactionDisabled, task, topicId, sessionParams, soundEnabled, playFeedback, playTopicFile, onMistake, onCorrect, onIncorrect, onAdvance, onPrevious, onStoryForm, onQualityAnswer, onClose, onCardShown, onTap }) {
+  if (task?.type === "verses") return <Verses initialIndex={task.verseIndex} Picture={VersePicture} onFinish={onAdvance}/>;
   if (task?.type === "story_forms") {
     if (task.card.practice === "agreement") {
       return <AgreementPractice key={task.card.id} {...{ task, topicId, sessionParams, sessionStatus, interactionDisabled,

@@ -1,3 +1,5 @@
+import { VerseShelf } from "@/topics/renderers/reading/Verses";
+import VersePicture from "@/topics/renderers/reading/VersePicture";
 import { ProductsKitchenPreview } from "@/topics/renderers/products/ProductsTask";
 import { isKitchenMode, productLanguage } from "@/topics/renderers/products/modes";
 import { WardrobePreview } from "@/topics/renderers/clothes_sort/WardrobeBoard";
@@ -2140,7 +2142,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
     setShowPinGate(true);
   }
 
-  function launchSession() {
+  function launchSession(verseIndex) {
     setShowPinGate(false);
     markSessionStart();
 
@@ -2149,7 +2151,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
     // matches on identity and would otherwise silently resurrect the old task list and
     // old answersPerStar/strictStars. An unchanged round-trip (just opened Настройки
     // and left) must still resume normally, so only clear when settings really differ.
-    const launchParams = drawingCard ? { ...params, drawingCardId: drawingCard.id } : params;
+    const launchParams = mode.type === "verses" ? {verseIndex} : drawingCard ? { ...params, drawingCardId: drawingCard.id } : params;
     const baseline = {
       params: drawingCard ? { ...getInitialParams(), drawingCardId: readModeParams(link.params, mode).drawingCardId } : getInitialParams(),
       videoRewardEnabled: hideVideoReward ? false : (link.videoRewardEnabled ?? true),
@@ -2859,6 +2861,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   // a mode that moved to another topic (the checks → «Листы по математике»); here, after every hook
   if (mode?.type === "topic_link") return <TopicLinkScreen mode={mode} onBack={() => setScreen("modes")} />;
 
+  if (isShortStories && mode?.type === "verses") return <VerseShelf Picture={VersePicture} onBack={() => setScreen("modes")} onPick={launchSession}/>;
   if (isShortStories && mode?.type === "story_forms" && mode.params?.formsAnswer) {
     return <>
       <FormsSetup definitions={mode.params} params={params} setParams={setParams}
