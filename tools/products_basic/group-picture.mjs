@@ -32,5 +32,5 @@ export async function groupPicture(image, layout) {
   const all = await sharp({ create: { width: SIDE * 1.5, height: SIDE * 1.5, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite(layers).png().toBuffer();
   const tight = await sharp(all).trim().png().toBuffer();
-  return sharp(tight).resize(SIDE, SIDE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 84 }).toBuffer();
+  return sharp(tight).resize(SIDE, SIDE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 78, alphaQuality: 85, effort: 6 }).toBuffer();
 }

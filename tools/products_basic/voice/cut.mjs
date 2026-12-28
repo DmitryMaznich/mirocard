@@ -43,7 +43,7 @@ for (const { file, texts } of JSON.parse(readFileSync(source, 'utf8'))) {
     const trim = `${edge(.05)},areverse,${edge(.18)},afade=t=in:d=0.06,areverse`;
     const volume = ffmpeg([...part, '-af', `${trim},volumedetect`, '-f', 'null', '-']);
     const gain = Math.min(-16 - Number(volume.match(/mean_volume: (-?[\d.]+)/)[1]), -1 - Number(volume.match(/max_volume: (-?[\d.]+)/)[1]));
-    execFileSync('ffmpeg', ['-y', '-v', 'error', ...part, '-af', `${trim},volume=${gain.toFixed(1)}dB`, '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '64k', target]);
+    execFileSync('ffmpeg', ['-y', '-v', 'error', ...part, '-af', `${trim},volume=${gain.toFixed(1)}dB`, '-ac', '1', '-ar', '32000', '-c:a', 'libmp3lame', '-b:a', '48k', target]);
     const seconds = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', target], { encoding: 'utf8' }));
     clips[text] = { file: name, seconds: Math.round(seconds * 100) / 100 };
   });
