@@ -1,4 +1,4 @@
-import { isProductsMode, PRODUCT_KITCHEN } from "@/topics/renderers/products/modes";
+import { isKitchenMode, isProductsMode } from "@/topics/renderers/products/modes";
 import { generateWardrobeTasks } from "@/topics/renderers/clothes_sort/engine";
 import { getWardrobeLocation } from "@/topics/renderers/clothes_sort/photos";
 import { CLOTHES_SORT, getSortVariant, wardrobePlacementDelay, withWardrobeCompletion } from "@/topics/renderers/clothes_sort/mode";
@@ -352,7 +352,7 @@ export function useSessionEngine() {
   const { sessionParams, selectedConceptIds } = resolveModeSelection(topicRecord, baseMode, link, isReading, activeTextId);
   const mode = withWardrobeCompletion(modeWithParamEvaluation(baseMode, sessionParams), sessionParams);
   const isWardrobe = Boolean(mode?.rewardOnCompletion) && mode.type === CLOTHES_SORT;
-  const isPlacementBoard = isWardrobe || mode?.type === PRODUCT_KITCHEN;
+  const isPlacementBoard = isWardrobe || isKitchenMode(mode?.type);
 
   const bookmarkKey = activeStudentId && activeTopicId === "reading_short_stories" && activeModeId === "read_stories"
     ? `microStories:last:${activeStudentId}` : null;
@@ -917,7 +917,7 @@ export function useSessionEngine() {
   useEffect(() => {
     if ((!isGridDrawingMode(mode?.type) && !isPlacementBoard) || sessionState?.status !== "answer_correct"
         || rewardPending || rewardPendingRef.current) return;
-    const delay = wardrobeZone ? wardrobePlacementDelay(wardrobeZone) : Math.max(mode?.type === PRODUCT_KITCHEN ? 550 : 650, answerHoldRef.current);
+    const delay = wardrobeZone ? wardrobePlacementDelay(wardrobeZone) : Math.max(isKitchenMode(mode?.type) ? 550 : 650, answerHoldRef.current);
     const timer = setTimeout(() => advanceCompletedCard(), delay);
     return () => clearTimeout(timer);
   }, [mode?.type, sessionState?.status, sessionState?.taskIndex, rewardPending, wardrobeZone, isPlacementBoard]);

@@ -109,3 +109,8 @@
 @media (prefers-reduced-motion: reduce) {
   .products-answer, .products-control { transition: none; }
 }
+
+/* «Назови»: the adult-rated layout of the flashcards (.ao-* in styles.css) with a food photo */
+.products-name .ao-visual .products-photo { width: min(84vw, 44svh); }
+.products-name .rating-btn[data-chosen=true] { opacity: 1; box-shadow: 0 0 0 3px currentColor; }
+@media (orientation: landscape) { .products-name .ao-visual .products-photo { width: min(100%, 72svh); } }

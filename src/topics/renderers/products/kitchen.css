@@ -49,6 +49,19 @@
 .pk-kept-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .pk-kept-item--raise { position: relative; z-index: 2; transform: translateY(-18%) scale(1.35); animation: pk-bob 1.4s ease-in-out infinite; }
 
+/* «Достань»: the standing foods are the answers */
+.pk-place--still { cursor: default; pointer-events: none; }
+.pk-kept-item--pick { flex: none; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .3s, opacity .2s; }
+.pk-kept-item--pick:disabled { cursor: default; }
+.pk-kept-item--pick:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; border-radius: 12px; }
+.pk-kept-item--pick[data-state=other] { opacity: .45; }
+.pk-kept-item--pick[data-state=taken] { opacity: 0; }
+.pk-word.pk-request { left: 82px; top: 12px; bottom: auto; translate: none; max-width: min(calc(100% - 94px), 46cqw); min-height: 56px; gap: 12px; padding: 4px 6px 4px 22px; border-radius: 28px; white-space: normal; box-shadow: 0 2px 10px #4a3b2030; }
+.pk-request .pk-sound { width: clamp(44px, 5cqw, 56px); }
+.pk-word.pk-request b { font-size: clamp(20px, 2.9cqw, 36px); }
+
+.pk-request b:only-child { padding-right: 16px; }
+
 /* What is still in the bag: tops stick out above the front panel, a little apart in height. */
 .pk-in-bag { position: absolute; pointer-events: none; display: flex; justify-content: center; align-items: flex-end; }
 .pk-in-bag .pk-kept-item { width: calc(370 * var(--kk)); margin: 0 calc(-45 * var(--kk)); translate: 0 calc(var(--lift) * var(--kk)); rotate: var(--tilt); }
@@ -117,5 +130,5 @@
 @media (hover: hover) { .pk-place:hover:enabled:not([data-state]) { border-color: #4a9b8f; } }
 @media (prefers-reduced-motion: reduce) {
   .pk-on-table, .pk-place[data-state=hint], .pk-kept-item--raise { animation: none; }
-  .pk-place, .pk-kept-item, .pk-on-table { transition: none; }
+  .pk-place, .pk-kept-item, .pk-kept-item--pick, .pk-on-table { transition: none; }
 }

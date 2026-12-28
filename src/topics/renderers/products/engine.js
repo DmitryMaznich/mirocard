@@ -1,5 +1,5 @@
 import { shuffle } from "@/shared/utils/shuffle";
-import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WORD, productLanguage, readingGroups, sortRules } from "./modes";
+import { PRODUCT_FETCH, PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_NAME, PRODUCT_SORT, PRODUCT_WORD, productLanguage, readingGroups, sortRules } from "./modes";
 
 // Kitchen ladder (docs/products-review-2026-12-03.md, «Продвинутая раскладка»): every step is its own
 // board, places never move. Step 1 — two places, step 2 — plus the freezer, step 3 — inside the fridge.
@@ -104,6 +104,54 @@ function kitchenTasks(cards, params, base) {
   }));
 }
 
+// «Достань»: the foods already stand in their places (cards marked `fetch` by the deck builder), the child finds the one
+// asked for. `shelf` foods of a place and, in the fridge, `loose` ones for the crisper; two boards in a lesson, `ask` foods from each.
+// Taken foods come back for the next request, so the choice never shrinks to the last one left.
+export const fetchSteps = {
+  1: { zones: ["fridge", "cupboard"], veiled: ["freezer"], shelf: { fridge: 2, cupboard: 2 }, ask: 4 },
+  2: { zones: ["fridge", "freezer", "cupboard"], shelf: { fridge: 2, freezer: 2, cupboard: 2 }, ask: 5 },
+  3: { zones: ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], shelf: { fridge: 2, freezer: 2, cupboard: 2, dark: 1, breadbox: 1, fruitBowl: 2 }, ask: 5 },
+};
+export const fetchStep = (params = {}) => fetchSteps[params.fetchStep] ? Number(params.fetchStep) : 1;
+
+// The request would fit both: the same word («горошек»), or one food is the other as well (ягоды — клубника).
+const ambiguousPairs = [["peasCan", "peasFrozen"], ["peasCan", "mix"], ["peasFrozen", "mix"], ["corn", "mix"],
+  ["berriesFrozen", "strawberry"], ["berriesFrozen", "raspberry"], ["salmon", "tuna"], ["salmon", "fishPatty"], ["tuna", "fishPatty"]];
+const clash = (a, b) => ambiguousPairs.some(pair => pair.includes(a) && pair.includes(b));
+
+function fetchTasks(cards, params, base) {
+  const step = fetchStep(params);
+  const { zones, veiled = [], shelf, ask } = fetchSteps[step];
+  const seen = new Set();
+  const asked = new Set();
+  const boards = [0, 1].map(() => {
+    const items = [];
+    const add = (zone, count, fits) => {
+      const options = shuffle(cards.filter(card => card.fetch && card.storage.place === zone && fits(card)));
+      // foods of the first board come last: a crate or a bread box has nothing else to show
+      options.sort((a, b) => seen.has(a.id) - seen.has(b.id));
+      for (const product of options) {
+        if (!count) break;
+        if (items.some(item => clash(item.product.id, product.id))) continue;
+        items.push({ product: forKitchen(product, base.language), zone });
+        count--;
+      }
+    };
+    for (const zone of zones) {
+      add(zone, shelf[zone], card => zone !== "fridge" || !isDrawerFood(card));
+      if (zone === "fridge") add(zone, 1, isDrawerFood);
+    }
+    items.forEach(({ product }) => seen.add(product.id));
+    // different places first, then whatever is left
+    const fresh = shuffle(items.filter(({ product }) => !asked.has(product.id)));
+    const first = shuffle(zones).flatMap(zone => fresh.find(item => item.zone === zone) ?? []);
+    const chosen = [...first, ...fresh.filter(item => !first.includes(item))].slice(0, ask);
+    chosen.forEach(({ product }) => asked.add(product.id));
+    return shuffle(chosen).map(({ product, zone }) => ({ ...base, step, scene: "kitchen", zones, veiled, items, product, zone, correct: product.id }));
+  });
+  return boards.flat();
+}
+
 const groupRules = {
   fruitVeg: ["fruit", "vegetable"],
   produce: ["fruit", "vegetable", "berry"],
@@ -169,6 +217,7 @@ function makeProductTasks(type, cards, params = {}) {
   const language = productLanguage(params);
   const base = { type, language, singleResponse: type !== PRODUCT_INTRO };
   if (type === PRODUCT_KITCHEN) return kitchenTasks(cards, params, base);
+  if (type === PRODUCT_FETCH) return fetchTasks(cards, params, base);
   if (type === PRODUCT_SORT) {
     // A hidden rule («Из чего сделано») may still stand in saved settings.
     const rule = Object.hasOwn(sortRules, params.productRule) ? params.productRule : "fruitVeg";
@@ -177,8 +226,9 @@ function makeProductTasks(type, cards, params = {}) {
       examples: categoryExamples(cards, trial, trials), product: chosenVariant(trial.product),
     }));
   }
-  const pool = vocabularySet(cards, params.productSet ?? "starter", type === PRODUCT_WORD);
+  const pool = vocabularySet(cards, params.productSet ?? "starter", type === PRODUCT_WORD || type === PRODUCT_NAME);
   if (type === PRODUCT_INTRO) return pool.flatMap(product => product.variants.map(variant => ({ ...base, product: { ...product, variant } })));
+  if (type === PRODUCT_NAME) return shuffle(pool.flatMap(product => product.variants.map(variant => ({ ...base, product: { ...product, variant } }))));
   const count = [2, 3, 4].includes(Number(params.productChoices)) ? Number(params.productChoices) : 2;
   return shuffle(pool.flatMap(product => product.variants.map(variant => {
     const target = { ...product, variant };

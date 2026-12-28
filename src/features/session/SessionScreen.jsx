@@ -1,5 +1,5 @@
 import ProductsTask from "@/topics/renderers/products/ProductsTask";
-import { isProductsMode, PRODUCT_KITCHEN, PRODUCT_SORT } from "@/topics/renderers/products/modes";
+import { isKitchenMode, isProductsMode, PRODUCT_SORT } from "@/topics/renderers/products/modes";
 import { CLOTHES_SORT, CLOTHES_TOPIC_ID } from "@/topics/renderers/clothes_sort/mode";
 import { effectiveRewardSettings } from "../../../shared/reward-policy.mjs";
 import { rewardText } from "@/features/rewards/rewardText.js";
@@ -336,7 +336,7 @@ export default function SessionScreen() {
   const gridDrawing = isGridDrawingMode(mode.type);
   const isClothesSort = mode.type === CLOTHES_SORT;
   const isProducts = isProductsMode(mode.type);
-  const isKitchen = mode.type === PRODUCT_KITCHEN;
+  const isKitchen = isKitchenMode(mode.type);
   const Renderer = isProducts ? ProductsTask : gridDrawing
     ? (mode.type === GRAPHIC_MATRIX_MODE ? GraphicMatrixTask : LineOperationsTask)
     : TopicRenderer;

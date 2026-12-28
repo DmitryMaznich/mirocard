@@ -31,3 +31,8 @@ Methodology, limitations and the redesign rationale: `docs/products-methodology.
 Kitchen words are plural for foods bought by the piece («Апельсины», `baseNames` in `voice/phrases.mjs`), and the kitchen shows
 three of them: `group-picture.mjs` builds `media/groups/<id>.webp` from the single picture (`variant.group`). `engine.js` uses it
 only in the kitchen and only for a language with recorded voice; other modes keep one piece and the singular word.
+
+Since deck 1.5.0 two more modes. `products_fetch` («Достань продукт», `KitchenFetch.jsx`): the foods stand in the kitchen, the
+child taps the one asked for. Only cards with `"fetch": true` in `topic.json` are used (recognisable without reading the package);
+their phrases come from `fetchPhrases`. Foods one request would fit twice never stand together (`ambiguousPairs` in `engine.js`).
+`products_name` («Назови продукт», `ProductName.jsx`): the adult asks and marks the answer.

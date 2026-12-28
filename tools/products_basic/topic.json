@@ -11,7 +11,7 @@
       "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
       "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
     },
-    "version": "1.4.0",
+    "version": "1.5.0",
     "minAppVersion": "1.1.287",
     "renderer": "flashcards",
     "customModesOnly": true,
@@ -51,7 +51,8 @@
       ],
       "storage": {
         "place": "fruitBowl"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "pear",
@@ -81,7 +82,8 @@
       ],
       "storage": {
         "place": "fruitBowl"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "banana",
@@ -111,7 +113,8 @@
       ],
       "storage": {
         "place": "fruitBowl"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "orange",
@@ -141,7 +144,8 @@
       ],
       "storage": {
         "place": "fruitBowl"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "mandarin",
@@ -201,7 +205,8 @@
       ],
       "storage": {
         "place": "fruitBowl"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "grape",
@@ -261,7 +266,8 @@
       ],
       "storage": {
         "place": "fruitBowl"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "plum",
@@ -291,7 +297,8 @@
       ],
       "storage": {
         "place": "fruitBowl"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "mango",
@@ -352,7 +359,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "drawer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "cucumber",
@@ -383,7 +391,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "drawer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "potato",
@@ -413,7 +422,8 @@
       ],
       "storage": {
         "place": "dark"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "tomato",
@@ -473,7 +483,8 @@
       ],
       "storage": {
         "place": "dark"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "beet",
@@ -504,7 +515,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "drawer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "zucchini",
@@ -566,7 +578,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "drawer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "cabbage",
@@ -597,7 +610,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "drawer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "broccoli",
@@ -628,7 +642,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "drawer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "strawberry",
@@ -659,7 +674,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "drawer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "raspberry",
@@ -690,7 +706,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "drawer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "blueberry",
@@ -985,7 +1002,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "door"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "kefir",
@@ -1088,7 +1106,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "door"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "butter",
@@ -1127,7 +1146,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "ready"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "cheese",
@@ -1159,7 +1179,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "ready"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "cream",
@@ -1237,7 +1258,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "ready"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "yogurtCup",
@@ -1348,7 +1370,8 @@
       ],
       "storage": {
         "place": "breadbox"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "rice",
@@ -1385,7 +1408,8 @@
       ],
       "storage": {
         "place": "cupboard"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "buckwheat",
@@ -1459,7 +1483,8 @@
       ],
       "storage": {
         "place": "cupboard"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "flour",
@@ -1533,7 +1558,8 @@
       ],
       "storage": {
         "place": "cupboard"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "beans",
@@ -1575,7 +1601,8 @@
       ],
       "storage": {
         "place": "cupboard"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "corn",
@@ -1617,7 +1644,8 @@
       ],
       "storage": {
         "place": "cupboard"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "peasCan",
@@ -1659,7 +1687,8 @@
       ],
       "storage": {
         "place": "cupboard"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "tuna",
@@ -1702,7 +1731,8 @@
       "storage": {
         "place": "cupboard"
       },
-      "origin": "fish"
+      "origin": "fish",
+      "fetch": true
     },
     {
       "id": "tomatoCan",
@@ -1744,7 +1774,8 @@
       ],
       "storage": {
         "place": "cupboard"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "peasFrozen",
@@ -1786,7 +1817,8 @@
       ],
       "storage": {
         "place": "freezer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "dumplings",
@@ -1828,7 +1860,8 @@
       ],
       "storage": {
         "place": "freezer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "berriesFrozen",
@@ -1870,7 +1903,8 @@
       ],
       "storage": {
         "place": "freezer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "mix",
@@ -1912,7 +1946,8 @@
       ],
       "storage": {
         "place": "freezer"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "cutletsFrozen",
@@ -1985,7 +2020,8 @@
       ],
       "storage": {
         "place": "fridge"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "beef",
@@ -2016,7 +2052,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "raw"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "patty",
@@ -2047,7 +2084,8 @@
       ],
       "storage": {
         "place": "fridge"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "sausage",
@@ -2079,7 +2117,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "ready"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "salmon",
@@ -2110,7 +2149,8 @@
       "storage": {
         "place": "fridge",
         "shelf": "raw"
-      }
+      },
+      "fetch": true
     },
     {
       "id": "fishPatty",
@@ -2141,7 +2181,8 @@
       ],
       "storage": {
         "place": "fridge"
-      }
+      },
+      "fetch": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { ProductsKitchenPreview } from "@/topics/renderers/products/ProductsTask";
-import { PRODUCT_KITCHEN, productLanguage } from "@/topics/renderers/products/modes";
+import { isKitchenMode, productLanguage } from "@/topics/renderers/products/modes";
 import { WardrobePreview } from "@/topics/renderers/clothes_sort/WardrobeBoard";
 import { CLOTHES_SORT, getSortVariant, isWardrobeVariant, wardrobeZoneIds } from "@/topics/renderers/clothes_sort/mode";
 import { loadTopicFileUrl } from '@/shared/hooks/useTopicFile';
@@ -2037,7 +2037,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
   // «Видео в конце занятия» (owner, 2026-11-04): on top of the series videos, a session that ends on
   // its own offers «Смотреть видео» on the summary when it was gone through to the end. Kept with the
   // mode's params (link.params), so it rides the existing sync and lands in the session's paramsSnapshot.
-  const isKitchen = mode?.type === PRODUCT_KITCHEN;
+  const isKitchen = isKitchenMode(mode?.type);
   const isWardrobe = mode?.type === CLOTHES_SORT && isWardrobeVariant(getSortVariant(params));
   const endsOnItsOwn = sessionEndsOnItsOwn(mode, topicRecord?.meta.renderer);
   const studentRewardSettings = effectiveRewardSettings(student?.rewardSettings);

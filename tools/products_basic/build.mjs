@@ -7,7 +7,7 @@ import JSZip from 'jszip';
 import sharp from 'sharp';
 import { cutBackground } from './cut-background.mjs';
 import { groupPicture, groups } from './group-picture.mjs';
-import { baseName, question, rules, where, zonesOf } from './voice/phrases.mjs';
+import { baseName, fetchPhrases, question, rules, where, zonesOf } from './voice/phrases.mjs';
 import { productsModes } from '../../src/topics/renderers/products/modes.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const source = JSON.parse(await readFile(path.join(root, 'tools/products_basic/topic.json'), 'utf8'));
@@ -40,7 +40,9 @@ for (const card of source.cards) {
     const answer = await clip(`${word} — ${where[zone]}.`);
     places[zone] = { answer: answer.file, seconds: answer.seconds, rule: (await clip(rules[zone])).file };
   }
-  card.voice = { ru: { word, name: (await clip(`${word}.`)).file, question: (await clip(question)).file, places } };
+  const fetch = fetchPhrases(card);
+  const spoken = fetch && Object.fromEntries(await Promise.all(Object.entries(fetch).map(async ([key, text]) => [key, { text: text.slice(0, -1), ...await clip(text) }])));
+  card.voice = { ru: { word, name: (await clip(`${word}.`)).file, question: (await clip(question)).file, places, ...spoken } };
 }
 zip.file('deck.json', JSON.stringify({ ...source, modes: productsModes }, null, 2), { date });
 // Scene art: the kitchen is one picture (art/kitchen-room.webp, 5056 × 3392, lossless source). The deck gets
@@ -58,6 +60,10 @@ zip.file('media/scenes/freezer-closed.webp', await webp(sharp(closed).resize({ w
 const iconPath = 'media/icons/products_kitchen.svg';
 const icon = await zip.file(iconPath).async('string');
 zip.file(iconPath, icon.replace(/#6740ac/gi, '#4a9b8f'), { date });
+const line = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#4a9b8f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+// an open fridge with an arrow out of it; a speech bubble with an apple
+zip.file('media/icons/products_fetch.svg', line('<rect x="3" y="2.5" width="11" height="19" rx="2"/><path d="M3 9h11M6 5v1M8.500 15h12m-3.5-3.5 3.5 3.5-3.5 3.5"/>'), { date });
+zip.file('media/icons/products_name.svg', line('<path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M12 8c-1.5-1.200-4-.6-4 2 0 2.300 1.700 4 2.700 4 .5 0 .8-.3 1.300-.3s.8.3 1.300.3c1 0 2.700-1.700 2.700-4 0-2.600-2.500-3.200-4-2Zm0 0c0-1 .5-1.800 1.300-2.200"/>'), { date });
 const destination = `public/decks/products_basic_v${source.meta.version}.zip`;
 await writeFile(path.join(root, destination), await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE', compressionOptions: { level: 6 } }));
 const catalogPath = path.join(root, 'public/decks/catalog.json');

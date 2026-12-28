@@ -35,12 +35,24 @@ export function zonesOf(card) {
   return [place, ...(shelf && (shelf !== 'drawer' || card.group === 'vegetable') ? [shelf] : [])];
 }
 
-// Every text once, in recording order: names, answers, rules, the question.
+// «Достань» (stage 3): the request names the food, the answer says where it stands. Asked are the cards with `fetch` in
+// topic.json: recognisable without reading the package. The request is in the accusative.
+const accusative = { salmon: 'рыбу', sausage: 'колбасу', corn: 'кукурузу', beet: 'свёклу', cabbage: 'капусту', strawberry: 'клубнику',
+  raspberry: 'малину', mix: 'овощную смесь' };
+const inside = { fridge: 'в холодильнике', freezer: 'в морозилке', cupboard: 'в шкафу', dark: 'в ящике', breadbox: 'в хлебнице', fruitBowl: 'в вазе' };
+export function fetchPhrases(card) {
+  if (!card.fetch) return null;
+  const word = baseName(card);
+  return { request: `Достань ${accusative[card.id] ?? word.toLowerCase()}.`, where: `${word} — ${inside[card.storage.place]}.` };
+}
+
+// Every text once, in recording order: names, answers, rules, the question; then «Достань».
 export function allTexts() {
   const kitchen = cards.filter(card => zonesOf(card).length);
   return [...new Set([
     ...kitchen.map(card => `${baseName(card)}.`),
     ...kitchen.flatMap(card => zonesOf(card).map(zone => `${baseName(card)} — ${where[zone]}.`)),
     ...Object.values(rules), question,
+    ...cards.flatMap(card => Object.values(fetchPhrases(card) ?? {})),
   ])];
 }
