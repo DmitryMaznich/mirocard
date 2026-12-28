@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { useState } from "react";
 import { useAdultVideoBonus } from "@/features/rewards/useAdultVideoBonus";
 import RewardVideoModal from "@/shared/components/RewardVideoModal";
+import { translateUi } from "@/shared/i18n/uiLanguage.js";
 import { StoryFrame } from "./StoryPictures";
 
 export function firstTry(group, id, correct) {
@@ -58,7 +59,7 @@ export function StoryResult({ review, title, frame, topicId, questions, count, t
           onClick={() => {
             if (error) setRetry(n => n + 1);
             else { setPlaying(true); start(); }
-          }}>{error ? "Повторить загрузку" : ready ? "Смотреть видео" : "Загрузка видео…"}</button>, target)}
+          }}>{translateUi(error ? "session.videoRetry" : ready ? "session.watchVideo" : "session.videoLoading")}</button>, target)}
       onDismiss={() => { setPlaying(false); setRetry(n => n + 1); }} />}
     {adult.modal}
   </>;
