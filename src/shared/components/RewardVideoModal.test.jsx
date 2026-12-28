@@ -370,3 +370,28 @@ describe("individual viewing duration", () => {
     useAppStore.setState({ students: [] });
   });
 });
+
+it("starts the earned story video in one click and consumes it only once on playback", async () => {
+  const { StoryResult } = await import("@/topics/renderers/reading/StoryResult");
+  const root = createTestRoot();
+  const review = { approved: true, bar: 80, student: { id: "s1", rewardVideos: ["https://youtu.be/aaaaaaaaaaa"] },
+    progress: { questions: { one: true }, forms: { 0: true } } };
+  function render() {
+    root.render(<StoryResult review={review} title="Книга" questions={[{ id: "one" }]} count={1} textId="book" />);
+  }
+  review.record = vi.fn((_, update) => { review.progress = update(review.progress); render(); });
+  await act(async () => render());
+  const button = container.querySelector(".msr-result button");
+  expect(button.textContent).toBe("Смотреть видео");
+  await act(async () => button.click());
+  expect(playerInstance.loadVideoById).toHaveBeenCalledWith("aaaaaaaaaaa");
+  expect(review.record).not.toHaveBeenCalled();
+  await setPlayerState(PLAYING);
+  await setPlayerState(PAUSED);
+  await setPlayerState(PLAYING);
+  expect(review.record).toHaveBeenCalledOnce();
+  await setPlayerState(0);
+  expect(container.querySelector(".msr-result strong").textContent).toBe("2 из 2");
+  expect(container.querySelector(".msr-result button")).toBeNull();
+  expect(container.querySelector(".video-reward-overlay")).toBeNull();
+}, 20000);

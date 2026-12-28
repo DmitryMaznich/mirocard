@@ -110,3 +110,15 @@ it("saves the standalone exercise settings and prize independently of the reader
     }) }),
   }));
 });
+
+it("requires adult approval before starting a story with a video reward", async () => {
+  useAppStore.setState({ activeModeId: "read_stories", students: [{ id: "kid", rewardVideos: ["video"] }] });
+  await act(async () => root.render(<ParamsScreen />));
+  const button = label => [...host.querySelectorAll("button")].find(b => b.textContent.trim() === label);
+  await act(async () => button("Вкл").click());
+  expect(button("80%").getAttribute("aria-pressed")).toBe("true");
+  await act(async () => button("Начать занятие").click());
+  expect(mocks.persist).not.toHaveBeenCalled();
+  expect(useAppStore.getState().screen).toBe("params");
+  expect(host.textContent).toContain("PIN");
+});

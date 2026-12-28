@@ -446,3 +446,15 @@
   .msr-controls.msr-complete { flex-wrap: wrap; }
   .msr-complete .msr-btn { width: 100%; order: -1; margin-bottom: 4px; }
 }
+
+.msr-result { display:flex; flex:1; min-height:0; overflow:auto; text-align:center; }
+.msr-result article { margin:auto; padding:16px; font-size:clamp(17px,3cqh,23px); }
+.msr-result .msr-frame { container-type:size; width:min(32cqh,55cqw,285px); aspect-ratio:1; margin:0 auto 2cqh; }
+.msr-result .msr-title { color:#28695e; margin:0 0 6px; text-align:center; }
+.msr-result strong { display:block; font-size:1.75em; color:#28695e; }
+.msr-result .msr-btn { margin:auto; }
+.msr-result small { display:block; }
+.msr-result-nav.msr-controls { display:flex; justify-content:space-between; }
+.msr-result-nav .msr-link, .msr-result .msr-pin { padding:12px 4px; background:none; border:none; font:inherit; color:#38695f; cursor:pointer; }
+.msr-result .msr-pin { font-size:15px; text-decoration:underline; text-underline-offset:4px; }
+.msr-result-nav button { white-space:normal; }

@@ -34,6 +34,7 @@ export function useAdultVideoBonus({ student, enabled }) {
         onSuccess={() => setPending(previous => ({ ...previous, stage: 'reward' }))} />
     : <RewardVideoModal rewardVideos={pending.student.rewardVideos} studentId={pending.student.id}
         settingsOverride={effectiveRewardSettings(pending.student.rewardSettings)} title={pending.title ?? 'Рисунок готов — молодец!'}
+        onPlaybackStart={pending.onPlaybackStart} showSeriesStars={pending.showSeriesStars}
         onDismiss={() => finish(true)} />
     : null;
   return { request, modal };

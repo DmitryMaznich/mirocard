@@ -2016,6 +2016,8 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
     }
     if (isShortStories && activeModeId === "read_stories" && mode?.params?.selectedMicroStories) {
       out.storyStage = "micro";
+      out.storyVideo = saved.storyVideo === true;
+      out.storyVideoBar = [70, 80, 90, 100].includes(saved.storyVideoBar) ? saved.storyVideoBar : 80;
     }
     return mode?.type === "number_path" ? normalizeNumberPathParams(out) : out;
   }
@@ -2124,6 +2126,10 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
     if (topicRecord?.languageContract && !availableContentLanguages(topicRecord, mode?.id).includes(topicLanguageForStudent(topicRecord))) return;
     if (isReading && !activeText) {
       setScreen("texts");
+      return;
+    }
+    if (isShortStoriesReadingMode && hasVideos && params.storyVideo) {
+      setShowPinGate(true);
       return;
     }
     const bypassPin = (mode?.type === "story_forms" && !hasVideos) || mode?.requirePin === false || mode?.type === "daily_sentences" || isPropis;
@@ -2874,11 +2880,14 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
 
   if (isShortStoriesReadingMode && mode?.params?.selectedMicroStories) {
     return <>
-      <MicroReadingSetup definition={mode.params.selectedMicroStories} params={params} setParams={setParams}
+      <MicroReadingSetup hasVideos={hasVideos} definition={mode.params.selectedMicroStories} params={params} setParams={setParams}
         onBack={() => setScreen(modeBackScreen)} onStart={openPinGate} disabled={isStartDisabled}>
         <BackArrowIcon />
       </MicroReadingSetup>
-      {showPinGate && <PinGateModal pinHash={adultPinHash} onSuccess={launchSession}
+      {showPinGate && <PinGateModal pinHash={adultPinHash} onSuccess={() => {
+        if (params.storyVideo && hasVideos) useAppStore.setState({ storyVideoApproval: activeStudentId });
+        launchSession();
+      }}
         onSetPin={handleSetPin} onCancel={() => setShowPinGate(false)} />}
     </>;
   }

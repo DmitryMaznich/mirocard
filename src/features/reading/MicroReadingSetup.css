@@ -36,3 +36,4 @@
 .forms-category select { display:block; width:100%; margin-top:9px; padding:14px; background:#f3f3ed; color:#215e54; font:800 17px Nunito,sans-serif; border:0; border-radius:14px; }
 .forms-setup fieldset { margin:0; }
 .forms-setup .video-prize-card { margin-top:22px; font-weight:600; }
+.micro-setup .pair:has(> :nth-child(4)) { grid-template-columns:repeat(4,1fr) }

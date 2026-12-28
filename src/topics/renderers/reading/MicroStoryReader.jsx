@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { StoryReviewContext } from "@/features/reading/StoryReviewContext";
+import { StoryResult, firstTry } from "./StoryResult";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAppStore } from "@/core/store";
 import { useSpeech } from "@/shared/hooks/useSpeech";
 import { getTopicTitle } from "@/shared/utils/format";
@@ -150,7 +152,19 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
   const questions = useMemo(() => task.storyQuestions ?? (topicRecord && text.sentenceLayout ? generateTasks({ type: "story_quiz" }, topicRecord, task.textId, {
     storyStage: "micro", selectedMicroStories: [task.textId],
   }).map(({ question, expectedAnswer }) => ({ ...question, expectedAnswer })) : []), [task.storyQuestions, task.textId, topicRecord, text.sentenceLayout]);
-  const forms = useForms({ task, active: view === "forms", muted: soundEnabled === false, record: onStoryForm });
+  const review = useContext(StoryReviewContext);
+  const record = update => review?.record(task.textId, update);
+  const forms = useForms({ task, active: view === "forms", muted: soundEnabled === false, record: attempt => {
+    onStoryForm?.(attempt);
+    if (finished) record(firstTry("forms", attempt.index, attempt.correct && !attempt.hints));
+  } });
+  const finalAnswer = Boolean(review && finished && view === "forms" && forms.last && forms.trial.solved);
+  useEffect(() => {
+    if (finalAnswer && forms.heard) {
+      review.record(task.textId, previous => previous.complete ? previous : { ...previous, complete: true });
+      setView("result");
+    }
+  }, [finalAnswer, forms.heard, review, task.textId]);
   const hasForms = Boolean(sentences && forms.items.length);
   const question = questions[questionIndex];
   const answered = answers.some((item) => item.id === question?.id);
@@ -214,9 +228,11 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
     choice.confirm((result) => {
       if (answerGate.current || answered || finished || !question || discussing) return;
       answerGate.current = true;
+      record(firstTry("questions", question.id, !assisted.current && result.attempts.length === 1));
       const answer = result.attempts.at(-1).answer;
       setAnswers((previous) => [...previous, { id: question.id, kind: question.kind, prompt: question.prompt, answer, assisted: assisted.current, ...result }]);
     }, () => {
+      record(firstTry("questions", question.id, false));
       setMisses((value) => value + 1);
     }, candidate);
   }
@@ -227,7 +243,7 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
 
   function completeQuestions() {
     setFinished(true);
-    if (hasForms) setView("forms");
+    if (hasForms) { forms.restart(); setView("forms"); }
   }
   function nextQuestion() {
     if (questionIndex === questions.length - 1) { completeQuestions(); return; }
@@ -308,10 +324,11 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
     : answered && <button type="button" className="msr-btn" onClick={nextQuestion}>
         {finalQuestion && hasForms ? "Окончания" : "Дальше"} {Icon.next}
       </button>);
+  const listening = finalAnswer && forms.playing;
   const bookNav = <footer className={"msr-controls" + (view === "forms" && forms.last && forms.trial.solved ? " msr-complete" : "")}>
-    <button type="button" className="msr-icon-btn" aria-label="Предыдущий рассказ" onClick={onPrevious} disabled={task.storyIndex === 0}>{Icon.back}</button>
+    <button type="button" className="msr-icon-btn" aria-label="Предыдущий рассказ" onClick={onPrevious} disabled={task.storyIndex === 0 || listening}>{Icon.back}</button>
     <span className="msr-count">{task.storyIndex + 1} / {task.storyCount ?? 1}</span>
-    <button type="button" className="msr-icon-btn" aria-label={isLastStory ? "Завершить" : "Следующий рассказ"} onClick={onAdvance}>{Icon.next}</button>
+    <button type="button" className="msr-icon-btn" aria-label={isLastStory ? "Завершить" : "Следующий рассказ"} onClick={onAdvance} disabled={listening}>{Icon.next}</button>
     <div className="msr-options">
       <details onBlur={event => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
@@ -342,7 +359,10 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
       {view === "read" && (hasForms || canSpeak()) && <button type="button" className={`msr-icon-btn${reading ? " is-on" : ""}`} aria-label={reading ? "Остановить чтение" : "Прочитать вслух"} onClick={readAloud}>{reading ? Icon.stop : Icon.speaker}</button>}
       {screenButton}
     </div>
-    {view === "forms" && forms.trial.solved && <button type="button" className="msr-btn" onClick={forms.last ? onAdvance : forms.next}>
+    {finalAnswer && !listening && <button type="button" className="msr-btn" onClick={forms.play}>
+      {forms.unavailable ? "Повторить" : "Послушать"}
+    </button>}
+    {!finalAnswer && view === "forms" && forms.trial.solved && <button type="button" className="msr-btn" onClick={forms.last ? onAdvance : forms.next}>
       {forms.last ? (isLastStory ? "Завершить" : "Следующий рассказ") : "Дальше"} {Icon.next}
     </button>}
     {view === "read" && questions.length > 0 && <button type="button" className="msr-btn" onClick={openQuestions}>
@@ -352,6 +372,12 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
       <button type="button" className="msr-btn" onClick={() => switchStage("forms")}>Окончания {Icon.next}</button>}
     {questionAction}
   </footer>;
+
+  if (view === "result") {
+    return <StoryResult review={review} title={getTopicTitle(text.title)} topicId={topicId}
+      frame={picturesVisible && sentences.at(-1)} textId={task.textId} questions={questions}
+      count={forms.items.length} next={isLastStory ? null : onAdvance} />;
+  }
 
   if (view === "forms" && hasForms) {
     return <div ref={bodyRef} className="session-body msr msr--read">
