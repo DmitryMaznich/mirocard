@@ -6,6 +6,16 @@
   display: flex; flex-direction: column; align-items: stretch; gap: 0; overflow: hidden; max-width: none;
   padding: 0 var(--app-safe-right, 0px) var(--app-safe-bottom, 0px) var(--app-safe-left, 0px);
 }
+/* Around the kitchen for the whole lesson (KitchenHost.jsx); under the reward video (200) and the dragged picture (1000). */
+.pk-host { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
+.pk-host--expanded { position: fixed; inset: 0; z-index: 90; background: #efe3d3; padding-top: var(--app-safe-top, 0px); box-sizing: border-box; }
+.pk-screen-button {
+  position: absolute; z-index: 7; right: calc(12px + var(--app-safe-right, 0px)); bottom: calc(12px + var(--app-safe-bottom, 0px));
+  display: grid; place-items: center; width: 52px; aspect-ratio: 1; padding: 0; border: 1px solid #cbd9ce; border-radius: 16px;
+  background: #fffdf8; color: #28675d; box-shadow: 0 2px 8px #4a3b2026; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.pk-screen-button svg { width: 26px; height: 26px; }
+.pk-screen-button:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
 .pk-room {
   position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; container-type: size;
   --k: min(calc(100cqw / var(--vw)), calc(100cqh / var(--vh)));
@@ -31,6 +41,7 @@
 }
 .pk-place:disabled { cursor: default; }
 .pk-place:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.pk-room--inviting .pk-place:not([data-state]) { border-style: solid; border-color: #3b82f6; background: rgba(239, 246, 255, .22); }
 .pk-place--preview { border-color: transparent; pointer-events: none; }
 .pk-place[data-state=over] { border-style: solid; border-color: #3b82f6; background: rgba(239, 246, 255, .4); box-shadow: 0 0 0 4px rgba(59, 130, 246, .35); }
 .pk-place[data-state=correct] { border-style: solid; border-color: #16a34a; background: rgba(220, 252, 231, .4); }
@@ -78,6 +89,10 @@
 .pk-on-table--cut, .pk-kept-item--cut { mix-blend-mode: normal; }
 .pk-on-table--cut .products-photo { background: none; }
 .pk-on-table--ghost { opacity: .25; }
+.pk-on-table--still { animation: none; }
+.pk-on-table--picked .products-photo { transform: translateY(-5%) scale(1.08); filter: drop-shadow(0 calc(30 * var(--kk)) calc(30 * var(--kk)) #4a3b2055); }
+.pk-on-table .products-photo { transition: transform .2s; }
+.pk-bag { position: absolute; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .pk-on-table--gone { opacity: 0; pointer-events: none; animation: none; }
 .pk-word {
   position: absolute; left: 50%; bottom: calc(100% + 30 * var(--kk)); translate: -50% 0; display: flex; align-items: center;

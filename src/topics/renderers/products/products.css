@@ -85,6 +85,7 @@
 
 .products-choice-label { display: block; font-size: clamp(14px, 1.8vw, 21px); padding: 8px 3px 4px; }
 .products-fly { position: fixed !important; z-index: 1000; width: 110px; pointer-events: none; margin: 0; transform: translate(-50%,-50%); border: 1px solid #d4dfd1; box-shadow: 0 6px 24px #283e2c26; }
+.products-fly--cut { background: none; border: 0; box-shadow: none; filter: drop-shadow(0 6px 10px #283e2c40); }
 @media (hover: hover) {
   .products-answer:hover:enabled:not([data-mark]), .products-control:hover:enabled { border-color: #4a9b8f; }
 }

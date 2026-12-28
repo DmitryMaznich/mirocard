@@ -4,6 +4,7 @@ import { PRODUCT_FETCH, PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_NA
 import { fetchStep, fetchSteps, isDrawerFood, kitchenStep, kitchenSteps } from "./engine";
 import Kitchen from "./Kitchen";
 import KitchenFetch from "./KitchenFetch";
+import KitchenHost from "./KitchenHost";
 import ProductName from "./ProductName";
 import { Icon, ProductPhoto } from "./parts";
 import "./products.css";
@@ -52,6 +53,9 @@ export function ProductsKitchenPreview({ params, language, topicId }) {
   return <Kitchen preview step={kitchenStep(params)} scene={board.scene} zones={board.zones} veiled={board.veiled} language={language} topicId={topicId} />;
 }
 
+// The flight to the shelf takes 480 ms; then the next purchase appears.
+const NEXT_OUT_MS = 650;
+
 function flyingCopy(node, left, top) {
   const photo = node.querySelector(".products-photo");
   const copy = photo?.cloneNode(true);
@@ -59,6 +63,7 @@ function flyingCopy(node, left, top) {
   const width = photo.getBoundingClientRect().width;
   if (width) copy.style.width = `${Math.min(Math.max(width * .6, 90), 140)}px`;
   copy.classList.add("products-fly");
+  if (node.classList.contains("pk-on-table--cut")) copy.classList.add("products-fly--cut");
   copy.setAttribute("aria-hidden", "true");
   copy.style.left = `${left}px`;
   copy.style.top = `${top}px`;
@@ -67,14 +72,17 @@ function flyingCopy(node, left, top) {
 }
 
 export default function ProductsTask(props) {
-  if (props.task.type === PRODUCT_FETCH) return <KitchenFetch {...props} />;
+  const { task } = props;
+  // No food is asked twice in a lesson, so the food is the key of its board.
+  if (task.type === PRODUCT_FETCH) return <KitchenHost language={task.language}>{() => <KitchenFetch key={task.product.id} {...props} />}</KitchenHost>;
+  if (task.type === PRODUCT_KITCHEN) return <KitchenHost language={task.language}>{handed => <Exercise key={task.product.id} {...props} {...handed} />}</KitchenHost>;
   if (props.task.type === PRODUCT_NAME) return <ProductName {...props} />;
   return <Exercise {...props} />;
 }
 
 function Exercise({
   task, topicId, sessionStatus, interactionDisabled, playTopicFile, playTopicFiles, soundEnabled, stopTopicAudio, playFeedback,
-  adultConfirmAdvance, tapToAdvance, onCorrect, onMistake, onAdvance, onPrevious, onFinishWardrobe,
+  adultConfirmAdvance, tapToAdvance, onCorrect, onMistake, onAdvance, onPrevious, onFinishWardrobe, shown, setShown, pointerRef,
 }) {
   const { product, language, type } = task;
   const text = key => productsText(words[key], language);
@@ -98,6 +106,12 @@ function Exercise({
   const [hintLevel, setHintLevel] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [returning, setReturning] = useState(false);
+  // Tapped, not dragged: the purchase is «in the hand», the places invite.
+  const [picked, setPicked] = useState(false);
+  // The next purchase comes out of the bag while the answer for this one is still being said (`shown`), so the table is
+  // never empty; taken at once, it ends the phrase and goes on with the same finger (`pointerRef`).
+  const [nextOut, setNextOut] = useState(false);
+  const [cameOut] = useState(shown === product.id);
   const submitted = useRef(false);
   const scene = useRef(null);
   const current = useRef(null);
@@ -135,6 +149,19 @@ function Exercise({
     drag.current?.copy?.remove();
     flight.current?.remove();
   }, [stopTopicAudio]);
+
+  const next = kitchen && answerStatus ? task.inBag?.[0] : null;
+  useEffect(() => {
+    if (!next) return undefined;
+    const timer = setTimeout(() => { setShown(next.id); setNextOut(true); }, NEXT_OUT_MS);
+    return () => clearTimeout(timer);
+  }, [next, setShown]);
+  useEffect(() => {
+    const pointer = pointerRef?.current;
+    if (!pointer) return;
+    pointerRef.current = null;
+    try { current.current.setPointerCapture(pointer.id); drag.current = pointer; } catch { /* already lifted */ }
+  }, [pointerRef]);
 
   const blocked = interactionDisabled || answerStatus || completed;
   const fallback = listening && (!soundEnabled || audioStatus === "unavailable");
@@ -218,6 +245,7 @@ function Exercise({
       return;
     }
     submitted.current = true;
+    setPicked(false);
     stopTopicAudio();
     if (kitchen) fly(zone, from);
     // The phrase «Рис — в шкаф» is the model to repeat, so it stands instead of the chime, after help as well.
@@ -226,6 +254,18 @@ function Exercise({
     if (answer) play(answer.answer).then(played => { if (played === false && !withHelp) playFeedback?.("correct"); });
     else if (!withHelp) playFeedback?.("correct");
     onCorrect(product.id, product.id, { assisted: withHelp, ...(answer ? { holdMs: Math.round(answer.seconds * 1000) + 700 } : {}), ...(sorting ? { autoAdvance: true, autoAdvanceDelayMs: 900 } : {}) });
+  }
+
+  // A tap on the purchase or on the bag: «this one, where to?» — the question again, the places light up.
+  function pickUp() {
+    if (blocked || submitted.current) return;
+    setPicked(true);
+    if (soundEnabled) play(promptFiles);
+  }
+  function takeNext(event) {
+    if (interactionDisabled || event.button !== 0 || !event.isPrimary) return;
+    pointerRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    onAdvance();
   }
 
   function startDrag(event) {
@@ -254,7 +294,8 @@ function Exercise({
     moving.copy?.remove();
     setHovering(null);
     setDragging(false);
-    if (!origin || event.type === "pointercancel") return;
+    if (event.type === "pointercancel") return;
+    if (!origin) { pickUp(); return; }
     const zone = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-zone]");
     if (zone && scene.current?.contains(zone)) choose(zone.dataset.zone, origin);
   }
@@ -275,11 +316,14 @@ function Exercise({
       data-used={hintLevel > 0} disabled={blocked || hintLevel >= maxHint}
       onClick={() => { setHintLevel(level => Math.min(level + 1, maxHint)); setAssisted(true); }}>
       <Icon name="hint" /></button>;
-    const onTable = !completed && <div ref={current} key={product.id}
-      className={`pk-on-table${product.variant.cut ? " pk-on-table--cut" : ""}${dragging || returning ? " pk-on-table--ghost" : ""}${answerStatus ? " pk-on-table--gone" : ""}`}
+    const onTable = !completed && (nextOut && next ? <div key={next.id} data-next={next.id}
+      className={`pk-on-table${next.variant.cut ? " pk-on-table--cut" : ""}`} onPointerDown={takeNext}>
+      <ProductPhoto product={next} topicId={topicId} language={language} />
+    </div> : <div ref={current} key={product.id}
+      className={`pk-on-table${product.variant.cut ? " pk-on-table--cut" : ""}${dragging || returning ? " pk-on-table--ghost" : ""}${answerStatus ? " pk-on-table--gone" : ""}${cameOut ? " pk-on-table--still" : ""}${picked ? " pk-on-table--picked" : ""}`}
       onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
       <ProductPhoto product={product} topicId={topicId} language={language} />
-    </div>;
+    </div>);
     const word = !completed && !answerStatus && <>
       <b>{voice?.word ?? productsText(product.packageName ?? product.names, language)}</b>
       <button type="button" className="pk-sound" aria-label={text("sound")} title={text("sound")} data-active={audioStatus === "playing"}
@@ -290,7 +334,7 @@ function Exercise({
       <Kitchen sceneRef={scene} step={task.step} scene={task.scene ?? (task.board === "shelves" ? "fridge" : "kitchen")} zones={task.zones} veiled={task.veiled ?? []} stored={stored} states={states}
         raiseId={hintLevel >= 1 && sample && !answerStatus ? sample.product.id : null} choose={choose} disabled={blocked}
         topicId={topicId} language={language} onTable={onTable} word={word} done={done} hint={hintButton}
-        inBag={task.inBag ?? []} />
+        inBag={(task.inBag ?? []).slice(nextOut ? 1 : 0)} onBag={completed ? null : pickUp} inviting={!blocked && (picked || dragging)} />
     </div>;
   }
 

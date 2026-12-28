@@ -56,6 +56,7 @@ const placeOf = (zone, step) => (step === "fetch" && FETCH_KITCHEN[zone]) || (st
 const TABLE_SPOT = b(1330, 1390, 700, 700);
 const IN_BAG = b(250, 740, 1130, 560);
 const IN_BAG_SHOWN = 4;
+const BAG = b(200, 700, 1130, 1580);
 const FREEZER_CLOSED = b(3294, 1996, 1762, 1077);
 // The part of the picture each step must show (the rest of the room shows around it when the screen allows).
 const VIEWS = {
@@ -131,16 +132,16 @@ function Turn({ language }) {
  * `word` its word and sound button above it, `done` what stands there at the end, `hint` the 💡 button.
  * Without `choose` it is a still picture (the settings preview). `veiled` places are not on the board:
  * for the freezer that means its door is closed. «Достань» (step "fetch"): `pick(product)` makes the standing foods buttons,
- * `request` is the phrase in the corner.
+ * `request` is the phrase in the corner. `onBag`: a tap on the bag; `inviting`: a purchase is in the hand, the places light up.
  */
 export default function Kitchen({
   scene = "kitchen", step, zones, veiled = [], stored = [], states = {}, raiseId, choose, disabled,
-  topicId, language, onTable = null, word = null, done = null, hint = null, preview = false, sceneRef, inBag = [], pick, foodStates, request = null,
+  topicId, language, onTable = null, word = null, done = null, hint = null, preview = false, sceneRef, inBag = [], pick, foodStates, request = null, onBag = null, inviting = false,
 }) {
   const view = VIEWS[step === "fetch" ? "fetch" : scene === "fridge" ? "fridge" : "room"];
   const style = { "--vx": view.x, "--vy": view.y, "--vw": view.w, "--vh": view.h };
   return <>
-    <div ref={sceneRef} className={`pk-room pk-room--${scene}${preview ? " pk-room--preview" : ""}`} style={style}>
+    <div ref={sceneRef} className={`pk-room pk-room--${scene}${preview ? " pk-room--preview" : ""}${inviting ? " pk-room--inviting" : ""}`} style={style}>
       <div className="pk-scene">
         <Art file="kitchen-room" topicId={topicId} className="pk-art" />
         {veiled.includes("freezer") && <Art file="freezer-closed" topicId={topicId} className="pk-art-part" style={box(FREEZER_CLOSED)} />}
@@ -148,6 +149,7 @@ export default function Kitchen({
           {inBag.slice(0, IN_BAG_SHOWN).map((product, index) => <Kept key={product.id} product={product} topicId={topicId} raise={false} lean={index} />)}
         </span>
         <Art file="bag-front" topicId={topicId} className="pk-art" />
+        {onBag && <span className="pk-bag" style={box(BAG)} onClick={onBag} />}
         {zones.map(zone =>
           <Place key={zone} zone={zone} step={step} items={stored.filter(item => item.zone === zone)} state={states[zone]}
             choose={choose} disabled={disabled} topicId={topicId} language={language} raiseId={raiseId} pick={pick} foodStates={foodStates} />)}

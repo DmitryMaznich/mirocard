@@ -374,7 +374,7 @@ export default function SessionScreen() {
   const tapToAdvanceOnBoard = currentTask?.type !== "story_forms" && !isNumberPath && !gridDrawing && !isWardrobe && !isProducts && (isCorrectFeedback || isAdvanceGateActive);
   const readingStories = currentTask?.text?.storyStage === "micro" && currentTask?.type === "read_text";
   const readingStyle = storyStyle ?? sessionParams?.textStyle ?? "normal";
-  const rendererTaskKey = readingStories ? sessionState.id : isProducts ? `${sessionState.id}:${taskIndex}`
+  const rendererTaskKey = readingStories || isKitchen ? sessionState.id : isProducts ? `${sessionState.id}:${taskIndex}`
     : isNumberPath ? `${taskIndex}:${currentTask.layoutIndex}`
     : keepsDictationCanvasOnMistake || keepsObserveSceneOnMistake || keepsComparisonProgressOnMistake || keepsReadingProgressOnMistake
       ? String(taskIndex)
