@@ -105,7 +105,35 @@ describe('products learning interaction', () => {
     expect(container.querySelector('[data-zone=cupboard]').dataset.state).toBe('correct');
     expect(container.querySelector('[data-zone=freezer]')).toBeNull();
   });
-  it('a mistake changes nothing on the board; the hint lifts the sample, then pulses the place', async () => {
+  it('answers every mistake: the name again, then the sample, then the place', async () => {
+    await mount(kitchenTask);
+    expect(props.playTopicFile).toHaveBeenCalledTimes(1);
+    click('Холодильник'); await act(async () => {});
+    expect(props.playTopicFile).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('.pk-kept-item--raise')).toBeNull();
+    click('Холодильник'); await act(async () => {});
+    expect(container.querySelector('.pk-kept-item--raise')).toBeTruthy();
+    expect(container.querySelector('[data-state=hint]')).toBeNull();
+    click('Холодильник'); await act(async () => {});
+    expect(container.querySelector('[data-state=hint]').dataset.zone).toBe('cupboard');
+    expect(props.onMistake).toHaveBeenCalledTimes(3);
+    click('Шкаф');
+    expect(props.onCorrect).toHaveBeenCalledWith('apple', 'apple', { assisted: true });
+  });
+  it('with sound and movement off the first mistake already lifts the sample', async () => {
+    await mount(kitchenTask, { soundEnabled: false });
+    click('Холодильник');
+    expect(container.querySelector('.pk-kept-item--raise')).toBeTruthy();
+  });
+  it('shows the answer after the second mistake in the choice modes, never reading the word aloud', async () => {
+    await mount({ ...find, type: PRODUCT_WORD });
+    click('Груша');
+    expect(container.querySelector('[data-mark=hint]')).toBeNull();
+    click('Груша');
+    expect(container.querySelector('[data-mark=hint]').textContent).toBe('Яблоко');
+    expect(props.playTopicFile).not.toHaveBeenCalled();
+  });
+  it('a mistake has no colour on the board; the hint lifts the sample, then pulses the place', async () => {
     await mount(kitchenTask);
     expect(container.querySelector('.pk-word b').textContent).toBe('Яблоко');
     click('Холодильник');

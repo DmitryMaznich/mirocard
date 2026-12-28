@@ -60,3 +60,26 @@ it("selects one hero's stories from the shelf and keeps [] for all", async () =>
   await act(async () => [...host.querySelectorAll('.mss-hero')][0].click());
   expect(host.querySelector('.mss-summary').textContent).toBe("Все 16 рассказов");
 });
+
+it("starts integrated reading with the chosen micro stories and reading options", async () => {
+  useAppStore.setState({ activeModeId: "read_stories" });
+  await act(async () => root.render(<ParamsScreen />));
+  const click = async selector => act(async () => host.querySelector(selector).click());
+  const dialog = host.querySelector("dialog");
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
+  expect(host.querySelector(".count").textContent).toBe("Все 16");
+  expect(host.querySelector(".mss-cover")).toBeNull();
+  await click(".pick");
+  await click(".bulk");
+  expect(host.querySelector("dialog .primary").disabled).toBe(true);
+  await click("dialog label:nth-child(4) input");
+  await click("dialog .primary");
+  await click("fieldset:first-child button:last-child");
+  await click("fieldset:nth-child(2) button:first-child");
+  await click("main .primary");
+  expect(mocks.persist).toHaveBeenCalledWith("kid", topic.meta.id, expect.objectContaining({
+    params: expect.objectContaining({ storyStage: "micro", selectedMicroStories: ["micro_ball"],
+      questionSet: "find", textStyle: "syllables" }),
+  }));
+});

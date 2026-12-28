@@ -65,14 +65,15 @@
 .products-answer:disabled { cursor: default; }
 .products-answer-check { position: absolute; right: 7px; top: 7px; width: 28px; height: 28px; display: grid; place-items: center; background: #16a34a; color: #fff; border-radius: 50%; }
 .products-answer-check svg { width: 21px; height: 21px; }
-.products-answer[data-mark=wrong] { border-color: #ef4444; }
+/* a mistake has no red (owner's rule): the tried answer is only a little quieter */
+.products-answer[data-mark=wrong] { border-color: #b9c4b8; background: #f4f3ec; }
+.products-answer[data-mark=wrong] .products-photo { background: none; }
 .products-answer[data-mark=correct] { border-color: #16a34a; border-style: solid; background: #f0fdf4; }
 .products-answer[data-mark=hint] { border-color: #4a9b8f; border-style: solid; outline: 3px solid #cce5dd; }
 .products-control:focus-visible, .products-answer:focus-visible, .products-listen:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
 .products-feedback { min-height: 26px; font-size: 15px; font-weight: 750; color: #637368; display: flex; justify-content: center; align-items: center; gap: 7px; text-align: center; }
 .products-feedback svg { width: 20px; height: 20px; }
 .products-feedback[data-state=correct] { color: #16a34a; }
-.products-feedback[data-state=retry] { color: #a63b32; }
 .products-challenge--picture .products-challenge-layout { grid-template-columns: 1fr; }
 .products-challenge--picture .products-options { max-width: 980px; }
 .products-challenge--picture .products-answers { grid-template-columns: repeat(var(--choices), minmax(0, 1fr)); }
@@ -85,7 +86,7 @@
 .products-choice-label { display: block; font-size: clamp(14px, 1.8vw, 21px); padding: 8px 3px 4px; }
 .products-fly { position: fixed !important; z-index: 1000; width: 110px; pointer-events: none; margin: 0; transform: translate(-50%,-50%); border: 1px solid #d4dfd1; box-shadow: 0 6px 24px #283e2c26; }
 @media (hover: hover) {
-  .products-answer:hover:enabled, .products-control:hover:enabled { border-color: #4a9b8f; }
+  .products-answer:hover:enabled:not([data-mark]), .products-control:hover:enabled { border-color: #4a9b8f; }
 }
 @media (max-width: 680px) and (orientation: portrait) {
   .session-body.products-stage { padding: 14px 12px; gap: 14px; }

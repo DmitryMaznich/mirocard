@@ -1,5 +1,5 @@
 import { shuffle } from "@/shared/utils/shuffle";
-import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WORD, productLanguage, readingGroups } from "./modes";
+import { PRODUCT_FIND, PRODUCT_INTRO, PRODUCT_KITCHEN, PRODUCT_SORT, PRODUCT_WORD, productLanguage, readingGroups, sortRules } from "./modes";
 
 // Kitchen ladder (docs/products-review-2026-12-03.md, «Продвинутая раскладка»): every step is its own
 // board, places never move. Step 1 — two places, step 2 — plus the freezer, step 3 — inside the fridge.
@@ -9,7 +9,9 @@ export const kitchenSteps = {
   3: { scene: "fridge", zones: ["door", "ready", "raw", "drawer"], perZone: 2 },
   // The whole kitchen: not every food goes into the fridge. The cupboard splits into a shelf for
   // grains and cans and a crate below for potatoes and onions; bread box and fruit bowl stand on the worktop.
-  4: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], perZone: 2, total: 10 },
+  // `sometimes`: places with one or two foods of their own. They are in every second basket only, otherwise
+  // bread and potatoes would come up in every single lesson and be learnt by heart.
+  4: { scene: "kitchen", zones: ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"], sometimes: ["dark", "breadbox"], most: { fruitBowl: 2 }, perZone: 3, total: 10 },
 };
 export const storageZones = Object.fromEntries(Object.entries(kitchenSteps).map(([step, { zones }]) => [step, zones]));
 
@@ -26,6 +28,8 @@ export function kitchenStep(params = {}) {
 function zoneOn(product, step) {
   const storage = product.storage;
   if (!storage || storage.ambiguous) return null;
+  // The drawer on step 3 is labelled «Овощи»: berries and herbs would contradict the label.
+  if (step === 3 && storage.shelf === "drawer" && product.group && product.group !== "vegetable") return null;
   const zone = step === 3 ? storage.place === "fridge" && storage.shelf : storage.place;
   return kitchenSteps[step].zones.includes(zone) ? zone : null;
 }
@@ -57,17 +61,29 @@ function kitchenTasks(cards, params, base) {
   // the first hint («look what is already there») has something to show.
   const seed = [];
   const basket = [];
+  const required = [];
   for (const [zone, options] of byZone) {
+    let mixed = shuffle(options);
+    // More than half of the fridge foods are vegetables, berries and herbs, while the cupboard holds only packages.
+    // One of them at most — or «loose goes into the fridge, packed into the cupboard» works as well as «cold».
+    if (zone === "fridge") {
+      const loose = mixed.find(item => isDrawerFood(item.product));
+      mixed = mixed.filter(item => item === loose || !isDrawerFood(item.product));
+    }
+    if (board.sometimes?.includes(zone) && Math.random() < .5) {
+      if (mixed.length) seed.push({ product: firstVariant(mixed[0].product), zone });
+      continue;
+    }
+    required.push(zone);
     // A place with a single food (bread → bread box) keeps it for the basket instead.
-    const mixed = shuffle(options);
     const rest = mixed.length > 1 ? mixed.slice(1) : mixed;
     if (mixed.length > 1) seed.push({ product: firstVariant(mixed[0].product), zone });
-    basket.push(...rest.slice(0, board.perZone).map(item => ({ ...item, zone })));
+    basket.push(...rest.slice(0, board.most?.[zone] ?? board.perZone).map(item => ({ ...item, zone })));
   }
   const total = board.total ?? basket.length;
   const chosen = shuffle(basket).slice(0, total);
-  // A trimmed basket must still visit every place at least once.
-  for (const zone of board.zones) {
+  // A trimmed basket must still visit every place it is meant to.
+  for (const zone of required) {
     if (chosen.some(item => item.zone === zone)) continue;
     const missing = basket.find(item => item.zone === zone);
     const crowded = board.zones.map(other => chosen.filter(item => item.zone === other)).sort((a, b) => b.length - a.length)[0];
@@ -90,15 +106,18 @@ const groupRules = {
 
 const originZones = ["milk", "meat", "fish"];
 const packZones = ["fresh", "frozen", "canned"];
-const packGroups = { vegetable: "fresh", berry: "fresh", frozen: "frozen", shelfCans: "canned" };
+const packGroups = { fruit: "fresh", vegetable: "fresh", berry: "fresh", greens: "fresh", frozen: "frozen", shelfCans: "canned" };
 
 function sortTrials(cards, rule) {
   const ordinaryZones = groupRules[rule];
   const zones = ordinaryZones ?? (rule === "origin" ? originZones : packZones);
-  return shuffle(cards.flatMap(product => {
+  const trials = shuffle(cards.flatMap(product => {
     const correct = ordinaryZones ? product.group : rule === "origin" ? product.origin : packGroups[product.group];
     return zones.includes(correct) ? [{ product, correct, zones }] : [];
   }));
+  // The same number from every group: with 16 fresh foods out of 26 «fresh» was the right answer by default.
+  const count = Math.min(...zones.map(zone => trials.filter(trial => trial.correct === zone).length));
+  return shuffle(zones.flatMap(zone => trials.filter(trial => trial.correct === zone).slice(0, count)));
 }
 
 const starterIds = ["apple", "banana", "cucumber", "bread", "cheese", "milk", "eggs"];
@@ -115,6 +134,10 @@ function vocabularySet(cards, set, reading) {
   return cards.filter(({ group }) => group === set);
 }
 
+// Pictures too alike to be told apart at a glance: never offered against each other.
+const lookalikes = [["orange", "mandarin"], ["cucumber", "zucchini"]];
+const alike = (a, b) => lookalikes.some(pair => pair.includes(a) && pair.includes(b));
+
 function chosenVariant(product) {
   const options = product.variants;
   return { ...product, variant: options[Math.floor(Math.random() * options.length)] };
@@ -126,9 +149,12 @@ const examples = {
   fresh: "tomato", frozen: "peasFrozen", canned: "peasCan",
 };
 
-function categoryExamples(cards, zones) {
+// The sample on a group's button is never the food being sorted — that would be matching two equal pictures.
+function categoryExamples(cards, { zones, correct, product: target }, trials) {
   return Object.fromEntries(zones.map(zone => {
-    const product = cards.find(card => card.id === examples[zone]);
+    const product = zone === correct && target.id === examples[zone]
+      ? trials.find(trial => trial.correct === zone && trial.product.id !== target.id)?.product
+      : cards.find(card => card.id === examples[zone]);
     return [zone, product ? { ...product, variant: product.variants[0] } : null];
   }));
 }
@@ -138,10 +164,11 @@ function makeProductTasks(type, cards, params = {}) {
   const base = { type, language, singleResponse: type !== PRODUCT_INTRO };
   if (type === PRODUCT_KITCHEN) return kitchenTasks(cards, params, base);
   if (type === PRODUCT_SORT) {
-    const rule = Object.hasOwn(groupRules, params.productRule) || ["origin", "pack"].includes(params.productRule) ? params.productRule : "fruitVeg";
-    return sortTrials(cards, rule).map(trial => ({
+    // A hidden rule («Из чего сделано») may still stand in saved settings.
+    const rule = Object.hasOwn(sortRules, params.productRule) ? params.productRule : "fruitVeg";
+    return sortTrials(cards, rule).map((trial, _index, trials) => ({
       ...base, ...trial, rule, support: params.productSupport !== "words",
-      examples: categoryExamples(cards, trial.zones), product: chosenVariant(trial.product),
+      examples: categoryExamples(cards, trial, trials), product: chosenVariant(trial.product),
     }));
   }
   const pool = vocabularySet(cards, params.productSet ?? "starter", type === PRODUCT_WORD);
@@ -149,7 +176,7 @@ function makeProductTasks(type, cards, params = {}) {
   const count = [2, 3, 4].includes(Number(params.productChoices)) ? Number(params.productChoices) : 2;
   return shuffle(pool.flatMap(product => product.variants.map(variant => {
     const target = { ...product, variant };
-    const distractors = shuffle(pool.filter(other => other.id !== product.id)).slice(0, count - 1).map(chosenVariant);
+    const distractors = shuffle(pool.filter(other => other.id !== product.id && !alike(other.id, product.id))).slice(0, count - 1).map(chosenVariant);
     return { ...base, product: target, correct: product.id, choices: shuffle([target, ...distractors]),
       pictureChoice: type === PRODUCT_FIND,
       labelSupport: type === PRODUCT_FIND && needsName.has(product.id),

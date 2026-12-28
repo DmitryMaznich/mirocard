@@ -386,6 +386,7 @@
   overflow-y: auto;
 }
 .msr-question-group .msr-textcard {
+  border-radius: 0;
   flex: 0 1 auto;
   margin-top: clamp(10px,1.8vh,18px);
 }

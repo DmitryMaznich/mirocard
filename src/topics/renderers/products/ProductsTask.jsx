@@ -77,7 +77,7 @@ function flyingCopy(node, left, top) {
   const copy = photo?.cloneNode(true);
   if (!copy) return null;
   const width = photo.getBoundingClientRect().width;
-  if (width) copy.style.width = `${Math.min(Math.max(width * .8, 90), 220)}px`;
+  if (width) copy.style.width = `${Math.min(Math.max(width * .6, 90), 140)}px`;
   copy.classList.add("products-fly");
   copy.setAttribute("aria-hidden", "true");
   copy.style.left = `${left}px`;
@@ -109,6 +109,7 @@ export default function ProductsTask({
   const [hovering, setHovering] = useState(null);
   const [hintLevel, setHintLevel] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [returning, setReturning] = useState(false);
   const submitted = useRef(false);
   const scene = useRef(null);
   const current = useRef(null);
@@ -139,6 +140,10 @@ export default function ProductsTask({
   const blocked = interactionDisabled || answerStatus || completed;
   const fallback = listening && (!soundEnabled || audioStatus === "unavailable");
   const withHelp = Boolean(assisted || hint || hintLevel || fallback || task.labelSupport);
+  // What already stands in the right place — the first step of the kitchen hint.
+  const sample = kitchen ? [...(task.seed ?? []), ...task.placed].reverse()
+    .find(item => item.zone === task.correct && item.product.id !== product.id) : null;
+  const maxHint = sample ? 2 : 1;
   const mark = zone => zone === task.correct && (answerStatus || completed) ? "correct"
     : zone === task.correct && hint ? "hint" : mistake.zone === zone ? "wrong" : undefined;
 
@@ -169,8 +174,45 @@ export default function ProductsTask({
     flight.current = copy;
     copy.animate([
       { transform: "translate(-50%, -50%) scale(1.05)" },
-      { transform: `translate(calc(-50% + ${destination.left + destination.width * .5 - x}px), calc(-50% + ${destination.bottom - destination.height * .2 - y}px)) scale(.42)`, opacity: .8 },
+      { transform: `translate(calc(-50% + ${destination.left + destination.width * .5 - x}px), calc(-50% + ${destination.bottom - destination.height * .2 - y}px)) scale(.5)`, opacity: .8 },
     ], { duration: 480, easing: "ease-in-out", fill: "forwards" }).onfinish = () => copy.remove();
+  }
+
+  // A wrong place: the purchase comes back from there to the table. False when nothing moved.
+  function flyBack(zone, from) {
+    if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+    const source = current.current;
+    const origin = from ?? scene.current?.querySelector(`[data-zone="${zone}"]`)?.getBoundingClientRect();
+    if (!source || !origin) return false;
+    const x = origin.left + origin.width / 2;
+    const y = origin.top + origin.height / 2;
+    const table = source.getBoundingClientRect();
+    flight.current?.remove();
+    const copy = flyingCopy(source, x, y);
+    if (!copy) return false;
+    if (typeof copy.animate !== "function") { copy.remove(); return false; }
+    flight.current = copy;
+    setReturning(true);
+    copy.animate([
+      { transform: "translate(-50%, -50%) scale(.7)" },
+      { transform: "translate(-50%, -50%) scale(.7)", offset: .3 },
+      { transform: `translate(calc(-50% + ${table.left + table.width / 2 - x}px), calc(-50% + ${table.top + table.height / 2 - y}px)) scale(1.2)` },
+    ], { duration: 750, easing: "ease-in-out", fill: "forwards" }).onfinish = () => {
+      copy.remove();
+      if (flight.current === copy) setReturning(false);
+    };
+    return true;
+  }
+
+  // Help grows with every mistake, without red. The name sounds again (not where reading is the task: there it is
+  // the answer); then, in the kitchen, the sample lifts up and the place pulses, elsewhere the answer is shown.
+  function helpAfterMistake(count, zone, from) {
+    if (autoplay && soundEnabled) repeat();
+    if (kitchen) {
+      // Neither movement nor sound (both switched off): the first mistake already lifts the sample.
+      const answered = flyBack(zone, from) || soundEnabled;
+      setHintLevel(level => Math.max(level, Math.min(answered ? count - 1 : count, maxHint)));
+    } else if (count >= 2) setHint(true);
   }
 
   function choose(zone, from) {
@@ -178,6 +220,7 @@ export default function ProductsTask({
     if (zone !== task.correct) {
       setMistake(previous => ({ count: previous.count + 1, zone }));
       onMistake(product.id, product.id);
+      helpAfterMistake(mistake.count + 1, zone, from);
       return;
     }
     submitted.current = true;
@@ -220,24 +263,22 @@ export default function ProductsTask({
 
   // The kitchen: the purchase comes out of the bag onto the table, its word above it, 💡 in the corner. The
   // hint has steps — first the food already standing in the right place lifts up, then the place itself
-  // pulses. A mistake changes nothing on the screen (no red): the purchase stays on the table.
+  // pulses. After a mistake (no red) the purchase comes back to the table; see helpAfterMistake.
   function renderKitchen() {
     // A session saved before deck 1.2.0 has no seed / scene.
     const before = [...(task.seed ?? []), ...task.placed];
     const stored = answerStatus || completed ? [...before, { product, zone: task.correct }] : before;
-    const sample = [...stored].reverse().find(item => item.zone === task.correct && item.product.id !== product.id);
     const pulse = hintLevel >= (sample ? 2 : 1);
     const states = Object.fromEntries(task.zones.map(zone => [zone,
       zone === task.correct && (answerStatus || completed) ? "correct"
         : hovering === zone ? "over"
           : zone === task.correct && pulse ? "hint" : undefined]));
-    const maxHint = sample ? 2 : 1;
     const hintButton = !completed && <button type="button" className="pk-hint-button" aria-label={text("hint")} title={text("hint")}
       data-used={hintLevel > 0} disabled={blocked || hintLevel >= maxHint}
       onClick={() => { setHintLevel(level => Math.min(level + 1, maxHint)); setAssisted(true); }}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.hint} /></svg></button>;
     const onTable = !completed && <div ref={current} key={product.id}
-      className={`pk-on-table${dragging ? " pk-on-table--ghost" : ""}${answerStatus ? " pk-on-table--gone" : ""}`}
+      className={`pk-on-table${product.variant.cut ? " pk-on-table--cut" : ""}${dragging || returning ? " pk-on-table--ghost" : ""}${answerStatus ? " pk-on-table--gone" : ""}`}
       onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
       <ProductPhoto product={product} topicId={topicId} language={language} />
     </div>;
