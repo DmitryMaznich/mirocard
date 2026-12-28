@@ -35,7 +35,7 @@ const WHOLE_KITCHEN = {
   cupboard: { box: b(2050, 1840, 1110, 395), shelves: [{ box: b(2050, 1840, 1110, 395), size: 240, floor: 0 }] },
   dark: { box: b(2050, 2280, 1110, 420), shelves: [{ box: b(2610, 2375, 495, 300), size: 200, floor: 70 }] },
   breadbox: { box: b(1998, 1445, 514, 263), shelves: [{ box: b(1998, 1445, 514, 263), size: 230, floor: -10 }] },
-  fruitBowl: { box: b(2640, 1440, 575, 268), shelves: [{ box: b(2660, 1400, 535, 270), size: 200, floor: 40 }] },
+  fruitBowl: { box: b(2640, 1325, 575, 383), shelves: [{ box: b(2660, 1400, 535, 270), size: 200, floor: 40 }] },
 };
 const placeOf = (zone, step) => (step === 4 && WHOLE_KITCHEN[zone]) || PLACES[zone];
 // The purchase stands on the table to the right of the bag; its word above it. What is still to unpack

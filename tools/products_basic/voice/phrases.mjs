@@ -1,0 +1,46 @@
+// Everything the kitchen says in Russian (docs/products-review-2026-12-28.md, stage 2). Short phrases without
+// a verb — «Рис — в шкаф» — so that a minimally verbal child can repeat them or build them on a communication device.
+// Every phrase is recorded whole, never glued from words.
+import { readFileSync } from 'node:fs';
+
+export const cards = JSON.parse(readFileSync(new URL('../topic.json', import.meta.url), 'utf8')).cards;
+
+// The word of the kitchen: basic, without «замороженный» or «в банке» — that is the rule's business, not the name's.
+// Foods bought by the piece are in the plural, with several of them in the picture (group-picture.mjs).
+const baseNames = {
+  apple: 'Яблоки', pear: 'Груши', banana: 'Бананы', orange: 'Апельсины', mandarin: 'Мандарины', lemon: 'Лимоны', peach: 'Персики',
+  plum: 'Сливы', cucumber: 'Огурцы', zucchini: 'Кабачки',
+  onion: 'Лук', pepper: 'Перец', juice: 'Сок', beef: 'Мясо', salmon: 'Рыба', patty: 'Котлеты', sausage: 'Колбаса',
+  fishPatty: 'Рыбные палочки',
+};
+export const baseName = card => baseNames[card.id] ?? card.packageName?.[0] ?? card.names[0];
+
+export const where = {
+  fridge: 'в холодильник', freezer: 'в морозилку', cupboard: 'в шкаф', dark: 'в ящик', breadbox: 'в хлебницу', fruitBowl: 'в вазу',
+  door: 'на дверцу', ready: 'на верхнюю полку', raw: 'на среднюю полку', drawer: 'в ящик',
+};
+
+// The rule of a place, said after the first mistake.
+export const rules = {
+  fridge: 'Холодное — в холодильник.', freezer: 'Замороженное — в морозилку.', cupboard: 'Крупы, банки, бутылки — в шкаф.',
+  dark: 'Картофель и лук — в ящик.', breadbox: 'Хлеб — в хлебницу.', fruitBowl: 'Фрукты — в вазу.',
+  door: 'Напитки — на дверцу.', ready: 'Готовая еда — на верхнюю полку.', raw: 'Сырое мясо и рыба — на среднюю полку.', drawer: 'Овощи — в ящик.',
+};
+export const question = 'Куда?';
+
+// Places a food can go to: its storage place and, on step 3, its shelf (berries and herbs are not on step 3).
+export function zonesOf(card) {
+  const { place, shelf, ambiguous } = card.storage;
+  if (ambiguous) return [];
+  return [place, ...(shelf && (shelf !== 'drawer' || card.group === 'vegetable') ? [shelf] : [])];
+}
+
+// Every text once, in recording order: names, answers, rules, the question.
+export function allTexts() {
+  const kitchen = cards.filter(card => zonesOf(card).length);
+  return [...new Set([
+    ...kitchen.map(card => `${baseName(card)}.`),
+    ...kitchen.flatMap(card => zonesOf(card).map(zone => `${baseName(card)} — ${where[zone]}.`)),
+    ...Object.values(rules), question,
+  ])];
+}

@@ -6,6 +6,10 @@ import sharp from 'sharp';
 // light — darkest shadow still taken for background; tint — largest difference between channels;
 // step — largest jump between neighbours, the flood stops at the edge of the food.
 const COLOURED = { light: 120, tint: 26, step: 24 };
+// A saturated food has no pale edge, so the whole shadow goes, also where it carries the colour of the food above it
+// (yellow under a banana): from the lightness `glow` on a pixel may be coloured up to `glowTint`.
+const VIVID = { light: 120, tint: 26, step: 255, glow: 140, glowTint: 90 };
+const PLUM = { ...VIVID, light: 175, glow: 175 }; // its bluish bloom is as colourless as a shadow
 // White or see-through packages differ from the background by a thin line only: a careful flood, then every row
 // is filled between the package's left and right edge (`solid`), which closes what still leaked.
 const WHITE = { light: 226, tint: 12, step: 3, solid: true };
@@ -16,15 +20,18 @@ const profiles = {
   pasta: WHITE, cream: WHITE, yogurtCup: WHITE, oil: WHITE, juice: WHITE, butter: WHITE, corn: WHITE, beans: WHITE,
   peasCan: WHITE, tomatoCan: WHITE, tuna: WHITE, yogurt: WHITE,
   dumplings: WHITE, peasFrozen: WHITE, berriesFrozen: WHITE, mix: WHITE, cutletsFrozen: WHITE, curd: TRAY, beef: TRAY, salmon: TRAY,
+  apple: VIVID, pear: VIVID, banana: VIVID, orange: VIVID, mandarin: { ...VIVID, holes: true }, lemon: VIVID, peach: VIVID, mango: VIVID, plum: PLUM,
+  carrot: VIVID, cucumber: VIVID, zucchini: VIVID, potato: VIVID, pepper: VIVID, tomato: VIVID, onion: VIVID, strawberry: VIVID,
+  patty: VIVID, fishPatty: VIVID,
   dill: LEAVES, parsley: LEAVES, basil: LEAVES, scallion: LEAVES, redcurrant: LEAVES, blackcurrant: LEAVES,
 };
 
 export async function cutBackground(buffer, name) {
-  const { light: LIGHT, tint: TINT, step: STEP, solid, holes } = profiles[name] ?? COLOURED;
+  const { light: LIGHT, tint: TINT, step: STEP, solid, holes, glow = 256, glowTint } = profiles[name] ?? COLOURED;
   const { data, info: { width: w, height: h } } = await sharp(buffer).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const low = i => Math.min(data[i * 3], data[i * 3 + 1], data[i * 3 + 2]);
   const high = i => Math.max(data[i * 3], data[i * 3 + 1], data[i * 3 + 2]);
-  const plain = i => low(i) >= LIGHT && high(i) - low(i) <= TINT;
+  const plain = i => low(i) >= LIGHT && high(i) - low(i) <= (low(i) >= glow ? glowTint : TINT);
   const background = new Uint8Array(w * h);
   const queue = [];
   const reach = (i, from) => {
