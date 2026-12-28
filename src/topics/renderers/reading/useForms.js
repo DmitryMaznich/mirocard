@@ -22,6 +22,10 @@ function fresh() {
   return { order: nextOrder(), attempts: [], hint: 0, wrong: null, solved: false };
 }
 
+export function sentenceRecording(textId, line) {
+  return new Audio(`/audio/micro-stories/${textId}/${line + 1}.mp3`);
+}
+
 export function useForms({ task, active, muted, record }) {
   const items = exercisesFor(task);
   const [index, setIndex] = useState(0);
@@ -55,7 +59,7 @@ export function useForms({ task, active, muted, record }) {
     if (muted) return;
     audio.current?.pause();
     setUnavailable(false);
-    const clip = new Audio(`/audio/micro-stories/${task.textId}/${item.line + 1}.mp3`);
+    const clip = sentenceRecording(task.textId, item.line);
     audio.current = clip;
     clip.onerror = () => {
       if (clip === audio.current) setUnavailable(true);

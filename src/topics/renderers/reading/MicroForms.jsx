@@ -28,7 +28,7 @@ export function FormExercise({ forms, task, topicId, sentences, picturesVisible 
             {!endings && stem}{trial.hint >= 3 && !trial.solved ? <mark>{ends[option]}</mark> : ends[option]}
           </button>)}
       </div>
-      <div className="msr-form-hint" role="status">{unavailable ? "Запись недоступна" : trial.hint > 0 && !trial.solved ? hint : ""}</div>
+      <div className="msr-form-hint" role="status">{unavailable ? "Запись недоступна" : trial.solved && forms.last ? "Все задания выполнены" : trial.hint > 0 && !trial.solved ? hint : ""}</div>
     </div>
   </div>;
 }

@@ -22,14 +22,14 @@ export function useStoryQuizChoice() {
     setRejected(false);
     setSelected(candidate);
   }
-  function confirm(onTarget, onMiss) {
-    if (!selected || submittedId.current === selected.id) return;
-    submittedId.current = selected.id;
+  function confirm(onTarget, onMiss, candidate = selected) {
+    if (!candidate || submittedId.current === candidate.id) return;
+    submittedId.current = candidate.id;
     // A correct tap records the whole answer phrase it belongs to.
-    const answer = (selected.isTarget ? selected.answerText ?? selected.text : selected.text).replace(/(\p{L})-(?=\p{L})/gu, "$1");
-    attempts.current = [...attempts.current, { answer, correct: selected.isTarget }];
+    const answer = (candidate.isTarget ? candidate.answerText ?? candidate.text : candidate.text).replace(/(\p{L})-(?=\p{L})/gu, "$1");
+    attempts.current = [...attempts.current, { answer, correct: candidate.isTarget }];
     const result = { firstAnswer: attempts.current[0].answer, attempts: attempts.current };
-    if (selected.isTarget) onTarget(result);
+    if (candidate.isTarget) onTarget(result);
     else { setRejected(true); onMiss(result); }
   }
   function reset() {

@@ -213,50 +213,42 @@ describe("micro-story reading support", () => {
 
 describe("questions inside the micro-story reader", () => {
   it("reads the story on demand but keeps questions and answer feedback silent", () => {
-    const speak = vi.fn();
-    vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn(), getVoices: () => [] });
-    vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(text) { this.text = text; } });
+    const clips = [];
+    vi.stubGlobal("Audio", class {
+      constructor(url) { this.url = url; clips.push(this); }
+      play = vi.fn(() => Promise.resolve());
+      pause = vi.fn();
+    });
     const h = mount(ballRead);
     try {
       click(h.container, "Прочитать вслух");
-      expect(speak).toHaveBeenCalledTimes(1);
-      const firstLine = speak.mock.calls[0][0];
-      speak.mockClear();
+      expect(clips[0].url).toBe("/audio/micro-stories/micro_ball/1.mp3");
+      expect(clips[0].play).toHaveBeenCalledOnce();
+      act(() => clips[0].onended());
+      expect(clips[1].url).toBe("/audio/micro-stories/micro_ball/2.mp3");
       click(h.container, "Вопросы");
-      act(() => firstLine.onend());
+      expect(clips[1].pause).toHaveBeenCalled();
+      act(() => clips[1].onended());
       expect(h.container.querySelector('[aria-label="Повторить вопрос"]')).toBeNull();
       click(h.container, "Вова");
-      click(h.container, "Ответить");
       click(h.container, "Дальше");
       expect(h.container.querySelector("#micro-current-question").textContent).toBe(ballRead.storyQuestions[1].prompt);
-      expect(speak).not.toHaveBeenCalled();
+      expect(clips).toHaveLength(2);
     } finally {
       h.close();
       vi.unstubAllGlobals();
     }
   });
 
-  it("treats every candidate equally and grades only the confirmed choice", () => {
+  it("grades a single tap and records wrong choices without a submit step", () => {
     const h = mount(ballRead);
     try {
       click(h.container, "Вопросы");
-      const submit = () => [...h.container.querySelectorAll("button")].find((b) => b.textContent === "Ответить");
-      expect(submit().disabled).toBe(true);
-      for (const label of ["Вова", "играл", "с", "мячом"]) {
-        click(h.container, label);
-        const selected = h.container.querySelectorAll(".story-quiz__word[aria-pressed=true]");
-        expect(selected).toHaveLength(1);
-        expect(selected[0].textContent).toBe(label);
-        expect(selected[0].className).toBe("story-quiz__word story-quiz__word--selected");
-        expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(0);
-      }
-      click(h.container, "Ответить");
-      expect(submit().disabled).toBe(true);
-      expect(h.container.querySelector("[role=status]").textContent).toContain("Мы ищем имя мальчика");
-      click(h.container, "Ответить"); // A repeated confirmation cannot add an attempt.
-      click(h.container, "Вова");
+      expect(h.container.textContent).not.toContain("Ответить");
+      click(h.container, "мячом");
+      expect(h.container.querySelector(".story-quiz__word--miss")).toBeTruthy();
       expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(0);
-      click(h.container, "Ответить");
+      click(h.container, "Вова");
       const answer = h.container.querySelector(".micro-answer-history li");
       expect(answer.dataset.attempts).toBe("2");
       expect(answer.dataset.firstAnswer).toBe("мячом");
@@ -264,10 +256,9 @@ describe("questions inside the micro-story reader", () => {
       expect(answer.textContent).toContain("первый ответ «мячом»");
       expect(h.container.querySelectorAll(".story-quiz__word--found")).toHaveLength(1);
       click(h.container, "Дальше");
-      expect(submit().disabled).toBe(true);
+      expect(h.container.querySelector(".story-quiz__word--found")).toBeNull();
       // One tap on the meaningful word records the whole answer phrase.
       click(h.container, "мячом");
-      click(h.container, "Ответить");
       expect(h.container.querySelector(".micro-answer-history li:last-child").dataset.attempts).toBe("1");
       expect(h.container.querySelector(".micro-answer-history li:last-child").dataset.firstAnswer).toBe("с мячом");
       expect([...h.container.querySelectorAll(".story-quiz__word--found")].map((b) => b.textContent)).toEqual(["с", "мячом"]);
@@ -292,15 +283,12 @@ describe("questions inside the micro-story reader", () => {
       click(h.container, "Вопросы");
       for (let i = 0; i < 2; i += 1) {
         click(h.container, h.container.querySelector("#micro-current-question").textContent === "Как зовут мальчика?" ? "Вова" : "мячом");
-        click(h.container, "Ответить");
         click(h.container, "Дальше");
       }
       expect(h.container.querySelector("#micro-current-question").textContent).toBe("Куда закатился мяч?");
       click(h.container, "под");
-      click(h.container, "Ответить");
       expect(h.container.querySelector("[role=status]").textContent).toBe("Ты рядом. Выбери другое слово здесь же.");
       click(h.container, "стул");
-      click(h.container, "Ответить");
       const answer = h.container.querySelector(".micro-answer-history li:last-child");
       expect(answer.querySelector("strong").textContent).toBe("под стул");
       expect(answer.dataset.attempts).toBe("2");
@@ -317,7 +305,6 @@ describe("questions inside the micro-story reader", () => {
       click(h.container, "Вопросы");
       expect(h.container.querySelector("#micro-current-question").textContent).toBe("Как зовут мальчика?");
       click(h.container, "Вова");
-      click(h.container, "Ответить");
       expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(1);
     } finally { h.close(); useAppStore.setState({ topicRecords: records }); }
   });
@@ -351,7 +338,6 @@ describe("questions inside the micro-story reader", () => {
           expect(button, question.prompt).toBeTruthy();
           const label = button.textContent;
           act(() => button.click());
-          click(h.container, "Ответить");
           found.push([question.prompt, label]);
           expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(index + 1);
           for (const [prompt, answer] of found) {
@@ -362,12 +348,12 @@ describe("questions inside the micro-story reader", () => {
           click(h.container, "Дальше");
         }
         expect(h.container.querySelector(".msr-bubble__kind").textContent).toBe("Поговорим");
-        click(h.container, "Обсудили");
+        click(h.container, "Формы");
         expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(questions.length + 1);
         expect(h.container.querySelectorAll(".story-quiz__word")).toHaveLength(0);
         // The end of the story: the found answers as a chain for retelling.
-        expect(h.container.querySelector(".msr--done")).toBeTruthy();
-        expect(h.container.querySelectorAll(".msr-chain .msr-chip")).toHaveLength(questions.length);
+        expect(h.container.querySelector(".msr--done")).toBeNull();
+        expect(h.container.querySelectorAll(".msr-options-grid button")).toHaveLength(4);
       } finally { h.close(); }
     }
   });
@@ -377,18 +363,15 @@ describe("questions inside the micro-story reader", () => {
     try {
       click(h.container, "Вопросы");
       click(h.container, "играл");
-      click(h.container, "Ответить");
       expect(h.container.querySelector("[role=status]").textContent).toContain("Мы ищем имя мальчика");
       expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(0);
       click(h.container, "Вова");
-      click(h.container, "Ответить");
       click(h.container, "Дальше");
       click(h.container, "Рассказ");
       expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(1);
       click(h.container, "Вопросы");
       expect(h.container.querySelector("#micro-current-question").textContent).toBe("С чем играл Вова?");
       click(h.container, "мячом");
-      click(h.container, "Ответить");
       expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(2);
       expect(h.container.querySelector(".micro-answer-history li:last-child").dataset.assisted).toBe("true");
     } finally { h.close(); }
@@ -400,9 +383,7 @@ describe("questions inside the micro-story reader", () => {
       click(h.container, "Вопросы");
       expect(h.container.querySelectorAll(".msr-track__dot")).toHaveLength(ballRead.storyQuestions.length);
       click(h.container, "играл");
-      click(h.container, "Ответить");
       click(h.container, "Вова");
-      click(h.container, "Ответить");
       const sheet = h.container.querySelector(".msr-adult");
       expect(sheet.hidden).toBe(true);
       click(h.container, "Для взрослого");
@@ -573,4 +554,21 @@ describe("Micro story forms inside the existing reader", () => {
       vi.useRealTimers();
     }
   });
+});
+
+it("waits for an explicit next-story action on the last solved form", () => {
+  vi.stubGlobal("Audio", class { play() { return Promise.resolve(); } pause() {} });
+  const h = mount(ballRead);
+  try {
+    click(h.container, "Тренируем формы");
+    for (const [i, item] of exercisesFor(ballRead).entries()) {
+      click(h.container, item.stem + item.ends[0]);
+      if (i < 5) click(h.container, "Дальше");
+    }
+    expect(h.onAdvance).not.toHaveBeenCalled();
+    const next = h.container.querySelector(".msr-complete .msr-btn");
+    expect(next.textContent).toContain("Следующий рассказ");
+    act(() => next.click());
+    expect(h.onAdvance).toHaveBeenCalledOnce();
+  } finally { h.close(); vi.unstubAllGlobals(); }
 });
