@@ -57,6 +57,7 @@ function useWideSetup() {
 import { MIN_FIGURES_FOR_REWARD, hasMinimumFigureSelection, requiredFigureSelectionCount } from "./figureSelection";
 import InstructionParamsContent from "@/features/reading/InstructionParamsContent";
 import SafeCodeParamsContent from "@/features/reading/SafeCodeParamsContent";
+import MicroReadingSetup from "@/features/reading/MicroReadingSetup";
 import MicroStoryShelf from "@/features/reading/MicroStoryShelf";
 import StoveHeatModal from "@/shared/components/StoveHeatModal";
 import { GLOBAL_MAX_PORTIONS, scalePortionQty } from "@/features/planner/recipeParser.js";
@@ -2013,6 +2014,9 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
     } else if (mode?.type === "drawing_steps" && saved.figureGrid) {
       out.figureGrid = saved.figureGrid;
     }
+    if (isShortStories && activeModeId === "read_stories" && mode?.params?.selectedMicroStories) {
+      out.storyStage = "micro";
+    }
     return mode?.type === "number_path" ? normalizeNumberPathParams(out) : out;
   }
 
@@ -2848,6 +2852,17 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
 
   // a mode that moved to another topic (the checks → «Листы по математике»); here, after every hook
   if (mode?.type === "topic_link") return <TopicLinkScreen mode={mode} onBack={() => setScreen("modes")} />;
+
+  if (isShortStoriesReadingMode && mode?.params?.selectedMicroStories) {
+    return <>
+      <MicroReadingSetup definition={mode.params.selectedMicroStories} params={params} setParams={setParams}
+        onBack={() => setScreen(modeBackScreen)} onStart={openPinGate} disabled={isStartDisabled}>
+        <BackArrowIcon />
+      </MicroReadingSetup>
+      {showPinGate && <PinGateModal pinHash={adultPinHash} onSuccess={launchSession}
+        onSetPin={handleSetPin} onCancel={() => setShowPinGate(false)} />}
+    </>;
+  }
 
   const showPreview = hasTaskPreview(topicRecord);
   return (

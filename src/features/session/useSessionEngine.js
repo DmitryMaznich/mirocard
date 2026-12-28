@@ -354,6 +354,8 @@ export function useSessionEngine() {
   const isWardrobe = Boolean(mode?.rewardOnCompletion) && mode.type === CLOTHES_SORT;
   const isPlacementBoard = isWardrobe || mode?.type === PRODUCT_KITCHEN;
 
+  const bookmarkKey = activeStudentId && activeTopicId === "reading_short_stories" && activeModeId === "read_stories"
+    ? `microStories:last:${activeStudentId}` : null;
   const [sessionState, setSessionState] = useState(() => {
     const generatedState = buildGeneratedSessionState({
       topicRecord,
@@ -392,8 +394,21 @@ export function useSessionEngine() {
         taskIndex: kept.length - 1, streakCount: 0, rewardEarnedCount: 0,
       };
     }
+    if (!restored && bookmarkKey && generatedState.tasks[0]?.text?.storyStage === "micro") {
+      try {
+        const last = localStorage.getItem(bookmarkKey);
+        const index = generatedState.tasks.findIndex(task => task.text?.id === last);
+        if (index > 0) return { ...generatedState, taskIndex: index };
+      } catch { /* Storage can be disabled. */ }
+    }
     return restored ?? generatedState;
   });
+  const openStory = sessionState?.tasks?.[sessionState.taskIndex]?.text;
+  useEffect(() => {
+    if (bookmarkKey && openStory?.storyStage === "micro") {
+      try { localStorage.setItem(bookmarkKey, openStory.id); } catch { /* Optional bookmark. */ }
+    }
+  }, [bookmarkKey, openStory]);
   const { getActiveDurationMs } = useActiveSessionTimer(
     Boolean(sessionState && sessionState.status !== "completed"),
     sessionState?.id ?? sessionState?.startedAt,
