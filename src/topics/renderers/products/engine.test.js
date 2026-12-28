@@ -78,12 +78,42 @@ describe("products deck", () => {
     }
   });
 
-  it.each(["fruitVeg", "produce", "greens", "origin", "pack"])("produces usable sorting trials for %s", productRule => {
+  it.each(["fruitVeg", "produce", "greens", "pack"])("produces usable sorting trials for %s", productRule => {
     const tasks = generateProductTasks(PRODUCT_SORT, cards, { productRule });
     expect(tasks.length).toBeGreaterThan(5);
     expect(new Set(tasks.map(task => task.correct))).toEqual(new Set(tasks[0].zones));
     expect(tasks.every(task => task.zones.includes(task.correct))).toBe(true);
     expect(tasks.every(task => task.zones.every(zone => task.examples[zone]))).toBe(true);
+    // equal groups; the sample is never the food being sorted
+    expect(new Set(tasks[0].zones.map(zone => tasks.filter(task => task.correct === zone).length)).size).toBe(1);
+    expect(tasks.every(task => task.examples[task.correct].id !== task.product.id)).toBe(true);
+  });
+
+  it("hides «Из чего сделано», also in saved settings", () => {
+    const rule = productsModes.find(mode => mode.id === PRODUCT_SORT).params.productRule;
+    expect(rule.values).not.toContain("origin");
+    expect(generateProductTasks(PRODUCT_SORT, cards, { productRule: "origin" })[0].rule).toBe("fruitVeg");
+  });
+
+  it("never offers an orange against a mandarin or a cucumber against a zucchini", () => {
+    for (const [productSet, pair] of [["fruit", ["orange", "mandarin"]], ["vegetable", ["cucumber", "zucchini"]]]) {
+      for (let round = 0; round < 20; round++) for (const task of generateProductTasks(PRODUCT_FIND, cards, { productSet, productChoices: "4" })) {
+        if (pair.includes(task.correct)) expect(task.choices.filter(card => pair.includes(card.id))).toHaveLength(1);
+      }
+    }
+  });
+
+  it("no food comes up in every basket, loose fridge foods do not outweigh the packed ones", () => {
+    for (const kitchenStep of ["1", "2", "3", "4"]) {
+      const baskets = Array.from({ length: 60 }, () => generateProductTasks(PRODUCT_KITCHEN, cards, { kitchenStep }));
+      for (const card of cards) expect(baskets.every(tasks => tasks.some(task => task.product.id === card.id)), card.id).toBe(false);
+      for (const tasks of baskets) {
+        const all = [...tasks[0].seed.map(item => item.product), ...tasks.map(task => task.product)];
+        const loose = all.filter(product => product.storage.shelf === "drawer");
+        if (kitchenStep === "3") expect(loose.every(product => product.group === "vegetable")).toBe(true);
+        else expect(loose.length).toBeLessThanOrEqual(1);
+      }
+    }
   });
 
   it("does not teach an alternating category pattern instead of sorting", () => {
@@ -110,16 +140,17 @@ describe("products deck", () => {
     for (const tasks of baskets) {
       expect(tasks).toHaveLength(count);
       expect(new Set(tasks.map(task => task.product.id)).size).toBe(count);
-      expect(new Set(tasks.map(task => task.correct))).toEqual(new Set(zones));
+      const always = zones.filter(zone => !["dark", "breadbox"].includes(zone));
+      expect([...new Set(tasks.map(task => task.correct))]).toEqual(expect.arrayContaining(always));
       for (const task of tasks) {
         const { storage } = byId.get(task.product.id);
         expect(storage.ambiguous).toBeFalsy();
         expect(kitchenStep === 3 ? storage.shelf : storage.place).toBe(task.correct);
         expect(task.zones).toEqual(zones);
       }
-      // One food stands in every place from the start; it is never also in the basket.
+      // One food stands in every place from the start (bread — unless it is in the basket); it is never also in the basket.
       const seed = tasks[0].seed;
-      expect(seed.map(item => item.zone)).toEqual(zones.filter(zone => zone !== "breadbox"));
+      expect(seed.map(item => item.zone).filter(zone => zone !== "breadbox")).toEqual(zones.filter(zone => zone !== "breadbox"));
       expect(seed.some(item => tasks.some(task => task.product.id === item.product.id))).toBe(false);
     }
     expect(new Set(baskets.map(tasks => tasks.map(task => task.product.id).sort().join())).size).toBeGreaterThan(1);

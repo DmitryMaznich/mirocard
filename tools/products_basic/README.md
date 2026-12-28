@@ -20,4 +20,7 @@ worktop left) in `src/topics/renderers/products/Kitchen.jsx`; storage places are
 picture pixels (1400×1050). Every card carries `storage` (where it is kept) — the kitchen basket
 is drawn from it. Verify places visually if the artwork changes.
 
+Since deck 1.3.0 the builder cuts the white background off every food picture (`cut-background.mjs`; white
+packages have their own profile there — check a new picture on a coloured background).
+
 Methodology, limitations and the redesign rationale: `docs/products-methodology.md`.

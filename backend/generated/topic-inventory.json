@@ -1302,34 +1302,17 @@
         "sl": "Živila",
         "en": "Groceries"
       },
-      "version": "1.2.1",
+      "version": "1.3.0",
       "renderer": "flashcards",
       "sources": [
-        "public/decks/products_basic_v1.2.1.zip",
         "src/topics/renderers/flashcards",
         "tools/products_basic/topic.json"
       ],
-      "bundle": {
-        "version": "1.2.1",
-        "url": "./decks/products_basic_v1.2.1.zip",
-        "title": {
-          "ru": "Продукты",
-          "sl": "Živila",
-          "en": "Groceries"
-        },
-        "description": {
-          "ru": "Знакомимся с продуктами, понимаем названия, читаем слова, сортируем и раскладываем покупки на кухне.",
-          "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
-          "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
-        },
-        "renderer": "flashcards",
-        "modes": 5,
-        "cards": 61
-      },
+      "bundle": null,
       "builtin": false,
       "catalogEntry": {
         "id": "products_basic",
-        "version": "1.2.1",
+        "version": "1.3.0",
         "title": {
           "ru": "Продукты",
           "sl": "Živila",
@@ -1346,11 +1329,11 @@
           "sl",
           "en"
         ],
-        "url": "./decks/products_basic_v1.2.1.zip",
+        "url": "./decks/products_basic_v1.3.0.zip",
         "status": "release",
         "access": "paid"
       },
-      "sourceUpdatedAt": "2026-12-21T22:14:00+00:00"
+      "sourceUpdatedAt": "2026-12-23T16:51:11+00:00"
     },
     {
       "id": "propis",

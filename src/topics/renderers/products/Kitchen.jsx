@@ -40,7 +40,8 @@ const WHOLE_KITCHEN = {
 const placeOf = (zone, step) => (step === 4 && WHOLE_KITCHEN[zone]) || PLACES[zone];
 // The purchase stands on the table to the right of the bag; its word above it. What is still to unpack
 // sticks out of the open bag: between the room picture and the bag's front panel (kitchen-room-bag-front).
-const TABLE_SPOT = b(1405, 1520, 370, 570);
+// Bigger than life on purpose: at the scale of the room the child could not tell what it is.
+const TABLE_SPOT = b(1330, 1390, 700, 700);
 const IN_BAG = b(250, 740, 1130, 560);
 const IN_BAG_SHOWN = 4;
 const FREEZER_CLOSED = b(3294, 1996, 1762, 1077);
@@ -54,9 +55,9 @@ const kitchenWords = {
   fridge: ["Холодильник", "Hladilnik", "Fridge"],
   freezer: ["Морозилка", "Zamrzovalnik", "Freezer"],
   cupboard: ["Шкаф", "Omara", "Cupboard"],
-  dark: ["Картофель и лук", "Krompir in čebula", "Potatoes and onions"],
+  dark: ["Ящик", "Zaboj", "Crate"],
   breadbox: ["Хлебница", "Krušnik", "Bread box"],
-  fruitBowl: ["Фрукты", "Sadje", "Fruit"],
+  fruitBowl: ["Ваза", "Skleda", "Bowl"],
   door: ["Дверца", "Vrata", "Door"],
   ready: ["Готовое", "Pripravljeno", "Ready to eat"],
   raw: ["Сырое", "Surovo", "Raw"],
@@ -74,7 +75,7 @@ function Art({ file, topicId, className, style }) {
 
 function Kept({ product, topicId, raise, lean }) {
   const src = useTopicFile(topicId, product.variant.image);
-  return <span className={`pk-kept-item${raise ? " pk-kept-item--raise" : ""}`} style={lean === undefined ? undefined : { "--lift": [40, 0, 70, 20][lean % 4], "--tilt": `${[-5, 3, -2, 5][lean % 4]}deg` }}>
+  return <span className={`pk-kept-item${product.variant.cut ? " pk-kept-item--cut" : ""}${raise ? " pk-kept-item--raise" : ""}`} style={lean === undefined ? undefined : { "--lift": [40, 0, 70, 20][lean % 4], "--tilt": `${[-5, 3, -2, 5][lean % 4]}deg` }}>
     {src && <img src={src} alt="" draggable={false} />}</span>;
 }
 

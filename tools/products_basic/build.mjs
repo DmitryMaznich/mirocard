@@ -5,11 +5,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import sharp from 'sharp';
+import { cutBackground } from './cut-background.mjs';
 import { productsModes } from '../../src/topics/renderers/products/modes.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const source = JSON.parse(await readFile(path.join(root, 'tools/products_basic/topic.json'), 'utf8'));
 const zip = await JSZip.loadAsync(await readFile(path.join(root, 'test-fixtures/decks/products_basic_v1.0.0.zip')));
 const date = new Date('2026-12-03T00:00:00Z');
+for (const card of source.cards) for (const variant of card.variants) {
+  const file = zip.file(variant.image);
+  zip.file(variant.image, await cutBackground(await file.async('nodebuffer'), path.basename(variant.image, '.webp')), { date });
+  variant.cut = true;
+}
 zip.file('deck.json', JSON.stringify({ ...source, modes: productsModes }, null, 2), { date });
 // Scene art: the kitchen is one picture (art/kitchen-room.webp, 5056 × 3392, lossless source). The deck gets
 // it at SCENE_WIDTH — about twice its biggest size on a tablet screen — as lossy WebP, plus the closed
