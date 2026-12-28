@@ -77,7 +77,7 @@ export default function SessionScreen() {
     completedRecord, rewardProgress, streakCount, bestStreak, answersPerStar,
     rewardPending, clearRewardPending, rewardChangeReason,
     deckExhausted, sessionSaveError, handleRestartDeck, handleFinishDeck, finishCurrentSession,
-    onCorrect, onPrevious, onSelectStory, onIncorrect, onMistake, onStreakReset, onAdvance, onQualityAnswer,
+    onCorrect, onPrevious, onSelectStory, onStoryForm, onIncorrect, onMistake, onStreakReset, onAdvance, onQualityAnswer,
     onCardShown, onTap, onQuality, onPeopleEvent,
   } = useSessionEngine();
 
@@ -474,6 +474,7 @@ export default function SessionScreen() {
             isTopicAudioPlaying={isTopicAudioPlaying}
             onCorrect={isAdvanceGateActive ? noop : handleCorrect}
             onPrevious={onPrevious}
+            onStoryForm={onStoryForm}
             onIncorrect={isAdvanceGateActive ? noop : handleIncorrect}
             onMistake={isAdvanceGateActive ? noop : handleMistake}
             onStreakReset={isAdvanceGateActive ? noop : handleStreakReset}

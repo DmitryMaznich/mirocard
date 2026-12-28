@@ -166,7 +166,7 @@
 .msr-textcard .reading-flow-para { margin: 0 0 clamp(6px, 1vw, 12px); border-radius: 10px; transition: background .3s; }
 .msr-textcard .reading-flow-para:first-child::first-letter { float: none; font: inherit; color: inherit; padding: 0; }
 .msr-textcard .story-quiz__para--hint { background: #fbf4dc; box-shadow: 0 0 0 6px #fbf4dc; }
-.msr-textcard .story-quiz__word { padding: 1px 3px; border-radius: 7px; touch-action: manipulation; }
+.msr-textcard .story-quiz__word { padding: 1px 0; border-radius: 7px; touch-action: manipulation; }
 .msr-textcard .story-frames { margin-top: 16px; }
 .msr-plain p { margin: 0 0 10px; font-size: clamp(22px, 2.8vw, 30px); line-height: 1.5; }
 
@@ -375,3 +375,74 @@
 .msr-picker .msr-style { background: #f1eee4; padding: 0 12px; border-radius: 20px; }
 .msr-picker button:first-child { margin-right: auto; }
 .msr-picker button:last-child { margin-left: auto; }
+
+/* Keep the question and its text together, with the controls outside the scroll area. */
+.msr-question-group {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-y: auto;
+}
+.msr-question-group .msr-textcard {
+  border-radius: 0;
+  flex: 0 1 auto;
+  margin-top: clamp(10px,1.8vh,18px);
+}
+.msr-question-group .msr-ask { flex-shrink: 0; }
+.msr-controls .msr-menu { max-height: min(58vh,420px); overflow-y: auto; }
+.msr-controls .msr-slot { margin-inline: 8px; min-height: 42px; font-size: 18px; }
+.msr-controls .msr-slot--talk { display: none; }
+.msr--ask .msr-controls { flex-wrap: wrap; }
+.msr-practice .msr-page { font-family: Nunito, sans-serif; }
+.msr-practice .msr-title { font-family: inherit; font-size: clamp(20px,min(5.5cqw,5cqh),36px); }
+.msr-phrase {
+  font-size: clamp(19px,min(5.5cqw,4.4cqh),34px);
+  margin: 0 0 .7em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.msr-practice mark { background: #ffe8ab; color: inherit; border-radius: .2em; }
+.msr-blank {
+  display: inline-block;
+  vertical-align: text-bottom;
+  width: 3em;
+  height: 1.15em;
+  border-radius: .25em;
+  background: #f7ebce;
+  border-bottom: 2px solid #bf862e;
+}
+.msr-options-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.msr-options-grid button {
+  color: inherit; background: white; border: 1.5px solid #c9d7ca; border-radius: 16px;
+  min-height: 44px; padding: .4em 0; font: inherit; font-weight: 700;
+  font-size: clamp(16px,min(4.7cqw,3.8cqh,1.9vw + 7px),28px);
+  opacity: 1; touch-action: manipulation;
+}
+.msr-options-grid .is-miss { background: #fbe5da; color: #983d24; }
+.msr-options-grid .is-correct { background: #245e55; color: white; }
+.msr-form-hint { color: #245e55; margin-top: .5em; min-height: 1.4em; }
+@media (max-width: 700px) {
+  .msr-controls .msr-slot:not(.msr-slot--talk) {
+    order: -1;
+    flex-basis: 100%;
+    margin: 0 0 5px;
+    min-height: 32px;
+    padding: 3px 12px;
+  }
+}
+
+.msr-question-group .msr-ask, .msr-question-group .msr-textcard {
+  width: min(90%, 760px); padding: 0; border: 0; background: transparent;
+}
+.msr-question-group .msr-bubble {
+  padding: 0; border: none; background: transparent; box-shadow: none; color: var(--msr-teal-dark);
+}
+.msr-question-group .msr-bubble__kind { display: none; }
+.msr-question-group .story-quiz__word--found { background: #ffe8ab; color: inherit; }
+.msr-question-group .story-quiz__word--miss { background: #fbe5da; color: #983d24; }
+@media (max-width: 500px) {
+  .msr-controls.msr-complete { flex-wrap: wrap; }
+  .msr-complete .msr-btn { width: 100%; order: -1; margin-bottom: 4px; }
+}

@@ -5,6 +5,8 @@ import { getTopicTitle } from "@/shared/utils/format";
 import { generateTasks } from "./engine";
 import { StoryFrame, StoryPictures } from "./StoryPictures";
 import { getLineText, storyQuizSearchHint, StoryQuizTargetText, useStoryQuizChoice } from "./storyQuizText";
+import { FormExercise } from "./MicroForms";
+import { sentenceRecording, useForms } from "./useForms";
 import "./microReader.css";
 
 /*
@@ -116,10 +118,17 @@ export default function MicroStoryReader(props) {
   return props.sentences ? <div ref={host} className={`msr-host${expanded ? " is-expanded" : ""}`}>{story}</div> : story;
 }
 
-function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, onPicturesChange, task, topicId, textStyle, onAdvance, onPrevious }) {
+function MenuAction({ action, children }) {
+  return <button type="button" onClick={event => {
+    event.currentTarget.closest("details").open = false;
+    action();
+  }}>{children}</button>;
+}
+
+function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentences, picturesVisible = true, onPicturesChange, task, topicId, textStyle, onAdvance, onPrevious }) {
   const topicRecord = useAppStore((state) => state.topicRecords.find((record) => record.meta.id === topicId));
   const { speak, cancel } = useSpeech();
-  const [view, setView] = useState("read"); // read | ask
+  const [view, setView] = useState("read"); // read | ask | forms
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
@@ -131,6 +140,7 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
   const choice = useStoryQuizChoice();
   const answerGate = useRef(false);
   const assisted = useRef(false);
+  const narrator = useRef(null);
   const speechToken = useRef(0);
   const bodyRef = useRef(null);
 
@@ -140,6 +150,8 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
   const questions = useMemo(() => task.storyQuestions ?? (topicRecord && text.sentenceLayout ? generateTasks({ type: "story_quiz" }, topicRecord, task.textId, {
     storyStage: "micro", selectedMicroStories: [task.textId],
   }).map(({ question, expectedAnswer }) => ({ ...question, expectedAnswer })) : []), [task.storyQuestions, task.textId, topicRecord, text.sentenceLayout]);
+  const forms = useForms({ task, active: view === "forms", muted: soundEnabled === false, record: onStoryForm });
+  const hasForms = Boolean(sentences && forms.items.length);
   const question = questions[questionIndex];
   const answered = answers.some((item) => item.id === question?.id);
   const discussing = question?.kind === "discuss";
@@ -152,10 +164,12 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       bodyRef.current?.querySelector(".msr-line.is-now")?.scrollIntoView?.({ block: "nearest", behavior: "instant" });
     }
   }, [reading, activeLine, sentences]);
-  useEffect(() => () => { speechToken.current += 1; cancel(); }, [cancel]);
+  useEffect(() => () => { speechToken.current += 1; narrator.current?.pause(); cancel(); }, [cancel]);
 
   function stopReading() {
     speechToken.current += 1;
+    narrator.current?.pause();
+    narrator.current = null;
     setReading(false);
     cancel();
   }
@@ -167,11 +181,21 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       if (speechToken.current !== token) return;
       if (index >= lines.length) { setReading(false); if (!sentences) setActiveLine(null); return; }
       setActiveLine(index);
-      speak(strip(getLineText(lines[index])), { onEnd: () => sayLine(index + 1) });
+      if (hasForms) {
+        const clip = sentenceRecording(task.textId, index);
+        narrator.current = clip;
+        clip.onended = () => sayLine(index + 1);
+        clip.play().catch(() => {
+          if (speechToken.current === token) stopReading();
+        });
+      } else {
+        speak(strip(getLineText(lines[index])), { onEnd: () => sayLine(index + 1) });
+      }
     };
     sayLine(0);
   }
   function openQuestions() {
+    if (finished && hasForms) restartQuestions();
     stopReading();
     setActiveLine(null);
     setView("ask");
@@ -185,7 +209,8 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
     if (!picturesOpen && !answered) assisted.current = true;
     setPicturesOpen(!picturesOpen);
   }
-  function confirm() {
+  function answerWord(candidate) {
+    choice.select(candidate);
     choice.confirm((result) => {
       if (answerGate.current || answered || finished || !question || discussing) return;
       answerGate.current = true;
@@ -193,15 +218,19 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       setAnswers((previous) => [...previous, { id: question.id, kind: question.kind, prompt: question.prompt, answer, assisted: assisted.current, ...result }]);
     }, () => {
       setMisses((value) => value + 1);
-    });
+    }, candidate);
   }
   // After two misses the sentence holding the answer is lit faintly: help,
   // recorded as such.
   const hint = misses >= 2 && !answered;
   useEffect(() => { if (hint) assisted.current = true; }, [hint]);
 
+  function completeQuestions() {
+    setFinished(true);
+    if (hasForms) setView("forms");
+  }
   function nextQuestion() {
-    if (questionIndex === questions.length - 1) { setFinished(true); return; }
+    if (questionIndex === questions.length - 1) { completeQuestions(); return; }
     answerGate.current = false;
     assisted.current = false;
     choice.reset();
@@ -213,7 +242,7 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
     if (!answers.some((answer) => answer.id === question.id)) {
       setAnswers((previous) => [...previous, { id: question.id, kind: "discuss", prompt: question.prompt, answer: question.expectedAnswer ?? "Обсудили", assisted: false }]);
     }
-    setFinished(true);
+    completeQuestions();
   }
   function restartQuestions() {
     answerGate.current = false;
@@ -221,6 +250,7 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
     choice.reset();
     setMisses(0);
     setAnswers([]);
+    setPicturesOpen(false);
     setFinished(false);
     setQuestionIndex(0);
     setView("read");
@@ -245,8 +275,8 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
   const tools = <div className="msr-tools">
     {view === "ask" && !finished ? <QuestionTrack questions={questions} index={questionIndex} answers={answers} finished={finished} /> : <span />}
     <div className="msr-tools__right">
-      {expanded && screenButton}
-      {view === "read" && canSpeak() && <button type="button" className={`msr-icon-btn${reading ? " is-on" : ""}`} aria-label={reading ? "Остановить чтение" : "Прочитать вслух"} onClick={readAloud}>{reading ? Icon.stop : Icon.speaker}</button>}
+      {expanded && !sentences && screenButton}
+      {view === "read" && (hasForms || canSpeak()) && <button type="button" className={`msr-icon-btn${reading ? " is-on" : ""}`} aria-label={reading ? "Остановить чтение" : "Прочитать вслух"} onClick={readAloud}>{reading ? Icon.stop : Icon.speaker}</button>}
       {view === "ask" && !finished && <button type="button" className="msr-icon-btn" aria-label="Рассказ" onClick={backToStory}>{Icon.book}</button>}
       <button type="button" className="msr-icon-btn msr-icon-btn--quiet" aria-label="Для взрослого" onClick={() => setAdultOpen(true)}>{Icon.lock}</button>
     </div>
@@ -265,7 +295,20 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       : <button type="button" className="msr-btn" onClick={onAdvance}>{isLastStory ? "Завершить" : "Дальше"} {Icon.next}</button>}
   </footer>;
 
-  const bookNav = <footer className="msr-controls">
+  function switchStage(stage) {
+    if (view === "ask" && !answered && !finished) assisted.current = true;
+    stopReading();
+    setView(stage);
+  }
+
+
+  const finalQuestion = questionIndex === questions.length - 1;
+  const questionAction = view === "ask" && !finished && (discussing
+    ? <button type="button" className="msr-btn" onClick={finishDiscussion}>{hasForms ? "Формы" : "Обсудили"} {Icon.next}</button>
+    : answered && <button type="button" className="msr-btn" onClick={nextQuestion}>
+        {finalQuestion && hasForms ? "Формы" : "Дальше"} {Icon.next}
+      </button>);
+  const bookNav = <footer className={"msr-controls" + (view === "forms" && forms.last && forms.trial.solved ? " msr-complete" : "")}>
     <button type="button" className="msr-icon-btn" aria-label="Предыдущий рассказ" onClick={onPrevious} disabled={task.storyIndex === 0}>{Icon.back}</button>
     <span className="msr-count">{task.storyIndex + 1} / {task.storyCount ?? 1}</span>
     <button type="button" className="msr-icon-btn" aria-label={isLastStory ? "Завершить" : "Следующий рассказ"} onClick={onAdvance}>{Icon.next}</button>
@@ -280,15 +323,44 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       }}>
         <summary className="msr-icon-btn" aria-label="Настройки чтения"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{[5,12,19].map(x => <circle key={x} cx={x} cy="12" r="2" />)}</svg></summary>
         <div className="msr-menu">
-          <button type="button" onClick={e => { e.currentTarget.closest("details").open = false; onPicturesChange(!picturesVisible); }}>{Icon.picture}{picturesVisible ? "Без картинок" : "С картинками"}</button>
+          {view === "ask" && !finished && !discussing && frames.length > 0 &&
+            <MenuAction action={togglePictures}>{picturesOpen ? "Скрыть картинки" : "Показать картинки"}</MenuAction>}
+          {view !== "read" && <MenuAction action={() => switchStage("read")}>{"Читать рассказ"}</MenuAction>}
+          {view === "forms" && questions.length > 0 && <MenuAction action={openQuestions}>{finished && !hasForms ? "Пересказ" : "Вопросы"}</MenuAction>}
+          {hasForms && view !== "forms" && !(view === "ask" && finished) && <MenuAction action={() => switchStage("forms")}>{"Тренируем формы"}</MenuAction>}
+          {view === "forms" && <>
+            {!forms.trial.solved && forms.trial.hint < 3 && <MenuAction action={forms.help}>{"Подсказка"}</MenuAction>}
+            {forms.trial.solved && soundEnabled !== false && <MenuAction action={forms.play}>{"Послушать ещё раз"}</MenuAction>}
+            {<MenuAction action={forms.toggle}>{forms.endings ? "Слово целиком" : "Только окончания"}</MenuAction>}
+            {<MenuAction action={forms.restart}>{"Начать формы заново"}</MenuAction>}
+          </>}
+          {(view === "read" || view === "forms") &&
+            <MenuAction action={() => onPicturesChange(!picturesVisible)}>{Icon.picture}{picturesVisible ? "Без картинок" : "С картинками"}</MenuAction>}
           <button type="button" onClick={e => { e.currentTarget.closest("details").open = false; setAdultOpen(true); }}>{Icon.lock}Для взрослого</button>
         </div>
       </details>
-      {canSpeak() && <button type="button" className={`msr-icon-btn${reading ? " is-on" : ""}`} aria-label={reading ? "Остановить чтение" : "Прочитать вслух"} onClick={readAloud}>{reading ? Icon.stop : Icon.speaker}</button>}
+      {view === "read" && (hasForms || canSpeak()) && <button type="button" className={`msr-icon-btn${reading ? " is-on" : ""}`} aria-label={reading ? "Остановить чтение" : "Прочитать вслух"} onClick={readAloud}>{reading ? Icon.stop : Icon.speaker}</button>}
       {screenButton}
     </div>
-    {questions.length > 0 && !finished && <button type="button" className="msr-btn" onClick={openQuestions}>Вопросы {Icon.next}</button>}
+    {view === "forms" && forms.trial.solved && <button type="button" className="msr-btn" onClick={forms.last ? onAdvance : forms.next}>
+      {forms.last ? (isLastStory ? "Завершить" : "Следующий рассказ") : "Дальше"} {Icon.next}
+    </button>}
+    {view === "read" && questions.length > 0 && <button type="button" className="msr-btn" onClick={openQuestions}>
+      {finished && !hasForms ? "Пересказ" : "Вопросы"} {Icon.next}
+    </button>}
+    {hasForms && ((view === "ask" && finished) || (view === "read" && !questions.length)) &&
+      <button type="button" className="msr-btn" onClick={() => switchStage("forms")}>Формы {Icon.next}</button>}
+    {questionAction}
   </footer>;
+
+  if (view === "forms" && hasForms) {
+    return <div ref={bodyRef} className="session-body msr msr--read">
+      <FormExercise forms={forms} task={task} topicId={topicId} sentences={sentences} picturesVisible={picturesVisible} />
+      {bookNav}
+      <AdultSheet open={adultOpen} onClose={() => setAdultOpen(false)} task={task} questions={questions} answers={answers} />
+    </div>;
+  }
+
 
   // ── Read ────────────────────────────────────────────────────────────────
   if (view === "read") {
@@ -328,7 +400,7 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       .map((answer, order) => ({ answer, order, at: place(answer) }))
       .sort((a, b) => a.at - b.at || a.order - b.order).map(({ answer }) => answer);
     return <div ref={bodyRef} className="session-body msr msr--done">
-      {tools}
+      {!hasForms && tools}
       <div className="msr-done">
         <h2 className="msr-title">{getTopicTitle(text.title)}</h2>
         {frames.length > 0 && <StoryPictures topicId={topicId} text={text} />}
@@ -340,18 +412,19 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
         </div>
         <button type="button" className="msr-btn msr-btn--ghost" onClick={restartQuestions}>{Icon.again} Ещё раз</button>
       </div>
-      {storyNav}
+      {hasForms ? bookNav : storyNav}
       <AdultSheet open={adultOpen} onClose={() => setAdultOpen(false)} task={task} questions={questions} answers={answers} />
     </div>;
   }
 
   // ── Ask ─────────────────────────────────────────────────────────────────
   const kindLabel = question.kind === "gist" ? "Подумай" : discussing ? "Поговорим" : null;
-  const status = answered ? "Ответ найден." : storyQuizSearchHint(question.prompt, choice.rejected, choice.selected?.near);
+  const status = answered ? "Ответ найден." : !choice.rejected ? "Выбери ответ в тексте." : storyQuizSearchHint(question.prompt, choice.rejected, choice.selected?.near);
   return <div ref={bodyRef} className={`session-body msr msr--ask${discussing ? " msr--talk" : ""}`}>
     {tools}
     {/* No hero name or initial on the child's screens: it is the answer to
         the first question, and the owner finds it superfluous (2026-11-04). */}
+    <div key={question.id} className="msr-question-group">
     <div className="msr-ask">
       <div className="msr-bubble">
         {kindLabel && <span className="msr-bubble__kind">{kindLabel}</span>}
@@ -359,28 +432,16 @@ function StoryPage({ expanded, toggleScreen, sentences, picturesVisible = true, 
       </div>
     </div>
     <div className="msr-textcard">
-      {!discussing && frames.length > 0 && <button type="button" className={`msr-icon-btn msr-textcard__pic${picturesOpen ? " is-on" : ""}`} aria-label={picturesOpen ? "Скрыть картинки" : "Показать картинки"} aria-expanded={picturesOpen} onClick={togglePictures}>{Icon.picture}</button>}
+
       {discussing
         ? <div className="msr-plain">{lines.map((line, i) => <p key={line.id ?? i}>{getLineText(line, textStyle)}</p>)}</div>
         : <StoryQuizTargetText key={question.id} lines={lines} textStyle={textStyle} target={question.targets ?? question.target}
-          answered={answered} selection={choice.selected} rejected={choice.rejected} onSelect={choice.select} sentenceLayout hintTarget={hint} />}
+          answered={answered} selection={choice.selected} rejected={choice.rejected} onSelect={answerWord} sentenceLayout hintTarget={hint} />}
       {picturesOpen && !discussing && <StoryPictures topicId={topicId} text={text} />}
     </div>
+    </div>
     <p className="msr-sr" role="status">{discussing ? "" : status}</p>
-    <footer className="msr-answer">
-      {discussing
-        ? <><div className="msr-slot msr-slot--talk">Скажи, покажи или разыграй</div>
-          <button type="button" className="msr-btn" onClick={finishDiscussion}>Обсудили</button></>
-        : <>
-          <div className={`msr-slot${answered ? " msr-slot--ok" : choice.rejected ? " msr-slot--miss" : choice.selected ? " msr-slot--filled" : ""}`} aria-label="Выбранный ответ">
-            {answered && Icon.check}
-            {choice.selected ? (answered ? choice.selected.answerText ?? choice.selected.text : choice.selected.text) : ""}
-          </div>
-          {answered
-            ? <button type="button" className="msr-btn" onClick={nextQuestion}>Дальше {Icon.next}</button>
-            : <button type="button" className="msr-btn" onClick={confirm} disabled={!choice.selected || choice.rejected}>Ответить</button>}
-        </>}
-    </footer>
+    {sentences ? bookNav : <footer className="msr-answer">{questionAction}</footer>}
     <AdultSheet open={adultOpen} onClose={() => setAdultOpen(false)} task={task} questions={questions} answers={answers} />
   </div>;
 }
