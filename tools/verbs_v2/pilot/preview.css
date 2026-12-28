@@ -1,0 +1,51 @@
+.verbs-pilot {
+  width: min(100% - 24px, 760px);
+  margin: 0 auto;
+  padding: 18px 0;
+  display: grid;
+  gap: 14px;
+}
+.verbs-pilot__header h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); }
+.verbs-pilot__header p { margin: 4px 0 12px; }
+.verbs-pilot__controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.verbs-pilot__controls label { display: grid; gap: 4px; font-size: .9rem; }
+.verbs-pilot__controls select {
+  min-width: 0;
+  padding: 8px;
+  min-height: 38px;
+  border: 1px solid #b1c7bb;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.verbs-pilot__lesson {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #d5e4d9;
+  border-radius: 18px;
+  background: #fff;
+}
+.verbs-pilot__lesson > h2 { margin: 0; font-size: clamp(17px, 3.5vw, 22px); }
+.verbs-pilot__task { height: clamp(330px, 61svh, 510px); display: flex; flex-direction: column; min-width: 0; }
+.verbs-pilot__task:has(.session-body--find-n) { height: clamp(260px, 43svh, 390px); }
+.verbs-pilot__task .session-body { margin: 0; padding: 6px; transform: none; }
+.verbs-pilot__task .session-body--choose-word .card-area { min-height: 0; }
+.verbs-pilot__task .choose-word-btn { font-size: clamp(14px, 3vw, 20px); }
+.verbs-pilot__footer {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 40px;
+  font-size: .9rem;
+}
+.verbs-pilot__footer .btn { padding: 5px 16px; }
+body:has(.verbs-pilot) { overflow: auto; }
