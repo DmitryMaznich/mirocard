@@ -22,7 +22,7 @@ export function buildNewsletter({ subject, preview = "", body, name = "", images
     return `<p style="margin:0 0 20px">${inline(b)}</p>`;
   }).join("\n");
   const why = "Вы получили это письмо, потому что согласились на новости Mironium. Пишем не чаще пары раз в месяц.";
-  const firm = "SMART SOLUTIONS d.o.o., Kamnica 11B, 1262 Dol pri Ljubljani, Slovenija";
+  const firm = "SMART SOLUTIONS d.o.o., Словения";
   return {
     subject: fillName(subject, name),
     html: `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(fillName(subject, name))}</title></head>
