@@ -1,0 +1,82 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Рассылки Mironium – макет</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,-apple-system,"Segoe UI",sans-serif;color:#243047;background:#f6f8fb}
+header{padding:24px 28px 0;max-width:1240px;margin:auto}h1{font-size:28px;margin:0;color:#17243b}h2{font-size:16px;margin:0 0 12px;color:#17243b}
+.muted{color:#64748b;margin:4px 0 0;font-size:14px}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:20px 28px 40px;max-width:1240px;margin:auto;align-items:start}
+section{background:#fff;border:1px solid #e5eaf1;border-radius:12px;padding:20px;margin-bottom:16px}
+.opts{display:grid;gap:8px}.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid #d7deea;background:#fff;border-radius:10px;padding:11px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.opt[aria-pressed=true]{border-color:#5266da;background:#eef1ff;box-shadow:inset 0 0 0 1px #5266da}.opt b{display:block;font-weight:600}.opt small{color:#64748b}.opt i{margin-left:auto;font-style:normal;font-weight:650;white-space:nowrap}
+label{display:block;font-size:13px;color:#64748b;margin-top:12px}input,textarea{width:100%;font:inherit;font-size:16px;color:#17243b;border:1px solid #d7deea;border-radius:9px;padding:10px 12px;margin-top:5px}textarea{height:330px;resize:vertical}
+.btn{font:inherit;font-weight:600;border-radius:9px;border:1px solid #d7deea;background:#fff;padding:11px 16px;min-height:44px;cursor:pointer;color:#243047}.btn.primary{background:#5266da;border-color:#5266da;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}.checks{margin:0 0 16px;padding:0;list-style:none}.checks li{padding:4px 0}.checks .ok::before{content:"✓ ";color:#15803d;font-weight:700}.checks .todo::before{content:"○ ";color:#64748b}
+.preview{position:sticky;top:16px}.inbox{border-bottom:1px solid #e5eaf1;padding-bottom:12px;margin-bottom:12px;font-size:14px}.inbox b{color:#17243b}iframe{border:1px solid #e5eaf1;border-radius:10px;width:100%;height:760px;background:#f7f1e7;display:block;margin:auto}iframe.phone{max-width:375px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.head h2{margin:0}#said{margin:12px 0 0;font-weight:600}
+@media(max-width:860px){header{padding:18px 14px 0}main{grid-template-columns:minmax(0,1fr);padding:14px}.preview{position:static}section{padding:16px}}
+</style></head><body>
+<header><h1>Рассылки</h1><p class="muted">Макет: текст можно править, письмо справа меняется сразу. Ничего не отправляется. Числа получателей – на 28 декабря.</p></header>
+<main><div>
+<section><h2>1. Какое письмо</h2><div class="opts" id="kinds"></div></section>
+<section><h2>2. Кому</h2><div class="opts" id="groups"></div></section>
+<section><h2>3. Текст</h2><label>Тема<input id="subject"></label><label>Строка под темой в списке писем<input id="pre"></label><label>Письмо<textarea id="body"></textarea></label>
+<p class="muted">{имя} – имя читателя. **важное** – жирный. Строка с «- » – список. [Надпись](ссылка) – кнопка. ![описание](ссылка) – картинка.</p></section>
+<section><h2>4. Отправка</h2><ul class="checks"><li class="ok">Только те, кто согласился на письма и не отписался</li><li class="ok">Никто не получит это письмо дважды</li><li class="ok">Не чаще двух писем в месяц одному человеку</li><li id="tested" class="todo">Пробное письмо отправлено себе</li></ul>
+<div class="row"><button class="btn" id="test">Отправить себе</button><button class="btn primary" id="send" disabled></button></div><p id="said" role="status"></p></section>
+</div><div class="preview"><section><div class="head"><h2>Как увидит читатель</h2><div class="row"><button class="btn" data-w="phone">Телефон</button><button class="btn" data-w="">Компьютер</button></div></div>
+<div class="inbox"><b>Дмитрий из Mironium</b> · hello@mironium.com<br><b id="is"></b><br><span class="muted" id="ip"></span></div><iframe id="frame" class="phone" title="Письмо" sandbox></iframe></section></div></main>
+<script type="module">
+/*MODULE*/
+const IMAGES=/*IMAGES*/,LOGO=/*LOGO*/;
+const KINDS=[
+{t:"Личный вопрос",d:"Короткое письмо от вас, без картинок. Ответ приходит вам",g:0,s:"{имя}, можно один вопрос?",p:"Хватит одного предложения в ответ",b:`Здравствуйте, {имя}!
+
+Меня зовут Дмитрий, я автор Mironium. Вы занимаетесь в приложении не первую неделю, и ваше мнение для меня очень важно.
+
+**Чего вам больше всего не хватает в Mironium?**
+
+Просто ответьте на это письмо, хватит одного предложения. Я читаю каждый ответ сам, и от них зависит, что я сделаю следующим.
+
+Спасибо, что вы с нами!
+Дмитрий`},
+{t:"Новая тема",d:"Картинка, что внутри, одна кнопка",g:2,s:"Новая тема: печатные буквы",p:"Листы для печати и письмо пальцем на экране",b:`Здравствуйте, {имя}!
+
+В Mironium есть тема **«Печатные буквы»** – для тех, кто только начинает писать.
+
+![Лист темы «Печатные буквы»](print-letters)
+
+Что внутри:
+
+- готовые тетради и свои листы для печати
+- письмо пальцем прямо на экране
+- игра «Почини букву»
+
+[Открыть Mironium](https://app.mironium.com/)
+
+Если что-то не получится, ответьте на это письмо, я помогу.
+
+Дмитрий, автор Mironium`},
+{t:"Важное изменение",d:"Что меняется, с какого дня и что делать",g:3,s:"С 1 января в Mironium появится подписка",p:"Рассказываю, что изменится и для кого",b:`Здравствуйте, {имя}!
+
+С 1 января 2027 года для тех, кто **только регистрируется** в Mironium, основные темы будут открываться по подписке.
+
+- 9,90 € в месяц, 49,90 € за полгода или 89,90 € в год
+- первые 15 дней бесплатно
+- «Сегодня», «Мои люди» и «Игры» остаются бесплатными для всех
+
+Подписка нужна, чтобы я мог дальше развивать приложение и выпускать новые темы.
+
+[Открыть Mironium](https://app.mironium.com/)
+
+Если есть вопросы, просто ответьте на это письмо.
+
+Дмитрий, автор Mironium`}];
+const GROUPS=[["Постоянные","Возвращались и заходили за 30 дней",163],["Новички","Заходили за 30 дней, ещё не закрепились",85],["Давно не были","Не заходили больше 30 дней",978],["Все согласившиеся","",1226]];
+const $=id=>document.getElementById(id);let k=0,g=0;
+const draw=()=>{const r=buildNewsletter({subject:$("subject").value,preview:$("pre").value,body:$("body").value,name:"Анна",images:IMAGES,logo:LOGO});$("frame").srcdoc=r.html;$("is").textContent=r.subject;$("ip").textContent=$("pre").value};
+const untest=()=>{$("tested").className="todo";$("send").disabled=true;$("said").textContent=""};
+const groups=()=>{$("groups").innerHTML=GROUPS.map((x,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===g}"><span><b>${x[0]}</b><small>${x[1]}</small></span><i>${x[2].toLocaleString("ru-RU")}</i></button>`).join("");$("send").textContent=`Отправить: ${GROUPS[g][2].toLocaleString("ru-RU")} получателей`.replace("получателей","получателям")};
+const kinds=()=>{$("kinds").innerHTML=KINDS.map((x,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===k}"><span><b>${x.t}</b><small>${x.d}</small></span></button>`).join("");const x=KINDS[k];$("subject").value=x.s;$("pre").value=x.p;$("body").value=x.b;g=x.g;groups();untest();draw()};
+$("kinds").onclick=e=>{const b=e.target.closest("button");if(b){k=+b.dataset.i;kinds()}};$("groups").onclick=e=>{const b=e.target.closest("button");if(b){g=+b.dataset.i;groups()}};
+for(const id of["subject","pre","body"])$(id).oninput=()=>{untest();draw()};
+$("test").onclick=()=>{$("tested").className="ok";$("send").disabled=false;$("said").textContent="Макет: здесь пробное письмо ушло бы вам на почту."};$("send").onclick=()=>{$("said").textContent="Макет: здесь появились бы подтверждение, ход отправки и кнопка «Остановить»."};
+document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{$("frame").className=b.dataset.w});kinds();
+</script></body></html>
