@@ -222,10 +222,10 @@ describe("questions inside the micro-story reader", () => {
     const h = mount(ballRead);
     try {
       click(h.container, "Прочитать вслух");
-      expect(clips[0].url).toBe("/audio/micro-stories/micro_ball/1.mp3");
+      expect(clips[0].url).toBe("/audio/micro-stories/micro_ball/1.mp3?v=2");
       expect(clips[0].play).toHaveBeenCalledOnce();
       act(() => clips[0].onended());
-      expect(clips[1].url).toBe("/audio/micro-stories/micro_ball/2.mp3");
+      expect(clips[1].url).toBe("/audio/micro-stories/micro_ball/2.mp3?v=2");
       click(h.container, "Вопросы");
       expect(clips[1].pause).toHaveBeenCalled();
       act(() => clips[1].onended());
