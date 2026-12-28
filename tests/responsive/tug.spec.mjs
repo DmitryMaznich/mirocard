@@ -1,17 +1,10 @@
 import {test,expect} from "@playwright/test";
-import {expectSideDice} from "./gameLayout.mjs";
+import {expectSideDice,openGame,play,watchPrize,expectNoPrize,again} from "./gameLayout.mjs";
 async function input(page){await page.getByRole("button",{name:"Кубики брошены",exact:true}).click();await expect(page.getByRole("dialog",{name:"Бросайте кубики!",exact:true})).toHaveCount(0);}
 async function start(page,{count=false,animated=false,feminine=false,adult="Папа"}={}){
   await page.emulateMedia({reducedMotion:animated ? "no-preference" : "reduce"});
-  await page.goto("/tests/responsive/games.html");
-  await page.getByRole("button",{name:/Перетягивание каната/}).click();
-  await page.getByRole("textbox",{name:"Второй игрок",exact:true}).fill(adult);
-  if(count)await page.getByRole("radio",{name:"Считаем ходы",exact:true}).click();
-  if(feminine){
-    await page.getByRole("group",{name:"Персонаж ученика",exact:true}).getByRole("button",{name:"Девочка",exact:true}).click();
-    await page.getByRole("group",{name:"Персонаж второго игрока",exact:true}).getByRole("button",{name:"Женщина",exact:true}).click();
-  }
-  await page.getByRole("button",{name:"На старт!",exact:true}).click();await input(page);
+  await openGame(page,/Перетягивание каната/,{adultName:adult,countMoves:count,characters:feminine ? ["girl","woman"] : ["boy","man"]});
+  await play(page);await input(page);
 }
 async function dice(page,a,b,adult="Папа"){
   await page.getByRole("button",{name:`Мирон: выпало ${a}`,exact:true}).click();
@@ -57,25 +50,17 @@ for(const result of ["child","adult"])test(`crossing the boundary resolves ${res
   await answer(page,a,b,options);
   await expect(page.getByRole("button",{name:"Бросить кубики",exact:true})).toBeVisible();
   await expect(page.locator(".tug-scene")).toHaveAttribute("data-completed-rounds","1");
-  await expect(page.locator(".reward-modal-overlay,.games-result")).toHaveCount(0);
+  await expect(page.locator(".reward-modal-overlay,.game-result")).toHaveCount(0);
   await next(page);await answer(page,a,b,options);
   await expect(page.locator(".tug-scene")).toHaveAttribute("data-completed-rounds","2");
   await expect(page.locator(".tug-scene")).toHaveAttribute("data-rope-position",result==="child" ? "-6" : "6");
   if(result==="adult"){
-    await expect(page.getByRole("heading",{name:"Папа — победитель!",exact:true})).toBeVisible();
-    await expect(page.locator(".reward-modal-overlay")).toHaveCount(0);
+    await expectNoPrize(page,"Папа — победитель!");
   }else{
-    await expect(page.locator(".reward-modal__title")).toHaveText("Мирон — победитель!");
-    await expect(page.locator(".reward-modal-overlay")).toHaveCount(1);
-    await page.getByRole("button",{name:"Вернуться к канату",exact:true}).click();
-    await expect(page.locator(".reward-modal-overlay")).toHaveCount(0);
+    await watchPrize(page,"Мирон — победитель!","Вернуться к канату");
   }
   await expect(page.getByRole("button",{name:"Бросить кубики",exact:true})).toHaveCount(0);
-  await page.getByRole("button",{name:"Ещё партия",exact:true}).click();
-  await expect(page.getByRole("textbox",{name:"Второй игрок",exact:true})).toHaveValue(options.adult);
-  await expect(page.getByRole("radio",{name:options.count ? "Считаем ходы" : "Сравниваем",exact:true})).toHaveAttribute("aria-checked","true");
-  if(options.feminine)await expect(page.getByRole("group",{name:"Персонаж второго игрока",exact:true}).getByRole("button",{name:"Женщина",exact:true})).toHaveAttribute("aria-pressed","true");
-  await page.getByRole("button",{name:"На старт!",exact:true}).click();await input(page);
+  await again(page);await input(page);
   await expect(page.locator(".tug-scene")).toHaveAttribute("data-rope-position","0");
   await expect(page.locator(".tug-scene")).toHaveAttribute("data-completed-rounds","0");
   await expect(page.locator(".tug-picture")).toHaveAttribute("data-characters",options.feminine ? "girl,woman" : "boy,man");
@@ -87,7 +72,7 @@ test("equal and alternating throws continue past the fifth without a result",asy
     await answer(page,a,b);
     await expect(page.getByRole("button",{name:"Бросить кубики",exact:true})).toBeVisible();
     await expect(page.locator(".tug-scene")).toHaveAttribute("data-completed-rounds",String(i+1));
-    await expect(page.locator(".reward-modal-overlay,.games-result")).toHaveCount(0);
+    await expect(page.locator(".reward-modal-overlay,.game-result")).toHaveCount(0);
     if(i<5)await next(page);
   }
   await expect(page.locator(".tug-scene")).toHaveAttribute("data-rope-position","0");
@@ -116,10 +101,10 @@ test('the winner visibly celebrates before the reward opens',async({page})=>{
   await expect(winner).toHaveAttribute('aria-label','Мирон победил и радуется!');
   await expect.poll(async()=>Number(await winner.getAttribute('data-celebration-time'))).toBeGreaterThan(180);
   const first=await winner.screenshot();
-  await expect(page.locator('.reward-modal-overlay')).toHaveCount(0);
+  await expect(page.locator('.scene-prize[data-state=lit]')).toHaveCount(0);
   await expect.poll(async()=>Number(await winner.getAttribute('data-celebration-time'))).toBeGreaterThan(900);
   const jumping=await winner.screenshot();
   expect(first.equals(jumping)).toBe(false);
-  await expect(page.locator('.reward-modal-overlay')).toHaveCount(0);
-  await expect(page.locator('.reward-modal__title')).toHaveText('Мирон — победитель!');
+  await expect(page.locator('.scene-prize[data-state=lit]')).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Мирон — победитель!',exact:true})).toBeVisible();
 });

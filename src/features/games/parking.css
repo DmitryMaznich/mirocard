@@ -228,10 +228,10 @@ body:has(.parking-game) { min-height: 100dvh; }
 .parking-levels { border: 0; margin: 20px 0; padding: 0; }
 .parking-levels legend { font-weight: 900; margin-bottom: 10px; }
 .parking-levels [role=radiogroup] { display: grid; gap: 8px; }
-.parking-game .parking-levels button { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; border: 2px solid #ddd9d0; background: #fffdf8; border-radius: 14px; padding: 10px 14px; color: #20324e; text-align: left; }
+.games-home .parking-levels button { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; border: 2px solid #ddd9d0; background: #fffdf8; border-radius: 14px; padding: 10px 14px; color: #20324e; text-align: left; }
 .parking-levels button strong { font-size: 18px; }
 .parking-levels button span { font-size: 14px; }
-.parking-game .parking-levels button[aria-checked=true] { border-color: #3c988d; background: #e7f4eb; }
+.games-home .parking-levels button[aria-checked=true] { border-color: #3c988d; background: #e7f4eb; }
 .parking-game .games-dialog { max-height: calc(100dvh - var(--parking-safe-y) - 32px); overflow: auto; }
 .parking-game .parking-dialog { width: min(620px, 100%); }
 .parking-preview { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; gap: 4px; }

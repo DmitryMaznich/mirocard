@@ -1,4 +1,4 @@
-import {expectSideDice} from "./gameLayout.mjs";
+import {expectSideDice,openGame,openSettings,done,play,watchPrize,expectNoPrize,again} from "./gameLayout.mjs";
 import { test, expect } from "@playwright/test";
 
 async function enterNumbers(page) {
@@ -7,9 +7,8 @@ async function enterNumbers(page) {
   await expect(page.getByRole("dialog",{name:"Бросайте кубики!",exact:true})).toHaveCount(0);
 }
 async function start(page, stopDice = true) {
-  await page.goto("/tests/responsive/games.html");
-  await page.getByRole("button",{name:/Гонки/}).click();
-  await page.getByRole("button",{name:"На старт!"}).click();
+  await openGame(page,/Гонки/);
+  await play(page);
   if (stopDice) await enterNumbers(page);
 }
 async function dice(page, child, adult) {
@@ -60,11 +59,8 @@ test("adult victory gives no child video",async ({page}) => {
   await start(page);
   for(let i=0;i<3;i++) await round(page,1,6,i+2);
   await round(page,1,1);
-  await expect(page.getByRole("heading",{name:"Папа — победитель!"})).toBeVisible();
-  await expect(page.locator(".video-reward-overlay")).toHaveCount(0);
-  await expect(page.getByText("Смотреть видео",{exact:true})).toHaveCount(0);
-  await page.getByRole("button",{name:"Ещё гонка"}).click();
-  await page.getByRole("button",{name:"На старт!"}).click();
+  await expectNoPrize(page,"Папа — победитель!");
+  await again(page);
   await enterNumbers(page);
   await expect(page.getByRole("img",{name:"Мирон: 0 из 19"})).toBeVisible();
 });
@@ -73,12 +69,10 @@ for(const result of ["win","tie"]) test(`${result} uses existing student reward 
   await start(page);
   for(let i=0;i<3;i++) await round(page,6,result==="tie" ? 6 : 1,i+2);
   await round(page,1,1);
-  await expect(page.locator(".reward-modal-overlay")).toBeVisible();
-  await expect(page.locator(".reward-modal__title")).toHaveText(result==="tie" ? "Ничья!" : "Мирон — победитель!");
-  await page.getByRole("button",{name:"Вернуться к гонке"}).click();
-  await expect(page.locator(".video-reward-overlay")).toHaveCount(0);
-  await expect(page.getByRole("heading",{name:result==="tie" ? "Ничья!" : "Мирон — победитель!"})).toBeVisible();
-  await expect(page.getByText("Смотреть видео",{exact:true})).toHaveCount(0);
+  await watchPrize(page,result==="tie" ? "Ничья! Победили оба." : "Мирон — победитель!","Вернуться к гонке");
+  await expect(page.locator(".scene-prize")).toBeDisabled();
+  await again(page);
+  await expect(page.locator(".scene-prize")).toHaveAttribute("data-state","wait");
 });
 
 for(const viewport of [{width:1280,height:800},{width:1024,height:768},{width:844,height:390},{width:390,height:844}]) test(`layout ${viewport.width}x${viewport.height} with safe areas`,async ({page}) => {
@@ -117,10 +111,11 @@ for(const viewport of [{width:1280,height:800},{width:1024,height:768},{width:84
 });
 
 test("answer uses the adult name chosen before the race",async ({page}) => {
-  await page.goto("/tests/responsive/games.html");
-  await page.getByRole("button",{name:/Гонки/}).click();
+  await openGame(page,/Гонки/);
+  await openSettings(page);
   await page.getByRole("textbox",{name:"Второй игрок"}).fill("Мама");
-  await page.getByRole("button",{name:"На старт!"}).click();
+  await done(page);
+  await play(page);
   await enterNumbers(page);
   const answers = page.getByRole("group",{name:"Кто едет дальше?",exact:true});
   await expect(answers.getByRole("button",{name:"Мама",exact:true})).toBeVisible();
@@ -174,10 +169,56 @@ test("reduced motion keeps the same stop and manual input flow",async ({page}) =
 
 for(const game of ["Гонки","Дом до облаков","Наливаем до краёв","Перетягивание каната"]) for(const viewport of [{width:1280,height:800},{width:844,height:390},{width:390,height:844}]) test(`rolling faces fill each cube: ${game} ${viewport.width}`,async({page})=>{
   await page.setViewportSize(viewport);
-  await page.goto("/tests/responsive/games.html");
-  await page.getByRole("button",{name:new RegExp(game)}).click();
-  await page.getByRole("button",{name:"На старт!",exact:true}).click();
+  await openGame(page,new RegExp(game));
+  await play(page);
   await expect(page.locator(".race-cube-face")).toHaveCount(12);
   const sizes=await page.locator(".race-cube-face").evaluateAll(nodes=>nodes.map(face=>({face:parseFloat(getComputedStyle(face).width),drawing:parseFloat(getComputedStyle(face.firstElementChild).width),h:parseFloat(getComputedStyle(face.firstElementChild).height)})));
   for(const size of sizes){expect(size.drawing).toBeCloseTo(size.face,1);expect(size.h).toBeCloseTo(size.face,1);}
+});
+
+test("settings open only with the PIN, and are kept for the next visit",async ({page}) => {
+  await openGame(page,/Гонки/);
+  await expect(page.getByRole("img",{name:"Мирон побеждает — видео",exact:true})).toBeVisible();
+  await expect(page.getByRole("img",{name:"Папа побеждает — без видео",exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Настройки для взрослого",exact:true}).click();
+  for(const digit of "4321") await page.locator(".pin-key").filter({hasText:digit}).click();
+  await expect(page.getByRole("button",{name:"Готово",exact:true})).toHaveCount(0);
+  await page.locator(".pin-gate__cancel").click();
+  await openSettings(page);
+  await page.getByRole("radio",{name:"3 минуты",exact:true}).click();
+  await expect(page.getByRole("radio",{name:"3 минуты",exact:true})).toHaveAttribute("aria-checked","true");
+  await page.getByRole("switch",{name:"Видео за победу",exact:true}).click();
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  await done(page);
+  await expect(page.getByRole("img",{name:"Мирон побеждает — видео",exact:true})).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("button",{name:/Гонки/}).click();
+  await play(page);
+  await expect(page.locator(".scene-prize")).toHaveCount(0);
+});
+
+test("without videos the game has no screen and says so to the adult only",async ({page}) => {
+  await page.goto("/tests/responsive/games.html?novideo");
+  await page.getByRole("button",{name:/Гонки/}).click();
+  await expect(page.locator(".prize-screen")).toHaveCount(0);
+  await openSettings(page);
+  await expect(page.getByRole("button",{name:"Добавить",exact:true})).toBeVisible();
+  await done(page);
+  await play(page);
+  await expect(page.locator(".scene-prize")).toHaveCount(0);
+});
+
+for(const game of ["Гонки","Дом до облаков","Наливаем до краёв","Перетягивание каната","Парковка","Пятнашки"]) for(const viewport of [{width:1180,height:820},{width:820,height:1180},{width:390,height:844},{width:844,height:390}]) test(`start and settings fit: ${game} ${viewport.width}x${viewport.height}`,async ({page}) => {
+  await page.setViewportSize(viewport);
+  await openGame(page,new RegExp(game));
+  await page.evaluate(() => { for(const side of ["top","bottom","left","right"]) document.documentElement.style.setProperty(`--app-safe-${side}`,"20px"); });
+  const start = await page.getByRole("button",{name:"Играть",exact:true}).boundingBox();
+  expect(start.y+start.height).toBeLessThanOrEqual(viewport.height-20);
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth-innerWidth);
+  expect(await wide()).toBeLessThanOrEqual(0);
+  const name = `${["Гонки","Дом до облаков","Наливаем до краёв","Перетягивание каната","Парковка","Пятнашки"].indexOf(game)}-${viewport.width}`;
+  await page.screenshot({path:`.cache/games-results/start-${name}.png`});
+  await openSettings(page);
+  expect(await wide()).toBeLessThanOrEqual(0);
+  await page.screenshot({path:`.cache/games-results/settings-${name}.png`});
 });

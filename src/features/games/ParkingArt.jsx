@@ -27,6 +27,13 @@ export function ParkingSprite({color,garage=false}) {
 export function ParkingPreview() {
   return <span className="parking-preview" aria-hidden="true"><ParkingSprite color={1} /><ParkingSprite color={1} garage /></span>;
 }
+// A mixed car park on the child's start screen; the colours are cars of each lane.
+export function ParkingMini({puzzle}) {
+  const {board,columns,palette}=puzzle;
+  return <span className="parking-mini" style={{'--columns':columns}} aria-hidden="true">
+    {board.map((car,i)=><i key={i} data-color={palette[i%columns]}>{car&&<ParkingSprite color={palette[car.color]} />}</i>)}
+  </span>;
+}
 export function ParkingBell() {
   const bell='/game-art/parking-v1/bell.webp';
   return <span className="parking-bell-art" aria-hidden="true">

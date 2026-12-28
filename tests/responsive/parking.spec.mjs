@@ -1,19 +1,15 @@
 import {test,expect} from '@playwright/test';
+import {done,enterPin,openSettings,play} from './gameLayout.mjs';
+const LEVELS={'Первый успех':'first','Несколько ходов':'practice','Большая парковка':'big','Сложная парковка':'expert'};
 async function start(page,{level='Первый успех',partner='Папа',animated=false,together=false,boards=1,query=''}={}){
   await page.emulateMedia({reducedMotion:animated?'no-preference':'reduce'});
   await page.goto('/tests/responsive/games.html'+query);
-  if(boards)await page.evaluate(goal=>localStorage.setItem('games:prize:race-kid',JSON.stringify({tracks:Object.fromEntries(['first','practice','big','expert'].map(level=>['parking:'+level,{goal}]))})),boards);
+  await page.evaluate(([goal,settings])=>{
+    if(goal)localStorage.setItem('games:prize:race-kid',JSON.stringify({tracks:Object.fromEntries(['first','practice','big','expert'].map(level=>['parking:'+level,{goal}]))}));
+    localStorage.setItem('games:settings:race-kid',JSON.stringify(settings));
+  },[boards,{parkingLevel:LEVELS[level],parkingMode:together?'together':'solo',adultName:partner}]);
   await page.getByRole('button',{name:/Парковка/}).click();
-  if(together){
-    await page.getByRole('radio',{name:/^Вместе/}).click();
-    await page.getByRole('textbox',{name:'Второй игрок',exact:true}).fill(partner);
-  }else{
-    await expect(page.getByRole('radio',{name:/^Самостоятельно/})).toHaveAttribute('aria-checked','true');
-    await expect(page.getByRole('textbox',{name:'Второй игрок',exact:true})).toHaveCount(0);
-  }
-  await page.getByRole('radio',{name:new RegExp('^'+level)}).click();
-  await page.getByRole('button',{name:'Начать',exact:true}).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await play(page);
 }
 async function hintedMove(page){
   await page.getByRole('button',{name:'Подсказка',exact:true}).click();
@@ -32,7 +28,7 @@ test('a started game becomes the latest topic on Home and survives a reload', as
 
   await page.reload();
   await page.getByRole('button',{name:/Парковка/}).click();
-  await page.getByRole('button',{name:'Начать',exact:true}).click();
+  await page.getByRole('button',{name:'Играть',exact:true}).click();
   await page.getByRole('button',{name:'К играм',exact:true}).click();
   await page.getByRole('button',{name:'Закончить игру',exact:true}).click();
   await page.getByRole('button',{name:'На главный экран',exact:true}).click();
@@ -60,7 +56,7 @@ test('the child completes a short puzzle and rings the bell before receiving a v
   await expect(page.locator('.reward-modal__title')).toHaveText('Парковка готова!');
   await page.getByRole('button',{name:'Вернуться к парковке',exact:true}).click();
   await page.getByRole('button',{name:'Настроить игру',exact:true}).click();
-  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await enterPin(page);
   await expect(page.getByRole('radio',{name:/^Самостоятельно/})).toHaveAttribute('aria-checked','true');
   await expect(page.getByRole('textbox',{name:'Второй игрок',exact:true})).toHaveCount(0);
 });
@@ -114,6 +110,7 @@ test('partners alternate moves, pause preserves the board and the next puzzle wa
   await page.getByRole('button',{name:'Колокольчик — парковка готова',exact:true}).click();
   await page.getByRole('button',{name:'Вернуться к парковке',exact:true}).click();
   await page.getByRole('button',{name:'Настроить игру',exact:true}).click();
+  await enterPin(page);
   await expect(page.getByRole('radio',{name:/^Вместе/})).toHaveAttribute('aria-checked','true');
   await expect(page.getByRole('textbox',{name:'Второй игрок',exact:true})).toHaveValue('Логопед');
   await expect(page.getByRole('radio',{name:/^Несколько ходов/})).toHaveAttribute('aria-checked','true');
@@ -260,19 +257,21 @@ test('the adult sets how many boards earn a video and the child sees the track',
   // The game is closed; the cells wait, the new number starts after the promised video.
   await page.goto('/tests/responsive/games.html');
   await page.getByRole('button',{name:/Парковка/}).click();
+  await openSettings(page);
   for(let i=0;i<7;i++)await page.getByRole('button',{name:'Меньше полей',exact:true}).click();
   await expect(page.getByText('Собрано 1 из 10. Новое число — 3 — начнёт действовать после этого видео.')).toBeVisible();
   await page.screenshot({path:'.cache/parking-results/settings-1180.png'});
-  await page.getByRole('button',{name:'Начать',exact:true}).click();
-  for(let done=2;done<=10;done++){
+  await done(page);
+  await page.getByRole('button',{name:'Играть',exact:true}).click();
+  for(let count=2;count<=10;count++){
     await hintedMove(page);
-    await expect(track(done)).toBeVisible();
-    if(done<10)await page.getByRole('button',{name:'Дальше',exact:true}).click();
+    await expect(track(count)).toBeVisible();
+    if(count<10)await page.getByRole('button',{name:'Дальше',exact:true}).click();
   }
   // Closed before the bell: the earned video is not lost, and is given once.
   await page.goto('/tests/responsive/games.html');
   await page.getByRole('button',{name:/Парковка/}).click();
-  await page.getByRole('button',{name:'Начать',exact:true}).click();
+  await page.getByRole('button',{name:'Играть',exact:true}).click();
   await page.screenshot({path:'.cache/parking-results/track-full-1180.png'});
   await bell.click();
   await expect(page.locator('.reward-modal__title')).toHaveText('Парковка готова!');
@@ -289,6 +288,7 @@ test('without videos nothing is promised and every board ends with the bell',asy
   await page.getByRole('button',{name:'Колокольчик — парковка готова',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Парковка готова!'})).toBeVisible();
   await page.getByRole('button',{name:'Настроить игру',exact:true}).click();
+  await enterPin(page);
   await expect(page.getByText('Видео у ученика не добавлены — играем без приза.')).toBeVisible();
 });
 

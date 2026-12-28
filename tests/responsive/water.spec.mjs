@@ -1,13 +1,10 @@
-import {expectSideDice} from "./gameLayout.mjs";
+import {expectSideDice,openGame,play,watchPrize,expectNoPrize,again} from "./gameLayout.mjs";
 import {test,expect} from "@playwright/test";
 async function input(page){if(await page.getByRole("button",{name:"Бросить кубики",exact:true}).isVisible()) await page.getByRole("button",{name:"Бросить кубики",exact:true}).click();await page.getByRole("button",{name:"Кубики брошены",exact:true}).click();await expect(page.getByRole("dialog",{name:"Бросайте кубики!",exact:true})).toHaveCount(0);}
 async function start(page,reduced=true){
   if(reduced) await page.emulateMedia({reducedMotion:"reduce"});
-  await page.goto("/tests/responsive/games.html");await page.getByRole("button",{name:/Наливаем/}).click();
-  await page.getByRole("textbox",{name:"Второй игрок"}).fill("Мама");
-  await page.getByRole("group",{name:"Персонаж ученика",exact:true}).getByRole("button",{name:"Девочка",exact:true}).click();
-  await page.getByRole("group",{name:"Персонаж второго игрока",exact:true}).getByRole("button",{name:"Женщина",exact:true}).click();
-  await page.getByRole("button",{name:"На старт!"}).click();await input(page);
+  await openGame(page,/Наливаем/,{adultName:"Мама",characters:["girl","woman"]});
+  await play(page);await input(page);
 }
 async function answer(page,a,b){await page.getByRole("button",{name:`Мирон: выпало ${a}`,exact:true}).click();await page.getByRole("button",{name:`Мама: выпало ${b}`,exact:true}).click();await page.getByRole("group",{name:"Кто нальёт больше воды?",exact:true}).getByRole("button",{name:a===b ? "Одинаково" : a>b ? "Мирон" : "Мама",exact:true}).click();}
 async function round(page,a,b,n){await answer(page,a,b);await expect(page.locator(".race-round")).toHaveText(`Раунд ${n}`);await input(page);}
@@ -37,19 +34,19 @@ test("characters, comparison, exact volumes and paused pouring",async({page})=>{
 test("overflow over the rim gives one tie prize and supports replay",async({page})=>{
   await start(page);for(let i=0;i<3;i++) await round(page,6,6,i+2);await round(page,1,1,5);
   expect(await amounts(page)).toEqual([19,19]);await answer(page,6,3);
-  await expect(page.locator(".reward-modal-overlay")).toBeVisible();
+  await expect(page.locator('.scene-prize[data-state="lit"]')).toBeVisible();
   expect(await amounts(page)).toEqual([21,21]);
   await expect(page.locator(".water-overflow")).toHaveCount(2);
   expect(await page.locator(".water-glass").evaluateAll(nodes=>nodes.every(n=>Number(n.dataset.level)===130))).toBe(true);
-  await expect(page.locator(".water-flow")).toHaveCount(0);await expect(page.locator(".reward-modal__title")).toHaveText("Ничья!");
-  await page.getByRole("button",{name:"Вернуться к воде",exact:true}).click();await expect(page.locator(".video-reward-overlay")).toHaveCount(0);
-  await page.getByRole("button",{name:"Наливать ещё",exact:true}).click();
-  await expect(page.getByRole("textbox",{name:"Второй игрок"})).toHaveValue("Мама");
-  await expect(page.getByRole("group",{name:"Персонаж второго игрока",exact:true}).getByRole("button",{name:"Женщина",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect(page.locator(".water-flow")).toHaveCount(0);
+  await watchPrize(page,"Ничья! Победили оба.","Вернуться к воде");
+  await again(page);await input(page);
+  expect(await page.locator(".water-person").evaluateAll(nodes=>nodes.map(n=>n.dataset.character))).toEqual(["girl","woman"]);
+  expect(await amounts(page)).toEqual([0,0]);
 });
 test("adult victory gives no child video",async({page})=>{
   await start(page);for(let i=0;i<3;i++) await round(page,1,6,i+2);await answer(page,1,3);
-  await expect(page.getByRole("heading",{name:"Мама — победитель!",exact:true})).toBeVisible();await expect(page.locator(".video-reward-overlay")).toHaveCount(0);
+  await expectNoPrize(page,"Мама — победитель!");
 });
 for(const viewport of [{width:1280,height:800},{width:1024,height:768},{width:844,height:390},{width:390,height:844}])test(`water layout ${viewport.width}x${viewport.height}`,async({page})=>{
   await page.setViewportSize(viewport);await start(page);
@@ -81,16 +78,15 @@ test("full glasses wait for a tap; first overflow wins and pauses with the scene
   await page.getByRole("button",{name:"Продолжить",exact:true}).click();
   await expect(page.locator(".water-glass").first()).toHaveAttribute("data-amount","21");
   await page.screenshot({path:".cache/water-results/overflow.png"});
-  await expect(page.locator(".reward-modal__title")).toHaveText("Мирон — победитель!");
+  await expect(page.getByRole("heading",{name:"Мирон — победитель!",exact:true})).toBeVisible();
   expect(await amounts(page)).toEqual([21,20]);
   await expect(page.locator(".water-overflow")).toHaveCount(1);
 });
 
 test("boy and man lift their faucet hands, pause, and return to the closed pose",async({page})=>{
   await page.setViewportSize({width:1280,height:800});
-  await page.goto("/tests/responsive/games.html");
-  await page.getByRole("button",{name:/Наливаем/}).click();
-  await page.getByRole("button",{name:"На старт!",exact:true}).click();await input(page);
+  await openGame(page,/Наливаем/);
+  await play(page);await input(page);
   await page.evaluate(async()=>{const img=new Image();img.src="/game-art/water-people-open-v1.png";await img.decode();});
   await expect(page.locator('.water-person[data-pose="closed"]')).toHaveCount(2);
   await page.screenshot({path:".cache/water-results/poses-closed.png"});

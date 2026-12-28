@@ -1,5 +1,6 @@
 import {useUiTranslation} from '@/shared/i18n/useUiTranslation';
 import {MAX_BOARDS} from './puzzlePrize';
+import PrizeScreen from './PrizeScreen';
 import './puzzlePrize.css';
 
 // skipped — the current board will not fill a cell (a move was shown and the adult does not count such boards).
@@ -10,16 +11,12 @@ export function PrizeTrack({track,skipped=false}) {
     <span className="prize-track__cells" style={{'--in-row':Math.min(5,total)}}>
       {Array.from({length:total},(_,i)=><i key={i} data-state={i<done?'done':i===done&&!skipped?'now':'later'} />)}
     </span>
-    <svg className="prize-track__screen" data-full={full} viewBox="0 0 48 40" aria-hidden="true">
-      <rect className="prize-track__case" x="2" y="2" width="44" height="31" rx="6" /><path className="prize-track__stand" d="M15 38h18" />
-      <path className="prize-track__play" d="M19.5 10.5v14l12-7z" />
-    </svg>
+    <PrizeScreen state={full?'lit':'wait'} className="prize-track__screen" />
   </div>;
 }
 
-export function PrizeSettings({prize,level,hasVideo}) {
+export function PrizeSettings({prize,level}) {
   const {t}=useUiTranslation();
-  if(!hasVideo)return <p className="prize-settings__none">{t('gamesPrize.noVideo')}</p>;
   const track=prize.track(level),{goal,done,total}=track;
   return <section className="prize-settings" aria-label={t('gamesPrize.title')}>
     <div className="prize-settings__row">

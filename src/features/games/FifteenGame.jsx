@@ -6,9 +6,12 @@ import {setBackInterceptor} from '@/shared/navigation/backInterceptor';
 import {BackArrowIcon} from '@/shared/components/ArrowIcons';
 import RewardVideoModal from '@/shared/components/RewardVideoModal';
 import {FIFTEEN_MOVE_MS,FIFTEEN_STEPS,createFifteen,fifteenCanMove,fifteenGoal,fifteenReducer,fifteenSolved,fifteenStart,loadFifteen,saveFifteen} from './fifteenEngine';
+import {useAdultPin} from '@/topics/renderers/math_tests/adultPin';
 import {FifteenMini} from './FifteenArt';
 import {PrizeSettings,PrizeTrack} from './PuzzlePrize';
 import {usePuzzlePrize} from './usePuzzlePrize';
+import {GameSettings,GameStart,VideoPrizeSection} from './GameShell';
+import {prizeOn,switchPrize} from './gameSettings';
 import {ParkingBell} from './ParkingArt';
 import './games.css';
 import './fifteen.css';
@@ -16,14 +19,15 @@ import './fifteen.css';
 const STEP_IDS=Object.keys(FIFTEEN_STEPS).map(Number);
 const RING_MS=700,DRAG_START=6,DRAG_ENOUGH=.3;
 
-export default function FifteenGame({student,onStart,onBack}) {
+export default function FifteenGame({student,prefs,onPrefs,onStart,onBack}) {
   const {t}=useUiTranslation();
   const settings=useRewardSettings(student.id);
   const prize=usePuzzlePrize(student.id,'fifteen');
   const [saved]=useState(()=>loadFifteen(student.id));
   const [step,setStep]=useState(saved.step),[sample,setSample]=useState(saved.sample),[locking,setLocking]=useState(saved.locking);
   const [state,dispatch]=useReducer(fifteenReducer,undefined,()=>createFifteen({...saved,...saved.round}));
-  const [screen,setScreen]=useState(saved.round?'resume':'configure');
+  const [screen,setScreen]=useState('start');
+  const {ask,modal:pin}=useAdultPin();
   const [paused,setPaused]=useState(false);
   const [reward,setReward]=useState(null),[rewardClaimed,setRewardClaimed]=useState(false);
   const [examples]=useState(()=>STEP_IDS.map(id=>fifteenStart(id,2)));
@@ -32,9 +36,12 @@ export default function FifteenGame({student,onStart,onBack}) {
   const {columns,rows,board,phase,hint,hinted}=state;
   const [boardNumber,setBoardNumber]=useState(0);
   const playing=screen==='play',finished=playing&&phase==='finished';
-  const hasVideo=normalizeRewardVideoIds((playing?reward?.videos:student.rewardVideos)??[]).length>0;
+  const promised=prizeOn(prefs,'fifteen')?student.rewardVideos:[];
+  const hasVideo=normalizeRewardVideoIds((playing?reward?.videos:promised)??[]).length>0;
   const track=prize.track(state.step),last=!hasVideo||track.full;
   const rewardOpen=finished&&hasVideo&&!rewardClaimed;
+  // The board left last time, if the adult has not moved to another step since.
+  const waiting=!playing&&phase!=='finished'&&state.moves>0&&state.step===step;
   const covered=!playing||paused||finished;
   const solved=phase==='ready'||phase==='celebrating'||phase==='finished';
   const blank=board.indexOf(0),aim=hint?.kind==='goal'?hint.tiles:[];
@@ -53,24 +60,25 @@ export default function FifteenGame({student,onStart,onBack}) {
   },[phase,paused]);
   useEffect(()=>{
     // A tile on its way is not saved: a solved board must be saved together with its prize cell.
-    if(!playing||phase==='moving')return;
+    if(phase==='moving')return;
     // An untouched board is not worth asking about next time; after the bell the round is over.
-    const started=state.moves>0&&phase!=='celebrating'&&phase!=='finished';
-    saveFifteen(student.id,{step:state.step,sample,locking,round:started?{board,moves:state.moves,hinted}:null});
-  },[playing,phase,board,hinted,state.moves,state.step,sample,locking,student.id]);
+    const started=state.moves>0&&phase!=='celebrating'&&phase!=='finished'&&state.step===step;
+    saveFifteen(student.id,{step,sample,locking,round:started?{board,moves:state.moves,hinted}:null});
+  },[phase,board,hinted,state.moves,state.step,step,sample,locking,student.id]);
   useEffect(()=>{
     setBackInterceptor(()=>{
       if(rewardOpen)setRewardClaimed(true);
+      else if(screen==='settings')setScreen('start');
       else if(!playing||finished)onBack();
       else setPaused(value=>!value);
       return true;
     });
     return()=>setBackInterceptor(null);
-  },[rewardOpen,playing,finished,onBack]);
+  },[rewardOpen,screen,playing,finished,onBack]);
 
   function enter() {
     onStart();
-    setReward({settings,videos:[...(student.rewardVideos??[])]});setRewardClaimed(false);
+    setReward({settings,videos:[...(promised??[])]});setRewardClaimed(false);
     setPaused(false);setScreen('play');
   }
   function openBoard(id,solved=false) {
@@ -78,7 +86,11 @@ export default function FifteenGame({student,onStart,onBack}) {
     dispatch({type:'new',game:createFifteen({step:id,locking,boardNumber,...(solved&&{board:fifteenGoal(across*down)})})});
     setBoardNumber(boardNumber+1);
   }
-  function configure() {prize.renew();setScreen('configure');}
+  const openSettings=()=>ask(()=>{prize.renew();setScreen('settings');});
+  function resume() {
+    dispatch({type:'new',game:createFifteen({step,locking,board,moves:state.moves,hinted})});
+    enter();
+  }
   function begin() {
     saveFifteen(student.id,{step,sample,locking,round:null});
     // A full track without its bell (the game was closed): the prize is still waiting.
@@ -122,6 +134,27 @@ export default function FifteenGame({student,onStart,onBack}) {
 
   const place=index=>({'--x':index%columns,'--y':Math.floor(index/columns)});
   const stepText=id=>t(`fifteen.step${id}`);
+  if(screen==='settings')return <GameSettings title={t('fifteen.title')} onDone={()=>setScreen('start')}>
+    <section>
+      <h2>{t('fifteen.steps')}</h2>
+      <div className="fifteen-steps" role="radiogroup" aria-label={t('fifteen.steps')}>
+        {STEP_IDS.map((id,i)=><button key={id} type="button" role="radio" aria-checked={step===id} aria-label={t('fifteen.stepLabel',{step:id,text:stepText(id)})} onClick={()=>setStep(id)}>
+          <span className="fifteen-mini-slot"><FifteenMini board={examples[i]} columns={FIFTEEN_STEPS[id].columns} lock={FIFTEEN_STEPS[id].lock} /></span>{id}
+        </button>)}
+      </div>
+      <p className="fifteen-detail">{stepText(step)}</p>
+      <button type="button" className="fifteen-toggle" role="switch" aria-checked={sample} onClick={()=>setSample(!sample)}>{t('fifteen.showSample')}</button>
+      {step===7&&<button type="button" className="fifteen-toggle" role="switch" aria-checked={locking} onClick={()=>setLocking(!locking)}>{t('fifteen.lockRows')}</button>}
+    </section>
+    <VideoPrizeSection student={student} label={t('games.prizeBoards')} on={prizeOn(prefs,'fifteen')} onChange={on=>onPrefs(switchPrize(prefs,'fifteen',on))}>
+      <PrizeSettings prize={prize} level={step} />
+    </VideoPrizeSection>
+  </GameSettings>;
+  if(screen==='start')return <>
+    <GameStart title={t('fifteen.title')} onBack={onBack} onSettings={openSettings} onPlay={waiting?resume:begin} playLabel={waiting?t('games.continue'):undefined} onRestart={waiting?begin:undefined}>
+      <div className="game-puzzle"><FifteenMini board={waiting?board:examples[step-1]} columns={FIFTEEN_STEPS[step].columns} lock={waiting?state.fixed:FIFTEEN_STEPS[step].lock} />{hasVideo&&<PrizeTrack track={prize.track(step)} />}</div>
+    </GameStart>{pin}
+  </>;
   return <main className="games-home fifteen-game" data-phase={phase} data-step={state.step} data-moves={state.moves}>
     <audio ref={bellAudio} src="/game-art/parking-v1/bell.mp3" preload="auto" />
     <div className="fifteen-content" inert={covered} aria-hidden={covered||undefined} style={{'--ratio':columns/rows}}>
@@ -155,7 +188,7 @@ export default function FifteenGame({student,onStart,onBack}) {
         </div>
       </div>
       <div className="fifteen-action">
-        {playing&&hasVideo&&<PrizeTrack track={track} skipped={hinted&&!prize.countHinted} />}
+        {hasVideo&&<PrizeTrack track={track} skipped={hinted&&!prize.countHinted} />}
         {!solved?<button className="fifteen-hint" onClick={()=>dispatch({type:'hint'})}>{t('fifteen.hint')}</button>
           :!last?<button className="games-primary fifteen-next" onClick={()=>openBoard(state.step)}>{t('gamesPrize.next')}</button>
           :<button className="fifteen-bell" aria-label={t('fifteen.bell')} disabled={phase!=='ready'} onClick={ring}><ParkingBell /></button>}
@@ -165,35 +198,7 @@ export default function FifteenGame({student,onStart,onBack}) {
       </span>
     </div>
 
-    {screen==='resume'&&<div className="games-overlay"><section className="games-dialog fifteen-dialog" role="dialog" aria-modal="true" aria-labelledby="fifteen-resume-title">
-      <div className="fifteen-dialog-body">
-        <h2 id="fifteen-resume-title">{t('fifteen.resumeTitle')}</h2>
-        <div className="fifteen-resume"><FifteenMini board={board} columns={columns} lock={state.fixed} /><p>{t('fifteen.resumeText',{step:state.step})}</p></div>
-      </div>
-      <div className="games-dialog-actions">
-        <button className="games-secondary" onClick={()=>setScreen('configure')}>{t('fifteen.restart')}</button>
-        <button className="games-primary" autoFocus onClick={enter}>{t('fifteen.continue')}</button>
-      </div>
-    </section></div>}
-    {screen==='configure'&&<div className="games-overlay"><section className="games-dialog fifteen-dialog fifteen-dialog--start" role="dialog" aria-modal="true" aria-labelledby="fifteen-start-title">
-      <div className="fifteen-dialog-body">
-        <h2 id="fifteen-start-title">{t('fifteen.title')}</h2>
-        <div className="fifteen-steps" role="radiogroup" aria-label={t('fifteen.steps')}>
-          {STEP_IDS.map((id,i)=><button key={id} type="button" role="radio" aria-checked={step===id} aria-label={t('fifteen.stepLabel',{step:id,text:stepText(id)})} onClick={()=>setStep(id)}>
-            <span className="fifteen-mini-slot"><FifteenMini board={examples[i]} columns={FIFTEEN_STEPS[id].columns} lock={FIFTEEN_STEPS[id].lock} /></span>{id}
-          </button>)}
-        </div>
-        <p className="fifteen-detail">{stepText(step)}</p>
-        <PrizeSettings prize={prize} level={step} hasVideo={hasVideo} />
-        <button type="button" className="fifteen-toggle" role="switch" aria-checked={sample} onClick={()=>setSample(!sample)}>{t('fifteen.showSample')}</button>
-        {step===7&&<button type="button" className="fifteen-toggle" role="switch" aria-checked={locking} onClick={()=>setLocking(!locking)}>{t('fifteen.lockRows')}</button>}
-      </div>
-      <div className="games-dialog-actions">
-        <button className="games-secondary" onClick={onBack}>{t('fifteen.back')}</button>
-        <button className="games-primary" autoFocus onClick={begin}>{t('fifteen.start')}</button>
-      </div>
-    </section></div>}
-    {playing&&paused&&<div className="games-overlay"><section className="games-dialog fifteen-dialog" role="dialog" aria-modal="true" aria-labelledby="fifteen-pause-title">
+    {paused&&<div className="games-overlay"><section className="games-dialog fifteen-dialog" role="dialog" aria-modal="true" aria-labelledby="fifteen-pause-title">
       <div className="fifteen-dialog-body"><h2 id="fifteen-pause-title">{t('fifteen.pause')}</h2><p>{t('fifteen.pauseText')}</p></div>
       <div className="games-dialog-actions">
         <button className="games-secondary" onClick={onBack}>{t('fifteen.back')}</button>
@@ -204,10 +209,11 @@ export default function FifteenGame({student,onStart,onBack}) {
       <div className="fifteen-dialog-body"><h2 id="fifteen-result-title">{t('fifteen.result')}</h2><p>{t('fifteen.resultText')}</p></div>
       <div className="games-dialog-actions">
         <button className="games-secondary" onClick={onBack}>{t('fifteen.back')}</button>
-        <button className="games-secondary" onClick={configure}>{t('fifteen.configure')}</button>
+        <button className="games-secondary" onClick={openSettings}>{t('fifteen.configure')}</button>
         <button className="games-primary" autoFocus onClick={begin}>{t('fifteen.replay')}</button>
       </div>
     </section></div>}
     {rewardOpen&&<RewardVideoModal studentId={student.id} rewardVideos={reward.videos} settingsOverride={reward.settings} title={t('fifteen.result')} continueLabel={t('fifteen.return')} onDismiss={()=>setRewardClaimed(true)} />}
+    {pin}
   </main>;
 }

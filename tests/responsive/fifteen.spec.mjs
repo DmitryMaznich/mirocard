@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {done,openSettings,play} from './gameLayout.mjs';
 
 async function openGame(page,{motion='reduce',boards}={}) {
   await page.emulateMedia({reducedMotion:motion});
@@ -8,9 +9,9 @@ async function openGame(page,{motion='reduce',boards}={}) {
 }
 async function start(page,step,options) {
   await openGame(page,options);
+  await openSettings(page);
   await page.getByRole('radio',{name:new RegExp(`^Ступень ${step}\\.`)}).click();
-  await page.getByRole('button',{name:'Начать',exact:true}).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await done(page);await play(page);
 }
 const game=page=>page.locator('.fifteen-game');
 async function hintedMove(page) {
@@ -92,7 +93,7 @@ test('an unfinished board survives a reload; a finished round does not come back
   const read=()=>page.locator('.fifteen-tile').evaluateAll(tiles=>tiles.map(item=>`${item.dataset.tile}:${item.dataset.index}`).join());
   const before=await read();
   await openGame(page);
-  await expect(page.getByRole('heading',{name:'Продолжим?'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Начать заново',exact:true})).toBeVisible();
   await page.screenshot({path:'.cache/fifteen-results/resume.png'});
   await page.getByRole('button',{name:'Продолжить',exact:true}).click();
   expect(await read()).toBe(before);
@@ -102,6 +103,8 @@ test('an unfinished board survives a reload; a finished round does not come back
   await bell(page).click();
   await expect(page.locator('.reward-modal__title')).toHaveText('Всё по порядку!');
   await openGame(page);
+  await expect(page.getByRole('button',{name:'Играть',exact:true})).toBeVisible();
+  await openSettings(page);
   await expect(page.getByRole('radio',{name:/^Ступень 5\./})).toHaveAttribute('aria-checked','true');
 });
 
@@ -139,28 +142,30 @@ test('every step fits tablets and phones with safe areas',async({page})=>{
   }
 });
 
-test('the start dialog and the library tile fit the screen',async({page})=>{
+test('the settings and the library tile fit the screen',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/tests/responsive/games.html');
   await page.setViewportSize({width:1180,height:820});
   await page.getByRole('button',{name:/^Пятнашки/}).scrollIntoViewIfNeeded();
   await page.screenshot({path:'.cache/fifteen-results/library.png'});
   await page.getByRole('button',{name:/^Пятнашки/}).click();
+  await openSettings(page);
   await page.getByRole('radio',{name:/^Ступень 7\./}).click();
   await expect(page.getByRole('switch',{name:'Закреплять готовые ряды',exact:true})).toHaveAttribute('aria-checked','true');
   for(const size of [{width:1180,height:820},{width:390,height:844},{width:844,height:390}]) {
     await page.setViewportSize(size);
-    const button=await page.getByRole('button',{name:'Начать',exact:true}).boundingBox();
+    const button=await page.getByRole('button',{name:'Готово',exact:true}).boundingBox();
     expect(button.y+button.height).toBeLessThanOrEqual(size.height);
-    await page.screenshot({path:`.cache/fifteen-results/start-${size.width}.png`});
+    await page.screenshot({path:`.cache/fifteen-results/settings-${size.width}.png`});
   }
 });
 
 test('a board with a shown move can be left out of the track',async({page})=>{
   await openGame(page);
+  await openSettings(page);
   await page.getByRole('radio',{name:/^Ступень 2\./}).click();
   await page.getByRole('switch',{name:'Засчитывать поля с подсказкой хода',exact:true}).click();
-  await page.getByRole('button',{name:'Начать',exact:true}).click();
+  await done(page);await play(page);
   await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(1);
   await hintedMove(page);
   await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(0);

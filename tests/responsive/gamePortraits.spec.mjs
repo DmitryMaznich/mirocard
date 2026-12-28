@@ -1,11 +1,12 @@
+import {openGame,openSettings} from "./gameLayout.mjs";
 import {test,expect} from "@playwright/test";
 for(const game of ["Перетягивание каната","Наливаем до краёв"]){
   test(`${game}: both character pickers render even when full-size artwork is unavailable`,async({page})=>{
     await page.setViewportSize({width:1280,height:800});
     // Reproduce a missing/very slow artwork request independently of the connection speed.
     await page.route("**/game-art/**",route=>route.abort());
-    await page.goto("/tests/responsive/games.html");
-    await page.getByRole("button",{name:new RegExp(game)}).click();
+    await openGame(page,new RegExp(game));
+    await openSettings(page);
     for(const groupName of ["Персонаж ученика","Персонаж второго игрока"]){
       const group=page.getByRole("group",{name:groupName,exact:true});
       const images=group.locator(".water-character-portrait image");

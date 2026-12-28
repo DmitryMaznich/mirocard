@@ -11,6 +11,7 @@ const withPreviousLesson = new URLSearchParams(location.search).has("recent");
 const rewardVideos = new URLSearchParams(location.search).has("novideo") ? [] : ["https://youtu.be/aaaaaaaaaaa"];
 const previousTopic = { meta: { id: "previous_topic", title: { ru: "Предыдущая тема" } }, modes: [], cards: [] };
 useAppStore.setState({
+  settings:{...useAppStore.getState().settings,adultPinHash:"03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"}, // 1234
   screen:"modes", activeStudentId:"race-kid", activeTopicId:"games", activeModeId:"dice_race",
   students:[{id:"race-kid",name:"Мирон",sex:"m",rewardSettings:{duration:"60"},rewardVideos}],
   topicRecords:withPreviousLesson?[previousTopic,buildGamesTopicRecord()]:[buildGamesTopicRecord()],

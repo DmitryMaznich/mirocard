@@ -1,4 +1,4 @@
-import {expectSideDice} from "./gameLayout.mjs";
+import {expectSideDice,openGame,play,watchPrize,expectNoPrize,again} from "./gameLayout.mjs";
 import {test,expect} from "@playwright/test";
 async function input(page) {
   if(await page.getByRole("button",{name:"Бросить кубики",exact:true}).isVisible()) await page.getByRole("button",{name:"Бросить кубики",exact:true}).click();
@@ -7,10 +7,8 @@ async function input(page) {
 }
 async function start(page,reduced=true) {
   if(reduced) await page.emulateMedia({reducedMotion:"reduce"});
-  await page.goto("/tests/responsive/games.html");
-  await page.getByRole("button",{name:/Дом до облаков/}).click();
-  await page.getByRole("textbox",{name:"Второй игрок"}).fill("Мама");
-  await page.getByRole("button",{name:"На старт!"}).click();
+  await openGame(page,/Дом до облаков/,{adultName:"Мама"});
+  await play(page);
   await input(page);
 }
 async function answer(page,child,adult) {
@@ -64,25 +62,19 @@ test("both cranes can place the twentieth floor, never exceed twenty, and give o
   await expect.poll(async()=>Number(await page.locator(".tower-construction-step").getAttribute("data-progress"))).toBeGreaterThan(.3);
   expect(await last.locator(".tower-hoist").evaluateAll(nodes=>nodes.every(n=>Number(n.dataset.hookY)>58))).toBe(true);
   await page.screenshot({path:".cache/towers-results/twentieth-floor.png"});
-  await expect(page.locator(".reward-modal-overlay")).toBeVisible({timeout:8000});
+  await expect(page.locator('.scene-prize[data-state="lit"]')).toBeVisible({timeout:8000});
   expect(await counts(page)).toEqual([20,20]);
   await expect(page.locator(".tower-building--0 .tower-floor--built")).toHaveCount(20);
   await expect(page.locator(".tower-building--1 .tower-floor--built")).toHaveCount(20);
-  await expect(page.locator(".reward-modal__title")).toHaveText("Ничья!");
-  await page.getByRole("button",{name:"Вернуться к стройке",exact:true}).click();
-  await expect(page.locator(".video-reward-overlay")).toHaveCount(0);
-  await expect(page.getByRole("heading",{name:"Ничья!",exact:true})).toBeVisible();
+  await watchPrize(page,"Ничья! Победили оба.","Вернуться к стройке");
 });
 
 test("adult victory has no video and a replay starts at zero",async({page})=>{
   await start(page);
   for(let i=0;i<3;i++) await round(page,1,6,i+2);
   await answer(page,1,2);
-  await expect(page.getByRole("heading",{name:"Мама — победитель!",exact:true})).toBeVisible();
-  await expect(page.locator(".video-reward-overlay")).toHaveCount(0);
-  await page.getByRole("button",{name:"Строить ещё",exact:true}).click();
-  await expect(page.getByRole("textbox",{name:"Второй игрок"})).toHaveValue("Мама");
-  await page.getByRole("button",{name:"На старт!"}).click();
+  await expectNoPrize(page,"Мама — победитель!");
+  await again(page);
   await input(page);
   expect(await counts(page)).toEqual([0,0]);
 });
