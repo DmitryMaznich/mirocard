@@ -1,0 +1,80 @@
+@font-face { font-family: Nunito; src: url(FONT_LATIN) format("woff2"); font-weight: 200 1000; }
+@font-face { font-family: Nunito; src: url(FONT_CYRILLIC) format("woff2"); font-weight: 200 1000; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+:root { font-family: Nunito, sans-serif; --app-safe-top: env(safe-area-inset-top, 0px); --app-safe-bottom: env(safe-area-inset-bottom, 0px); --app-safe-left: env(safe-area-inset-left, 0px); --app-safe-right: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; } body { margin: 0; } button, input { font: inherit; }
+
+/* Экран с видео: ждёт — серый, выигран — жёлтый, проигран — пустой контур. */
+.gp-screen { display: block; width: 100%; height: auto; }
+.gp-case { fill: #8d979c; stroke: #36505b; stroke-width: 3; transition: fill .5s; }
+.gp-stand { fill: none; stroke: #36505b; stroke-width: 3; stroke-linecap: round; }
+.gp-play { fill: #f3f5f5; transition: opacity .5s; }
+.gp-screen[data-state=lit] .gp-case { fill: #ffd766; } .gp-screen[data-state=lit] .gp-play { fill: #36505b; }
+.gp-screen[data-state=off] { opacity: .55; } .gp-screen[data-state=off] .gp-case { fill: #dfe0dc; } .gp-screen[data-state=off] .gp-play { opacity: 0; }
+
+.gp-scene { position: relative; flex: 1.2; min-height: 0; min-width: 0; display: flex; }
+.gp-scene > :first-child { flex: 1; }
+.gp-scene[data-prize=true] .tower-goal-title { display: none; }
+.dice-race .gp-scene .race-course { padding-right: clamp(66px, 11vw, 118px); }
+.dice-race .gp-prize { position: absolute; z-index: 2; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; line-height: 0; transition: left .7s ease-in-out, top .7s ease-in-out, width .7s ease-in-out; }
+.gp-prize[data-state=lit] { z-index: 5; }
+.gp-prize[data-state=lit] .gp-screen { position: relative; filter: drop-shadow(0 10px 22px #20324e59); animation: gp-breathe 1.8s .8s ease-in-out infinite; }
+.gp-rays { position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(circle, #fff3c4 30%, #ffe89a99 50%, transparent 70%); display: none; }
+.gp-prize[data-state=lit] .gp-rays { display: block; animation: gp-glow .7s .3s backwards; }
+@keyframes gp-glow { from { opacity: 0; } }
+@keyframes gp-breathe { 50% { transform: scale(1.05); } }
+.gp-result { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 104px; }
+.gp-result strong { font-size: clamp(22px, 3.2vw, 38px); font-weight: 900; line-height: 1.1; }
+.gp-actions { display: flex; gap: 12px; }
+.gp-play[data-phase=finished] .race-card { opacity: .55; }
+.gp-video { position: fixed; inset: 0; z-index: 300; background: #17212f; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; font-size: 22px; font-weight: 800; }
+.gp-video .gp-screen { width: min(46vw, 40vh); } .gp-video p { margin: 0; }
+
+/* Детский старт */
+.gp-start { height: 100dvh; display: flex; flex-direction: column; }
+.gp-start .games-header h1 { flex: 1; } .gp-gear { background: #f1ebe2; color: #6d7681; }
+.gp-start-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(16px, 5vh, 48px); }
+.gp-rules { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2.4vw, 30px); width: min(100%, 1040px); }
+.gp-rule { display: grid; grid-template-columns: minmax(0, 1.25fr) 32px minmax(0, .8fr); grid-template-areas: "who who who" "token arrow screen"; align-items: center; gap: clamp(8px, 2vh, 20px) clamp(8px, 1.4vw, 18px); padding: clamp(12px, 3vh, 28px) clamp(12px, 2vw, 28px); border-radius: 28px; background: var(--player-bg); }
+.gp-who { grid-area: who; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: clamp(18px, 2.4vw, 28px); min-width: 0; }
+.gp-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 900; } .gp-who svg { width: 56px; height: 56px; flex: none; }
+.gp-token { grid-area: token; width: 100%; height: auto; } .gp-rule > .gp-screen { grid-area: screen; }
+.gp-arrow { grid-area: arrow; width: 32px; fill: none; stroke: #7b858d; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.gp-plain { display: flex; gap: 8vw; } .gp-plain .gp-token { width: min(32vw, 40vh); }
+.games-home .gp-go { min-height: clamp(56px, 10vh, 80px); padding: 0 clamp(44px, 7vw, 84px); font-size: clamp(24px, 3vw, 34px); border-radius: 26px; }
+.gp-puzzle { display: flex; align-items: center; gap: clamp(24px, 6vw, 80px); }
+.gp-puzzle-art { --field: min(40vw, 46vh, 400px); } .gp-puzzle-art .fifteen-mini { --size: calc(var(--field) / var(--columns)); padding: 8px; border-width: 8px; border-radius: 18px; } .gp-puzzle-art .fifteen-mini i { border-radius: 14px; margin: 2px; height: calc(var(--size) - 4px); }
+.gp-field { --cell: calc(var(--field) / max(var(--columns), 2.5)); display: grid; grid-template-columns: repeat(var(--columns), var(--cell)); border-radius: 18px; overflow: hidden; }
+.gp-field i { height: calc(var(--cell) * .92); display: grid; place-items: center; background: #dcecf8; } .gp-field i[data-column="0"] { background: #fae7bd; } .gp-field i[data-column="2"] { background: #fbdfd8; } .gp-field i[data-column="3"] { background: #d9ecd6; } .gp-field svg { width: 92%; height: 92%; }
+.gp-puzzle .prize-track { --cell-size: clamp(24px, 5.5vmin, 46px); gap: 16px; } .gp-puzzle .prize-track__cells { gap: 8px; }
+
+/* Настройки взрослого */
+.gp-settings .games-header { justify-content: space-between; } .gp-settings h1 { font-size: clamp(22px, 2.6vw, 32px); }
+.gp-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; align-items: start; max-width: 1180px; margin: 18px auto 0; }
+.gp-columns section { background: #fffefb; border: 1px solid #eedfce; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.gp-columns h2 { margin: 0; font-size: 21px; font-weight: 900; } .gp-columns p { margin: 0; font-size: 16px; line-height: 1.45; }
+.gp-columns .prize-settings { margin: 0; } .gp-note { color: #5d6c76; }
+.gp-columns blockquote { margin: 0; padding: 12px 16px; border-radius: 14px; background: #eaf6f3; font-size: 19px; font-weight: 800; }
+.dice-race.gp-unbox { all: unset; --race-ink: #20324e; font-family: inherit; color: var(--race-ink); } .gp-unbox .water-character-pickers { margin: 0; grid-template-columns: 1fr; }
+.gp-columns .race-adult-name { color: var(--race-ink); }
+.gp-choice { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.games-home .gp-choice button, .games-home .gp-levels button { min-height: 48px; padding: 6px; border: 2px solid #ddd9d2; border-radius: 14px; background: #fffdfa; color: var(--race-ink); font-weight: 800; }
+.games-home .gp-choice button[aria-checked=true], .games-home .gp-levels button[aria-checked=true] { border-color: #379d9a; background: #e6f4ef; }
+.gp-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .gp-levels button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+.gp-videos { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 700; } .gp-videos button { font-size: 16px; padding: 8px 16px; flex: none; }
+
+/* Кнопка и панель самого макета — в приложении их нет */
+.mk-open { position: fixed; z-index: 1100; top: 0; left: 50%; transform: translateX(-50%); min-height: 22px; padding: 0 16px; border: 1.5px dashed #7a5ea8; border-top: 0; border-radius: 0 0 12px 12px; background: #f6f0ff; color: #5b3f8c; font-size: 13px; font-weight: 800; cursor: pointer; }
+.mk-panel { position: fixed; z-index: 1101; top: 30px; left: 50%; transform: translateX(-50%); width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow: auto; padding: 14px 16px; border: 1.5px dashed #7a5ea8; border-radius: 18px; background: #fbf8ff; color: #33264d; box-shadow: 0 16px 50px #1424372b; display: flex; flex-direction: column; gap: 12px; }
+.mk-panel header { display: flex; justify-content: space-between; align-items: center; } .mk-panel > div { display: flex; flex-wrap: wrap; gap: 6px; } .mk-panel p { margin: 0; font-size: 14px; line-height: 1.4; }
+.mk-panel button { min-height: 40px; padding: 4px 12px; border: 1.5px solid #cfc0e8; border-radius: 11px; background: #fff; color: inherit; font-size: 15px; font-weight: 700; cursor: pointer; } .mk-panel button[aria-pressed=true] { background: #5b3f8c; border-color: #5b3f8c; color: #fff; }
+
+@media (orientation: landscape) { .dice-race .gp-scene { grid-column: 2; grid-row: 2; } }
+@media (orientation: landscape) and (max-height: 530px) { .gp-result { min-height: 72px; flex-direction: row; gap: 18px; } .gp-result strong { font-size: 20px; } .gp-start { padding-top: 6px; } .gp-who svg { width: 36px; height: 36px; } .gp-rule { grid-template-areas: "who who who" "token arrow screen"; row-gap: 6px; padding-block: 8px; } .gp-rule .gp-token { max-height: 24vh; } }
+@media (orientation: portrait) and (max-width: 600px) {
+  .gp-rules { grid-template-columns: 1fr; } .gp-play .gp-scene { flex: none; } .dice-race--compact .gp-scene { height: 210px; }
+  .gp-puzzle { flex-direction: column; } .gp-puzzle-art { --field: min(64vw, 38vh); } .gp-start .games-header h1 { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) { .dice-race .gp-prize, .gp-rays { transition: none; } .gp-prize .gp-screen { animation: none !important; } }
+.games-home .games-primary, .games-home .games-secondary, .dice-race .games-primary, .dice-race .games-secondary { font-weight: 900; }
+.gp-actions button { min-height: 52px; font-size: 20px; }
+.dice-race .gp-scene .race-player-label { flex-direction: column; gap: 4px; } .dice-race .gp-scene .race-player-label strong { max-width: 100%; font-size: clamp(14px, 1.8vw, 21px); }
