@@ -44,8 +44,12 @@ window.menu = () => setView({ menu: true });
 window.start = (modeId, params = {}, pickSrc) => {
   const pick = pickSrc ? new Function("t", `return (${pickSrc})`) : null;
   const mode = TOPIC.modes.find((m) => m.id === modeId);
-  const tasks = generateTasks(mode, cards, 0, params).filter((t) => t.type !== "pa_need_more");
-  const task = (pick && tasks.find(pick)) || tasks[0];
+  let tasks, task; // the queue is random: draw again until it holds the wanted task
+  for (let i = 0; i < 80 && !task; i++) {
+    tasks = generateTasks(mode, cards, 0, params).filter((t) => t.type !== "pa_need_more");
+    task = pick ? tasks.find(pick) : tasks[0];
+  }
+  task ||= tasks[0];
   setView({ task, title: mode.ui.title });
   return task;
 };
@@ -56,7 +60,7 @@ window.caption = (title, sub, where = "bottom", n = "") => {
   const c = document.getElementById("cap");
   c.classList.remove("on");
   c.className = window.capStyle ? "st-" + window.capStyle : "";
-  c.querySelector(".t").innerHTML = esc(title).replace(/\*([^*]+)\*/g, "<mark>$1</mark>");
+  c.querySelector(".t").innerHTML = esc(title).replace(/\*([^*]+)\*/g, "<mark>$1</mark>").replace(/\n/g, "<br>");
   c.querySelector(".s").textContent = sub || ""; c.querySelector(".n").textContent = n || "";
   if (where && where.kinetic) { // words pop in one after another; *word* lights up
     c.classList.add("kin"); let i = 0;
