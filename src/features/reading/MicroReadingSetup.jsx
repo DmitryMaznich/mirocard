@@ -37,7 +37,7 @@ export default function MicroReadingSetup({ definition, params, setParams, onBac
     <main>
       <button type="button" className="setup-back" aria-label="Назад" onClick={onBack}>{children}</button>
       <SetupBook />
-      <h1>Читаем и отвечаем</h1>
+      <h1>Короткие рассказы</h1>
       <section>
         <Choice title="Вид текста" options={{ normal: "Обычный", syllables: "По слогам" }}
           value={params.textStyle} onChange={change("textStyle")} />
@@ -75,7 +75,7 @@ export function FormsSetup({ definitions, params, setParams, onBack, onStart, di
     <main>
       <button type="button" className="setup-back" aria-label="Назад" onClick={onBack}>{children}</button>
       <SetupBook />
-      <h1>Тренируем формы</h1>
+      <h1>Тренировка окончаний</h1>
       <section>
         <label className="forms-category">Что тренируем
           <select value={params.formsSkill} onChange={event => change("formsSkill")(event.target.value)}>

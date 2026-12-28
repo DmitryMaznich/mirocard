@@ -5,7 +5,7 @@ import { pickUiText } from "../../../shared/ui-languages.mjs";
 const SLOVENIAN_TOPIC_TITLES = {
   "streak_tracker": "5 od 5",
   "reading_dad_poems": "Branje: pesmi",
-  "reading_short_stories": "Branje: kratke zgodbe",
+  "reading_short_stories": "Branje",
   "reading_dad_instructions": "Branje: navodila",
   "emotions_v2": "Čustva",
   "people_names": "Spol, starost, imena",
@@ -52,7 +52,7 @@ const ENGLISH_TOPIC_TITLES = {
   "shopping_list": "Shopping list",
   "chat_with_mom": "Chat with mum",
   "reading_dad_poems": "Reading: poems",
-  "reading_short_stories": "Reading: short stories",
+  "reading_short_stories": "Reading",
   "reading_dad_instructions": "Reading: instructions",
   "emotions_v2": "Emotions",
   "people_names": "Sex, age, names",

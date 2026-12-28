@@ -22,12 +22,12 @@
       "id": "reading_short_stories",
       "version": "2.1.0",
       "title": {
-        "ru": "Чтение: Короткие рассказы",
-        "en": "Reading: Short Stories"
+        "ru": "Чтение",
+        "en": "Reading"
       },
       "description": {
-        "ru": "Короткие иллюстрированные рассказы по 4–5 предложений. В чтении ребёнок отвечает на вопросы о событиях. В тренировке форм он выбирает слово или окончание и слушает правильную фразу. Прежние рассказы подлиннее доступны отдельно.",
-        "en": "Short illustrated stories with comprehension questions and recorded grammar exercises."
+        "ru": "Тренируем чтение, понимание прочитанного и согласование слов в предложении. Ребёнок читает короткие рассказы, отвечает на вопросы, выбирает правильные окончания и слушает, как звучит фраза целиком.",
+        "en": "Practice reading, reading comprehension and word agreement."
       },
       "url": "./decks/reading_short_stories_v2.1.0.zip",
       "status": "release",

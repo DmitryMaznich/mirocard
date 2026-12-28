@@ -304,9 +304,9 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
 
   const finalQuestion = questionIndex === questions.length - 1;
   const questionAction = view === "ask" && !finished && (discussing
-    ? <button type="button" className="msr-btn" onClick={finishDiscussion}>{hasForms ? "Формы" : "Обсудили"} {Icon.next}</button>
+    ? <button type="button" className="msr-btn" onClick={finishDiscussion}>{hasForms ? "Окончания" : "Обсудили"} {Icon.next}</button>
     : answered && <button type="button" className="msr-btn" onClick={nextQuestion}>
-        {finalQuestion && hasForms ? "Формы" : "Дальше"} {Icon.next}
+        {finalQuestion && hasForms ? "Окончания" : "Дальше"} {Icon.next}
       </button>);
   const bookNav = <footer className={"msr-controls" + (view === "forms" && forms.last && forms.trial.solved ? " msr-complete" : "")}>
     <button type="button" className="msr-icon-btn" aria-label="Предыдущий рассказ" onClick={onPrevious} disabled={task.storyIndex === 0}>{Icon.back}</button>
@@ -327,12 +327,12 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
             <MenuAction action={togglePictures}>{picturesOpen ? "Скрыть картинки" : "Показать картинки"}</MenuAction>}
           {view !== "read" && <MenuAction action={() => switchStage("read")}>{"Читать рассказ"}</MenuAction>}
           {view === "forms" && questions.length > 0 && <MenuAction action={openQuestions}>{finished && !hasForms ? "Пересказ" : "Вопросы"}</MenuAction>}
-          {hasForms && view !== "forms" && !(view === "ask" && finished) && <MenuAction action={() => switchStage("forms")}>{"Тренируем формы"}</MenuAction>}
+          {hasForms && view !== "forms" && !(view === "ask" && finished) && <MenuAction action={() => switchStage("forms")}>{"Тренировка окончаний"}</MenuAction>}
           {view === "forms" && <>
             {!forms.trial.solved && forms.trial.hint < 3 && <MenuAction action={forms.help}>{"Подсказка"}</MenuAction>}
             {forms.trial.solved && soundEnabled !== false && <MenuAction action={forms.play}>{"Послушать ещё раз"}</MenuAction>}
             {<MenuAction action={forms.toggle}>{forms.endings ? "Слово целиком" : "Только окончания"}</MenuAction>}
-            {<MenuAction action={forms.restart}>{"Начать формы заново"}</MenuAction>}
+            {<MenuAction action={forms.restart}>{"Начать заново"}</MenuAction>}
           </>}
           {(view === "read" || view === "forms") &&
             <MenuAction action={() => onPicturesChange(!picturesVisible)}>{Icon.picture}{picturesVisible ? "Без картинок" : "С картинками"}</MenuAction>}
@@ -349,7 +349,7 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
       {finished && !hasForms ? "Пересказ" : "Вопросы"} {Icon.next}
     </button>}
     {hasForms && ((view === "ask" && finished) || (view === "read" && !questions.length)) &&
-      <button type="button" className="msr-btn" onClick={() => switchStage("forms")}>Формы {Icon.next}</button>}
+      <button type="button" className="msr-btn" onClick={() => switchStage("forms")}>Окончания {Icon.next}</button>}
     {questionAction}
   </footer>;
 

@@ -348,7 +348,7 @@ describe("questions inside the micro-story reader", () => {
           click(h.container, "Дальше");
         }
         expect(h.container.querySelector(".msr-bubble__kind").textContent).toBe("Поговорим");
-        click(h.container, "Формы");
+        click(h.container, "Окончания");
         expect(h.container.querySelectorAll(".micro-answer-history li")).toHaveLength(questions.length + 1);
         expect(h.container.querySelectorAll(".story-quiz__word")).toHaveLength(0);
         // The end of the story: the found answers as a chain for retelling.
@@ -531,7 +531,7 @@ describe("Micro story forms inside the existing reader", () => {
     vi.stubGlobal("Audio", class { play = play; pause() {} });
     const h = mount(ballRead);
     try {
-      click(h.container, "Тренируем формы");
+      click(h.container, "Тренировка окончаний");
       const labels = () => [...h.container.querySelectorAll(".msr-options-grid button")].map(b => b.textContent);
       const before = labels();
       expect(before).toHaveLength(4);
@@ -560,7 +560,7 @@ it("waits for an explicit next-story action on the last solved form", () => {
   vi.stubGlobal("Audio", class { play() { return Promise.resolve(); } pause() {} });
   const h = mount(ballRead);
   try {
-    click(h.container, "Тренируем формы");
+    click(h.container, "Тренировка окончаний");
     for (const [i, item] of exercisesFor(ballRead).entries()) {
       click(h.container, item.stem + item.ends[0]);
       if (i < 5) click(h.container, "Дальше");

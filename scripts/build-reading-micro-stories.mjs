@@ -122,7 +122,7 @@ const questionSetParam = {
 const modes = previous.modes.map((mode) => ({
   ...mode,
   ...(mode.id === "story_quiz" ? { retired: true } : {}),
-  ...(mode.id === "read_stories" ? { ui: { ...mode.ui, title: { ru: "Читаем и отвечаем" } } } : {}),
+  ...(mode.id === "read_stories" ? { ui: { ...mode.ui, title: { ru: "Короткие рассказы" } } } : {}),
   params: {
   storyStage: stageParam,
   selectedMicroStories: microSelection,
@@ -134,7 +134,7 @@ modes.push({
   id: "story_forms", type: "story_forms", evaluation: "auto", learning: true, loop: true, reshuffleOnLoop: true,
   paramsScope: "mode",
   ui: {
-    title: { ru: "Тренируем формы" },
+    title: { ru: "Тренировка окончаний" },
     instruction: { ru: "Выбери правильное слово" },
     icon: "media/icons/reading_read.svg",
   },
@@ -166,12 +166,12 @@ const questions = `${microQuestions}\n\n${legacyQuestions.trim()}\n`;
 const manifest = applyReleaseTopicCopy({
   ...previous,
   meta: {
-    ...previous.meta, version, minAppVersion: appVersion, defaultStoryStage: "micro",
+    ...previous.meta, title: { ru: "Чтение", en: "Reading" }, version, minAppVersion: appVersion, defaultStoryStage: "micro",
     conceptCount: microStories.length + previous.texts.length,
     sessionConfig: { ...previous.meta.sessionConfig, maxSize: microStories.length + previous.texts.length },
     description: {
       ru: RELEASE_TOPIC_COPY.reading_short_stories.about.description,
-      en: "Short illustrated stories with comprehension questions and recorded grammar exercises.",
+      en: "Practice reading, reading comprehension and word agreement.",
     },
   },
   modes,
@@ -193,13 +193,14 @@ await writeFile("content/reading_short_stories/micro/questions.txt", `${microQue
 const catalogPath = "public/decks/catalog.json";
 const catalog = JSON.parse(await readFile(catalogPath, "utf8"));
 const entry = catalog.decks.find((deck) => deck.id === previous.meta.id);
-Object.assign(entry, { version, url: `./decks/${filename}`, description: manifest.meta.description });
+Object.assign(entry, { title: manifest.meta.title, version, url: `./decks/${filename}`, description: manifest.meta.description });
 await writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`);
 // Update only this topic: the inventory can also contain other in-progress work.
 const inventoryPath = "backend/generated/topic-inventory.json";
 const inventory = JSON.parse(await readFile(inventoryPath, "utf8"));
 const inventoryEntry = inventory.topics.find((item) => item.id === manifest.meta.id);
 if (inventoryEntry) {
+  inventoryEntry.title = manifest.meta.title;
   inventoryEntry.version = version;
   inventoryEntry.sources = inventoryEntry.sources.map((file) => file.startsWith("public/decks/reading_short_stories_v") ? `public/decks/${filename}` : file);
   inventoryEntry.catalogEntry = entry;
