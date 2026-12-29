@@ -30,6 +30,7 @@ it("keeps the printed readings in both reading modes", () => {
   expect(line("08", 5)).toBe("Не растут на кроватке?");
   // И. З. Суриков и поэты-суриковцы, 1966, с. 90.
   expect(line("21", 4)).toBe("Вот свернулись санки,");
+  expect(line("26", 1)).toBe("Ты, собака, не лай!");
   for (const {lines} of texts) {
     for (const {text, syllableText} of lines) {
       expect(syllableText.replaceAll("-", "")).toBe(text.replaceAll("-", ""));

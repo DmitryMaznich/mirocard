@@ -1569,8 +1569,8 @@
       },
       {
         "id": "l2",
-        "text": "Ты, собачка, не лай!",
-        "syllableText": "Ты, со-бач-ка, не лай!",
+        "text": "Ты, собака, не лай!",
+        "syllableText": "Ты, со-ба-ка, не лай!",
         "breakBefore": false
       },
       {
@@ -1581,8 +1581,8 @@
       },
       {
         "id": "l4",
-        "text": "Ты, медведь, не рычи!",
-        "syllableText": "Ты, мед-ведь, не ры-чи!",
+        "text": "Ты, медведь, не рычи…",
+        "syllableText": "Ты, мед-ведь, не ры-чи…",
         "breakBefore": false
       },
       {
@@ -1611,7 +1611,7 @@
       }
     ],
     "sourceAuthor": "Саша Чёрный (1880–1932)",
-    "source": "https://slova.org.ru/chernyy/pesenki/",
+    "source": "https://imwerden.de/pdf/sasha_cherny_sohineniya_tom5_1996_text.pdf#page=51",
     "collection": "verse"
   },
   {
