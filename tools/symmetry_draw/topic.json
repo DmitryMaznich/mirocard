@@ -1,9 +1,13 @@
 {
   "meta": {
     "id": "symmetry_draw",
-    "version": "1.16.0",
+    "version": "1.17.0",
     "minAppVersion": "1.1.203",
-    "resumeCompatibleFrom": ["1.12.20", "1.13.0", "1.14.0"],
+    "resumeCompatibleFrom": [
+      "1.12.20",
+      "1.13.0",
+      "1.14.0"
+    ],
     "renderer": "flashcards",
     "customModesOnly": true,
     "title": "Рисуем по клеткам",
@@ -4534,11 +4538,11 @@
       "primary": true,
       "label": "Свинья",
       "taskKind": "dictation",
-      "columns": 33,
-      "rows": 23,
+      "columns": 20,
+      "rows": 13,
       "start": {
-        "col": 2,
-        "row": 12
+        "col": 1,
+        "row": 6
       },
       "commands": [
         {
@@ -4554,267 +4558,162 @@
         {
           "type": "move",
           "direction": "up",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "up_left",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down_right",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "up_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down_right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up_right",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up_right",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 12
-        },
-        {
-          "type": "move",
-          "direction": "down_right",
-          "cells": 4
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up_right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up_right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down_right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 6
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 5
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 6
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 5
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 6
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
           "cells": 3
         },
         {
           "type": "move",
+          "direction": "down_right",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "up_right",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "right",
+          "cells": 6
+        },
+        {
+          "type": "move",
+          "direction": "down_right",
+          "cells": 3
+        },
+        {
+          "type": "move",
+          "direction": "right",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "up_right",
+          "cells": 1
+        },
+        {
+          "type": "move",
           "direction": "up_left",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "down_left",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "up",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "up_right",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "down_right",
           "cells": 1
         },
         {
           "type": "move",
           "direction": "down",
-          "cells": 5
+          "cells": 2
         },
         {
           "type": "move",
           "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 5
-        },
-        {
-          "type": "move",
-          "direction": "up_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 5
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down_left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 5
-        },
-        {
-          "type": "move",
-          "direction": "up_left",
           "cells": 1
         },
         {
           "type": "move",
           "direction": "left",
-          "cells": 5
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "down",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "down_left",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "down",
+          "cells": 3
+        },
+        {
+          "type": "move",
+          "direction": "left",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "up",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "left",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "down",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "left",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "up",
+          "cells": 3
+        },
+        {
+          "type": "move",
+          "direction": "left",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "down",
+          "cells": 3
+        },
+        {
+          "type": "move",
+          "direction": "left",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "up",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "left",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "down",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "left",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "up",
+          "cells": 3
         },
         {
           "type": "move",
@@ -4835,8 +4734,8 @@
       "decorations": [
         {
           "type": "dot",
-          "col": 7,
-          "row": 11
+          "col": 6,
+          "row": 5
         }
       ],
       "difficulty": "challenge"
