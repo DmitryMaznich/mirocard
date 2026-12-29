@@ -169,19 +169,6 @@
     return best;
   }
 
-  // Every fifth grid line is drawn a shade darker (like a drawing exercise
-  // book) so a child can count "one five and two more" instead of cell by
-  // cell. Border lines are left alone; they already frame the field.
-  function isMajorLine(offset, max) {
-    return offset > 0 && offset < max && offset % 5 === 0;
-  }
-
-  // Minor lines first, emphasised ones last so no crossing minor line paints
-  // over them.
-  function orderGridLines(lines) {
-    return [...lines.filter((line) => !line.props.className.endsWith("--major")), ...lines.filter((line) => line.props.className.endsWith("--major"))];
-  }
-
   function pathToD(points) {
     return points.map((point, index) => `${index ? "L" : "M"} ${point.col} ${point.row}`).join(" ");
   }
@@ -751,15 +738,13 @@
     }
 
     const gridLines = [];
-    const grid = [];
     const labels = [];
     for (let col = 0; col <= columns; col += 1) {
-      gridLines.push(h("line", { key: `v-${col}`, className: `coordinate-practice__grid-line${isMajorLine(col, columns) ? " coordinate-practice__grid-line--major" : ""}`, x1: col, y1: 0, x2: col, y2: rows }));
+      gridLines.push(h("line", { key: `v-${col}`, className: "coordinate-practice__grid-line", x1: col, y1: 0, x2: col, y2: rows }));
       labels.push(h("text", { key: `c-${col}`, className: "coordinate-practice__label", x: col, y: "-0.34", textAnchor: "middle" }, columnLabel(col)));
-      for (let row = 0; row <= rows; row += 1) grid.push(h("circle", { key: `p-${col}-${row}`, className: "coordinate-practice__node", cx: col, cy: row, r: ".06" }));
     }
     for (let row = 0; row <= rows; row += 1) {
-      gridLines.push(h("line", { key: `h-${row}`, className: `coordinate-practice__grid-line${isMajorLine(row, rows) ? " coordinate-practice__grid-line--major" : ""}`, x1: 0, y1: row, x2: columns, y2: row }));
+      gridLines.push(h("line", { key: `h-${row}`, className: "coordinate-practice__grid-line", x1: 0, y1: row, x2: columns, y2: row }));
       labels.push(h("text", { key: `r-${row}`, className: "coordinate-practice__label", x: "-0.35", y: row + 0.1, textAnchor: "middle" }, row + 1));
     }
 
@@ -774,12 +759,12 @@
               h("span", { key: "number", className: "coordinate-practice__token coordinate-practice__token--number" }, targetLabel.number),
             ],
       ),
-      h("div", { className: "coordinate-practice__stage", style: { "--sd-aspect": (columns + 1.16) / (rows + 1.58) } },
+      h("div", { className: "coordinate-practice__stage", style: { "--sd-aspect": (columns + 1.03) / (rows + 1.18) } },
       h("div", { className: "coordinate-practice__canvas" },
         h("svg", {
           ref: svgRef,
           className: "coordinate-practice__grid",
-          viewBox: `-0.58 -0.78 ${columns + 1.16} ${rows + 1.58}`,
+          viewBox: `-0.63 -0.78 ${columns + 1.03} ${rows + 1.18}`,
           onPointerUp: (event) => {
             if (isName || result) return;
             event.preventDefault();
@@ -787,27 +772,14 @@
             if (point) resolve(point);
           },
         },
-          h("rect", { className: "coordinate-practice__paper", x: "-0.52", y: "-0.72", width: columns + 1.04, height: rows + 1.44, rx: ".14" }),
-          orderGridLines(gridLines),
-          grid,
+          gridLines,
           labels,
-          !isName && selectedPoint ? h("g", {
-            key: `${selectedPoint.col}-${selectedPoint.row}-${result}`,
+          !isName && selectedPoint ? h("circle", {
             className: `coordinate-practice__selection coordinate-practice__selection--${result ?? "pending"}`,
             "aria-hidden": "true",
-          },
-            h("circle", { className: "coordinate-practice__selection-ripple", cx: selectedPoint.col, cy: selectedPoint.row, r: ".2" },
-              h("animate", { attributeName: "r", values: ".2;.5;.62", dur: ".7s", fill: "freeze" }),
-              h("animate", { attributeName: "opacity", values: ".9;.4;0", dur: ".7s", fill: "freeze" }),
-            ),
-            h("circle", { className: "coordinate-practice__selection-halo", cx: selectedPoint.col, cy: selectedPoint.row, r: ".3" }),
-            h("circle", { className: "coordinate-practice__selection-core", cx: selectedPoint.col, cy: selectedPoint.row, r: ".16" },
-              h("animate", { attributeName: "r", values: ".08;.25;.16", dur: ".42s", fill: "freeze" }),
-            ),
-          ) : null,
-          isName ? h("circle", { className: "coordinate-practice__target", cx: target.col, cy: target.row, r: ".19" },
-            h("animate", { attributeName: "r", values: ".19;.29;.19", dur: "1.15s", repeatCount: "indefinite" }),
-          ) : null,
+            cx: selectedPoint.col, cy: selectedPoint.row, r: ".22",
+          }) : null,
+          isName ? h("circle", { className: "coordinate-practice__target", cx: target.col, cy: target.row, r: ".2" }) : null,
         ),
       ),
       ),
@@ -825,16 +797,17 @@
           onClick: () => chooseNumber(row),
         }, row + 1))),
       ) : null,
-      notice ? h("p", { className: "coordinate-practice__notice", "aria-live": "polite" }, notice) : null,
+      // Always in the layout: appearing after an answer it used to shrink the grid.
+      h("p", { className: "coordinate-practice__notice", "aria-live": "polite" }, notice),
     );
   }
 
   // The eight arrows are visual orientation cues. The child always starts from
   // the single centre marker, then a broad directional swipe is enough — this
   // is a spatial-language exercise, not a test of tracing an arrow precisely.
-  function NavigatorPracticeTask({ task, onCorrect, onMistake, streakCount = 0, bestStreak = 0, answersPerStar = 1, sessionParams, taskRetry = 0, topicId, soundEnabled, playTopicFiles }) {
+  function NavigatorPracticeTask({ task, onCorrect, onMistake, sessionParams, taskRetry = 0, topicId, soundEnabled, playTopicFiles }) {
     const svgRef = useRef(null);
-    const drawingRef = useRef(false);
+    const pointerRef = useRef(null); // the finger that is drawing, null when none is
     const startRef = useRef(null);
     const resolvedRef = useRef(false);
     const [trail, setTrail] = useState(null);
@@ -866,17 +839,11 @@
     const inputStart = { x: gridSize / 2, y: gridSize / 2 };
     const routeEnd = { x: inputStart.x + expected.x * cells, y: inputStart.y + expected.y * cells };
     const showHint = taskRetry > 0;
-    const canAddDiagonals = navigatorDirections(sessionParams).length === 4 && bestStreak >= 5;
-    // The single star mirrors the shared "Серия для видеонаграды" setting:
-    // 5 / 10 / 15 answers means one ray fills after 1 / 2 / 3 correct answers.
-    // Use floor so a ray never appears before its full part of the streak.
-    const answersPerRay = Math.max(1, Math.round(answersPerStar));
-    const streakTarget = 5 * answersPerRay;
-    const filledRays = Math.min(5, Math.max(0, Math.floor(streakCount / answersPerRay)));
+    const directions = navigatorDirections(sessionParams);
 
     useEffect(() => {
       resolvedRef.current = false;
-      drawingRef.current = false;
+      pointerRef.current = null;
       startRef.current = null;
       setTrail(null);
       setResult(null);
@@ -890,7 +857,7 @@
 
     useEffect(() => {
       const pause = () => {
-        drawingRef.current = false;
+        pointerRef.current = null;
         startRef.current = null;
         setTrail(null);
         setPaused(true);
@@ -912,7 +879,7 @@
     const retryAfterMistake = useCallback(() => {
       if (resolvedRef.current) return;
       resolvedRef.current = true;
-      drawingRef.current = false;
+      pointerRef.current = null;
       startRef.current = null;
       setResult("miss");
       // SessionScreen intentionally remounts a task after an in-place error.
@@ -1017,46 +984,67 @@
     }
 
     function startGesture(event) {
-      if (paused || resolvedRef.current) return;
+      if (paused || resolvedRef.current || pointerRef.current !== null) return;
       event.preventDefault();
       const point = localPoint(event);
       if (!point) return;
       event.currentTarget.setPointerCapture?.(event.pointerId);
-      drawingRef.current = true;
+      pointerRef.current = event.pointerId;
       startRef.current = point;
       setTrail([point, point]);
     }
 
     function moveGesture(event) {
-      if (paused || !drawingRef.current || resolvedRef.current) return;
+      if (paused || resolvedRef.current || pointerRef.current !== event.pointerId) return;
       event.preventDefault();
       const point = localPoint(event);
-      if (!point || !startRef.current) return;
-      setTrail([startRef.current, point]);
+      if (point) setTrail([startRef.current, point]);
+    }
+
+    // The system took the finger away (a notification, a second hand): not an answer.
+    function cancelGesture(event) {
+      if (pointerRef.current !== event.pointerId) return;
+      pointerRef.current = null;
+      if (!resolvedRef.current) setTrail(null);
     }
 
     function finishGesture(event) {
-      if (paused || !drawingRef.current || resolvedRef.current || !startRef.current) return;
-      drawingRef.current = false;
-      if (event.currentTarget?.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-      const end = localPoint(event);
+      if (paused || resolvedRef.current || pointerRef.current !== event.pointerId) return;
+      pointerRef.current = null;
       const start = startRef.current;
-      if (!end) return resolve(false);
-      const move = { x: end.x - start.x, y: end.y - start.y };
-      const moveLength = Math.hypot(move.x, move.y);
-      const startDistance = Math.hypot(start.x - inputStart.x, start.y - inputStart.y);
-      const directionCosine = moveLength ? (move.x * expected.x + move.y * expected.y) / (moveLength * Math.hypot(expected.x, expected.y)) : -1;
-      const endDistance = Math.hypot(end.x - routeEnd.x, end.y - routeEnd.y);
-      const correct = isGridRoute
-        ? startDistance <= .72 && moveLength >= Math.max(.8, cells * .62) && directionCosine >= .8 && endDistance <= .72
-        : startDistance <= 1.2 && moveLength >= 1.45 && directionCosine >= .68;
-      resolve(correct);
+      const end = localPoint(event) ?? start;
+      const moveLength = Math.hypot(end.x - start.x, end.y - start.y);
+      // A tap or a jitter is not an attempt to draw, so it is not a mistake.
+      if (moveLength < (isGridRoute ? .5 : 1)) {
+        setTrail(null);
+        return;
+      }
+      setTrail([start, end]);
+      if (isGridRoute) {
+        const cellPx = svgRef.current?.getScreenCTM()?.a;
+        const reachesStart = Math.hypot(start.x - inputStart.x, start.y - inputStart.y) <= startReach(cellPx);
+        const node = snapRoute(end);
+        resolve(reachesStart && node.x === routeEnd.x && node.y === routeEnd.y);
+        return;
+      }
+      // Only the direction counts, wherever on the board the swipe began. With
+      // diagonals on, the neighbour is 45 degrees away and must not pass.
+      const cosine = ((end.x - start.x) * expected.x + (end.y - start.y) * expected.y) / (moveLength * Math.hypot(expected.x, expected.y));
+      resolve(cosine >= Math.cos((directions.length > 4 ? 32 : 45) * Math.PI / 180));
     }
 
-    const arrows = navigatorDirections(sessionParams).map((key) => {
+    // The same magnet as in the dictation: the preview shows what is judged.
+    function snapRoute(point) {
+      const end = snapLineEnd({ col: inputStart.x, row: inputStart.y }, { col: point.x, row: point.y }, { columns: gridSize, rows: gridSize, straight: true });
+      return { x: end.col, y: end.row };
+    }
+
+    const arrows = directions.map((key) => {
       const item = DIRECTION[key];
-      const start = { x: 6 + item.col * 1.75, y: 6 + item.row * 1.75 };
-      const end = { x: 6 + item.col * 4.65, y: 6 + item.row * 4.65 };
+      // Same length for all eight: a diagonal is not "more" than a straight one.
+      const scale = 1 / Math.hypot(item.col, item.row);
+      const start = { x: 6 + item.col * scale * 1.9, y: 6 + item.row * scale * 1.9 };
+      const end = { x: 6 + item.col * scale * 5.3, y: 6 + item.row * scale * 5.3 };
       const length = Math.hypot(end.x - start.x, end.y - start.y);
       const unit = { x: (end.x - start.x) / length, y: (end.y - start.y) / length };
       const side = { x: -unit.y, y: unit.x };
@@ -1080,39 +1068,33 @@
         `L ${tailRight.x} ${tailRight.y}`,
         "Z",
       ].join(" ");
-      return h("g", { key, className: `navigator__route navigator__route--${key}${showHint && key === task.direction ? " navigator__route--hint" : ""}` },
+      return h("g", { key, className: `navigator__route navigator__route--${key}${key === task.direction ? " navigator__route--target" : ""}${showHint && key === task.direction ? " navigator__route--hint" : ""}` },
         h("path", { className: "navigator__arrow", d: arrowPath }),
-        h("circle", { className: "navigator__dash", r: "0.105" },
-          h("animateMotion", { path: `M ${start.x} ${start.y} L ${end.x} ${end.y}`, dur: "1.25s", repeatCount: "indefinite" }),
-        ),
       );
     });
 
-    const trailPath = trail ? `M ${trail[0].x} ${trail[0].y} L ${trail[1].x} ${trail[1].y}` : null;
+    // On the grid the line starts exactly at the point and ends on a crossing.
+    const routeStarts = isGridRoute && trail && Math.hypot(trail[0].x - inputStart.x, trail[0].y - inputStart.y) <= startReach(svgRef.current?.getScreenCTM()?.a);
+    const trailEnds = routeStarts ? [inputStart, snapRoute(trail[1])] : trail;
+    const trailPath = trailEnds ? `M ${trailEnds[0].x} ${trailEnds[0].y} L ${trailEnds[1].x} ${trailEnds[1].y}` : null;
     const routeGrid = [];
     if (isGridRoute) {
       for (let index = 0; index <= gridSize; index += 1) {
         routeGrid.push(h("line", { key: `vertical-${index}`, x1: index, y1: 0, x2: index, y2: gridSize }));
         routeGrid.push(h("line", { key: `horizontal-${index}`, x1: 0, y1: index, x2: gridSize, y2: index }));
-        for (let row = 0; row <= gridSize; row += 1) {
-          routeGrid.push(h("circle", { key: `node-${index}-${row}`, cx: index, cy: row, r: ".055" }));
-        }
       }
     }
     const timerState = paused
       ? " navigator__timer--paused"
       : waitingForInitialCommand
       ? " navigator__timer--waiting"
-      : remaining <= 1500
-      ? " navigator__timer--urgent"
       : remaining / durationMs <= .4
         ? " navigator__timer--warning"
         : "";
-    return h("section", { className: `navigator${isGridRoute ? " navigator--grid-route" : ""}${paused ? " navigator--paused" : ""} navigator--target-${task.direction}${result ? ` navigator--${result}` : ""}`, "aria-label": "Навигатор" },
+    return h("section", { className: `navigator${isGridRoute ? " navigator--grid-route" : ""}${paused ? " navigator--paused" : ""}${result ? ` navigator--${result}` : ""}`, "aria-label": "Навигатор" },
       h("div", { className: "navigator__instruction" },
-        h("div", { className: "navigator__star", style: { "--navigator-star-fill": `${filledRays * 72}deg` }, "aria-label": `Серия: ${Math.min(streakCount, streakTarget)} из ${streakTarget}` }, "★"),
         h("div", { className: "navigator__command" }, usesAuditoryPrompt
-          ? h("button", { type: "button", className: "navigator__listen", onClick: () => speakCommand(), "aria-label": "Повторить направление" }, "🔊 Послушай ещё раз")
+          ? h("button", { type: "button", className: "navigator__listen", onClick: () => speakCommand(), "aria-label": "Повторить направление" }, h(SpeakerGlyph, { speaking: waitingForInitialCommand }), "Ещё раз")
           : command,
         ),
         isListening && !canVoice
@@ -1120,24 +1102,13 @@
           : null,
       ),
       !unlimitedTime ? h("div", { className: `navigator__timer${timerState}`, "aria-label": waitingForInitialCommand ? "Сначала послушайте команду" : "Время на ответ" },
-        h("div", { className: "navigator__timer-track" }, h("i", { style: { transform: `scaleX(${remaining / durationMs})` } })),
-        h("svg", { className: "navigator__timer-clock", viewBox: "0 0 24 24", "aria-hidden": "true" },
-          h("circle", { cx: "12", cy: "12", r: "8.5" }),
-          h("path", { d: "M12 7.3v5.1l3.5 2" }),
-        ),
+        h("i", { style: { transform: `scaleX(${remaining / durationMs})` } }),
       ) : null,
-      showHint ? h("p", { className: "navigator__hint", role: "status" }, isGridRoute
-        ? "Подсказка: проведи по подсвеченному маршруту"
-        : "Подсказка: найди подсвеченную стрелку",
-      ) : null,
-      canAddDiagonals ? h("p", { className: "navigator__mastery", role: "status" }, "Пять верных ответов — можно добавить диагонали в настройках") : null,
       h("div", { className: "navigator__board" },
-        h("svg", { ref: svgRef, viewBox: `0 0 ${gridSize} ${gridSize}`, className: "navigator__svg", onPointerDown: startGesture, onPointerMove: moveGesture, onPointerUp: finishGesture, onPointerCancel: finishGesture },
+        h("svg", { ref: svgRef, viewBox: isGridRoute ? `-0.1 -0.1 ${gridSize + 0.2} ${gridSize + 0.2}` : "0.6 0.6 10.8 10.8", className: "navigator__svg", onPointerDown: startGesture, onPointerMove: moveGesture, onPointerUp: finishGesture, onPointerCancel: cancelGesture },
           isGridRoute ? h("g", { className: "navigator__grid" }, routeGrid) : arrows,
           showHint && isGridRoute ? h("line", { className: "navigator__route-hint", x1: inputStart.x, y1: inputStart.y, x2: routeEnd.x, y2: routeEnd.y }) : null,
-          h("circle", { className: "navigator__input-start", cx: inputStart.x, cy: inputStart.y, r: isGridRoute ? "0.22" : "0.3" },
-            isGridRoute ? h("animate", { attributeName: "r", values: ".22;.34;.22", dur: "1.1s", repeatCount: "indefinite" }) : null,
-          ),
+          h("circle", { className: "navigator__input-start", cx: inputStart.x, cy: inputStart.y, r: isGridRoute ? "0.2" : "0.3" }),
           trailPath ? h("path", { className: "navigator__trail", d: trailPath }) : null,
         ),
         paused ? h("div", { className: "navigator__pause-overlay", role: "status" }, "Пауза") : null,
@@ -1164,7 +1135,7 @@
       `L ${start.x - side.x * shaftHalf} ${start.y - side.y * shaftHalf}`,
       "Z",
     ].join(" ");
-    return h("svg", { className: "navigator-learning__arrow", viewBox: "0 0 10 10", "aria-hidden": "true" }, h("path", { d }));
+    return h("svg", { className: "navigator-learning__arrow", viewBox: "1.5 1.5 7 7", "aria-hidden": "true" }, h("path", { d }));
   }
 
   function NavigatorLearningCards({ sessionParams }) {
@@ -1173,20 +1144,18 @@
     // inherit the random first task from the practice drill.
     const [index, setIndex] = useState(0);
     const direction = directions[index];
+    const showNext = () => setIndex((current) => (current + 1) % directions.length);
     return h("section", { className: "navigator-learning", "aria-label": "Обучалка направлений" },
-      h("div", { className: "navigator-learning__eyebrow" }, "Запоминай направление"),
       h("button", {
         type: "button",
         className: "navigator-learning__card navigator-learning__card--tap",
-        onClick: () => setIndex((current) => (current + 1) % directions.length),
+        onClick: showNext,
         "aria-label": `Направление: ${NAVIGATOR_LABEL[direction]}. Нажми, чтобы увидеть следующую карточку`,
       },
         h(NavigatorLearningArrow, { direction }),
         h("div", { className: "navigator-learning__word" }, NAVIGATOR_LABEL[direction]),
-        h("div", { className: "navigator-learning__tap-hint" }, "Нажми на карточку — дальше"),
       ),
-      h("div", { className: "navigator-learning__dots", "aria-hidden": "true" }, directions.map((item, dotIndex) => h("i", { key: item, className: dotIndex === index ? "is-active" : "" }))),
-      h("p", { className: "navigator-learning__next-step" }, "Когда запомнишь — выбери вариант «Выбери слово» или «Выбери стрелку»."),
+      h("button", { type: "button", className: "navigator-learning__next", onClick: showNext }, "Дальше"),
     );
   }
 
@@ -1241,7 +1210,7 @@
     const isWordChoice = exercise === "choose_word";
     const showHint = taskRetry > 0;
     return h("section", { className: "navigator-learning", "aria-label": isWordChoice ? "Выбери слово к стрелке" : "Выбери стрелку к слову" },
-      h("div", { className: "navigator-learning__eyebrow" }, isWordChoice ? "Куда показывает стрелка?" : "Найди нужную стрелку"),
+      h("div", { className: "navigator-learning__question" }, isWordChoice ? "Куда показывает стрелка?" : "Найди стрелку"),
       h("div", { className: "navigator-learning__card navigator-learning__card--quiz" },
         isWordChoice
           ? h(NavigatorLearningArrow, { direction })
@@ -1254,11 +1223,10 @@
           type: "button",
           className: `navigator-learning__choice${state}${showHint && choice === direction ? " is-hinted" : ""}`,
           disabled: Boolean(answer),
+          "aria-label": NAVIGATOR_LABEL[choice],
           onClick: () => choose(choice),
-        }, isWordChoice ? NAVIGATOR_LABEL[choice] : DIRECTION[choice].arrow);
+        }, isWordChoice ? NAVIGATOR_LABEL[choice] : h(NavigatorLearningArrow, { direction: choice }));
       })),
-      showHint ? h("div", { className: "navigator-learning__hint", role: "status" }, "Подсказка: правильный ответ подсвечен") : null,
-      answer ? h("div", { className: `navigator-learning__feedback${answer.correct ? " is-correct" : " is-wrong"}`, "aria-live": "polite" }, answer.correct ? "Верно!" : "Попробуй ещё раз") : null,
     );
   }
 

@@ -133,3 +133,15 @@ test("the dictation shows no step counter and does not give the figure away befo
   assert.doesNotMatch(renderer, /Шаг \$\{|dictation-card__title|dictation__hint-fab/);
   assert.match(renderer, /finished\s*\? `Получился рисунок: \$\{shape\.label\}`/);
 });
+
+test("a tap or a system cancel in the navigator is not an answer", () => {
+  const navigator = renderer.slice(renderer.indexOf("function NavigatorPracticeTask"), renderer.indexOf("function NavigatorLearningArrow"));
+  assert.match(navigator, /if \(moveLength < \(isGridRoute \? \.5 : 1\)\) \{\s*setTrail\(null\);\s*return;/);
+  assert.match(navigator, /onPointerCancel: cancelGesture/);
+  const cancel = navigator.slice(navigator.indexOf("function cancelGesture"), navigator.indexOf("function finishGesture"));
+  assert.doesNotMatch(cancel, /resolve\(|retryAfterMistake/);
+});
+
+test("the child's navigator screens carry no second streak and no notes for the adult", () => {
+  assert.doesNotMatch(renderer, /navigator__star|добавить диагонали|Когда запомнишь/);
+});
