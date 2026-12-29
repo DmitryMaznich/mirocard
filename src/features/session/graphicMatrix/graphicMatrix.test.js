@@ -111,7 +111,7 @@ describe("graphic matrix", () => {
     expect(accepted.orientation).toBe("horizontal");
     expect(stroke([[10, 10], [18, 11]]).kind).toBe("idle");
     expect(stroke([[10, 10], [27, 11]]).kind).toBe("idle");
-    expect(stroke([[50, 40], [92, 40], [109, 40]]).kind).toBe("outside");
+    expect(stroke([[50, 40], [92, 40], [118, 40]]).kind).toBe("outside");
     expect(stroke([[15, 45], [40, 78], [70, 45]]).kind).toBe("shape");
     expect(stroke([[45, 15], [45, 85]]).kind).toBe("direction");
     expect(stroke([[15, 46], [85, 46]], [accepted]).kind).toBe("duplicate");

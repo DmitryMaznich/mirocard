@@ -37,7 +37,8 @@ const minimumStroke = 20;
 const incidentalMovement = 12;
 const angleTolerance = 20;
 const parallelSpacing = 10;
-export const cellMargin = 7;
+// A finger covers its own line, so a line may poke out of the cell a little.
+export const cellMargin = 15;
 
 const roundSize = 16;
 

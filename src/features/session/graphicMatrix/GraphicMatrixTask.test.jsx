@@ -55,9 +55,7 @@ describe("graphic matrix drawing screen", () => {
     expect(container.querySelectorAll("button")).toHaveLength(0);
     expect(container.querySelectorAll(".graphic-matrix__sample--top")).toHaveLength(2);
     expect(container.querySelectorAll(".graphic-matrix__sample--left")).toHaveLength(2);
-    const progress = container.querySelector('[role="progressbar"]');
-    expect(progress.getAttribute("aria-valuenow")).toBe("0");
-    expect(progress.getAttribute("aria-valuemax")).toBe("4");
+    expect(container.querySelector('[role="progressbar"]')).toBeNull();
   });
 
   it("uses a tap to erase only the tapped unfinished drawing without penalty", () => {
@@ -81,7 +79,7 @@ describe("graphic matrix drawing screen", () => {
     gesture(partial, [[50, 50], [52, 51]], { pointerType: "pen" });
     expect(partial.querySelectorAll("path")).toHaveLength(0);
     expect(other.querySelectorAll("path")).toHaveLength(1);
-    expect(container.querySelector('[role="progressbar"]').getAttribute("aria-valuenow")).toBe("1");
+    expect(container.querySelectorAll(".graphic-matrix__cell--done")).toHaveLength(1);
     expect(onCorrect).not.toHaveBeenCalled();
     expect(onStreakReset).not.toHaveBeenCalled();
   });

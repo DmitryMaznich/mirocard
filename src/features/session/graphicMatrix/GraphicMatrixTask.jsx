@@ -36,7 +36,6 @@ export default function GraphicMatrixTask({ task, sessionStatus, interactionDisa
   const resolved = useRef(false);
   const acceptedCount = work.filter((strokes, index) => strokes.length === targets[index].total).length;
   const complete = sessionStatus === "answer_correct" || acceptedCount === targets.length;
-  const completedCells = complete ? targets.length : acceptedCount;
 
   useEffect(() => () => clearTimeout(feedbackTimer.current), []);
 
@@ -143,24 +142,10 @@ export default function GraphicMatrixTask({ task, sessionStatus, interactionDisa
   const hint = complete ? "graphicMatrix.ready" : feedback?.key;
   return (
     <div className="graphic-matrix">
-      <div className="graphic-matrix__heading">
-        <h1 className="graphic-matrix__title">{t("graphicMatrix.title")}</h1>
-        <div
-          className="graphic-matrix__progress"
-          role="progressbar"
-          aria-label={t("graphicMatrix.completedCells")}
-          aria-valuemin={0}
-          aria-valuenow={completedCells}
-          aria-valuemax={targets.length}
-        >
-          <span>{t("graphicMatrix.count", { done: completedCells, total: targets.length })}</span>
-          <div className="graphic-matrix__progress-track" aria-hidden="true">
-            <div style={{ width: `${completedCells * 100 / targets.length}%` }} />
-          </div>
-        </div>
-      </div>
-      <div className="graphic-matrix__board" role="group" aria-label={t("graphicMatrix.board")} style={{ "--matrix-size": rows.length }}>
-        <div className="graphic-matrix__corner" aria-hidden="true"><i /><i /><i /><i /></div>
+      <h1 className="graphic-matrix__title">{t("graphicMatrix.title")}</h1>
+      <div className="graphic-matrix__stage">
+      <div className="graphic-matrix__board" role="group" aria-label={t("graphicMatrix.board")} style={{ "--matrix-size": rows.length, "--matrix-axis": rows.length > 2 ? ".75fr" : ".5fr" }}>
+        <i aria-hidden="true" />
         {columns.map((sample, index) => <Sample key={index} sample={sample} side="top" />)}
         {rows.map((sample, row) => [
           <Sample key={`sample-${row}`} sample={sample} side="left" />,
@@ -188,11 +173,11 @@ export default function GraphicMatrixTask({ task, sessionStatus, interactionDisa
                   {trace?.index === index && <path d={trace.path} className={trace.outside ? "graphic-matrix__invalid" : undefined} />}
                   {feedback?.index === index && feedback.path && <path d={feedback.path} className="graphic-matrix__invalid" />}
                 </svg>
-                {done && <span className="graphic-matrix__check" aria-hidden="true">✓</span>}
               </div>
             );
           }),
         ])}
+      </div>
       </div>
       <p className={`graphic-matrix__feedback${complete ? " graphic-matrix__feedback--done" : ""}`} role="status">
         {hint ? t(hint) : null}

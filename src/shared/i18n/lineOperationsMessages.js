@@ -1,8 +1,7 @@
 export const LINE_OPERATIONS_MESSAGES = {
   ru: {
-    "lineOperations.title": "Какой рисунок получится?",
-    "lineOperations.plusPrompt": "Нарисуй все линии вместе.",
-    "lineOperations.minusPrompt": "Нарисуй первый рисунок без оранжевых линий.",
+    "lineOperations.plusPrompt": "Нарисуй все линии вместе",
+    "lineOperations.minusPrompt": "Нарисуй первый рисунок без оранжевых линий",
     "lineOperations.first": "Первый рисунок",
     "lineOperations.second": "Второй рисунок",
     "lineOperations.plus": "Добавь",
@@ -13,9 +12,8 @@ export const LINE_OPERATIONS_MESSAGES = {
     "lineOperations.ready": "Готово!",
   },
   sl: {
-    "lineOperations.title": "Katera risba bo nastala?",
-    "lineOperations.plusPrompt": "Nariši vse črte skupaj.",
-    "lineOperations.minusPrompt": "Nariši prvo risbo brez oranžnih črt.",
+    "lineOperations.plusPrompt": "Nariši vse črte skupaj",
+    "lineOperations.minusPrompt": "Nariši prvo risbo brez oranžnih črt",
     "lineOperations.first": "Prva risba",
     "lineOperations.second": "Druga risba",
     "lineOperations.plus": "Dodaj",
@@ -26,9 +24,8 @@ export const LINE_OPERATIONS_MESSAGES = {
     "lineOperations.ready": "Končano!",
   },
   en: {
-    "lineOperations.title": "What picture will you get?",
-    "lineOperations.plusPrompt": "Draw all the lines together.",
-    "lineOperations.minusPrompt": "Draw the first picture without the orange lines.",
+    "lineOperations.plusPrompt": "Draw all the lines together",
+    "lineOperations.minusPrompt": "Draw the first picture without the orange lines",
     "lineOperations.first": "First picture",
     "lineOperations.second": "Second picture",
     "lineOperations.plus": "Add",
