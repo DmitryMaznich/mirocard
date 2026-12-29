@@ -6,7 +6,6 @@ const dir = `${process.argv[2]}/reel`; fs.rmSync(dir, { recursive: true, force: 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const Z = 1080 / 414;
 const CAP = {
-  hook: ["Звук и буква —\n#не одно и то же", 325],
   ask: ["Слышим «п».\nА пишем?", 325],
   check: ["Проверяем: грибы", 350],
   vowel: ["Слышим «а»,\nпишем О", 350],
@@ -34,16 +33,15 @@ const CAP = {
 
   const must = (t, w) => { if (t.word.id !== w) throw new Error(`no task with ${w}: ${t.word.id}`); };
   const vp = (L) => page.locator(".pa-vp-pair .pa-tile", { hasText: L });
-  must(await start("hook", "pa_voice_pair", { pairs: ["БП"] }, "t.word.id === 'гриб'"), "гриб"); await sleep(1800);
+  must(await start("ask", "pa_voice_pair", { pairs: ["БП"] }, "t.word.id === 'гриб'"), "гриб"); await sleep(1800);
 
   const cdp = await host.context().newCDPSession(host); let n = 0; const meta = [];
   cdp.on("Page.screencastFrame", (e) => { const f = `${dir}/frames/${String(n++).padStart(5, "0")}.jpg`; fs.writeFileSync(f, Buffer.from(e.data, "base64")); meta.push({ f, t: e.metadata.timestamp }); cdp.send("Page.screencastFrameAck", { sessionId: e.sessionId }).catch(() => {}); });
   await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92 });
   const wall0 = await page.evaluate(() => { window.__t0 = performance.now(); window.__sounds = []; return Date.now() / 1000; });
-  mark("hook"); await sleep(2300);
 
   // the mistake a child makes by ear, then the check word
-  mark("ask"); await cap("ask"); await sleep(250); await tap(page.locator(".pa-hero .pa-pic--hero")); await sleep(2100);
+  mark("ask"); await sleep(600); await tap(page.locator(".pa-hero .pa-pic--hero")); await sleep(2100);
   await tap(vp("П")); await sleep(450); mark("check"); await cap("check"); await sleep(2300);
   await tap(vp("Б")); await sleep(3000);
 
@@ -59,7 +57,7 @@ const CAP = {
 
   mark("end"); await uncap(); await sleep(250); await page.evaluate(() => document.getElementById("end2").classList.add("on")); await sleep(700); // the end card then stands still: assemble.cjs holds it for `tail`
   await cdp.send("Page.stopScreencast");
-  fs.writeFileSync(`${dir}/meta.json`, JSON.stringify({ tail: 3, wall0, frames: meta, sounds: await page.evaluate(() => window.__sounds) }));
+  fs.writeFileSync(`${dir}/meta.json`, JSON.stringify({ tail: 3, end: marks.at(-1)[1] - meta[0].t, wall0, frames: meta, sounds: await page.evaluate(() => window.__sounds) }));
   console.log(marks.map(([id, x]) => `${id} ${(x - meta[0].t).toFixed(1)}`).join(" · "), "| frames", meta.length);
   await b.close();
   execSync(`node ${__dirname}/assemble.cjs ${dir}`, { stdio: "inherit" });
