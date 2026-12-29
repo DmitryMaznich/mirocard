@@ -1,5 +1,7 @@
 import {useState,useRef,useEffect} from "react";
 import {shuffle} from "../../../shared/utils/shuffle";
+import {useAppStore} from "@/core/store";
+import {useAdultVideoBonus} from "@/features/rewards/useAdultVideoBonus";
 import texts from "./verses.json";
 import "./microReader.css";
 import "../../../features/reading/MicroStoryShelf.css";
@@ -72,7 +74,11 @@ export function VerseShelf({Picture,onPick,onBack}){
 }
 const names=["Читаем стихотворение","Доскажи словечко","Собери стихотворение"];
 
-export default function Verses({Picture,initialIndex=0,onFinish}){
+export default function Verses({Picture,initialIndex=0,onFinish,student}){
+  const hasPin = useAppStore(state => Boolean(state.settings.adultPinHash));
+  const bonus = useAdultVideoBonus({student, enabled: hasPin});
+  const rewardHint = !hasPin ? "Задайте ПИН взрослого в настройках."
+    : !student?.rewardVideos?.length ? "Добавьте видео в профиль ученика." : null;
   const host = useRef(null);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
@@ -174,6 +180,11 @@ export default function Verses({Picture,initialIndex=0,onFinish}){
               {order&&step>0&&action('На шаг назад',()=>stage(mode,step-1))}
               {action(italic?'Печатный шрифт':'Курсив',()=>setItalic(!italic))}
               {mode===0&&action(syllables?'Обычный текст':'По слогам',()=>setSyllables(!syllables))}
+              {rewardHint
+                ? <button disabled>Видеонаграда<small>{rewardHint}</small></button>
+                : action("Видеонаграда", () => bonus.request({
+                    title: "Видеонаграда", showSeriesStars: false, playAfterPin: true,
+                  }))}
               {action('Все стихи',()=>setShelf(true))}
             </div>
           </details>
@@ -190,5 +201,6 @@ export default function Verses({Picture,initialIndex=0,onFinish}){
         <button className="msr-btn" onClick={next}>{label} {Icon.next}</button>
       </footer>
     </div>}
+    {bonus.modal}
   </div>
 }

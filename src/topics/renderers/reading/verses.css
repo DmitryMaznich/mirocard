@@ -81,3 +81,12 @@
  .vp-short .vp-lines{font-size:clamp(18px,min(2.5cqw,5.6cqh),36px)}
  .vp-short .msr-title{font-size:clamp(25px,min(3.6cqw,7.2cqh),54px)}
 }
+.vp .msr-menu button:disabled{color:#596864;cursor:default}
+.vp .msr-menu button small{display:block;font:500 14px/1.35 Nunito,sans-serif}
+.vp .pin-gate{margin-block:auto}
+@media(max-height:540px){
+ .vp .pin-gate-overlay{padding-block:6px}
+ .vp .pin-gate{padding:10px 18px;gap:5px}
+ .vp .pin-pad{gap:5px}
+ .vp .pin-key{height:clamp(39px,12.5dvh,55px)}
+}

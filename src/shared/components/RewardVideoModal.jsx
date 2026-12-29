@@ -1,6 +1,6 @@
 import { useRewardSettings } from "@/features/rewards/useRewardSettings.js";
 import { rewardVideoSeconds } from "../../../shared/reward-policy.mjs";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useEffectEvent, useRef } from "react";
 import { flushSync } from "react-dom";
 import { pickStoredRewardVideoId, preloadRewardVideoRotation } from "@/shared/utils/rewardVideoPicker";
 import { formatRewardTime } from "@/shared/utils/format";
@@ -23,6 +23,7 @@ export default function RewardVideoModal({
   renderWatch,
   title,
   showSeriesStars = true,
+  playAfterPin = false,
   continueLabel,
 }) {
   const { t } = useUiTranslation();
@@ -33,6 +34,7 @@ export default function RewardVideoModal({
   const [videoBudget, setVideoBudget] = useState(maxSeconds);
   const playbackElapsedRef = useRef(0);
   const [videoId, setVideoId] = useState(null);
+  const [needsTap, setNeedsTap] = useState(false);
   const [playerReady, setPlayerReady] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -89,6 +91,7 @@ export default function RewardVideoModal({
       const playing = event.data === 1;
       setIsPlaying(playing);
       if (playing) {
+        setNeedsTap(false);
         clearTimeout(timeout);
         if (!started) {
           const duration = playerRef.current?.getDuration?.();
@@ -120,6 +123,9 @@ export default function RewardVideoModal({
           },
           onStateChange: handlePlayerState,
           onError: fail,
+          onAutoplayBlocked: () => {
+            if (!disposed && !started && watchRequestedRef.current) setNeedsTap(true);
+          },
         },
       });
     }
@@ -175,22 +181,32 @@ export default function RewardVideoModal({
     onDismissRef.current?.();
   }, [hasStarted, secondsLeft]);
 
-  function handleWatch() {
+  function startPlayback(fromClick) {
     const player = playerRef.current;
     if (!player || watchRequestedRef.current) return;
     const selectedId = pickStoredRewardVideoId(rewardVideos, `student:${studentId ?? "unknown"}`);
     if (!selectedId) { onDismiss(); return; }
     watchRequestedRef.current = true;
-    // Reveal the same prepared iframe and start it in this click's call stack.
-    // No effect, timer, network callback, or iframe replacement before playback.
-    flushSync(() => {
+    // Keep ordinary Watch clicks synchronous for Safari.
+    const reveal = () => {
       setVideoId(selectedId);
       setSecondsLeft(maxSeconds);
       setPlaybackError(null);
-    });
+    };
+    if (fromClick) flushSync(reveal);
+    else reveal();
     player.unMute();
     player.loadVideoById(selectedId);
   }
+
+  function handleWatch() {
+    startPlayback(true);
+  }
+
+  const startApprovedVideo = useEffectEvent(() => startPlayback(false));
+  useEffect(() => {
+    if (playAfterPin && playerReady) startApprovedVideo();
+  }, [playAfterPin, playerReady]);
 
   return (
     <>
@@ -213,6 +229,10 @@ export default function RewardVideoModal({
           <div ref={playerHostRef} />
           {isPlaying && <div className="video-reward-blocker" aria-hidden="true" />}
         </div>
+        {playAfterPin && needsTap && !isPlaying && !playbackError && (
+          <button type="button" className="reward-modal__btn reward-modal__btn--watch"
+            onClick={() => playerRef.current?.playVideo()}>{t("session.watchVideo")}</button>
+        )}
         {videoId && playbackError && <div role="alert" style={{ color: "#fff", padding: 12 }}>{t("session.videoError")}</div>}
         <div className="video-reward-progress">
           <div
