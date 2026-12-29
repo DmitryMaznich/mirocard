@@ -23,3 +23,16 @@ it("opens the selected poem and preserves the story collection",async()=>{
   });
   db.close();
 },20000);
+
+it("keeps the printed readings in both reading modes", () => {
+  const line = (number, index) => texts.find(t => t.id.endsWith(number)).lines[index].text;
+  // Детский остров, Париж, 1980, с. 31.
+  expect(line("08", 5)).toBe("Не растут на кроватке?");
+  // И. З. Суриков и поэты-суриковцы, 1966, с. 90.
+  expect(line("21", 4)).toBe("Вот свернулись санки,");
+  for (const {lines} of texts) {
+    for (const {text, syllableText} of lines) {
+      expect(syllableText.replaceAll("-", "")).toBe(text.replaceAll("-", ""));
+    }
+  }
+});

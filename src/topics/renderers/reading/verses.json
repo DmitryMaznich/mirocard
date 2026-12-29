@@ -617,8 +617,8 @@
     "lines": [
       {
         "id": "l1",
-        "text": "Мчусь, как ветер на коньках",
-        "syllableText": "Мчусь, как ве-тер на конь-ках",
+        "text": "Мчусь, как ветер, на коньках",
+        "syllableText": "Мчусь, как ве-тер, на конь-ках",
         "breakBefore": false
       },
       {
@@ -641,7 +641,7 @@
       }
     ],
     "sourceAuthor": "Саша Чёрный (1880–1932)",
-    "source": "https://ru.wikisource.org/wiki/На_коньках_(Саша_Чёрный)",
+    "source": "https://vtoraya-literatura.com/pdf/cherny_detsky_ostrov_1980__ocr.pdf#page=32",
     "collection": "verse"
   },
   {
@@ -1303,8 +1303,8 @@
       },
       {
         "id": "l5",
-        "text": "Вот свернули санки,",
-        "syllableText": "Вот свер-ну-ли сан-ки,",
+        "text": "Вот свернулись санки,",
+        "syllableText": "Вот свер-ну-лись сан-ки,",
         "breakBefore": true
       },
       {
@@ -1327,7 +1327,7 @@
       }
     ],
     "sourceAuthor": "Иван Суриков (1841–1880)",
-    "source": "https://ru.wikisource.org/wiki/Детство_(Суриков)",
+    "source": "https://imwerden.de/pdf/surikov_i_poety-surikovcy_1966__ocr.pdf#page=93",
     "collection": "verse"
   },
   {
@@ -1581,8 +1581,8 @@
       },
       {
         "id": "l4",
-        "text": "Ты медведь, не рычи!",
-        "syllableText": "Ты мед-ведь, не ры-чи!",
+        "text": "Ты, медведь, не рычи!",
+        "syllableText": "Ты, мед-ведь, не ры-чи!",
         "breakBefore": false
       },
       {
