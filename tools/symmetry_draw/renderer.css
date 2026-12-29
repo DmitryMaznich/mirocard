@@ -286,6 +286,8 @@
 @keyframes dictationDotWave { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) {
   .dictation__canvas--wrong,
+  .dictation__left-check,
+  .dictation__left-number,
   .dictation__repeat-glow,
   .dictation__speaker-icon--speaking .dictation__speaker-body,
   .dictation__speaker-icon--speaking .dictation__speaker-arc,
@@ -298,6 +300,16 @@
 }
 .dictation__feedback { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 0 6px 3px; }
 .dictation__messages { flex: 1 1 auto; min-width: 0; }
+.dictation__left { position: relative; flex: 0 0 auto; width: 60px; height: 60px; display: grid; place-items: center; }
+.dictation__left svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dictation__left-part { fill: none; stroke: #dfe8f4; stroke-width: 6; stroke-linecap: round; transition: stroke .35s ease; }
+.dictation__left-part.is-done { stroke: #2563eb; }
+.dictation__left-arc { stroke: #2563eb; transition: stroke-dashoffset .45s cubic-bezier(.3, .9, .3, 1), stroke .35s ease; }
+.dictation__left--done .dictation__left-part { stroke: #16a34a; }
+.dictation__left-check { fill: none; stroke: #16a34a; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 36; animation: dictationLeftCheck .4s ease-out both; }
+.dictation__left-number { position: relative; color: #1e3a6e; font: 900 23px/1 Nunito, sans-serif; font-variant-numeric: tabular-nums; animation: dictationLeftNumber .3s ease-out; }
+@keyframes dictationLeftCheck { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+@keyframes dictationLeftNumber { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 .dictation__hint {
   flex: 0 0 auto; min-height: 56px; padding: 8px 26px; border: none; border-radius: 14px;
   color: #1e3a6e; background: #fff; box-shadow: 0 3px 0 #c9daf0, inset 0 0 0 1.5px #d5e3f3;
@@ -612,6 +624,9 @@
   .dictation { display: contents; }
   .dictation__stage { grid-area: stage; align-items: center; }
   .dictation__feedback { grid-area: feedback; flex-direction: column; align-items: stretch; padding: 12px 0 0; text-align: center; }
+  .dictation__messages { order: -1; }
+  .dictation__left { align-self: center; width: 92px; height: 92px; }
+  .dictation__left-number { font-size: 34px; }
   .dictation__command {
     grid-area: command;
     position: relative;
@@ -701,6 +716,9 @@
   .dictation__command { gap: 6px; padding: 10px; }
   .dictation__arrow-wrap { width: 56px; height: 56px; }
   .dictation__text { font-size: 20px; }
+  .dictation__feedback { gap: 6px; padding-top: 4px; }
+  .dictation__left { width: 56px; height: 56px; }
+  .dictation__left-number { font-size: 21px; }
   .symmetry-draw__result { padding: 6px 10px; gap: 0; }
   .symmetry-draw__result-percent { font-size: 22px; }
   .symmetry-draw__result-text { font-size: 12px; }

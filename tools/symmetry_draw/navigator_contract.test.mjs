@@ -145,3 +145,8 @@ test("a tap or a system cancel in the navigator is not an answer", () => {
 test("the child's navigator screens carry no second streak and no notes for the adult", () => {
   assert.doesNotMatch(renderer, /navigator__star|добавить диагонали|Когда запомнишь/);
 });
+
+test("the dictation shows how many lines are left away from the command", () => {
+  assert.match(renderer, /className: "dictation__feedback" \},\s*h\(LinesLeft, \{ done: completed\.length, total: steps\.length \}\)/);
+  assert.match(renderer, /Осталось линий: \$\{left\}/);
+});

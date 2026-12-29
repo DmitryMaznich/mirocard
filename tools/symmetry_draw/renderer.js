@@ -380,6 +380,41 @@
     };
   }
 
+  // Lines left to draw. The ring closes as the figure grows; the number says
+  // how many remain. It lives beside the hint button, away from the command:
+  // next to "4 клетки вверх" a second number would read as part of the task.
+  // Up to 16 lines each one has its own segment, beyond that they would merge.
+  function LinesLeft({ done, total }) {
+    const radius = 27;
+    const length = 2 * Math.PI * radius;
+    const left = total - done;
+    const segmented = total <= 16 && left > 0; // finished: one closed ring
+    const gap = segmented && total > 1 ? 9 : 0;
+    const share = length / total;
+    const ring = { cx: 32, cy: 32, r: radius };
+    return h("div", {
+      className: `dictation__left${left ? "" : " dictation__left--done"}`,
+      role: "img",
+      "aria-label": left ? `Осталось линий: ${left}` : "Все линии готовы",
+    },
+      h("svg", { viewBox: "0 0 64 64", "aria-hidden": "true" },
+        h("g", { transform: "rotate(-90 32 32)" }, segmented
+          ? Array.from({ length: total }, (_, index) => h("circle", {
+              key: index, ...ring,
+              className: `dictation__left-part${index < done ? " is-done" : ""}`,
+              strokeDasharray: `${share - gap} ${length - share + gap}`,
+              strokeDashoffset: -(index * share + gap / 2),
+            }))
+          : [
+              h("circle", { key: "track", ...ring, className: "dictation__left-part" }),
+              h("circle", { key: "arc", ...ring, className: "dictation__left-part dictation__left-arc", strokeDasharray: length, style: { strokeDashoffset: length - share * done, opacity: done ? 1 : 0 } }),
+            ]),
+        left ? null : h("path", { className: "dictation__left-check", d: "M21 33l8 8 15-17" }),
+      ),
+      left ? h("span", { key: left, className: "dictation__left-number", "aria-hidden": "true" }, left) : null,
+    );
+  }
+
   function DictationTask({ task, onCorrect, onMistake, sessionParams, topicId, soundEnabled, playTopicFiles, isTopicAudioPlaying = false }) {
     const svgRef = useRef(null);
     const drawingRef = useRef(false);
@@ -505,7 +540,7 @@
       if (!correct) {
         onMistake?.(task.conceptId, shape.id);
         setPreview(null);
-        setNotice(isCoordinate ? "Попробуй ещё раз. Нажми на точку или веди линию от синей." : "Попробуй ещё раз. Начни с синей точки.");
+        setNotice(isCoordinate ? "Попробуй ещё раз. Нажми на нужную точку." : "Попробуй ещё раз. Начни с синей точки.");
         setMistakeSeq((n) => n + 1);
         return;
       }
@@ -662,6 +697,7 @@
       // sized to the space left over, so text appearing here must not resize
       // it mid-figure - and nothing floats over the grid itself.
       h("div", { className: "dictation__feedback" },
+        h(LinesLeft, { done: completed.length, total: steps.length }),
         h("div", { className: "dictation__messages" },
           !finished && showTargetHint ? h("p", { className: "dictation__hint-text" }, "Жёлтая точка — конец линии.") : null,
           notice ? h("p", { key: `notice-${mistakeSeq}`, className: "dictation__notice dictation__notice--error", "aria-live": "polite" }, notice) : null,
