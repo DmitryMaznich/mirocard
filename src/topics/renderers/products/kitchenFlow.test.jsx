@@ -99,3 +99,11 @@ it('mistakes and hints of one food do not stay for the next', async () => {
   expect(props.onCorrect).toHaveBeenCalledTimes(2);
   expect(props.onCorrect.mock.calls[1][2].assisted).toBe(false);
 });
+it('the question changes with the food, a repeat asks the same one', async () => {
+  const say = food => ({ ...food, voice: { ru: { word: food.id, name: `${food.id}.mp3`, questions: ['a.mp3', 'b.mp3', 'c.mp3'], places: {} } } });
+  const playTopicFiles = vi.fn().mockResolvedValue(true);
+  await render({ playTopicFiles, task: { ...first, product: say(milk) } });
+  await act(async () => q('.pk-sound').click());
+  await render({ task: { ...second, product: say(rice) } });
+  expect(playTopicFiles.mock.calls.map(call => call[1].join())).toEqual(['milk.mp3,a.mp3', 'milk.mp3,a.mp3', 'rice.mp3,b.mp3']);
+});

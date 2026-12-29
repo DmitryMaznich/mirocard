@@ -1,6 +1,6 @@
 // One page to listen to all the clips and mark the bad ones: node tools/products_basic/voice/listen-page.mjs <out.html>
 import { readFileSync, writeFileSync } from 'node:fs';
-import { baseName, cards, fetchPhrases, question, rules, where, zonesOf } from './phrases.mjs';
+import { baseName, cards, fetchPhrases, questions, rules, where, zonesOf } from './phrases.mjs';
 
 const clips = JSON.parse(readFileSync(new URL('clips.json', import.meta.url), 'utf8'));
 const button = text => `<span class="c"><button data-t="${text}" data-a="${readFileSync(new URL(`ru/${clips[text].file}`, import.meta.url)).toString('base64')}">▶ ${text}</button><label><input type="checkbox" value="${text}">плохо</label></span>`;
@@ -18,7 +18,7 @@ button{font:inherit;min-height:44px;padding:6px 14px;border:1px solid #b9c7cc;bo
 footer{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid #b9c7cc;padding:10px 16px}</style>
 <h1>Голос кухни: послушать</h1><p>«Всё подряд» играет от последней нажатой фразы. Отметьте плохие, список появится внизу.</p>
 <h2>«Достань»</h2>${fetch.join('')}
-<h2>Вопрос и правила мест</h2><div class="r">${[question, ...new Set(Object.values(rules))].map(button).join('')}</div>
+<h2>Вопрос и правила мест</h2><div class="r">${[...questions, ...new Set(Object.values(rules))].map(button).join('')}</div>
 <h2>Названия и ответы</h2>${rows.join('')}
 <footer><button id="all">▶ Всё подряд</button> <span id="bad">Плохих: 0</span></footer>
 <script>const B=[...document.querySelectorAll('[data-a]')];let a=new Audio(),run=false,at=0;

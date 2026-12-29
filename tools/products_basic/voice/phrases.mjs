@@ -27,7 +27,8 @@ export const rules = {
   door: 'Напитки — на дверцу.', ready: 'Готовая еда — на верхнюю полку.', raw: 'Сырое мясо и рыба — на среднюю полку.', drawer: 'Овощи — в ящик.',
 };
 // Not a bare «Куда?»: its recording rose at the end and sounded like asking again (owner, 2026-12-28). This one falls.
-export const question = 'Куда положим?';
+// «А это куда?» rose at the end in every take. Three in turn, or one phrase repeated for every food wears off; always «куда», so «в шкаф» answers each of them.
+export const questions = ['Куда положим?', 'Куда уберём?', 'Куда это положить?'];
 
 // Places a food can go to: its storage place and, on step 3, its shelf (berries and herbs are not on step 3).
 export function zonesOf(card) {
@@ -47,13 +48,13 @@ export function fetchPhrases(card) {
   return { request: `Достань ${accusative[card.id] ?? word.toLowerCase()}.`, where: `${word} — ${inside[card.storage.place]}.` };
 }
 
-// Every text once, in recording order: names, answers, rules, the question; then «Достань».
+// Every text once, in recording order: names, answers, rules, the questions; then «Достань».
 export function allTexts() {
   const kitchen = cards.filter(card => zonesOf(card).length);
   return [...new Set([
     ...kitchen.map(card => `${baseName(card)}.`),
     ...kitchen.flatMap(card => zonesOf(card).map(zone => `${baseName(card)} — ${where[zone]}.`)),
-    ...Object.values(rules), question,
+    ...Object.values(rules), ...questions,
     ...cards.flatMap(card => Object.values(fetchPhrases(card) ?? {})),
   ])];
 }

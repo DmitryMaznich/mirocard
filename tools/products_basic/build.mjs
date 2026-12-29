@@ -8,7 +8,7 @@ import JSZip from 'jszip';
 import sharp from 'sharp';
 import { cutBackground } from './cut-background.mjs';
 import { groupPicture, groups } from './group-picture.mjs';
-import { baseName, fetchPhrases, question, rules, where, zonesOf } from './voice/phrases.mjs';
+import { baseName, fetchPhrases, questions, rules, where, zonesOf } from './voice/phrases.mjs';
 import { productsModes } from '../../src/topics/renderers/products/modes.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const source = JSON.parse(await readFile(path.join(root, 'tools/products_basic/topic.json'), 'utf8'));
@@ -48,7 +48,7 @@ for (const card of source.cards) {
   }
   const fetch = fetchPhrases(card);
   const spoken = fetch && Object.fromEntries(await Promise.all(Object.entries(fetch).map(async ([key, text]) => [key, { text: text.slice(0, -1), ...await clip(text) }])));
-  card.voice = { ru: { word, name: (await clip(`${word}.`)).file, question: (await clip(question)).file, places, ...spoken } };
+  card.voice = { ru: { word, name: (await clip(`${word}.`)).file, questions: await Promise.all(questions.map(async text => (await clip(text)).file)), places, ...spoken } };
 }
 zip.file('deck.json', JSON.stringify({ ...source, modes: productsModes }, null, 2), { date });
 // Scene art: the kitchen is one picture (art/kitchen-room.webp, 5056 × 3392, lossless source). The deck gets

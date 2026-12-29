@@ -130,12 +130,12 @@ describe("products deck", () => {
       const places = ["fridge", "freezer", "cupboard", "dark", "breadbox", "fruitBowl"];
       const { place, shelf, ambiguous } = card.storage;
       if (ambiguous || !places.includes(place)) { expect(card.voice, card.id).toBeUndefined(); continue; }
-      const { name, question, places: spoken } = card.voice.ru;
+      const { name, questions, places: spoken } = card.voice.ru;
       const zones = [place, ...(shelf && (shelf !== "drawer" || card.group === "vegetable") ? [shelf] : [])];
       expect(Object.keys(spoken).sort(), card.id).toEqual(zones.sort());
       for (const { answer, rule, seconds } of Object.values(spoken)) {
         expect(seconds).toBeGreaterThan(.8);
-        for (const file of [name, question, answer, rule]) expect(zip.file(file), file).toBeTruthy();
+        for (const file of [name, ...questions, answer, rule]) expect(zip.file(file), file).toBeTruthy();
       }
     }
   });

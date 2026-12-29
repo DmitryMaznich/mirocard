@@ -882,5 +882,13 @@
  "Замороженные овощи.": {
   "file": "zamorozhennye-ovoschi.mp3",
   "seconds": 1.62
+ },
+ "Куда уберём?": {
+  "file": "kuda-uberem.mp3",
+  "seconds": 0.94
+ },
+ "Куда это положить?": {
+  "file": "kuda-eto-polozhit.mp3",
+  "seconds": 1.19
  }
 }

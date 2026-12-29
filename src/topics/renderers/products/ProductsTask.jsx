@@ -98,7 +98,9 @@ function Exercise({
   const completed = kitchen && sessionStatus === "deck_exhausted";
   // The kitchen has its own recordings (deck 1.4.0, Russian): «Рис. Куда?», «Рис — в шкаф», the rule of the place.
   const voice = kitchen && playTopicFiles ? product.voice?.[language] : null;
-  const promptFiles = voice ? `${voice.name}|${voice.question}` : product.audio[language];
+  // The question changes from food to food and stays the same while one food is being put away (deck 1.5.2; one before).
+  const questions = voice?.questions ?? [voice?.question];
+  const promptFiles = voice ? `${voice.name}|${questions[task.placed.length % questions.length]}` : product.audio[language];
   const [audioStatus, setAudioStatus] = useState(autoplay && soundEnabled ? "playing" : "idle");
   const [mistake, setMistake] = useState({ count: 0, zone: null });
   const [hint, setHint] = useState(false);
