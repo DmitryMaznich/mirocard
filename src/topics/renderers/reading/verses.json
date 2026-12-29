@@ -1,5 +1,327 @@
 [
   {
+    "id": "verse_31",
+    "title": {
+      "ru": "Кукла (отрывок)"
+    },
+    "author": {
+      "ru": "Мария Клокова"
+    },
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Кукла спит, закрывши глазки.",
+        "syllableText": "Кук-ла спит, за-крыв-ши глаз-ки.",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Я тихонечко сижу.",
+        "syllableText": "Я ти-хо-неч-ко си-жу.",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Завтра ей большую сказку",
+        "syllableText": "Зав-тра ей боль-шу-ю сказ-ку",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Про медведя расскажу.",
+        "syllableText": "Про мед-ве-дя рас-ска-жу.",
+        "breakBefore": false
+      }
+    ],
+    "source": "https://ru.wikisource.org/wiki/Игрушки_и_забавы_(Клокова-Лапина)",
+    "collection": "verse",
+    "kind": "poem",
+    "level": 1,
+    "image": "media/verse_31.webp"
+  },
+  {
+    "id": "verse_32",
+    "title": {
+      "ru": "Петушок (отрывок)"
+    },
+    "author": {
+      "ru": "Мария Клокова"
+    },
+    "lines": [
+      {
+        "id": "l1",
+        "text": "— Петушок какой у нас!",
+        "syllableText": "— Пе-ту-шок ка-кой у нас!",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Красный гребень, красный глаз,",
+        "syllableText": "Крас-ный гре-бень, крас-ный глаз,",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Три полоски на боку.",
+        "syllableText": "Три по-лос-ки на бо-ку.",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Ну-ка, спой ку-ка-реку!",
+        "syllableText": "Ну-ка, спой ку-ка-ре-ку!",
+        "breakBefore": false
+      }
+    ],
+    "source": "https://ru.wikisource.org/wiki/Игрушки_и_забавы_(Клокова-Лапина)",
+    "collection": "verse",
+    "kind": "poem",
+    "level": 1,
+    "image": "media/verse_32.webp"
+  },
+  {
+    "id": "verse_33",
+    "title": {
+      "ru": "Ёж"
+    },
+    "author": {
+      "ru": "Мария Клокова"
+    },
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Ёжик ходит по лесу,",
+        "syllableText": "Ё-жик хо-дит по ле-су,",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Под густыми ёлками.",
+        "syllableText": "Под гу-сты-ми ёл-ка-ми.",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Ёжик больно колется",
+        "syllableText": "Ё-жик боль-но ко-лет-ся",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Острыми иголками.",
+        "syllableText": "О-стры-ми и-гол-ка-ми.",
+        "breakBefore": false
+      }
+    ],
+    "source": "https://ru.wikisource.org/wiki/Хорошо_в_лесу!_(Клокова-Лапина)",
+    "collection": "verse",
+    "kind": "poem",
+    "level": 1,
+    "image": "media/verse_33.webp"
+  },
+  {
+    "id": "verse_34",
+    "title": {
+      "ru": "Муравей"
+    },
+    "author": {
+      "ru": "Мария Клокова"
+    },
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Муравей через тропинку",
+        "syllableText": "Му-ра-вей че-рез тро-пин-ку",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "Тащит длинную травинку,",
+        "syllableText": "Та-щит длин-ну-ю тра-вин-ку,",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Далеко ему идти,",
+        "syllableText": "Да-ле-ко е-му ид-ти,",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Тяжело ему нести.",
+        "syllableText": "Тя-же-ло е-му не-сти.",
+        "breakBefore": false
+      }
+    ],
+    "source": "https://ru.wikisource.org/wiki/Хорошо_в_лесу!_(Клокова-Лапина)",
+    "collection": "verse",
+    "kind": "poem",
+    "level": 1,
+    "image": "media/verse_34.webp"
+  },
+  {
+    "id": "verse_35",
+    "title": {
+      "ru": "Козлята (отрывок)"
+    },
+    "author": {
+      "ru": "Мария Клокова"
+    },
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Двое сереньких козлят",
+        "syllableText": "Дво-е се-рень-ких коз-лят",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "По лужайке скачут.",
+        "syllableText": "По лу-жай-ке ска-чут.",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "С третьим прыгать не хотят —",
+        "syllableText": "С тре-тьим пры-гать не хо-тят —",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "Он стоит и плачет.",
+        "syllableText": "Он сто-ит и пла-чет.",
+        "breakBefore": false
+      }
+    ],
+    "source": "https://ru.wikisource.org/wiki/Лес_и_поле_(Клокова-Лапина)",
+    "collection": "verse",
+    "kind": "poem",
+    "level": 1,
+    "image": "media/verse_35.webp"
+  },
+  {
+    "id": "verse_36",
+    "title": {
+      "ru": "После дождя (отрывок)"
+    },
+    "author": {
+      "ru": "Владимир Маяковский"
+    },
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Дождь покапал",
+        "syllableText": "Дождь по-ка-пал",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "и прошёл.",
+        "syllableText": "и про-шёл.",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "Солнце",
+        "syllableText": "Солн-це",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "в целом свете.",
+        "syllableText": "в це-лом све-те.",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "Это —",
+        "syllableText": "Э-то —",
+        "breakBefore": false
+      },
+      {
+        "id": "l6",
+        "text": "очень хорошо",
+        "syllableText": "о-чень хо-ро-шо",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "и большим",
+        "syllableText": "и боль-шим",
+        "breakBefore": false
+      },
+      {
+        "id": "l8",
+        "text": "и детям.",
+        "syllableText": "и де-тям.",
+        "breakBefore": false
+      }
+    ],
+    "source": "https://www.culture.ru/poems/20000/chto-takoe-khorosho-i-chto-takoe-plokho",
+    "collection": "verse",
+    "kind": "poem",
+    "level": 1,
+    "image": "media/verse_36.webp"
+  },
+  {
+    "id": "verse_37",
+    "title": {
+      "ru": "Мыло (отрывок)"
+    },
+    "author": {
+      "ru": "Владимир Маяковский"
+    },
+    "lines": [
+      {
+        "id": "l1",
+        "text": "Если",
+        "syllableText": "Ес-ли",
+        "breakBefore": false
+      },
+      {
+        "id": "l2",
+        "text": "мальчик",
+        "syllableText": "маль-чик",
+        "breakBefore": false
+      },
+      {
+        "id": "l3",
+        "text": "любит мыло",
+        "syllableText": "лю-бит мы-ло",
+        "breakBefore": false
+      },
+      {
+        "id": "l4",
+        "text": "и зубной порошок,",
+        "syllableText": "и зуб-ной по-ро-шок,",
+        "breakBefore": false
+      },
+      {
+        "id": "l5",
+        "text": "этот мальчик",
+        "syllableText": "э-тот маль-чик",
+        "breakBefore": false
+      },
+      {
+        "id": "l6",
+        "text": "очень милый,",
+        "syllableText": "о-чень ми-лый,",
+        "breakBefore": false
+      },
+      {
+        "id": "l7",
+        "text": "поступает хорошо.",
+        "syllableText": "по-сту-па-ет хо-ро-шо.",
+        "breakBefore": false
+      }
+    ],
+    "source": "https://www.culture.ru/poems/20000/chto-takoe-khorosho-i-chto-takoe-plokho",
+    "collection": "verse",
+    "kind": "poem",
+    "level": 1,
+    "image": "media/verse_37.webp"
+  },
+  {
     "id": "verse_01",
     "kind": "poem",
     "title": {

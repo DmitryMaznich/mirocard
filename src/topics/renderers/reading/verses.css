@@ -9,13 +9,19 @@
 .vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,40vw),1fr));align-items:start;gap:20px 14px;max-width:1120px;margin:auto}
 .vp-grid button{width:100%}
 .vp-grid button:hover .mss-cover__img{outline-color:#4a9b8f}
-.vp-grid small{color:#5c6d70}
+.vp-grid .mss-cover__title{font-size:16px;overflow-wrap:anywhere}
+.vp-excerpt,.vp-author{display:block}
+.vp-grid .vp-excerpt{margin-top:2px;color:#64736c;font-size:12px;font-weight:600}
+.vp-grid .vp-author{margin-top:4px;color:#536861;font:600 13px/1.3 Nunito,sans-serif}
 .vp .msr-frame{align-items:center;container-type:size}
 .vp-art{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;flex:none;border-radius:6%;overflow:hidden}
 .vp-art img,.vp-grid img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center}
 .vp .vp-solo{display:flex;flex-direction:column}
 .vp .vp-solo .msr-frame{flex:1 1 0;width:100%}
-.vp .msr-title{margin:0 0 5px}
+.vp .msr-title{margin:0;overflow-wrap:anywhere}
+.vp .msr-page .vp-excerpt{margin-top:3px;color:#63746c;font:600 clamp(13px,min(1.6cqw,2.7cqh),19px)/1.2 Nunito,sans-serif}
+.vp .msr-page .vp-author{margin-top:clamp(4px,1cqh,10px)}
+.vp .msr-page{scrollbar-width:thin;scrollbar-color:#bfd2ca transparent}
 .vp-author,.vp-note{color:#586e67;font:700 clamp(13px,1.65cqw,18px) Nunito,sans-serif}
 .vp-note{margin-top:5px;color:#25665b}
 .vp-lines{margin:clamp(7px,2cqh,20px) 0;font:700 clamp(18px,min(2.35cqw,4.6cqh),34px)/1.44 Nunito,sans-serif;overflow-wrap:anywhere}
@@ -38,10 +44,40 @@
  .vp .msr-spread.vp-solo{grid-template-rows:100%}
  .vp-lines{font-size:clamp(17px,5.25cqw,28px)}
 }
+@container(min-aspect-ratio:1/1) and (max-height:460px){
+ .vp .msr-spread.msr-spread--sentences{padding-block:1.5cqh}
+ .vp .msr-title{font-size:clamp(21px,6cqh,26px)}
+ .vp-lines{line-height:1.32;margin-block:7px 0}
+}
 @container(max-width:440px){
  .vp .msr-options{gap:0;margin-right:3px}
  .vp .msr-controls .msr-btn{font-size:14px;padding:7px 10px}
  .vp .msr-controls .msr-icon-btn{width:34px;padding:0}
  .vp .msr-count{font-size:13px}
 }
-@container(max-width:374px){.vp .msr-controls .vp-book{display:none}}
+@container(max-width:360px){
+ .vp .msr-controls{width:98%;gap:0}
+ .vp .msr-controls .msr-icon-btn{width:31px}
+ .vp .msr-controls .msr-btn{padding-inline:6px}
+}
+/* Local layers hide the scroll shadows at the top and bottom stops. */
+.vp .msr-page {
+  background:
+    linear-gradient(#fffcf5 35%,transparent) top / 100% 32px local,
+    linear-gradient(transparent,#fffcf5 65%) bottom / 100% 32px local,
+    linear-gradient(#28564e24,transparent) top / 100% 9px scroll,
+    linear-gradient(transparent,#28564e24) bottom / 100% 9px scroll;
+  background-repeat:no-repeat;
+}
+/* Keep short reading pages together instead of centering each half separately. */
+@container(max-aspect-ratio:1/1){
+ .vp .msr-spread.vp-short{
+   grid-template-rows:min(88cqw,49cqh) minmax(0,max-content);
+   align-content:center;gap:3cqh
+ }
+ .vp-short .vp-lines{margin-bottom:0}
+}
+@container(min-aspect-ratio:1/1) and (min-width:720px){
+ .vp-short .vp-lines{font-size:clamp(18px,min(2.5cqw,5.6cqh),36px)}
+ .vp-short .msr-title{font-size:clamp(25px,min(3.6cqw,7.2cqh),54px)}
+}

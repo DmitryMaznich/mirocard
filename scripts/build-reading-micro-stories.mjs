@@ -4,7 +4,7 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { applyReleaseTopicCopy, RELEASE_TOPIC_COPY } from "../src/topics/releaseTopicCopy.js";
 
-const version = "2.2.2";
+const version = "2.3.0";
 const appVersion = JSON.parse(await readFile("package.json", "utf8")).version;
 const source = JSON.parse(await readFile("content/reading_short_stories/micro/stories.json", "utf8"));
 const illustrationTemplate = JSON.parse(await readFile("docs/design/reading-sheet-illustrations.template.json", "utf8"));
@@ -26,7 +26,7 @@ const stripSyllables = (value) => value.replace(/(\p{L})-(?=\p{L})/gu, "$1");
 const zip = await JSZip.loadAsync(await readFile("test-fixtures/decks/reading_short_stories_v1.6.4.zip"));
 const previous = JSON.parse(await zip.file("topic.json").async("string"));
 const legacyQuestions = await zip.file("questions.txt").async("string");
-const previousMicroZip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.2.1.zip"));
+const previousMicroZip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.2.2.zip"));
 const previousMicroManifest = JSON.parse(await previousMicroZip.file("topic.json").async("string"));
 // `?` plain search, `??` comprehension (answer still tapped in the text),
 // `*` unscored talking point for the adult — see storyQuiz.js.
@@ -169,6 +169,11 @@ if (verseIndex < 0) throw new Error("Missing verse activity");
 modes.splice(verseIndex, 0, previousMicroManifest.modes[verseIndex]);
 for (const file of previousMicroZip.file(/^media\/verse_/)) {
   zip.file(file.name, await file.async("nodebuffer"));
+}
+modes[verseIndex].ui.instruction = "Читаем, досказываем слова и собираем строки";
+const verses = JSON.parse(await readFile("src/topics/renderers/reading/verses.json", "utf8"));
+for (const {image} of verses) {
+  if (!zip.file(image)) zip.file(image, await readFile("src/topics/renderers/reading/" + image));
 }
 const manifest = applyReleaseTopicCopy({
   ...previous,

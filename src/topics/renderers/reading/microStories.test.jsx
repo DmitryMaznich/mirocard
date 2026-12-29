@@ -14,7 +14,7 @@ import { illustratedSentences } from "./illustratedSentences";
 import { useAppStore } from "@/core/store";
 
 vi.mock("@/shared/hooks/useTopicFile", () => ({ useTopicFile: (_topic, path) => path ? `/preview/${path}` : null }));
-const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.2.2.zip"));
+const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.3.0.zip"));
 const topic = JSON.parse(await zip.file("topic.json").async("string"));
 const micro = topic.texts.filter((story) => story.storyStage === "micro");
 const findTasks = generateTasks({ type: "story_quiz" }, topic, micro[0].id, {});
@@ -655,4 +655,28 @@ it.each(["normal", "syllables"])("highlights the entire answer from every meanin
       }
     }
   } finally { act(() => root.unmount()); }
+});
+
+it("toggles the text and advances from reading to gaps, ordering and the next poem", () => {
+  const {container, close} = mount({type: "verses", verseIndex: 0});
+  const get = selector => container.querySelector(selector);
+  const click = selector => act(() => get(selector).click());
+  try {
+    expect(get(".msr-title").textContent).toBe("Кукла");
+    expect(get(".vp-excerpt").textContent).toBe("Отрывок");
+    click('[aria-label="Скрыть текст"]');
+    expect(get(".msr-page")).toBeNull();
+    expect(get(".vp-art img")).toBeTruthy();
+    click('[aria-label="Показать текст"]');
+    expect(get(".vp-line")).toBeTruthy();
+    click(".msr-btn");
+    expect(get(".verse-gap")).toBeTruthy();
+    click(".msr-btn");
+    expect(get(".verse-choice")).toBeTruthy();
+    click(".msr-btn");
+    expect(get(".msr-title").textContent).toBe("Петушок");
+    expect(get(".vp-eye")).toBeTruthy();
+  } finally {
+    close();
+  }
 });

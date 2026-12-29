@@ -20,7 +20,7 @@
     },
     {
       "id": "reading_short_stories",
-      "version": "2.2.2",
+      "version": "2.3.0",
       "title": {
         "ru": "Чтение",
         "en": "Reading"
@@ -29,7 +29,7 @@
         "ru": "Тренируем чтение, понимание прочитанного и согласование слов в предложении. Ребёнок читает короткие рассказы, отвечает на вопросы, выбирает правильные окончания и слушает, как звучит фраза целиком.",
         "en": "Practice reading, reading comprehension and word agreement."
       },
-      "url": "./decks/reading_short_stories_v2.2.2.zip",
+      "url": "./decks/reading_short_stories_v2.3.0.zip",
       "status": "release",
       "access": "paid",
       "materialLanguages": [
