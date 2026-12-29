@@ -183,7 +183,7 @@ export default function Verses({Picture,initialIndex=0,onFinish,student}){
               {rewardHint
                 ? <button disabled>Видеонаграда<small>{rewardHint}</small></button>
                 : action("Видеонаграда", () => bonus.request({
-                    title: "Видеонаграда", showSeriesStars: false, playAfterPin: true,
+                    title: "Видеонаграда", showSeriesStars: false,
                   }))}
               {action('Все стихи',()=>setShelf(true))}
             </div>

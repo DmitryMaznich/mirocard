@@ -395,19 +395,3 @@ it("starts the earned story video in one click and consumes it only once on play
   expect(container.querySelector(".msr-result button")).toBeNull();
   expect(container.querySelector(".video-reward-overlay")).toBeNull();
 }, 20000);
-
-it("starts the PIN-approved video once when the player is ready", async () => {
-  const root = createTestRoot();
-  const render = () => root.render(<RewardVideoModal playAfterPin rewardVideos={["https://youtu.be/aaaaaaaaaaa"]} studentId="verse" onDismiss={vi.fn()} />);
-  autoReady = false;
-  await act(async () => render());
-  expect(playerInstance.loadVideoById).not.toHaveBeenCalled();
-  await act(async () => playerEvents.onReady({ target: playerInstance }));
-  await act(async () => render());
-  expect(playerInstance.loadVideoById).toHaveBeenCalledExactlyOnceWith("aaaaaaaaaaa");
-  await act(async () => playerEvents.onAutoplayBlocked());
-  await act(async () => container.querySelector(".reward-modal__btn--watch").click());
-  expect(playerInstance.playVideo).toHaveBeenCalledOnce();
-  expect(playerInstance.loadVideoById).toHaveBeenCalledOnce();
-  expect(recordRewardVideoView).not.toHaveBeenCalled();
-});
