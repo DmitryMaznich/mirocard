@@ -123,3 +123,8 @@ test("all figure geometry stays inside its printable grid", () => {
     }
   }
 });
+
+test("drawing grids do not end a stroke on pointerleave (iPad Safari fires it mid-stroke)", () => {
+  assert.doesNotMatch(renderer, /onPointerLeave:/);
+  assert.match(renderer, /onPointerCancel: cancelGesture/);
+});

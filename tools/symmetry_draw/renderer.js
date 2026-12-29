@@ -348,6 +348,7 @@
   function DictationTask({ task, onCorrect, onMistake, sessionParams, topicId, soundEnabled, playTopicFiles, isTopicAudioPlaying = false }) {
     const svgRef = useRef(null);
     const drawingRef = useRef(false);
+    const pointerIdRef = useRef(null);
     const gestureRef = useRef([]);
     const [activePoint, setActivePoint] = useState(task.card.start);
     const [stepIndex, setStepIndex] = useState(0);
@@ -416,6 +417,7 @@
       if (!point) return;
       event.currentTarget.setPointerCapture?.(event.pointerId);
       drawingRef.current = true;
+      pointerIdRef.current = event.pointerId;
       gestureRef.current = [point];
       setPreview([point]);
       setTapPoint(point);
@@ -423,7 +425,7 @@
     }
 
     function moveGesture(event) {
-      if (!drawingRef.current) return;
+      if (!drawingRef.current || event.pointerId !== pointerIdRef.current) return;
       event.preventDefault();
       const point = localPoint(event);
       if (!point) return;
@@ -434,11 +436,23 @@
       setPreview(gestureRef.current);
     }
 
-    function finishGesture(event) {
-      if (!drawingRef.current || !step) return;
+    // The system took the touch away (a notification, a palm, a system
+    // gesture): the child did not finish the line, so it is not a mistake.
+    function cancelGesture(event) {
+      if (!drawingRef.current || event.pointerId !== pointerIdRef.current) return;
       drawingRef.current = false;
-      if (event?.currentTarget?.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-      const points = gestureRef.current;
+      gestureRef.current = [];
+      setPreview(null);
+      setTapPoint(null);
+    }
+
+    function finishGesture(event) {
+      if (!drawingRef.current || !step || event.pointerId !== pointerIdRef.current) return;
+      drawingRef.current = false;
+      if (event.currentTarget?.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+      // A quick flick can lift the finger well past the last pointermove.
+      const lifted = localPoint(event);
+      const points = lifted ? [...gestureRef.current, lifted] : gestureRef.current;
       // Coordinate cards also accept a plain tap on the target point - the
       // task is "find point X", not "draw a line to it", and the jumps
       // between points are often too long for a comfortable single drag.
@@ -573,7 +587,12 @@
       h("div", { className: "dictation__stage" },
       h("div", { key: `canvas-${mistakeSeq}`, className: `dictation__canvas${notice ? " dictation__canvas--wrong" : ""}` },
         h("div", { className: "dictation-card__tape", "aria-hidden": "true" }),
-        h("svg", { ref: svgRef, className: "dictation__grid", viewBox: `-0.55 -0.78 ${columns + 1.1} ${rows + 1.58}`, onPointerDown: startGesture, onPointerMove: moveGesture, onPointerUp: finishGesture, onPointerCancel: finishGesture, onPointerLeave: finishGesture },
+        // No onPointerLeave here (nor on the mirror/repeat grid): iPad Safari
+        // sends pointerout without relatedTarget when a finger crosses from one
+        // child of the svg to another, React reads that as "left the svg", and
+        // the line ended - as a mistake - on the first movement. Pointer
+        // capture already delivers a pointerup that happens outside the grid.
+        h("svg", { ref: svgRef, className: "dictation__grid", viewBox: `-0.55 -0.78 ${columns + 1.1} ${rows + 1.58}`, onPointerDown: startGesture, onPointerMove: moveGesture, onPointerUp: finishGesture, onPointerCancel: cancelGesture },
           h("rect", { className: "dictation__paper", x: "-0.5", y: "-0.72", width: columns + 1, height: rows + 1.45, rx: "0.12" }),
           orderGridLines(grid),
           coordinates,
@@ -1425,7 +1444,6 @@
           onPointerMove: continueDrawing,
           onPointerUp: stopDrawing,
           onPointerCancel: stopDrawing,
-          onPointerLeave: stopDrawing,
         },
           paper,
           orderGridLines(gridLines),
