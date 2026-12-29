@@ -350,7 +350,8 @@ export function useSessionEngine() {
   const linkKey = `${activeStudentId}_${activeTopicId}`;
   const link = studentTopicLinks[linkKey] ?? {};
   const rewardConfig = {
-    videoRewardEnabled: link.videoRewardEnabled ?? true,
+    // Poems only use the adult PIN menu. Leave shared reading preferences intact.
+    videoRewardEnabled: baseMode?.type !== "verses" && (link.videoRewardEnabled ?? true),
     rewardThreshold: link.rewardThreshold ?? defaultModeSettings?.rewardThreshold ?? 90,
     hasRewardVideos: (activeStudent?.rewardVideos?.length ?? 0) > 0,
   };
