@@ -69,6 +69,19 @@ html,body{margin:0;height:100%;background:#fdfcf9;overflow:hidden}
 #cap.st-glassgrad .s{color:#5b4b7a}
 #cap.st-glassgrad mark{background:linear-gradient(120deg,#7c3aed,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
 
+/* Плашки владельца из его роликов в Instagram: бежевая строка, под ней мятная КАПСОМ (строка с «#»); цвета сняты с его кадров */
+@font-face{font-family:Golos;font-weight:600;src:url(fonts/golos-text-cyrillic-600-normal.woff2);unicode-range:U+400-45F}
+@font-face{font-family:Golos;font-weight:600;src:url(fonts/golos-text-latin-600-normal.woff2);unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Golos;font-weight:700;src:url(fonts/golos-text-cyrillic-700-normal.woff2);unicode-range:U+400-45F}
+@font-face{font-family:Golos;font-weight:700;src:url(fonts/golos-text-latin-700-normal.woff2);unicode-range:U+0-FF,U+2000-206F}
+#cap.st-insta{left:22px;right:0;justify-content:flex-start}
+#cap.st-insta .b{background:none;box-shadow:none;padding:0;max-width:none !important;text-align:left}
+#cap.st-insta .t{font:600 21px/29px Golos;color:#0d1512;white-space:nowrap}
+.pl{position:relative;width:max-content}.pl .bg{filter:url(#goo)}.pl .tx{position:absolute;inset:0}
+.pl .bg span{background:var(--c);color:transparent;border-radius:5px;padding:4px 9px;display:inline-block;margin-bottom:-8px}.pl .tx span{padding:4px 9px;display:inline-block;margin-bottom:-8px}
+.pl .bg div,.pl .tx div{height:29px}.pl{padding-bottom:8px;--c:#fec484}
+.pl.big{--c:#59f8c6;font-weight:700;font-size:34px;line-height:44px;margin-top:-5px;z-index:1}.pl.big .bg div,.pl.big .tx div{height:44px}.pl.big span{padding:4px 12px !important}
+.pl.hook{font-size:24px}
 /* Белая карточка, жёлтый маркер — как в ролике «Прописей» (tools/propis2/promo) */
 #cap.st-white .b{background:#fff;color:#1f2d2b;border-radius:18px;box-shadow:0 6px 24px rgba(30,40,40,.3);padding:12px 20px 14px}
 #cap.st-white .t{font-size:30px;line-height:1.3;white-space:nowrap}
@@ -101,6 +114,7 @@ html,body{margin:0;height:100%;background:#fdfcf9;overflow:hidden}
 <div id="cap"><div class="b"><div class="n"></div><div class="tx"><div class="t"></div><div class="s"></div></div></div></div>
 <div id="dot"></div>
 <svg id="ink"></svg>
+<svg width="0" height="0" style="position:absolute"><filter id="goo" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.2"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -11"/></filter></svg>
 <div id="end"><img src="mironium-logo.svg" alt="Mironium"><h2>Буквы и звуки</h2><p>Живой голос, настоящие фото,<br>задания только из пройденных букв</p><div class="url">app.mironium.com</div></div>
 <div id="end2"><h1>Учимся слышать слово,<br>чтобы правильно<br>его написать</h1><p>Фонетика для детей,<br>которые уже читают</p><div><img src="mironium-logo.svg" alt="Mironium">mironium.com</div></div>
 <script type="module" src="./full.jsx"></script></html>

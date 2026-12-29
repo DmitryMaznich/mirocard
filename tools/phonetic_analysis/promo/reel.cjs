@@ -6,12 +6,12 @@ const dir = `${process.argv[2]}/reel`; fs.rmSync(dir, { recursive: true, force: 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const Z = 1080 / 414;
 const CAP = {
-  hook: ["Звук и буква —\nне *одно и то же*", 300],
-  ask: ["Слышим *«п»*.\nА пишем?", 300],
-  check: ["Проверяем: *грибы*", 330],
-  vowel: ["Слышим *«а»*,\nпишем *О*", 325],
-  ear: ["Тренируем *слух*", 312],
-  where: ["Ищем звук *в слове*", 500],
+  hook: ["Звук и буква —\n#не одно и то же", 325],
+  ask: ["Слышим «п».\nА пишем?", 325],
+  check: ["Проверяем: грибы", 350],
+  vowel: ["Слышим «а»,\nпишем О", 350],
+  ear: ["Тренируем слух", 316],
+  where: ["Ищем звук в слове", 510],
 };
 (async () => {
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
@@ -19,8 +19,8 @@ const CAP = {
   host.on("pageerror", (e) => console.log("ERR", e.message));
   await host.goto("http://localhost:5299/zoomhost.html");
   const page = await (await host.$("#app")).contentFrame(); await page.waitForFunction(() => typeof window.start === "function");
-  await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => { window.capStyle = "white"; });
+  await page.evaluate(() => Promise.all([document.fonts.load("600 21px Golos", "Aя"), document.fonts.load("700 34px Golos", "Aя")]));
+  await page.evaluate(() => { window.capStyle = "insta"; });
   // every picture is loaded and kept beforehand, so none pops in on camera
   await page.evaluate((files) => Promise.all((window.__keep = files.map((f) => { const i = new Image(); i.src = `/@fs/home/user/mirocard/tools/phonetic_analysis/media/${f}`; return i; })).map((i) => i.decode().catch(() => {}))),
     fs.readdirSync(`${__dirname}/../media`).filter((f) => f.endsWith(".webp")));

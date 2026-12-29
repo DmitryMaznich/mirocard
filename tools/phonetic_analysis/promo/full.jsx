@@ -62,6 +62,11 @@ window.caption = (title, sub, where = "bottom", n = "") => {
   c.className = window.capStyle ? "st-" + window.capStyle : "";
   c.querySelector(".t").innerHTML = esc(title).replace(/\*([^*]+)\*/g, "<mark>$1</mark>").replace(/\n/g, "<br>");
   c.querySelector(".s").textContent = sub || ""; c.querySelector(".n").textContent = n || "";
+  if (window.capStyle === "insta") { // lines of one colour are one plate; «#» — the big mint line in capitals
+    const plates = []; for (const l of title.split("\n")) { const big = l[0] === "#"; if (big || !plates.length || plates.at(-1).big) plates.push({ big, lines: [] }); plates.at(-1).lines.push(big ? l.slice(1).toUpperCase() : l); }
+    const hook = plates.some((x) => x.big);
+    c.querySelector(".t").innerHTML = plates.map((x) => { const rows = x.lines.map((l) => `<div><span>${esc(l)}</span></div>`).join(""); return `<div class="pl${x.big ? " big" : hook ? " hook" : ""}"><div class="bg" aria-hidden="true">${rows}</div><div class="tx">${rows}</div></div>`; }).join("");
+  }
   if (where && where.kinetic) { // words pop in one after another; *word* lights up
     c.classList.add("kin"); let i = 0;
     const words = (el, txt, delay0) => { el.innerHTML = String(txt || "").replace(/\*[^*]+\*/g, (m) => m.replace(/ /g, "\u0001")).split(/\s+/).filter(Boolean).map((w) => {
