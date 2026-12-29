@@ -1,3 +1,4 @@
+import { READING_COVER, READING_MODES } from "./readingIcons.js";
 import { alignWordFormationMode } from "./wordFormationMethodology.js";
 import { NUMBER_COMPOSITION_ICON, NUMBER_COMPOSITION_TITLE } from "./renderers/math_houses/numberPathConfig.js";
 
@@ -327,21 +328,25 @@ export function applyReleaseTopicCopy(record) {
   const copy = RELEASE_TOPIC_COPY[record.meta.id];
   if (!copy) return record;
 
+  const isReading = record.meta.id === "reading_short_stories";
   const allowed = copy.allowedModeIds ? new Set(copy.allowedModeIds) : null;
   const modes = (record.modes ?? [])
     .filter((item) => !allowed || allowed.has(item.id))
     .map((original) => {
       const item = record.meta.id === "word_formation_soup" ? alignWordFormationMode(original) : original;
+      const icon = isReading && READING_MODES[item.id];
+      const decorated = icon ? { ...item, ui: { ...item.ui, icon } } : item;
       const editorial = copy.modes?.[item.id];
       return editorial
-        ? { ...item, methodology: { ...(item.methodology ?? {}), ...editorial } }
-        : item;
+        ? { ...decorated, methodology: { ...(item.methodology ?? {}), ...editorial } }
+        : decorated;
     });
 
   return {
     ...record,
     meta: {
       ...record.meta,
+      ...(isReading ? { avatar: READING_COVER } : {}),
       ...(copy.excludeDefaultModes ? { excludeDefaultModes: copy.excludeDefaultModes } : {}),
       about: {
         ...(record.meta.about ?? {}),

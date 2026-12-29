@@ -1,3 +1,4 @@
+import { READING_COVER } from "../../topics/readingIcons.js";
 import printLetters from "../../topics/renderers/print_letters/media/avatar.svg?raw";
 import symmetryDraw from "../../../tools/symmetry_draw/media/avatar.svg?raw";
 import drawing from "../../../tools/drawing/media/avatar.svg?raw";
@@ -18,7 +19,7 @@ const COVERS = {
 };
 
 // propis2 uses the old «Прописи» cover kept in builtinAssets, its Latin deck its own (the same card, «abc» and the Union flag).
-const BUILTIN_PATHS = { propis2: "media/avatar_propis.svg", propis2_lang: "media/avatar_propis_latin.svg" };
+const BUILTIN_PATHS = { reading_short_stories: READING_COVER, propis2: "media/avatar_propis.svg", propis2_lang: "media/avatar_propis_latin.svg" };
 
 export const CATALOG_COVER_PATH = "media/catalog_cover.svg";
 

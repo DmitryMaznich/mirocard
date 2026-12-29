@@ -1,7 +1,9 @@
+import { READING_COVER, readingAssets } from "./readingIcons.js";
 import { NUMBER_COMPOSITION_ICON, NUMBER_PATH_ICON } from "./renderers/math_houses/numberPathConfig.js";
 import { uiFallbackChain } from "../../shared/ui-languages.mjs";
 
 const BUILTIN_ASSETS = {
+  ...readingAssets,
   "media/icons/clothes_sort.svg": `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <rect width="128" height="128" rx="24" fill="#e4f1ed"/>
@@ -1391,6 +1393,7 @@ export function getBuiltinTopicAvatarPath(topicId) {
   if (topicId === "addition_subtraction") return "media/avatar_operations.svg";
   if (topicId === "math_tests") return "media/avatar_math_tests.svg";
   if (topicId === "place_value") return "media/avatar_place_value.svg";
+  if (topicId === "reading_short_stories") return READING_COVER;
   if (topicId?.startsWith("reading_")) return "media/avatar_reading.svg";
   if (topicId === "sentence_puzzle") return "media/avatar_sentence_puzzle.svg";
   if (topicId === "streak_tracker") return "media/avatar_streak_tracker.svg";
