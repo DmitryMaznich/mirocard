@@ -252,33 +252,64 @@
     return `${label} на ${count} ${word}`;
   }
 
-  function distanceToSegment(point, start, end) {
-    const dx = end.col - start.col;
-    const dy = end.row - start.row;
-    const lengthSquared = dx * dx + dy * dy;
-    if (!lengthSquared) return distance(point, start);
-    const t = Math.max(0, Math.min(1, ((point.col - start.col) * dx + (point.row - start.row) * dy) / lengthSquared));
-    return distance(point, { col: start.col + dx * t, row: start.row + dy * t });
+  // Gesture matching: a copy of gesture_match.mjs, which explains why.
+  // How far from the active point a line may begin, in cells. On a big figure a
+  // cell is smaller than a fingertip, so the reach is a fingertip (24 px), not
+  // a share of the cell; never more than one whole cell.
+  function startReach(cellPx) {
+    return Math.min(1, Math.max(0.55, 24 / (cellPx || 44)));
   }
 
-  function isCorrectMove(points, start, end) {
-    if (points.length < 2 || distance(points[0], start) > 0.55 || distance(points.at(-1), end) > 0.55) return false;
-    return points.every((point) => distanceToSegment(point, start, end) <= 0.8);
+  // A touch that never left its own spot: a tap, a resting palm, a jitter.
+  // Not an attempt to draw, so it is neither right nor wrong.
+  function isIdleTouch(points) {
+    return points.every((point) => distance(point, points[0]) < 0.5);
+  }
+
+  // The grid point a line from `start` ends on when the finger is at `point`.
+  // Dictated lines run only along the 8 directions, so with `straight` a finger
+  // that drifts sideways still draws the straight line it is following. The
+  // preview shows exactly this point - what the child sees is what is judged.
+  function snapLineEnd(start, point, { columns, rows, straight }) {
+    const clamp = (value, max) => Math.max(0, Math.min(max, value));
+    const node = { col: clamp(Math.round(point.col), columns), row: clamp(Math.round(point.row), rows) };
+    const dCol = node.col - start.col;
+    const dRow = node.row - start.row;
+    if (!straight || !dCol || !dRow || Math.abs(dCol) === Math.abs(dRow)) return node;
+    const col = point.col - start.col;
+    const row = point.row - start.row;
+    const angle = Math.round(Math.atan2(row, col) / (Math.PI / 4)) * (Math.PI / 4);
+    const stepCol = Math.round(Math.cos(angle));
+    const stepRow = Math.round(Math.sin(angle));
+    const cells = Math.round((col * stepCol + row * stepRow) / (stepCol && stepRow ? 2 : 1));
+    const end = { col: start.col + stepCol * cells, row: start.row + stepRow * cells };
+    return end.col < 0 || end.col > columns || end.row < 0 || end.row > rows ? node : end;
+  }
+
+  // A line is right when it begins at the active point and ends on the target.
+  // The way between them is free: overshooting and coming back before lifting
+  // the finger is the child correcting the count, not a mistake.
+  function isCorrectMove(points, start, end, options) {
+    if (points.length < 2 || distance(points[0], start) > startReach(options.cellPx)) return false;
+    const snapped = snapLineEnd(start, points.at(-1), options);
+    return snapped.col === end.col && snapped.row === end.row;
   }
 
   // A tap (or short jitter) landing on the target, regardless of where it
   // started - lets a child pick the next point directly instead of dragging a
   // line all the way to it. Every recorded point must stay near `end`, which
   // is what tells a genuine tap apart from a drag that merely passes near the
-  // target on its way through. Duplicated from gesture_match.mjs (see that
-  // file's header comment for why renderer.js can't just import it).
+  // target on its way through.
   function isCorrectTap(points, end, tolerance = 0.55) {
     if (!points.length) return false;
     return points.every((point) => distance(point, end) <= tolerance);
   }
 
   function InstructionGraphic({ command }) {
-    return h("div", { className: "dictation__arrow", "aria-hidden": "true" }, DIRECTION[command.direction].arrow);
+    const { col, row } = DIRECTION[command.direction];
+    return h("svg", { className: "dictation__arrow", viewBox: "0 0 64 64", "aria-hidden": "true" },
+      h("path", { d: "M5 25h30V11l24 21-24 21V39H5z", transform: `rotate(${Math.atan2(row, col) * 180 / Math.PI} 32 32)` }),
+    );
   }
 
   // Shared speaker glyph for both the small replay button and the large
@@ -381,6 +412,7 @@
     const canPlayRecordedInstruction = Boolean(playCommandVoice && soundEnabled && topicId && playTopicFiles && commandAudioPaths.length);
     const columns = Number(shape.columns ?? 10);
     const rows = Number(shape.rows ?? 10);
+    const snapOptions = { columns, rows, straight: !isCoordinate };
     const target = step ? step.end : null;
     const nearestCol = tapPoint ? Math.max(0, Math.min(columns, Math.round(tapPoint.col))) : null;
     const nearestRow = tapPoint ? Math.max(0, Math.min(rows, Math.round(tapPoint.row))) : null;
@@ -453,14 +485,22 @@
       // A quick flick can lift the finger well past the last pointermove.
       const lifted = localPoint(event);
       const points = lifted ? [...gestureRef.current, lifted] : gestureRef.current;
+      // Resting a finger, or tapping the blue point before drawing, is not an
+      // attempt. In coordinate mode a tap is an answer - except on the point
+      // the child already stands on.
+      if (isIdleTouch(points) && (!isCoordinate || distance(points[0], activePoint) <= 0.55) && !(isCoordinate && isCorrectTap(points, step.end))) {
+        setPreview(null);
+        setTapPoint(null);
+        return;
+      }
       // Coordinate cards also accept a plain tap on the target point - the
       // task is "find point X", not "draw a line to it", and the jumps
       // between points are often too long for a comfortable single drag.
-      const correct = isCorrectMove(points, activePoint, step.end) || (isCoordinate && isCorrectTap(points, step.end));
+      const correct = isCorrectMove(points, activePoint, step.end, { ...snapOptions, cellPx: svgRef.current?.getScreenCTM()?.a }) || (isCoordinate && isCorrectTap(points, step.end));
       if (!correct) {
         onMistake?.(task.conceptId, shape.id);
         setPreview(null);
-        setNotice(isCoordinate ? "Попробуй ещё раз. Нажми на точку или веди линию от активной." : "Попробуй ещё раз. Начни с активной точки.");
+        setNotice(isCoordinate ? "Попробуй ещё раз. Нажми на точку или веди линию от синей." : "Попробуй ещё раз. Начни с синей точки.");
         setMistakeSeq((n) => n + 1);
         return;
       }
@@ -472,7 +512,9 @@
       setNotice("");
       if (stepIndex + 1 >= steps.length) {
         setFinished(true);
-        setTimeout(() => onCorrect?.(task.conceptId, shape.id), 650);
+        // The name of the figure is the surprise at the end: give it time to
+        // be read before the session moves on.
+        setTimeout(() => onCorrect?.(task.conceptId, shape.id), 1400);
       } else {
         setStepIndex((index) => index + 1);
       }
@@ -482,19 +524,20 @@
       setShowTargetHint(true);
     }
 
+    // Plain squared paper. Axis labels and point marks belong to coordinate
+    // cards only: they name lines, while a dictation counts cells.
     const grid = [];
     const dots = [];
     const coordinates = [];
     for (let col = 0; col <= columns; col += 1) {
-      grid.push(h("line", { key: `v-${col}`, className: `dictation__grid-line${isMajorLine(col, columns) ? " dictation__grid-line--major" : ""}`, x1: col, y1: 0, x2: col, y2: rows }));
-      const colActive = col === nearestCol;
-      coordinates.push(h("text", { key: `col-${col}`, className: `dictation__coordinate${colActive ? " dictation__coordinate--active" : ""}`, x: col, y: "-0.31", textAnchor: "middle" }, isCoordinate ? columnLabel(col) : col + 1));
+      grid.push(h("line", { key: `v-${col}`, className: "dictation__grid-line", x1: col, y1: 0, x2: col, y2: rows }));
+      if (!isCoordinate) continue;
+      coordinates.push(h("text", { key: `col-${col}`, className: `dictation__coordinate${col === nearestCol ? " dictation__coordinate--active" : ""}`, x: col, y: "-0.31", textAnchor: "middle" }, columnLabel(col)));
       for (let row = 0; row <= rows; row += 1) dots.push(h("circle", { key: `p-${col}-${row}`, className: "dictation__grid-dot", cx: col, cy: row, r: "0.05" }));
     }
     for (let row = 0; row <= rows; row += 1) {
-      grid.push(h("line", { key: `h-${row}`, className: `dictation__grid-line${isMajorLine(row, rows) ? " dictation__grid-line--major" : ""}`, x1: 0, y1: row, x2: columns, y2: row }));
-      const rowActive = row === nearestRow;
-      coordinates.push(h("text", { key: `row-${row}`, className: `dictation__coordinate${rowActive ? " dictation__coordinate--active" : ""}`, x: "-0.33", y: row + 0.08, textAnchor: "middle" }, row + 1));
+      grid.push(h("line", { key: `h-${row}`, className: "dictation__grid-line", x1: 0, y1: row, x2: columns, y2: row }));
+      if (isCoordinate) coordinates.push(h("text", { key: `row-${row}`, className: `dictation__coordinate${row === nearestRow ? " dictation__coordinate--active" : ""}`, x: "-0.33", y: row + 0.08, textAnchor: "middle" }, row + 1));
     }
 
     const decorations = (shape.decorations ?? []).map((decoration, index) => {
@@ -508,32 +551,22 @@
     }
     );
 
-    const previewEnd = preview?.at(-1)
-      ? { col: Math.max(0, Math.min(columns, Math.round(preview.at(-1).col))), row: Math.max(0, Math.min(rows, Math.round(preview.at(-1).row))) }
-      : null;
+    const previewEnd = preview?.length ? snapLineEnd(activePoint, preview.at(-1), snapOptions) : null;
     const previewPath = preview?.length > 1 ? `M ${activePoint.col} ${activePoint.row} L ${previewEnd.col} ${previewEnd.row}` : null;
 
     const tapBadgeWidth = tapCoordText ? 0.3 + tapCoordText.length * 0.26 : 0;
 
-    // "Step N of M" is the only predictability cue a long dictation figure
-    // (some run 30-50 lines) has - the session-level "3 / 8" counter in the
-    // topbar counts cards, not the steps inside this one.
-    const stepsTotal = steps.length;
-    const stepDisplay = Math.min(stepIndex + 1, stepsTotal);
-    const progressPercent = stepsTotal ? Math.round(((finished ? stepsTotal : stepIndex) / stepsTotal) * 100) : 0;
+    const view = isCoordinate
+      ? { x: -0.55, y: -0.78, width: columns + 1.1, height: rows + 1.58 }
+      : { x: -0.4, y: -0.4, width: columns + 0.8, height: rows + 0.8 };
+    // A point must stay easy to see and to put a finger on when the cells of
+    // a big figure are small.
+    const pointRadius = Math.max(0.18, columns / 65);
 
-    return h("div", { className: "dictation-card", style: { "--sd-aspect": (columns + 1.1) / (rows + 1.58) } },
-      h("div", { className: "dictation-card__head" },
-        h("div", { className: "dictation-card__head-text" },
-          h("div", { className: "dictation-card__title" }, shape.label),
-          h("div", { className: "dictation-card__instruction" }, isCoordinate ? "Точки по координатам" : "Графический диктант"),
-        ),
-        stepsTotal ? h("span", { className: "dictation-card__chip" }, `Шаг ${stepDisplay} из ${stepsTotal}`) : null,
-      ),
-      stepsTotal ? h("div", { className: "dictation-card__progress-track" }, h("div", { className: "dictation-card__progress-fill", style: { width: `${progressPercent}%` } })) : null,
+    return h("div", { className: "dictation-card", style: { "--sd-aspect": view.width / view.height } },
       h("section", { className: `dictation${isCoordinate ? " dictation--coordinate" : ""}${isVoiceOnly ? " dictation--voice-only" : ""}`, "aria-label": isCoordinate ? "Точки по координатам" : "Графический диктант" },
       h("div", { className: `dictation__command${isVoiceOnly ? " dictation__command--voice-only" : ""}` },
-        step?.direction && showArrow ? h("div", { className: "dictation__arrow-wrap" }, h(InstructionGraphic, { command: { direction: step.direction } })) : null,
+        !finished && step?.direction && showArrow ? h("div", { className: "dictation__arrow-wrap" }, h(InstructionGraphic, { command: { direction: step.direction } })) : null,
         (finished || showCommandText || playCommandVoice) ? h("div", { className: "dictation__command-copy" },
           h("div", { className: `dictation__text${!showCommandText && playCommandVoice && !finished ? " dictation__text--listen" : ""}` },
             finished
@@ -586,15 +619,14 @@
       // sheet always fits on screen instead of being capped by a vh guess.
       h("div", { className: "dictation__stage" },
       h("div", { key: `canvas-${mistakeSeq}`, className: `dictation__canvas${notice ? " dictation__canvas--wrong" : ""}` },
-        h("div", { className: "dictation-card__tape", "aria-hidden": "true" }),
         // No onPointerLeave here (nor on the mirror/repeat grid): iPad Safari
         // sends pointerout without relatedTarget when a finger crosses from one
         // child of the svg to another, React reads that as "left the svg", and
         // the line ended - as a mistake - on the first movement. Pointer
         // capture already delivers a pointerup that happens outside the grid.
-        h("svg", { ref: svgRef, className: "dictation__grid", viewBox: `-0.55 -0.78 ${columns + 1.1} ${rows + 1.58}`, onPointerDown: startGesture, onPointerMove: moveGesture, onPointerUp: finishGesture, onPointerCancel: cancelGesture },
-          h("rect", { className: "dictation__paper", x: "-0.5", y: "-0.72", width: columns + 1, height: rows + 1.45, rx: "0.12" }),
-          orderGridLines(grid),
+        h("svg", { ref: svgRef, className: "dictation__grid", viewBox: `${view.x} ${view.y} ${view.width} ${view.height}`, onPointerDown: startGesture, onPointerMove: moveGesture, onPointerUp: finishGesture, onPointerCancel: cancelGesture },
+          h("rect", { className: "dictation__paper", x: view.x, y: view.y, width: view.width, height: view.height }),
+          grid,
           coordinates,
           dots,
           decorations,
@@ -604,9 +636,8 @@
             h("animate", { attributeName: "r", values: "0.18;0.27;0.18", dur: "1s", repeatCount: "indefinite" }),
             h("animate", { attributeName: "opacity", values: "1;0.6;1", dur: "1s", repeatCount: "indefinite" }),
           ) : null,
-          !finished ? h("circle", { className: "dictation__active", cx: activePoint.col, cy: activePoint.row, r: "0.15" },
-            h("animate", { attributeName: "r", values: "0.15;0.25;0.15", dur: "1.2s", repeatCount: "indefinite" }),
-            h("animate", { attributeName: "opacity", values: "1;0.58;1", dur: "1.2s", repeatCount: "indefinite" }),
+          !finished ? h("circle", { className: "dictation__active", cx: activePoint.col, cy: activePoint.row, r: pointRadius },
+            h("animate", { attributeName: "r", values: `${pointRadius};${pointRadius + 0.08};${pointRadius}`, dur: "1.2s", repeatCount: "indefinite" }),
           ) : null,
           // "You touched here" feedback: a ring right at the raw touch point,
           // plus a floating coordinate readout above it that updates live as
@@ -621,23 +652,16 @@
           ) : null,
         ),
       ),
-        !finished ? h("button", {
-          type: "button",
-          className: "dictation__hint-fab",
-          onClick: useHint,
-          "aria-pressed": showTargetHint,
-          "aria-label": "Показать конечную точку",
-          title: "Показать конечную точку",
-        }, "💡") : null,
       ),
-      // One reserved slot for the hint/done/error lines: the grid is sized to
-      // the space left over, so text appearing here must not resize it
-      // mid-figure.
+      // One reserved row for the messages and the hint button: the grid is
+      // sized to the space left over, so text appearing here must not resize
+      // it mid-figure - and nothing floats over the grid itself.
       h("div", { className: "dictation__feedback" },
-        !finished
-          ? (showTargetHint ? h("p", { className: "dictation__hint-text" }, "Жёлтая точка — конец линии.") : null)
-          : h("p", { className: "dictation__done" }, `Готово: ${shape.label}`),
-        notice ? h("p", { key: `notice-${mistakeSeq}`, className: "dictation__notice dictation__notice--error", "aria-live": "polite" }, notice) : null,
+        h("div", { className: "dictation__messages" },
+          !finished && showTargetHint ? h("p", { className: "dictation__hint-text" }, "Жёлтая точка — конец линии.") : null,
+          notice ? h("p", { key: `notice-${mistakeSeq}`, className: "dictation__notice dictation__notice--error", "aria-live": "polite" }, notice) : null,
+        ),
+        !finished ? h("button", { type: "button", className: "dictation__hint", onClick: useHint, disabled: showTargetHint, "aria-label": "Показать конечную точку" }, "Подсказка") : null,
       ),
       ),
     );
@@ -1372,25 +1396,17 @@
     }
 
     const gridLines = [];
-    const nodes = [];
     const paper = [];
-    // Mirror counts outward from the axis (that is how the child measures a
-    // reflection); a repeat panel counts from its own left edge.
-    const addGrid = (origin, width, keyPrefix, panelClass = "", majorFrom = 0) => {
-      paper.push(h("rect", { key: `${keyPrefix}-paper`, className: `symmetry-draw__paper ${panelClass}`.trim(), x: origin - .5, y: "-.72", width: width + 1, height: rows + 1.45, rx: "0.12" }));
-      for (let col = 0; col <= width; col += 1) {
-        const x = origin + col;
-        const colMajor = col > 0 && col < width && col !== majorFrom && Math.abs(col - majorFrom) % 5 === 0;
-        gridLines.push(h("line", { key: `${keyPrefix}-v-${col}`, className: `symmetry-draw__line${colMajor ? " symmetry-draw__line--major" : ""}`, x1: x, y1: 0, x2: x, y2: rows }));
-        for (let row = 0; row <= rows; row += 1) nodes.push(h("circle", { key: `${keyPrefix}-p-${col}-${row}`, className: "symmetry-draw__point", cx: x, cy: row, r: "0.05" }));
-      }
-      for (let row = 0; row <= rows; row += 1) gridLines.push(h("line", { key: `${keyPrefix}-h-${row}`, className: `symmetry-draw__line${isMajorLine(row, rows) ? " symmetry-draw__line--major" : ""}`, x1: origin, y1: row, x2: origin + width, y2: row }));
+    const addGrid = (origin, width, keyPrefix) => {
+      paper.push(h("rect", { key: `${keyPrefix}-paper`, className: "symmetry-draw__paper", x: origin - 0.4, y: -0.4, width: width + 0.8, height: rows + 0.8 }));
+      for (let col = 0; col <= width; col += 1) gridLines.push(h("line", { key: `${keyPrefix}-v-${col}`, className: "symmetry-draw__line", x1: origin + col, y1: 0, x2: origin + col, y2: rows }));
+      for (let row = 0; row <= rows; row += 1) gridLines.push(h("line", { key: `${keyPrefix}-h-${row}`, className: "symmetry-draw__line", x1: origin, y1: row, x2: origin + width, y2: row }));
     };
     if (isRepeat) {
-      addGrid(0, axisCol, "sample", "symmetry-draw__paper--sample");
-      addGrid(workOrigin, axisCol, "work", "symmetry-draw__paper--work");
+      addGrid(0, axisCol, "sample");
+      addGrid(workOrigin, axisCol, "work");
     } else {
-      addGrid(0, columns, "grid", "", axisCol);
+      addGrid(0, columns, "grid");
     }
 
     const instruction = mode?.ui?.instruction ?? "Дорисуй вторую половину фигуры";
@@ -1416,40 +1432,25 @@
     const coveredDots = new Set(result?.coveredDotIndexes ?? []);
     const coveredCircles = new Set(result?.coveredCircleIndexes ?? []);
 
-    const viewWidth = canvasColumns + 1.1;
-    const viewHeight = rows + 1.58;
+    const viewWidth = canvasColumns + 0.8;
+    const viewHeight = rows + 0.8;
 
-    return h("section", { className: `symmetry-draw${isRepeat ? " symmetry-draw--repeat" : ""}`, style: { "--sd-aspect": viewWidth / viewHeight }, "aria-label": shape.label ?? "Симметричный рисунок" },
-      h("div", { className: "symmetry-draw__head" },
-        h("div", { className: "symmetry-draw__head-text" },
-          h("div", { className: "symmetry-draw__title" }, shape.label ?? "Фигура"),
-          h("div", { className: "symmetry-draw__instruction" }, instruction),
-        ),
-        h("span", { className: `symmetry-draw__mirror-chip${isRepeat ? " symmetry-draw__mirror-chip--repeat" : ""}` }, isRepeat ? "↔ сделай так же" : "↔ зеркало"),
-      ),
+    return h("section", { className: `symmetry-draw${isRepeat ? " symmetry-draw--repeat" : ""}`, style: { "--sd-aspect": viewWidth / viewHeight }, "aria-label": `${shape.label ?? "Фигура"}. ${instruction}` },
       // Same fit-to-stage sizing as the dictation canvas: CSS derives the
       // sheet's width from the stage's height and this aspect ratio.
       h("div", { className: "symmetry-draw__stage" },
       h("div", { className: "symmetry-draw__canvas" },
-        h("span", { className: "symmetry-draw__tape", "aria-hidden": "true" }),
-        isRepeat ? h("div", { className: "symmetry-draw__repeat-labels", "aria-hidden": "true" },
-          h("span", { className: "symmetry-draw__repeat-label symmetry-draw__repeat-label--sample" }, "Смотри"),
-          h("span", { className: "symmetry-draw__repeat-label symmetry-draw__repeat-label--work" }, "Нарисуй так же"),
-        ) : null,
         h("svg", {
           ref: svgRef,
           className: "symmetry-draw__grid",
-          viewBox: `-0.55 -0.78 ${viewWidth} ${viewHeight}`,
+          viewBox: `-0.4 -0.4 ${viewWidth} ${viewHeight}`,
           onPointerDown: startDrawing,
           onPointerMove: continueDrawing,
           onPointerUp: stopDrawing,
           onPointerCancel: stopDrawing,
         },
           paper,
-          orderGridLines(gridLines),
-          !isRepeat ? Array.from({ length: columns + 1 }, (_, col) => h("text", { key: `col-${col}`, className: "symmetry-draw__coordinate", x: col, y: "-0.31", textAnchor: "middle" }, col + 1)) : null,
-          !isRepeat ? Array.from({ length: rows + 1 }, (_, row) => h("text", { key: `row-${row}`, className: "symmetry-draw__coordinate", x: "-0.33", y: row + 0.08, textAnchor: "middle" }, row + 1)) : null,
-          nodes,
+          gridLines,
           !isRepeat ? [
                 h("line", { key: "axis", className: "symmetry-draw__mirror-line", x1: axisCol, y1: 0.15, x2: axisCol, y2: rows - 0.15 }),
                 h("path", { key: "chev-top", className: "symmetry-draw__mirror-chevron", d: `M ${axisCol - 0.22} 0.55 L ${axisCol} 0.1 L ${axisCol + 0.22} 0.55 Z` }),
@@ -1504,7 +1505,7 @@
       ),
       h("div", { className: "symmetry-draw__controls" },
         h("button", { type: "button", className: "symmetry-draw__button", onClick: () => { setDrawnPaths([]); setResult(null); }, disabled: !drawnPaths.length || resolved }, "Очистить"),
-        h("button", { type: "button", className: `symmetry-draw__button symmetry-draw__button--hint${showHint ? " symmetry-draw__button--hint-on" : ""}`, onClick: () => { setShowHint((shown) => !shown); setHintUsed(true); }, disabled: resolved }, showHint ? "✦ Скрыть" : "✦ Подсказка"),
+        h("button", { type: "button", className: `symmetry-draw__button symmetry-draw__button--hint${showHint ? " symmetry-draw__button--hint-on" : ""}`, onClick: () => { setShowHint((shown) => !shown); setHintUsed(true); }, disabled: resolved }, showHint ? "Скрыть" : "Подсказка"),
         h("button", { type: "button", className: "symmetry-draw__button symmetry-draw__button--primary", onClick: checkDrawing, disabled: resolved }, "Готово"),
       ),
       // An unfinished drawing is a checkpoint, not a failure: a warm "try"

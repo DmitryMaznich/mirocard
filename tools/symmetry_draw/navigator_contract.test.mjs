@@ -38,7 +38,7 @@ test("learning flash cards start predictably and choice exercises retain four ca
 test("a dictation error preserves the completed part of the drawing", () => {
   assert.match(sessionScreen, /const keepsDictationCanvasOnMistake = topicRecord\.meta\.id === "symmetry_draw"/);
   assert.match(sessionScreen, /\["graphic_dictation", "coordinate_dictation"\]\.includes\(currentTask\?\.type\)/);
-  assert.match(sessionScreen, /const rendererTaskKey = keepsDictationCanvasOnMistake \|\| keepsObserveSceneOnMistake\s*\? String\(taskIndex\)\s*:/);
+  assert.match(sessionScreen, /const rendererTaskKey = [^;]*: keepsDictationCanvasOnMistake \|\|[^?;]*\? String\(taskIndex\)\s*:/);
 });
 
 test("key and rocket use complete, continuous dictation contours", () => {
@@ -127,4 +127,9 @@ test("all figure geometry stays inside its printable grid", () => {
 test("drawing grids do not end a stroke on pointerleave (iPad Safari fires it mid-stroke)", () => {
   assert.doesNotMatch(renderer, /onPointerLeave:/);
   assert.match(renderer, /onPointerCancel: cancelGesture/);
+});
+
+test("the dictation shows no step counter and does not give the figure away before the end", () => {
+  assert.doesNotMatch(renderer, /Шаг \$\{|dictation-card__title|dictation__hint-fab/);
+  assert.match(renderer, /finished\s*\? `Получился рисунок: \$\{shape\.label\}`/);
 });

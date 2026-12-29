@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "symmetry_draw",
-    "version": "1.14.2",
+    "version": "1.15.0",
     "minAppVersion": "1.1.203",
     "resumeCompatibleFrom": ["1.12.20", "1.13.0", "1.14.0"],
     "renderer": "flashcards",

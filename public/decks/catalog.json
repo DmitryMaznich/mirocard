@@ -780,9 +780,9 @@
     },
     {
       "id": "symmetry_draw",
-      "version": "1.14.2",
-      "url": "./decks/symmetry_draw_v1.14.2.zip",
-      "zipUrl": "symmetry_draw_v1.14.2.zip",
+      "version": "1.15.0",
+      "url": "./decks/symmetry_draw_v1.15.0.zip",
+      "zipUrl": "symmetry_draw_v1.15.0.zip",
       "title": {
         "ru": "Рисуем по клеткам"
       },
