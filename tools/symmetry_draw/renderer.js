@@ -270,9 +270,9 @@
   // Dictated lines run only along the 8 directions, so with `straight` a finger
   // that drifts sideways still draws the straight line it is following. The
   // preview shows exactly this point - what the child sees is what is judged.
-  function snapLineEnd(start, point, { columns, rows, straight }) {
-    const clamp = (value, max) => Math.max(0, Math.min(max, value));
-    const node = { col: clamp(Math.round(point.col), columns), row: clamp(Math.round(point.row), rows) };
+  function snapLineEnd(start, point, { minCol = 0, minRow = 0, columns, rows, straight }) {
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const node = { col: clamp(Math.round(point.col), minCol, columns), row: clamp(Math.round(point.row), minRow, rows) };
     const dCol = node.col - start.col;
     const dRow = node.row - start.row;
     if (!straight || !dCol || !dRow || Math.abs(dCol) === Math.abs(dRow)) return node;
@@ -283,7 +283,7 @@
     const stepRow = Math.round(Math.sin(angle));
     const cells = Math.round((col * stepCol + row * stepRow) / (stepCol && stepRow ? 2 : 1));
     const end = { col: start.col + stepCol * cells, row: start.row + stepRow * cells };
-    return end.col < 0 || end.col > columns || end.row < 0 || end.row > rows ? node : end;
+    return end.col < minCol || end.col > columns || end.row < minRow || end.row > rows ? node : end;
   }
 
   // A line is right when it begins at the active point and ends on the target.
@@ -376,6 +376,23 @@
     });
   }
 
+  // The part of the sheet a big figure really uses, plus one cell around it.
+  // Its cells are smaller than a fingertip, so every empty column costs. Small
+  // figures keep their margins, coordinate cards their labelled axes.
+  function dictationFrame(shape, steps, columns, rows) {
+    if (shape.taskKind === "coordinate" || columns <= 14) return { minCol: 0, minRow: 0, maxCol: columns, maxRow: rows };
+    const points = [shape.start, ...steps.map((step) => step.end), ...(shape.decorations ?? []).flatMap((item) => item.points
+      ?? [item, { col: item.col + (item.width ?? 0), row: item.row + (item.height ?? 0) }])];
+    const cols = points.map((point) => point.col);
+    const rowsUsed = points.map((point) => point.row);
+    return {
+      minCol: Math.max(0, Math.floor(Math.min(...cols)) - 1),
+      minRow: Math.max(0, Math.floor(Math.min(...rowsUsed)) - 1),
+      maxCol: Math.min(columns, Math.ceil(Math.max(...cols)) + 1),
+      maxRow: Math.min(rows, Math.ceil(Math.max(...rowsUsed)) + 1),
+    };
+  }
+
   function DictationTask({ task, onCorrect, onMistake, sessionParams, topicId, soundEnabled, playTopicFiles, isTopicAudioPlaying = false }) {
     const svgRef = useRef(null);
     const drawingRef = useRef(false);
@@ -412,7 +429,8 @@
     const canPlayRecordedInstruction = Boolean(playCommandVoice && soundEnabled && topicId && playTopicFiles && commandAudioPaths.length);
     const columns = Number(shape.columns ?? 10);
     const rows = Number(shape.rows ?? 10);
-    const snapOptions = { columns, rows, straight: !isCoordinate };
+    const { minCol, minRow, maxCol, maxRow } = useMemo(() => dictationFrame(shape, steps, columns, rows), [shape, steps, columns, rows]);
+    const snapOptions = { minCol, minRow, columns: maxCol, rows: maxRow, straight: !isCoordinate };
     const target = step ? step.end : null;
     const nearestCol = tapPoint ? Math.max(0, Math.min(columns, Math.round(tapPoint.col))) : null;
     const nearestRow = tapPoint ? Math.max(0, Math.min(rows, Math.round(tapPoint.row))) : null;
@@ -438,8 +456,8 @@
       const ctm = svg.getScreenCTM();
       if (!ctm) return null;
       const local = point.matrixTransform(ctm.inverse());
-      if (local.x < -0.45 || local.x > columns + 0.45 || local.y < -0.45 || local.y > rows + 0.45) return null;
-      return { col: Math.max(0, Math.min(columns, local.x)), row: Math.max(0, Math.min(rows, local.y)) };
+      if (local.x < minCol - 0.45 || local.x > maxCol + 0.45 || local.y < minRow - 0.45 || local.y > maxRow + 0.45) return null;
+      return { col: Math.max(minCol, Math.min(maxCol, local.x)), row: Math.max(minRow, Math.min(maxRow, local.y)) };
     }
 
     function startGesture(event) {
@@ -529,14 +547,14 @@
     const grid = [];
     const dots = [];
     const coordinates = [];
-    for (let col = 0; col <= columns; col += 1) {
-      grid.push(h("line", { key: `v-${col}`, className: "dictation__grid-line", x1: col, y1: 0, x2: col, y2: rows }));
+    for (let col = minCol; col <= maxCol; col += 1) {
+      grid.push(h("line", { key: `v-${col}`, className: "dictation__grid-line", x1: col, y1: minRow, x2: col, y2: maxRow }));
       if (!isCoordinate) continue;
       coordinates.push(h("text", { key: `col-${col}`, className: `dictation__coordinate${col === nearestCol ? " dictation__coordinate--active" : ""}`, x: col, y: "-0.31", textAnchor: "middle" }, columnLabel(col)));
       for (let row = 0; row <= rows; row += 1) dots.push(h("circle", { key: `p-${col}-${row}`, className: "dictation__grid-dot", cx: col, cy: row, r: "0.05" }));
     }
-    for (let row = 0; row <= rows; row += 1) {
-      grid.push(h("line", { key: `h-${row}`, className: "dictation__grid-line", x1: 0, y1: row, x2: columns, y2: row }));
+    for (let row = minRow; row <= maxRow; row += 1) {
+      grid.push(h("line", { key: `h-${row}`, className: "dictation__grid-line", x1: minCol, y1: row, x2: maxCol, y2: row }));
       if (isCoordinate) coordinates.push(h("text", { key: `row-${row}`, className: `dictation__coordinate${row === nearestRow ? " dictation__coordinate--active" : ""}`, x: "-0.33", y: row + 0.08, textAnchor: "middle" }, row + 1));
     }
 
@@ -558,7 +576,7 @@
 
     const view = isCoordinate
       ? { x: -0.55, y: -0.78, width: columns + 1.1, height: rows + 1.58 }
-      : { x: -0.4, y: -0.4, width: columns + 0.8, height: rows + 0.8 };
+      : { x: minCol - 0.4, y: minRow - 0.4, width: maxCol - minCol + 0.8, height: maxRow - minRow + 0.8 };
     // A point must stay easy to see and to put a finger on when the cells of
     // a big figure are small.
     const pointRadius = Math.max(0.18, columns / 65);
@@ -1363,6 +1381,14 @@
       if (event?.currentTarget?.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     }
 
+    // `keep` turns the strokes into the ones that stay: the last one gone
+    // («Отменить») or none left («Очистить»).
+    function removeStrokes(keep) {
+      drawingRef.current = false;
+      setDrawnPaths(keep);
+      setResult(null);
+    }
+
     function checkDrawing() {
       if (resolved) return;
       const coverage = evaluateCoverage(drawnPaths, targetSegments, targetDots, targetCircles, COVERAGE_TOLERANCE, HORIZONTAL_SHIFT_TOLERANCE);
@@ -1481,7 +1507,7 @@
           )),
           drawnPaths.map((path, index) => path.length > 1 ? h("path", { key: `drawn-glow-${index}`, className: "symmetry-draw__stroke-glow", d: pathToD(path) }) : null),
           drawnPaths.map((path, index) => path.length > 1 ? h("path", { key: `drawn-${index}`, className: "symmetry-draw__stroke", d: pathToD(path) }) : null),
-          drawnPaths.map((path, index) => path.length === 1 ? h("circle", { key: `drawn-dot-${index}`, className: "symmetry-draw__stroke-dot", cx: path[0].col, cy: path[0].row, r: "0.055" }) : null),
+          drawnPaths.map((path, index) => path.length === 1 ? h("circle", { key: `drawn-dot-${index}`, className: "symmetry-draw__stroke-dot", cx: path[0].col, cy: path[0].row, r: "0.11" }) : null),
           result ? targetSegments.map((segment, index) => h("line", {
             key: `feedback-${index}`,
             className: `symmetry-draw__answer-feedback symmetry-draw__answer-feedback--${coveredSegments.has(index) ? "covered" : "missed"}`,
@@ -1504,7 +1530,8 @@
       ),
       ),
       h("div", { className: "symmetry-draw__controls" },
-        h("button", { type: "button", className: "symmetry-draw__button", onClick: () => { setDrawnPaths([]); setResult(null); }, disabled: !drawnPaths.length || resolved }, "Очистить"),
+        h("button", { type: "button", className: "symmetry-draw__button", onClick: () => removeStrokes((paths) => paths.slice(0, -1)), disabled: !drawnPaths.length || resolved, "aria-label": "Отменить последнюю линию" }, "Отменить"),
+        h("button", { type: "button", className: "symmetry-draw__button", onClick: () => removeStrokes(() => []), disabled: !drawnPaths.length || resolved }, "Очистить"),
         h("button", { type: "button", className: `symmetry-draw__button symmetry-draw__button--hint${showHint ? " symmetry-draw__button--hint-on" : ""}`, onClick: () => { setShowHint((shown) => !shown); setHintUsed(true); }, disabled: resolved }, showHint ? "Скрыть" : "Подсказка"),
         h("button", { type: "button", className: "symmetry-draw__button symmetry-draw__button--primary", onClick: checkDrawing, disabled: resolved }, "Готово"),
       ),

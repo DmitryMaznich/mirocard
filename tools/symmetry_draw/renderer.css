@@ -158,7 +158,7 @@
 
 @media (max-width: 560px) {
   .symmetry-draw { width: 100%; padding: 4px 4px calc(4px + var(--app-safe-bottom, 0px)); }
-  .symmetry-draw__controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+  .symmetry-draw__controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
   .symmetry-draw__button { width: 100%; min-width: 0; min-height: 48px; padding: 6px 3px; font-size: clamp(13px, 3.8vw, 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .symmetry-draw__result { flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 8px 14px; }
 }

@@ -24,9 +24,9 @@ export function isIdleTouch(points) {
 // Dictated lines run only along the 8 directions, so with `straight` a finger
 // that drifts sideways still draws the straight line it is following. The
 // preview shows exactly this point - what the child sees is what is judged.
-export function snapLineEnd(start, point, { columns, rows, straight }) {
-  const clamp = (value, max) => Math.max(0, Math.min(max, value));
-  const node = { col: clamp(Math.round(point.col), columns), row: clamp(Math.round(point.row), rows) };
+export function snapLineEnd(start, point, { minCol = 0, minRow = 0, columns, rows, straight }) {
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const node = { col: clamp(Math.round(point.col), minCol, columns), row: clamp(Math.round(point.row), minRow, rows) };
   const dCol = node.col - start.col;
   const dRow = node.row - start.row;
   if (!straight || !dCol || !dRow || Math.abs(dCol) === Math.abs(dRow)) return node;
@@ -37,7 +37,7 @@ export function snapLineEnd(start, point, { columns, rows, straight }) {
   const stepRow = Math.round(Math.sin(angle));
   const cells = Math.round((col * stepCol + row * stepRow) / (stepCol && stepRow ? 2 : 1));
   const end = { col: start.col + stepCol * cells, row: start.row + stepRow * cells };
-  return end.col < 0 || end.col > columns || end.row < 0 || end.row > rows ? node : end;
+  return end.col < minCol || end.col > columns || end.row < minRow || end.row > rows ? node : end;
 }
 
 // A line is right when it begins at the active point and ends on the target.

@@ -45,6 +45,14 @@ test("a tap or a resting finger is idle, a one-cell line is not", () => {
   assert.equal(isIdleTouch([at(2, 2), at(3, 2)]), false);
 });
 
+test("snapped lines stay inside a cropped sheet", () => {
+  const cropped = { ...grid, minCol: 3, minRow: 4, columns: 9, rows: 8 };
+  for (const [col, row] of [[3, 4], [3.2, 7.9], [9, 4.4], [8.8, 7.6]]) {
+    const end = snapLineEnd(at(6, 6), at(col, row), cropped);
+    assert.ok(end.col >= 3 && end.col <= 9 && end.row >= 4 && end.row <= 8);
+  }
+});
+
 test("snapped lines stay on the sheet", () => {
   for (const [col, row] of [[10.4, 9.2], [-0.4, 0.3], [9.8, 6.3]]) {
     const end = snapLineEnd(at(5, 5), at(col, row), grid);
