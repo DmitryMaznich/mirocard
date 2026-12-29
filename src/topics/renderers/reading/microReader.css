@@ -378,19 +378,45 @@
 
 /* Keep the question and its text together, with the controls outside the scroll area. */
 .msr-question-group {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
+  container-type: size;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow-y: auto;
+  overflow: auto;
 }
-.msr-question-group .msr-textcard {
+/* Centre the actual lines as a block. Auto margins keep the first line
+   reachable when a short screen needs scrolling. */
+.msr-question-content {
+  width: max-content;
+  max-width: 90%;
+  margin: auto;
+  padding-block: .3em;
+  font-size: clamp(19px, min(6.5cqw, 8.3cqh, 3cqw + 1.65cqh + 3px), 48px);
+  text-align: left;
+}
+.msr-question-content .msr-ask, .msr-question-content .msr-textcard {
+  width: 100%; max-width: none; padding: 0; border: 0; background: transparent;
+}
+.msr-question-content .msr-textcard {
+  overflow: visible;
   border-radius: 0;
-  flex: 0 1 auto;
-  margin-top: clamp(10px,1.8vh,18px);
+  margin-top: .68em;
 }
-.msr-question-group .msr-ask { flex-shrink: 0; }
+.msr-question-content .msr-bubble h2 {
+  font-size: 1.09em;
+  text-wrap: balance;
+}
+.msr-question-content .reading-flow-text, .msr-question-content .msr-plain p {
+  font-size: inherit;
+  line-height: 1.38;
+}
+.msr-question-content .reading-flow-para, .msr-question-content .msr-plain p {
+  text-wrap: balance;
+  margin: 0;
+}
+.msr-question-content .reading-flow-para + p, .msr-question-content .msr-plain p + p {
+  margin-top: .38em;
+}
 .msr-controls .msr-menu { max-height: min(58vh,420px); overflow-y: auto; }
 .msr-controls .msr-slot { margin-inline: 8px; min-height: 42px; font-size: 18px; }
 .msr-controls .msr-slot--talk { display: none; }
@@ -433,14 +459,12 @@
   }
 }
 
-.msr-question-group .msr-ask, .msr-question-group .msr-textcard {
-  width: min(90%, 760px); padding: 0; border: 0; background: transparent;
-}
 .msr-question-group .msr-bubble {
   padding: 0; border: none; background: transparent; box-shadow: none; color: var(--msr-teal-dark);
 }
 .msr-question-group .msr-bubble__kind { display: none; }
-.msr-question-group .story-quiz__word--found { background: #ffe8ab; color: inherit; }
+.msr-question-group .story-quiz__gap--found,
+.msr-question-group .story-quiz__word--found { box-shadow: none; border-radius: 0; background: #ffe8ab; color: inherit; }
 .msr-question-group .story-quiz__word--miss { background: #fbe5da; color: #983d24; }
 @media (max-width: 500px) {
   .msr-controls.msr-complete { flex-wrap: wrap; }

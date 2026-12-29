@@ -4,7 +4,7 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { applyReleaseTopicCopy, RELEASE_TOPIC_COPY } from "../src/topics/releaseTopicCopy.js";
 
-const version = "2.1.0";
+const version = "2.2.2";
 const appVersion = JSON.parse(await readFile("package.json", "utf8")).version;
 const source = JSON.parse(await readFile("content/reading_short_stories/micro/stories.json", "utf8"));
 const illustrationTemplate = JSON.parse(await readFile("docs/design/reading-sheet-illustrations.template.json", "utf8"));
@@ -26,7 +26,7 @@ const stripSyllables = (value) => value.replace(/(\p{L})-(?=\p{L})/gu, "$1");
 const zip = await JSZip.loadAsync(await readFile("test-fixtures/decks/reading_short_stories_v1.6.4.zip"));
 const previous = JSON.parse(await zip.file("topic.json").async("string"));
 const legacyQuestions = await zip.file("questions.txt").async("string");
-const previousMicroZip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.7.zip"));
+const previousMicroZip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.2.1.zip"));
 const previousMicroManifest = JSON.parse(await previousMicroZip.file("topic.json").async("string"));
 // `?` plain search, `??` comprehension (answer still tapped in the text),
 // `*` unscored talking point for the adult — see storyQuiz.js.
@@ -163,6 +163,13 @@ for (const original of agreement.cards) {
 }
 if (new Set(cards.map(card => card.id)).size !== 220) throw new Error("Incomplete forms deck");
 const questions = `${microQuestions}\n\n${legacyQuestions.trim()}\n`;
+// Keep the verse activity and its illustrations when rebuilding the story collection.
+const verseIndex = previousMicroManifest.modes.findIndex(mode => mode.id === "verses");
+if (verseIndex < 0) throw new Error("Missing verse activity");
+modes.splice(verseIndex, 0, previousMicroManifest.modes[verseIndex]);
+for (const file of previousMicroZip.file(/^media\/verse_/)) {
+  zip.file(file.name, await file.async("nodebuffer"));
+}
 const manifest = applyReleaseTopicCopy({
   ...previous,
   meta: {

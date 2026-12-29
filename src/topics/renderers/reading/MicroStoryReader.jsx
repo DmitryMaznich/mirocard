@@ -127,6 +127,39 @@ function MenuAction({ action, children }) {
   }}>{children}</button>;
 }
 
+// Start with the container-based size. Only shrink when wrapped lines
+// overflow, keeping scrolling available at the minimum reading size.
+function useQuestionFit(view, questionId, textStyle, picturesOpen) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const group = ref.current;
+    if (!group || picturesOpen || typeof ResizeObserver === "undefined") return;
+    const content = group.firstElementChild;
+    function fit() {
+      content.style.removeProperty("font-size");
+      if (!group.clientHeight || group.scrollHeight <= group.clientHeight) return;
+      let low = 19;
+      let high = Math.floor(parseFloat(getComputedStyle(content).fontSize));
+      while (low < high) {
+        const size = Math.ceil((low + high) / 2);
+        content.style.fontSize = size + "px";
+        if (group.scrollHeight <= group.clientHeight) low = size;
+        else high = size - 1;
+      }
+      content.style.fontSize = low + "px";
+    }
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(group);
+    document.fonts?.addEventListener("loadingdone", fit);
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener("loadingdone", fit);
+    };
+  }, [view, questionId, textStyle, picturesOpen]);
+  return ref;
+}
+
 function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentences, picturesVisible = true, onPicturesChange, task, topicId, textStyle, onAdvance, onPrevious }) {
   const topicRecord = useAppStore((state) => state.topicRecords.find((record) => record.meta.id === topicId));
   const { speak, cancel } = useSpeech();
@@ -167,6 +200,7 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
   }, [finalAnswer, forms.heard, review, task.textId]);
   const hasForms = Boolean(sentences && forms.items.length);
   const question = questions[questionIndex];
+  const questionGroup = useQuestionFit(view, question?.id, textStyle, picturesOpen);
   const answered = answers.some((item) => item.id === question?.id);
   const discussing = question?.kind === "discuss";
   const shownFrame = frameForLine(activeLine ?? 0, lines.length, frames.length);
@@ -450,21 +484,23 @@ function StoryPage({ onStoryForm, soundEnabled, expanded, toggleScreen, sentence
     {tools}
     {/* No hero name or initial on the child's screens: it is the answer to
         the first question, and the owner finds it superfluous (2026-11-04). */}
-    <div key={question.id} className="msr-question-group">
-    <div className="msr-ask">
-      <div className="msr-bubble">
-        {kindLabel && <span className="msr-bubble__kind">{kindLabel}</span>}
-        <h2 id="micro-current-question">{question.prompt}</h2>
-      </div>
-    </div>
-    <div className="msr-textcard">
+    <div ref={questionGroup} key={question.id} className="msr-question-group">
+      <div className="msr-question-content">
+        <div className="msr-ask">
+          <div className="msr-bubble">
+            {kindLabel && <span className="msr-bubble__kind">{kindLabel}</span>}
+            <h2 id="micro-current-question">{question.prompt}</h2>
+          </div>
+        </div>
+        <div className="msr-textcard">
 
-      {discussing
-        ? <div className="msr-plain">{lines.map((line, i) => <p key={line.id ?? i}>{getLineText(line, textStyle)}</p>)}</div>
-        : <StoryQuizTargetText key={question.id} lines={lines} textStyle={textStyle} target={question.targets ?? question.target}
-          answered={answered} selection={choice.selected} rejected={choice.rejected} onSelect={answerWord} sentenceLayout hintTarget={hint} />}
-      {picturesOpen && !discussing && <StoryPictures topicId={topicId} text={text} />}
-    </div>
+          {discussing
+            ? <div className="msr-plain">{lines.map((line, i) => <p key={line.id ?? i}>{getLineText(line, textStyle)}</p>)}</div>
+            : <StoryQuizTargetText key={question.id} lines={lines} textStyle={textStyle} target={question.targets ?? question.target}
+              answered={answered} selection={choice.selected} rejected={choice.rejected} onSelect={answerWord} sentenceLayout hintTarget={hint} />}
+          {picturesOpen && !discussing && <StoryPictures topicId={topicId} text={text} />}
+        </div>
+      </div>
     </div>
     <p className="msr-sr" role="status">{discussing ? "" : status}</p>
     {sentences ? bookNav : <footer className="msr-answer">{questionAction}</footer>}

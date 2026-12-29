@@ -108,9 +108,9 @@ export function tokenizeStoryQuizWords(lineText) {
 export function getStoryQuizTargetMatches(lineText, target) {
   if (Array.isArray(target)) {
     // Keep accepted alternatives as separate candidates where possible.
-    // For nested phrases the shorter accepted answer remains tappable.
+    // Prefer the full phrase when an older question also accepts part of it.
     const candidates = target.flatMap((value) => getStoryQuizTargetMatches(lineText, value))
-      .sort((a, b) => (a.end - a.start) - (b.end - b.start) || a.start - b.start);
+      .sort((a, b) => (b.end - b.start) - (a.end - a.start) || a.start - b.start);
     const chosen = [];
     for (const candidate of candidates) {
       if (!chosen.some((range) => candidate.start < range.end && range.start < candidate.end)) chosen.push(candidate);

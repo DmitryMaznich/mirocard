@@ -1,3 +1,4 @@
+import { StoryQuizTargetText, getLineText } from "./storyQuizText";
 import { reviewScore, firstTry } from "./StoryResult";
 import { StoryReviewContext } from "@/features/reading/StoryReviewContext";
 import { act, createElement } from "react";
@@ -13,7 +14,7 @@ import { illustratedSentences } from "./illustratedSentences";
 import { useAppStore } from "@/core/store";
 
 vi.mock("@/shared/hooks/useTopicFile", () => ({ useTopicFile: (_topic, path) => path ? `/preview/${path}` : null }));
-const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.8.zip"));
+const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.2.2.zip"));
 const topic = JSON.parse(await zip.file("topic.json").async("string"));
 const micro = topic.texts.filter((story) => story.storyStage === "micro");
 const findTasks = generateTasks({ type: "story_quiz" }, topic, micro[0].id, {});
@@ -473,7 +474,9 @@ describe("questions inside the micro-story reader", () => {
   });
 });
 
-it("creates an independent series with a shared story frame and no dependence on the reading selection", () => {
+it("supports the legacy 2.0.8 independent series with shared story frames", async () => {
+  const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.0.8.zip"));
+  const topic = JSON.parse(await zip.file("topic.json").async("string"));
   const mode = topic.modes.find((item) => item.id === "story_forms");
   const tasks = generateTasks(mode, topic, null, { selectedMicroStories: ["micro_cookies"] });
   expect(tasks).toHaveLength(8);
@@ -609,4 +612,47 @@ it("waits for the last recording, allows retry, and keeps a below-threshold resu
     click(h.container, "Следующий рассказ");
     expect(h.onAdvance).toHaveBeenCalledOnce();
   } finally { h.close(); vi.unstubAllGlobals(); }
+});
+
+it.each(["normal", "syllables"])("highlights the entire answer from every meaningful word (%s)", textStyle => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  try {
+    for (const { storyQuestions, text } of readTasks) {
+      for (const question of storyQuestions.filter(q => q.kind !== "discuss")) {
+        const targets = question.targets ?? [question.target];
+        expect(targets, question.prompt).toHaveLength(1);
+        const expected = targets[0].toLowerCase().replace(/!$/, "");
+        let hits = 0;
+        for (const line of text.lines) {
+          const value = getLineText(line, textStyle);
+          for (const match of getStoryQuizTargetMatches(value, targets)) {
+            let selection;
+            const render = answered => act(() => root.render(<StoryQuizTargetText
+              lines={[line]} target={targets} textStyle={textStyle} answered={answered}
+              selection={selection} onSelect={candidate => { selection = candidate; }} />));
+            render(false);
+            let offset = 0;
+            for (const node of [...container.querySelector("p").childNodes]) {
+              const start = offset;
+              offset += node.textContent.length;
+              if (node.tagName !== "BUTTON" || start < match.start || start >= match.end || isStoryQuizFunctionWord(node.textContent)) continue;
+              selection = null;
+              render(false);
+              act(() => node.click());
+              expect(selection?.isTarget, question.prompt).toBe(true);
+              expect(stripSyllables(selection.answerText).toLowerCase()).toBe(expected);
+              render(true);
+              const highlighted = [...container.querySelectorAll(".story-quiz__word--found, .story-quiz__gap--found")]
+                .map(el => el.textContent).join("");
+              expect(stripSyllables(highlighted).toLowerCase(), question.prompt).toBe(expected);
+              hits++;
+            }
+          }
+        }
+        expect(hits, question.prompt).toBeGreaterThan(0);
+      }
+    }
+  } finally { act(() => root.unmount()); }
 });

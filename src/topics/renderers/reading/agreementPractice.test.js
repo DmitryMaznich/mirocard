@@ -4,7 +4,7 @@ import JSZip from "jszip";
 import { generateTasks } from "./engine";
 import { splitForms, hintQuestion } from "./agreementPractice";
 
-const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.1.0.zip"));
+const zip = await JSZip.loadAsync(await readFile("public/decks/reading_short_stories_v2.2.2.zip"));
 const topic = JSON.parse(await zip.file("topic.json").async("string"));
 const mode = topic.modes.find(m => m.id === "story_forms");
 it("keeps all text exercises and identical audio, without the spatial tasks", async () => {

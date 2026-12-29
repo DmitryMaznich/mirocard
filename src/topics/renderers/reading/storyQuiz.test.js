@@ -56,7 +56,7 @@ ${COMPLETE_QUESTION}
     expect(validateStoryQuizText(source, [story]).valid).toBe(true);
     expect(validateStoryQuizText(source + '\n+ два мяча', [story]).valid).toBe(false);
     const matches = getStoryQuizTargetMatches(BALL_STORY.lines[0].text, ['один мяч', 'мяч']);
-    expect(matches.map(m => BALL_STORY.lines[0].text.slice(m.start, m.end))).toEqual(['мяч']);
+    expect(matches.map(m => BALL_STORY.lines[0].text.slice(m.start, m.end))).toEqual(['один мяч']);
     expect(getStoryQuizTargetMatches('мяч мя-чом', ['мяч', 'мячом'])).toHaveLength(2);
   });
 
