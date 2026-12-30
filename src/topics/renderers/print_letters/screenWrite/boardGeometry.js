@@ -61,6 +61,20 @@ function extent(card) {
   return { right, top, bottom };
 }
 
+// The places a letter takes outside its own cells — the frame goes round them too (owner, 2026-12-30: «разметка
+// не распространяется на штрихи для Ц и Щ»). Under the line: Ц Щ — the pocket right of the letter, the tail is its
+// right side; Д — the strip under the letter, the feet are its sides. Above: Й Ё — a strip as wide as the letter.
+export function outerPlaces(card) {
+  const w = glyphWidth(card), { right, top, bottom } = extent(card);
+  const places = [];
+  if (top < 0) places.push({ side: "top", x: 0, y: top, w, h: -top });
+  if (bottom > 100) {
+    const x = right > w + 1 ? w : 0;
+    places.push({ side: "bottom", x, y: 100, w: right - x, h: bottom - 100 });
+  }
+  return places;
+}
+
 export function boardBox(card, size, pad = 18, letterSize = "small") {
   const { right: gw, top: y1, bottom: y2 } = extent(card);
   const w = size?.w > 0 ? size.w : 1000, h = size?.h > 0 ? size.h : 700;

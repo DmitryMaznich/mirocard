@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "print_letters",
-    "version": "0.7.0",
+    "version": "0.7.1",
     "renderer": "print_letters",
     "title": { "ru": "Печатные буквы", "en": "Block Letters" },
     "avatar": "media/avatar.svg",
@@ -395,8 +395,8 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 50,100", "name": "наклонная слева направо" },
-        { "d": "M 50,0 L 0,100", "name": "наклонная справа налево" }
+        { "d": "M 50,0 L 0,100", "name": "наклонная справа налево" },
+        { "d": "M 0,0 L 50,100", "name": "наклонная слева направо" }
       ]
     },
     {

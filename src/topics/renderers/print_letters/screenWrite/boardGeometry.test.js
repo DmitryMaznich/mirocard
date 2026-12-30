@@ -1,11 +1,30 @@
 import { describe, it, expect } from "vitest";
 import topic from "../../../../../tools/print_letters/topic.json";
-import { boardBox, glyphWidth, LETTER_MAX_PX } from "./boardGeometry";
+import { boardBox, glyphWidth, LETTER_MAX_PX, outerPlaces } from "./boardGeometry";
 import { screenGlyph } from "./traceEngine";
 
 // board sizes (the app's header taken off): iPad both ways, phone both ways
 const right = (card) => Math.max(glyphWidth(card), ...card.strokes.flatMap((s) => s.d.match(/-?\d*\.?\d+/g).filter((_, i) => i % 2 === 0).map(Number)));
 const SIZES = [{ w: 1180, h: 765 }, { w: 820, h: 1125 }, { w: 390, h: 789 }, { w: 844, h: 345 }];
+
+describe("print_letters board: the frame covers the whole letter", () => {
+  const nums = (d) => d.match(/-?\d*\.?\d+/g).map(Number);
+  it("every stroke lies inside the letter's cells or its outer places; only Ё Й Д Ц Щ have those", () => {
+    expect(topic.cards.filter((c) => outerPlaces(screenGlyph(c)).length).map((c) => c.id).sort()).toEqual(["Д", "Ё", "Й", "Ц", "Щ"].sort());
+    for (const c of topic.cards) {
+      const card = screenGlyph(c), rects = [{ x: 0, y: 0, w: glyphWidth(card), h: 100 }, ...outerPlaces(card)];
+      for (const st of card.strokes) {
+        const n = nums(st.d);
+        for (let i = 0; i < n.length; i += 2) {
+          expect(rects.some((r) => n[i] >= r.x - 0.1 && n[i] <= r.x + r.w + 0.1 && n[i + 1] >= r.y - 0.1 && n[i + 1] <= r.y + r.h + 0.1), `${c.id} ${st.d}`).toBe(true);
+        }
+      }
+    }
+  });
+  it("Х starts with the slant from right to left (Ilyukhina №2, lesson 8; owner)", () => {
+    expect(topic.cards.find((c) => c.id === "Х").strokes.map((s) => s.d)).toEqual(["M 50,0 L 0,100", "M 0,0 L 50,100"]);
+  });
+});
 
 describe("print_letters board: the letter fills the free place", () => {
   it("every letter with its track stays on the screen, above the buttons and below the sample on an upright one", () => {
