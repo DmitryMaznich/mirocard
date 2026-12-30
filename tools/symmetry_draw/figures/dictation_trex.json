@@ -282,5 +282,13 @@
       "cells": 2
     }
   ],
-  "difficulty": "challenge"
+  "difficulty": "challenge",
+  "decorations": [
+    {
+      "type": "dot",
+      "col": 14,
+      "row": 4,
+      "radius": 0.25
+    }
+  ]
 }

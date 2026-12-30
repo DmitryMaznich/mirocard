@@ -278,6 +278,18 @@
           "row": 8
         }
       ]
+    },
+    {
+      "type": "dot",
+      "col": 6,
+      "row": 13,
+      "radius": 0.4
+    },
+    {
+      "type": "dot",
+      "col": 14,
+      "row": 13,
+      "radius": 0.4
     }
   ],
   "difficulty": "challenge"

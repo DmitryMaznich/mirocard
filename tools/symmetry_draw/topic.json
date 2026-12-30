@@ -2674,12 +2674,22 @@
       "label": "Воздушный змей",
       "taskKind": "dictation",
       "columns": 10,
-      "rows": 10,
+      "rows": 12,
       "start": {
         "col": 5,
-        "row": 2
+        "row": 7
       },
       "commands": [
+        {
+          "type": "move",
+          "direction": "up_left",
+          "cells": 3
+        },
+        {
+          "type": "move",
+          "direction": "up_right",
+          "cells": 3
+        },
         {
           "type": "move",
           "direction": "down_right",
@@ -2692,13 +2702,18 @@
         },
         {
           "type": "move",
-          "direction": "up_left",
-          "cells": 3
+          "direction": "down_right",
+          "cells": 1
         },
         {
           "type": "move",
-          "direction": "up_right",
-          "cells": 3
+          "direction": "down_left",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "down_right",
+          "cells": 1
         }
       ],
       "difficulty": "reinforce"
@@ -2775,18 +2790,13 @@
       "primary": true,
       "label": "Молния",
       "taskKind": "dictation",
-      "columns": 11,
-      "rows": 10,
+      "columns": 7,
+      "rows": 9,
       "start": {
-        "col": 3,
+        "col": 6,
         "row": 1
       },
       "commands": [
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 4
-        },
         {
           "type": "move",
           "direction": "down_left",
@@ -2804,8 +2814,18 @@
         },
         {
           "type": "move",
-          "direction": "right",
-          "cells": 3
+          "direction": "up",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "down_right",
+          "cells": 1
+        },
+        {
+          "type": "move",
+          "direction": "left",
+          "cells": 1
         }
       ],
       "difficulty": "reinforce"
@@ -5064,7 +5084,15 @@
           "cells": 2
         }
       ],
-      "difficulty": "challenge"
+      "difficulty": "challenge",
+      "decorations": [
+        {
+          "type": "dot",
+          "col": 14,
+          "row": 4,
+          "radius": 0.25
+        }
+      ]
     },
     {
       "id": "dictation_airplane",
@@ -5073,71 +5101,16 @@
       "label": "Самолёт",
       "taskKind": "dictation",
       "columns": 21,
-      "rows": 19,
+      "rows": 13,
       "start": {
         "col": 1,
-        "row": 10
+        "row": 7
       },
       "commands": [
         {
           "type": "move",
-          "direction": "right",
+          "direction": "up_right",
           "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 4
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
         },
         {
           "type": "move",
@@ -5146,158 +5119,33 @@
         },
         {
           "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 5
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
+          "direction": "up_right",
           "cells": 3
         },
         {
           "type": "move",
-          "direction": "left",
+          "direction": "right",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "down_left",
           "cells": 1
         },
         {
           "type": "move",
           "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 4
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
+          "cells": 2
         },
         {
           "type": "move",
           "direction": "right",
-          "cells": 1
+          "cells": 3
         },
         {
           "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
+          "direction": "up_right",
+          "cells": 3
         },
         {
           "type": "move",
@@ -5307,57 +5155,12 @@
         {
           "type": "move",
           "direction": "down",
-          "cells": 1
+          "cells": 4
         },
         {
           "type": "move",
-          "direction": "left",
-          "cells": 5
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
+          "direction": "down_left",
+          "cells": 2
         },
         {
           "type": "move",
@@ -5366,17 +5169,32 @@
         },
         {
           "type": "move",
-          "direction": "up",
-          "cells": 1
+          "direction": "down",
+          "cells": 2
+        },
+        {
+          "type": "move",
+          "direction": "down_right",
+          "cells": 2
         },
         {
           "type": "move",
           "direction": "left",
-          "cells": 1
+          "cells": 3
         },
         {
           "type": "move",
-          "direction": "up",
+          "direction": "up_left",
+          "cells": 4
+        },
+        {
+          "type": "move",
+          "direction": "left",
+          "cells": 5
+        },
+        {
+          "type": "move",
+          "direction": "up_left",
           "cells": 1
         }
       ],
@@ -5384,28 +5202,42 @@
         {
           "type": "rect",
           "col": 4,
-          "row": 10,
+          "row": 6,
           "width": 1,
           "height": 1
         },
         {
           "type": "rect",
           "col": 6,
-          "row": 10,
+          "row": 6,
           "width": 1,
           "height": 1
         },
         {
           "type": "rect",
           "col": 8,
-          "row": 10,
+          "row": 6,
           "width": 1,
           "height": 1
         },
         {
           "type": "rect",
           "col": 10,
-          "row": 10,
+          "row": 6,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "type": "rect",
+          "col": 12,
+          "row": 6,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "type": "rect",
+          "col": 14,
+          "row": 6,
           "width": 1,
           "height": 1
         }
@@ -5419,10 +5251,10 @@
       "label": "Вертолёт",
       "taskKind": "dictation",
       "columns": 21,
-      "rows": 20,
+      "rows": 15,
       "start": {
         "col": 3,
-        "row": 14
+        "row": 10
       },
       "commands": [
         {
@@ -5483,87 +5315,7 @@
         {
           "type": "move",
           "direction": "right",
-          "cells": 8
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 3
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 2
-        },
-        {
-          "type": "move",
-          "direction": "down",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "right",
-          "cells": 7
+          "cells": 17
         },
         {
           "type": "move",
@@ -5760,7 +5512,7 @@
         {
           "type": "rect",
           "col": 9,
-          "row": 16,
+          "row": 12,
           "width": 1,
           "height": 1
         }
@@ -6047,6 +5799,18 @@
               "row": 8
             }
           ]
+        },
+        {
+          "type": "dot",
+          "col": 6,
+          "row": 13,
+          "radius": 0.4
+        },
+        {
+          "type": "dot",
+          "col": 14,
+          "row": 13,
+          "radius": 0.4
         }
       ],
       "difficulty": "challenge"
@@ -6655,27 +6419,39 @@
       "label": "Воздушный змей",
       "taskKind": "coordinate",
       "columns": 10,
-      "rows": 10,
+      "rows": 12,
       "start": {
         "col": 5,
-        "row": 2
+        "row": 7
       },
       "points": [
         {
-          "col": 8,
-          "row": 5
+          "col": 2,
+          "row": 4
         },
         {
           "col": 5,
+          "row": 1
+        },
+        {
+          "col": 8,
+          "row": 4
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
+          "col": 6,
           "row": 8
         },
         {
-          "col": 2,
-          "row": 5
+          "col": 4,
+          "row": 10
         },
         {
           "col": 5,
-          "row": 2
+          "row": 11
         }
       ],
       "difficulty": "reinforce"

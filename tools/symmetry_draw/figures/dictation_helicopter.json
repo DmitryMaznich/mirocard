@@ -5,10 +5,10 @@
   "label": "Вертолёт",
   "taskKind": "dictation",
   "columns": 21,
-  "rows": 20,
+  "rows": 15,
   "start": {
     "col": 3,
-    "row": 14
+    "row": 10
   },
   "commands": [
     {
@@ -69,87 +69,7 @@
     {
       "type": "move",
       "direction": "right",
-      "cells": 8
-    },
-    {
-      "type": "move",
-      "direction": "up",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "right",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "up",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "right",
-      "cells": 2
-    },
-    {
-      "type": "move",
-      "direction": "up",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "right",
-      "cells": 2
-    },
-    {
-      "type": "move",
-      "direction": "up",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "right",
-      "cells": 3
-    },
-    {
-      "type": "move",
-      "direction": "down",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "left",
-      "cells": 2
-    },
-    {
-      "type": "move",
-      "direction": "down",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "left",
-      "cells": 2
-    },
-    {
-      "type": "move",
-      "direction": "down",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "left",
-      "cells": 2
-    },
-    {
-      "type": "move",
-      "direction": "down",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "right",
-      "cells": 7
+      "cells": 17
     },
     {
       "type": "move",
@@ -346,7 +266,7 @@
     {
       "type": "rect",
       "col": 9,
-      "row": 16,
+      "row": 12,
       "width": 1,
       "height": 1
     }
