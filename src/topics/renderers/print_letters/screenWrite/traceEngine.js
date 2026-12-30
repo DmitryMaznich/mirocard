@@ -21,11 +21,15 @@ export const TRACE_TUNING = {
   startFactor: 1.6,      // a touch counts within max(startFactor·t, startMin) of the start dot
   startMin: 14,
   dotLength: 4,          // a stroke shorter than this is a dot (Ё) — a touch writes it
-  freeFactor: 1.15,      // «Сам»: tolerance = freeFactor·t …
+  freeTol: 11.5,         // «Сам»: its own tolerance — not the track's width, a setting hidden on this level …
   freeEnds: 2.2,         // start and end within freeEnds·tol of the model's ends (this is the direction check)
   freeMean: 1.2,         // mean distance of the line from the path ≤ freeMean·tol
   freeCover: 2,          // every checkpoint of the path within freeCover·tol of the line
   freeCheckpoints: 20,
+  freeTilt: [[80, 10], [40, 14], [0, 25]], // a straight stroke leans at most this many degrees, by its length
+  freeJoint: 14,         // strokes that meet in the letter meet in the child's too: gap at most this …
+  freeJointExact: 8,     // … unless this stroke is in its own place (the earlier one is off — not its fault)
+  freeClosed: 18,        // О: its end comes back to its start this close
   idleNudgeMs: 6000,     // idle → the start dot pulses
   idleDemoMs: 12000,     // idle longer → the dot writes the stroke once (counts as a prompt)
   burnsBeforeDemo: 2,    // this many burns in a row on one stroke → the dot writes it once
@@ -176,14 +180,21 @@ function minDist(p, pts) {
 }
 
 /** «Сам»: does the finished line `raw` write this stroke (right place, right direction, whole)? */
-export function matchFreeStroke(raw, geo, t) {
-  const T = TRACE_TUNING; const tol = t * T.freeFactor;
+export function matchFreeStroke(raw, geo) {
+  const T = TRACE_TUNING; const tol = T.freeTol;
   if (!raw?.length) return false;
   if (geo.isDot) return minDist(raw[0], geo.pts) <= tol * T.freeEnds;
   if (raw.length < 3) return false;
   const s = geo.pts[0], f = geo.pts[geo.pts.length - 1];
-  const ends = shortCap(geo, tol * T.freeEnds, 0.35), cover = shortCap(geo, tol * T.freeCover, 0.35);
+  const ends = shortCap(geo, tol * T.freeEnds, 0.45), cover = shortCap(geo, tol * T.freeCover, 0.45);
   if (dist(raw[0], s) > ends || dist(raw[raw.length - 1], f) > ends) return false;
+  if (dist(s, f) < 1 && dist(raw[0], raw[raw.length - 1]) > T.freeClosed) return false;
+  if (dist(s, f) > geo.length - 0.5) { // a straight stroke: its slant
+    const [a, b] = [raw[0], raw[raw.length - 1]];
+    const turn = Math.atan2(b.y - a.y, b.x - a.x) - Math.atan2(f.y - s.y, f.x - s.x);
+    const deg = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) * (180 / Math.PI);
+    if (deg > T.freeTilt.find(([len]) => geo.length >= len)[1]) return false;
+  }
   let sum = 0;
   for (const r of raw) sum += minDist(r, geo.pts);
   if (sum / raw.length > tol * T.freeMean) return false;
@@ -196,6 +207,40 @@ export function matchFreeStroke(raw, geo, t) {
   const seq = [0.2, 0.4, 0.6, 0.8].map((f) => nearestIndex(pointAtFraction(raw, f), geo.pts));
   const slack = Math.round(geo.pts.length * 0.1);
   for (let i = 1; i < seq.length; i++) if (seq[i] < seq[i - 1] - slack) return false;
+  return true;
+}
+
+function distToLine(p, pts) {
+  let m = pts.length ? dist(p, pts[0]) : Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+    const u = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
+    m = Math.min(m, Math.hypot(p.x - a.x - dx * u, p.y - a.y - dy * u));
+  }
+  return m;
+}
+
+/**
+ * «Сам»: does the line `raw`, written as stroke `i`, meet the strokes already written (`inks`) where the
+ * letter's strokes meet? Checked at the ends of strokes only (П's corners, Н's bar); a crossing (Х) needs none.
+ */
+export function strokesMeet(raw, i, geo, inks) {
+  const T = TRACE_TUNING, g = geo[i];
+  if (!raw?.length || g.isDot) return true;
+  const ends = (pts) => [pts[0], pts[pts.length - 1]];
+  for (let j = 0; j < i; j++) {
+    const ink = inks[j];
+    if (!ink?.length || geo[j].isDot) continue;
+    for (const e of [0, 1]) {
+      const mine = ends(g.pts)[e], theirs = ends(geo[j].pts)[e];
+      if (distToLine(mine, geo[j].pts) < 1.5) {
+        const p = ends(raw)[e];
+        if (distToLine(p, ink) > T.freeJoint && dist(p, mine) > T.freeJointExact) return false;
+      }
+      if (distToLine(theirs, g.pts) < 1.5
+        && distToLine(ends(ink)[e], raw) > T.freeJoint && distToLine(theirs, raw) > T.freeJointExact) return false;
+    }
+  }
   return true;
 }
 

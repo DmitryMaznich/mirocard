@@ -415,7 +415,7 @@ The print-glyph draft and review stand live in `tools/latin_letters/`. **Read `d
 
 ## Печатные буквы (print_letters) — new topic, prototype (started 2026-11-01)
 
-**Ревизия 2026-12-30 (методика, дизайн, план по этапам — предложение, владельцем не утверждено): `docs/print-letters-review-2026-12-30.md`.**
+**Ревизия 2026-12-30 и план по этапам, принят владельцем: `docs/print-letters-review-2026-12-30.md`: читать первым** (этап 1 — колода 0.5.9: крупная буква на экране, проверка формы в «Сам»; дальше этап 2 — ступень «Постепенно»).
 
 Printed-letter worksheet/notebook constructor for preschoolers (4–6yo), not cursive — a separate
 topic from `propis2` (cursive) and from `letter_writing` (hidden/paid, **independent — don't touch**).

@@ -838,8 +838,8 @@
     },
     {
       "id": "print_letters",
-      "version": "0.5.8",
-      "url": "./decks/print_letters_v0.5.8.zip",
+      "version": "0.5.9",
+      "url": "./decks/print_letters_v0.5.9.zip",
       "title": {
         "ru": "Печатные буквы",
         "en": "Block Letters"

@@ -335,7 +335,11 @@ function collapseOutcomes(items, keys) {
 export const MAX_WORKS = 60;
 export function withWork(state, work) {
   if (!state || !work || typeof work !== "object") return state;
-  return { ...state, works: [...(state.works ?? []), work].slice(-MAX_WORKS) };
+  return {
+    ...state,
+    works: [...(state.works ?? []), work].slice(-MAX_WORKS),
+    workTasks: { ...state.workTasks, [state.taskIndex]: true }, // which tasks of the set have been written
+  };
 }
 
 export function computeSessionRecord(state, studentId, topicId, topicVersion, cardEvents = [], telemetry = {}) {
@@ -395,6 +399,8 @@ export function computeSessionRecord(state, studentId, topicId, topicVersion, ca
     cardEvents:     cardEvents.length ? cardEvents : undefined,
     works:          state.works?.length ? state.works : undefined,
   };
+  // «Пишу на экране»: letters of the set skipped with «›» — no video at the end for those (endVideo.js)
+  if (state.mode.type === "screen_write") record.unwritten = state.tasks.length - Object.keys(state.workTasks ?? {}).length;
   if (!record.textId) delete record.textId;
   return record;
 }

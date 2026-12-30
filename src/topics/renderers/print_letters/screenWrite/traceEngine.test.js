@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import topic from "../../../../../tools/print_letters/topic.json";
 import {
-  TRACE_TUNING, parsePath, screenGlyph, samplePath, strokeGeometry, halfWidth, canStart, createTracer, matchFreeStroke, polyD,
+  TRACE_TUNING, parsePath, screenGlyph, samplePath, strokeGeometry, halfWidth, canStart, createTracer, matchFreeStroke, strokesMeet, polyD,
 } from "./traceEngine";
 
 const letter = (id) => topic.cards.find((c) => c.id === id);
@@ -108,10 +108,10 @@ describe("traceEngine — «Сам» on every letter", () => {
     it(`${card.id}: a whole stroke in its direction counts, half or reversed does not`, () => {
       strokeGeometry(card).forEach((g, i) => {
         const tag = `${card.id} stroke ${i + 1}`;
-        if (g.isDot) { expect(matchFreeStroke([g.pts[0]], g, T), tag).toBe(true); return; }
-        expect(matchFreeStroke(wobble(g.pts, 3), g, T), tag).toBe(true);
-        expect(matchFreeStroke(g.pts.slice(0, Math.round(g.pts.length / 2)), g, T), tag).toBe(false);
-        expect(matchFreeStroke([...g.pts].reverse(), g, T), tag).toBe(false);
+        if (g.isDot) { expect(matchFreeStroke([g.pts[0]], g), tag).toBe(true); return; }
+        expect(matchFreeStroke(wobble(g.pts, 3), g), tag).toBe(true);
+        expect(matchFreeStroke(g.pts.slice(0, Math.round(g.pts.length / 2)), g), tag).toBe(false);
+        expect(matchFreeStroke([...g.pts].reverse(), g), tag).toBe(false);
       });
     });
   }
@@ -122,13 +122,58 @@ describe("traceEngine — «Сам» on every letter", () => {
       const a = -Math.PI / 2 + dir * (i / 80) * 2 * Math.PI;
       return { x: 25 + 25 * Math.cos(a), y: 50 + 50 * Math.sin(a) };
     });
-    expect(matchFreeStroke(circle(-1), g, T)).toBe(true);
-    expect(matchFreeStroke(circle(1), g, T)).toBe(false);
+    expect(matchFreeStroke(circle(-1), g)).toBe(true);
+    expect(matchFreeStroke(circle(1), g)).toBe(false);
   });
 
   it("does not accept another stroke of the letter in place of this one", () => {
     const [stick, bar] = strokeGeometry(letter("Г"));
-    expect(matchFreeStroke(bar.pts, stick, T)).toBe(false);
+    expect(matchFreeStroke(bar.pts, stick)).toBe(false);
+  });
+});
+
+describe("traceEngine — «Сам» checks the letter's shape", () => {
+  const line = (a, b) => Array.from({ length: 31 }, (_, i) => ({ x: a[0] + ((b[0] - a[0]) * i) / 30, y: a[1] + ((b[1] - a[1]) * i) / 30 }));
+  // the letter written stroke by stroke, as the screen does it; the index of the first refused stroke, or -1
+  const write = (card, raws) => {
+    const geo = strokeGeometry(card), inks = [];
+    return raws.findIndex((raw, i) => { inks[i] = raw; return !(matchFreeStroke(raw, geo[i]) && strokesMeet(raw, i, geo, inks)); });
+  };
+
+  it("refuses П with leaning sticks and a slanting bar (review 2026-12-30)", () => {
+    const geo = strokeGeometry(letter("П"));
+    expect(matchFreeStroke(line([0, 0], [30, 97]), geo[0])).toBe(false);
+    expect(matchFreeStroke(line([0, 14], [50, -12]), geo[1])).toBe(false);
+    expect(matchFreeStroke(line([36, 0], [62, 97]), geo[2])).toBe(false);
+  });
+
+  it("refuses strokes that do not meet, and does not blame a stroke in its own place", () => {
+    const P = letter("П");
+    expect(write(P, [line([0, 0], [0, 100]), line([0, 0], [50, 0]), line([60, 15], [60, 100])])).toBe(2);
+    expect(write(P, [line([-11, 11], [-11, 100]), line([0, 0], [50, 0]), line([50, 0], [50, 100])])).toBe(-1);
+  });
+
+  it("refuses an unclosed О", () => {
+    const [g] = strokeGeometry(letter("О"));
+    const arc = (gap) => Array.from({ length: 81 }, (_, i) => {
+      const a = -Math.PI / 2 - (i / 80) * (2 * Math.PI - gap);
+      return { x: 25 + 25 * Math.cos(a), y: 50 + 50 * Math.sin(a) };
+    });
+    expect(matchFreeStroke(arc(0.3), g)).toBe(true);
+    expect(matchFreeStroke(arc(1), g)).toBe(false);
+  });
+
+  it("accepts every letter written by an unsteady hand: shaky, each stroke a little off and leaning", () => {
+    for (const c of topic.cards) {
+      const card = screenGlyph(c);
+      for (let seed = 1; seed <= 20; seed++) {
+        const raws = strokeGeometry(card).map((g, i) => {
+          const a = seed * 2.4 + i * 1.7, dx = 4 * Math.cos(a), dy = 4 * Math.sin(a), turn = 0.07 * Math.sin(seed + i), m = g.pts[g.pts.length >> 1];
+          return wobble(g.pts, 2).map((p) => ({ x: m.x + (p.x - m.x) - (p.y - m.y) * turn + dx, y: m.y + (p.y - m.y) + (p.x - m.x) * turn + dy }));
+        });
+        expect(write(card, raws), `${c.id} ${seed}`).toBe(-1);
+      }
+    }
   });
 });
 

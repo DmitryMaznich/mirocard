@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  TRACE_TUNING, strokeGeometry, halfWidth, canStart, createTracer, matchFreeStroke, polyD, polyLength, screenGlyph,
+  TRACE_TUNING, strokeGeometry, halfWidth, canStart, createTracer, matchFreeStroke, strokesMeet, polyD, polyLength, screenGlyph,
 } from "./traceEngine";
 import { Grid } from "./board";
 import { boardBox, glyphWidth, useTone } from "./boardGeometry";
@@ -268,11 +268,12 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
     if (pts.length > 1) setBurning((prev) => [...prev, { id: ++burnId.current, pts }]);
     const s = stats.current;
     s.burnsHere += 1;
-    if (level === "free") {
-      // «Сам»: the stroke that was meant is shown once by the dot
-      s.prompted = true; setNudged(true); showStroke(live.current.cur);
-    } else if (s.burnsHere >= TRACE_TUNING.burnsBeforeDemo) {
-      s.burnsHere = 0; s.prompted = true; showStroke(live.current.cur);
+    // the first miss — just try again; the second in a row on one stroke — the dot shows it (help).
+    // On «Сам» the first miss was help at once until the check there became stricter (2026-12-30).
+    if (s.burnsHere >= TRACE_TUNING.burnsBeforeDemo) {
+      s.burnsHere = 0; s.prompted = true;
+      if (level === "free") setNudged(true);
+      showStroke(live.current.cur);
     }
   }
 
@@ -332,7 +333,7 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
     if (a.over) return;
     if (a.tracer) {
       if (a.tracer.lift() === "done") finishStroke(a); else burn(a); // lifted too early — burns
-    } else if (matchFreeStroke(a.pts, geo[live.current.cur], t)) {
+    } else if (matchFreeStroke(a.pts, geo[live.current.cur]) && strokesMeet(a.pts, live.current.cur, geo, inksRef.current)) {
       finishStroke(a);
     } else {
       burn(a);
