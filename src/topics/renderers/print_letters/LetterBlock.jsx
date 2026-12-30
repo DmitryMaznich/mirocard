@@ -1,6 +1,6 @@
 import LetterGlyph, { letterFrame } from "./LetterGlyph";
 import { FINE_MM } from "./Ruling";
-import { TILE, LETTER_H, plateHeightCells, paperGap, blockCells, rowCells, rowBesidePlate, rowStartCells, copiesPerRow, copyPitch, copyPlan, letterH, letterW, isRuled, rowStyle } from "./model";
+import { TILE, LETTER_H, blockLayout, rowStep, paperGap, blockCells, rowCells, rowStartCells, copiesPerRow, copyPitch, copyPlan, letterH, letterW, isRuled, rowStyle } from "./model";
 import { rowTask, missHint, missCopy, findSequence, findWidest } from "./tasks";
 
 const mm = (cells) => `${cells * FINE_MM}mm`;
@@ -21,12 +21,12 @@ function rowCopies(row, letter, byId, format, beside, size, paper) {
   const frame = letterFrame(letter);
   const task = rowTask(row);
   if (task === "find") {
-    const copies = copiesPerRow(findWidest(letter, byId), format, beside, size, paper);
+    const copies = copiesPerRow(findWidest(letter, byId), format, beside, size, paper, rowStep(row));
     return findSequence(letter, copies, row.seed ?? row.id, byId).map((l) => ({
       letter: l, frame: letterFrame(l), w: letterW(l, size), variant: "trace", dots: false,
     }));
   }
-  const copies = copiesPerRow(letter, format, beside, size, paper);
+  const copies = copiesPerRow(letter, format, beside, size, paper, rowStep(row));
   const w = letterW(letter, size);
   if (task === "miss") {
     const st = rowStyle(row);
@@ -44,14 +44,13 @@ function rowCopies(row, letter, byId, format, beside, size, paper) {
 
 export default function LetterBlock({ letter, byId = {}, color, rows, format, size = 2, paper = "cell", selected, selectedRowId, onSelectBlock, onSelectRow, style }) {
   const frame = letterFrame(letter);
-  const w = letterW(letter, size);
-  const h = letterH(size);
   const g = paperGap(paper);
-  const plateH = plateHeightCells(rows.length, size, paper);
+  const layout = blockLayout(rows, size, paper);
+  const plateH = layout.plate;
   return (
     <div
       className={`pl-block${selected ? " is-selected" : ""}`}
-      style={{ ...style, outlineColor: color, width: mm(blockCells(format)), height: mm(Math.max(TILE, rows.length * (g + h) + g)) }}
+      style={{ ...style, outlineColor: color, width: mm(blockCells(format)), height: mm(layout.height) }}
       onClick={(e) => { e.stopPropagation(); onSelectBlock(); }}
     >
       <div
@@ -65,15 +64,17 @@ export default function LetterBlock({ letter, byId = {}, color, rows, format, si
       </div>
 
       {rows.map((row, index) => {
-        const beside = rowBesidePlate(index, size, paper);
+        const { size: rowSz, top, beside } = layout.rows[index];
+        const w = letterW(letter, rowSz);
+        const h = letterH(rowSz);
         const start = rowStartCells(beside, paper);
         const width = rowCells(format, beside, paper);
-        const plan = rowCopies(row, letter, byId, format, beside, size, paper);
+        const plan = rowCopies(row, letter, byId, format, beside, rowSz, paper);
         return (
           <div
             key={row.id}
             className={`pl-row-wrap${row.id === selectedRowId ? " is-selected" : ""}`}
-            style={{ position: "absolute", top: mm(index * (g + h)), left: 0, right: 0, paddingTop: mm(g), paddingLeft: mm(start) }}
+            style={{ position: "absolute", top: mm(top), left: 0, right: 0, paddingTop: mm(g), paddingLeft: mm(start) }}
             onClick={(e) => { e.stopPropagation(); onSelectRow(row.id); }}
           >
             {isRuled(paper) && (
@@ -85,7 +86,7 @@ export default function LetterBlock({ letter, byId = {}, color, rows, format, si
             )}
             <div className="pl-row" style={{ height: mm(h), width: mm(width) }}>
               {plan.map((p, i) => (
-                <div key={i} className="pl-cell" style={{ width: mm(i === plan.length - 1 ? (p?.w ?? w) : copyPitch(size)), height: mm(h) }}>
+                <div key={i} className="pl-cell" style={{ width: mm(i === plan.length - 1 ? (p?.w ?? w) : copyPitch(rowSz) * rowStep(row)), height: mm(h) }}>
                   {p && (
                     <LetterGlyph
                       key={`${p.letter.id}-${row.elements.join(",")}-${p.variant}-${p.dots ? 1 : 0}-${p.arrows === false ? 0 : 1}-${p.key ?? ""}`}

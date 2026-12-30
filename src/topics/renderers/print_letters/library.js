@@ -1,4 +1,4 @@
-import { DEFAULT_STYLE, allElements, drawnSize, headerCells, ladderRows, letterH, pageOverflows, paperGap, paperOf, sheetCells } from "./model";
+import { DEFAULT_STYLE, allElements, blockHeightCells, headerCells, ladderRows, pageOverflows, paperOf, sheetCells } from "./model";
 import { canWrite, wordLadderRows } from "./words";
 
 // «Мои тетради» for print_letters (docs/print-letters.md): the same
@@ -231,9 +231,9 @@ export function reflowPages(pages, format) {
       }
       const b = pg.blocks[0];
       const paper = paperOf(pg);
-      const g = paperGap(paper);
       const avail = sheetCells(format).rows - headerCells(paper);
-      const fit = Math.max(1, Math.floor((avail - g) / (g + letterH(drawnSize(b, paper)))));
+      let fit = b.rows.length;
+      while (fit > 1 && blockHeightCells({ ...b, rows: b.rows.slice(0, fit) }, paper) > avail) fit--;
       if (fit >= b.rows.length) break; // can't be helped (a single row taller than the sheet)
       pg.blocks[0] = { ...b, rows: b.rows.slice(0, fit) };
       target.blocks.unshift({ ...b, id: newId(), rows: b.rows.slice(fit) });

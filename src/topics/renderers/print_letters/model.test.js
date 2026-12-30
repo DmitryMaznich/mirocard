@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import topic from "../../../../tools/print_letters/topic.json";
 import {
+  blockLayout, lessonRows,
   paperOf, isRuled, rowBesidePlate, rowStartCells, blockHeightCells, blockCells, copiesPerRow, copyPlan, ladderRows, starterRows, rowStyle, withStyle, describeStyle, DEFAULT_STYLE, pageOverflows, rowCells, sheetCells, toggleElement, plateHeightCells,
 } from "./model";
 
@@ -86,6 +87,29 @@ describe("print_letters model", () => {
     expect(names("Б")).toEqual(["палочка", "полуовал", "верхняя черта"]); // Ilyukhina: stick, Ь, then the top
     expect(names("Л")).toEqual(["левая наклонная", "правая наклонная"]); // Л as a roof, like А without the bar
     expect([letter("Т").wide, letter("Ш").wide, letter("Н").wide]).toEqual([true, true, undefined]);
+  });
+
+  it("a row may have its own size and step; rows of one size stand where they always did", () => {
+    for (const paper of ["cell", "bigcell", "line"]) for (const size of [2, 4]) for (const n of [1, 2, 3, 7]) {
+      const l = blockLayout(Array(n).fill({}), size, paper);
+      expect(l.rows.map((r) => r.beside)).toEqual(l.rows.map((_, i) => rowBesidePlate(i, size, paper)));
+      expect(l.plate).toBe(plateHeightCells(n, size, paper));
+    }
+    const l = blockLayout([{ size: 4 }, {}, {}]);
+    expect(l.rows).toEqual([{ size: 4, top: 0, beside: true }, { size: 2, top: 5, beside: false }, { size: 2, top: 8, beside: false }]);
+    expect([l.height, l.plate]).toEqual([12, 5]);
+    expect(blockLayout([{ size: 4 }], 2, "line").rows[0].size).toBe(2);
+    expect(copiesPerRow(letter("Н"), "a4", false, 2, "cell", 2)).toBe(9);
+  });
+
+  it("a ready lesson's letter: five rows, the first large; two letters fit an A4 page", () => {
+    for (const c of topic.cards) {
+      const rows = lessonRows(c);
+      expect(rows, c.id).toHaveLength(5);
+      expect(rows.map((r) => r.size)).toEqual([4, undefined, undefined, undefined, undefined]);
+      const block = { letterId: c.id, size: 2, rows };
+      expect(pageOverflows({ paper: "cell", blocks: [block, block] }, "a4")).toBe(false);
+    }
   });
 
   it("builds the ladder: elements add up, then the contours fade, «допиши штрих» twice, the sample only, then blank", () => {

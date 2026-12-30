@@ -130,15 +130,41 @@ export function copyPitch(size = 2) {
   return letterH(size);
 }
 
-export function copiesPerRow(letter, formatId, besidePlate = true, size = 2, paper = "cell") {
+// `step` (a row's own, `row.step`): 2 — a copy in every second letter-cell, half as many in the row.
+export function copiesPerRow(letter, formatId, besidePlate = true, size = 2, paper = "cell", step = 1) {
   const w = letterW(letter, size);
-  return Math.max(1, Math.floor((rowCells(formatId, besidePlate, paper) - w) / copyPitch(size)) + 1);
+  return Math.max(1, Math.floor((rowCells(formatId, besidePlate, paper) - w) / (copyPitch(size) * step)) + 1);
+}
+
+// A row may have a size of its own (`row.size: 4` — a large first row in a block of the normal size, the
+// ready lessons); without it the row is the block's size. Large exists on клетка only (drawnSize).
+export function rowSize(row, size = 2, paper = "cell") {
+  return paper === "cell" && (row?.size === 2 || row?.size === 4) ? row.size : size;
+}
+export function rowStep(row) {
+  return row?.step === 2 ? 2 : 1;
+}
+
+// Where every row of a block stands: { size, top (cells from the block's top), beside (the plate) }, and
+// the heights of the block and of its plate. Rows of one size give the same numbers as rowBesidePlate and
+// plateHeightCells.
+export function blockLayout(rows, size = 2, paper = "cell") {
+  const g = paperGap(paper);
+  let top = 0, plate = 0, open = true;
+  const out = rows.map((row) => {
+    const s = rowSize(row, size, paper);
+    const beside = open && top + g < TILE + GAP;
+    open = beside;
+    const at = { size: s, top, beside };
+    top += g + letterH(s);
+    if (beside) plate = top;
+    return at;
+  });
+  return { rows: out, height: Math.max(TILE, top + g), plate: Math.max(TILE, plate) };
 }
 
 export function blockHeightCells(block, paper = "cell") {
-  const rows = block.rows.length;
-  const g = paperGap(paper);
-  return Math.max(TILE, rows * (g + letterH(drawnSize(block, paper))) + g);
+  return blockLayout(block.rows, drawnSize(block, paper), paper).height;
 }
 
 export function pageHeightCells(page) {
@@ -304,6 +330,20 @@ export function starterRows(letter) {
   }
   const steps = n === 2 ? [[0], [1]] : all.slice(0, Math.min(n - 1, 3)).map((_, k) => all.slice(0, k + 1));
   return [...steps, all].map((elements) => ({ elements, ...DEFAULT_STYLE }));
+}
+
+// A new letter in the ready lessons (owner, 2026-12-30: 4–5 rows a letter, the first one large, 6–8 copies in a
+// row — the full ladder gave a preschooler 100–185 copies on a page). Five rows, the help fading as in «Постепенно»
+// on the screen: large and dotted → dotted → fading → «допиши штрих» → a sample and on one's own.
+export function lessonRows(letter) {
+  const all = allElements(letter);
+  return [
+    { elements: all, ...DEFAULT_STYLE, size: 4 },
+    { elements: all, ...DEFAULT_STYLE, step: 2 },
+    { elements: all, line: "tone", guide: "fade", dots: "all", arrows: true, step: 2 },
+    ...(canMiss(letter) ? [{ elements: all, ...DEFAULT_STYLE, task: "miss", hint: "dot", step: 2, ...(missParts(letter).length === 2 ? { stroke: 1 } : {}) }] : []),
+    { elements: all, line: "tone", guide: "none", dots: "sample", arrows: true, step: 2 },
+  ];
 }
 
 // What each copy in a row draws. The first copy of every non-blank row is the SAMPLE — solid, with
