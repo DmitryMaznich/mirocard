@@ -3,7 +3,7 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
 const script = require("./script.cjs"); const dir = path.resolve(process.argv[2]), src = path.resolve(process.argv[3]);
 const film = JSON.parse(fs.readFileSync(`${dir}/film.json`)); const repo = path.resolve(__dirname, "../..");
 const run = (args) => new Promise((ok, no) => execFile("ffmpeg", ["-nostdin", "-y", "-v", "error", ...args], (e, _o, err) => (e ? no(new Error(err)) : ok())));
-const SDR = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=saturation=0.74,colorbalance=rm=-0.05:bm=0.03,fps=30";
+const SDR = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=saturation=0.74,colorbalance=rm=-0.05:bm=0.03,fps=30,format=yuv420p";
 // Subtitles only on request (--subs): the owner wants the film clean.
 const SUBS = process.argv.includes("--subs");
 const live = [...script.start, ...script.finish].map((x) => (SUBS ? x : { ...x, say: [] })), S = script.start.length;
