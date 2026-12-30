@@ -1,3 +1,11 @@
+import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
+
+// `defaultFromUi`: a choice of the material's language that starts as the app's own language, where the topic has it
+export function uiLanguageDefault(def) {
+  const ui = getUiLanguage();
+  return def.values?.includes(ui) ? ui : def.default;
+}
+
 export function computeDefaultParams(topicRecord, mode) {
   const renderer = topicRecord?.meta?.renderer;
   if (renderer === "comparison") {
@@ -11,6 +19,7 @@ export function computeDefaultParams(topicRecord, mode) {
   const out = {};
   for (const [key, def] of Object.entries(mode?.params ?? {})) {
     if (def.type === "concept_selector" || def.type === "sentence_list") continue;
+    if (def.defaultFromUi) { out[key] = uiLanguageDefault(def); continue; }
     out[key] = def.default ?? (def.type === "number" ? def.min : (def.values?.[0] ?? null));
   }
   return out;

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useAppStore } from "@/core/store";
 import { accountKv } from "@/topics/accountKv";
 import { OPEN_KEY, addNotebook, lessonNotebook } from "@/topics/renderers/print_letters/library";
+import { ALL_LATIN } from "@/topics/renderers/print_letters/latinLetters";
+import { translateUi as t, getUiLanguage, localeFor } from "@/shared/i18n/uiLanguage.js";
 import "./printLettersWorks.css";
 import { letterWorks } from "./printLettersWorks.js";
 
@@ -33,7 +35,7 @@ function WorkTile({ work }) {
   for (let x = 0; x <= cellsW * 50; x += 50) lines.push(<line key={`x${x}`} x1={x} y1={y0} x2={x} y2={y0 + vh} />);
   for (let y = 0; y <= 100; y += 50) lines.push(<line key={`y${y}`} x1={x0} y1={y} x2={x0 + vw} y2={y} />);
   return (
-    <svg className="plw-works-tile" viewBox={`${x0} ${y0} ${vw} ${vh}`} role="img" aria-label={`Буква ${work.letter}`}>
+    <svg className="plw-works-tile" viewBox={`${x0} ${y0} ${vw} ${vh}`} role="img" aria-label={t("printLetters.letter", { letter: work.letter })}>
       <g className="plw-works-grid">{lines}</g>
       {work.strokes.map((s, i) => (
         <path key={i} d={strokePath(s)} fill="none" stroke={i < (work.given ?? 0) ? GIVEN : INK} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
@@ -42,7 +44,7 @@ function WorkTile({ work }) {
   );
 }
 
-const fileName = (studentName, date) => `Мои буквы${studentName ? ` — ${studentName}` : ""} ${date}.pdf`.replace(/[\\/:*?"<>|]+/g, " ");
+const fileName = (studentName, date) => `${t("printLetters.myLetters")}${studentName ? ` — ${studentName}` : ""} ${date}.pdf`.replace(/[\\/:*?"<>|]+/g, " ");
 const canPickFile = () => typeof window !== "undefined" && typeof window.showSaveFilePicker === "function";
 
 function download(blob, name) {
@@ -63,7 +65,7 @@ async function makeWorksPdf(works, { studentName, dateLabel }) {
   const rowPitch = 6 * MM.cell;
   const pages = [];
   let page = null, x = 0, y = 0;
-  const title = await outlineText("Мои буквы", 8, MM.margin, 18, { weight: 900 });
+  const title = await outlineText(t("printLetters.myLetters"), 8, MM.margin, 18, { weight: 900 });
   const sub = await outlineText([studentName, dateLabel].filter(Boolean).join(" · "), 4.2, MM.margin + title.width + 4, 18, { weight: 700, fill: "#64748b" });
   const grid = () => {
     const out = [];
@@ -94,7 +96,7 @@ function lessonLetters(works, cards) {
   for (const c of (Array.isArray(cards) ? cards : cards?.cards) ?? []) if (Array.isArray(c.strokes) && c.strokes.length) byLabel.set(c.label ?? c.id, c);
   const out = [];
   for (const w of works) {
-    const c = byLabel.get(w.letter);
+    const c = w.lang ? ALL_LATIN.find((l) => l.lang === w.lang && l.label === w.letter) : byLabel.get(w.letter);
     if (c && !out.includes(c)) out.push(c);
   }
   return out;
@@ -116,7 +118,7 @@ export default function PrintLettersWorks({ session, studentName }) {
   function openSheet() {
     let id = sheetId;
     if (!id) {
-      const day = new Date(session.completedAt ?? session.startedAt ?? Date.now()).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+      const day = new Date(session.completedAt ?? session.startedAt ?? Date.now()).toLocaleDateString(localeFor(getUiLanguage()), { day: "numeric", month: "long" });
       const nb = addNotebook(lessonNotebook(paperLetters, `${paperLetters.map((c) => c.label ?? c.id).join(" ")} · ${day}`), accountKv);
       id = nb.id;
       setSheetId(id);
@@ -128,8 +130,8 @@ export default function PrintLettersWorks({ session, studentName }) {
     setScreen("params");
   }
   const date = new Date(session.completedAt ?? session.startedAt);
-  const dateLabel = date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
-  const name = fileName(studentName, date.toLocaleDateString("ru-RU"));
+  const dateLabel = date.toLocaleDateString(localeFor(getUiLanguage()), { day: "numeric", month: "long", year: "numeric" });
+  const name = fileName(studentName, date.toLocaleDateString(localeFor(getUiLanguage())));
 
   async function makePdf() {
     let handle = null;
@@ -171,9 +173,9 @@ export default function PrintLettersWorks({ session, studentName }) {
   }
 
   return (
-    <section className="plw-works" aria-label="Мои буквы">
+    <section className="plw-works" aria-label={t("printLetters.myLetters")}>
       <div className="plw-works-head">
-        <h2 className="plw-works-title">Мои буквы</h2>
+        <h2 className="plw-works-title">{t("printLetters.myLetters")}</h2>
         <span className="plw-works-count">{works.length}</span>
       </div>
       <div className="plw-works-grid-wrap">
@@ -181,14 +183,14 @@ export default function PrintLettersWorks({ session, studentName }) {
       </div>
       <div className="plw-works-actions">
         {job?.status === "ready" ? (
-          <button type="button" className="plw-works-btn plw-works-btn--primary" onClick={save}>Сохранить файл</button>
+          <button type="button" className="plw-works-btn plw-works-btn--primary" onClick={save}>{t("printLetters.saveFile")}</button>
         ) : (
           <button type="button" className="plw-works-btn" onClick={makePdf} disabled={job?.status === "making"}>
-            {job?.status === "making" ? "Готовлю PDF…" : job?.status === "saved" ? "Сохранено ✓ · ещё раз" : job?.status === "error" ? "Не получилось — ещё раз" : "Сохранить в PDF"}
+            {job?.status === "making" ? t("printLetters.pdfMaking") : job?.status === "saved" ? t("printLetters.pdfSaved") : job?.status === "error" ? t("printLetters.pdfFailed") : t("printLetters.pdfSave")}
           </button>
         )}
         {paperLetters.length > 0 && record?.modes?.some((m) => m.type === "constructor") && (
-          <button type="button" className="plw-works-btn" onClick={openSheet}>Лист для тетради</button>
+          <button type="button" className="plw-works-btn" onClick={openSheet}>{t("printLetters.sheet")}</button>
         )}
       </div>
     </section>

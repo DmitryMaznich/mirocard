@@ -15,6 +15,7 @@ import { setupText, setupLabels, setupInfo } from "@/shared/i18n/setupText.js";
 import { getInterfaceTopicTitle } from "@/shared/i18n/topicTitles.js";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { translateUi as tr } from "@/shared/i18n/uiLanguage.js";
+import { uiLanguageDefault } from "./computeDefaultParams";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { myPeopleModeReadiness, openMyPeopleSettings } from "@/features/myPeople/myPeopleReadiness";
 import { useTimer } from "@/features/timer/TimerContext";
@@ -2005,6 +2006,12 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
       if (key === "crossTen" && mode?.type === "operation_audio") {
         // «Через десяток» saved before 2026-11-26 was none / cross / mixed (dictation.js)
         out[key] = resolveDictationParams(saved).crossTen;
+        continue;
+      }
+      if (def.defaultFromUi && saved[key] == null) {
+        // a language of the material that starts as the app's own (print_letters «Язык букв»); settings saved before
+        // the choice existed stay in the declared default
+        out[key] = Object.keys(saved).length ? def.default : uiLanguageDefault(def);
         continue;
       }
       out[key] = saved[key] ?? def.default ?? (def.type === "number" ? def.min : def.values?.[0]);

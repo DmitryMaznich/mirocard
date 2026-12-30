@@ -125,6 +125,7 @@ function guideArrow(g, cx, cy, arc, skip = 0, numRoom = 0, early = false, others
     s0 = Math.max(c0 + 0.06 * cl, Math.min(skip + numRoom, c0 + 0.3 * cl));
     s1 = Math.max(s0 + 20, c0 + (cl > 220 ? 0.32 : 0.5) * cl);
     s1 = Math.min(s1, c1 - 2);
+    if (win) [s0, s1] = win.map((f) => c0 + f * cl);
     const cp = pts.slice(ci, cj + 1);
     ac = [cp.reduce((a, q) => a + q[0], 0) / cp.length, cp.reduce((a, q) => a + q[1], 0) / cp.length];
   }
@@ -185,6 +186,7 @@ function guideArrow(g, cx, cy, arc, skip = 0, numRoom = 0, early = false, others
   }
   const steps = arc ? 10 : 1;
   const line = [];
+  let side = null; // S turns the other way half-way: its arrow ends there, not jumping across the stroke
   for (let k = 0; k <= steps; k++) {
     const q = at(s0 + ((s1 - s0) * k) / steps);
     // along an arc every point takes the normal pointing away from the letter's centre — the arrow
@@ -193,8 +195,10 @@ function guideArrow(g, cx, cy, arc, skip = 0, numRoom = 0, early = false, others
       const m = [-q.d[1], q.d[0]];
       const [ox, oy] = ac ?? [cx, cy];
       const out = (q.p[0] + m[0] - ox) ** 2 + (q.p[1] + m[1] - oy) ** 2 >= (q.p[0] - m[0] - ox) ** 2 + (q.p[1] - m[1] - oy) ** 2;
-      return out ? m : [-m[0], -m[1]];
+      if (side == null) side = out;
+      return side !== out ? null : out ? m : [-m[0], -m[1]];
     })() : n;
+    if (!nn) break;
     line.push([q.p[0] + nn[0] * gap, q.p[1] + nn[1] * gap]);
   }
   const [ex, ey] = line[line.length - 1];
@@ -310,6 +314,12 @@ export default function LetterGlyph({
     // the far gap only where the arrow and its number keep clear of the other strokes; else the next
     const roomy = (gd) => clear(gd, ARROW_CLEAR) && (!showNumbers || others.every((pts) => distPolyline(gd.num, pts) >= NUM_CLEAR));
     const room = showNumbers ? NUM_ROOM : 0;
+    // Č Š Ž: the caron stands over the first stroke, where its arrow would go — the number stands by the start
+    // dot, the arrow of Č's and Š's arc runs down its left side (Ž's bar goes without)
+    if (i === 0 && strokes.some((s) => s.name === "гачек")) {
+      const num = [g.start[0] + (isArc ? 15 : -15), g.start[1]];
+      return { ...(isArc ? guideArrow(g, cx, cy, true, skip, room, false, others, [0.2, 0.4], ARROW_GAPS[1]) : { d: null }), num };
+    }
     for (const gap of ARROW_GAPS.slice(0, -1)) {
       const gd = guideArrow(g, cx, cy, isArc, skip, room, crossed, others, null, gap);
       if (roomy(gd)) return gd;

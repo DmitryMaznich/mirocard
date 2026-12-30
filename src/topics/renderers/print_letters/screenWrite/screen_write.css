@@ -84,7 +84,7 @@
 .plw-sample:active { transform: translateY(2px); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1); }
 .plw-sample:disabled { cursor: default; }
 .plw-sample:disabled .plw-sample-play { opacity: 0.4; }
-.plw-sample-glyph { width: 100%; height: 100%; }
+.plw-sample-glyph { width: 100%; height: 100%; overflow: visible; } /* the caron of Č Š Ž reaches over the box */
 .plw-sample-line { fill: none; stroke: #1e293b; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .plw-sample-play {
   position: absolute; right: -14px; bottom: -24px; /* hangs under the corner: the tails of Ц Щ Д stay in sight */

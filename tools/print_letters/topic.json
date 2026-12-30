@@ -1,23 +1,19 @@
 {
   "meta": {
     "id": "print_letters",
-    "version": "0.7.2",
+    "version": "0.8.0",
     "renderer": "print_letters",
-    "title": { "ru": "Печатные буквы", "en": "Block Letters" },
+    "title": {
+      "ru": "Печатные буквы",
+      "sl": "Tiskane črke",
+      "en": "Block Letters"
+    },
     "avatar": "media/avatar.svg",
     "about": {
       "description": "Конструктор листов и тетрадей для печати: печатные заглавные буквы для дошкольников 4–6 лет. Буквы стоят на клетке или линейке, каждая строка блока — элементы буквы и уровень опоры, лист печатается в А4 или А5.",
-      "goals": [
-        "Писать печатные буквы в клетке: высота — две клетки, ширина — одна (у широких букв — чуть больше).",
-        "Собирать букву из элементов в одном порядке штрихов.",
-        "Переходить от обводки к самостоятельному письму."
-      ],
+      "goals": ["Писать печатные буквы в клетке: высота — две клетки, ширина — одна (у широких букв — чуть больше).", "Собирать букву из элементов в одном порядке штрихов.", "Переходить от обводки к самостоятельному письму."],
       "finalGoal": "Ребёнок пишет печатную букву сам, по образцу, в правильном порядке штрихов.",
-      "flow": [
-        "Буквы идут семьями по сложности штрихов, как в «Волшебных линиях» Илюхиной: прямые линии, наклонные, овалы. Из нарисованных букв собираются слоги и слова.",
-        "Новый блок собирается лесенкой: элемент за элементом, потом опора убывает, последняя строка — пустая.",
-        "Взрослый собирает лист, печатает, ребёнок пишет на бумаге."
-      ]
+      "flow": ["Буквы идут семьями по сложности штрихов, как в «Волшебных линиях» Илюхиной: прямые линии, наклонные, овалы. Из нарисованных букв собираются слоги и слова.", "Новый блок собирается лесенкой: элемент за элементом, потом опора убывает, последняя строка — пустая.", "Взрослый собирает лист, печатает, ребёнок пишет на бумаге."]
     }
   },
   "letterFamilies": [
@@ -44,18 +40,23 @@
       "evaluation": "none",
       "ui": {
         "icon": "media/icons/print_letters_notebook.svg",
-        "title": "Конструктор",
-        "instruction": "Собери страницы и распечатай — ребёнок пишет на бумаге, нажми на букву, чтобы увидеть, как её писать"
+        "title": {
+          "ru": "Конструктор",
+          "sl": "Zvezki",
+          "en": "Notebooks"
+        },
+        "instruction": {
+          "ru": "Собери страницы и распечатай — ребёнок пишет на бумаге, нажми на букву, чтобы увидеть, как её писать",
+          "sl": "Sestavite strani in jih natisnite – otrok piše na papir",
+          "en": "Build pages and print them: the child writes on paper"
+        }
       },
       "methodology": {
         "summary": "Взрослый собирает листы для печати: блоки букв, в каждой строке — элементы буквы и опора.",
         "text": "«Буква» добавляет блок из 3–4 строк: буква собирается по штрихам (1 → 1+2 → …), внизу — целая буква пунктиром. Полная лесенка (штрихи → бледнеет → допиши штрих → один образец → пустая строка) — кнопкой «Лесенка» в панели блока. Нажмите на строку — справа (на телефоне снизу) выберите элементы прямо на букве и опору: пунктир, точки начала, бледнеющий след или один образец. Первая копия каждой строки — образец со стрелками и зелёными точками начала. Формат А4 или А5, бумага — клетка или линейка.",
         "goal": "Писать печатные буквы по образцу, в одном порядке штрихов, от обводки к самостоятельному письму.",
         "duration": "лист — 5–10 минут письма",
-        "tips": [
-          "Один лист — одна-две буквы: лучше меньше строк, но каждая дописана до конца.",
-          "Если строка с опорой даётся легко, в следующий раз уменьшите опору: пунктир → точки → бледнеет → образец."
-        ]
+        "tips": ["Один лист — одна-две буквы: лучше меньше строк, но каждая дописана до конца.", "Если строка с опорой даётся легко, в следующий раз уменьшите опору: пунктир → точки → бледнеет → образец."]
       }
     },
     {
@@ -66,69 +67,288 @@
       "summaryOnFinish": true,
       "finite": true,
       "ui": {
-      "icon": "media/icons/print_letters_screen_write.svg", "title": "Пишу на экране", "instruction": "Пиши букву пальцем: от зелёной точки, по стрелке, до конца штриха, не отрывая пальца" },
+        "icon": "media/icons/print_letters_screen_write.svg",
+        "title": {
+          "ru": "Пишу на экране",
+          "sl": "Pišem na zaslon",
+          "en": "Write on screen"
+        },
+        "instruction": {
+          "ru": "Пиши букву пальцем: от зелёной точки, по стрелке, до конца штриха, не отрывая пальца",
+          "sl": "Piši črko s prstom: od zelene pike, v smeri puščice, do konca poteze, ne dvigni prsta",
+          "en": "Write the letter with a finger: from the green dot, along the arrow, to the end of the stroke, without lifting"
+        },
+        "goal": {
+          "ru": "Писать печатную букву в правильном порядке и направлении штрихов, сначала на экране, потом на бумаге.",
+          "sl": "Pisati tiskano črko s pravilnim vrstnim redom in smerjo potez, najprej na zaslonu, nato na papirju.",
+          "en": "To write a printed letter with the right order and direction of strokes, first on the screen, then on paper."
+        }
+      },
       "methodology": {
-        "summary": "Ребёнок пишет печатную букву пальцем на экране, приложение ведёт и проверяет порядок и направление каждого штриха.",
-        "text": "Весь экран — клетка, буква пишется прямо на ней; карточка-образец в углу холста показывает, какую букву писать, а нажатие на неё пишет букву на доске в том же размере. Внизу — только переход к предыдущей и следующей букве и «заново». Точки у образца — сколько раз пишем эту букву. Три ступени (показ буквы есть на любой — карточка-образец в углу). «Постепенно» — опора убывает от копии к копии: сначала дорожка, потом только зелёная точка начала каждого штриха, последняя копия — сам; каждая новая буква снова начинается с дорожки. «Обвожу» — дорожка по букве, линия — настоящая траектория пальца; начинать нужно от зелёной точки, штрих довести до конца, не отрывая пальца. Оторвал раньше или ушёл с дорожки — штрих сгорает (серый, стягивается к началу) и пишется заново. «Сам» — пустая клетка и образец сбоку, каждый штрих проверяется после отрыва пальца; кривой, не доведённый до соседнего или не тот штрих сгорает; после второй неудачи подряд он показывается точкой. Ошибки не показываются красным и не озвучиваются. Занятие — набор: выбранные буквы × повторы, после последней буквы — «Мои буквы» и «Лист для тетради». Каждая буква, написанная без подсказки, — правильный ответ: звёзды и видео за серию, как в других темах; можно включить и «Видео в конце занятия». Копия с подсказкой («Показать», показ после бездействия или двух сгоревших подряд) засчитывается как «с помощью» и звезды не даёт.",
-        "goal": "Писать печатную букву в правильном порядке и направлении штрихов, сначала на экране, потом на бумаге.",
-        "duration": "3–5 минут: одна-две буквы по 3 копии",
+        "summary": {
+          "ru": "Ребёнок пишет печатную букву пальцем на экране, приложение ведёт и проверяет порядок и направление каждого штриха.",
+          "sl": "Otrok piše veliko tiskano črko s prstom na zaslon, aplikacija preverja vrstni red in smer vsake poteze.",
+          "en": "The child writes a printed capital letter with a finger on the screen, and the app checks the order and direction of each stroke."
+        },
+        "text": {
+          "ru": "Весь экран — клетка, буква пишется прямо на ней; карточка-образец в углу холста показывает, какую букву писать, а нажатие на неё пишет букву на доске в том же размере. Внизу — только переход к предыдущей и следующей букве и «заново». Точки у образца — сколько раз пишем эту букву. Три ступени (показ буквы есть на любой — карточка-образец в углу). «Постепенно» — опора убывает от копии к копии: сначала дорожка, потом только зелёная точка начала каждого штриха, последняя копия — сам; каждая новая буква снова начинается с дорожки. «Обвожу» — дорожка по букве, линия — настоящая траектория пальца; начинать нужно от зелёной точки, штрих довести до конца, не отрывая пальца. Оторвал раньше или ушёл с дорожки — штрих сгорает (серый, стягивается к началу) и пишется заново. «Сам» — пустая клетка и образец сбоку, каждый штрих проверяется после отрыва пальца; кривой, не доведённый до соседнего или не тот штрих сгорает; после второй неудачи подряд он показывается точкой. Ошибки не показываются красным и не озвучиваются. Занятие — набор: выбранные буквы × повторы, после последней буквы — «Мои буквы» и «Лист для тетради». Каждая буква, написанная без подсказки, — правильный ответ: звёзды и видео за серию, как в других темах; можно включить и «Видео в конце занятия». Копия с подсказкой («Показать», показ после бездействия или двух сгоревших подряд) засчитывается как «с помощью» и звезды не даёт.",
+          "sl": "Otrok piše veliko tiskano črko s prstom na zaslon, aplikacija preverja vrstni red in smer vsake poteze. Kartica v kotu kaže črko; dotik kartice pokaže, kako se piše. Potezo začne pri zeleni piki in jo pripelje do konca brez dvigovanja prsta. Če prst dvigne prezgodaj ali zapusti sled, poteza izgine in jo piše znova. Napake niso označene rdeče in nimajo zvoka. Po zadnji črki se odpre zaslon »Moje črke«.",
+          "en": "The child writes a printed capital letter with a finger on the screen, and the app checks the order and direction of each stroke. The card in the corner shows the letter; a tap on it shows how it is written. Each stroke starts at the green dot and goes to its end without lifting the finger. If the finger lifts too early or leaves the track, the stroke disappears and is written again. Mistakes are not shown in red and make no sound. After the last letter the «My letters» screen opens."
+        },
+        "duration": {
+          "ru": "3–5 минут: одна-две буквы по 3 копии",
+          "sl": "3–5 minut: ena ali dve črki po trikrat",
+          "en": "3–5 minutes: one or two letters, three times each"
+        },
         "tips": [
-          "Переходите дальше, когда ребёнок 3 раза подряд пишет букву без подсказки в двух разных занятиях: «Постепенно» → «Сам». Если и с дорожкой трудно — «Обвожу», от широкой дорожки к узкой.",
-          "Если две копии подряд идут с подсказкой — верните предыдущую ступень или более широкую дорожку.",
-          "После экрана — те же буквы на бумаге: на экране «Мои буквы» нажмите «Лист для тетради» — на каждую букву блок из четырёх строк (пунктир, затухающий контур, образец, пустая строка) сохранится в «Мои тетради» и откроется в конструкторе, оттуда — PDF."
-        ]
+          {
+            "ru": "Переходите дальше, когда ребёнок 3 раза подряд пишет букву без подсказки в двух разных занятиях: «Постепенно» → «Сам». Если и с дорожкой трудно — «Обвожу», от широкой дорожки к узкой.",
+            "sl": "Naprej pojdite, ko otrok črko trikrat zapored napiše brez pomoči, na dveh različnih urah: »Postopno« → »Sam«. Če je težko tudi s sledjo, izberite »Prevlečem«, od široke sledi k ozki.",
+            "en": "Move on when the child writes the letter three times in a row without help in two different lessons: «Step by step» → «On my own». If it is hard even with the track, choose «I trace», from a wide track to a narrow one."
+          },
+          {
+            "ru": "Если две копии подряд идут с подсказкой — верните предыдущую ступень или более широкую дорожку.",
+            "sl": "Če otrok dvakrat zapored potrebuje pomoč, se vrnite na prejšnjo stopnjo ali izberite širšo sled.",
+            "en": "If two letters in a row need help, go back a step or take a wider track."
+          },
+          {
+            "ru": "После экрана — те же буквы на бумаге: на экране «Мои буквы» нажмите «Лист для тетради» — на каждую букву блок из четырёх строк (пунктир, затухающий контур, образец, пустая строка) сохранится в «Мои тетради» и откроется в конструкторе, оттуда — PDF.",
+            "sl": "Po zaslonu iste črke pišite na papir: na zaslonu »Moje črke« pritisnite »List za zvezek«.",
+            "en": "After the screen, write the same letters on paper: press «Notebook sheet» on the «My letters» screen."
+          }
+        ],
+        "settings": [
+          {
+            "ru": "Язык букв: русский, словенский или английский — у каждого свой порядок штрихов.",
+            "sl": "Jezik črk: ruščina, slovenščina ali angleščina – vsak ima svoj vrstni red potez.",
+            "en": "Letter language: Russian, Slovenian or English, each with its own stroke order."
+          },
+          {
+            "ru": "Ступень: «Постепенно» — опора убывает от копии к копии, «Обвожу» — всегда по дорожке, «Сам» — без дорожки.",
+            "sl": "Stopnja: »Postopno« – pomoči je vsakič manj, »Prevlečem« – vedno po sledi, »Sam« – brez sledi.",
+            "en": "Step: «Step by step» gives less help each time, «I trace» always has the track, «On my own» has none."
+          },
+          {
+            "ru": "Ширина дорожки, размер буквы и сколько раз писать каждую букву.",
+            "sl": "Širina sledi, velikost črke in kolikokrat se piše vsaka črka.",
+            "en": "Track width, letter size and how many times each letter is written."
+          },
+          {
+            "ru": "Рамка и вспомогательные линии: клетка буквы с красной рамкой и делениями — показать или убрать.",
+            "sl": "Okvir in pomožne črte: rdeč okvir črke z razdelki – prikaži ali skrij.",
+            "en": "Frame and guide lines: the letter's red frame with its divisions, shown or hidden."
+          }
+        ],
+        "uiLocalized": true
       },
       "params": {
+        "writingLang": {
+          "type": "enum",
+          "label": {
+            "ru": "Язык букв",
+            "sl": "Jezik črk",
+            "en": "Letter language"
+          },
+          "values": ["ru", "sl", "en"],
+          "labels": {
+            "ru": {
+              "ru": "Русский",
+              "sl": "Словенский",
+              "en": "Английский"
+            },
+            "sl": {
+              "ru": "Ruščina",
+              "sl": "Slovenščina",
+              "en": "Angleščina"
+            },
+            "en": {
+              "ru": "Russian",
+              "sl": "Slovenian",
+              "en": "English"
+            }
+          },
+          "default": "ru",
+          "defaultFromUi": true
+        },
         "letters": {
           "type": "enum_multi",
-          "label": { "ru": "Буквы" },
+          "label": {
+            "ru": "Буквы",
+            "sl": "Črke",
+            "en": "Letters"
+          },
           "values": ["Г", "Т", "Ч", "П", "Н", "И", "Ш", "Е", "Ё", "Л", "А", "Й", "Д", "Ц", "Щ", "У", "Х", "К", "Ж", "М", "Ь", "Ъ", "Ы", "Р", "Б", "Ф", "Я", "В", "З", "О", "Ю", "С", "Э"],
-          "default": ["Г", "Т"]
+          "default": ["Г", "Т"],
+          "showWhen": {
+            "writingLang": "ru"
+          }
+        },
+        "letters_sl": {
+          "type": "enum_multi",
+          "label": {
+            "ru": "Буквы",
+            "sl": "Črke",
+            "en": "Letters"
+          },
+          "values": ["I", "L", "T", "E", "F", "H", "A", "V", "N", "M", "K", "Z", "Ž", "O", "C", "Č", "G", "S", "Š", "D", "P", "B", "R", "J", "U"],
+          "default": ["I", "L"],
+          "showWhen": {
+            "writingLang": "sl"
+          }
+        },
+        "letters_en": {
+          "type": "enum_multi",
+          "label": {
+            "ru": "Буквы",
+            "sl": "Črke",
+            "en": "Letters"
+          },
+          "values": ["I", "L", "T", "E", "F", "H", "A", "V", "W", "N", "M", "K", "X", "Y", "Z", "O", "C", "G", "Q", "S", "D", "P", "B", "R", "J", "U"],
+          "default": ["I", "L"],
+          "showWhen": {
+            "writingLang": "en"
+          }
         },
         "level": {
           "type": "enum",
-          "label": { "ru": "Ступень" },
+          "label": {
+            "ru": "Ступень",
+            "sl": "Stopnja",
+            "en": "Step"
+          },
           "values": ["gradual", "trace", "free"],
           "labels": {
-            "ru": { "gradual": "Постепенно", "trace": "Обвожу", "free": "Сам" }
+            "ru": {
+              "gradual": "Постепенно",
+              "trace": "Обвожу",
+              "free": "Сам"
+            },
+            "sl": {
+              "gradual": "Postopno",
+              "trace": "Prevlečem",
+              "free": "Sam"
+            },
+            "en": {
+              "gradual": "Step by step",
+              "trace": "I trace",
+              "free": "On my own"
+            }
           },
           "default": "gradual",
           "ordered": true
         },
         "width": {
           "type": "enum",
-          "label": { "ru": "Ширина дорожки" },
+          "label": {
+            "ru": "Ширина дорожки",
+            "sl": "Širina sledi",
+            "en": "Track width"
+          },
           "values": ["wide", "mid", "narrow"],
           "labels": {
-            "ru": { "wide": "Широкая", "mid": "Средняя", "narrow": "Узкая" }
+            "ru": {
+              "wide": "Широкая",
+              "mid": "Средняя",
+              "narrow": "Узкая"
+            },
+            "sl": {
+              "wide": "Široka",
+              "mid": "Srednja",
+              "narrow": "Ozka"
+            },
+            "en": {
+              "wide": "Wide",
+              "mid": "Medium",
+              "narrow": "Narrow"
+            }
           },
           "default": "wide",
           "ordered": true,
-          "showWhen": { "level": ["gradual", "trace"] }
+          "showWhen": {
+            "level": ["gradual", "trace"]
+          }
         },
         "size": {
           "type": "enum",
-          "label": { "ru": "Размер буквы" },
+          "label": {
+            "ru": "Размер буквы",
+            "sl": "Velikost črke",
+            "en": "Letter size"
+          },
           "values": ["large", "mid", "small"],
           "labels": {
-            "ru": { "large": "Крупно", "mid": "Средне", "small": "Мелко" }
+            "ru": {
+              "large": "Крупно",
+              "mid": "Средне",
+              "small": "Мелко"
+            },
+            "sl": {
+              "large": "Velika",
+              "mid": "Srednja",
+              "small": "Majhna"
+            },
+            "en": {
+              "large": "Large",
+              "mid": "Medium",
+              "small": "Small"
+            }
           },
           "default": "large"
         },
         "copies": {
           "type": "enum",
-          "label": { "ru": "Сколько раз каждую букву" },
+          "label": {
+            "ru": "Сколько раз каждую букву",
+            "sl": "Kolikokrat vsako črko",
+            "en": "Times each letter"
+          },
           "values": [1, 3, 5],
           "labels": {
-            "ru": { "1": "1", "3": "3", "5": "5" }
+            "ru": {
+              "1": "1",
+              "3": "3",
+              "5": "5"
+            },
+            "sl": {
+              "1": "1",
+              "3": "3",
+              "5": "5"
+            },
+            "en": {
+              "1": "1",
+              "3": "3",
+              "5": "5"
+            }
           },
           "default": 3
         },
         "sound": {
           "type": "boolean",
           "default": true,
-          "label": { "ru": "Тихий звук на каждый штрих" }
-        }, "frame": { "type": "boolean", "default": true, "label": { "ru": "Рамка" } }, "guides": { "type": "boolean", "default": true, "label": { "ru": "Вспомогательные линии" } }
+          "label": {
+            "ru": "Тихий звук на каждый штрих",
+            "sl": "Tih zvok ob vsaki potezi",
+            "en": "A quiet sound for each stroke"
+          }
+        },
+        "frame": {
+          "type": "boolean",
+          "default": true,
+          "label": {
+            "ru": "Рамка",
+            "sl": "Okvir",
+            "en": "Frame"
+          }
+        },
+        "guides": {
+          "type": "boolean",
+          "default": true,
+          "label": {
+            "ru": "Вспомогательные линии",
+            "sl": "Pomožne črte",
+            "en": "Guide lines"
+          }
+        }
       }
     },
     {
@@ -138,31 +358,149 @@
       "hideConceptPicker": true,
       "ui": {
         "icon": "media/icons/print_letters_fix_letter.svg",
-        "title": "Почини букву",
-        "instruction": "Части буквы сдвинулись — поставь их на место, как на образце"
+        "title": {
+          "ru": "Почини букву",
+          "sl": "Popravi črko",
+          "en": "Fix the letter"
+        },
+        "instruction": {
+          "ru": "Части буквы сдвинулись — поставь их на место, как на образце",
+          "sl": "Deli črke so se premaknili – postavi jih na mesto, kot kaže vzorec",
+          "en": "The parts of the letter have moved: put them back as in the sample"
+        },
+        "goal": {
+          "ru": "Видеть, из каких частей состоит буква и как они расположены (выше/ниже, левее/правее, касаются или нет) — основа профилактики оптической дисграфии.",
+          "sl": "Videti, iz katerih delov je črka in kako so postavljeni: višje ali nižje, levo ali desno, ali se dotikajo.",
+          "en": "To see which parts a letter is made of and how they stand: higher or lower, left or right, touching or not."
+        }
       },
       "methodology": {
-        "summary": "Игра: у крупной буквы сдвинуты, наклонены или развёрнуты штрихи — ребёнок возвращает их на место.",
-        "text": "Буква на весь экран, на тетрадной клетке, образец — в углу. Части буквы «сломаны»: сдвинуты, у прямого штриха уехал один конец (наклон) или полуовал развёрнут не в ту сторону (зеркально). Сложность: «Легко» — сдвинута одна часть; «Средне» — две, одна может быть наклонена; «Трудно» — все части, наклон и развёрнутый полуовал. Двигается любая часть, и целая тоже — какие сломаны, видно только по образцу. Прямой штрих тянут за середину (едет весь) или у конца (едет только этот конец); нажатие на полуовал разворачивает его (на «Трудно»). Часть, отпущенная рядом с подходящим местом, встаёт на место сама (магнит). Ошибок нет: отпустил далеко — часть просто осталась там. Буква собрана — зелёная, звёздочка в серию, следующая буква; буквы — все, в случайном порядке. Если ребёнок долго ничего не делает, место одной части мягко подсвечивается (такая буква засчитывается «с помощью»). Овалы О, Ю, С, Э разрезаны пополам по горизонтали: верхняя и нижняя дуга двигаются отдельно; половинка О и Ю разворачивается вверх ногами, половинка С и Э — в другую сторону (путаница С и Э). Части уезжают от центра буквы наружу, наклон и разворот — не больше одного на букву, поэтому буква остаётся узнаваемой.",
-        "goal": "Видеть, из каких частей состоит буква и как они расположены (выше/ниже, левее/правее, касаются или нет) — основа профилактики оптической дисграфии.",
-        "duration": "3–5 минут",
+        "summary": {
+          "ru": "Игра: у крупной буквы сдвинуты, наклонены или развёрнуты штрихи — ребёнок возвращает их на место.",
+          "sl": "Igra: deli velike črke so premaknjeni, nagnjeni ali obrnjeni, otrok jih postavi na mesto.",
+          "en": "A game: the parts of a big letter are shifted, tilted or turned, and the child puts them back."
+        },
+        "text": {
+          "ru": "Буква на весь экран, на тетрадной клетке, образец — в углу. Части буквы «сломаны»: сдвинуты, у прямого штриха уехал один конец (наклон) или полуовал развёрнут не в ту сторону (зеркально). Сложность: «Легко» — сдвинута одна часть; «Средне» — две, одна может быть наклонена; «Трудно» — все части, наклон и развёрнутый полуовал. Двигается любая часть, и целая тоже — какие сломаны, видно только по образцу. Прямой штрих тянут за середину (едет весь) или у конца (едет только этот конец); нажатие на полуовал разворачивает его (на «Трудно»). Часть, отпущенная рядом с подходящим местом, встаёт на место сама (магнит). Ошибок нет: отпустил далеко — часть просто осталась там. Буква собрана — зелёная, звёздочка в серию, следующая буква; буквы — все, в случайном порядке. Если ребёнок долго ничего не делает, место одной части мягко подсвечивается (такая буква засчитывается «с помощью»). Овалы О, Ю, С, Э разрезаны пополам по горизонтали: верхняя и нижняя дуга двигаются отдельно; половинка О и Ю разворачивается вверх ногами, половинка С и Э — в другую сторону (путаница С и Э). Части уезжают от центра буквы наружу, наклон и разворот — не больше одного на букву, поэтому буква остаётся узнаваемой.",
+          "sl": "Igra: deli velike črke so premaknjeni, nagnjeni ali obrnjeni, otrok jih postavi na mesto. Vzorec je v kotu. Ravno potezo vleče za sredino ali za konec; na stopnji »Težko« dotik polkroga tega obrne. Del, ki ga spusti blizu pravega mesta, se tja postavi sam. Napak ni: če ga spusti daleč, tam ostane. Črke prihajajo v naključnem vrstnem redu; angleški in slovenski I in U nimata delov, zato ju tu ni.",
+          "en": "A game: the parts of a big letter are shifted, tilted or turned, and the child puts them back. The sample is in the corner. A straight stroke is dragged by its middle or by an end; at «Hard» a tap turns a half-oval. A part dropped near its place snaps in. There are no mistakes: dropped far away, it simply stays there. Letters come in random order; the Latin I and U have no parts, so they are not here."
+        },
+        "duration": {
+          "ru": "3–5 минут",
+          "sl": "3–5 minut",
+          "en": "3–5 minutes"
+        },
         "tips": [
-                    "Этот режим — когда ребёнок уже научился писать буквы.",
-          "Начинайте с «Легко»; «Средне» и «Трудно» — когда буквы собираются без подсказки.",
-          "Самая трудная буква — Ж (все части пересекаются в центре): для неё лучше «Легко» или «Средне»."
-        ]
+          {
+            "ru": "Этот режим — когда ребёнок уже научился писать буквы.",
+            "sl": "Ta način je za čas, ko otrok črke že zna pisati.",
+            "en": "This mode is for when the child can already write the letters."
+          },
+          {
+            "ru": "Начинайте с «Легко»; «Средне» и «Трудно» — когда буквы собираются без подсказки.",
+            "sl": "Začnite z »Lahko«; »Srednje« in »Težko« sta za takrat, ko črke sestavi brez pomoči.",
+            "en": "Start with «Easy»; «Medium» and «Hard» are for when letters are put together without help."
+          },
+          {
+            "ru": "Самая трудная буква — Ж (все части пересекаются в центре): для неё лучше «Легко» или «Средне».",
+            "sl": "Najtežja ruska črka je Ж, ker se vsi deli križajo v sredini: zanjo je boljše »Lahko« ali »Srednje«.",
+            "en": "The hardest Russian letter is Ж, since all its parts cross in the middle: «Easy» or «Medium» suit it better."
+          }
+        ],
+        "settings": [
+          {
+            "ru": "Язык букв: русский, словенский или английский — у каждого свой порядок штрихов.",
+            "sl": "Jezik črk: ruščina, slovenščina ali angleščina – vsak ima svoj vrstni red potez.",
+            "en": "Letter language: Russian, Slovenian or English, each with its own stroke order."
+          },
+          {
+            "ru": "Сложность: «Легко» — сдвинута одна часть, «Средне» — две, «Трудно» — все.",
+            "sl": "Zahtevnost: »Lahko« – premaknjen je en del, »Srednje« – dva, »Težko« – vsi.",
+            "en": "Difficulty: «Easy» moves one part, «Medium» two, «Hard» all of them."
+          },
+          {
+            "ru": "Рамка и вспомогательные линии: клетка буквы с красной рамкой и делениями — показать или убрать.",
+            "sl": "Okvir in pomožne črte: rdeč okvir črke z razdelki – prikaži ali skrij.",
+            "en": "Frame and guide lines: the letter's red frame with its divisions, shown or hidden."
+          }
+        ],
+        "uiLocalized": true
       },
       "params": {
+        "writingLang": {
+          "type": "enum",
+          "label": {
+            "ru": "Язык букв",
+            "sl": "Jezik črk",
+            "en": "Letter language"
+          },
+          "values": ["ru", "sl", "en"],
+          "labels": {
+            "ru": {
+              "ru": "Русский",
+              "sl": "Словенский",
+              "en": "Английский"
+            },
+            "sl": {
+              "ru": "Ruščina",
+              "sl": "Slovenščina",
+              "en": "Angleščina"
+            },
+            "en": {
+              "ru": "Russian",
+              "sl": "Slovenian",
+              "en": "English"
+            }
+          },
+          "default": "ru",
+          "defaultFromUi": true
+        },
         "level": {
           "type": "enum",
-          "label": { "ru": "Сложность" },
+          "label": {
+            "ru": "Сложность",
+            "sl": "Zahtevnost",
+            "en": "Difficulty"
+          },
           "values": ["easy", "mid", "hard"],
           "labels": {
-            "ru": { "easy": "Легко", "mid": "Средне", "hard": "Трудно" }
+            "ru": {
+              "easy": "Легко",
+              "mid": "Средне",
+              "hard": "Трудно"
+            },
+            "sl": {
+              "easy": "Lahko",
+              "mid": "Srednje",
+              "hard": "Težko"
+            },
+            "en": {
+              "easy": "Easy",
+              "mid": "Medium",
+              "hard": "Hard"
+            }
           },
           "default": "easy",
           "ordered": true
-        }, "frame": { "type": "boolean", "default": true, "label": { "ru": "Рамка" } }, "guides": { "type": "boolean", "default": true, "label": { "ru": "Вспомогательные линии" } }
+        },
+        "frame": {
+          "type": "boolean",
+          "default": true,
+          "label": {
+            "ru": "Рамка",
+            "sl": "Okvir",
+            "en": "Frame"
+          }
+        },
+        "guides": {
+          "type": "boolean",
+          "default": true,
+          "label": {
+            "ru": "Вспомогательные линии",
+            "sl": "Pomožne črte",
+            "en": "Guide lines"
+          }
+        }
       }
     }
   ],
@@ -175,8 +513,14 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "палочка" },
-        { "d": "M 0,0 L 50,0", "name": "верхняя черта" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 0,0 L 50,0",
+          "name": "верхняя черта"
+        }
       ]
     },
     {
@@ -188,8 +532,14 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 0,0 L 66.665,0", "name": "верхняя черта" },
-        { "d": "M 33.333,0 L 33.333,100", "name": "палочка" }
+        {
+          "d": "M 0,0 L 66.665,0",
+          "name": "верхняя черта"
+        },
+        {
+          "d": "M 33.333,0 L 33.333,100",
+          "name": "палочка"
+        }
       ]
     },
     {
@@ -200,9 +550,18 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "левая палочка" },
-        { "d": "M 0,0 L 50,0", "name": "верхняя черта" },
-        { "d": "M 50,0 L 50,100", "name": "правая палочка" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 0,0 L 50,0",
+          "name": "верхняя черта"
+        },
+        {
+          "d": "M 50,0 L 50,100",
+          "name": "правая палочка"
+        }
       ]
     },
     {
@@ -213,9 +572,18 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "левая палочка" },
-        { "d": "M 50,0 L 50,100", "name": "правая палочка" },
-        { "d": "M 0,50 L 50,50", "name": "перекладина" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 50,0 L 50,100",
+          "name": "правая палочка"
+        },
+        {
+          "d": "M 0,50 L 50,50",
+          "name": "перекладина"
+        }
       ]
     },
     {
@@ -226,9 +594,18 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "левая палочка" },
-        { "d": "M 0,100 L 50,0", "name": "наклонная" },
-        { "d": "M 50,0 L 50,100", "name": "правая палочка" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 0,100 L 50,0",
+          "name": "наклонная"
+        },
+        {
+          "d": "M 50,0 L 50,100",
+          "name": "правая палочка"
+        }
       ]
     },
     {
@@ -240,10 +617,22 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "левая палочка" },
-        { "d": "M 33.333,0 L 33.333,100", "name": "средняя палочка" },
-        { "d": "M 66.665,0 L 66.665,100", "name": "правая палочка" },
-        { "d": "M 0,100 L 66.665,100", "name": "нижняя черта" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 33.333,0 L 33.333,100",
+          "name": "средняя палочка"
+        },
+        {
+          "d": "M 66.665,0 L 66.665,100",
+          "name": "правая палочка"
+        },
+        {
+          "d": "M 0,100 L 66.665,100",
+          "name": "нижняя черта"
+        }
       ]
     },
     {
@@ -254,10 +643,22 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "палочка" },
-        { "d": "M 0,0 L 50,0", "name": "верхняя черта" },
-        { "d": "M 0,50 L 50,50", "name": "средняя черта" },
-        { "d": "M 0,100 L 50,100", "name": "нижняя черта" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 0,0 L 50,0",
+          "name": "верхняя черта"
+        },
+        {
+          "d": "M 0,50 L 50,50",
+          "name": "средняя черта"
+        },
+        {
+          "d": "M 0,100 L 50,100",
+          "name": "нижняя черта"
+        }
       ]
     },
     {
@@ -268,12 +669,30 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "палочка" },
-        { "d": "M 0,0 L 50,0", "name": "верхняя черта" },
-        { "d": "M 0,50 L 50,50", "name": "средняя черта" },
-        { "d": "M 0,100 L 50,100", "name": "нижняя черта" },
-        { "d": "M 14,-16 L 15,-16", "name": "левая точка" },
-        { "d": "M 35,-16 L 36,-16", "name": "правая точка" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 0,0 L 50,0",
+          "name": "верхняя черта"
+        },
+        {
+          "d": "M 0,50 L 50,50",
+          "name": "средняя черта"
+        },
+        {
+          "d": "M 0,100 L 50,100",
+          "name": "нижняя черта"
+        },
+        {
+          "d": "M 14,-16 L 15,-16",
+          "name": "левая точка"
+        },
+        {
+          "d": "M 35,-16 L 36,-16",
+          "name": "правая точка"
+        }
       ]
     },
     {
@@ -284,9 +703,18 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,50", "name": "левая палочка" },
-        { "d": "M 0,50 L 50,50", "name": "перекладина" },
-        { "d": "M 50,0 L 50,100", "name": "правая палочка" }
+        {
+          "d": "M 0,0 L 0,50",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 0,50 L 50,50",
+          "name": "перекладина"
+        },
+        {
+          "d": "M 50,0 L 50,100",
+          "name": "правая палочка"
+        }
       ]
     },
     {
@@ -298,8 +726,14 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 0,100 L 33.333,0", "name": "левая наклонная" },
-        { "d": "M 33.333,0 L 66.665,100", "name": "правая наклонная" }
+        {
+          "d": "M 0,100 L 33.333,0",
+          "name": "левая наклонная"
+        },
+        {
+          "d": "M 33.333,0 L 66.665,100",
+          "name": "правая наклонная"
+        }
       ]
     },
     {
@@ -311,9 +745,18 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 0,100 L 33.333,0", "name": "левая наклонная" },
-        { "d": "M 33.333,0 L 66.665,100", "name": "правая наклонная" },
-        { "d": "M 13.333,60 L 53.332,60", "name": "перекладина" }
+        {
+          "d": "M 0,100 L 33.333,0",
+          "name": "левая наклонная"
+        },
+        {
+          "d": "M 33.333,0 L 66.665,100",
+          "name": "правая наклонная"
+        },
+        {
+          "d": "M 13.333,60 L 53.332,60",
+          "name": "перекладина"
+        }
       ]
     },
     {
@@ -324,10 +767,22 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "левая палочка" },
-        { "d": "M 0,100 L 50,0", "name": "наклонная" },
-        { "d": "M 50,0 L 50,100", "name": "правая палочка" },
-        { "d": "M 13,-20 C 17,-11 33,-11 37,-20", "name": "краткая" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 0,100 L 50,0",
+          "name": "наклонная"
+        },
+        {
+          "d": "M 50,0 L 50,100",
+          "name": "правая палочка"
+        },
+        {
+          "d": "M 13,-20 C 17,-11 33,-11 37,-20",
+          "name": "краткая"
+        }
       ]
     },
     {
@@ -339,11 +794,26 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 6,100 L 33.333,0", "name": "левая наклонная" },
-        { "d": "M 33.333,0 L 60.665,100", "name": "правая наклонная" },
-        { "d": "M 0,100 L 66.665,100", "name": "основание" },
-        { "d": "M 0,100 L 0,118", "name": "левая ножка" },
-        { "d": "M 66.665,100 L 66.665,118", "name": "правая ножка" }
+        {
+          "d": "M 6,100 L 33.333,0",
+          "name": "левая наклонная"
+        },
+        {
+          "d": "M 33.333,0 L 60.665,100",
+          "name": "правая наклонная"
+        },
+        {
+          "d": "M 0,100 L 66.665,100",
+          "name": "основание"
+        },
+        {
+          "d": "M 0,100 L 0,118",
+          "name": "левая ножка"
+        },
+        {
+          "d": "M 66.665,100 L 66.665,118",
+          "name": "правая ножка"
+        }
       ]
     },
     {
@@ -354,10 +824,22 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "левая палочка" },
-        { "d": "M 0,100 L 58,100", "name": "нижняя черта" },
-        { "d": "M 50,0 L 50,100", "name": "правая палочка" },
-        { "d": "M 58,100 L 58,118", "name": "хвостик" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 0,100 L 58,100",
+          "name": "нижняя черта"
+        },
+        {
+          "d": "M 50,0 L 50,100",
+          "name": "правая палочка"
+        },
+        {
+          "d": "M 58,100 L 58,118",
+          "name": "хвостик"
+        }
       ]
     },
     {
@@ -369,11 +851,26 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "левая палочка" },
-        { "d": "M 33.333,0 L 33.333,100", "name": "средняя палочка" },
-        { "d": "M 66.665,0 L 66.665,100", "name": "правая палочка" },
-        { "d": "M 0,100 L 74,100", "name": "нижняя черта" },
-        { "d": "M 74,100 L 74,118", "name": "хвостик" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 33.333,0 L 33.333,100",
+          "name": "средняя палочка"
+        },
+        {
+          "d": "M 66.665,0 L 66.665,100",
+          "name": "правая палочка"
+        },
+        {
+          "d": "M 0,100 L 74,100",
+          "name": "нижняя черта"
+        },
+        {
+          "d": "M 74,100 L 74,118",
+          "name": "хвостик"
+        }
       ]
     },
     {
@@ -384,8 +881,14 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 25,60", "name": "короткая наклонная" },
-        { "d": "M 50,0 L 8,100", "name": "длинная наклонная" }
+        {
+          "d": "M 0,0 L 25,60",
+          "name": "короткая наклонная"
+        },
+        {
+          "d": "M 50,0 L 8,100",
+          "name": "длинная наклонная"
+        }
       ]
     },
     {
@@ -396,8 +899,14 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 50,0 L 0,100", "name": "наклонная справа налево" },
-        { "d": "M 0,0 L 50,100", "name": "наклонная слева направо" }
+        {
+          "d": "M 50,0 L 0,100",
+          "name": "наклонная справа налево"
+        },
+        {
+          "d": "M 0,0 L 50,100",
+          "name": "наклонная слева направо"
+        }
       ]
     },
     {
@@ -408,8 +917,14 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "палочка" },
-        { "d": "M 50,0 L 0,50 L 50,100", "name": "уголок" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 50,0 L 0,50 L 50,100",
+          "name": "уголок"
+        }
       ]
     },
     {
@@ -421,9 +936,18 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 33.333,0 L 33.333,100", "name": "палочка" },
-        { "d": "M 66.665,0 L 0,100", "name": "наклонная справа налево" },
-        { "d": "M 0,0 L 66.665,100", "name": "наклонная слева направо" }
+        {
+          "d": "M 33.333,0 L 33.333,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 66.665,0 L 0,100",
+          "name": "наклонная справа налево"
+        },
+        {
+          "d": "M 0,0 L 66.665,100",
+          "name": "наклонная слева направо"
+        }
       ]
     },
     {
@@ -435,10 +959,22 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "левая палочка" },
-        { "d": "M 0,0 L 33.333,66.665", "name": "наклонная вниз" },
-        { "d": "M 33.333,66.665 L 66.665,0", "name": "наклонная вверх" },
-        { "d": "M 66.665,0 L 66.665,100", "name": "правая палочка" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 0,0 L 33.333,66.665",
+          "name": "наклонная вниз"
+        },
+        {
+          "d": "M 33.333,66.665 L 66.665,0",
+          "name": "наклонная вверх"
+        },
+        {
+          "d": "M 66.665,0 L 66.665,100",
+          "name": "правая палочка"
+        }
       ]
     },
     {
@@ -449,8 +985,14 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "палочка" },
-        { "d": "M 0,50 L 22,50 C 37.464,50 50,61.192 50,75 C 50,88.808 37.464,100 22,100 L 0,100", "name": "полуовал" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 0,50 L 22,50 C 37.464,50 50,61.192 50,75 C 50,88.808 37.464,100 22,100 L 0,100",
+          "name": "полуовал"
+        }
       ]
     },
     {
@@ -462,9 +1004,18 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 0,0 L 16.665,0", "name": "верхняя черта" },
-        { "d": "M 16.665,0 L 16.665,100", "name": "палочка" },
-        { "d": "M 16.665,50 L 38,50 C 53.832,50 66.665,61.192 66.665,75 C 66.665,88.808 53.832,100 38,100 L 16.665,100", "name": "полуовал" }
+        {
+          "d": "M 0,0 L 16.665,0",
+          "name": "верхняя черта"
+        },
+        {
+          "d": "M 16.665,0 L 16.665,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 16.665,50 L 38,50 C 53.832,50 66.665,61.192 66.665,75 C 66.665,88.808 53.832,100 38,100 L 16.665,100",
+          "name": "полуовал"
+        }
       ]
     },
     {
@@ -476,9 +1027,18 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "левая палочка" },
-        { "d": "M 0,50 L 16,50 C 29.255,50 40,61.192 40,75 C 40,88.808 29.255,100 16,100 L 0,100", "name": "полуовал" },
-        { "d": "M 66.665,0 L 66.665,100", "name": "правая палочка" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "левая палочка"
+        },
+        {
+          "d": "M 0,50 L 16,50 C 29.255,50 40,61.192 40,75 C 40,88.808 29.255,100 16,100 L 0,100",
+          "name": "полуовал"
+        },
+        {
+          "d": "M 66.665,0 L 66.665,100",
+          "name": "правая палочка"
+        }
       ]
     },
     {
@@ -489,8 +1049,14 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "палочка" },
-        { "d": "M 0,0 L 22,0 C 37.464,0 50,11.192 50,25 C 50,38.808 37.464,50 22,50 L 0,50", "name": "полуовал" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 0,0 L 22,0 C 37.464,0 50,11.192 50,25 C 50,38.808 37.464,50 22,50 L 0,50",
+          "name": "полуовал"
+        }
       ]
     },
     {
@@ -501,9 +1067,18 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "палочка" },
-        { "d": "M 0,50 L 22,50 C 37.464,50 50,61.192 50,75 C 50,88.808 37.464,100 22,100 L 0,100", "name": "полуовал" },
-        { "d": "M 0,0 L 48,0", "name": "верхняя черта" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 0,50 L 22,50 C 37.464,50 50,61.192 50,75 C 50,88.808 37.464,100 22,100 L 0,100",
+          "name": "полуовал"
+        },
+        {
+          "d": "M 0,0 L 48,0",
+          "name": "верхняя черта"
+        }
       ]
     },
     {
@@ -515,9 +1090,18 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 33.333,0 L 33.333,100", "name": "палочка" },
-        { "d": "M 33.333,0 C 14.923,0 0,13.431 0,30 C 0,46.569 14.923,60 33.333,60", "name": "левый полуовал" },
-        { "d": "M 33.333,0 C 51.742,0 66.665,13.431 66.665,30 C 66.665,46.569 51.742,60 33.333,60", "name": "правый полуовал" }
+        {
+          "d": "M 33.333,0 L 33.333,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 33.333,0 C 14.923,0 0,13.431 0,30 C 0,46.569 14.923,60 33.333,60",
+          "name": "левый полуовал"
+        },
+        {
+          "d": "M 33.333,0 C 51.742,0 66.665,13.431 66.665,30 C 66.665,46.569 51.742,60 33.333,60",
+          "name": "правый полуовал"
+        }
       ]
     },
     {
@@ -528,9 +1112,18 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 50,0 L 28,0 C 12.536,0 0,11.192 0,25 C 0,38.808 12.536,50 28,50 L 50,50", "name": "полуовал" },
-        { "d": "M 50,0 L 50,100", "name": "палочка" },
-        { "d": "M 28,50 L 0,100", "name": "наклонная" }
+        {
+          "d": "M 50,0 L 28,0 C 12.536,0 0,11.192 0,25 C 0,38.808 12.536,50 28,50 L 50,50",
+          "name": "полуовал"
+        },
+        {
+          "d": "M 50,0 L 50,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 28,50 L 0,100",
+          "name": "наклонная"
+        }
       ]
     },
     {
@@ -541,9 +1134,18 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "палочка" },
-        { "d": "M 0,0 L 20,0 C 33.255,0 44,11.192 44,25 C 44,38.808 33.255,50 20,50 L 0,50", "name": "верхний полуовал" },
-        { "d": "M 0,50 L 22,50 C 37.464,50 50,61.192 50,75 C 50,88.808 37.464,100 22,100 L 0,100", "name": "нижний полуовал" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 0,0 L 20,0 C 33.255,0 44,11.192 44,25 C 44,38.808 33.255,50 20,50 L 0,50",
+          "name": "верхний полуовал"
+        },
+        {
+          "d": "M 0,50 L 22,50 C 37.464,50 50,61.192 50,75 C 50,88.808 37.464,100 22,100 L 0,100",
+          "name": "нижний полуовал"
+        }
       ]
     },
     {
@@ -554,8 +1156,14 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 3,14 C 7,5 15,0 24,0 C 37,0 46,10 46,24 C 46,39 35,50 20,50", "name": "верхний полуовал" },
-        { "d": "M 20,50 C 37,50 50,60 50,75 C 50,90 39,100 25,100 C 15,100 7,95 2,86", "name": "нижний полуовал" }
+        {
+          "d": "M 3,14 C 7,5 15,0 24,0 C 37,0 46,10 46,24 C 46,39 35,50 20,50",
+          "name": "верхний полуовал"
+        },
+        {
+          "d": "M 20,50 C 37,50 50,60 50,75 C 50,90 39,100 25,100 C 15,100 7,95 2,86",
+          "name": "нижний полуовал"
+        }
       ]
     },
     {
@@ -566,7 +1174,10 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 25,0 C 11.192,0 0,22.385 0,50 C 0,77.615 11.192,100 25,100 C 38.808,100 50,77.615 50,50 C 50,22.385 38.808,0 25,0", "name": "овал" }
+        {
+          "d": "M 25,0 C 11.192,0 0,22.385 0,50 C 0,77.615 11.192,100 25,100 C 38.808,100 50,77.615 50,50 C 50,22.385 38.808,0 25,0",
+          "name": "овал"
+        }
       ]
     },
     {
@@ -578,9 +1189,18 @@
       "wide": true,
       "viewBox": "0 0 66.665 100",
       "strokes": [
-        { "d": "M 0,0 L 0,100", "name": "палочка" },
-        { "d": "M 0,50 L 20,50", "name": "перекладина" },
-        { "d": "M 43.333,0 C 30.447,0 20.001,22.385 20.001,50 C 20.001,77.615 30.447,100 43.333,100 C 56.219,100 66.665,77.615 66.665,50 C 66.665,22.385 56.219,0 43.333,0", "name": "овал" }
+        {
+          "d": "M 0,0 L 0,100",
+          "name": "палочка"
+        },
+        {
+          "d": "M 0,50 L 20,50",
+          "name": "перекладина"
+        },
+        {
+          "d": "M 43.333,0 C 30.447,0 20.001,22.385 20.001,50 C 20.001,77.615 30.447,100 43.333,100 C 56.219,100 66.665,77.615 66.665,50 C 66.665,22.385 56.219,0 43.333,0",
+          "name": "овал"
+        }
       ]
     },
     {
@@ -591,7 +1211,10 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 46,15 C 41.5,5.7 33.9,0 25,0 C 11.19,0 0,22.39 0,50 C 0,77.61 11.19,100 25,100 C 33.9,100 41.5,94.3 46,85", "name": "полуовал" }
+        {
+          "d": "M 46,15 C 41.5,5.7 33.9,0 25,0 C 11.19,0 0,22.39 0,50 C 0,77.61 11.19,100 25,100 C 33.9,100 41.5,94.3 46,85",
+          "name": "полуовал"
+        }
       ]
     },
     {
@@ -602,8 +1225,14 @@
       "cells": 1,
       "viewBox": "0 0 50 100",
       "strokes": [
-        { "d": "M 4,15 C 8.5,5.7 16.1,0 25,0 C 38.81,0 50,22.39 50,50 C 50,77.61 38.81,100 25,100 C 16.1,100 8.5,94.3 4,85", "name": "полуовал" },
-        { "d": "M 18,50 L 50,50", "name": "перекладина" }
+        {
+          "d": "M 4,15 C 8.5,5.7 16.1,0 25,0 C 38.81,0 50,22.39 50,50 C 50,77.61 38.81,100 25,100 C 16.1,100 8.5,94.3 4,85",
+          "name": "полуовал"
+        },
+        {
+          "d": "M 18,50 L 50,50",
+          "name": "перекладина"
+        }
       ]
     }
   ]

@@ -69,7 +69,7 @@ function workOf(card, inks, given, assisted) {
     if (kept[kept.length - 1] !== last) kept.push(last);
     return kept.map((p) => `${Math.round(p.x)} ${Math.round(p.y)}`).join(" ");
   });
-  return { kind: "print_letter", letter: card.label ?? card.id, w: glyphWidth(card), strokes, given, assisted: Boolean(assisted) };
+  return { kind: "print_letter", letter: card.label ?? card.id, ...(card.lang ? { lang: card.lang } : {}), w: glyphWidth(card), strokes, given, assisted: Boolean(assisted) };
 }
 
 function PlayIcon() {

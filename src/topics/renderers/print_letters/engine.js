@@ -1,3 +1,5 @@
+import { ALL_LATIN, LATIN_LETTERS } from "./latinLetters";
+
 export function generateTasks(mode, cards, _sessionSize, sessionParams) {
   const allCards = Array.isArray(cards) ? cards : (cards?.cards ?? []);
   const letters  = allCards.filter((c) => Array.isArray(c.strokes) && c.strokes.length > 0);
@@ -7,8 +9,16 @@ export function generateTasks(mode, cards, _sessionSize, sessionParams) {
 
   return [{
     type: "constructor",
-    letters,
+    // the Latin letters come along so that a «Лист для тетради» of a Slovenian or English lesson opens
+    letters: [...letters, ...ALL_LATIN],
   }];
+}
+
+// The letters of the lesson's language («Язык букв», owner 2026-12-30: Slovenian and English beside Russian) and the
+// adult's choice among them; each language keeps a choice of its own.
+function lessonLetters(letters, params = {}) {
+  const latin = LATIN_LETTERS[params.writingLang];
+  return latin ? { pool: latin, chosen: params[`letters_${params.writingLang}`], key: (c) => c.label } : { pool: letters, chosen: params.letters, key: (c) => c.id };
 }
 
 // «Постепенно» (owner, 2026-12-30; the default): the help fades from copy to copy of one letter, as on paper —
@@ -26,9 +36,10 @@ export function gradualLevel(copy, copies) {
 // letter is a right answer in the usual star series, a copy with help is «assisted»; the adult can also
 // switch on «Видео в конце занятия» (ParamsScreen).
 export function screenWriteTasks(letters, params = {}) {
-  const chosen = Array.isArray(params.letters) && params.letters.length ? new Set(params.letters) : null;
-  const pool = letters.filter((c) => (chosen ? chosen.has(c.id) : true));
-  const list = pool.length ? pool : letters.slice(0, 1);
+  const { pool: all, chosen: ids, key } = lessonLetters(letters, params);
+  const chosen = Array.isArray(ids) && ids.length ? new Set(ids) : null;
+  const pool = all.filter((c) => (chosen ? chosen.has(key(c)) : true));
+  const list = pool.length ? pool : all.slice(0, 1);
   const copies = Math.max(1, Math.min(10, Number(params.copies ?? 3) || 3));
   // «Смотрю» is gone (owner, 2026-11-04: the sample card shows the letter on every screen); a saved
   // «watch» becomes «Обвожу»
@@ -40,7 +51,7 @@ export function screenWriteTasks(letters, params = {}) {
         type: "pl_screen_write",
         id: `${c.id}:${k}`,
         conceptId: c.id,
-        card: { id: c.id, label: c.label ?? c.id, viewBox: c.viewBox, strokes: c.strokes },
+        card: { id: c.id, label: c.label ?? c.id, ...(c.lang ? { lang: c.lang } : {}), viewBox: c.viewBox, strokes: c.strokes },
         level: level === "gradual" ? gradualLevel(k, copies) : level === "free" ? "free" : "trace",
         width: ["wide", "mid", "narrow"].includes(params.width) ? params.width : "wide",
         size: ["large", "mid", "small"].includes(params.size) ? params.size : "large",
@@ -65,7 +76,8 @@ export function screenWriteTasks(letters, params = {}) {
 // any game of cards — a fixed letter is a right answer in the usual star series, a letter fixed after the
 // idle prompt is «с помощью». How the letter breaks is decided on the screen (fixLetter/breakLetter.js).
 export function fixLetterTasks(letters, params = {}, rand = Math.random) {
-  const list = letters.slice();
+  // a letter of one line that nothing can be cut from (I, U) has no parts to put together
+  const list = lessonLetters(letters, params).pool.filter((c) => c.strokes.length > 1 || !["I", "U"].includes(c.label));
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   // one setting for the adult (owner, 2026-11-04: «нереальное количество настроек… не стоит столько»):
   // «Легко» — one part shifted; «Средне» — two, one may be tilted; «Трудно» — all, a tilt and a mirrored
@@ -81,7 +93,7 @@ export function fixLetterTasks(letters, params = {}, rand = Math.random) {
     type: "pl_fix_letter",
     id: `fix:${c.id}`,
     conceptId: c.id,
-    card: { id: c.id, label: c.label ?? c.id, viewBox: c.viewBox, strokes: c.strokes },
+    card: { id: c.id, label: c.label ?? c.id, ...(c.lang ? { lang: c.lang } : {}), viewBox: c.viewBox, strokes: c.strokes },
     level,
     ...LEVELS[level],
     frame: params.frame !== false,

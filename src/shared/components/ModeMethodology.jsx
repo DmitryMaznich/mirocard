@@ -2,11 +2,7 @@ import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { getTopicTitle } from "@/shared/utils/format";
 import { buildModeSettings, getModeGoal } from "@/shared/utils/methodology";
 
-function getLocalizedText(value) {
-  return getTopicTitle(value);
-}
-
-function toTextList(value) {
+function toTextList(value, getLocalizedText) {
   if (!value) return [];
   if (Array.isArray(value)) {
     return value.map(getLocalizedText).filter(Boolean);
@@ -27,8 +23,8 @@ export default function ModeMethodology({ mode }) {
     ? (mode.methodology.settings ?? []).flatMap((setting) => localize(setting).split("\n").filter(Boolean))
     : buildModeSettings(mode);
   const goal = getModeGoal(mode);
-  const tips = toTextList(mode?.methodology?.tips);
-  const duration = getLocalizedText(mode?.methodology?.duration);
+  const tips = toTextList(mode?.methodology?.tips, localize);
+  const duration = localize(mode?.methodology?.duration);
 
   return (
     <div className="methodology-panel">

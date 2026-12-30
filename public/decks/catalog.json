@@ -838,20 +838,24 @@
     },
     {
       "id": "print_letters",
-      "version": "0.7.2",
-      "url": "./decks/print_letters_v0.7.2.zip",
+      "version": "0.8.0",
+      "url": "./decks/print_letters_v0.8.0.zip",
       "title": {
         "ru": "Печатные буквы",
+        "sl": "Tiskane črke",
         "en": "Block Letters"
       },
       "description": {
-        "ru": "Конструктор листов и тетрадей для печати: печатные заглавные буквы для дошкольников. Блок буквы собирается лесенкой — элемент за элементом, потом опора убывает; в каждой строке взрослый сам выбирает элементы буквы и опору (пунктир, точки начала, бледнеющий след, образец). Задания «Допиши штрих» и «Найди и обведи». Клетка или линейка, формат А4 или А5.",
-        "en": "Printable worksheet and notebook builder for block capital letters: each letter built step by step on a grid or ruled paper, with fading support, A4 or A5."
+        "ru": "Конструктор листов и тетрадей для печати: печатные заглавные буквы для дошкольников. Блок буквы собирается лесенкой — элемент за элементом, потом опора убывает; в каждой строке взрослый сам выбирает элементы буквы и опору (пунктир, точки начала, бледнеющий след, образец). Задания «Допиши штрих» и «Найди и обведи». Клетка или линейка, формат А4 или А5. На экране — письмо пальцем и «Почини букву»: русские, словенские и английские буквы.",
+        "sl": "Velike tiskane črke na zaslonu: pisanje s prstom po potezah in igra »Popravi črko« – slovenske, angleške in ruske črke. Zvezki za tisk so za zdaj samo z ruskimi črkami.",
+        "en": "Block capital letters on the screen: writing with a finger stroke by stroke and the «Fix the letter» game, with English, Slovenian and Russian letters. Printable notebooks have Russian letters only for now."
       },
       "status": "release",
       "access": "paid",
       "materialLanguages": [
-        "ru"
+        "ru",
+        "sl",
+        "en"
       ]
     },
     {

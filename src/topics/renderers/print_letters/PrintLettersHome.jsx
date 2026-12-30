@@ -47,6 +47,7 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
   const families = useMemo(() => {
     const map = new Map();
     for (const l of letters) {
+      if (l.lang) continue; // the constructor offers Russian letters only yet (latinLetters.js)
       const famId = l.family ?? "other";
       if (!map.has(famId)) map.set(famId, []);
       map.get(famId).push(l);

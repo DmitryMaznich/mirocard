@@ -30,8 +30,8 @@ const MIN_LEN = 20;                                    // Ё's dots and Й's bre
 const STRAIGHT = /^\s*M\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*L\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*$/i;
 const EXACT = 0.5;                                     // a part this close to a target stands on it
 const KEY_N = 48;                                      // shapes are compared as this many evenly spaced points
-const SPLIT = new Set(["О", "Ю", "С", "Э"]);           // letters whose oval is cut at half height
-const OVAL = /овал/;
+const SPLIT = new Set([..."ОЮСЭ", ..."OCČGQSŠJ"]);     // letters whose oval (S: the snake, J: the hook) is cut at half height
+const OVAL = /овал|змейка|крючок/;
 
 const Z = () => ({ x: 0, y: 0 });
 export const vlen = (v) => Math.hypot(v.x, v.y);
@@ -109,7 +109,7 @@ function shapeTarget(i, d, name, pts, half) {
 /** The strokes of a letter where they belong (the ovals of О Ю С Э as two arcs each). */
 export function letterTargets(card) {
   const geo = strokeGeometry(card);
-  const split = SPLIT.has(card.id ?? card.label);
+  const split = SPLIT.has(card.label ?? card.id);
   const out = [];
   card.strokes.forEach((s, si) => {
     const m = String(s.d).match(STRAIGHT);
@@ -207,7 +207,8 @@ export function breakLetter(card, opts = {}, rand = Math.random, tries = 0) {
   const parts = targets.map((t) => partOn(t));
   const pick = (arr) => arr[Math.floor(rand() * arr.length) % arr.length];
   const between = (a, b) => a + rand() * (b - a);
-  const cand = targets.filter((t) => t.len >= MIN_LEN);
+  // (Č Š Ž: the caron stays — pushed away from the letter it would leave the board)
+  const cand = targets.filter((t) => t.len >= MIN_LEN && t.name !== "гачек");
   const k = opts.broken === "all" ? cand.length : Math.max(1, Math.min(cand.length, Number(opts.broken) || 1));
   const order = cand.slice();
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)) % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }

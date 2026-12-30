@@ -78,7 +78,8 @@ function GroupCard({ group, topic }) {
   const difficulties = Object.entries(group.concepts).filter(([, counts]) => counts.total >= 3 && counts.correct < counts.total).sort((a, b) => a[1].correct / a[1].total - b[1].correct / b[1].total).slice(0, 5);
   function conceptLabel(id) {
     const card = topic?.cards?.find(item => item.conceptId === id || item.id === id);
-    return text(card?.label) || text(card?.title) || id;
+    // a Latin letter of «Печатные буквы» is no card of the deck: its id is «sl:Č» (print_letters/latinLetters.js)
+    return text(card?.label) || text(card?.title) || String(id).replace(/^(?:sl|en):(?=.$)/, "");
   }
   return <article className="statistics-group">
     <div className="statistics-group-heading"><h2>{setupText(mode?.ui?.title) || setupText(mode?.title) || group.modeId}</h2><span>{lessonCount(totals.sessions)}</span></div>
