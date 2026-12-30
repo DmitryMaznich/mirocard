@@ -38,7 +38,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "can_i_watch_tv",
@@ -59,7 +59,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "chat_with_mom",
@@ -86,7 +86,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "clothes_basic",
@@ -131,7 +131,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-21T22:14:00+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "column_addition",
@@ -173,7 +173,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "comparison",
@@ -293,7 +293,7 @@
           }
         }
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "comparison_language_pilot",
@@ -381,7 +381,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "daily_orientation",
@@ -394,7 +394,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-21T14:08:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "drawing",
@@ -440,7 +440,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-26T20:56:18+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "emotions_v2",
@@ -485,7 +485,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-21T22:14:00+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "feel_sick",
@@ -506,7 +506,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "first_then",
@@ -544,7 +544,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "games",
@@ -556,7 +556,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:22:34+00:00"
     },
     {
       "id": "good_night",
@@ -577,7 +577,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "help_me",
@@ -598,7 +598,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "im_hungry",
@@ -619,7 +619,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "latin_letters",
@@ -663,7 +663,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "learn_slovene",
@@ -710,7 +710,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "letter_writing",
@@ -751,7 +751,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "magnetic_alphabet",
@@ -791,7 +791,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "math_houses",
@@ -836,7 +836,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "math_tests",
@@ -888,7 +888,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-12-19T07:55:59+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "morning_greeting",
@@ -909,7 +909,7 @@
         "cards": null
       },
       "builtin": false,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "multiplication",
@@ -1017,7 +1017,7 @@
           }
         }
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "my_people",
@@ -1030,7 +1030,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "opposites",
@@ -1067,7 +1067,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "people_names",
@@ -1113,7 +1113,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-21T22:14:00+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "phonetic_analysis",
@@ -1157,7 +1157,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-21T12:52:57+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "place_value",
@@ -1202,7 +1202,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "print_letters",
@@ -1210,16 +1210,16 @@
         "ru": "Печатные буквы",
         "en": "Block Letters"
       },
-      "version": "0.5.8",
+      "version": "0.5.9",
       "renderer": "print_letters",
       "sources": [
-        "public/decks/print_letters_v0.5.8.zip",
+        "public/decks/print_letters_v0.5.9.zip",
         "src/topics/renderers/print_letters",
         "tools/print_letters/topic.json"
       ],
       "bundle": {
-        "version": "0.5.8",
-        "url": "./decks/print_letters_v0.5.8.zip",
+        "version": "0.5.9",
+        "url": "./decks/print_letters_v0.5.9.zip",
         "title": {
           "ru": "Печатные буквы",
           "en": "Block Letters"
@@ -1232,8 +1232,8 @@
       "builtin": false,
       "catalogEntry": {
         "id": "print_letters",
-        "version": "0.5.8",
-        "url": "./decks/print_letters_v0.5.8.zip",
+        "version": "0.5.9",
+        "url": "./decks/print_letters_v0.5.9.zip",
         "title": {
           "ru": "Печатные буквы",
           "en": "Block Letters"
@@ -1248,7 +1248,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-30T07:16:52+00:00"
     },
     {
       "id": "print_materials",
@@ -1293,7 +1293,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "products_basic",
@@ -1305,10 +1305,27 @@
       "version": "1.5.1",
       "renderer": "flashcards",
       "sources": [
+        "public/decks/products_basic_v1.5.1.zip",
         "src/topics/renderers/flashcards",
         "tools/products_basic/topic.json"
       ],
-      "bundle": null,
+      "bundle": {
+        "version": "1.5.1",
+        "url": "./decks/products_basic_v1.5.1.zip",
+        "title": {
+          "ru": "Продукты",
+          "sl": "Živila",
+          "en": "Groceries"
+        },
+        "description": {
+          "ru": "Знакомимся с продуктами, понимаем названия, читаем слова, сортируем и раскладываем покупки на кухне.",
+          "sl": "Spoznaj živila, razumi njihova imena, preberi besede ter razvrsti in pospravi nakupljena živila.",
+          "en": "Explore foods, understand their names, read words, sort groceries and put them away in the kitchen."
+        },
+        "renderer": "flashcards",
+        "modes": 7,
+        "cards": 61
+      },
       "builtin": false,
       "catalogEntry": {
         "id": "products_basic",
@@ -1333,7 +1350,7 @@
         "status": "release",
         "access": "paid"
       },
-      "sourceUpdatedAt": "2026-12-28T18:29:08+00:00"
+      "sourceUpdatedAt": "2026-12-28T19:56:27+00:00"
     },
     {
       "id": "propis",
@@ -1372,10 +1389,19 @@
       "version": "0.12.0",
       "renderer": "propis2",
       "sources": [
+        "public/decks/propis2_v0.12.0.zip",
         "src/topics/renderers/propis2",
         "tools/propis2/topic.json"
       ],
-      "bundle": null,
+      "bundle": {
+        "version": "0.12.0",
+        "url": "./decks/propis2_v0.12.0.zip",
+        "title": "Прописи",
+        "description": "Конструктор тетрадей по письму и тренажёры букв на нескольких языках: русский, болгарский, казахский, украинский, английский и словенский. Вы отмечаете свои языки («Языки» на экране тетрадей), и тема показывает только их — готовые тетради, язык новой тетради, карточки; тетради других языков не удаляются, они собраны под «Другие». У русского — прописные, печатные и книжные буквы, у английского — печатные, британские по схеме Nelson Handwriting и американские письменные по образцам Zaner-Bloser, у словенского — ступени словенской школы; стиль выбирается для страницы и для строки. Взрослый собирает страницы прописей из элементов, букв, слогов, слов, цифр и текстов или берёт готовую тетрадь по методике; ребёнок пишет ручкой на бумаге, а на экране смотрит, как пишется любой образец. Тетради печатаются с обложкой и номерами страниц. Кроме конструктора в теме три режима с заданиями на экране: «Узнай букву», «Строчная и заглавная» и «Диктант» (для тех, у кого среди языков есть русский). Nelson Handwriting — товарный знак Oxford University Press; приложение с издательством не связано.",
+        "renderer": "propis2",
+        "modes": 4,
+        "cards": 1
+      },
       "builtin": false,
       "catalogEntry": {
         "id": "propis2",
@@ -1400,7 +1426,7 @@
           "sl"
         ]
       },
-      "sourceUpdatedAt": "2026-12-23T19:11:19+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "propis2_bg",
@@ -1439,7 +1465,7 @@
           "bg"
         ]
       },
-      "sourceUpdatedAt": "2026-12-23T19:11:19+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "propis2_lang",
@@ -1481,7 +1507,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-12-23T19:11:19+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "reading_dad_instructions",
@@ -1526,7 +1552,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-22T17:13:48+00:00"
+      "sourceUpdatedAt": "2026-12-29T22:06:49+00:00"
     },
     {
       "id": "reading_dad_poems",
@@ -1574,7 +1600,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-22T17:13:48+00:00"
+      "sourceUpdatedAt": "2026-12-29T22:06:49+00:00"
     },
     {
       "id": "reading_dad_texts",
@@ -1586,7 +1612,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "reading_short_stories",
@@ -1631,7 +1657,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-28T20:49:32+00:00"
+      "sourceUpdatedAt": "2026-12-29T22:06:49+00:00"
     },
     {
       "id": "sentence_puzzle",
@@ -1671,7 +1697,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "spatial_prepositions_ru",
@@ -1716,7 +1742,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "streak_tracker",
@@ -1729,7 +1755,7 @@
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "symmetry_draw",
@@ -1770,7 +1796,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-21T22:14:00+00:00"
+      "sourceUpdatedAt": "2026-12-30T07:04:58+00:00"
     },
     {
       "id": "tools_functions",
@@ -1815,7 +1841,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "transport_photo",
@@ -1860,7 +1886,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-21T22:14:00+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "verbs_v2",
@@ -1905,7 +1931,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-21T22:14:00+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "vowel_consonant_ru",
@@ -1948,7 +1974,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "word_agreement_ru",
@@ -1992,7 +2018,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "word_formation_soup",
@@ -2037,7 +2063,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "word_problems",
@@ -2077,7 +2103,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     },
     {
       "id": "written_letters",
@@ -2122,7 +2148,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-18T21:37:41+00:00"
+      "sourceUpdatedAt": "2026-12-27T20:03:28+00:00"
     }
   ],
   "warnings": []
