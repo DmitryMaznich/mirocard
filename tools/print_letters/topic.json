@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "print_letters",
-    "version": "0.8.0",
+    "version": "0.9.0",
     "renderer": "print_letters",
     "title": {
       "ru": "Печатные буквы",
@@ -49,14 +49,42 @@
           "ru": "Собери страницы и распечатай — ребёнок пишет на бумаге, нажми на букву, чтобы увидеть, как её писать",
           "sl": "Sestavite strani in jih natisnite – otrok piše na papir",
           "en": "Build pages and print them: the child writes on paper"
+        },
+        "goal": {
+          "ru": "Писать печатные буквы по образцу, в одном порядке штрихов, от обводки к самостоятельному письму.",
+          "sl": "Pisati tiskane črke po vzorcu, vedno z istim vrstnim redom potez, od prevlačenja do samostojnega pisanja.",
+          "en": "To write block letters after a sample, always in the same stroke order, from tracing to writing alone."
         }
       },
       "methodology": {
-        "summary": "Взрослый собирает листы для печати: блоки букв, в каждой строке — элементы буквы и опора.",
-        "text": "«Буква» добавляет блок из 3–4 строк: буква собирается по штрихам (1 → 1+2 → …), внизу — целая буква пунктиром. Полная лесенка (штрихи → бледнеет → допиши штрих → один образец → пустая строка) — кнопкой «Лесенка» в панели блока. Нажмите на строку — справа (на телефоне снизу) выберите элементы прямо на букве и опору: пунктир, точки начала, бледнеющий след или один образец. Первая копия каждой строки — образец со стрелками и зелёными точками начала. Формат А4 или А5, бумага — клетка или линейка.",
-        "goal": "Писать печатные буквы по образцу, в одном порядке штрихов, от обводки к самостоятельному письму.",
-        "duration": "лист — 5–10 минут письма",
-        "tips": ["Один лист — одна-две буквы: лучше меньше строк, но каждая дописана до конца.", "Если строка с опорой даётся легко, в следующий раз уменьшите опору: пунктир → точки → бледнеет → образец."]
+        "summary": {
+          "ru": "Взрослый собирает листы для печати: блоки букв, в каждой строке — элементы буквы и опора.",
+          "sl": "Odrasli sestavi liste za tisk: sklope črk, v vsaki vrstici dele črke in pomoč.",
+          "en": "The adult builds sheets to print: blocks of letters, with the parts of the letter and the support chosen in each row."
+        },
+        "text": {
+          "ru": "«Блок» → «Буква» добавляет блок из 3–4 строк: буква собирается по штрихам (1 → 1+2 → …), внизу — целая буква пунктиром. Полная лесенка (штрихи → бледнеет → допиши штрих → один образец → пустая строка) — кнопкой «Лесенка» в панели блока. Нажмите на строку — справа (на телефоне снизу) выберите элементы прямо на букве и опору: пунктир, точки начала, бледнеющий след или один образец. Первая копия каждой строки — образец со стрелками и зелёными точками начала. Формат А4 или А5, бумага — клетка или линейка. Язык букв и надписей на листе — кнопка «Язык»: у каждой тетради свой.",
+          "sl": "»Sklop« → »Črka« doda sklop z nekaj vrsticami: črka se sestavlja po potezah (1 → 1+2 → …), spodaj je cela črka po pikah. Celo lestvico (poteze → bledi → dopiši potezo → samo vzorec → prazna vrstica) doda gumb »Lestvica« v nastavitvah sklopa. Pritisnite vrstico: desno (na telefonu spodaj) izberete dele kar na črki in pomoč. Prva črka v vrstici je vzorec s puščicami in zelenimi začetnimi pikami. Format A4 ali A5, papir s kvadratki ali črtami. Jezik črk in napisov na listu določa gumb »Jezik«, vsak zvezek ima svojega.",
+          "en": "“Block” → “Letter” adds a block of a few rows: the letter is built stroke by stroke (1 → 1+2 → …), with the whole dotted letter at the bottom. The full ladder (strokes → fading → add the stroke → sample only → blank row) is the “Step ladder” button in the block settings. Tap a row: on the right (below on a phone) choose the parts on the letter itself and the support. The first copy in a row is the sample, with arrows and green start dots. Size A4 or A5, squared or lined paper. The “Language” button sets the language of the letters and of the sheet, separately for each notebook."
+        },
+        "duration": {
+          "ru": "лист — 5–10 минут письма",
+          "sl": "list: 5–10 minut pisanja",
+          "en": "one sheet: 5–10 minutes of writing"
+        },
+        "tips": [
+          {
+            "ru": "Один лист — одна-две буквы: лучше меньше строк, но каждая дописана до конца.",
+            "sl": "Na enem listu naj bosta ena ali dve črki: raje manj vrstic, a vsaka napisana do konca.",
+            "en": "One or two letters per sheet: fewer rows are better, as long as each is finished."
+          },
+          {
+            "ru": "Если строка с опорой даётся легко, в следующий раз уменьшите опору: пунктир → точки → бледнеет → образец.",
+            "sl": "Če je vrstica s pomočjo lahka, naslednjič pomoč zmanjšajte: pike po celi črki → bledenje → samo vzorec.",
+            "en": "If a row with support is easy, use less next time: dotted → fading → sample only."
+          }
+        ],
+        "uiLocalized": true
       }
     },
     {

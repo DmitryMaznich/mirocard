@@ -1,10 +1,12 @@
 import { DEFAULT_STYLE, allElements, blockHeightCells, headerCells, ladderRows, pageOverflows, paperOf, sheetCells } from "./model";
 import { canWrite, wordLadderRows } from "./words";
+import { letterLang } from "./letterSet";
+import { tr } from "./ui";
 
 // «Мои тетради» for print_letters (docs/print-letters.md): the same
 // architecture as propis2's library, without its many options.
 //
-// A notebook: { id, title, format, pages: [{ id, paper, blocks: [...] }],
+// A notebook: { id, title, format, lang (letterSet.js), pages: [{ id, paper, blocks: [...] }],
 // createdAt, updatedAt }. A block: { id, letterId, color, size, rows }, a row:
 // { id, elements, line, guide, dots } (model.js; older ones carry `support`, read by rowStyle).
 //
@@ -35,9 +37,9 @@ export function blankPage(paper = "cell") {
   return { id: newId(), paper, blocks: [] };
 }
 
-export function newNotebook(title = "Новая тетрадь", format = "a4") {
+export function newNotebook(title = tr("newNotebook"), format = "a4", lang = "ru") {
   const now = Date.now();
-  return { id: newId(), title, format, pages: [blankPage()], createdAt: now, updatedAt: now };
+  return { id: newId(), title, format, lang, pages: [blankPage()], createdAt: now, updatedAt: now };
 }
 
 // A fresh copy (new ids all the way down) — «Копия», «Взять в мои».
@@ -190,7 +192,7 @@ export function lessonNotebook(letters, title, at = Date.now()) {
     cur.push(b);
   }
   pages.push({ id: newId(), paper: "cell", blocks: cur });
-  return reflowNotebook({ id: newId(), title, format: "a4", pages, createdAt: at, updatedAt: at });
+  return reflowNotebook({ id: newId(), title, format: "a4", lang: letterLang(letters[0]), pages, createdAt: at, updatedAt: at });
 }
 
 // Into this device's library and the account (the constructor merges both when it opens).
@@ -259,9 +261,10 @@ export function reflowNotebook(nb) {
 //    syllables and words made only of letters learnt so far (from lesson 4, when the first vowels
 //    come);
 //  - after each family a review on «линейка», where the skill leaves the grid.
-// `section` groups them on the «Мои тетради» screen.
+// `section` groups them on the «Мои тетради» screen (a key of ui.js `tr`). Russian letters only: the Slovenian and
+// English courses need their own letter order and words (docs/print-letters-languages.md).
 
-export const READY_SECTIONS = ["Подготовка руки", "Прямые линии", "Наклонные линии", "Овалы и полуовалы", "Задания"];
+export const READY_SECTIONS = ["secHand", "familyStraight", "familySlant", "familyOval", "secTasks"];
 
 let seq = 0;
 const rid = (p) => `ready-${p}-${++seq}`;
@@ -313,16 +316,16 @@ function packEven(blocks, paper) {
 // them (МАМА — 10, ФИЛИН and ФЛАГ — 13, ЖИРАФ — 14, ГУСЬ — 14/16), the rest everyday things.
 const LESSONS = [
   { n: 2, letters: ["Г", "Т", "Ч"], section: 1 },
-  { n: 3, letters: ["П", "Н"], section: 1, hint: "в букве П «спряталась» Г" },
+  { n: 3, letters: ["П", "Н"], section: 1, get hint() { return tr("hintP", { a: "Г", b: "П" }); } },
   { n: 4, letters: ["Е", "Ё", "Ш"], section: 1, syllables: ["ТЕ", "НЕ", "ПЕ", "ШЕ"], words: ["НЕТ"] },
-  { n: 5, letters: ["Л", "А"], section: 2, syllables: ["ЛА", "ТА", "НА", "ПА"], words: ["ПАПА", "ЛАПА"], hint: "Л — «домик», А — тот же домик с перекладиной" },
-  { n: 6, letters: ["И", "Й", "Д"], section: 2, syllables: ["ДА", "ДИ", "ЛИ", "НИ"], words: ["ЧАЙ", "ЛИПА"], hint: "Д получается из Л" },
-  { n: 7, letters: ["Ц", "Щ"], section: 2, syllables: ["ЦА", "ЩА", "ЩИ"], words: ["ПТИЦА"], hint: "хвостик — под строкой" },
+  { n: 5, letters: ["Л", "А"], section: 2, syllables: ["ЛА", "ТА", "НА", "ПА"], words: ["ПАПА", "ЛАПА"], get hint() { return tr("hintLA", { a: "Л", b: "А" }); } },
+  { n: 6, letters: ["И", "Й", "Д"], section: 2, syllables: ["ДА", "ДИ", "ЛИ", "НИ"], words: ["ЧАЙ", "ЛИПА"], get hint() { return tr("hintD", { a: "Л", b: "Д" }); } },
+  { n: 7, letters: ["Ц", "Щ"], section: 2, syllables: ["ЦА", "ЩА", "ЩИ"], words: ["ПТИЦА"], get hint() { return tr("hintTail"); } },
   { n: 8, letters: ["У", "Х"], section: 2, syllables: ["ТУ", "ДУ", "ХА", "ХИ"], words: ["УХА", "УЛИЦА"] },
   { n: 9, letters: ["К", "Ж"], section: 2, syllables: ["КА", "КУ", "ЖА", "ЖИ"], words: ["ЖУК", "КАША"], alternation: "УХКЖ" },
   { n: 10, letters: ["М"], section: 2, syllables: ["МА", "МУ", "МИ", "МЕ"], words: ["МАМА", "МУХА"] },
   { n: 11, letters: ["Ь", "Ъ", "Ы"], section: 3, syllables: ["МЫ", "ТЫ", "НЫ", "ДЫ"], words: ["МЫШКА", "ПЫЛЬ"] },
-  { n: 12, letters: ["Р", "Б"], section: 3, syllables: ["РА", "РУ", "БА", "БЫ"], words: ["РЫБА", "РУКА"], hint: "у Б верхняя черта — последней" },
+  { n: 12, letters: ["Р", "Б"], section: 3, syllables: ["РА", "РУ", "БА", "БЫ"], words: ["РЫБА", "РУКА"], get hint() { return tr("hintB", { a: "Б" }); } },
   { n: 13, letters: ["Ф", "Я"], section: 3, syllables: ["ФА", "ЛЯ", "МЯ", "ТЯ"], words: ["ФИЛИН", "ФЛАГ"] },
   { n: 14, letters: ["В", "З"], section: 3, syllables: ["ВА", "ВЕ", "ЗА", "ЗИ"], words: ["ВАЗА", "ЖИРАФ"] },
   { n: 15, letters: ["О", "Ю"], section: 3, syllables: ["ЛО", "НО", "МО", "ЛЮ"], words: ["ЮЛА", "ДОМ"] },
@@ -330,9 +333,9 @@ const LESSONS = [
 ];
 
 const FAMILY_REVIEW = [
-  { id: "review-straight", section: 1, title: "Повторяем прямые линии", letters: ["Г", "Т", "Ч", "П", "Н", "Е", "Ё", "Ш"] },
-  { id: "review-slant", section: 2, title: "Повторяем наклонные линии", letters: ["Л", "А", "И", "Й", "Д", "Ц", "Щ", "У", "Х", "К", "Ж", "М"] },
-  { id: "review-oval", section: 3, title: "Повторяем овалы", letters: ["Ь", "Ъ", "Ы", "Р", "Б", "Ф", "Я", "В", "З", "О", "Ю", "С", "Э"] },
+  { id: "review-straight", section: 1, get title() { return tr("reviewStraight"); }, letters: ["Г", "Т", "Ч", "П", "Н", "Е", "Ё", "Ш"] },
+  { id: "review-slant", section: 2, get title() { return tr("reviewSlant"); }, letters: ["Л", "А", "И", "Й", "Д", "Ц", "Щ", "У", "Х", "К", "Ж", "М"] },
+  { id: "review-oval", section: 3, get title() { return tr("reviewOval"); }, letters: ["Ь", "Ъ", "Ы", "Р", "Б", "Ф", "Я", "В", "З", "О", "Ю", "С", "Э"] },
 ];
 
 // «Спрятанные буквы» (owner, 2026-11-05: a short set of sheets, not a long notebook): a new letter is
@@ -352,14 +355,14 @@ export function readyNotebooks(byId) {
   const L = (id) => byId[id];
   const have = (...ids) => ids.every((id) => L(id));
   const out = [];
-  const nb = (id, section, title, description, pages) => ({ id: `ready:${id}`, ready: true, section: READY_SECTIONS[section], title, description, format: "a4", pages, createdAt: 0, updatedAt: 0 });
+  const nb = (id, section, title, description, pages) => ({ id: `ready:${id}`, ready: true, section: READY_SECTIONS[section], title, description, format: "a4", lang: "ru", pages, createdAt: 0, updatedAt: 0 });
   const color = (i) => PALETTE[i % PALETTE.length];
 
   // Подготовка руки: the elements on their own, large — each a stroke of a letter (the plate shows
   // the letter it ends up in): stick and bar (Г), the two slants (Л), half-oval (С), oval (О).
   if (have("Г", "Л", "С", "О")) {
     const el = (letter, elementRows, c) => ({ id: rid("b"), letterId: letter.id, color: c, size: 2, rows: rowsOf(elementRows) });
-    out.push(nb("hand", 0, "Подготовка руки: палочки, наклонные, овалы", "Элементы букв по одному, крупно, в клетке 1 см: палочка сверху вниз и черта слева направо (из них Г), наклонные вверх и вниз (из них Л), полуовал (С) и овал (О) — сверху, против часовой стрелки.", [
+    out.push(nb("hand", 0, tr("readyHand"), tr("readyHandText", { a: "Г", b: "Л", c: "С", d: "О" }), [
       page([
         el(L("Г"), [{ elements: [0], ...DEFAULT_STYLE }, { elements: [0], ...FADING }, { elements: [1], ...DEFAULT_STYLE }, { elements: [1], ...FADING }, { elements: [0, 1], ...DEFAULT_STYLE }], "#8b93a1"),
         el(L("Л"), [{ elements: [0], ...DEFAULT_STYLE }, { elements: [1], ...DEFAULT_STYLE }, { elements: [0, 1], ...FADING }], color(1)),
@@ -396,15 +399,21 @@ export function readyNotebooks(byId) {
     const words = (lesson.words ?? []).filter((w) => canWrite(w, byId));
     for (const [k, w] of words.entries()) review.push(wordBlock([w], color(li + 3 + k)));
     pages.push(...pack(review, "cell"));
+    const reviewed = [
+      tr("lessonBySample"),
+      alt ? tr("lessonAlt", { letters: [...alt].join(" ") }) : null,
+      syl.length ? tr("lessonSyl", { list: syl.join(" ") }) : null,
+      words.length ? tr(words.length > 1 ? "lessonWords" : "lessonWord", { list: words.join(", ") }) : null,
+    ].filter(Boolean).join(", ");
     const what = [
-      `Новые буквы ${lesson.letters.join(" ")} — лесенкой, каждая на своей странице, в клетке 1 см.`,
-      lesson.hint ? `Подсказка: ${lesson.hint}.` : "",
-      `Повторение на клетке: буквы по образцу${alt ? `, чередование ${[...alt].join(" ")}` : ""}${syl.length ? `, слоги ${syl.join(" ")}` : ""}${words.length ? `, ${words.length > 1 ? "слова" : "слово"} ${words.join(", ")}` : ""}.`,
+      tr("lessonNew", { letters: lesson.letters.join(" ") }),
+      lesson.hint ? tr("lessonHint", { hint: lesson.hint }) : null,
+      tr("lessonReview", { what: reviewed }),
     ].filter(Boolean).join(" ");
-    out.push(nb(`lesson-${lesson.n}`, lesson.section, `Занятие ${lesson.n}: ${lesson.letters.join(" ")}`, what, pages));
+    out.push(nb(`lesson-${lesson.n}`, lesson.section, tr("lesson", { n: lesson.n, letters: lesson.letters.join(" ") }), what, pages));
     const fam = FAMILY_REVIEW.find((f) => f.section === lesson.section && lesson.n === Math.max(...LESSONS.filter((x) => x.section === f.section).map((x) => x.n)));
     if (fam && have(...fam.letters)) {
-      out.push(nb(fam.id, fam.section, fam.title, `Все буквы группы на линейке: один образец и строка самостоятельно. Проверка, что буквы усвоены и пишутся без клетки — по строке и до пунктира.`,
+      out.push(nb(fam.id, fam.section, fam.title, tr("reviewText"),
         packEven(fam.letters.map((id, k) => reviewBlock(L(id), color(k))), "line")));
     }
   });
@@ -420,7 +429,7 @@ export function readyNotebooks(byId) {
         { elements: allElements(to), ...DEFAULT_STYLE },
       ]) });
     });
-    out.push(nb("hidden-letters", 4, "Спрятанные буквы", `Новая буква — знакомая плюс один штрих: ${pairs.map((p) => `${p.from} → ${p.to}`).join(", ")}. Сначала знакомая буква, потом новая без этого штриха — ребёнок дописывает его (с точкой начала, затем без), потом пишет новую букву целиком.`,
+    out.push(nb("hidden-letters", 4, tr("hiddenLetters"), tr("hiddenText", { pairs: pairs.map((p) => `${p.from} → ${p.to}`).join(", ") }),
       pack(blocks, "cell")));
   }
   return out;

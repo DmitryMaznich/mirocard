@@ -1,3 +1,4 @@
+import { ALPHABETS } from "./letterSet";
 import { TILE, copyPitch, letterW, rowCells } from "./model";
 
 // Syllable and word blocks (owner, 2026-11-03: «блок — это то, что пишем»; mockup
@@ -12,8 +13,7 @@ import { TILE, copyPitch, letterW, rowCells } from "./model";
 // Geometry, as in Ilyukhina's workbook: every letter of a word stands in its own letter-cell (the
 // copy pitch, 2 of our cells at the normal size), and one clean letter-cell separates the words.
 
-export const VOWELS = new Set([..."АЕЁИОУЫЭЮЯ"]);
-export const ALPHABET = [..."АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"];
+export const VOWELS = new Set([..."АЕЁИОУЫЭЮЯ", ..."AEIOU"]);
 
 // The look of a new word row: dotted contours to the end, start dots on the sample only (dots on
 // every letter of every copy turn a row of words into green noise).
@@ -95,12 +95,12 @@ export function wordLadderRows(words) {
 }
 
 // ---- what to offer --------------------------------------------------------
-// Syllables: a consonant and a vowel, from the drawn letters, without spellings Russian doesn't
+// Syllables (Russian, Slovenian; the picker has no such tab for English): a consonant and a vowel, from the drawn letters, without spellings Russian doesn't
 // use (ШЫ, ГЯ …).
 const NO_AFTER = { Ш: "ЫЯЮ", Ж: "ЫЯЮ", Ч: "ЫЯЮ", Щ: "ЫЯЮ", Ц: "ЯЮЁ", Г: "ЫЯЮЁ", К: "ЫЯЮЁ", Х: "ЫЯЮЁ" };
 const NOT_CONSONANT = new Set([..."ЬЪЙ"]);
-export function syllableSuggestions(byId) {
-  const have = ALPHABET.filter((ch) => byId[ch]);
+export function syllableSuggestions(byId, lang = "ru") {
+  const have = ALPHABETS[lang].filter((ch) => byId[ch]);
   const vowels = have.filter((ch) => VOWELS.has(ch));
   const consonants = have.filter((ch) => !VOWELS.has(ch) && !NOT_CONSONANT.has(ch));
   const out = [];
@@ -110,13 +110,23 @@ export function syllableSuggestions(byId) {
 
 // Short everyday words for 4–6-year-olds; only those made of drawn letters are offered, so the list
 // grows by itself as letters are added.
-const WORDS = [
+const WORDS = { ru: [
   "НЕТ", "ТИП", "ШИП", "ТИШЕ", "ТЕНИ",
   "МАМА", "ПАПА", "БАБА", "ДОМ", "КОТ", "СОК", "НОС", "РОТ", "ЛУК", "СУП", "ЛЕС", "ДЫМ", "ДУБ", "МАК",
   "РАК", "СОМ", "МЯЧ", "ШАР", "ШУМ", "ЖУК", "ЁЖ", "ДА", "ОН", "ОНА", "МЫ", "ВЫ", "ТЫ", "КИТ", "ПОЛ",
   "ЛИСА", "РЫБА", "ЗИМА", "ВОДА", "НОГА", "РУКА", "КАША", "ЛУНА", "САНИ", "ОСА", "УХО", "ИВА", "ПИЛА",
   "ВАТА", "НОТЫ", "ПЕНА", "ТИНА", "МИНА", "ШИНА", "ТАНК", "ПАУК", "СЫР", "ЧАЙ", "ЛЕВ", "ВОЛК", "ЗАЯЦ",
-];
-export function wordSuggestions(byId) {
-  return WORDS.filter((w) => canWrite(w, byId));
+], sl: [
+  "MAMA", "ATA", "OČE", "BABICA", "DOM", "HIŠA", "MIZA", "PES", "MAČEK", "MUCA", "MIŠ", "RIBA", "KRAVA", "KOZA", "KONJ",
+  "LEV", "ŽABA", "ČRV", "OSA", "RAK", "NOS", "OKO", "ZOB", "ROKA", "NOGA", "VODA", "SOK", "ČAJ", "MLEKO", "KRUH", "SIR",
+  "MED", "JUHA", "RIŽ", "SOL", "ŽOGA", "KAPA", "ŠAL", "AVTO", "VLAK", "KOLO", "LUNA", "SONCE", "SNEG", "DEŽ", "ZIMA", "ROŽA",
+  "LIST", "GOZD", "NOŽ", "URA", "DA", "NE", "JAZ", "TI", "ON", "ONA", "MI", "VI",
+], en: [
+  "MOM", "MUM", "DAD", "CAT", "DOG", "PIG", "COW", "HEN", "FOX", "BEE", "BUG", "FISH", "BIRD", "DUCK", "FROG", "LION", "SUN",
+  "MOON", "STAR", "TREE", "RAIN", "SNOW", "BUS", "CAR", "VAN", "BIKE", "HAT", "SOCK", "BAG", "BED", "BOX", "CUP", "PEN",
+  "MAP", "KEY", "BOOK", "BALL", "EGG", "MILK", "JAM", "CAKE", "ICE", "EYE", "EAR", "LEG", "HAND", "ZOO", "ZIP", "SIX", "TEN",
+  "YES", "NO", "ME", "YOU", "GO", "UP", "IN", "ON", "WE", "QUEEN",
+] };
+export function wordSuggestions(byId, lang = "ru") {
+  return WORDS[lang].filter((w) => canWrite(w, byId));
 }

@@ -5,6 +5,7 @@ import LetterGlyph from "./LetterGlyph";
 import { GAP, letterCells, blockCells, blockHeightCells, drawnSize, headerCells, paperGap, paperOf, sheetSizeMm } from "./model";
 import { FINE_MM } from "./Ruling";
 import { MIRONIUM_HEAD } from "./brand";
+import { sheetText } from "./ui";
 
 const mm = (cells) => `${cells * FINE_MM}mm`;
 const HEAD_GLYPH_MM = 5.6;     // the header plates' white letters (the page's letters are 10mm)
@@ -15,7 +16,7 @@ const HEAD_INK_MM = 0.8;       // a glyph's ink past its box: the stroke's own w
 // margin (@page). The same component draws the page on the canvas, inside a
 // thumbnail (scaled) and in the print run, so the three never disagree.
 // `nameLine`: the «Имя ____ Дата ____» lines of the header (the notebook's toolbar option).
-export default function Sheet({ page, format, byId, className = "", style, selectedBlockId = null, selectedRowId = null, onSelectBlock, onSelectRow, nameLine = true, pageNo = null, brand = false }) {
+export default function Sheet({ page, lang = "ru", format, byId, className = "", style, selectedBlockId = null, selectedRowId = null, onSelectBlock, onSelectRow, nameLine = true, pageNo = null, brand = false }) {
   const { w, h } = sheetSizeMm(format);
   // On paper, 1mm less than the exact printable height: an exact fit can
   // round over and push a blank sheet out after every page.
@@ -53,7 +54,7 @@ export default function Sheet({ page, format, byId, className = "", style, selec
       )}
       {page.blocks.length > 0 && (
         <div className="pl-sheet-head-at" style={{ position: "absolute", top: mm(GAP), left: mm(GAP), width: mm(blockCells(format)) }}>
-          <SheetHeader page={page} byId={byId} nameLine={nameLine} format={format} />
+          <SheetHeader lang={lang} page={page} byId={byId} nameLine={nameLine} format={format} />
         </div>
       )}
       {page.blocks.map((b, i) => {
@@ -128,7 +129,7 @@ function SheetGrid({ paper, w, h }) {
 // On the right: «Пишем» and the page's letters and words, drawn with the same strokes as in the
 // blocks, not typed in a font.
 // Syllables and words are listed after the letters, the heading becomes «Пишем».
-function SheetHeader({ page, byId, nameLine, format }) {
+function SheetHeader({ lang, page, byId, nameLine, format }) {
   // «Пишем» as a table of contents of the sheet (owner, 2026-11-06: «непропорциональна маленькая…
   // запятая посредине строки выглядит плохо… сделай органичным и современным»): a small caps kicker,
   // then each letter / syllable / word of the page on a mini plate in its block's colour — the block
@@ -170,13 +171,13 @@ function SheetHeader({ page, byId, nameLine, format }) {
   return (
     <div className={`pl-sheet-head${lettersOnly ? " pl-sheet-head--a5" : ""}`}>
       {nameLine && <>
-        <span>Имя</span><span className="pl-sheet-head-line pl-sheet-head-line--name" />
-        <span>Дата</span><span className="pl-sheet-head-line pl-sheet-head-line--date" />
+        <span>{sheetText(lang, "sheetName")}</span><span className="pl-sheet-head-line pl-sheet-head-line--name" />
+        <span>{sheetText(lang, "sheetDate")}</span><span className="pl-sheet-head-line pl-sheet-head-line--date" />
       </>}
       <span className="pl-sheet-head-fill" />
       {items.length > 0 && (
         <span className="pl-sheet-head-title">
-          <span className="pl-sheet-head-kicker">ПИШЕМ</span>
+          <span className="pl-sheet-head-kicker">{sheetText(lang, "sheetWrite")}</span>
           {more > 0 && <span className="pl-sheet-head-more">+{more}</span>}
           <span className="pl-sheet-head-plates">
             {shown.map((it) => (

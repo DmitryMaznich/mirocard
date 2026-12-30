@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { letterCells } from "./model";
+import { tr } from "./ui";
 
 // Print palette, chosen to read the same on a colour and a black-and-white
 // printer: the sample in dark navy (prints near-black), the tracing guide in
@@ -412,7 +413,7 @@ export default function LetterGlyph({
       style={{ display: "block", flexShrink: 0, width: `${wMm}mm`, height: `${heightMm}mm`, opacity, cursor: canPlay ? "pointer" : undefined, overflow: "visible" }}
       onClick={canPlay && !playing ? play : undefined}
       role={canPlay ? "button" : "img"}
-      aria-label={label ? `Буква ${label}` : undefined}
+      aria-label={label ? tr("letter", { letter: label }) : undefined}
     >
 
       {strokes.map((s, i) => (

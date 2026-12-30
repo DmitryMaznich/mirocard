@@ -60,7 +60,7 @@ describe("print_letters row tasks", () => {
 
   it("«Спрятанные буквы»: a short set of sheets, the missing stroke is the one the new letter adds", () => {
     const nb = readyNotebooks(byId).find((r) => r.id === "ready:hidden-letters");
-    expect(nb.section).toBe("Задания");
+    expect(nb.section).toBe("secTasks");
     expect(nb.pages.length).toBeLessThanOrEqual(3);
     for (const p of HIDDEN_PAIRS) {
       const from = byId[p.from].strokes.map((s) => s.d.replace(/\s+/g, " "));

@@ -4,6 +4,7 @@ import {
 } from "./traceEngine";
 import { Grid } from "./board";
 import { boardBox, glyphWidth, useTone } from "./boardGeometry";
+import { tr } from "../ui";
 
 // «Пишу на экране» (mode screen_write): one copy of one letter per task, written with a finger.
 // Three levels (owner, 2026-11-03): «Смотрю» (watch) — the letter writes itself; «Обвожу» (trace)
@@ -84,7 +85,7 @@ function PlayIcon() {
 function SampleCard({ card, geo, onShow, disabled, copy, copies, done }) {
   const w = glyphWidth(card);
   return (
-    <button type="button" className="plw-sample" onClick={onShow} disabled={disabled} aria-label={`Образец: буква ${card.label ?? card.id}. Нажми — покажу, как писать`}>
+    <button type="button" className="plw-sample" onClick={onShow} disabled={disabled} aria-label={tr("sampleTap", { letter: card.label ?? card.id })}>
       <svg viewBox={`-14 -24 ${w + 28} 156`} className="plw-sample-glyph" aria-hidden="true">
         {geo.map((g, i) => <path key={i} d={polyD(g.pts)} className="plw-sample-line" />)}
       </svg>
@@ -397,20 +398,20 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
       <SampleCard card={card} geo={geo} onShow={(e) => { e.stopPropagation(); showLetter(); }} disabled={!!demo || (done && level !== "watch")} copy={task.copy ?? 0} copies={task.copies ?? 1} done={done} />
       <nav className="plw-nav">
         {task.prevLabel ? (
-          <button type="button" className="plw-nav-btn" onClick={(e) => { e.stopPropagation(); onPrevious?.(); }} aria-label={`Назад, к букве ${task.prevLabel}`}>
+          <button type="button" className="plw-nav-btn" onClick={(e) => { e.stopPropagation(); onPrevious?.(); }} aria-label={tr("prevLetter", { letter: task.prevLabel })}>
             <span className="plw-nav-arrow">‹</span><span className="plw-nav-letter">{task.prevLabel}</span>
           </button>
         ) : <span className="plw-nav-gap" />}
         {level !== "watch" ? (
-          <button type="button" className="plw-nav-btn plw-nav-btn--quiet" onClick={(e) => { e.stopPropagation(); restart(); }} disabled={done} aria-label="Написать заново">↺</button>
+          <button type="button" className="plw-nav-btn plw-nav-btn--quiet" onClick={(e) => { e.stopPropagation(); restart(); }} disabled={done} aria-label={tr("writeAgain")}>↺</button>
         ) : <span className="plw-nav-gap" />}
         {/* the letter on «›» only when it is a new one; another copy of the same — just the arrow */}
         {task.nextLabel && task.nextLabel !== (card.label ?? card.id) ? (
-          <button type="button" className={`plw-nav-btn${level === "watch" && done ? " is-ready" : ""}`} onClick={(e) => onAdvance?.(e)} aria-label={`Дальше, к букве ${task.nextLabel}`}>
+          <button type="button" className={`plw-nav-btn${level === "watch" && done ? " is-ready" : ""}`} onClick={(e) => onAdvance?.(e)} aria-label={tr("nextLetter", { letter: task.nextLabel })}>
             <span className="plw-nav-letter">{task.nextLabel}</span><span className="plw-nav-arrow">›</span>
           </button>
         ) : (
-          <button type="button" className={`plw-nav-btn${level === "watch" && done ? " is-ready" : ""}`} onClick={(e) => onAdvance?.(e)} aria-label="Дальше">
+          <button type="button" className={`plw-nav-btn${level === "watch" && done ? " is-ready" : ""}`} onClick={(e) => onAdvance?.(e)} aria-label={tr("next")}>
             <span className="plw-nav-arrow">›</span>
           </button>
         )}

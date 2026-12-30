@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { bookletBlocked, bookletPageCount } from "./booklet";
 import { loadOpts } from "./pdfOptions";
+import { tr } from "./ui";
 
 
 
@@ -16,39 +17,39 @@ export default function PdfDialog({ notebook, onSave, onCancel }) {
   const a5 = (notebook.format ?? "a4") === "a5";
   const set = (patch) => setOpts((o) => ({ ...o, ...patch }));
   return (
-    <div className="pl2-modal no-print" role="dialog" aria-modal="true" aria-label="Тетрадь в PDF">
+    <div className="pl2-modal no-print" role="dialog" aria-modal="true" aria-label={tr("pdfTitle")}>
       <div className="pl2-modal-card pl2-print-card">
-        <h2 className="pl2-modal-title">Тетрадь в PDF</h2>
-        <p className="pl2-print-sub">«{notebook.title?.trim() || "Тетрадь"}» · {pages} стр. · {a5 ? "А5" : "А4"}</p>
+        <h2 className="pl2-modal-title">{tr("pdfTitle")}</h2>
+        <p className="pl2-print-sub">{notebook.title?.trim() || tr("notebook")} · {tr("pages", { n: pages })} · {a5 ? "A5" : "A4"}</p>
         <div className="pl2-print-opt">
-          <div className="pl2-print-opt-label">Обложка</div>
-          <div className="pl2-chips" role="radiogroup" aria-label="Обложка">
-            <button type="button" role="radio" aria-checked={!opts.cover} className={`pl2-chip${!opts.cover ? " is-on" : ""}`} onClick={() => set({ cover: false })}>Без обложки</button>
-            <button type="button" role="radio" aria-checked={opts.cover} className={`pl2-chip${opts.cover ? " is-on" : ""}`} onClick={() => set({ cover: true })}>С обложкой</button>
+          <div className="pl2-print-opt-label">{tr("cover")}</div>
+          <div className="pl2-chips" role="radiogroup" aria-label={tr("cover")}>
+            <button type="button" role="radio" aria-checked={!opts.cover} className={`pl2-chip${!opts.cover ? " is-on" : ""}`} onClick={() => set({ cover: false })}>{tr("noCover")}</button>
+            <button type="button" role="radio" aria-checked={opts.cover} className={`pl2-chip${opts.cover ? " is-on" : ""}`} onClick={() => set({ cover: true })}>{tr("withCover")}</button>
           </div>
         </div>
         {opts.cover && <p className="pl2-print-note">{a5
-          ? "Обложка на первом листе справа (слева — пустой оборот), следом пустой лист — её изнанка. На обложке — буквы и слова тетради, её название и строка для имени."
-          : "Обложка — первым листом, следом пустой — её оборот при двусторонней печати. На обложке — буквы и слова тетради, её название и строка для имени."}</p>}
+          ? tr("coverA5")
+          : tr("coverA4")}</p>}
         <div className="pl2-print-opt">
-          <div className="pl2-print-opt-label">Как печатать</div>
-          <div className="pl2-chips" role="radiogroup" aria-label="Как печатать">
-            <button type="button" role="radio" aria-checked={!booklet} className={`pl2-chip${!booklet ? " is-on" : ""}`} onClick={() => set({ booklet: false })}>По порядку</button>
-            <button type="button" role="radio" aria-checked={booklet} disabled={Boolean(why)} className={`pl2-chip${booklet ? " is-on" : ""}`} onClick={() => set({ booklet: true })}>Тетрадью</button>
+          <div className="pl2-print-opt-label">{tr("howToPrint")}</div>
+          <div className="pl2-chips" role="radiogroup" aria-label={tr("howToPrint")}>
+            <button type="button" role="radio" aria-checked={!booklet} className={`pl2-chip${!booklet ? " is-on" : ""}`} onClick={() => set({ booklet: false })}>{tr("inOrder")}</button>
+            <button type="button" role="radio" aria-checked={booklet} disabled={Boolean(why)} className={`pl2-chip${booklet ? " is-on" : ""}`} onClick={() => set({ booklet: true })}>{tr("asBooklet")}</button>
           </div>
         </div>
         <p className="pl2-print-note">{why && opts.booklet ? why : booklet
-          ? `Листы разложены для тетради: каждый лист А4 печатается с двух сторон (переворот по короткому краю), стопка складывается пополам и скрепляется по сгибу.${padded ? ` В конце ${padded === 1 ? "добавится 1 пустая страница" : `добавятся ${padded} пустые страницы`} с той же бумагой.` : ""}`
-          : a5 ? "Страницы идут подряд, по две на листе А4: лист разрезают пополам." : `Страницы идут подряд, по одной на листе А4.${why ? ` ${why}` : ""}`}</p>
+          ? `${tr("bookletText")}${padded ? ` ${tr("padded", { count: padded })}` : ""}`
+          : a5 ? tr("orderA5") : `${tr("orderA4")}${why ? ` ${why}` : ""}`}</p>
         <label className="pl2-print-switch">
           <input type="checkbox" checked={opts.numbers} onChange={(e) => set({ numbers: e.target.checked })} />
           <span className="pl2-print-sw" aria-hidden="true" />
-          Номера страниц
+          {tr("pageNumbers")}
         </label>
-        <p className="pl2-print-note pl2-print-note--sw">Внизу страницы, у внешнего края. Обложка без номера.</p>
+        <p className="pl2-print-note pl2-print-note--sw">{tr("pageNumbersNote")}</p>
         <div className="pl2-modal-actions">
-          <button type="button" className="pl2-modal-btn pl2-modal-btn--primary" onClick={() => onSave({ ...opts, booklet })}>Сохранить PDF</button>
-          <button type="button" className="pl2-modal-btn" onClick={onCancel}>Отмена</button>
+          <button type="button" className="pl2-modal-btn pl2-modal-btn--primary" onClick={() => onSave({ ...opts, booklet })}>{tr("savePdfDo")}</button>
+          <button type="button" className="pl2-modal-btn" onClick={onCancel}>{tr("cancel")}</button>
         </div>
       </div>
     </div>

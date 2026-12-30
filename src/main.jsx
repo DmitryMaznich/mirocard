@@ -6,6 +6,8 @@ import * as ReactDOM from "react-dom";
 import * as jsxRuntime from "react/jsx-runtime";
 import "./styles.css";
 import App from "./App";
+import * as uiLanguage from "./shared/i18n/uiLanguage.js";
+import * as useUiTranslation from "./shared/i18n/useUiTranslation.js";
 import { TimerProvider } from "./features/timer/TimerContext";
 import { LessonPlanProvider } from "./features/lessonPlan/LessonPlanContext";
 import {
@@ -15,7 +17,8 @@ import {
   PRINT_STYLE,
 } from "./features/session/symmetryDrawPrintHtml.js";
 
-window.__Mirocard = { React, ReactDOM, jsxRuntime };
+// what the renderers in the deck ZIPs take from the app (vite.config.renderer.mjs)
+window.__Mirocard = { React, ReactDOM, jsxRuntime, uiLanguage, useUiTranslation };
 if (import.meta.env.DEV) {
   const { useAppStore } = await import("./core/store.js");
   const { getDb, topics } = await import("./core/db.js");

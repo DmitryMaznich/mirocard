@@ -2,6 +2,8 @@
 // src/handwriting/booklet.js, copied for this topic: the A5 pages two to a side of an A4
 // landscape sheet, printed on both sides (flip on the short edge), folded and stapled on the fold;
 // padded to a multiple of 4. Each sheet: `front` and `back` = [left, right] 0-based page indices.
+import { tr } from "./ui";
+
 export const BOOKLET_MAX_PAGES = 24;
 export const bookletPageCount = (count) => Math.max(4, Math.ceil(Math.max(0, count) / 4) * 4);
 export function bookletSheets(count) {
@@ -10,8 +12,8 @@ export function bookletSheets(count) {
 }
 
 export function bookletBlocked(notebook) {
-  if ((notebook.format ?? "a4") !== "a5") return "Тетрадью — только формат А5: две страницы на листе А4.";
-  if (notebook.pages.length > BOOKLET_MAX_PAGES) return `Тетрадью — до ${BOOKLET_MAX_PAGES} страниц: толще тетрадь плохо складывается и скрепляется. Разделите её на две.`;
+  if ((notebook.format ?? "a4") !== "a5") return tr("bookletOnlyA5");
+  if (notebook.pages.length > BOOKLET_MAX_PAGES) return tr("bookletMax", { n: BOOKLET_MAX_PAGES });
   return null;
 }
 

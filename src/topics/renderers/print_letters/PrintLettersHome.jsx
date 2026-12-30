@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BackArrowIcon } from "@/shared/components/ArrowIcons";
+import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import ConstructorView from "./ConstructorView";
 import PrintPages from "./PrintPages";
 import usePdfExport from "./usePdfExport";
@@ -8,8 +9,9 @@ import {
   putNotebook, READY_SECTIONS, readyNotebooks, reflowNotebook, removeNotebook, saveDraft, saveLocal, sortedNotebooks,
 } from "./library";
 import { IconAddPage, IconDuplicate, IconEditPage, IconNotebook, IconPdf, IconTrash } from "./icons";
+import { tr, uiLocale } from "./ui";
+import { NOTEBOOK_LANGS, langForUi, letterLang, lettersFor, notebookLang } from "./letterSet";
 
-const MONTHS = ["янв.", "февр.", "марта", "апр.", "мая", "июня", "июля", "авг.", "сент.", "окт.", "нояб.", "дек."];
 const UNDO_DEPTH = 200;
 const UNDO_TYPING_MS = 1000;
 
@@ -19,12 +21,12 @@ function dateLabel(ts) {
   const today = new Date();
   const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((day(today) - day(d)) / 86400000);
-  if (diff === 0) return "сегодня";
-  if (diff === 1) return "вчера";
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  if (diff === 0) return tr("today");
+  if (diff === 1) return tr("yesterday");
+  return d.toLocaleDateString(uiLocale(), { day: "numeric", month: "short" });
 }
 
-const metaLine = (nb) => `${nb.pages.length} стр. · ${(nb.format ?? "a4") === "a5" ? "А5" : "А4"}`;
+const metaLine = (nb) => [tr("pages", { n: nb.pages.length }), (nb.format ?? "a4") === "a5" ? "A5" : "A4", ...(nb.ready ? [] : [notebookLang(nb).toUpperCase()])].join(" · ");
 
 // A library tool: propis2's own (Propis2Library's Tool — an icon over its caption).
 function Tool({ label, caption, tone = "", onClick, children }) {
@@ -44,17 +46,18 @@ function Tool({ label, caption, tone = "", onClick, children }) {
 export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, makePdf }) {
   const letters = useMemo(() => task?.letters ?? [], [task]);
   const byId = useMemo(() => Object.fromEntries(letters.map((l) => [l.id, l])), [letters]);
-  const families = useMemo(() => {
+  const { language } = useUiTranslation(); // the whole topic is drawn again when the app's language changes
+  const familiesOf = useMemo(() => Object.fromEntries(NOTEBOOK_LANGS.map((lang) => {
     const map = new Map();
     for (const l of letters) {
-      if (l.lang) continue; // the constructor offers Russian letters only yet (latinLetters.js)
+      if (letterLang(l) !== lang) continue;
       const famId = l.family ?? "other";
       if (!map.has(famId)) map.set(famId, []);
       map.get(famId).push(l);
     }
-    return Array.from(map.entries());
-  }, [letters]);
-  const ready = useMemo(() => readyNotebooks(byId), [byId]);
+    return [lang, Array.from(map.entries())];
+  })), [letters]);
+  const ready = useMemo(() => readyNotebooks(byId), [byId, language]);
 
   const [lib, setLibState] = useState(loadLocal);
   const libRef = useRef(lib);
@@ -143,7 +146,7 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
   const redo = () => setSession((s) => (s && s.future.length ? { ...s, nb: s.future[0], past: [...s.past, s.nb], future: s.future.slice(1) } : s));
   function save() {
     if (!session) return null;
-    const nb = { ...session.nb, title: session.nb.title.trim() || "Без названия", updatedAt: Date.now() };
+    const nb = { ...session.nb, title: session.nb.title.trim() || tr("untitled"), updatedAt: Date.now() };
     const next = putNotebook(libRef.current, nb);
     setLib(next);
     push(nb.id, next);
@@ -156,13 +159,13 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
     else close();
   }
   function copy(nb) {
-    const cp = copyNotebook(nb, `${nb.title} (копия)`);
+    const cp = copyNotebook(nb, tr("copyTitle", { title: nb.title }));
     const next = putNotebook(libRef.current, cp);
     setLib(next);
     push(cp.id, next);
   }
   function remove(nb) {
-    if (!window.confirm(`Удалить тетрадь «${nb.title}»?`)) return;
+    if (!window.confirm(tr("deleteConfirm", { title: nb.title }))) return;
     const next = removeNotebook(libRef.current, nb.id);
     setLib(next);
     push(nb.id, next);
@@ -186,8 +189,8 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
           key={session.nb.id}
           notebook={session.nb}
           onChange={change}
-          byId={byId}
-          families={families}
+          byId={lettersFor(byId, notebookLang(session.nb))}
+          families={familiesOf[notebookLang(session.nb)]}
           dirty={dirty}
           onSave={save}
           onBack={back}
@@ -202,11 +205,11 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
         {leaveAsk && (
           <div className="pl-modal no-print" role="presentation">
             <div className="pl-dialog" role="dialog" aria-modal="true" aria-labelledby="pl-leave-title">
-              <h2 id="pl-leave-title">Сохранить тетрадь «{session.nb.title.trim() || "Без названия"}»?</h2>
-              <p>Есть несохранённые правки. Без сохранения они не попадут в «Мои тетради».</p>
-              <button type="button" className="pl-dialog-primary" onClick={() => { save(); close(); }}>Сохранить</button>
-              <button type="button" className="pl-dialog-danger" onClick={close}>Не сохранять</button>
-              <button type="button" className="pl-dialog-plain" onClick={() => setLeaveAsk(false)}>Отмена — вернуться к тетради</button>
+              <h2 id="pl-leave-title">{tr("saveAsk", { title: session.nb.title.trim() || tr("untitled") })}</h2>
+              <p>{tr("leaveText")}</p>
+              <button type="button" className="pl-dialog-primary" onClick={() => { save(); close(); }}>{tr("save")}</button>
+              <button type="button" className="pl-dialog-danger" onClick={close}>{tr("dontSave")}</button>
+              <button type="button" className="pl-dialog-plain" onClick={() => setLeaveAsk(false)}>{tr("leaveCancel")}</button>
             </div>
           </div>
         )}
@@ -220,27 +223,27 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
   return (
     <div className="screen plb-home plb-lib pl-lib2" data-testid="print-letters-library">
       <div className="screen-header no-print">
-        {leave && <button className="back-btn" onClick={leave} aria-label="Назад"><BackArrowIcon /></button>}
-        <h1 className="screen-title">Печатные буквы</h1>
+        {leave && <button className="back-btn" onClick={leave} aria-label={tr("back")}><BackArrowIcon /></button>}
+        <h1 className="screen-title">{tr("title")}</h1>
       </div>
       <div className="plb-body no-print">
         {draft && (
           <div className="pl2-banner" role="status">
-            <span className="pl2-banner-text">Не сохранена тетрадь «{draft.nb.title.trim() || "Без названия"}»</span>
+            <span className="pl2-banner-text">{tr("unsaved", { title: draft.nb.title.trim() || tr("untitled") })}</span>
             <span className="pl2-banner-actions">
-              <button type="button" aria-label="Продолжить несохранённую тетрадь" onClick={resumeDraft}>Продолжить</button>
-              <button type="button" aria-label="Удалить несохранённую тетрадь" onClick={dropDraft}>Удалить</button>
+              <button type="button" aria-label={tr("resumeDraft")} onClick={resumeDraft}>{tr("continue")}</button>
+              <button type="button" aria-label={tr("dropDraft")} onClick={dropDraft}>{tr("delete")}</button>
             </span>
           </div>
         )}
         <div className="pl2-nb-start">
-          <button type="button" className="pl2-tile pl2-tile--primary pl2-tile--wide" aria-label="Новая тетрадь" onClick={() => open(newNotebook(), true)}>
+          <button type="button" className="pl2-tile pl2-tile--primary pl2-tile--wide" aria-label={tr("newNotebook")} onClick={() => open(newNotebook(tr("newNotebook"), "a4", langForUi(language)), true)}>
             <span className="pl2-tile-ico"><IconAddPage /></span>
-            <span className="pl2-tile-cap">Новая тетрадь</span>
+            <span className="pl2-tile-cap">{tr("newNotebook")}</span>
           </button>
         </div>
 
-        {mine.length > 0 && <h2 className="plb-h2">Мои тетради</h2>}
+        {mine.length > 0 && <h2 className="plb-h2">{tr("myNotebooks")}</h2>}
         {mine.length > 0 && (
           <ul className="plb-pages">
             {mine.map((nb) => (
@@ -252,11 +255,11 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
                     <div className="pl2-nb-meta">{metaLine(nb)} · {dateLabel(nb.updatedAt)}</div>
                   </div>
                 </div>
-                <div className="pl2-nb-tools" role="group" aria-label="Действия с тетрадью">
-                  <Tool label={`Изменить тетрадь ${nb.title}`} caption="Править" tone="pl2-tool--go" onClick={() => open(nb)}><IconEditPage /></Tool>
-                  <Tool label={`PDF тетради ${nb.title}`} caption="PDF" onClick={() => toPdf(nb)}><IconPdf /></Tool>
-                  <Tool label={`Копия тетради ${nb.title}`} caption="Копия" onClick={() => copy(nb)}><IconDuplicate /></Tool>
-                  <Tool label={`Удалить тетрадь ${nb.title}`} caption="Удалить" tone="pl2-ib--danger" onClick={() => remove(nb)}><IconTrash /></Tool>
+                <div className="pl2-nb-tools" role="group" aria-label={tr("notebookActions")}>
+                  <Tool label={tr("editLabel", { title: nb.title })} caption={tr("edit")} tone="pl2-tool--go" onClick={() => open(nb)}><IconEditPage /></Tool>
+                  <Tool label={tr("pdfLabel", { title: nb.title })} caption="PDF" onClick={() => toPdf(nb)}><IconPdf /></Tool>
+                  <Tool label={tr("copyLabel", { title: nb.title })} caption={tr("copy")} onClick={() => copy(nb)}><IconDuplicate /></Tool>
+                  <Tool label={tr("deleteLabel", { title: nb.title })} caption={tr("delete")} tone="pl2-ib--danger" onClick={() => remove(nb)}><IconTrash /></Tool>
                 </div>
               </li>
             ))}
@@ -265,14 +268,14 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
 
         {ready.length > 0 && (
           <>
-            <h2 className="plb-h2">Готовые тетради</h2>
-            <p className="pl-ready-intro">Курс по «Волшебным линиям» В. А. Илюхиной: занятие — новые буквы лесенкой в клетке 1 см, потом повторение, слоги и слова из уже изученных букв.</p>
-            {READY_SECTIONS.map((section) => {
-              const list = ready.filter((r) => r.section === section);
+            <h2 className="plb-h2">{tr("readyNotebooks")}</h2>
+            <p className="pl-ready-intro">{tr("readyIntro")}</p>
+            {READY_SECTIONS.map((sectionKey) => {
+              const list = ready.filter((r) => r.section === sectionKey);
               if (!list.length) return null;
               return (
-                <section key={section} className="pl-ready-sec" aria-label={section}>
-                  <h3 className="pl-ready-h3">{section}</h3>
+                <section key={sectionKey} className="pl-ready-sec" aria-label={tr(sectionKey)}>
+                  <h3 className="pl-ready-h3">{tr(sectionKey)}</h3>
                   <ul className="plb-pages">
                     {list.map((r) => (
                       <li key={r.id} className="pl2-nb pl2-nb--ready">
@@ -284,9 +287,9 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
                             {r.description && <div className="pl2-nb-desc">{r.description}</div>}
                           </div>
                         </div>
-                        <div className="pl2-nb-tools" role="group" aria-label="Действия с тетрадью">
-                          <Tool label={`Изменить тетрадь ${r.title}`} caption="Править" tone="pl2-tool--go" onClick={() => editReady(r)}><IconEditPage /></Tool>
-                          <Tool label={`PDF тетради ${r.title}`} caption="PDF" onClick={() => toPdf(r)}><IconPdf /></Tool>
+                        <div className="pl2-nb-tools" role="group" aria-label={tr("notebookActions")}>
+                          <Tool label={tr("editLabel", { title: r.title })} caption={tr("edit")} tone="pl2-tool--go" onClick={() => editReady(r)}><IconEditPage /></Tool>
+                          <Tool label={tr("pdfLabel", { title: r.title })} caption="PDF" onClick={() => toPdf(r)}><IconPdf /></Tool>
                         </div>
                       </li>
                     ))}

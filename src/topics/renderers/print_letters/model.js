@@ -1,5 +1,6 @@
 import { FINE_MM } from "./Ruling";
-import { canMiss, describeTask, missParts } from "./tasks";
+import { canMiss, describeTask, isSmallMark, missParts } from "./tasks";
+import { strokeName, tr } from "./ui";
 
 // ---- Page formats -------------------------------------------------------
 // A notebook-wide setting (one physical paper size per print job). The sheet
@@ -7,8 +8,8 @@ import { canMiss, describeTask, missParts } from "./tasks";
 // @page, so what fits on screen is exactly what fits on paper.
 export const PAGE_MARGIN_MM = 5;
 export const FORMATS = {
-  a4: { id: "a4", label: "А4", w: 210, h: 297 },
-  a5: { id: "a5", label: "А5", w: 148, h: 210 },
+  a4: { id: "a4", label: "A4", w: 210, h: 297 },
+  a5: { id: "a5", label: "A5", w: 148, h: 210 },
 };
 
 export function formatOf(id) {
@@ -28,8 +29,8 @@ export const LETTER_H = 2; // a letter is 2 cells tall at the normal size
 // doubling keeps every stroke on a grid line (3 cells would put crossbars
 // and right sticks in the middle of a cell, or change the letter's shape).
 export const SIZES = [
-  { id: 2, label: "Обычный", hint: "буква в 2 клетки (1 см) — рабочий размер" },
-  { id: 4, label: "Крупный", hint: "буква в 4 клетки (2 см) — для новой буквы и маленьких" },
+  { id: 2, get label() { return tr("sizeNormal"); }, get hint() { return tr("sizeNormalHint"); } },
+  { id: 4, get label() { return tr("sizeLarge"); }, get hint() { return tr("sizeLargeHint"); } },
 ];
 
 export function blockSize(block) {
@@ -189,9 +190,9 @@ export function pageOverflows(page, formatId) {
 // The large letter size exists on `cell` only; on the other two one letter
 // is always one cell / one row (1cm).
 export const PAPERS = [
-  { id: "bigcell", label: "Крупная клетка" },
-  { id: "cell", label: "Клетка" },
-  { id: "line", label: "Линейка" },
+  { id: "bigcell", get label() { return tr("bigcell"); } },
+  { id: "cell", get label() { return tr("cell"); } },
+  { id: "line", get label() { return tr("line"); } },
 ];
 
 // Unpublished drafts once had two ruled papers ("line3", "line2").
@@ -216,18 +217,18 @@ export function isRuled(paper) {
 //   dots   — green start dots: only on the sample, on every contour too, or none at all.
 // Every stroke of the row gets its own dot.
 export const LINES = [
-  { id: "tone", label: "Полутон" },
-  { id: "dash", label: "Пунктир" },
+  { id: "tone", get label() { return tr("tone"); } },
+  { id: "dash", get label() { return tr("dash"); } },
 ];
 export const GUIDES = [
-  { id: "full", label: "До конца строки" },
-  { id: "fade", label: "Затухают" },
-  { id: "none", label: "Без контуров" },
+  { id: "full", get label() { return tr("guideFull"); } },
+  { id: "fade", get label() { return tr("guideFade"); } },
+  { id: "none", get label() { return tr("guideNone"); } },
 ];
 export const DOTS = [
-  { id: "sample", label: "На образце" },
-  { id: "all", label: "На всех" },
-  { id: "none", label: "Без точек" },
+  { id: "sample", get label() { return tr("dotsSample"); } },
+  { id: "all", get label() { return tr("dotsAll"); } },
+  { id: "none", get label() { return tr("dotsNone"); } },
 ];
 // `arrows`: the thin red direction arrows on the sample (owner, 2026-11-03: «опцией вкл/выкл»).
 export const DEFAULT_STYLE = { line: "dash", guide: "full", dots: "all", arrows: true };
@@ -257,14 +258,14 @@ export function withStyle(row, patch) {
 export function describeStyle(row) {
   const task = describeTask(row);
   if (task) return task;
-  if (!row.elements.length) return "пустая строка";
+  if (!row.elements.length) return tr("dBlank");
   const st = rowStyle(row);
   const parts = [];
-  if (st.guide === "none") parts.push("только образец");
+  if (st.guide === "none") parts.push(tr("dSampleOnly"));
   else parts.push(LINES.find((l) => l.id === st.line).label.toLowerCase(), GUIDES.find((g) => g.id === st.guide).label.toLowerCase());
-  if (st.dots !== "none") parts.push(st.dots === "all" ? "точки на всех" : "точки на образце");
-  if (!st.arrows) parts.push("без стрелок");
-  if (row.sample === false && st.guide !== "none") parts.unshift("без образца");
+  if (st.dots !== "none") parts.push(st.dots === "all" ? tr("dDotsAll") : tr("dDotsSample"));
+  if (!st.arrows) parts.push(tr("dNoArrows"));
+  if (row.sample === false && st.guide !== "none") parts.unshift(tr("dNoSample"));
   return parts.join(" · ");
 }
 
@@ -283,7 +284,7 @@ export function toggleElement(elements, index) {
 }
 
 export function elementName(letter, index) {
-  return letter.strokes[index]?.name ?? `элемент ${index + 1}`;
+  return strokeName(letter.strokes[index]?.name) || tr("partN", { n: index + 1 });
 }
 
 // «Лесенка»: the letter assembled one element at a time (1, 1+2, … whole,
@@ -320,6 +321,7 @@ export function ladderRows(letter) {
 //   4 and more: the first, two, three, the whole letter.
 export function starterRows(letter) {
   const n = letter.strokes.length;
+  // Č, Š: never a row of carons alone — the letter without it, then the whole letter
   const all = allElements(letter);
   if (n <= 1) {
     return [
@@ -328,7 +330,7 @@ export function starterRows(letter) {
       { elements: all, line: "tone", guide: "none", dots: "sample", arrows: true },
     ];
   }
-  const steps = n === 2 ? [[0], [1]] : all.slice(0, Math.min(n - 1, 3)).map((_, k) => all.slice(0, k + 1));
+  const steps = n === 2 ? (isSmallMark(letter.strokes[1]) ? [[0]] : [[0], [1]]) : all.slice(0, Math.min(n - 1, 3)).map((_, k) => all.slice(0, k + 1));
   return [...steps, all].map((elements) => ({ elements, ...DEFAULT_STYLE }));
 }
 

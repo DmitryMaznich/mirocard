@@ -6,6 +6,7 @@ import { ENGINE_REGISTRY } from "@/topics/renderers/engineRegistry";
 import { accountKv } from "@/topics/accountKv";
 import { makePrintLettersPdf } from "./printLettersPdf";
 import { getDb, kv } from "@/core/db";
+import { translateUi } from "@/shared/i18n/uiLanguage.js";
 import { flushQueue } from "@/core/syncApi";
 import { persistSessionRecord } from "@/features/session/sessionPersistence";
 import { fullScreenSessionRecord } from "./fullScreenSession";
@@ -49,6 +50,6 @@ export default function PrintLettersScreen() {
     }
   };
 
-  if (!record || !Renderer || !task) return <div className="screen-center">Загрузка…</div>;
+  if (!record || !Renderer || !task) return <div className="screen-center">{translateUi("common.loading")}</div>;
   return <Renderer task={task} topicRecord={record} accountKv={accountKv} makePdf={makePrintLettersPdf} onBack={onBack} onSessionResult={onSessionResult} fullScreen />;
 }

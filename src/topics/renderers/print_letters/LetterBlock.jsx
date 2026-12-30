@@ -2,6 +2,7 @@ import LetterGlyph, { letterFrame } from "./LetterGlyph";
 import { FINE_MM } from "./Ruling";
 import { TILE, LETTER_H, blockLayout, rowStep, paperGap, blockCells, rowCells, rowStartCells, copiesPerRow, copyPitch, copyPlan, letterH, letterW, isRuled, rowStyle } from "./model";
 import { rowTask, missHint, missCopy, findSequence, findWidest } from "./tasks";
+import { tr } from "./ui";
 
 const mm = (cells) => `${cells * FINE_MM}mm`;
 
@@ -56,7 +57,7 @@ export default function LetterBlock({ letter, byId = {}, color, rows, format, si
       <div
         className="pl-block-tile"
         style={{ height: mm(plateH), width: mm(TILE), paddingTop: mm(Math.floor((plateH - LETTER_H) / 2)), "--pl-block-color": color }}
-        aria-label={`Буква ${letter.label}`}
+        aria-label={tr("letter", { letter: letter.label })}
       >
         {/* the plate letter is a letter's own height, 2 cells, centred in the 4-cell plate: its top
             and bottom lie on grid lines like the letters in the rows (owner, 2026-11-03) */}

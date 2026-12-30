@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import PdfPages from "./PdfPages";
 import PdfDialog from "./PdfDialog";
 import { saveOpts } from "./pdfOptions";
+import { tr } from "./ui";
 
 // «PDF» instead of the print dialog (owner, 2026-11-03: «просто был диалог сохранить в PDF»).
 // The PDF itself is made by the app (`makePdf`, src/features/printLetters/printLettersPdf.js) from
@@ -13,7 +14,7 @@ import { saveOpts } from "./pdfOptions";
 //    «Сохранить», whose own tap opens the system share sheet with «Сохранить в Файлы» (or downloads
 //    it where there is no share sheet) — a share started seconds after the first tap would be refused.
 // Without `makePdf` (an app older than this deck) it falls back to the browser's print.
-const pdfFileName = (title) => `${String(title ?? "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() || "Тетрадь"}.pdf`;
+const pdfFileName = (title) => `${String(title ?? "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() || tr("notebook")}.pdf`;
 
 const canPickFile = () => typeof window !== "undefined" && typeof window.showSaveFilePicker === "function";
 
@@ -107,16 +108,16 @@ export default function usePdfExport({ makePdf, byId }) {
     <>
       {job.status === "making" && <PdfPages notebook={job.nb} byId={byId} opts={job.opts} containerRef={ref} />}
       <div className="pl-pdf-toast no-print" role="status" aria-live="polite">
-        {job.status === "making" && <span className="pl-pdf-msg">Готовлю PDF… {Math.round((job.progress ?? 0) * 100)}%</span>}
+        {job.status === "making" && <span className="pl-pdf-msg">{tr("making", { n: Math.round((job.progress ?? 0) * 100) })}</span>}
         {job.status === "ready" && <>
-          <span className="pl-pdf-msg">PDF готов: «{job.nb.title || "Тетрадь"}»</span>
-          <button type="button" className="pl-pdf-save" onClick={save}>Сохранить</button>
-          <button type="button" className="pl-pdf-close" onClick={() => setJob(null)} aria-label="Закрыть">×</button>
+          <span className="pl-pdf-msg">{tr("pdfReady", { title: job.nb.title || tr("notebook") })}</span>
+          <button type="button" className="pl-pdf-save" onClick={save}>{tr("save")}</button>
+          <button type="button" className="pl-pdf-close" onClick={() => setJob(null)} aria-label={tr("close")}>×</button>
         </>}
-        {job.status === "saved" && <span className="pl-pdf-msg">PDF сохранён</span>}
+        {job.status === "saved" && <span className="pl-pdf-msg">{tr("pdfDone")}</span>}
         {job.status === "error" && <>
-          <span className="pl-pdf-msg">Не получилось сделать PDF</span>
-          <button type="button" className="pl-pdf-close" onClick={() => setJob(null)} aria-label="Закрыть">×</button>
+          <span className="pl-pdf-msg">{tr("pdfError")}</span>
+          <button type="button" className="pl-pdf-close" onClick={() => setJob(null)} aria-label={tr("close")}>×</button>
         </>}
       </div>
     </>

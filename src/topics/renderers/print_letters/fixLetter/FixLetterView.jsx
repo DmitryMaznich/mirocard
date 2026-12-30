@@ -3,6 +3,7 @@ import { screenGlyph, polyD } from "../screenWrite/traceEngine";
 import { Grid } from "../screenWrite/board";
 import { boardBox, glyphWidth, useTone } from "../screenWrite/boardGeometry";
 import { breakLetter, coverage, grabRole, isSolved, letterTargets, looseParts, mirrorLine, moved, partEnds, snapTarget, tapMirrors } from "./breakLetter";
+import { tr } from "../ui";
 
 // «Почини букву» (mode fix_letter): a big letter on the notebook grid with some strokes knocked out of
 // place — shifted, tilted (one end moved), a half-oval mirrored; the child puts them back. A game of
@@ -227,19 +228,19 @@ export default function FixLetterView({ task, onCorrect, onAdvance, onPrevious, 
           </g>
         </svg>
       </div>
-      <div className="plw-sample plf-sample" aria-label={`Образец: буква ${card.label ?? card.id}`}>
+      <div className="plw-sample plf-sample" aria-label={tr("sampleLetter", { letter: card.label ?? card.id })}>
         <svg viewBox={`-14 -24 ${w + 28} 156`} className="plw-sample-glyph" aria-hidden="true">
           {card.strokes.map((s, i) => <path key={i} d={s.d} className="plw-sample-line" />)}
         </svg>
       </div>
       <nav className="plw-nav">
         {task.prevLabel ? (
-          <button type="button" className="plw-nav-btn" onClick={(e) => { e.stopPropagation(); onPrevious?.(); }} aria-label={`Назад, к букве ${task.prevLabel}`}>
+          <button type="button" className="plw-nav-btn" onClick={(e) => { e.stopPropagation(); onPrevious?.(); }} aria-label={tr("prevLetter", { letter: task.prevLabel })}>
             <span className="plw-nav-arrow">‹</span><span className="plw-nav-letter">{task.prevLabel}</span>
           </button>
         ) : <span className="plw-nav-gap" />}
-        <button type="button" className="plw-nav-btn plw-nav-btn--quiet" onClick={(e) => { e.stopPropagation(); restart(); }} disabled={done} aria-label="Сломать заново">↺</button>
-        <button type="button" className="plw-nav-btn" onClick={(e) => onAdvance?.(e)} aria-label={task.nextLabel ? `Дальше, к букве ${task.nextLabel}` : "Дальше"}>
+        <button type="button" className="plw-nav-btn plw-nav-btn--quiet" onClick={(e) => { e.stopPropagation(); restart(); }} disabled={done} aria-label={tr("breakAgain")}>↺</button>
+        <button type="button" className="plw-nav-btn" onClick={(e) => onAdvance?.(e)} aria-label={task.nextLabel ? tr("nextLetter", { letter: task.nextLabel }) : tr("next")}>
           {task.nextLabel && <span className="plw-nav-letter">{task.nextLabel}</span>}<span className="plw-nav-arrow">›</span>
         </button>
       </nav>

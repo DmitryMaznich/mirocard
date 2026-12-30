@@ -11,13 +11,15 @@ import { PALETTE, blankPage, newId } from "./library";
 import { WORD_STYLE, allLetterIdx, isWordBlock, wordLadderRows } from "./words";
 import {
   IconTrash, IconPdf, IconNameLine, IconDuplicate, IconP2Save, IconUndo, IconRedo, IconAddPage, IconFitWidth, IconChevronUp, IconChevronDown,
-  IconPaperSquare, IconPaperBigCell, IconPaperLine, IconFormatA4, IconFormatA5,
+  IconPaperSquare, IconPaperBigCell, IconPaperLine, IconFormatA4, IconFormatA5, LANG_ICONS,
 } from "./icons";
+import { tr } from "./ui";
+import { LANG_NAMES, NOTEBOOK_LANGS, notebookLang } from "./letterSet";
 
 const PAPER_OPTIONS = [
-  { id: "bigcell", label: "Крупная клетка", Icon: IconPaperBigCell },
-  { id: "cell", label: "Клетка", Icon: IconPaperSquare },
-  { id: "line", label: "Линейка", Icon: IconPaperLine },
+  { id: "bigcell", get label() { return tr("bigcell"); }, Icon: IconPaperBigCell },
+  { id: "cell", get label() { return tr("cell"); }, Icon: IconPaperSquare },
+  { id: "line", get label() { return tr("line"); }, Icon: IconPaperLine },
 ];
 const FORMAT_OPTIONS = [
   { id: "a4", label: FORMATS.a4.label, Icon: IconFormatA4 },
@@ -27,6 +29,8 @@ const PX_PER_MM = 96 / 25.4;
 const THUMB_W = 124; // px — the sheet in the page rail (propis2's p2-thumbs column)
 const ZOOM_STEP = 0.25;
 const ZOOM_MAX = 3;
+
+const LANG_OPTIONS = NOTEBOOK_LANGS.map((id) => ({ id, label: LANG_NAMES[id], Icon: LANG_ICONS[id] }));
 
 const DOCK_KEY = "print_letters:dock-open";
 
@@ -59,6 +63,8 @@ export default function ConstructorView({ notebook, onChange, byId, families, di
   const pages = notebook.pages;
   const format = notebook.format ?? "a4";
   const setPages = (updater) => onChange((nb) => ({ ...nb, pages: typeof updater === "function" ? updater(nb.pages) : updater }));
+  const lang = notebookLang(notebook);
+  const setLang = (l) => onChange((nb) => ({ ...nb, lang: l }));
   const setFormat = (f) => onChange((nb) => ({ ...nb, format: f }));
   // «Имя / Дата» in every sheet's header — notebook-wide, like the format (owner, 2026-11-03)
   const nameLine = notebook.nameLine !== false;
@@ -263,48 +269,50 @@ export default function ConstructorView({ notebook, onChange, byId, families, di
   // ---- the pieces, laid out per layout below (as Propis2Editor does)
   const headerEl = (
     <div className="screen-header pl2-header no-print">
-      <button className="back-btn" onClick={onBack} aria-label="Назад"><BackArrowIcon /></button>
-      <input className="plb-title-input" value={notebook.title} onChange={(e) => setTitle(e.target.value)} placeholder="Без названия" aria-label="Название тетради" />
+      <button className="back-btn" onClick={onBack} aria-label={tr("back")}><BackArrowIcon /></button>
+      <input className="plb-title-input" value={notebook.title} onChange={(e) => setTitle(e.target.value)} placeholder={tr("untitled")} aria-label={tr("notebookName")} />
       {narrow && <>
-        <button type="button" className="pl2-hist" onClick={onUndo} disabled={!canUndo} aria-label="Отменить" title="Отменить"><IconUndo /></button>
-        <button type="button" className="pl2-hist" onClick={onRedo} disabled={!canRedo} aria-label="Вернуть" title="Вернуть"><IconRedo /></button>
+        <button type="button" className="pl2-hist" onClick={onUndo} disabled={!canUndo} aria-label={tr("undo")} title={tr("undo")}><IconUndo /></button>
+        <button type="button" className="pl2-hist" onClick={onRedo} disabled={!canRedo} aria-label={tr("redo")} title={tr("redo")}><IconRedo /></button>
       </>}
-      <button type="button" className="pl2-save" onClick={onSave} disabled={!dirty} aria-label="Сохранить тетрадь" title={dirty ? "Сохранить тетрадь" : "Нет несохранённых изменений"}><IconP2Save /></button>
+      <button type="button" className="pl2-save" onClick={onSave} disabled={!dirty} aria-label={tr("saveNotebook")} title={dirty ? tr("saveNotebook") : tr("nothingToSave")}><IconP2Save /></button>
     </div>
   );
   const pageEls = <>
-    <OptionPicker label="Формат" caption="Формат" options={FORMAT_OPTIONS} value={format} onChange={setFormat} />
-    <OptionPicker label="Бумага" caption="Бумага" options={PAPER_OPTIONS} value={paper} onChange={(p) => updateActivePage((pg) => ({ ...pg, paper: p }))} />
-    <Tool label={nameLine ? "Строки «Имя» и «Дата» в шапке листа: есть" : "Строки «Имя» и «Дата» в шапке листа: нет"} caption="Имя, дата" on={nameLine} onClick={toggleNameLine}><IconNameLine /></Tool>
+    <OptionPicker label={tr("format")} caption={tr("format")} options={FORMAT_OPTIONS} value={format} onChange={setFormat} />
+    <OptionPicker label={tr("paper")} caption={tr("paper")} options={PAPER_OPTIONS} value={paper} onChange={(p) => updateActivePage((pg) => ({ ...pg, paper: p }))} />
+    <OptionPicker label={tr("languageLabel")} caption={tr("language")} options={LANG_OPTIONS} value={lang} onChange={setLang} />
+    <Tool label={nameLine ? tr("nameLineOn") : tr("nameLineOff")} caption={tr("nameDate")} on={nameLine} onClick={toggleNameLine}><IconNameLine /></Tool>
   </>;
   // the top bar holds only the block: add one (the letter picker) and delete the selected one;
   // everything about a row lives in the row panel (RowInspector)
   const blockEls = <>
-    <BlockPickerButton families={families} byId={byId} onPickLetter={addBlock} onPickWords={addWordBlock} focusLetters={pageLetters} />
-    <Tool label="Удалить блок буквы" caption="Удалить блок" danger disabled={!selectedBlockId} onClick={removeSelectedBlock}><IconTrash /></Tool>
+    <BlockPickerButton key={lang} lang={lang} families={families} byId={byId} onPickLetter={addBlock} onPickWords={addWordBlock} focusLetters={pageLetters} />
+    <Tool label={tr("deleteBlockLabel")} caption={tr("deleteBlock")} danger disabled={!selectedBlockId} onClick={removeSelectedBlock}><IconTrash /></Tool>
   </>;
   // «PDF»: the notebook as a PDF file, «Сохранить как» (usePdfExport.jsx) — no print dialog
-  const printEl = <Tool label="Сохранить тетрадь в PDF" caption="PDF" disabled={!hasContent || pdfBusy} onClick={() => (onPdf ? onPdf() : window.print())}><IconPdf /></Tool>;
+  const printEl = <Tool label={tr("savePdfLabel")} caption="PDF" disabled={!hasContent || pdfBusy} onClick={() => (onPdf ? onPdf() : window.print())}><IconPdf /></Tool>;
   const historyEls = <>
-    <Tool label="Отменить (Ctrl+Z)" caption="Отменить" onClick={onUndo} disabled={!canUndo}><IconUndo /></Tool>
-    <Tool label="Вернуть (Ctrl+Y)" caption="Вернуть" onClick={onRedo} disabled={!canRedo}><IconRedo /></Tool>
+    <Tool label={tr("undoKey")} caption={tr("undo")} onClick={onUndo} disabled={!canUndo}><IconUndo /></Tool>
+    <Tool label={tr("redoKey")} caption={tr("redo")} onClick={onRedo} disabled={!canRedo}><IconRedo /></Tool>
   </>;
   const zoomEl = (
-    <div className="pl2-zoom no-print" role="group" aria-label="Масштаб страницы">
-      <button type="button" className="pl2-zoom-btn" onClick={() => setZoom((z) => Math.max(1, z - ZOOM_STEP))} disabled={zoom <= 1.001} aria-label="Уменьшить" title="Уменьшить">−</button>
-      <button type="button" className="pl2-zoom-btn pl2-zoom-pct" onClick={() => setZoom(1)} disabled={zoom <= 1.001} aria-label="Вписать страницу" title="Вписать страницу целиком">{Math.round(zoom * 100)}%</button>
-      <button type="button" className="pl2-zoom-btn" onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))} disabled={zoom >= ZOOM_MAX - 0.001} aria-label="Увеличить" title="Увеличить">+</button>
-      {!narrow && <button type="button" className={`pl2-zoom-btn pl2-zoom-width${zoom === 1 ? " is-on" : ""}`} onClick={() => setZoom(1)} aria-label="По ширине" title="Страница по ширине"><IconFitWidth /></button>}
+    <div className="pl2-zoom no-print" role="group" aria-label={tr("zoom")}>
+      <button type="button" className="pl2-zoom-btn" onClick={() => setZoom((z) => Math.max(1, z - ZOOM_STEP))} disabled={zoom <= 1.001} aria-label={tr("zoomOut")} title={tr("zoomOut")}>−</button>
+      <button type="button" className="pl2-zoom-btn pl2-zoom-pct" onClick={() => setZoom(1)} disabled={zoom <= 1.001} aria-label={tr("fitPage")} title={tr("fitPageWhole")}>{Math.round(zoom * 100)}%</button>
+      <button type="button" className="pl2-zoom-btn" onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))} disabled={zoom >= ZOOM_MAX - 0.001} aria-label={tr("zoomIn")} title={tr("zoomIn")}>+</button>
+      {!narrow && <button type="button" className={`pl2-zoom-btn pl2-zoom-width${zoom === 1 ? " is-on" : ""}`} onClick={() => setZoom(1)} aria-label={tr("fitWidth")} title={tr("fitWidthTip")}><IconFitWidth /></button>}
     </div>
   );
   const canvasEl = (
     <div className={`plb-page-col no-print${zoom > 1.001 ? " is-zoomed" : ""}`} ref={canvasRef} onClick={clearSelection}>
       <div className="plb-page-box">
-        {overflow && <div className="pl-overflow" role="status">Лист переполнен — нижние строки не поместятся при печати. Уберите строку или перенесите блок на новую страницу.</div>}
+        {overflow && <div className="pl-overflow" role="status">{tr("overflow")}</div>}
         {activePage && (
           <Sheet
             page={activePage}
             format={format}
+            lang={lang}
             byId={byId}
             className="pl-sheet--screen"
             style={sheetZoom !== 1 ? { zoom: sheetZoom } : undefined}
@@ -326,12 +334,12 @@ export default function ConstructorView({ notebook, onChange, byId, families, di
     return (
       <div className="screen plb-home plb-editor2 plb-editor2--desk pl-editor" data-testid="print-letters-editor">
         {headerEl}
-        <div className="pl2-desk-bar no-print" role="toolbar" aria-label="Инструменты">
+        <div className="pl2-desk-bar no-print" role="toolbar" aria-label={tr("tools")}>
           {historyEls}
           <span className="pl2-sep" aria-hidden="true" />
-          <div className="pl2-desk-group" role="group" aria-label="Настройки страницы">{pageEls}</div>
+          <div className="pl2-desk-group" role="group" aria-label={tr("pageSettings")}>{pageEls}</div>
           <span className="pl2-sep" aria-hidden="true" />
-          <div className="pl2-desk-group pl2-desk-group--row" role="group" aria-label="Блок буквы">{blockEls}</div>
+          <div className="pl2-desk-group pl2-desk-group--row" role="group" aria-label={tr("letterBlock")}>{blockEls}</div>
           <span className="pl2-sep" aria-hidden="true" />
           {printEl}
           <span className="pl2-desk-fill" />
@@ -341,33 +349,33 @@ export default function ConstructorView({ notebook, onChange, byId, families, di
           <div className="pl2-thumbs">
             <div className="pl2-thumbs-list">
               {pages.map((p, i) => (
-                <button key={p.id} type="button" className={`pl2-thumb${p.id === activeId ? " is-current" : ""}`} onClick={() => switchPage(p.id)} aria-label={`Страница ${i + 1}`} aria-current={p.id === activeId ? "page" : undefined}>
+                <button key={p.id} type="button" className={`pl2-thumb${p.id === activeId ? " is-current" : ""}`} onClick={() => switchPage(p.id)} aria-label={tr("pageN", { n: i + 1 })} aria-current={p.id === activeId ? "page" : undefined}>
                   <span className="pl2-thumb-no">{i + 1}</span>
                   <span className="pl2-thumb-sheet pl-thumb-sheet2" style={{ width: THUMB_W, aspectRatio: `${sheet.w} / ${sheet.h}` }}>
                     <span className="pl-thumb-scale" style={{ transform: `scale(${scale})` }}>
-                      <Sheet page={p} format={format} byId={byId} className="pl-sheet--thumb" nameLine={nameLine} />
+                      <Sheet page={p} format={format} lang={lang} byId={byId} className="pl-sheet--thumb" nameLine={nameLine} />
                     </span>
                   </span>
                 </button>
               ))}
             </div>
             <div className="pl2-thumbs-foot">
-              <button type="button" className="pl2-thumbs-add" onClick={addPage}><IconAddPage />Страница</button>
+              <button type="button" className="pl2-thumbs-add" onClick={addPage}><IconAddPage />{tr("page")}</button>
               <div className="pl2-thumbs-acts">
-                <button type="button" onClick={duplicateActivePage} aria-label="Копия страницы" title="Копия страницы"><IconDuplicate /></button>
-                <button type="button" onClick={() => moveActivePage(-1)} disabled={activePageIndex <= 0} aria-label="Страница раньше" title="Раньше">↑</button>
-                <button type="button" onClick={() => moveActivePage(1)} disabled={activePageIndex >= pages.length - 1} aria-label="Страница позже" title="Позже">↓</button>
-                <button type="button" className="is-danger" onClick={removeActivePage} aria-label="Удалить страницу" title="Удалить страницу"><IconTrash /></button>
+                <button type="button" onClick={duplicateActivePage} aria-label={tr("copyPage")} title={tr("copyPage")}><IconDuplicate /></button>
+                <button type="button" onClick={() => moveActivePage(-1)} disabled={activePageIndex <= 0} aria-label={tr("pageEarlier")} title={tr("earlier")}>↑</button>
+                <button type="button" onClick={() => moveActivePage(1)} disabled={activePageIndex >= pages.length - 1} aria-label={tr("pageLater")} title={tr("later")}>↓</button>
+                <button type="button" className="is-danger" onClick={removeActivePage} aria-label={tr("deletePage")} title={tr("deletePage")}><IconTrash /></button>
               </div>
             </div>
           </div>
           <div className="pl2-desk-canvas">{canvasEl}</div>
-          <aside className="pl-inspector" aria-label="Настройки строки">{inspector}</aside>
+          <aside className="pl-inspector" aria-label={tr("rowSettings")}>{inspector}</aside>
         </div>
         <div className="pl2-status no-print" role="status">
-          <span>Стр. <b>{activePageIndex + 1}</b> из {pages.length}</span>
-          {rowNo > 0 && <span>Строка <b>{rowNo}</b>{styleName ? ` · ${styleName}` : ""}</span>}
-          <span className="pl2-status-hint">{hasContent ? "Щёлкните по строке листа — справа её элементы и опора" : "«Блок» — буква, слог или слово: у буквы сразу 3–4 строки, внизу целая буква"}</span>
+          <span>{tr("pageShort")} <b>{activePageIndex + 1}</b> {tr("of")} {pages.length}</span>
+          {rowNo > 0 && <span>{tr("row")} <b>{rowNo}</b>{styleName ? ` · ${styleName}` : ""}</span>}
+          <span className="pl2-status-hint">{hasContent ? tr("statusRow") : tr("statusBlock")}</span>
         </div>
         <PrintPages notebook={notebook} byId={byId} />
       </div>
@@ -378,31 +386,31 @@ export default function ConstructorView({ notebook, onChange, byId, families, di
     <div className="screen plb-home plb-editor2 plb-editor2--phone pl-editor" data-testid="print-letters-editor">
       {headerEl}
       <div className="plb-main no-print">
-        <div className="plb-settings" role="group" aria-label="Блок и страница">
-          <div className="pl2-blockgrp" role="group" aria-label="Блок буквы">{blockEls}</div>
+        <div className="plb-settings" role="group" aria-label={tr("blockAndPage")}>
+          <div className="pl2-blockgrp" role="group" aria-label={tr("letterBlock")}>{blockEls}</div>
           <span className="pl2-sep" aria-hidden="true" />
           {pages.length > 1 && (
             <>
-              <button type="button" className="pl2-ib pl2-tool" aria-label="Предыдущая страница" disabled={activePageIndex <= 0} onClick={() => switchPage(pages[activePageIndex - 1].id)}><span className="pl2-tool-ico pl2-glyph">‹</span><span className="pl2-cap">Назад</span></button>
-              <span className="pl2-pager-pos" aria-live="polite">Стр. {activePageIndex + 1} из {pages.length}</span>
-              <button type="button" className="pl2-ib pl2-tool" aria-label="Следующая страница" disabled={activePageIndex >= pages.length - 1} onClick={() => switchPage(pages[activePageIndex + 1].id)}><span className="pl2-tool-ico pl2-glyph">›</span><span className="pl2-cap">Вперёд</span></button>
+              <button type="button" className="pl2-ib pl2-tool" aria-label={tr("prevPage")} disabled={activePageIndex <= 0} onClick={() => switchPage(pages[activePageIndex - 1].id)}><span className="pl2-tool-ico pl2-glyph">‹</span><span className="pl2-cap">{tr("back")}</span></button>
+              <span className="pl2-pager-pos" aria-live="polite">{tr("pageShort")} {activePageIndex + 1} {tr("of")} {pages.length}</span>
+              <button type="button" className="pl2-ib pl2-tool" aria-label={tr("nextPage")} disabled={activePageIndex >= pages.length - 1} onClick={() => switchPage(pages[activePageIndex + 1].id)}><span className="pl2-tool-ico pl2-glyph">›</span><span className="pl2-cap">{tr("forward")}</span></button>
               <span className="pl2-sep" aria-hidden="true" />
             </>
           )}
           {pageEls}
           <span className="pl2-sep" aria-hidden="true" />
-          <Tool label="Добавить страницу" caption="Добавить" onClick={addPage}><IconAddPage /></Tool>
-          <Tool label="Копия страницы" caption="Копия" onClick={duplicateActivePage}><IconDuplicate /></Tool>
-          <Tool label={pages.length > 1 ? "Удалить страницу" : "Очистить страницу"} caption="Удалить" danger onClick={removeActivePage}><IconTrash /></Tool>
+          <Tool label={tr("addPage")} caption={tr("add")} onClick={addPage}><IconAddPage /></Tool>
+          <Tool label={tr("copyPage")} caption={tr("copy")} onClick={duplicateActivePage}><IconDuplicate /></Tool>
+          <Tool label={pages.length > 1 ? tr("deletePage") : tr("clearPage")} caption={tr("delete")} danger onClick={removeActivePage}><IconTrash /></Tool>
           {printEl}
         </div>
         {zoomEl}
         {canvasEl}
         <div className={`plb-dock pl-dock${dockOpen ? "" : " is-folded"}`}>
-          <button type="button" className="pl-dock-toggle" onClick={toggleDock} aria-expanded={dockOpen} aria-label={dockOpen ? "Свернуть настройки строки" : "Показать настройки строки"}>
+          <button type="button" className="pl-dock-toggle" onClick={toggleDock} aria-expanded={dockOpen} aria-label={dockOpen ? tr("foldRow") : tr("showRow")}>
             <span className="pl-dock-sum">{dockOpen ? null : <>
               {selectedBlock && <span className="pl-dock-tile" style={{ "--pl-block-color": selectedBlock.color }}>{blockLabel}</span>}
-              <span className="pl-dock-text">{rowNo > 0 ? <>Строка <b>{rowNo}</b> из {selectedBlock.rows.length}{styleName ? ` · ${styleName}` : ""}</> : selectedBlock ? <>{selectedWord ? "Блок" : "Буква"} <b>{blockLabel}</b></> : "Настройки строки"}</span>
+              <span className="pl-dock-text">{rowNo > 0 ? <>{tr("row")} <b>{rowNo}</b> {tr("of")} {selectedBlock.rows.length}{styleName ? ` · ${styleName}` : ""}</> : selectedBlock ? <>{selectedWord ? tr("block") : tr("letterWord")} <b>{blockLabel}</b></> : tr("rowSettings")}</span>
             </>}</span>
             <span className="pl-dock-chev" aria-hidden="true">{dockOpen ? <IconChevronDown /> : <IconChevronUp />}</span>
           </button>

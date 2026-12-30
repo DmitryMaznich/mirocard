@@ -15,14 +15,16 @@
 // often reads as another letter — П without its right stick is Г — so a mixed row has no defined
 // target; the plate names it).
 
+import { strokeName, tr } from "./ui";
+
 export const TASKS = [
-  { id: "write", label: "Пишем букву" },
-  { id: "miss", label: "Допиши штрих" },
-  { id: "find", label: "Найди и обведи" },
+  { id: "write", get label() { return tr("taskWrite"); } },
+  { id: "miss", get label() { return tr("taskMiss"); } },
+  { id: "find", get label() { return tr("taskFind"); } },
 ];
 export const MISS_HINTS = [
-  { id: "dot", label: "Точка начала" },
-  { id: "none", label: "Без подсказки" },
+  { id: "dot", get label() { return tr("hintDot"); } },
+  { id: "none", get label() { return tr("hintNone"); } },
 ];
 
 export function rowTask(row) {
@@ -55,22 +57,24 @@ export function missParts(letter) {
       const half = Math.ceil(segs.length / 2);
       const end = (k) => { const n = nums(segs[k - 1]); return `${n[n.length - 2]},${n[n.length - 1]}`; };
       return [
-        { d: `M ${m[1]},${m[2]} ${segs.slice(0, half).join(" ")}`.trim(), name: `первая половина: ${s.name ?? ""}`.trim() },
-        { d: `M ${end(half)} ${segs.slice(half).join(" ")}`.trim(), name: `вторая половина: ${s.name ?? ""}`.trim() },
+        { d: `M ${m[1]},${m[2]} ${segs.slice(0, half).join(" ")}`.trim(), name: tr("half1", { name: strokeName(s.name) }) },
+        { d: `M ${end(half)} ${segs.slice(half).join(" ")}`.trim(), name: tr("half2", { name: strokeName(s.name) }) },
       ];
     }
   }
-  return strokes.map((s) => ({ d: s.d, name: s.name }));
+  return strokes.map((s) => ({ d: s.d, name: strokeName(s.name), mark: isSmallMark(s) }));
 }
 
 // Which parts may go missing: not the small ones the child would hardly see (Ё's dots, Й's breve,
 // the tails of Ц and Щ, Д's feet, Ъ's bar, Ю's bar) — unless the row fixes one.
+// The caron may: it is the whole difference between C and Č.
+export const isSmallMark = (stroke) => stroke?.name === "гачек";
 const MIN_LINE = 30;
 const MIN_CURVE = 40;
 export function missable(letter) {
   return missParts(letter)
-    .map((p, i) => ({ i, len: roughLen(p.d), curve: /C/.test(p.d) }))
-    .filter((p) => p.len >= (p.curve ? MIN_CURVE : MIN_LINE))
+    .map((p, i) => ({ i, len: roughLen(p.d), curve: /C/.test(p.d), mark: p.mark }))
+    .filter((p) => p.mark || p.len >= (p.curve ? MIN_CURVE : MIN_LINE))
     .map((p) => p.i);
 }
 
@@ -107,9 +111,16 @@ export const SIMILAR = {
   Ж: "КХ", М: "ЛИН", Ь: "ЪЫБРВ", Ъ: "ЬЫБ", Ы: "ЬЪ", Р: "ЬВЯБ", Б: "ЬВР", Ф: "РО", Я: "РКЬ",
   В: "БЬЗР", З: "ВЭ", О: "СЮЭ", Ю: "ОН", С: "ОЭ", Э: "СЗ",
 };
+// The same for the Latin capitals, by the letter itself; a letter its alphabet lacks is left out (no Q in Slovenian).
+export const SIMILAR_LATIN = {
+  A: "VHM", B: "PRD", C: "ČGO", Č: "CŠG", D: "OPB", E: "FLB", F: "EPT", G: "CQO", H: "NMK", I: "LTJ", J: "ULI", K: "XHR",
+  L: "IET", M: "NWH", N: "MHZ", O: "QCGD", P: "RBDF", Q: "OGC", R: "PBK", S: "ŠZC", Š: "SČZ", T: "IFL", U: "VJO", V: "UYA",
+  W: "MVN", X: "KYV", Y: "VXT", Z: "ŽSN", Ž: "ZŠN",
+};
 
 export function similarTo(letter, byId) {
-  const list = [...(SIMILAR[letter?.id] ?? "")].filter((id) => byId?.[id] && id !== letter.id);
+  const ids = letter?.lang ? [...(SIMILAR_LATIN[letter.label] ?? "")].map((ch) => `${letter.lang}:${ch}`) : [...(SIMILAR[letter?.id] ?? "")];
+  const list = ids.filter((id) => byId?.[id] && id !== letter.id);
   return list.map((id) => byId[id]);
 }
 
@@ -157,9 +168,10 @@ export function findWidest(letter, byId) {
   return [letter, ...similarTo(letter, byId)].reduce((a, b) => ((Number(b.cells) || 1) > (Number(a.cells) || 1) ? b : a), letter);
 }
 
+const lower = (key) => tr(key).toLowerCase();
 export function describeTask(row) {
   const t = rowTask(row);
-  if (t === "miss") return `допиши штрих · ${missHint(row) === "dot" ? "точка начала" : "без подсказки"}${Number.isInteger(row.stroke) ? " · всегда тот же штрих" : ""}`;
-  if (t === "find") return "найди и обведи";
+  if (t === "miss") return [lower("taskMiss"), lower(missHint(row) === "dot" ? "hintDot" : "hintNone"), Number.isInteger(row.stroke) ? tr("dSameStroke") : null].filter(Boolean).join(" · ");
+  if (t === "find") return lower("taskFind");
   return null;
 }
