@@ -415,6 +415,8 @@ The print-glyph draft and review stand live in `tools/latin_letters/`. **Read `d
 
 ## Печатные буквы (print_letters) — new topic, prototype (started 2026-11-01)
 
+**Ревизия 2026-12-30 (методика, дизайн, план по этапам — предложение, владельцем не утверждено): `docs/print-letters-review-2026-12-30.md`.**
+
 Printed-letter worksheet/notebook constructor for preschoolers (4–6yo), not cursive — a separate
 topic from `propis2` (cursive) and from `letter_writing` (hidden/paid, **independent — don't touch**).
 The method's primary source is V. A. Ilyukhina's workbooks «Волшебные линии» №1/№2 (`docs/references/ilyukhina/`,
