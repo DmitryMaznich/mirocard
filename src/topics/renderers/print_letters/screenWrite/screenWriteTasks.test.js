@@ -78,7 +78,7 @@ describe("print_letters engine — «Пишу на экране»", () => {
   });
 
   it("keeps the constructor mode as it was", () => {
-    const [t] = generateTasks(topic.modes[0], topic.cards);
+    const [t] = generateTasks(topic.modes.find((m) => m.type === "constructor"), topic.cards);
     expect(t.type).toBe("constructor");
   });
 });

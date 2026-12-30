@@ -25,7 +25,7 @@ export default function PrintLettersScreen() {
   const activeStudentId = useAppStore((s) => s.activeStudentId);
   const linkParams = useAppStore((s) => s.studentTopicLinks[`${s.activeStudentId}_${s.activeTopicId}`]?.params);
   const appendSession = useAppStore((s) => s.appendSession);
-  const mode = record?.modes?.find((m) => m.id === activeModeId) ?? record?.modes?.[0];
+  const mode = record?.modes?.find((m) => m.id === activeModeId) ?? record?.modes?.find((m) => m.type === "constructor") ?? record?.modes?.[0];
 
   const rendererId = record?.meta.renderer ?? "print_letters";
   const [Renderer, setRenderer] = useState(() => RENDERER_REGISTRY[rendererId] ?? null);

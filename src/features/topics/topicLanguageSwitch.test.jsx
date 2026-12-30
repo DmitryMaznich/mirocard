@@ -37,6 +37,9 @@ it("follows the app until moved, then stays; the app's own language makes it fol
   await open();
   expect(button().textContent).toContain("Русский");
   expect(sample()).toBe("ГТ");
+  // «Пишу на экране» is where learning starts, not a test
+  expect([...host.querySelectorAll(".topic-ui-exercise strong")].map((el) => el.textContent)).toEqual(["Пишу на экране", "Конструктор", "Почини букву"]);
+  expect(host.querySelector(".topic-ui-exercise-section, .topic-ui-exercise--test")).toBeNull();
   await act(async () => setUiLanguage("en"));
   expect(button().textContent).toContain("English");
   expect(sample()).toBe("AW");
