@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "symmetry_draw",
-    "version": "1.19.0",
+    "version": "1.20.0",
     "minAppVersion": "1.1.203",
     "resumeCompatibleFrom": [
       "1.12.20",
