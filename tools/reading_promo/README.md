@@ -7,6 +7,6 @@
 1. `node tools/reading_promo/serve.mjs <папка распакованной колоды reading_short_stories>` — стенд на :5298: настоящий экран
    рассказа из приложения, шапка занятия и строка состояния телефона дорисованы (`stage.*`).
 2. `node tools/reading_promo/film.cjs <папка>` — запись экрана: чтение вслух, вопросы (один с двумя ошибками), окончания.
-3. `node tools/reading_promo/assemble.cjs <папка> <видео занятия>` — живые куски (HDR → SDR, субтитры речи), звук, склейка → `reel.mp4`.
+3. `node tools/reading_promo/assemble.cjs <папка> <видео занятия>` — живые куски (HDR → SDR, субтитры речи — только с `--subs`), звук, склейка → `reel.mp4`.
 
 Нарезка и субтитры — `script.cjs`.

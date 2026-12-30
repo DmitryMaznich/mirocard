@@ -4,10 +4,12 @@ const script = require("./script.cjs"); const dir = path.resolve(process.argv[2]
 const film = JSON.parse(fs.readFileSync(`${dir}/film.json`)); const repo = path.resolve(__dirname, "../..");
 const run = (args) => new Promise((ok, no) => execFile("ffmpeg", ["-nostdin", "-y", "-v", "error", ...args], (e, _o, err) => (e ? no(new Error(err)) : ok())));
 const SDR = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=saturation=0.74,colorbalance=rm=-0.05:bm=0.03,fps=30";
-const live = [...script.start, ...script.finish], S = script.start.length;
+// Subtitles only on request (--subs): the owner wants the film clean.
+const SUBS = process.argv.includes("--subs");
+const live = [...script.start, ...script.finish].map((x) => (SUBS ? x : { ...x, say: [] })), S = script.start.length;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await p.goto("http://localhost:5298/host.html"); await p.evaluate(() => document.fonts.load("800 20px Nunito", "Аб"));
+  if (SUBS) await p.goto("http://localhost:5298/host.html"); if (SUBS) await p.evaluate(() => document.fonts.load("800 20px Nunito", "Аб"));
   for (const [i, seg] of live.entries()) { seg.d = Math.round((seg.to - seg.from) * 30) / 30; seg.png = [];
     for (const [k, s] of seg.say.entries()) { await p.evaluate((h) => window.overlay(h), s[2]); seg.png.push(`${dir}/sub_${i}_${k}.png`); await p.screenshot({ path: seg.png[k], omitBackground: true }); } }
   await b.close();
@@ -22,7 +24,7 @@ const live = [...script.start, ...script.finish], S = script.start.length;
     "-map", "0:v", "-map", "[a]", "-t", String(d), ...enc, "-threads", "2", "-c:a", "pcm_s16le", `${dir}/part_${S}.mov`]);
   await Promise.all(jobs.map(run));
   fs.writeFileSync(`${dir}/parts.txt`, Array.from({ length: live.length + 1 }, (_, i) => `file '${dir}/part_${i}.mov'`).join("\n"));
-  const startLen = script.start.reduce((s, x) => s + x.d, 0), total = startLen + d + script.finish.reduce((s, x) => s + x.d, 0);
+  const startLen = live.slice(0, S).reduce((s, x) => s + x.d, 0), total = startLen + d + live.slice(S).reduce((s, x) => s + x.d, 0);
   // The lesson's sound is quieter than the app's voice: lift it, then keep the peaks down.
   await run(["-f", "concat", "-safe", "0", "-i", `${dir}/parts.txt`, "-c:v", "copy", "-af", `dynaudnorm=f=400:g=15:p=0.7:m=6,alimiter=limit=0.89`, "-c:a", "aac", "-b:a", "192k", "-map_metadata", "-1", "-movflags", "+faststart", `${dir}/reel.mp4`]);
   console.log("reel.mp4", total.toFixed(1), "s; recording", startLen.toFixed(1), "–", (startLen + d).toFixed(1));
