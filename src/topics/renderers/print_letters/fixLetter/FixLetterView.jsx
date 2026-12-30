@@ -15,6 +15,7 @@ import { breakLetter, coverage, grabRole, isSolved, letterTargets, looseParts, m
 
 const INK_W = 7;           // as in «Пишу на экране»: a letter is 100 units tall
 const HIT_W = 30;          // what the finger can grab
+const PARTS_PAD = 34;      // room around the letter: broken parts lie outside it
 const SNAP_MS = 160;
 const IDLE_HINT_MS = 8000; // idle: the place of one broken part glows softly (counts as help)
 const DONE_HOLD_MS = 1100;
@@ -68,7 +69,7 @@ export default function FixLetterView({ task, onCorrect, onAdvance, onPrevious, 
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const box = useMemo(() => boardBox(card, size), [card, size]);
+  const box = useMemo(() => boardBox(card, size, PARTS_PAD), [card, size]);
 
   function newRound() {
     rafs.current.forEach(cancelAnimationFrame); rafs.current.clear();

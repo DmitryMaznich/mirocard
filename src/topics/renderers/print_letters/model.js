@@ -1,5 +1,5 @@
 import { FINE_MM } from "./Ruling";
-import { canMiss, describeTask } from "./tasks";
+import { canMiss, describeTask, missParts } from "./tasks";
 
 // ---- Page formats -------------------------------------------------------
 // A notebook-wide setting (one physical paper size per print job). The sheet
@@ -273,8 +273,11 @@ export function ladderRows(letter) {
   for (let k = 1; k <= n; k++) rows.push({ elements: all.slice(0, k), ...DEFAULT_STYLE });
   rows.push({ elements: all, line: "tone", guide: "fade", dots: "all" });
   if (canMiss(letter)) {
-    rows.push({ elements: all, ...DEFAULT_STYLE, task: "miss", hint: "dot" });
-    rows.push({ elements: all, ...DEFAULT_STYLE, task: "miss", hint: "none" });
+    // a letter of two parts lacks the same one all along the row (in turn, Л's sticks read «V V V»):
+    // the second part in the first row, the first in the next
+    const same = (stroke) => (missParts(letter).length === 2 ? { stroke } : {});
+    rows.push({ elements: all, ...DEFAULT_STYLE, task: "miss", hint: "dot", ...same(1) });
+    rows.push({ elements: all, ...DEFAULT_STYLE, task: "miss", hint: "none", ...same(0) });
   }
   rows.push({ elements: all, line: "tone", guide: "none", dots: "sample" });
   rows.push({ elements: [], ...DEFAULT_STYLE });

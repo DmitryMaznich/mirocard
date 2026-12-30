@@ -5,8 +5,18 @@ import { generateTasks } from "../engine";
 const mode = topic.modes.find((m) => m.id === "screen_write");
 
 describe("print_letters engine — «Пишу на экране»", () => {
-  it("is a mode of the deck with two levels — «Обвожу» and «Сам»", () => {
-    expect(mode.params.level.values).toEqual(["trace", "free"]);
+  it("is a mode of the deck with three levels — «Постепенно» (default), «Обвожу» and «Сам»", () => {
+    expect(mode.params.level.values).toEqual(["gradual", "trace", "free"]);
+    expect(mode.params.level.default).toBe("gradual");
+    expect(mode.params.width.showWhen.level).toEqual(["gradual", "trace"]);
+  });
+
+  it("«Постепенно»: track → start dots → on one's own, anew for every letter", () => {
+    const levels = (copies, letters = ["Г"]) => generateTasks(mode, topic, 500, { letters, copies, level: "gradual" }).map((t) => t.level);
+    expect(levels(1)).toEqual(["trace"]);
+    expect(levels(3, ["Г", "Т"])).toEqual(["trace", "dots", "free", "trace", "dots", "free"]);
+    expect(levels(5)).toEqual(["trace", "trace", "dots", "dots", "free"]);
+    expect(generateTasks(mode, topic, 500, { letters: ["Г"] }).map((t) => t.level)).toEqual(["trace", "dots", "free"]);
   });
 
   it("«Вспомогательные линии» is on unless switched off, apart from «Рамка», in both screen modes", () => {
@@ -46,6 +56,13 @@ describe("print_letters engine — «Пишу на экране»", () => {
     const [t] = generateTasks(mode, topic, 500, { letters: ["П"], level: "free", width: "narrow", hidden: true, sound: false });
     expect(t).toMatchObject({ level: "free", width: "narrow", sound: false });
     expect(t.hidden).toBeUndefined(); // «Спрятанная буква» removed (owner, 2026-11-04)
+  });
+
+  it("«Размер буквы»: large unless chosen otherwise", () => {
+    expect(mode.params.size.values).toEqual(["large", "mid", "small"]);
+    expect(mode.params.size.default).toBe("large");
+    const size = (params) => generateTasks(mode, topic, 500, { letters: ["П"], copies: 1, ...params })[0].size;
+    expect([size({}), size({ size: "mid" }), size({ size: "small" })]).toEqual(["large", "mid", "small"]);
   });
 
   it("names the letters to go back to and on to (the set ends after its last letter)", () => {

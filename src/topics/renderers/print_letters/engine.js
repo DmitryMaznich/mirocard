@@ -11,6 +11,15 @@ export function generateTasks(mode, cards, _sessionSize, sessionParams) {
   }];
 }
 
+// «Постепенно» (owner, 2026-12-30; the default): the help fades from copy to copy of one letter, as on paper —
+// the track («trace»), then only the start dots («dots»), then the empty cell («free»). Every letter starts
+// with the track again; it always ends on its own, except a single copy — that one is the first meeting.
+export function gradualLevel(copy, copies) {
+  if (copies === 1) return "trace";
+  if (copies === 2) return copy === 0 ? "trace" : "free";
+  return ["trace", "dots", "free"][Math.floor((copy * 3) / copies)];
+}
+
 // «Пишу на экране»: every chosen letter `copies` times in a row (one letter at a time — the child
 // meets the same letter until it is done), letters in the order of the deck (by family). The set is the
 // lesson (`finite`): after its last letter the summary shows «Мои буквы». Every independently written
@@ -23,7 +32,7 @@ export function screenWriteTasks(letters, params = {}) {
   const copies = Math.max(1, Math.min(10, Number(params.copies ?? 3) || 3));
   // «Смотрю» is gone (owner, 2026-11-04: the sample card shows the letter on every screen); a saved
   // «watch» becomes «Обвожу»
-  const level = ["trace", "free"].includes(params.level) ? params.level : "trace";
+  const level = params.level ?? "gradual";
   const tasks = [];
   for (const c of list) {
     for (let k = 0; k < copies; k++) {
@@ -32,8 +41,9 @@ export function screenWriteTasks(letters, params = {}) {
         id: `${c.id}:${k}`,
         conceptId: c.id,
         card: { id: c.id, label: c.label ?? c.id, viewBox: c.viewBox, strokes: c.strokes },
-        level,
+        level: level === "gradual" ? gradualLevel(k, copies) : level === "free" ? "free" : "trace",
         width: ["wide", "mid", "narrow"].includes(params.width) ? params.width : "wide",
+        size: ["large", "mid", "small"].includes(params.size) ? params.size : "large",
         sound: params.sound !== false,
         frame: params.frame !== false,
         guides: params.guides !== false,

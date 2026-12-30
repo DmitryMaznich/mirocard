@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  TRACE_TUNING, strokeGeometry, halfWidth, canStart, createTracer, matchFreeStroke, polyD, polyLength, screenGlyph,
+  TRACE_TUNING, strokeGeometry, halfWidth, canStart, createTracer, matchFreeStroke, strokesMeet, polyD, polyLength, screenGlyph,
 } from "./traceEngine";
 import { Grid } from "./board";
 import { boardBox, glyphWidth, useTone } from "./boardGeometry";
@@ -9,7 +9,8 @@ import { boardBox, glyphWidth, useTone } from "./boardGeometry";
 // Three levels (owner, 2026-11-03): «Смотрю» (watch) — the letter writes itself; «Обвожу» (trace)
 // — a track along the letter, the line is the finger's real path, a stroke lifted too early or
 // leaving the track burns and is written again; «Сам» (free) — an empty cell, each stroke checked
-// after the lift. Method and decisions: docs/print-letters-screen-writing.md; checking: traceEngine.js.
+// after the lift. «Постепенно» goes through them copy by copy (engine.js gradualLevel), with a step
+// between: «dots» — as «Сам», but the start dot of the stroke to write is shown. Method and decisions: docs/print-letters-screen-writing.md; checking: traceEngine.js.
 //
 // The screen is one big grid board and nothing else (owner, 2026-11-04): no separate sample, no
 // stroke strip. «Показать» on the board writes the letter right there, at the child's scale; under
@@ -80,7 +81,7 @@ function PlayIcon() {
  * присутствует, а образца нет»). The same card is «Показать»: a tap writes the letter on the board, at
  * the child's scale. One element for «what» and «how», always in the same place.
  */
-function SampleCard({ card, geo, onShow, disabled }) {
+function SampleCard({ card, geo, onShow, disabled, copy, copies, done }) {
   const w = glyphWidth(card);
   return (
     <button type="button" className="plw-sample" onClick={onShow} disabled={disabled} aria-label={`Образец: буква ${card.label ?? card.id}. Нажми — покажу, как писать`}>
@@ -88,6 +89,12 @@ function SampleCard({ card, geo, onShow, disabled }) {
         {geo.map((g, i) => <path key={i} d={polyD(g.pts)} className="plw-sample-line" />)}
       </svg>
       <span className="plw-sample-play"><PlayIcon /></span>
+      {/* how many copies of this letter: written / this one / still to write */}
+      {copies > 1 && (
+        <span className="plw-copies" aria-hidden="true">
+          {Array.from({ length: copies }, (_, i) => <i key={i} className={i < copy || (i === copy && done) ? "is-done" : i === copy ? "is-current" : ""} />)}
+        </span>
+      )}
     </button>
   );
 }
@@ -144,7 +151,7 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const box = useMemo(() => boardBox(card, size), [card, size]);
+  const box = useMemo(() => boardBox(card, size, undefined, task.size), [card, size, task.size]);
 
   // the dot writes strokes `from…to` one after another, right on the board; onEnd after the last
   const runDots = useCallback((from, to, { onStroke, onEnd } = {}) => {
@@ -268,11 +275,12 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
     if (pts.length > 1) setBurning((prev) => [...prev, { id: ++burnId.current, pts }]);
     const s = stats.current;
     s.burnsHere += 1;
-    if (level === "free") {
-      // «Сам»: the stroke that was meant is shown once by the dot
-      s.prompted = true; setNudged(true); showStroke(live.current.cur);
-    } else if (s.burnsHere >= TRACE_TUNING.burnsBeforeDemo) {
-      s.burnsHere = 0; s.prompted = true; showStroke(live.current.cur);
+    // the first miss — just try again; the second in a row on one stroke — the dot shows it (help).
+    // On «Сам» the first miss was help at once until the check there became stricter (2026-12-30).
+    if (s.burnsHere >= TRACE_TUNING.burnsBeforeDemo) {
+      s.burnsHere = 0; s.prompted = true;
+      if (level !== "trace") setNudged(true);
+      showStroke(live.current.cur);
     }
   }
 
@@ -332,7 +340,7 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
     if (a.over) return;
     if (a.tracer) {
       if (a.tracer.lift() === "done") finishStroke(a); else burn(a); // lifted too early — burns
-    } else if (matchFreeStroke(a.pts, geo[live.current.cur], t)) {
+    } else if (matchFreeStroke(a.pts, geo[live.current.cur]) && strokesMeet(a.pts, live.current.cur, geo, inksRef.current)) {
       finishStroke(a);
     } else {
       burn(a);
@@ -340,7 +348,7 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
   }
 
   const showTrack = level === "trace" && !done;
-  const marksFor = !done && cur < n && level !== "watch" && !demo && (level === "trace" || nudged);
+  const marksFor = !done && cur < n && level !== "watch" && !demo && (level === "trace" || level === "dots" || nudged);
 
   return (
     <div className="plw-root">
@@ -358,7 +366,8 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
           <Grid box={box} card={card} frame={task.frame !== false} guides={task.guides !== false} />
           {showTrack && geo.map((g, i) => (i < cur ? null : (
             <g key={`t${i}`} className={i === cur ? "plw-track is-current" : "plw-track"}>
-              <path d={polyD(g.pts)} className="plw-track-band" strokeWidth={t * 2} />
+              {/* one track at a time — the stroke to write now; the rest of the letter is only its thin axis */}
+              {i === cur && <path d={polyD(g.pts)} className="plw-track-band" strokeWidth={t * 2} />}
               <path d={polyD(g.pts)} className="plw-track-axis" />
             </g>
           )))}
@@ -372,7 +381,7 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
           {marksFor && (
             <g>
               <circle cx={geo[cur].pts[0].x} cy={geo[cur].pts[0].y} r={5.5} className={nudged ? "plw-start is-nudged" : "plw-start"} />
-              <StartArrow g={geo[cur]} className="plw-arrow" />
+              {(level !== "dots" || nudged) && <StartArrow g={geo[cur]} className="plw-arrow" />}
             </g>
           )}
           {demo && (
@@ -385,7 +394,7 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
           )}
         </svg>
       </div>
-      <SampleCard card={card} geo={geo} onShow={(e) => { e.stopPropagation(); showLetter(); }} disabled={!!demo || (done && level !== "watch")} />
+      <SampleCard card={card} geo={geo} onShow={(e) => { e.stopPropagation(); showLetter(); }} disabled={!!demo || (done && level !== "watch")} copy={task.copy ?? 0} copies={task.copies ?? 1} done={done} />
       <nav className="plw-nav">
         {task.prevLabel ? (
           <button type="button" className="plw-nav-btn" onClick={(e) => { e.stopPropagation(); onPrevious?.(); }} aria-label={`Назад, к букве ${task.prevLabel}`}>
@@ -395,7 +404,8 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
         {level !== "watch" ? (
           <button type="button" className="plw-nav-btn plw-nav-btn--quiet" onClick={(e) => { e.stopPropagation(); restart(); }} disabled={done} aria-label="Написать заново">↺</button>
         ) : <span className="plw-nav-gap" />}
-        {task.nextLabel ? (
+        {/* the letter on «›» only when it is a new one; another copy of the same — just the arrow */}
+        {task.nextLabel && task.nextLabel !== (card.label ?? card.id) ? (
           <button type="button" className={`plw-nav-btn${level === "watch" && done ? " is-ready" : ""}`} onClick={(e) => onAdvance?.(e)} aria-label={`Дальше, к букве ${task.nextLabel}`}>
             <span className="plw-nav-letter">{task.nextLabel}</span><span className="plw-nav-arrow">›</span>
           </button>

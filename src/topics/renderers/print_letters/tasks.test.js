@@ -52,6 +52,12 @@ describe("print_letters row tasks", () => {
     expect(describeTask(rows[i])).toBe("допиши штрих · точка начала");
   });
 
+  it("in the ladder a letter of two parts lacks the same one all along the row", () => {
+    const miss = (id) => ladderRows(byId[id]).filter((r) => r.task === "miss").map((r) => r.stroke);
+    for (const id of ["Л", "О", "Т"]) expect(miss(id), id).toEqual([1, 0]);
+    expect(miss("П")).toEqual([undefined, undefined]);
+  });
+
   it("«Спрятанные буквы»: a short set of sheets, the missing stroke is the one the new letter adds", () => {
     const nb = readyNotebooks(byId).find((r) => r.id === "ready:hidden-letters");
     expect(nb.section).toBe("Задания");
