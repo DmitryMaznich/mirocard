@@ -6,12 +6,13 @@ import ModeIcon from "@/shared/components/ModeIcon";
 // the same one the lesson settings, statistics and every other screen after
 // this one have, so the path Home → exercises → settings keeps one look.
 // «Статистика» sits in the bar like «Обновить» on the statistics screen.
-export function ModePickerPreviewHeader({ title, onBack, onAbout, onStatistics }) {
+export function ModePickerPreviewHeader({ title, onBack, onAbout, onStatistics, children }) {
   const { t } = useUiTranslation();
   return <div className="screen-header topic-ui-screen-header">
     <button className="back-btn" aria-label={t("common.back")} onClick={onBack}><BackArrowIcon /></button>
     <h1 className="screen-title">{title}</h1>
     {onStatistics && <button className="header-action-btn topic-ui-header-text-btn" onClick={onStatistics}>{t("preview.statistics")}</button>}
+    {children}
     <button className="header-info-btn" onClick={onAbout} title={t("topics.about")} aria-label={t("topics.about")}>i</button>
   </div>;
 }
@@ -27,8 +28,9 @@ export function ModePickerPreviewSection({ title }) {
 // meta.numberedModes shows that number — on the mode's icon as a corner badge,
 // or in place of a missing icon — so the list and the lesson header name a mode
 // the same way (phonetic_analysis, 2026-11-18/19).
+// `sample`: a few letters of the topic's lesson language (lessonLanguage.js) — what the child will meet inside.
 export function ModePickerPreviewRow({ topicId, mode, title, index, disabled, test,
-  recent, lastTime, onSelect, onInfo, readiness, numbered = false }) {
+  recent, lastTime, onSelect, onInfo, readiness, numbered = false, sample = null }) {
   const { t } = useUiTranslation();
   const ownNumber = title.match(/^(\d+)\.\s*/)?.[1];
   const showNumber = !mode.ui?.icon || (numbered && ownNumber);
@@ -46,6 +48,7 @@ export function ModePickerPreviewRow({ topicId, mode, title, index, disabled, te
         <strong>{title.replace(/^\d+\.\s*/, "")}</strong>
         <span className="topic-ui-exercise-when">{lastTime || t("preview.notYet")}</span>
       </span>
+      {sample && <span className="topic-lang-sample" aria-hidden="true">{sample}</span>}
       <ChevronRightIcon size={16} />
     </button>
     <button className="topic-ui-exercise-info" onClick={onInfo} aria-label={`${t("mode.about")}: ${title}`}>

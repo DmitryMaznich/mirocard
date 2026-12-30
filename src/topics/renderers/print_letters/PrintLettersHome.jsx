@@ -9,7 +9,6 @@ import {
   putNotebook, READY_SECTIONS, readyNotebooks, reflowNotebook, removeNotebook, saveDraft, saveLocal, sortedNotebooks,
 } from "./library";
 import { IconAddPage, IconDuplicate, IconEditPage, IconNotebook, IconPdf, IconTrash } from "./icons";
-import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
 import { tr, uiLocale } from "./ui";
 import { NOTEBOOK_LANGS, langForUi, letterLang, lettersFor, notebookLang } from "./letterSet";
 
@@ -27,8 +26,8 @@ function dateLabel(ts) {
   return d.toLocaleDateString(uiLocale(), { day: "numeric", month: "short" });
 }
 
-// the language is written only on a notebook of another language than the app's
-const metaLine = (nb) => [tr("pages", { n: nb.pages.length }), (nb.format ?? "a4") === "a5" ? "A5" : "A4", ...(notebookLang(nb) === langForUi(getUiLanguage()) ? [] : [notebookLang(nb).toUpperCase()])].join(" · ");
+// the language is written only on a notebook of another language than the topic's
+const metaLine = (nb, lang) => [tr("pages", { n: nb.pages.length }), (nb.format ?? "a4") === "a5" ? "A5" : "A4", ...(notebookLang(nb) === lang ? [] : [notebookLang(nb).toUpperCase()])].join(" · ");
 
 // A library tool: propis2's own (Propis2Library's Tool — an icon over its caption).
 function Tool({ label, caption, tone = "", onClick, children }) {
@@ -59,8 +58,10 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
     }
     return [lang, Array.from(map.entries())];
   })), [letters]);
-  // the ready course is of Russian letters: offered only where the topic is in Russian
-  const ready = useMemo(() => (langForUi(language) === "ru" ? readyNotebooks(byId) : []), [byId, language]);
+  // the topic's lesson language (engine.js `lang`): of the new notebooks and the ready ones
+  const lang = task?.lang ?? langForUi(language);
+  // the ready course is of Russian letters: offered only where the lessons are in Russian
+  const ready = useMemo(() => (lang === "ru" ? readyNotebooks(byId) : []), [byId, language, lang]);
 
   const [lib, setLibState] = useState(loadLocal);
   const libRef = useRef(lib);
@@ -240,7 +241,7 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
           </div>
         )}
         <div className="pl2-nb-start">
-          <button type="button" className="pl2-tile pl2-tile--primary pl2-tile--wide" aria-label={tr("newNotebook")} onClick={() => open(newNotebook(tr("newNotebook"), "a4", langForUi(language)), true)}>
+          <button type="button" className="pl2-tile pl2-tile--primary pl2-tile--wide" aria-label={tr("newNotebook")} onClick={() => open(newNotebook(tr("newNotebook"), "a4", lang), true)}>
             <span className="pl2-tile-ico"><IconAddPage /></span>
             <span className="pl2-tile-cap">{tr("newNotebook")}</span>
           </button>
@@ -255,7 +256,7 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
                   <span className="pl2-nb-ico"><IconNotebook /></span>
                   <div className="pl2-nb-main">
                     <div className="pl2-nb-name">{nb.title}</div>
-                    <div className="pl2-nb-meta">{metaLine(nb)} · {dateLabel(nb.updatedAt)}</div>
+                    <div className="pl2-nb-meta">{metaLine(nb, lang)} · {dateLabel(nb.updatedAt)}</div>
                   </div>
                 </div>
                 <div className="pl2-nb-tools" role="group" aria-label={tr("notebookActions")}>
@@ -286,7 +287,7 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
                           <span className="pl2-nb-ico"><IconNotebook /></span>
                           <div className="pl2-nb-main">
                             <div className="pl2-nb-name">{r.title}</div>
-                            <div className="pl2-nb-meta">{metaLine(r)}</div>
+                            <div className="pl2-nb-meta">{metaLine(r, lang)}</div>
                             {r.description && <div className="pl2-nb-desc">{r.description}</div>}
                           </div>
                         </div>

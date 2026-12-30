@@ -3,6 +3,7 @@ import { useAppStore } from "@/core/store";
 import { RENDERER_REGISTRY } from "@/topics/registry";
 import { loadRenderer } from "@/topics/rendererLoader";
 import { ENGINE_REGISTRY } from "@/topics/renderers/engineRegistry";
+import { lessonLanguage } from "@/topics/lessonLanguage";
 import { accountKv } from "@/topics/accountKv";
 import { makePrintLettersPdf } from "./printLettersPdf";
 import { getDb, kv } from "@/core/db";
@@ -22,6 +23,7 @@ export default function PrintLettersScreen() {
   const activeModeId = useAppStore((s) => s.activeModeId);
   const record = useAppStore((s) => s.topicRecords.find((r) => r.meta.id === s.activeTopicId));
   const activeStudentId = useAppStore((s) => s.activeStudentId);
+  const linkParams = useAppStore((s) => s.studentTopicLinks[`${s.activeStudentId}_${s.activeTopicId}`]?.params);
   const appendSession = useAppStore((s) => s.appendSession);
   const mode = record?.modes?.find((m) => m.id === activeModeId) ?? record?.modes?.[0];
 
@@ -34,7 +36,8 @@ export default function PrintLettersScreen() {
     return () => { alive = false; };
   }, [activeTopicId]);
 
-  const task = useMemo(() => (record && mode ? ENGINE_REGISTRY[rendererId]?.(mode, record.cards)?.[0] ?? null : null), [record, mode, rendererId]);
+  const lang = lessonLanguage(record, linkParams);
+  const task = useMemo(() => (record && mode ? ENGINE_REGISTRY[rendererId]?.(mode, record.cards, 1, { writingLang: lang })?.[0] ?? null : null), [record, mode, rendererId, lang]);
   const onBack = () => setScreen((record?.modes?.length ?? 0) > 1 ? "modes" : "home");
   const onSessionResult = async (result) => {
     if (!record || !mode || !activeStudentId) return;

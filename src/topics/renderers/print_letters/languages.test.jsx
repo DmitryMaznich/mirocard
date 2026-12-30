@@ -125,6 +125,22 @@ describe("print_letters notebooks in Slovenian and English", () => {
     expect(metas()).toEqual(["RU", ""]);
   });
 
+  it("the lesson's language can differ from the app's: Slovenian notebooks under Russian buttons, the Russian course under English ones", () => {
+    const { container } = render(<PrintLettersHome task={{ letters, lang: "sl" }} onBack={() => {}} makePdf={() => {}} />);
+    expect(container.querySelectorAll(".pl-ready-sec").length).toBe(0);
+    tap("button", "Новая тетрадь");
+    tap("button", PRINT_LETTERS_MESSAGES.ru["printLetters.newBlockLabel"]);
+    expect(find("button", "Буква Č")).toBeTruthy();
+    expect(find("button", "Буква Ж")).toBeNull();
+    roots.splice(0).forEach((f) => f());
+    window.localStorage.clear();
+    setUiLanguage("en");
+    const en = render(<PrintLettersHome task={{ letters, lang: "ru" }} onBack={() => {}} makePdf={() => {}} />).container;
+    expect(en.querySelectorAll(".pl-ready-sec").length).toBeGreaterThan(0);
+    // only the letters, syllables and words of the course are Russian there
+    for (const t of texts(en)) expect(t.match(/[А-Яа-яЁё]*[а-яё][А-Яа-яЁё]*/g), t.slice(0, 120)).toBeNull();
+  });
+
   it("the sheet and the cover speak the notebook's language, not the app's", () => {
     const nb = (lang) => ({ ...newNotebook("X", "a4", lang), pages: [{ id: "p", paper: "cell", blocks: [{ id: "b", letterId: lang === "ru" ? "А" : `${lang}:A`, color: "#000", size: 2, rows: [] }] }] });
     const text = (lang) => render(<PdfPages notebook={nb(lang)} byId={byId} opts={{ cover: true }} />).container.textContent;

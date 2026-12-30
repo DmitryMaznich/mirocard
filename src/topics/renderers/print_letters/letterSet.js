@@ -1,11 +1,11 @@
 // The language of a notebook: which letters, syllables and words the constructor offers and in which language the sheet's
 // own text («Имя», «Дата», the cover) is printed (docs/print-letters-languages.md). `notebook.lang`; a notebook saved
 // before there were languages has none — it is Russian. Nobody is asked for the language (owner, 2026-12-30): a notebook
-// takes the app's when it is made and keeps it. A letter block holds the card's id («Ж», «sl:Č»).
+// takes the topic's (topics/lessonLanguage.js) when it is made and keeps it. A letter block holds the card's id («Ж», «sl:Č»).
 export const NOTEBOOK_LANGS = ["ru", "sl", "en"];
 
 export const notebookLang = (notebook) => (NOTEBOOK_LANGS.includes(notebook?.lang) ? notebook.lang : "ru");
-// the language of a new notebook and of both screen modes: the app's, English for one the topic has no letters of
+// a language the topic has letters of: English for any other
 export const langForUi = (language) => (NOTEBOOK_LANGS.includes(language) ? language : "en");
 export const letterLang = (letter) => letter?.lang ?? "ru";
 

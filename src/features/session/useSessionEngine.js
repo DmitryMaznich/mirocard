@@ -1,3 +1,4 @@
+import { withLessonLanguage } from "@/topics/lessonLanguage.js";
 import { isKitchenMode, isProductsMode } from "@/topics/renderers/products/modes";
 import { generateWardrobeTasks } from "@/topics/renderers/clothes_sort/engine";
 import { getWardrobeLocation } from "@/topics/renderers/clothes_sort/photos";
@@ -65,6 +66,7 @@ export function resolveModeSelection(topicRecord, mode, link, isReading, activeT
   // ZIP renderers forward intermediate mistakes; the engine applies strictness.
   let sessionParams = { ...applyParamLimits(mode?.params, readModeParams(link.params, mode)), strictStars: true,
     rewardPolicyVersion: 2, rewardLossMode: settings.lossMode };
+  sessionParams = withLessonLanguage(topicRecord, mode, sessionParams, link.params);
   if (mode?.id === "read_stories" && mode.params?.selectedMicroStories) {
     const saved = readModeParams(link.params, mode);
     sessionParams.storyVideo = saved.storyVideo === true;

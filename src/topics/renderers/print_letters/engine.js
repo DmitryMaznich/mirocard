@@ -6,9 +6,9 @@ export function generateTasks(mode, cards, _sessionSize, sessionParams) {
   const allCards = Array.isArray(cards) ? cards : (cards?.cards ?? []);
   const letters  = allCards.filter((c) => Array.isArray(c.strokes) && c.strokes.length > 0);
 
-  // The letters are of the app's language, whatever the saved settings say (owner, 2026-12-30: the parent has already
-  // chosen the language of the app, the topic does not ask again). Letters not chosen in it yet: the mode's default.
-  const writingLang = langForUi(getUiLanguage());
+  // The language of the lesson comes from the topic's switch (topics/lessonLanguage.js), the app's own without one.
+  const writingLang = langForUi(sessionParams?.writingLang ?? getUiLanguage());
+  // Letters not chosen in this language yet: the mode's default.
   const key = `letters_${writingLang}`;
   const params = { ...sessionParams, writingLang, [key]: sessionParams?.[key] ?? mode?.params?.[key]?.default };
   if (mode?.type === "screen_write") return screenWriteTasks(letters, params);
@@ -16,6 +16,7 @@ export function generateTasks(mode, cards, _sessionSize, sessionParams) {
 
   return [{
     type: "constructor",
+    lang: writingLang,
     // the Latin letters come along so that a «Лист для тетради» of a Slovenian or English lesson opens
     letters: [...letters, ...ALL_LATIN],
   }];

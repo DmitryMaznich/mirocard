@@ -15,7 +15,7 @@ import { setupText, setupLabels, setupInfo } from "@/shared/i18n/setupText.js";
 import { getInterfaceTopicTitle } from "@/shared/i18n/topicTitles.js";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { translateUi as tr } from "@/shared/i18n/uiLanguage.js";
-import { uiLanguageDefault } from "./computeDefaultParams";
+import { lessonLanguage } from "@/topics/lessonLanguage.js";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { myPeopleModeReadiness, openMyPeopleSettings } from "@/features/myPeople/myPeopleReadiness";
 import { useTimer } from "@/features/timer/TimerContext";
@@ -2009,8 +2009,8 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
         continue;
       }
       if (def.defaultFromUi) {
-        // the language of the material is the app's (print_letters); a value saved while there was a choice is not read
-        out[key] = uiLanguageDefault(def);
+        // the topic's lesson language, chosen in the topic's header — not a setting of the mode
+        out[key] = lessonLanguage(topicRecord, link.params, def.values);
         continue;
       }
       out[key] = saved[key] ?? def.default ?? (def.type === "number" ? def.min : def.values?.[0]);

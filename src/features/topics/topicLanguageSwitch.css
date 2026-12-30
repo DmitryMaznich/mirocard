@@ -1,0 +1,20 @@
+/* The switch of a topic's lesson language in the topic's header (TopicLanguageSwitch.jsx); mockup docs/mockups/topic-language-switch-2026-12-30 */
+.topic-lang { display: flex; flex-shrink: 0; }
+.topic-lang-btn { display: flex; align-items: center; gap: 7px; min-width: 44px; height: 42px; padding: 0 11px; border: 1px solid rgba(255,255,255,.34); border-radius: 12px; background: rgba(255,255,255,.12); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.topic-lang-btn b { font-size: 16px; font-weight: 800; }
+.topic-lang-btn--chosen { border-color: #fff; background: #fff; color: #1c7a6c; }
+.topic-lang-wide { display: none; }
+.topic-lang-menu { position: absolute; z-index: 2; top: calc(100% + 8px); right: calc(14px + var(--app-safe-right, 0px)); box-sizing: border-box; width: 330px; max-width: calc(100vw - 28px); padding: 14px; border-radius: 16px; background: #fff; color: #263131; box-shadow: 0 12px 40px rgba(0,0,0,.27); }
+.topic-lang-menu h2 { margin: 0; font-size: 16px; font-weight: 800; }
+.topic-lang-menu p { margin: 4px 0 10px; color: #5b6b67; font-size: 14px; line-height: 1.35; }
+.topic-lang-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin-top: 8px; padding: 8px 12px; border: 2px solid #e3dcd0; border-radius: 12px; background: #fff; color: inherit; font-family: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; touch-action: manipulation; }
+.topic-lang-option > span > span { display: block; }
+.topic-lang-option small { color: #5b6b67; font-size: 13px; }
+.topic-lang-option[aria-checked="true"] { border-color: #1c7a6c; background: #eef7f4; }
+.topic-lang-dot { flex: none; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid #aab8b4; border-radius: 50%; }
+.topic-lang-option[aria-checked="true"] .topic-lang-dot { border: 6px solid #1c7a6c; }
+.topic-lang-sample { flex: none; padding: 5px 9px; border-radius: 9px; background: #eef4f2; color: #1c7a6c; font-size: 16px; font-weight: 800; letter-spacing: 1.5px; }
+@media (min-width: 600px) {
+  .topic-lang-wide { display: inline; }
+  .topic-lang-narrow { display: none; }
+}

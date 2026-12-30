@@ -53,10 +53,10 @@ describe("Latin letters of the screen modes", () => {
   });
 });
 
-describe("the language of the letters is the app's language (owner, 2026-12-30)", () => {
+describe("the language of the letters (owner, 2026-12-30: the app's, or the topic's switch)", () => {
   afterEach(() => setUiLanguage("ru"));
 
-  it("both screen modes never ask for it; every language has its own list of letters", () => {
+  it("it is no setting of a mode; every language has its own list of letters", () => {
     for (const id of ["screen_write", "fix_letter"]) {
       expect(mode(id).params.writingLang).toEqual({ type: "enum", values: ["ru", "sl", "en"], default: "ru", defaultFromUi: true, hidden: true });
     }
@@ -68,13 +68,14 @@ describe("the language of the letters is the app's language (owner, 2026-12-30)"
     }
   });
 
-  it("«Пишу на экране» takes the app's language even over a saved one, and the letters chosen for it", () => {
+  it("«Пишу на экране» takes the lesson's language, the app's without one, and the letters chosen for it", () => {
     const ids = (lang, params) => {
       setUiLanguage(lang);
-      return generateTasks(mode("screen_write"), topic, 500, { copies: 1, letters: ["Г"], writingLang: "ru", ...params }).map((t) => t.conceptId);
+      return generateTasks(mode("screen_write"), topic, 500, { copies: 1, letters: ["Г"], ...params }).map((t) => t.conceptId);
     };
     expect(ids("ru", { letters_sl: ["Č"] })).toEqual(["Г"]);
-    expect(ids("ru", { writingLang: "en" })).toEqual(["Г"]);
+    expect(ids("ru", { writingLang: "sl", letters_sl: ["Č"] })).toEqual(["sl:Č"]);
+    expect(ids("en", { writingLang: "ru" })).toEqual(["Г"]);
     expect(ids("sl", { letters_sl: ["Č", "A"] })).toEqual(["sl:A", "sl:Č"]);
     expect(ids("en", { letters_sl: ["Č"], letters_en: ["W"] })).toEqual(["en:W"]);
     // settings saved in Russian, the app then turned to English: the default pair, not the whole alphabet

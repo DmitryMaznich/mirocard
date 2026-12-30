@@ -5,6 +5,8 @@ import { ModePickerPreviewHeader, ModePickerPreviewRow, ModePickerPreviewSection
 import "@/features/topics/topicUiPreview.css";
 import PeopleLearningHome from '@/features/myPeople/PeopleLearningHome';
 import GamesHome from '@/features/games/GamesHome';
+import TopicLanguageSwitch from "@/features/topics/TopicLanguageSwitch.jsx";
+import { lessonLanguage, lessonLanguageSample } from "@/topics/lessonLanguage.js";
 import TopicLanguageBar from "@/features/topics/TopicLanguageBar.jsx";
 import { topicLanguageForStudent, requestTopicLanguage } from "@/features/topics/topicLanguageChoice.js";
 import { setupText } from "@/shared/i18n/setupText.js";
@@ -139,7 +141,8 @@ export function LegacyModePickerScreen({ hiddenModeIds = [], onBack = null, topI
 
   // The topic lists its modes in teaching order already; retired ones (the
   // old album modes) stay out of the list.
-  useAppStore((s) => s.studentTopicLinks);
+  const studentTopicLinks = useAppStore((s) => s.studentTopicLinks);
+  const languageSample = lessonLanguageSample(topicRecord, lessonLanguage(topicRecord, studentTopicLinks[`${activeStudentId}_${activeTopicId}`]?.params));
   const topicLanguage = topicRecord?.languageContract ? topicLanguageForStudent(topicRecord) : null;
   const modes = rawModes.filter(isPickableMode).filter((mode) => !hiddenModeIds.includes(mode.id))
     .filter((mode) => mode.type === "topic_link" || !topicLanguage || topicRecord.languageContract.packages[topicLanguage]?.modeIds.includes(mode.id));
@@ -229,9 +232,10 @@ export function LegacyModePickerScreen({ hiddenModeIds = [], onBack = null, topI
         title={isShortStories ? getInterfaceTopicTitle(topicRecord.meta.id, topicRecord.meta.title) : isReading ? getTextTitle(activeText) : getInterfaceTopicTitle(topicRecord.meta.id, topicRecord.meta.title)}
         onBack={() => (onBack ? onBack() : setScreen(isShortStories ? "home" : isReading && activeText?.kind !== "sentence_pool" ? "texts" : "home"))}
         onAbout={() => setTopicAbout(true)}
-        onStatistics={sessions.some((session) => session.studentId === activeStudentId && session.topicId === activeTopicId) ? () => setStatisticsOpen(true) : null} /> : <div className="screen-header">
+        onStatistics={sessions.some((session) => session.studentId === activeStudentId && session.topicId === activeTopicId) ? () => setStatisticsOpen(true) : null}><TopicLanguageSwitch topic={topicRecord} /></ModePickerPreviewHeader> : <div className="screen-header">
         <button className="back-btn" onClick={() => (onBack ? onBack() : setScreen(isShortStories ? "home" : isReading && activeText?.kind !== "sentence_pool" ? "texts" : "home"))}><BackArrowIcon /></button>
         <h1 className="screen-title">{isShortStories ? getInterfaceTopicTitle(topicRecord.meta.id, topicRecord.meta.title) : isReading ? getTextTitle(activeText) : getInterfaceTopicTitle(topicRecord.meta.id, topicRecord.meta.title)}</h1>
+        <TopicLanguageSwitch topic={topicRecord} />
         <button
           className="header-info-btn"
           onClick={() => setTopicAbout(true)}
@@ -299,6 +303,7 @@ export function LegacyModePickerScreen({ hiddenModeIds = [], onBack = null, topI
                 title={getModeTitle(mode)} index={index}
                 numbered={Boolean(topicRecord.meta?.numberedModes)}
                 test={isTestMode(mode)}
+                sample={mode.type === "topic_link" ? null : languageSample}
                 disabled={!myPeopleModeAvailable(mode)} recent={recent?.modeId === mode.id}
                 onSelect={() => pickMode(mode)} onInfo={() => setMethodology(mode)}
                 lastTime={lastSession ? formatLastActivity(Date.parse(lastSession.completedAt), t, language) : null}

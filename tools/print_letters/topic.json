@@ -3,6 +3,7 @@
     "id": "print_letters",
     "version": "0.9.1",
     "renderer": "print_letters",
+    "lessonLanguages": { "ru": { "sample": "ГТ" }, "sl": { "sample": "ČŠ" }, "en": { "sample": "AW" } },
     "title": {
       "ru": "Печатные буквы",
       "sl": "Tiskane črke",

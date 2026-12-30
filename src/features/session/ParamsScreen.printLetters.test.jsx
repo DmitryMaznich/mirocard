@@ -33,6 +33,12 @@ it("the letters are of the app's language, and the language is not asked for", a
   expect(host.textContent).not.toMatch(/[А-Яа-я]/);
 });
 
+it("the topic's switch wins over the app's language: Slovenian letters, Russian labels", async () => {
+  await open("ru", { letters: ["Г", "Т"], topicContentLanguage: "sl" });
+  expect(host.textContent).toContain("ILTEFHAVNMKZŽOCČGSŠDPBRJU");
+  expect(host.textContent).toContain("Ступень");
+});
+
 it("settings saved in Russian do not hold the letters back when the app is in English", async () => {
   await open("en", { letters: ["Г", "Т"], level: "gradual", writingLang: "ru" });
   expect(host.textContent).toContain("ILTEFHAVWNMKXYZOCGQSDPBRJU");

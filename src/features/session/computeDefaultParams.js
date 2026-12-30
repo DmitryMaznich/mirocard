@@ -1,11 +1,4 @@
-import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
-
-// `defaultFromUi`: the language of the material is the app's own — never asked for, never read from saved settings;
-// English where the topic has no letters of the app's language
-export function uiLanguageDefault(def) {
-  const ui = getUiLanguage();
-  return [ui, "en"].find((l) => def.values?.includes(l)) ?? def.default;
-}
+import { lessonLanguage } from "@/topics/lessonLanguage.js";
 
 export function computeDefaultParams(topicRecord, mode) {
   const renderer = topicRecord?.meta?.renderer;
@@ -20,7 +13,7 @@ export function computeDefaultParams(topicRecord, mode) {
   const out = {};
   for (const [key, def] of Object.entries(mode?.params ?? {})) {
     if (def.type === "concept_selector" || def.type === "sentence_list") continue;
-    if (def.defaultFromUi) { out[key] = uiLanguageDefault(def); continue; }
+    if (def.defaultFromUi) { out[key] = lessonLanguage(topicRecord, null, def.values); continue; }
     out[key] = def.default ?? (def.type === "number" ? def.min : (def.values?.[0] ?? null));
   }
   return out;

@@ -1,5 +1,9 @@
 export const TOPIC_LANGUAGE_MESSAGES = {
   ru: {
+    "topicLanguage.lesson": "Язык занятия",
+    "topicLanguage.lessonTitle": "На каком языке занимаемся",
+    "topicLanguage.lessonHint": "То, что ребёнок читает, слышит и пишет. Язык кнопок приложения не изменится.",
+    "topicLanguage.asApp": "как в приложении",
     "topicLanguage.title": "Материал темы «{{title}}»",
     "topicLanguage.choose": "Выберите язык учебного материала",
     "topicLanguage.hint": "Язык интерфейса не изменится. Язык материала можно поменять в меню темы. Уже начатое занятие сохранит свой язык.",
@@ -23,6 +27,10 @@ export const TOPIC_LANGUAGE_MESSAGES = {
     "topicLanguage.modeCount_other": "{{count}} режима",
   },
   sl: {
+    "topicLanguage.lesson": "Jezik vadbe",
+    "topicLanguage.lessonTitle": "V katerem jeziku vadimo",
+    "topicLanguage.lessonHint": "To, kar otrok bere, posluša in piše. Jezik gumbov v aplikaciji se ne spremeni.",
+    "topicLanguage.asApp": "kot v aplikaciji",
     "topicLanguage.title": "Gradivo teme »{{title}}«",
     "topicLanguage.choose": "Izberite jezik učnega gradiva",
     "topicLanguage.hint": "Jezik vmesnika se ne bo spremenil. Jezik gradiva lahko zamenjate v meniju teme. Že začeta vaja bo ohranila svoj jezik.",
@@ -47,6 +55,10 @@ export const TOPIC_LANGUAGE_MESSAGES = {
   },
   // First English draft (2026-11-19), to be read before English is published.
   en: {
+    "topicLanguage.lesson": "Lesson language",
+    "topicLanguage.lessonTitle": "Language of the lessons",
+    "topicLanguage.lessonHint": "What the child reads, hears and writes. The app's buttons stay in their own language.",
+    "topicLanguage.asApp": "same as the app",
     "topicLanguage.title": "Material of “{{title}}”",
     "topicLanguage.choose": "Choose the language of the learning material",
     "topicLanguage.hint": "The interface language will not change. You can change the material language in the topic menu. A lesson already started keeps its language.",
