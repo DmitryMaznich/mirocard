@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "symmetry_draw",
-    "version": "1.20.0",
+    "version": "1.21.0",
     "minAppVersion": "1.1.203",
     "resumeCompatibleFrom": [
       "1.12.20",
@@ -541,7 +541,7 @@
     {
       "id": "symmetry_zigzag_arrow",
       "conceptId": "symmetry_zigzag_arrow",
-      "label": "Зигзаг-стрелка",
+      "label": "Звезда",
       "columns": 12,
       "rows": 12,
       "axisCol": 6,
@@ -963,7 +963,7 @@
     {
       "id": "symmetry_lightning",
       "conceptId": "symmetry_lightning",
-      "label": "Молния",
+      "label": "Перевёрнутый треугольник",
       "columns": 12,
       "rows": 12,
       "axisCol": 6,
@@ -1135,7 +1135,7 @@
     {
       "id": "symmetry_crown",
       "conceptId": "symmetry_crown",
-      "label": "Зигзаг-корона",
+      "label": "Корона",
       "columns": 14,
       "rows": 7,
       "axisCol": 7,
@@ -1219,7 +1219,7 @@
     {
       "id": "symmetry_sigma",
       "conceptId": "symmetry_sigma",
-      "label": "Сигма",
+      "label": "Катушка",
       "columns": 12,
       "rows": 12,
       "axisCol": 6,
@@ -2237,79 +2237,129 @@
       "primary": true,
       "label": "Мост",
       "taskKind": "repeat",
-      "columns": 20,
+      "columns": 22,
       "rows": 9,
-      "axisCol": 10,
+      "axisCol": 11,
       "sourcePaths": [
         [
           {
             "col": 0,
-            "row": 5
+            "row": 4
           },
           {
-            "col": 9,
-            "row": 5
+            "col": 10,
+            "row": 4
+          }
+        ],
+        [
+          {
+            "col": 0,
+            "row": 3
+          },
+          {
+            "col": 10,
+            "row": 3
+          }
+        ],
+        [
+          {
+            "col": 0,
+            "row": 3
+          },
+          {
+            "col": 0,
+            "row": 4
+          }
+        ],
+        [
+          {
+            "col": 2,
+            "row": 3
+          },
+          {
+            "col": 2,
+            "row": 4
+          }
+        ],
+        [
+          {
+            "col": 4,
+            "row": 3
+          },
+          {
+            "col": 4,
+            "row": 4
+          }
+        ],
+        [
+          {
+            "col": 6,
+            "row": 3
+          },
+          {
+            "col": 6,
+            "row": 4
+          }
+        ],
+        [
+          {
+            "col": 8,
+            "row": 3
+          },
+          {
+            "col": 8,
+            "row": 4
+          }
+        ],
+        [
+          {
+            "col": 10,
+            "row": 3
+          },
+          {
+            "col": 10,
+            "row": 4
           }
         ],
         [
           {
             "col": 1,
-            "row": 5
+            "row": 4
           },
           {
-            "col": 2,
-            "row": 7
-          },
-          {
-            "col": 5,
+            "col": 1,
             "row": 8
           },
           {
+            "col": 2,
+            "row": 8
+          },
+          {
+            "col": 2,
+            "row": 7
+          },
+          {
+            "col": 4,
+            "row": 5
+          },
+          {
+            "col": 6,
+            "row": 5
+          },
+          {
             "col": 8,
             "row": 7
           },
           {
+            "col": 8,
+            "row": 8
+          },
+          {
             "col": 9,
-            "row": 5
-          }
-        ],
-        [
-          {
-            "col": 2,
-            "row": 5
+            "row": 8
           },
           {
-            "col": 2,
-            "row": 4
-          }
-        ],
-        [
-          {
-            "col": 4,
-            "row": 5
-          },
-          {
-            "col": 4,
-            "row": 4
-          }
-        ],
-        [
-          {
-            "col": 6,
-            "row": 5
-          },
-          {
-            "col": 6,
-            "row": 4
-          }
-        ],
-        [
-          {
-            "col": 8,
-            "row": 5
-          },
-          {
-            "col": 8,
+            "col": 9,
             "row": 4
           }
         ]
@@ -2582,11 +2632,11 @@
       "primary": true,
       "label": "Дом",
       "taskKind": "dictation",
-      "columns": 11,
-      "rows": 9,
+      "columns": 10,
+      "rows": 10,
       "start": {
-        "col": 2,
-        "row": 7
+        "col": 1,
+        "row": 9
       },
       "commands": [
         {
@@ -2596,18 +2646,13 @@
         },
         {
           "type": "move",
-          "direction": "right",
-          "cells": 3
-        },
-        {
-          "type": "move",
           "direction": "up_right",
-          "cells": 2
+          "cells": 4
         },
         {
           "type": "move",
           "direction": "down_right",
-          "cells": 2
+          "cells": 4
         },
         {
           "type": "move",
@@ -2617,7 +2662,7 @@
         {
           "type": "move",
           "direction": "left",
-          "cells": 7
+          "cells": 8
         }
       ],
       "difficulty": "reinforce"
@@ -2730,13 +2775,18 @@
       "primary": true,
       "label": "Молния",
       "taskKind": "dictation",
-      "columns": 7,
-      "rows": 9,
+      "columns": 11,
+      "rows": 10,
       "start": {
-        "col": 6,
+        "col": 3,
         "row": 1
       },
       "commands": [
+        {
+          "type": "move",
+          "direction": "right",
+          "cells": 4
+        },
         {
           "type": "move",
           "direction": "down_left",
@@ -2754,18 +2804,8 @@
         },
         {
           "type": "move",
-          "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "down_right",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "left",
-          "cells": 1
+          "direction": "right",
+          "cells": 3
         }
       ],
       "difficulty": "reinforce"
@@ -6578,36 +6618,32 @@
       "primary": true,
       "label": "Дом",
       "taskKind": "coordinate",
-      "columns": 11,
-      "rows": 9,
+      "columns": 10,
+      "rows": 10,
       "start": {
-        "col": 2,
-        "row": 7
+        "col": 1,
+        "row": 9
       },
       "points": [
         {
-          "col": 2,
-          "row": 3
+          "col": 1,
+          "row": 5
         },
         {
           "col": 5,
-          "row": 3
-        },
-        {
-          "col": 7,
           "row": 1
         },
         {
           "col": 9,
-          "row": 3
+          "row": 5
         },
         {
           "col": 9,
-          "row": 7
+          "row": 9
         },
         {
-          "col": 2,
-          "row": 7
+          "col": 1,
+          "row": 9
         }
       ],
       "difficulty": "reinforce"
@@ -7914,7 +7950,7 @@
       "id": "repeat_crocodile_worksheet",
       "conceptId": "repeat_crocodile_worksheet",
       "primary": true,
-      "label": "Крокодил",
+      "label": "Самолёт",
       "taskKind": "repeat",
       "difficulty": "challenge",
       "columns": 30,
@@ -10003,12 +10039,7 @@
         {
           "type": "move",
           "direction": "up",
-          "cells": 1
-        },
-        {
-          "type": "move",
-          "direction": "up",
-          "cells": 1
+          "cells": 2
         },
         {
           "type": "move",
@@ -10143,36 +10174,64 @@
       "columns": 12,
       "rows": 10,
       "start": {
-        "col": 3,
+        "col": 4,
         "row": 1
       },
       "points": [
         {
-          "col": 7,
+          "col": 8,
           "row": 1
         },
         {
           "col": 8,
-          "row": 2
+          "row": 3
+        },
+        {
+          "col": 7,
+          "row": 3
+        },
+        {
+          "col": 7,
+          "row": 4
+        },
+        {
+          "col": 9,
+          "row": 4
+        },
+        {
+          "col": 9,
+          "row": 7
         },
         {
           "col": 8,
-          "row": 5
+          "row": 7
         },
         {
-          "col": 7,
-          "row": 6
+          "col": 8,
+          "row": 9
         },
         {
           "col": 7,
           "row": 9
         },
         {
+          "col": 7,
+          "row": 7
+        },
+        {
+          "col": 5,
+          "row": 7
+        },
+        {
           "col": 5,
           "row": 9
         },
         {
-          "col": 5,
+          "col": 4,
+          "row": 9
+        },
+        {
+          "col": 4,
           "row": 7
         },
         {
@@ -10181,26 +10240,22 @@
         },
         {
           "col": 3,
-          "row": 9
+          "row": 4
         },
         {
-          "col": 1,
-          "row": 9
+          "col": 5,
+          "row": 4
         },
         {
-          "col": 1,
-          "row": 6
+          "col": 5,
+          "row": 3
         },
         {
-          "col": 2,
-          "row": 5
+          "col": 4,
+          "row": 3
         },
         {
-          "col": 2,
-          "row": 2
-        },
-        {
-          "col": 3,
+          "col": 4,
           "row": 1
         }
       ]
@@ -10407,77 +10462,81 @@
       "columns": 12,
       "rows": 10,
       "start": {
-        "col": 1,
-        "row": 8
+        "col": 6,
+        "row": 6
       },
       "points": [
         {
-          "col": 3,
-          "row": 6
+          "col": 6,
+          "row": 5
         },
         {
-          "col": 5,
+          "col": 7,
+          "row": 5
+        },
+        {
+          "col": 7,
           "row": 7
         },
         {
           "col": 5,
-          "row": 9
-        },
-        {
-          "col": 3,
-          "row": 9
-        },
-        {
-          "col": 2,
-          "row": 8
-        },
-        {
-          "col": 3,
           "row": 7
         },
         {
           "col": 4,
-          "row": 8
+          "row": 6
         },
         {
-          "col": 3,
-          "row": 9
+          "col": 4,
+          "row": 4
         },
         {
-          "col": 6,
-          "row": 9
+          "col": 5,
+          "row": 3
         },
         {
-          "col": 7,
-          "row": 7
+          "col": 8,
+          "row": 3
         },
         {
           "col": 9,
-          "row": 7
+          "row": 4
         },
         {
-          "col": 10,
+          "col": 9,
           "row": 8
         },
         {
           "col": 11,
-          "row": 6
+          "row": 9
         },
         {
-          "col": 10,
+          "col": 2,
+          "row": 9
+        },
+        {
+          "col": 1,
+          "row": 8
+        },
+        {
+          "col": 1,
           "row": 4
         },
         {
-          "col": 8,
+          "col": 2,
+          "row": 5
+        },
+        {
+          "col": 3,
           "row": 4
         },
         {
-          "col": 7,
-          "row": 6
+          "col": 3,
+          "row": 8
         },
         {
-          "col": 5,
-          "row": 6
+          "col": 9,
+          "row": 8
         }
       ]
     },
@@ -10520,44 +10579,52 @@
       "label": "Стул",
       "taskKind": "coordinate",
       "difficulty": "starter",
-      "columns": 11,
-      "rows": 9,
+      "columns": 9,
+      "rows": 10,
       "start": {
         "col": 2,
-        "row": 7
+        "row": 9
       },
       "points": [
         {
           "col": 2,
-          "row": 2
+          "row": 1
+        },
+        {
+          "col": 3,
+          "row": 1
+        },
+        {
+          "col": 3,
+          "row": 5
+        },
+        {
+          "col": 7,
+          "row": 5
+        },
+        {
+          "col": 7,
+          "row": 9
         },
         {
           "col": 6,
-          "row": 2
+          "row": 9
         },
         {
           "col": 6,
-          "row": 4
+          "row": 6
         },
         {
-          "col": 4,
-          "row": 4
+          "col": 3,
+          "row": 6
         },
         {
-          "col": 4,
-          "row": 7
+          "col": 3,
+          "row": 9
         },
         {
-          "col": 8,
-          "row": 7
-        },
-        {
-          "col": 8,
-          "row": 4
-        },
-        {
-          "col": 6,
-          "row": 4
+          "col": 2,
+          "row": 9
         }
       ]
     },
@@ -10620,64 +10687,76 @@
       "label": "Ключ",
       "taskKind": "coordinate",
       "difficulty": "reinforce",
-      "columns": 11,
-      "rows": 9,
+      "columns": 12,
+      "rows": 7,
       "start": {
         "col": 1,
-        "row": 5
+        "row": 3
       },
       "points": [
         {
+          "col": 2,
+          "row": 2
+        },
+        {
           "col": 4,
+          "row": 2
+        },
+        {
+          "col": 5,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 3
+        },
+        {
+          "col": 11,
+          "row": 6
+        },
+        {
+          "col": 10,
+          "row": 6
+        },
+        {
+          "col": 10,
+          "row": 4
+        },
+        {
+          "col": 9,
+          "row": 4
+        },
+        {
+          "col": 9,
           "row": 5
+        },
+        {
+          "col": 8,
+          "row": 5
+        },
+        {
+          "col": 8,
+          "row": 4
         },
         {
           "col": 5,
           "row": 4
         },
         {
-          "col": 6,
+          "col": 4,
           "row": 5
-        },
-        {
-          "col": 9,
-          "row": 5
-        },
-        {
-          "col": 9,
-          "row": 7
-        },
-        {
-          "col": 8,
-          "row": 7
-        },
-        {
-          "col": 8,
-          "row": 6
-        },
-        {
-          "col": 6,
-          "row": 6
-        },
-        {
-          "col": 6,
-          "row": 8
-        },
-        {
-          "col": 5,
-          "row": 8
-        },
-        {
-          "col": 5,
-          "row": 6
         },
         {
           "col": 2,
-          "row": 6
+          "row": 5
         },
         {
           "col": 1,
-          "row": 5
+          "row": 4
+        },
+        {
+          "col": 1,
+          "row": 3
         }
       ]
     },

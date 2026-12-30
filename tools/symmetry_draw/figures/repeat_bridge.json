@@ -4,79 +4,129 @@
   "primary": true,
   "label": "Мост",
   "taskKind": "repeat",
-  "columns": 20,
+  "columns": 22,
   "rows": 9,
-  "axisCol": 10,
+  "axisCol": 11,
   "sourcePaths": [
     [
       {
         "col": 0,
-        "row": 5
+        "row": 4
       },
       {
-        "col": 9,
-        "row": 5
+        "col": 10,
+        "row": 4
+      }
+    ],
+    [
+      {
+        "col": 0,
+        "row": 3
+      },
+      {
+        "col": 10,
+        "row": 3
+      }
+    ],
+    [
+      {
+        "col": 0,
+        "row": 3
+      },
+      {
+        "col": 0,
+        "row": 4
+      }
+    ],
+    [
+      {
+        "col": 2,
+        "row": 3
+      },
+      {
+        "col": 2,
+        "row": 4
+      }
+    ],
+    [
+      {
+        "col": 4,
+        "row": 3
+      },
+      {
+        "col": 4,
+        "row": 4
+      }
+    ],
+    [
+      {
+        "col": 6,
+        "row": 3
+      },
+      {
+        "col": 6,
+        "row": 4
+      }
+    ],
+    [
+      {
+        "col": 8,
+        "row": 3
+      },
+      {
+        "col": 8,
+        "row": 4
+      }
+    ],
+    [
+      {
+        "col": 10,
+        "row": 3
+      },
+      {
+        "col": 10,
+        "row": 4
       }
     ],
     [
       {
         "col": 1,
-        "row": 5
+        "row": 4
       },
       {
-        "col": 2,
-        "row": 7
-      },
-      {
-        "col": 5,
+        "col": 1,
         "row": 8
       },
       {
+        "col": 2,
+        "row": 8
+      },
+      {
+        "col": 2,
+        "row": 7
+      },
+      {
+        "col": 4,
+        "row": 5
+      },
+      {
+        "col": 6,
+        "row": 5
+      },
+      {
         "col": 8,
         "row": 7
       },
       {
+        "col": 8,
+        "row": 8
+      },
+      {
         "col": 9,
-        "row": 5
-      }
-    ],
-    [
-      {
-        "col": 2,
-        "row": 5
+        "row": 8
       },
       {
-        "col": 2,
-        "row": 4
-      }
-    ],
-    [
-      {
-        "col": 4,
-        "row": 5
-      },
-      {
-        "col": 4,
-        "row": 4
-      }
-    ],
-    [
-      {
-        "col": 6,
-        "row": 5
-      },
-      {
-        "col": 6,
-        "row": 4
-      }
-    ],
-    [
-      {
-        "col": 8,
-        "row": 5
-      },
-      {
-        "col": 8,
+        "col": 9,
         "row": 4
       }
     ]

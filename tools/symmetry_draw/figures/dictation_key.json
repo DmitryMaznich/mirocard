@@ -65,12 +65,7 @@
     {
       "type": "move",
       "direction": "up",
-      "cells": 1
-    },
-    {
-      "type": "move",
-      "direction": "up",
-      "cells": 1
+      "cells": 2
     },
     {
       "type": "move",

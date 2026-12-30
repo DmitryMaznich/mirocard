@@ -1,7 +1,7 @@
 {
   "id": "symmetry_lightning",
   "conceptId": "symmetry_lightning",
-  "label": "Молния",
+  "label": "Перевёрнутый треугольник",
   "columns": 12,
   "rows": 12,
   "axisCol": 6,

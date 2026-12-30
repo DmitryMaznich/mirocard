@@ -1,7 +1,7 @@
 {
   "schema": "mirocard-figure-manifest/v1",
   "topicId": "symmetry_draw",
-  "topicVersion": "1.17.0",
+  "topicVersion": "1.21.0",
   "figures": [
     {
       "id": "symmetry_house",
@@ -11,7 +11,7 @@
     },
     {
       "id": "symmetry_zigzag_arrow",
-      "label": "Зигзаг-стрелка",
+      "label": "Звезда",
       "taskKind": "mirror",
       "file": "symmetry_zigzag_arrow.json"
     },
@@ -71,7 +71,7 @@
     },
     {
       "id": "symmetry_lightning",
-      "label": "Молния",
+      "label": "Перевёрнутый треугольник",
       "taskKind": "mirror",
       "file": "symmetry_lightning.json"
     },
@@ -95,7 +95,7 @@
     },
     {
       "id": "symmetry_crown",
-      "label": "Зигзаг-корона",
+      "label": "Корона",
       "taskKind": "mirror",
       "file": "symmetry_crown.json"
     },
@@ -107,7 +107,7 @@
     },
     {
       "id": "symmetry_sigma",
-      "label": "Сигма",
+      "label": "Катушка",
       "taskKind": "mirror",
       "file": "symmetry_sigma.json"
     },
@@ -389,7 +389,7 @@
     },
     {
       "id": "repeat_crocodile_worksheet",
-      "label": "Крокодил",
+      "label": "Самолёт",
       "taskKind": "repeat",
       "file": "repeat_crocodile_worksheet.json"
     },
