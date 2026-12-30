@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { getDb, topics } from "@/core/db";
+import { getUnlockedAudio } from "@/shared/utils/iosUnlockedAudio";
 
 const FEEDBACK_SOURCES = {
   correct: "/sounds/correct.wav",
@@ -127,7 +128,7 @@ export function useAudio(initiallyEnabled = true) {
         if (genRef.current !== myGen) return false;
         const blob = blobs[index];
         const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
+        let audio = new Audio(url);
         audio.playsInline = true;
         currentRef.current = audio;
 
@@ -146,13 +147,24 @@ export function useAudio(initiallyEnabled = true) {
           };
           cancelCurrent = () => finish(false);
           currentCleanupRef.current = cancelCurrent;
-          audio.onended = () => finish(true);
-          audio.onerror = () => finish(false);
-          audio.play()
-            .then(() => {
+          const start = () => {
+            audio.onended = () => finish(true);
+            audio.onerror = () => finish(false);
+            return audio.play().then(() => {
               if (genRef.current === myGen && currentRef.current === audio) setIsTopicAudioPlaying(true);
-            })
-            .catch(() => finish(false));
+            });
+          };
+          start().catch((error) => {
+            // iPhone/iPad refuse a new element away from a tap: play through the one a tap has unlocked
+            const spare = error?.name === "NotAllowedError" ? getUnlockedAudio() : null;
+            if (!spare || settled) { finish(false); return; }
+            audio.onended = null;
+            audio.onerror = null;
+            audio = spare;
+            audio.src = url;
+            currentRef.current = audio;
+            start().catch(() => finish(false));
+          });
         });
         if (!completed || genRef.current !== myGen) return false;
         if (index + 1 < blobs.length) await new Promise((resolve) => window.setTimeout(resolve, 120));

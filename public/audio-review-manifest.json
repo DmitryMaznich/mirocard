@@ -1903,6 +1903,696 @@
       ]
     },
     {
+      "id": "audio/micro-stories",
+      "title": "audio/micro-stories",
+      "items": [
+        {
+          "id": "audio/micro-stories/micro_alina_doll/1.mp3",
+          "key": "micro_alina_doll/1",
+          "path": "audio/micro-stories/micro_alina_doll/1.mp3",
+          "url": "/audio/micro-stories/micro_alina_doll/1.mp3",
+          "label": "micro_alina_doll/1",
+          "category": "micro_alina_doll",
+          "version": "bc11a2ba0d2ea65c"
+        },
+        {
+          "id": "audio/micro-stories/micro_alina_doll/2.mp3",
+          "key": "micro_alina_doll/2",
+          "path": "audio/micro-stories/micro_alina_doll/2.mp3",
+          "url": "/audio/micro-stories/micro_alina_doll/2.mp3",
+          "label": "micro_alina_doll/2",
+          "category": "micro_alina_doll",
+          "version": "1a32f25100394250"
+        },
+        {
+          "id": "audio/micro-stories/micro_alina_doll/3.mp3",
+          "key": "micro_alina_doll/3",
+          "path": "audio/micro-stories/micro_alina_doll/3.mp3",
+          "url": "/audio/micro-stories/micro_alina_doll/3.mp3",
+          "label": "micro_alina_doll/3",
+          "category": "micro_alina_doll",
+          "version": "27d78a1605461395"
+        },
+        {
+          "id": "audio/micro-stories/micro_alina_doll/4.mp3",
+          "key": "micro_alina_doll/4",
+          "path": "audio/micro-stories/micro_alina_doll/4.mp3",
+          "url": "/audio/micro-stories/micro_alina_doll/4.mp3",
+          "label": "micro_alina_doll/4",
+          "category": "micro_alina_doll",
+          "version": "08ff14aee261a512"
+        },
+        {
+          "id": "audio/micro-stories/micro_alina_doll/5.mp3",
+          "key": "micro_alina_doll/5",
+          "path": "audio/micro-stories/micro_alina_doll/5.mp3",
+          "url": "/audio/micro-stories/micro_alina_doll/5.mp3",
+          "label": "micro_alina_doll/5",
+          "category": "micro_alina_doll",
+          "version": "77e5d03b66db4a27"
+        },
+        {
+          "id": "audio/micro-stories/micro_bag/1.mp3",
+          "key": "micro_bag/1",
+          "path": "audio/micro-stories/micro_bag/1.mp3",
+          "url": "/audio/micro-stories/micro_bag/1.mp3",
+          "label": "micro_bag/1",
+          "category": "micro_bag",
+          "version": "a0f5fe0fb1a0e538"
+        },
+        {
+          "id": "audio/micro-stories/micro_bag/2.mp3",
+          "key": "micro_bag/2",
+          "path": "audio/micro-stories/micro_bag/2.mp3",
+          "url": "/audio/micro-stories/micro_bag/2.mp3",
+          "label": "micro_bag/2",
+          "category": "micro_bag",
+          "version": "f9bfbf44fd761147"
+        },
+        {
+          "id": "audio/micro-stories/micro_bag/3.mp3",
+          "key": "micro_bag/3",
+          "path": "audio/micro-stories/micro_bag/3.mp3",
+          "url": "/audio/micro-stories/micro_bag/3.mp3",
+          "label": "micro_bag/3",
+          "category": "micro_bag",
+          "version": "4416a23aeb1612ad"
+        },
+        {
+          "id": "audio/micro-stories/micro_bag/4.mp3",
+          "key": "micro_bag/4",
+          "path": "audio/micro-stories/micro_bag/4.mp3",
+          "url": "/audio/micro-stories/micro_bag/4.mp3",
+          "label": "micro_bag/4",
+          "category": "micro_bag",
+          "version": "3c5e809d90c688e5"
+        },
+        {
+          "id": "audio/micro-stories/micro_bag/5.mp3",
+          "key": "micro_bag/5",
+          "path": "audio/micro-stories/micro_bag/5.mp3",
+          "url": "/audio/micro-stories/micro_bag/5.mp3",
+          "label": "micro_bag/5",
+          "category": "micro_bag",
+          "version": "b3a96ee766295386"
+        },
+        {
+          "id": "audio/micro-stories/micro_ball/1.mp3",
+          "key": "micro_ball/1",
+          "path": "audio/micro-stories/micro_ball/1.mp3",
+          "url": "/audio/micro-stories/micro_ball/1.mp3",
+          "label": "micro_ball/1",
+          "category": "micro_ball",
+          "version": "f609c0e5cc240896"
+        },
+        {
+          "id": "audio/micro-stories/micro_ball/2.mp3",
+          "key": "micro_ball/2",
+          "path": "audio/micro-stories/micro_ball/2.mp3",
+          "url": "/audio/micro-stories/micro_ball/2.mp3",
+          "label": "micro_ball/2",
+          "category": "micro_ball",
+          "version": "08906e168689097e"
+        },
+        {
+          "id": "audio/micro-stories/micro_ball/3.mp3",
+          "key": "micro_ball/3",
+          "path": "audio/micro-stories/micro_ball/3.mp3",
+          "url": "/audio/micro-stories/micro_ball/3.mp3",
+          "label": "micro_ball/3",
+          "category": "micro_ball",
+          "version": "dfc353b3d935fa27"
+        },
+        {
+          "id": "audio/micro-stories/micro_ball/4.mp3",
+          "key": "micro_ball/4",
+          "path": "audio/micro-stories/micro_ball/4.mp3",
+          "url": "/audio/micro-stories/micro_ball/4.mp3",
+          "label": "micro_ball/4",
+          "category": "micro_ball",
+          "version": "a5144ebe07516780"
+        },
+        {
+          "id": "audio/micro-stories/micro_book/1.mp3",
+          "key": "micro_book/1",
+          "path": "audio/micro-stories/micro_book/1.mp3",
+          "url": "/audio/micro-stories/micro_book/1.mp3",
+          "label": "micro_book/1",
+          "category": "micro_book",
+          "version": "3abc1877077e6e9a"
+        },
+        {
+          "id": "audio/micro-stories/micro_book/2.mp3",
+          "key": "micro_book/2",
+          "path": "audio/micro-stories/micro_book/2.mp3",
+          "url": "/audio/micro-stories/micro_book/2.mp3",
+          "label": "micro_book/2",
+          "category": "micro_book",
+          "version": "5d07c35fc7083e09"
+        },
+        {
+          "id": "audio/micro-stories/micro_book/3.mp3",
+          "key": "micro_book/3",
+          "path": "audio/micro-stories/micro_book/3.mp3",
+          "url": "/audio/micro-stories/micro_book/3.mp3",
+          "label": "micro_book/3",
+          "category": "micro_book",
+          "version": "3ab596f15b2c92fb"
+        },
+        {
+          "id": "audio/micro-stories/micro_book/4.mp3",
+          "key": "micro_book/4",
+          "path": "audio/micro-stories/micro_book/4.mp3",
+          "url": "/audio/micro-stories/micro_book/4.mp3",
+          "label": "micro_book/4",
+          "category": "micro_book",
+          "version": "63a3c4913e321573"
+        },
+        {
+          "id": "audio/micro-stories/micro_book/5.mp3",
+          "key": "micro_book/5",
+          "path": "audio/micro-stories/micro_book/5.mp3",
+          "url": "/audio/micro-stories/micro_book/5.mp3",
+          "label": "micro_book/5",
+          "category": "micro_book",
+          "version": "ca44f17af57e8fde"
+        },
+        {
+          "id": "audio/micro-stories/micro_boots/1.mp3",
+          "key": "micro_boots/1",
+          "path": "audio/micro-stories/micro_boots/1.mp3",
+          "url": "/audio/micro-stories/micro_boots/1.mp3",
+          "label": "micro_boots/1",
+          "category": "micro_boots",
+          "version": "377994782236b5fe"
+        },
+        {
+          "id": "audio/micro-stories/micro_boots/2.mp3",
+          "key": "micro_boots/2",
+          "path": "audio/micro-stories/micro_boots/2.mp3",
+          "url": "/audio/micro-stories/micro_boots/2.mp3",
+          "label": "micro_boots/2",
+          "category": "micro_boots",
+          "version": "d21e7891513dd5f7"
+        },
+        {
+          "id": "audio/micro-stories/micro_boots/3.mp3",
+          "key": "micro_boots/3",
+          "path": "audio/micro-stories/micro_boots/3.mp3",
+          "url": "/audio/micro-stories/micro_boots/3.mp3",
+          "label": "micro_boots/3",
+          "category": "micro_boots",
+          "version": "5c3ef0ece710b5cf"
+        },
+        {
+          "id": "audio/micro-stories/micro_boots/4.mp3",
+          "key": "micro_boots/4",
+          "path": "audio/micro-stories/micro_boots/4.mp3",
+          "url": "/audio/micro-stories/micro_boots/4.mp3",
+          "label": "micro_boots/4",
+          "category": "micro_boots",
+          "version": "6f44634ed4fb36a7"
+        },
+        {
+          "id": "audio/micro-stories/micro_boots/5.mp3",
+          "key": "micro_boots/5",
+          "path": "audio/micro-stories/micro_boots/5.mp3",
+          "url": "/audio/micro-stories/micro_boots/5.mp3",
+          "label": "micro_boots/5",
+          "category": "micro_boots",
+          "version": "5e2b7c7edcef6af4"
+        },
+        {
+          "id": "audio/micro-stories/micro_cat/1.mp3",
+          "key": "micro_cat/1",
+          "path": "audio/micro-stories/micro_cat/1.mp3",
+          "url": "/audio/micro-stories/micro_cat/1.mp3",
+          "label": "micro_cat/1",
+          "category": "micro_cat",
+          "version": "4926414404a8a229"
+        },
+        {
+          "id": "audio/micro-stories/micro_cat/2.mp3",
+          "key": "micro_cat/2",
+          "path": "audio/micro-stories/micro_cat/2.mp3",
+          "url": "/audio/micro-stories/micro_cat/2.mp3",
+          "label": "micro_cat/2",
+          "category": "micro_cat",
+          "version": "00690aa8e95bd08b"
+        },
+        {
+          "id": "audio/micro-stories/micro_cat/3.mp3",
+          "key": "micro_cat/3",
+          "path": "audio/micro-stories/micro_cat/3.mp3",
+          "url": "/audio/micro-stories/micro_cat/3.mp3",
+          "label": "micro_cat/3",
+          "category": "micro_cat",
+          "version": "387b55f5246f549e"
+        },
+        {
+          "id": "audio/micro-stories/micro_cat/4.mp3",
+          "key": "micro_cat/4",
+          "path": "audio/micro-stories/micro_cat/4.mp3",
+          "url": "/audio/micro-stories/micro_cat/4.mp3",
+          "label": "micro_cat/4",
+          "category": "micro_cat",
+          "version": "daf78da9c02ff8fc"
+        },
+        {
+          "id": "audio/micro-stories/micro_cat/5.mp3",
+          "key": "micro_cat/5",
+          "path": "audio/micro-stories/micro_cat/5.mp3",
+          "url": "/audio/micro-stories/micro_cat/5.mp3",
+          "label": "micro_cat/5",
+          "category": "micro_cat",
+          "version": "9a4dbaf5a4adc7c4"
+        },
+        {
+          "id": "audio/micro-stories/micro_cookies/1.mp3",
+          "key": "micro_cookies/1",
+          "path": "audio/micro-stories/micro_cookies/1.mp3",
+          "url": "/audio/micro-stories/micro_cookies/1.mp3",
+          "label": "micro_cookies/1",
+          "category": "micro_cookies",
+          "version": "1fc0a8ee85ec87db"
+        },
+        {
+          "id": "audio/micro-stories/micro_cookies/2.mp3",
+          "key": "micro_cookies/2",
+          "path": "audio/micro-stories/micro_cookies/2.mp3",
+          "url": "/audio/micro-stories/micro_cookies/2.mp3",
+          "label": "micro_cookies/2",
+          "category": "micro_cookies",
+          "version": "1b2972c631bcb865"
+        },
+        {
+          "id": "audio/micro-stories/micro_cookies/3.mp3",
+          "key": "micro_cookies/3",
+          "path": "audio/micro-stories/micro_cookies/3.mp3",
+          "url": "/audio/micro-stories/micro_cookies/3.mp3",
+          "label": "micro_cookies/3",
+          "category": "micro_cookies",
+          "version": "ef4fc2520b8efafb"
+        },
+        {
+          "id": "audio/micro-stories/micro_cookies/4.mp3",
+          "key": "micro_cookies/4",
+          "path": "audio/micro-stories/micro_cookies/4.mp3",
+          "url": "/audio/micro-stories/micro_cookies/4.mp3",
+          "label": "micro_cookies/4",
+          "category": "micro_cookies",
+          "version": "f3e293db599e8be9"
+        },
+        {
+          "id": "audio/micro-stories/micro_cookies/5.mp3",
+          "key": "micro_cookies/5",
+          "path": "audio/micro-stories/micro_cookies/5.mp3",
+          "url": "/audio/micro-stories/micro_cookies/5.mp3",
+          "label": "micro_cookies/5",
+          "category": "micro_cookies",
+          "version": "2e186bcecde88058"
+        },
+        {
+          "id": "audio/micro-stories/micro_hands/1.mp3",
+          "key": "micro_hands/1",
+          "path": "audio/micro-stories/micro_hands/1.mp3",
+          "url": "/audio/micro-stories/micro_hands/1.mp3",
+          "label": "micro_hands/1",
+          "category": "micro_hands",
+          "version": "c45f4943c910957e"
+        },
+        {
+          "id": "audio/micro-stories/micro_hands/2.mp3",
+          "key": "micro_hands/2",
+          "path": "audio/micro-stories/micro_hands/2.mp3",
+          "url": "/audio/micro-stories/micro_hands/2.mp3",
+          "label": "micro_hands/2",
+          "category": "micro_hands",
+          "version": "2d0cb943898e2e38"
+        },
+        {
+          "id": "audio/micro-stories/micro_hands/3.mp3",
+          "key": "micro_hands/3",
+          "path": "audio/micro-stories/micro_hands/3.mp3",
+          "url": "/audio/micro-stories/micro_hands/3.mp3",
+          "label": "micro_hands/3",
+          "category": "micro_hands",
+          "version": "d272106c79e35f05"
+        },
+        {
+          "id": "audio/micro-stories/micro_hands/4.mp3",
+          "key": "micro_hands/4",
+          "path": "audio/micro-stories/micro_hands/4.mp3",
+          "url": "/audio/micro-stories/micro_hands/4.mp3",
+          "label": "micro_hands/4",
+          "category": "micro_hands",
+          "version": "ab7881726201f4eb"
+        },
+        {
+          "id": "audio/micro-stories/micro_hands/5.mp3",
+          "key": "micro_hands/5",
+          "path": "audio/micro-stories/micro_hands/5.mp3",
+          "url": "/audio/micro-stories/micro_hands/5.mp3",
+          "label": "micro_hands/5",
+          "category": "micro_hands",
+          "version": "f5a47134ebeeecf9"
+        },
+        {
+          "id": "audio/micro-stories/micro_napkin/1.mp3",
+          "key": "micro_napkin/1",
+          "path": "audio/micro-stories/micro_napkin/1.mp3",
+          "url": "/audio/micro-stories/micro_napkin/1.mp3",
+          "label": "micro_napkin/1",
+          "category": "micro_napkin",
+          "version": "dfc4b9374bd6ce22"
+        },
+        {
+          "id": "audio/micro-stories/micro_napkin/2.mp3",
+          "key": "micro_napkin/2",
+          "path": "audio/micro-stories/micro_napkin/2.mp3",
+          "url": "/audio/micro-stories/micro_napkin/2.mp3",
+          "label": "micro_napkin/2",
+          "category": "micro_napkin",
+          "version": "a08968e2ff9145a3"
+        },
+        {
+          "id": "audio/micro-stories/micro_napkin/3.mp3",
+          "key": "micro_napkin/3",
+          "path": "audio/micro-stories/micro_napkin/3.mp3",
+          "url": "/audio/micro-stories/micro_napkin/3.mp3",
+          "label": "micro_napkin/3",
+          "category": "micro_napkin",
+          "version": "ebac5b13a228cecd"
+        },
+        {
+          "id": "audio/micro-stories/micro_napkin/4.mp3",
+          "key": "micro_napkin/4",
+          "path": "audio/micro-stories/micro_napkin/4.mp3",
+          "url": "/audio/micro-stories/micro_napkin/4.mp3",
+          "label": "micro_napkin/4",
+          "category": "micro_napkin",
+          "version": "64e33cb721be9321"
+        },
+        {
+          "id": "audio/micro-stories/micro_napkin/5.mp3",
+          "key": "micro_napkin/5",
+          "path": "audio/micro-stories/micro_napkin/5.mp3",
+          "url": "/audio/micro-stories/micro_napkin/5.mp3",
+          "label": "micro_napkin/5",
+          "category": "micro_napkin",
+          "version": "1c78afd6d8a5e58a"
+        },
+        {
+          "id": "audio/micro-stories/micro_pass/1.mp3",
+          "key": "micro_pass/1",
+          "path": "audio/micro-stories/micro_pass/1.mp3",
+          "url": "/audio/micro-stories/micro_pass/1.mp3",
+          "label": "micro_pass/1",
+          "category": "micro_pass",
+          "version": "81c0da64a622abbe"
+        },
+        {
+          "id": "audio/micro-stories/micro_pass/2.mp3",
+          "key": "micro_pass/2",
+          "path": "audio/micro-stories/micro_pass/2.mp3",
+          "url": "/audio/micro-stories/micro_pass/2.mp3",
+          "label": "micro_pass/2",
+          "category": "micro_pass",
+          "version": "6e73753cd387bc1f"
+        },
+        {
+          "id": "audio/micro-stories/micro_pass/3.mp3",
+          "key": "micro_pass/3",
+          "path": "audio/micro-stories/micro_pass/3.mp3",
+          "url": "/audio/micro-stories/micro_pass/3.mp3",
+          "label": "micro_pass/3",
+          "category": "micro_pass",
+          "version": "32a80a622a0634ad"
+        },
+        {
+          "id": "audio/micro-stories/micro_pass/4.mp3",
+          "key": "micro_pass/4",
+          "path": "audio/micro-stories/micro_pass/4.mp3",
+          "url": "/audio/micro-stories/micro_pass/4.mp3",
+          "label": "micro_pass/4",
+          "category": "micro_pass",
+          "version": "740d10f0e7168ce9"
+        },
+        {
+          "id": "audio/micro-stories/micro_pass/5.mp3",
+          "key": "micro_pass/5",
+          "path": "audio/micro-stories/micro_pass/5.mp3",
+          "url": "/audio/micro-stories/micro_pass/5.mp3",
+          "label": "micro_pass/5",
+          "category": "micro_pass",
+          "version": "c7c02a16231e4cef"
+        },
+        {
+          "id": "audio/micro-stories/micro_pencil/1.mp3",
+          "key": "micro_pencil/1",
+          "path": "audio/micro-stories/micro_pencil/1.mp3",
+          "url": "/audio/micro-stories/micro_pencil/1.mp3",
+          "label": "micro_pencil/1",
+          "category": "micro_pencil",
+          "version": "f5d7b1f27d9db107"
+        },
+        {
+          "id": "audio/micro-stories/micro_pencil/2.mp3",
+          "key": "micro_pencil/2",
+          "path": "audio/micro-stories/micro_pencil/2.mp3",
+          "url": "/audio/micro-stories/micro_pencil/2.mp3",
+          "label": "micro_pencil/2",
+          "category": "micro_pencil",
+          "version": "569d7087887f18fb"
+        },
+        {
+          "id": "audio/micro-stories/micro_pencil/3.mp3",
+          "key": "micro_pencil/3",
+          "path": "audio/micro-stories/micro_pencil/3.mp3",
+          "url": "/audio/micro-stories/micro_pencil/3.mp3",
+          "label": "micro_pencil/3",
+          "category": "micro_pencil",
+          "version": "06e7777b402890fe"
+        },
+        {
+          "id": "audio/micro-stories/micro_pencil/4.mp3",
+          "key": "micro_pencil/4",
+          "path": "audio/micro-stories/micro_pencil/4.mp3",
+          "url": "/audio/micro-stories/micro_pencil/4.mp3",
+          "label": "micro_pencil/4",
+          "category": "micro_pencil",
+          "version": "49cd1c56e269493b"
+        },
+        {
+          "id": "audio/micro-stories/micro_pencil/5.mp3",
+          "key": "micro_pencil/5",
+          "path": "audio/micro-stories/micro_pencil/5.mp3",
+          "url": "/audio/micro-stories/micro_pencil/5.mp3",
+          "label": "micro_pencil/5",
+          "category": "micro_pencil",
+          "version": "458220f7fcf84f0a"
+        },
+        {
+          "id": "audio/micro-stories/micro_puddle/1.mp3",
+          "key": "micro_puddle/1",
+          "path": "audio/micro-stories/micro_puddle/1.mp3",
+          "url": "/audio/micro-stories/micro_puddle/1.mp3",
+          "label": "micro_puddle/1",
+          "category": "micro_puddle",
+          "version": "0363dab4fecfac82"
+        },
+        {
+          "id": "audio/micro-stories/micro_puddle/2.mp3",
+          "key": "micro_puddle/2",
+          "path": "audio/micro-stories/micro_puddle/2.mp3",
+          "url": "/audio/micro-stories/micro_puddle/2.mp3",
+          "label": "micro_puddle/2",
+          "category": "micro_puddle",
+          "version": "b605e96cd9f66018"
+        },
+        {
+          "id": "audio/micro-stories/micro_puddle/3.mp3",
+          "key": "micro_puddle/3",
+          "path": "audio/micro-stories/micro_puddle/3.mp3",
+          "url": "/audio/micro-stories/micro_puddle/3.mp3",
+          "label": "micro_puddle/3",
+          "category": "micro_puddle",
+          "version": "6151945db9ddcd6a"
+        },
+        {
+          "id": "audio/micro-stories/micro_puddle/4.mp3",
+          "key": "micro_puddle/4",
+          "path": "audio/micro-stories/micro_puddle/4.mp3",
+          "url": "/audio/micro-stories/micro_puddle/4.mp3",
+          "label": "micro_puddle/4",
+          "category": "micro_puddle",
+          "version": "e5f2dbdb092cf1da"
+        },
+        {
+          "id": "audio/micro-stories/micro_red_pencil/1.mp3",
+          "key": "micro_red_pencil/1",
+          "path": "audio/micro-stories/micro_red_pencil/1.mp3",
+          "url": "/audio/micro-stories/micro_red_pencil/1.mp3",
+          "label": "micro_red_pencil/1",
+          "category": "micro_red_pencil",
+          "version": "cf8d28cf53b35c9b"
+        },
+        {
+          "id": "audio/micro-stories/micro_red_pencil/2.mp3",
+          "key": "micro_red_pencil/2",
+          "path": "audio/micro-stories/micro_red_pencil/2.mp3",
+          "url": "/audio/micro-stories/micro_red_pencil/2.mp3",
+          "label": "micro_red_pencil/2",
+          "category": "micro_red_pencil",
+          "version": "25b8ccaeb31c93cc"
+        },
+        {
+          "id": "audio/micro-stories/micro_red_pencil/3.mp3",
+          "key": "micro_red_pencil/3",
+          "path": "audio/micro-stories/micro_red_pencil/3.mp3",
+          "url": "/audio/micro-stories/micro_red_pencil/3.mp3",
+          "label": "micro_red_pencil/3",
+          "category": "micro_red_pencil",
+          "version": "42c74703a32f53c9"
+        },
+        {
+          "id": "audio/micro-stories/micro_red_pencil/4.mp3",
+          "key": "micro_red_pencil/4",
+          "path": "audio/micro-stories/micro_red_pencil/4.mp3",
+          "url": "/audio/micro-stories/micro_red_pencil/4.mp3",
+          "label": "micro_red_pencil/4",
+          "category": "micro_red_pencil",
+          "version": "ff5bf83500886a29"
+        },
+        {
+          "id": "audio/micro-stories/micro_red_pencil/5.mp3",
+          "key": "micro_red_pencil/5",
+          "path": "audio/micro-stories/micro_red_pencil/5.mp3",
+          "url": "/audio/micro-stories/micro_red_pencil/5.mp3",
+          "label": "micro_red_pencil/5",
+          "category": "micro_red_pencil",
+          "version": "1dbf1ae3e8ab4d6f"
+        },
+        {
+          "id": "audio/micro-stories/micro_tower/1.mp3",
+          "key": "micro_tower/1",
+          "path": "audio/micro-stories/micro_tower/1.mp3",
+          "url": "/audio/micro-stories/micro_tower/1.mp3",
+          "label": "micro_tower/1",
+          "category": "micro_tower",
+          "version": "a97fa3d410d9af76"
+        },
+        {
+          "id": "audio/micro-stories/micro_tower/2.mp3",
+          "key": "micro_tower/2",
+          "path": "audio/micro-stories/micro_tower/2.mp3",
+          "url": "/audio/micro-stories/micro_tower/2.mp3",
+          "label": "micro_tower/2",
+          "category": "micro_tower",
+          "version": "bc741246ea650013"
+        },
+        {
+          "id": "audio/micro-stories/micro_tower/3.mp3",
+          "key": "micro_tower/3",
+          "path": "audio/micro-stories/micro_tower/3.mp3",
+          "url": "/audio/micro-stories/micro_tower/3.mp3",
+          "label": "micro_tower/3",
+          "category": "micro_tower",
+          "version": "af9e9febeb775227"
+        },
+        {
+          "id": "audio/micro-stories/micro_tower/4.mp3",
+          "key": "micro_tower/4",
+          "path": "audio/micro-stories/micro_tower/4.mp3",
+          "url": "/audio/micro-stories/micro_tower/4.mp3",
+          "label": "micro_tower/4",
+          "category": "micro_tower",
+          "version": "b180579d3983fdb6"
+        },
+        {
+          "id": "audio/micro-stories/micro_tower/5.mp3",
+          "key": "micro_tower/5",
+          "path": "audio/micro-stories/micro_tower/5.mp3",
+          "url": "/audio/micro-stories/micro_tower/5.mp3",
+          "label": "micro_tower/5",
+          "category": "micro_tower",
+          "version": "89fd9ab328110e4c"
+        },
+        {
+          "id": "audio/micro-stories/micro_water/1.mp3",
+          "key": "micro_water/1",
+          "path": "audio/micro-stories/micro_water/1.mp3",
+          "url": "/audio/micro-stories/micro_water/1.mp3",
+          "label": "micro_water/1",
+          "category": "micro_water",
+          "version": "27e50d9da1fe5be9"
+        },
+        {
+          "id": "audio/micro-stories/micro_water/2.mp3",
+          "key": "micro_water/2",
+          "path": "audio/micro-stories/micro_water/2.mp3",
+          "url": "/audio/micro-stories/micro_water/2.mp3",
+          "label": "micro_water/2",
+          "category": "micro_water",
+          "version": "f931d1280a5c0b07"
+        },
+        {
+          "id": "audio/micro-stories/micro_water/3.mp3",
+          "key": "micro_water/3",
+          "path": "audio/micro-stories/micro_water/3.mp3",
+          "url": "/audio/micro-stories/micro_water/3.mp3",
+          "label": "micro_water/3",
+          "category": "micro_water",
+          "version": "b3ba4b2591fc4b05"
+        },
+        {
+          "id": "audio/micro-stories/micro_water/4.mp3",
+          "key": "micro_water/4",
+          "path": "audio/micro-stories/micro_water/4.mp3",
+          "url": "/audio/micro-stories/micro_water/4.mp3",
+          "label": "micro_water/4",
+          "category": "micro_water",
+          "version": "f1adb3487244971e"
+        },
+        {
+          "id": "audio/micro-stories/micro_watering/1.mp3",
+          "key": "micro_watering/1",
+          "path": "audio/micro-stories/micro_watering/1.mp3",
+          "url": "/audio/micro-stories/micro_watering/1.mp3",
+          "label": "micro_watering/1",
+          "category": "micro_watering",
+          "version": "b38c306db701f264"
+        },
+        {
+          "id": "audio/micro-stories/micro_watering/2.mp3",
+          "key": "micro_watering/2",
+          "path": "audio/micro-stories/micro_watering/2.mp3",
+          "url": "/audio/micro-stories/micro_watering/2.mp3",
+          "label": "micro_watering/2",
+          "category": "micro_watering",
+          "version": "67b8e27f970813cf"
+        },
+        {
+          "id": "audio/micro-stories/micro_watering/3.mp3",
+          "key": "micro_watering/3",
+          "path": "audio/micro-stories/micro_watering/3.mp3",
+          "url": "/audio/micro-stories/micro_watering/3.mp3",
+          "label": "micro_watering/3",
+          "category": "micro_watering",
+          "version": "0254504d20e3ad73"
+        },
+        {
+          "id": "audio/micro-stories/micro_watering/4.mp3",
+          "key": "micro_watering/4",
+          "path": "audio/micro-stories/micro_watering/4.mp3",
+          "url": "/audio/micro-stories/micro_watering/4.mp3",
+          "label": "micro_watering/4",
+          "category": "micro_watering",
+          "version": "79bb3afcf04e7e1e"
+        }
+      ]
+    },
+    {
       "id": "audio/place-value-numbers",
       "title": "Числа (голос владельца; «Разряды числа», «Плюс / минус»)",
       "items": [

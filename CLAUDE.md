@@ -126,6 +126,9 @@ The app is one script, so one construct Safari cannot parse leaves the user on t
 iOS 15.6 did exactly that). No regex lookbehind `(?<=` / `(?<!` in `src/` or `shared/` — use `splitAfter`; new
 browser APIs need a polyfill in `src/browserCompatibility.js`. Build targets: `scripts/browser-targets.mjs`;
 test: `src/browserSyntax.test.js`.
+iPads also refuse a **new** `Audio()` played away from a tap (a word said when the task appears): play topic
+recordings through `useAudio` (`playTopicFile`), which falls back to an element unlocked by the first tap
+(`src/shared/utils/iosUnlockedAudio.js`, 2026-12-30), never through an own `new Audio(url)`.
 
 ### Docker image (Railway)
 
