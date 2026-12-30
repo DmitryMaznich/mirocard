@@ -6502,31 +6502,35 @@
       "primary": true,
       "label": "Молния",
       "taskKind": "coordinate",
-      "columns": 11,
-      "rows": 10,
+      "columns": 7,
+      "rows": 9,
       "start": {
-        "col": 3,
+        "col": 6,
         "row": 1
       },
       "points": [
         {
-          "col": 7,
-          "row": 1
-        },
-        {
-          "col": 4,
+          "col": 3,
           "row": 4
         },
         {
-          "col": 6,
+          "col": 5,
           "row": 4
+        },
+        {
+          "col": 1,
+          "row": 8
+        },
+        {
+          "col": 1,
+          "row": 7
         },
         {
           "col": 2,
           "row": 8
         },
         {
-          "col": 5,
+          "col": 1,
           "row": 8
         }
       ],
@@ -6735,7 +6739,7 @@
       "label": "Лабиринт",
       "taskKind": "coordinate",
       "columns": 10,
-      "rows": 10,
+      "rows": 9,
       "start": {
         "col": 1,
         "row": 1
@@ -6747,19 +6751,39 @@
         },
         {
           "col": 8,
-          "row": 3
+          "row": 2
         },
         {
-          "col": 3,
-          "row": 3
+          "col": 2,
+          "row": 2
         },
         {
-          "col": 3,
+          "col": 2,
+          "row": 4
+        },
+        {
+          "col": 7,
+          "row": 4
+        },
+        {
+          "col": 7,
+          "row": 5
+        },
+        {
+          "col": 9,
+          "row": 5
+        },
+        {
+          "col": 9,
           "row": 6
         },
         {
-          "col": 6,
+          "col": 1,
           "row": 6
+        },
+        {
+          "col": 1,
+          "row": 8
         },
         {
           "col": 6,
@@ -9802,91 +9826,171 @@
       "taskKind": "coordinate",
       "difficulty": "challenge",
       "columns": 12,
-      "rows": 10,
+      "rows": 12,
       "start": {
         "col": 4,
-        "row": 1
+        "row": 2
       },
       "points": [
         {
           "col": 8,
-          "row": 1
+          "row": 2
         },
         {
           "col": 8,
-          "row": 3
+          "row": 5
         },
         {
-          "col": 7,
-          "row": 3
+          "col": 10,
+          "row": 5
         },
         {
-          "col": 7,
-          "row": 4
+          "col": 10,
+          "row": 8
         },
         {
           "col": 9,
-          "row": 4
+          "row": 8
         },
         {
           "col": 9,
-          "row": 7
+          "row": 6
         },
         {
           "col": 8,
-          "row": 7
+          "row": 6
         },
         {
           "col": 8,
-          "row": 9
+          "row": 11
+        },
+        {
+          "col": 7,
+          "row": 11
         },
         {
           "col": 7,
           "row": 9
         },
         {
+          "col": 5,
+          "row": 9
+        },
+        {
+          "col": 5,
+          "row": 11
+        },
+        {
+          "col": 4,
+          "row": 11
+        },
+        {
+          "col": 4,
+          "row": 6
+        },
+        {
+          "col": 3,
+          "row": 6
+        },
+        {
+          "col": 3,
+          "row": 8
+        },
+        {
+          "col": 2,
+          "row": 8
+        },
+        {
+          "col": 2,
+          "row": 5
+        },
+        {
+          "col": 4,
+          "row": 5
+        },
+        {
+          "col": 4,
+          "row": 2
+        }
+      ],
+      "decorations": [
+        {
+          "type": "dot",
+          "col": 5,
+          "row": 3,
+          "radius": 0.22
+        },
+        {
+          "type": "dot",
           "col": 7,
-          "row": 7
+          "row": 3,
+          "radius": 0.22
         },
         {
-          "col": 5,
-          "row": 7
+          "type": "polygon",
+          "points": [
+            {
+              "col": 5,
+              "row": 4
+            },
+            {
+              "col": 7,
+              "row": 4
+            }
+          ]
         },
         {
-          "col": 5,
-          "row": 9
+          "type": "polygon",
+          "points": [
+            {
+              "col": 4,
+              "row": 5
+            },
+            {
+              "col": 8,
+              "row": 5
+            }
+          ]
         },
         {
-          "col": 4,
-          "row": 9
+          "type": "polygon",
+          "points": [
+            {
+              "col": 5,
+              "row": 6
+            },
+            {
+              "col": 7,
+              "row": 6
+            },
+            {
+              "col": 7,
+              "row": 8
+            },
+            {
+              "col": 5,
+              "row": 8
+            }
+          ]
         },
         {
-          "col": 4,
-          "row": 7
+          "type": "polygon",
+          "points": [
+            {
+              "col": 6,
+              "row": 2
+            },
+            {
+              "col": 6,
+              "row": 1
+            }
+          ]
         },
         {
-          "col": 3,
-          "row": 7
-        },
-        {
-          "col": 3,
-          "row": 4
-        },
-        {
-          "col": 5,
-          "row": 4
-        },
-        {
-          "col": 5,
-          "row": 3
-        },
-        {
-          "col": 4,
-          "row": 3
-        },
-        {
-          "col": 4,
-          "row": 1
+          "type": "dot",
+          "col": 6,
+          "row": 1,
+          "radius": 0.22
         }
       ]
     },
