@@ -9,6 +9,7 @@ import {
   putNotebook, READY_SECTIONS, readyNotebooks, reflowNotebook, removeNotebook, saveDraft, saveLocal, sortedNotebooks,
 } from "./library";
 import { IconAddPage, IconDuplicate, IconEditPage, IconNotebook, IconPdf, IconTrash } from "./icons";
+import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
 import { tr, uiLocale } from "./ui";
 import { NOTEBOOK_LANGS, langForUi, letterLang, lettersFor, notebookLang } from "./letterSet";
 
@@ -26,7 +27,8 @@ function dateLabel(ts) {
   return d.toLocaleDateString(uiLocale(), { day: "numeric", month: "short" });
 }
 
-const metaLine = (nb) => [tr("pages", { n: nb.pages.length }), (nb.format ?? "a4") === "a5" ? "A5" : "A4", ...(nb.ready ? [] : [notebookLang(nb).toUpperCase()])].join(" · ");
+// the language is written only on a notebook of another language than the app's
+const metaLine = (nb) => [tr("pages", { n: nb.pages.length }), (nb.format ?? "a4") === "a5" ? "A5" : "A4", ...(notebookLang(nb) === langForUi(getUiLanguage()) ? [] : [notebookLang(nb).toUpperCase()])].join(" · ");
 
 // A library tool: propis2's own (Propis2Library's Tool — an icon over its caption).
 function Tool({ label, caption, tone = "", onClick, children }) {
@@ -57,7 +59,8 @@ export default function PrintLettersHome({ task, onBack, onAdvance, accountKv, m
     }
     return [lang, Array.from(map.entries())];
   })), [letters]);
-  const ready = useMemo(() => readyNotebooks(byId), [byId, language]);
+  // the ready course is of Russian letters: offered only where the topic is in Russian
+  const ready = useMemo(() => (langForUi(language) === "ru" ? readyNotebooks(byId) : []), [byId, language]);
 
   const [lib, setLibState] = useState(loadLocal);
   const libRef = useRef(lib);

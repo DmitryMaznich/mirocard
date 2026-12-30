@@ -26,15 +26,16 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); setUiLanguage("ru"); useAppStore.setState(initial, true); });
 
-it("«Язык букв» starts as the app's language and shows that language's letters", async () => {
+it("the letters are of the app's language, and the language is not asked for", async () => {
   await open("sl");
-  expect(host.textContent).toContain("Jezik črk");
+  expect(host.textContent).not.toContain("Slovenščina");
   expect(host.textContent).toContain("ILTEFHAVNMKZŽOCČGSŠDPBRJU");
   expect(host.textContent).not.toMatch(/[А-Яа-я]/);
 });
 
-it("settings saved before the choice existed stay Russian", async () => {
-  await open("sl", { letters: ["Г", "Т"], level: "gradual" });
-  expect(host.textContent).toContain("ГТЧПНИ");
-  expect(host.textContent).not.toContain("ILTEFH");
+it("settings saved in Russian do not hold the letters back when the app is in English", async () => {
+  await open("en", { letters: ["Г", "Т"], level: "gradual", writingLang: "ru" });
+  expect(host.textContent).toContain("ILTEFHAVWNMKXYZOCGQSDPBRJU");
+  expect(host.textContent).not.toMatch(/[А-Яа-я]/);
+  expect(host.textContent).not.toContain("Letter language");
 });

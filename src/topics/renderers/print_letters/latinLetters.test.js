@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { setUiLanguage } from "@/shared/i18n/uiLanguage.js";
 import topic from "../../../../tools/print_letters/topic.json";
 import { generateTasks } from "./engine";
 import { ALL_LATIN, LATIN_LETTERS } from "./latinLetters";
@@ -52,9 +53,13 @@ describe("Latin letters of the screen modes", () => {
   });
 });
 
-describe("«Язык букв»", () => {
-  it("both screen modes offer the three languages; every language has its own list of letters", () => {
-    for (const id of ["screen_write", "fix_letter"]) expect(mode(id).params.writingLang).toMatchObject({ values: ["ru", "sl", "en"], default: "ru", defaultFromUi: true });
+describe("the language of the letters is the app's language (owner, 2026-12-30)", () => {
+  afterEach(() => setUiLanguage("ru"));
+
+  it("both screen modes never ask for it; every language has its own list of letters", () => {
+    for (const id of ["screen_write", "fix_letter"]) {
+      expect(mode(id).params.writingLang).toEqual({ type: "enum", values: ["ru", "sl", "en"], default: "ru", defaultFromUi: true, hidden: true });
+    }
     const p = mode("screen_write").params;
     expect(p.letters.showWhen).toEqual({ writingLang: "ru" });
     for (const lang of ["sl", "en"]) {
@@ -63,17 +68,23 @@ describe("«Язык букв»", () => {
     }
   });
 
-  it("«Пишу на экране» takes the letters chosen for that language", () => {
-    const ids = (params) => generateTasks(mode("screen_write"), topic, 500, { copies: 1, letters: ["Г"], ...params }).map((t) => t.conceptId);
-    expect(ids({})).toEqual(["Г"]);
-    expect(ids({ writingLang: "ru", letters_sl: ["Č"] })).toEqual(["Г"]);
-    expect(ids({ writingLang: "sl", letters_sl: ["Č", "A"] })).toEqual(["sl:A", "sl:Č"]);
-    expect(ids({ writingLang: "en", letters_sl: ["Č"], letters_en: ["W"] })).toEqual(["en:W"]);
+  it("«Пишу на экране» takes the app's language even over a saved one, and the letters chosen for it", () => {
+    const ids = (lang, params) => {
+      setUiLanguage(lang);
+      return generateTasks(mode("screen_write"), topic, 500, { copies: 1, letters: ["Г"], writingLang: "ru", ...params }).map((t) => t.conceptId);
+    };
+    expect(ids("ru", { letters_sl: ["Č"] })).toEqual(["Г"]);
+    expect(ids("ru", { writingLang: "en" })).toEqual(["Г"]);
+    expect(ids("sl", { letters_sl: ["Č", "A"] })).toEqual(["sl:A", "sl:Č"]);
+    expect(ids("en", { letters_sl: ["Č"], letters_en: ["W"] })).toEqual(["en:W"]);
+    // settings saved in Russian, the app then turned to English: the default pair, not the whole alphabet
+    expect(ids("en", {})).toEqual(["en:I", "en:L"]);
   });
 
   it("«Почини букву» plays the language's letters that have parts, and each can be broken and put together", () => {
     for (const lang of ["sl", "en"]) {
-      const tasks = generateTasks(mode("fix_letter"), topic, 500, { writingLang: lang });
+      setUiLanguage(lang);
+      const tasks = generateTasks(mode("fix_letter"), topic, 500, {});
       expect(tasks.map((t) => t.card.label).sort()).toEqual(LATIN_LETTERS[lang].map((c) => c.label).filter((l) => !"IU".includes(l)).sort());
       for (const { card } of tasks) {
         const g = screenGlyph(card), targets = letterTargets(g);

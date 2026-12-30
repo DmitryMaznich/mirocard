@@ -90,13 +90,12 @@ describe("print_letters notebooks in Slovenian and English", () => {
     const task = { letters };
     const { container } = render(<PrintLettersHome task={task} onBack={() => {}} makePdf={() => {}} />);
     const M = (key) => PRINT_LETTERS_MESSAGES[lang][`printLetters.${key}`];
-    // the ready course is of Russian letters: only those single letters, syllables and words may stay
-    const ready = container.querySelectorAll(".pl-ready-sec");
-    expect(ready.length).toBeGreaterThan(0);
-    for (const t of texts(container)) expect(t.match(/[А-Яа-яЁё]*[а-яё][А-Яа-яЁё]*/g), t.slice(0, 120)).toBeNull();
+    // the ready course is of Russian letters: not offered here
+    expect(container.querySelectorAll(".pl-ready-sec").length).toBe(0);
+    for (const t of texts(container)) expect(t, t.slice(0, 120)).not.toMatch(CYRILLIC);
 
     tap("button", M("newNotebook"));
-    const clean = () => { for (const t of texts(document.body)) expect(t.replace("Русский", ""), t.slice(0, 200)).not.toMatch(CYRILLIC); };
+    const clean = () => { for (const t of texts(document.body)) expect(t, t.slice(0, 200)).not.toMatch(CYRILLIC); };
     clean();
     tap("button", M("newBlockLabel"));
     clean();
@@ -110,8 +109,20 @@ describe("print_letters notebooks in Slovenian and English", () => {
       tap("radio", M(task));
       clean();
     }
-    tap("button", new RegExp(`^${M("languageLabel")}`));
-    clean();
+    // the language is not asked for anywhere (owner, 2026-12-30)
+    expect(find("button", /Русский|Slovenščina|English|Jezik|Language/)).toBeNull();
+  });
+
+  it("the topic in Russian keeps the ready course; a notebook of another language says which", () => {
+    const at = Date.now();
+    window.localStorage.setItem("print_letters:library", JSON.stringify({ notebooks: [
+      { id: "a", title: "A", pages: [], updatedAt: at }, { id: "b", title: "B", lang: "sl", pages: [], updatedAt: at - 1 },
+    ], deleted: {} }));
+    const metas = () => [...render(<PrintLettersHome task={{ letters }} onBack={() => {}} makePdf={() => {}} />).container.querySelectorAll(".pl2-nb:not(.pl2-nb--ready) .pl2-nb-meta")].map((el) => /RU|SL|EN/.exec(el.textContent)?.[0] ?? "");
+    expect(metas()).toEqual(["", "SL"]);
+    expect(document.querySelectorAll(".pl-ready-sec").length).toBeGreaterThan(0);
+    setUiLanguage("sl");
+    expect(metas()).toEqual(["RU", ""]);
   });
 
   it("the sheet and the cover speak the notebook's language, not the app's", () => {

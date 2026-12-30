@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "print_letters",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "renderer": "print_letters",
     "title": {
       "ru": "Печатные буквы",
@@ -13,7 +13,37 @@
       "description": "Конструктор листов и тетрадей для печати: печатные заглавные буквы для дошкольников 4–6 лет. Буквы стоят на клетке или линейке, каждая строка блока — элементы буквы и уровень опоры, лист печатается в А4 или А5.",
       "goals": ["Писать печатные буквы в клетке: высота — две клетки, ширина — одна (у широких букв — чуть больше).", "Собирать букву из элементов в одном порядке штрихов.", "Переходить от обводки к самостоятельному письму."],
       "finalGoal": "Ребёнок пишет печатную букву сам, по образцу, в правильном порядке штрихов.",
-      "flow": ["Буквы идут семьями по сложности штрихов, как в «Волшебных линиях» Илюхиной: прямые линии, наклонные, овалы. Из нарисованных букв собираются слоги и слова.", "Новый блок собирается лесенкой: элемент за элементом, потом опора убывает, последняя строка — пустая.", "Взрослый собирает лист, печатает, ребёнок пишет на бумаге."]
+      "flow": ["Буквы идут семьями по сложности штрихов, как в «Волшебных линиях» Илюхиной: прямые линии, наклонные, овалы. Из нарисованных букв собираются слоги и слова.", "Новый блок собирается лесенкой: элемент за элементом, потом опора убывает, последняя строка — пустая.", "Взрослый собирает лист, печатает, ребёнок пишет на бумаге."],
+      "translations": {
+        "sl": {
+          "description": "Velike tiskane črke za otroke od 4. do 6. leta: pisanje s prstom na zaslon, igra »Popravi črko« in zvezki za tisk.",
+          "goals": [
+            "Pisati velike tiskane črke v kvadratke.",
+            "Sestaviti črko iz potez, vedno v istem vrstnem redu.",
+            "Preiti od prevlečenja k samostojnemu pisanju."
+          ],
+          "finalGoal": "Otrok sam napiše veliko tiskano črko po vzorcu in s pravim vrstnim redom potez.",
+          "flow": [
+            "Začnite na zaslonu: otrok piše črko s prstom, pomoči je vsakič manj.",
+            "Iste črke nato piše na papir: odrasli sestavi list in ga natisne.",
+            "Ko črke že zna pisati, igrajte »Popravi črko«."
+          ]
+        },
+        "en": {
+          "description": "Block capital letters for children aged 4 to 6: writing with a finger on the screen, the «Fix the letter» game and notebooks to print.",
+          "goals": [
+            "Write block capitals on a grid.",
+            "Build a letter from its strokes, always in the same order.",
+            "Move from tracing to writing without help."
+          ],
+          "finalGoal": "The child writes a block capital from a sample, on their own, with the strokes in the right order.",
+          "flow": [
+            "Start on the screen: the child writes a letter with a finger, with less help each time.",
+            "Then the same letters on paper: the adult builds a sheet and prints it.",
+            "Once the child can write the letters, play «Fix the letter»."
+          ]
+        }
+      }
     }
   },
   "letterFamilies": [
@@ -63,9 +93,9 @@
           "en": "The adult builds sheets to print: blocks of letters, with the parts of the letter and the support chosen in each row."
         },
         "text": {
-          "ru": "«Блок» → «Буква» добавляет блок из 3–4 строк: буква собирается по штрихам (1 → 1+2 → …), внизу — целая буква пунктиром. Полная лесенка (штрихи → бледнеет → допиши штрих → один образец → пустая строка) — кнопкой «Лесенка» в панели блока. Нажмите на строку — справа (на телефоне снизу) выберите элементы прямо на букве и опору: пунктир, точки начала, бледнеющий след или один образец. Первая копия каждой строки — образец со стрелками и зелёными точками начала. Формат А4 или А5, бумага — клетка или линейка. Язык букв и надписей на листе — кнопка «Язык»: у каждой тетради свой.",
-          "sl": "»Sklop« → »Črka« doda sklop z nekaj vrsticami: črka se sestavlja po potezah (1 → 1+2 → …), spodaj je cela črka po pikah. Celo lestvico (poteze → bledi → dopiši potezo → samo vzorec → prazna vrstica) doda gumb »Lestvica« v nastavitvah sklopa. Pritisnite vrstico: desno (na telefonu spodaj) izberete dele kar na črki in pomoč. Prva črka v vrstici je vzorec s puščicami in zelenimi začetnimi pikami. Format A4 ali A5, papir s kvadratki ali črtami. Jezik črk in napisov na listu določa gumb »Jezik«, vsak zvezek ima svojega.",
-          "en": "“Block” → “Letter” adds a block of a few rows: the letter is built stroke by stroke (1 → 1+2 → …), with the whole dotted letter at the bottom. The full ladder (strokes → fading → add the stroke → sample only → blank row) is the “Step ladder” button in the block settings. Tap a row: on the right (below on a phone) choose the parts on the letter itself and the support. The first copy in a row is the sample, with arrows and green start dots. Size A4 or A5, squared or lined paper. The “Language” button sets the language of the letters and of the sheet, separately for each notebook."
+          "ru": "«Блок» → «Буква» добавляет блок из 3–4 строк: буква собирается по штрихам (1 → 1+2 → …), внизу — целая буква пунктиром. Полная лесенка (штрихи → бледнеет → допиши штрих → один образец → пустая строка) — кнопкой «Лесенка» в панели блока. Нажмите на строку — справа (на телефоне снизу) выберите элементы прямо на букве и опору: пунктир, точки начала, бледнеющий след или один образец. Первая копия каждой строки — образец со стрелками и зелёными точками начала. Формат А4 или А5, бумага — клетка или линейка.",
+          "sl": "»Sklop« → »Črka« doda sklop z nekaj vrsticami: črka se sestavlja po potezah (1 → 1+2 → …), spodaj je cela črka po pikah. Celo lestvico (poteze → bledi → dopiši potezo → samo vzorec → prazna vrstica) doda gumb »Lestvica« v nastavitvah sklopa. Pritisnite vrstico: desno (na telefonu spodaj) izberete dele kar na črki in pomoč. Prva črka v vrstici je vzorec s puščicami in zelenimi začetnimi pikami. Format A4 ali A5, papir s kvadratki ali črtami.",
+          "en": "“Block” → “Letter” adds a block of a few rows: the letter is built stroke by stroke (1 → 1+2 → …), with the whole dotted letter at the bottom. The full ladder (strokes → fading → add the stroke → sample only → blank row) is the “Step ladder” button in the block settings. Tap a row: on the right (below on a phone) choose the parts on the letter itself and the support. The first copy in a row is the sample, with arrows and green start dots. Size A4 or A5, squared or lined paper."
         },
         "duration": {
           "ru": "лист — 5–10 минут письма",
@@ -147,11 +177,6 @@
         ],
         "settings": [
           {
-            "ru": "Язык букв: русский, словенский или английский — у каждого свой порядок штрихов.",
-            "sl": "Jezik črk: ruščina, slovenščina ali angleščina – vsak ima svoj vrstni red potez.",
-            "en": "Letter language: Russian, Slovenian or English, each with its own stroke order."
-          },
-          {
             "ru": "Ступень: «Постепенно» — опора убывает от копии к копии, «Обвожу» — всегда по дорожке, «Сам» — без дорожки.",
             "sl": "Stopnja: »Postopno« – pomoči je vsakič manj, »Prevlečem« – vedno po sledi, »Sam« – brez sledi.",
             "en": "Step: «Step by step» gives less help each time, «I trace» always has the track, «On my own» has none."
@@ -172,31 +197,10 @@
       "params": {
         "writingLang": {
           "type": "enum",
-          "label": {
-            "ru": "Язык букв",
-            "sl": "Jezik črk",
-            "en": "Letter language"
-          },
           "values": ["ru", "sl", "en"],
-          "labels": {
-            "ru": {
-              "ru": "Русский",
-              "sl": "Словенский",
-              "en": "Английский"
-            },
-            "sl": {
-              "ru": "Ruščina",
-              "sl": "Slovenščina",
-              "en": "Angleščina"
-            },
-            "en": {
-              "ru": "Russian",
-              "sl": "Slovenian",
-              "en": "English"
-            }
-          },
           "default": "ru",
-          "defaultFromUi": true
+          "defaultFromUi": true,
+          "hidden": true
         },
         "letters": {
           "type": "enum_multi",
@@ -410,8 +414,8 @@
         },
         "text": {
           "ru": "Буква на весь экран, на тетрадной клетке, образец — в углу. Части буквы «сломаны»: сдвинуты, у прямого штриха уехал один конец (наклон) или полуовал развёрнут не в ту сторону (зеркально). Сложность: «Легко» — сдвинута одна часть; «Средне» — две, одна может быть наклонена; «Трудно» — все части, наклон и развёрнутый полуовал. Двигается любая часть, и целая тоже — какие сломаны, видно только по образцу. Прямой штрих тянут за середину (едет весь) или у конца (едет только этот конец); нажатие на полуовал разворачивает его (на «Трудно»). Часть, отпущенная рядом с подходящим местом, встаёт на место сама (магнит). Ошибок нет: отпустил далеко — часть просто осталась там. Буква собрана — зелёная, звёздочка в серию, следующая буква; буквы — все, в случайном порядке. Если ребёнок долго ничего не делает, место одной части мягко подсвечивается (такая буква засчитывается «с помощью»). Овалы О, Ю, С, Э разрезаны пополам по горизонтали: верхняя и нижняя дуга двигаются отдельно; половинка О и Ю разворачивается вверх ногами, половинка С и Э — в другую сторону (путаница С и Э). Части уезжают от центра буквы наружу, наклон и разворот — не больше одного на букву, поэтому буква остаётся узнаваемой.",
-          "sl": "Igra: deli velike črke so premaknjeni, nagnjeni ali obrnjeni, otrok jih postavi na mesto. Vzorec je v kotu. Ravno potezo vleče za sredino ali za konec; na stopnji »Težko« dotik polkroga tega obrne. Del, ki ga spusti blizu pravega mesta, se tja postavi sam. Napak ni: če ga spusti daleč, tam ostane. Črke prihajajo v naključnem vrstnem redu; angleški in slovenski I in U nimata delov, zato ju tu ni.",
-          "en": "A game: the parts of a big letter are shifted, tilted or turned, and the child puts them back. The sample is in the corner. A straight stroke is dragged by its middle or by an end; at «Hard» a tap turns a half-oval. A part dropped near its place snaps in. There are no mistakes: dropped far away, it simply stays there. Letters come in random order; the Latin I and U have no parts, so they are not here."
+          "sl": "Igra: deli velike črke so premaknjeni, nagnjeni ali obrnjeni, otrok jih postavi na mesto. Vzorec je v kotu. Ravno potezo vleče za sredino ali za konec; na stopnji »Težko« dotik polkroga tega obrne. Del, ki ga spusti blizu pravega mesta, se tja postavi sam. Napak ni: če ga spusti daleč, tam ostane. Črke prihajajo v naključnem vrstnem redu; I in U nimata delov, zato ju tu ni.",
+          "en": "A game: the parts of a big letter are shifted, tilted or turned, and the child puts them back. The sample is in the corner. A straight stroke is dragged by its middle or by an end; at «Hard» a tap turns a half-oval. A part dropped near its place snaps in. There are no mistakes: dropped far away, it simply stays there. Letters come in random order; I and U have no parts, so they are not here."
         },
         "duration": {
           "ru": "3–5 минут",
@@ -431,16 +435,11 @@
           },
           {
             "ru": "Самая трудная буква — Ж (все части пересекаются в центре): для неё лучше «Легко» или «Средне».",
-            "sl": "Najtežja ruska črka je Ж, ker se vsi deli križajo v sredini: zanjo je boljše »Lahko« ali »Srednje«.",
-            "en": "The hardest Russian letter is Ж, since all its parts cross in the middle: «Easy» or «Medium» suit it better."
+            "sl": "Najtežje so črke, pri katerih se deli stikajo v sredini, na primer K: zanje je boljše »Lahko« ali »Srednje«.",
+            "en": "The hardest letters are those whose parts meet or cross in the middle, such as K and X: «Easy» or «Medium» suit them better."
           }
         ],
         "settings": [
-          {
-            "ru": "Язык букв: русский, словенский или английский — у каждого свой порядок штрихов.",
-            "sl": "Jezik črk: ruščina, slovenščina ali angleščina – vsak ima svoj vrstni red potez.",
-            "en": "Letter language: Russian, Slovenian or English, each with its own stroke order."
-          },
           {
             "ru": "Сложность: «Легко» — сдвинута одна часть, «Средне» — две, «Трудно» — все.",
             "sl": "Zahtevnost: »Lahko« – premaknjen je en del, »Srednje« – dva, »Težko« – vsi.",
@@ -457,31 +456,10 @@
       "params": {
         "writingLang": {
           "type": "enum",
-          "label": {
-            "ru": "Язык букв",
-            "sl": "Jezik črk",
-            "en": "Letter language"
-          },
           "values": ["ru", "sl", "en"],
-          "labels": {
-            "ru": {
-              "ru": "Русский",
-              "sl": "Словенский",
-              "en": "Английский"
-            },
-            "sl": {
-              "ru": "Ruščina",
-              "sl": "Slovenščina",
-              "en": "Angleščina"
-            },
-            "en": {
-              "ru": "Russian",
-              "sl": "Slovenian",
-              "en": "English"
-            }
-          },
           "default": "ru",
-          "defaultFromUi": true
+          "defaultFromUi": true,
+          "hidden": true
         },
         "level": {
           "type": "enum",

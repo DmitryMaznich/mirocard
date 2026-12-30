@@ -76,8 +76,6 @@ export const IconPaperRuled = () => (
 const formatText = (t) => S(<text x="12" y="16.2" textAnchor="middle" fontFamily="Nunito, system-ui, sans-serif" fontWeight="800" fontSize="10.5" fill="currentColor" stroke="none" letterSpacing="-.3">{t}</text>);
 export const IconFormatA4 = () => formatText("A4");
 export const IconFormatA5 = () => formatText("A5");
-// The notebook's language: its code as the icon, like the formats.
-export const LANG_ICONS = { ru: () => formatText("RU"), sl: () => formatText("SL"), en: () => formatText("EN") };
 // A ladder: rows that grow step by step.
 export const IconLadder = () => S(<><path d="M4 19h4M4 14h9M4 9h14" /><path d="M4 4.5h16" strokeDasharray="2 2.5" /></>);
 // Copied from propis2's IconEditPage idea: a pencil.

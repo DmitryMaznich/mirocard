@@ -1,11 +1,18 @@
+import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
 import { ALL_LATIN, LATIN_LETTERS } from "./latinLetters";
+import { langForUi } from "./letterSet";
 
 export function generateTasks(mode, cards, _sessionSize, sessionParams) {
   const allCards = Array.isArray(cards) ? cards : (cards?.cards ?? []);
   const letters  = allCards.filter((c) => Array.isArray(c.strokes) && c.strokes.length > 0);
 
-  if (mode?.type === "screen_write") return screenWriteTasks(letters, sessionParams);
-  if (mode?.type === "fix_letter") return fixLetterTasks(letters, sessionParams);
+  // The letters are of the app's language, whatever the saved settings say (owner, 2026-12-30: the parent has already
+  // chosen the language of the app, the topic does not ask again). Letters not chosen in it yet: the mode's default.
+  const writingLang = langForUi(getUiLanguage());
+  const key = `letters_${writingLang}`;
+  const params = { ...sessionParams, writingLang, [key]: sessionParams?.[key] ?? mode?.params?.[key]?.default };
+  if (mode?.type === "screen_write") return screenWriteTasks(letters, params);
+  if (mode?.type === "fix_letter") return fixLetterTasks(letters, params);
 
   return [{
     type: "constructor",
@@ -14,7 +21,7 @@ export function generateTasks(mode, cards, _sessionSize, sessionParams) {
   }];
 }
 
-// The letters of the lesson's language («Язык букв», owner 2026-12-30: Slovenian and English beside Russian) and the
+// The letters of the lesson's language (owner, 2026-12-30: Slovenian and English beside Russian) and the
 // adult's choice among them; each language keeps a choice of its own.
 function lessonLetters(letters, params = {}) {
   const latin = LATIN_LETTERS[params.writingLang];

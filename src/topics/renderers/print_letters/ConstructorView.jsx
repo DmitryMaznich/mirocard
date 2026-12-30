@@ -11,10 +11,10 @@ import { PALETTE, blankPage, newId } from "./library";
 import { WORD_STYLE, allLetterIdx, isWordBlock, wordLadderRows } from "./words";
 import {
   IconTrash, IconPdf, IconNameLine, IconDuplicate, IconP2Save, IconUndo, IconRedo, IconAddPage, IconFitWidth, IconChevronUp, IconChevronDown,
-  IconPaperSquare, IconPaperBigCell, IconPaperLine, IconFormatA4, IconFormatA5, LANG_ICONS,
+  IconPaperSquare, IconPaperBigCell, IconPaperLine, IconFormatA4, IconFormatA5,
 } from "./icons";
 import { tr } from "./ui";
-import { LANG_NAMES, NOTEBOOK_LANGS, notebookLang } from "./letterSet";
+import { notebookLang } from "./letterSet";
 
 const PAPER_OPTIONS = [
   { id: "bigcell", get label() { return tr("bigcell"); }, Icon: IconPaperBigCell },
@@ -29,8 +29,6 @@ const PX_PER_MM = 96 / 25.4;
 const THUMB_W = 124; // px — the sheet in the page rail (propis2's p2-thumbs column)
 const ZOOM_STEP = 0.25;
 const ZOOM_MAX = 3;
-
-const LANG_OPTIONS = NOTEBOOK_LANGS.map((id) => ({ id, label: LANG_NAMES[id], Icon: LANG_ICONS[id] }));
 
 const DOCK_KEY = "print_letters:dock-open";
 
@@ -64,7 +62,6 @@ export default function ConstructorView({ notebook, onChange, byId, families, di
   const format = notebook.format ?? "a4";
   const setPages = (updater) => onChange((nb) => ({ ...nb, pages: typeof updater === "function" ? updater(nb.pages) : updater }));
   const lang = notebookLang(notebook);
-  const setLang = (l) => onChange((nb) => ({ ...nb, lang: l }));
   const setFormat = (f) => onChange((nb) => ({ ...nb, format: f }));
   // «Имя / Дата» in every sheet's header — notebook-wide, like the format (owner, 2026-11-03)
   const nameLine = notebook.nameLine !== false;
@@ -281,7 +278,6 @@ export default function ConstructorView({ notebook, onChange, byId, families, di
   const pageEls = <>
     <OptionPicker label={tr("format")} caption={tr("format")} options={FORMAT_OPTIONS} value={format} onChange={setFormat} />
     <OptionPicker label={tr("paper")} caption={tr("paper")} options={PAPER_OPTIONS} value={paper} onChange={(p) => updateActivePage((pg) => ({ ...pg, paper: p }))} />
-    <OptionPicker label={tr("languageLabel")} caption={tr("language")} options={LANG_OPTIONS} value={lang} onChange={setLang} />
     <Tool label={nameLine ? tr("nameLineOn") : tr("nameLineOff")} caption={tr("nameDate")} on={nameLine} onClick={toggleNameLine}><IconNameLine /></Tool>
   </>;
   // the top bar holds only the block: add one (the letter picker) and delete the selected one;

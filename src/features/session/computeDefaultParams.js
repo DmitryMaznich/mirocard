@@ -1,9 +1,10 @@
 import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
 
-// `defaultFromUi`: a choice of the material's language that starts as the app's own language, where the topic has it
+// `defaultFromUi`: the language of the material is the app's own — never asked for, never read from saved settings;
+// English where the topic has no letters of the app's language
 export function uiLanguageDefault(def) {
   const ui = getUiLanguage();
-  return def.values?.includes(ui) ? ui : def.default;
+  return [ui, "en"].find((l) => def.values?.includes(l)) ?? def.default;
 }
 
 export function computeDefaultParams(topicRecord, mode) {

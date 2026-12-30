@@ -2008,10 +2008,9 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
         out[key] = resolveDictationParams(saved).crossTen;
         continue;
       }
-      if (def.defaultFromUi && saved[key] == null) {
-        // a language of the material that starts as the app's own (print_letters «Язык букв»); settings saved before
-        // the choice existed stay in the declared default
-        out[key] = Object.keys(saved).length ? def.default : uiLanguageDefault(def);
+      if (def.defaultFromUi) {
+        // the language of the material is the app's (print_letters); a value saved while there was a choice is not read
+        out[key] = uiLanguageDefault(def);
         continue;
       }
       out[key] = saved[key] ?? def.default ?? (def.type === "number" ? def.min : def.values?.[0]);
@@ -2530,7 +2529,7 @@ export default function ParamsScreen({ drawingCard = null, onDrawingBack } = {})
           if(mode?.type==='drawing_coloring'&&['penWidth','outsideTolerance','fillTarget'].includes(key)&&def.type==='number') {
             return <DrawingColoringSlider key={key} kind={key} definition={def} params={params} onChange={value=>setParams(previous=>({...previous,[key]:value}))}/>;
           }
-          if (def.type === "concept_selector" || def.type === "content_language") return null;
+          if (def.type === "concept_selector" || def.type === "content_language" || def.defaultFromUi) return null;
           if (def.showWhen && !Object.entries(def.showWhen).every(([condKey, condVal]) => showWhenMatches(params[condKey] ?? mode.params?.[condKey]?.default, condVal))) return null;
           const isDisabled = def.disabledWhen
             ? Object.entries(def.disabledWhen).some(([condKey, condValue]) => (params[condKey] ?? mode.params?.[condKey]?.default) === condValue)

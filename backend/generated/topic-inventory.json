@@ -1211,16 +1211,16 @@
         "sl": "Tiskane črke",
         "en": "Block Letters"
       },
-      "version": "0.9.0",
+      "version": "0.9.1",
       "renderer": "print_letters",
       "sources": [
-        "public/decks/print_letters_v0.9.0.zip",
+        "public/decks/print_letters_v0.9.1.zip",
         "src/topics/renderers/print_letters",
         "tools/print_letters/topic.json"
       ],
       "bundle": {
-        "version": "0.9.0",
-        "url": "./decks/print_letters_v0.9.0.zip",
+        "version": "0.9.1",
+        "url": "./decks/print_letters_v0.9.1.zip",
         "title": {
           "ru": "Печатные буквы",
           "sl": "Tiskane črke",
@@ -1234,17 +1234,17 @@
       "builtin": false,
       "catalogEntry": {
         "id": "print_letters",
-        "version": "0.9.0",
-        "url": "./decks/print_letters_v0.9.0.zip",
+        "version": "0.9.1",
+        "url": "./decks/print_letters_v0.9.1.zip",
         "title": {
           "ru": "Печатные буквы",
           "sl": "Tiskane črke",
           "en": "Block Letters"
         },
         "description": {
-          "ru": "Конструктор листов и тетрадей для печати: печатные заглавные буквы для дошкольников. Блок буквы собирается лесенкой — элемент за элементом, потом опора убывает; в каждой строке взрослый сам выбирает элементы буквы и опору (пунктир, точки начала, бледнеющий след, образец). Задания «Допиши штрих» и «Найди и обведи». Клетка или линейка, формат А4 или А5. На экране — письмо пальцем и «Почини букву». Русские, словенские и английские буквы; готовые тетради — русские.",
-          "sl": "Velike tiskane črke na zaslonu: pisanje s prstom po potezah in igra »Popravi črko« – slovenske, angleške in ruske črke. Zvezki za tisk: črke, zlogi in besede v vseh treh jezikih; pripravljeni zvezki so za zdaj samo z ruskimi črkami.",
-          "en": "Block capital letters on the screen: writing with a finger stroke by stroke and the «Fix the letter» game, with English, Slovenian and Russian letters. Printable notebooks with letters and words in all three languages; the ready-made ones have Russian letters only for now."
+          "ru": "Конструктор листов и тетрадей для печати: печатные заглавные буквы для дошкольников. Блок буквы собирается лесенкой — элемент за элементом, потом опора убывает; в каждой строке взрослый сам выбирает элементы буквы и опору (пунктир, точки начала, бледнеющий след, образец). Задания «Допиши штрих» и «Найди и обведи». Клетка или линейка, формат А4 или А5. На экране — письмо пальцем и «Почини букву».",
+          "sl": "Velike tiskane črke: pisanje s prstom po potezah na zaslonu, igra »Popravi črko« in zvezki za tisk s črkami, zlogi in besedami.",
+          "en": "Block capital letters: writing with a finger stroke by stroke on the screen, the «Fix the letter» game, and printable notebooks with letters and words."
         },
         "status": "release",
         "access": "paid",
