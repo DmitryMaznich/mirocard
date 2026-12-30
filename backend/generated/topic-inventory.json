@@ -1210,16 +1210,16 @@
         "ru": "Печатные буквы",
         "en": "Block Letters"
       },
-      "version": "0.5.9",
+      "version": "0.6.0",
       "renderer": "print_letters",
       "sources": [
-        "public/decks/print_letters_v0.5.9.zip",
+        "public/decks/print_letters_v0.6.0.zip",
         "src/topics/renderers/print_letters",
         "tools/print_letters/topic.json"
       ],
       "bundle": {
-        "version": "0.5.9",
-        "url": "./decks/print_letters_v0.5.9.zip",
+        "version": "0.6.0",
+        "url": "./decks/print_letters_v0.6.0.zip",
         "title": {
           "ru": "Печатные буквы",
           "en": "Block Letters"
@@ -1232,8 +1232,8 @@
       "builtin": false,
       "catalogEntry": {
         "id": "print_letters",
-        "version": "0.5.9",
-        "url": "./decks/print_letters_v0.5.9.zip",
+        "version": "0.6.0",
+        "url": "./decks/print_letters_v0.6.0.zip",
         "title": {
           "ru": "Печатные буквы",
           "en": "Block Letters"
@@ -1248,7 +1248,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-30T07:16:52+00:00"
+      "sourceUpdatedAt": "2026-12-30T07:26:11+00:00"
     },
     {
       "id": "print_materials",
