@@ -5,8 +5,18 @@ import { generateTasks } from "../engine";
 const mode = topic.modes.find((m) => m.id === "screen_write");
 
 describe("print_letters engine — «Пишу на экране»", () => {
-  it("is a mode of the deck with two levels — «Обвожу» and «Сам»", () => {
-    expect(mode.params.level.values).toEqual(["trace", "free"]);
+  it("is a mode of the deck with three levels — «Постепенно» (default), «Обвожу» and «Сам»", () => {
+    expect(mode.params.level.values).toEqual(["gradual", "trace", "free"]);
+    expect(mode.params.level.default).toBe("gradual");
+    expect(mode.params.width.showWhen.level).toEqual(["gradual", "trace"]);
+  });
+
+  it("«Постепенно»: track → start dots → on one's own, anew for every letter", () => {
+    const levels = (copies, letters = ["Г"]) => generateTasks(mode, topic, 500, { letters, copies, level: "gradual" }).map((t) => t.level);
+    expect(levels(1)).toEqual(["trace"]);
+    expect(levels(3, ["Г", "Т"])).toEqual(["trace", "dots", "free", "trace", "dots", "free"]);
+    expect(levels(5)).toEqual(["trace", "trace", "dots", "dots", "free"]);
+    expect(generateTasks(mode, topic, 500, { letters: ["Г"] }).map((t) => t.level)).toEqual(["trace", "dots", "free"]);
   });
 
   it("«Вспомогательные линии» is on unless switched off, apart from «Рамка», in both screen modes", () => {

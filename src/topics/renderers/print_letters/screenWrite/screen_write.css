@@ -44,8 +44,7 @@
 .plw-guide { stroke: #ef4444; stroke-opacity: 0.75; stroke-width: 0.65; stroke-dasharray: 3 2.5; }
 .plw-guide--q { stroke-opacity: 0.4; }
 
-.plw-track-band { fill: none; stroke: rgba(var(--plw-track), 0.06); stroke-linecap: round; stroke-linejoin: round; }
-.plw-track.is-current .plw-track-band { stroke: rgba(var(--plw-track), 0.16); }
+.plw-track-band { fill: none; stroke: rgba(var(--plw-track), 0.16); stroke-linecap: round; stroke-linejoin: round; }
 .plw-track-axis { fill: none; stroke: #cbd5e1; stroke-width: 1.2; stroke-dasharray: 3 4; stroke-linecap: round; }
 .plw-track.is-current .plw-track-axis { stroke: #93c5fd; }
 
@@ -94,6 +93,12 @@
   background: var(--plw-teal); box-shadow: 0 3px 0 var(--plw-teal-dark);
 }
 .plw-sample-play svg { width: 20px; height: 20px; fill: #fff; margin-left: 2px; }
+
+/* счёт копий — столбик точек справа от образца */
+.plw-copies { position: absolute; left: calc(100% + 10px); top: 2px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.plw-copies i { box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #94a3b8; background: #fff; }
+.plw-copies i.is-current { border: 3px solid var(--plw-teal); }
+.plw-copies i.is-done { border-color: var(--plw-teal); background: var(--plw-teal); }
 
 /* низ: только назад / заново / дальше */
 .plw-nav {
