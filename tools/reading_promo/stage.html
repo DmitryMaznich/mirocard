@@ -1,3 +1,22 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;height:100%;background:#fdfcf9;overflow:hidden}</style>
+<style>
+/* An Android phone's own fonts: sans-serif = Roboto, Georgia falls back to Noto Serif. */
+@font-face{font-family:Roboto;font-weight:400;src:url(fonts/roboto-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0400-04FF,U+2116}
+@font-face{font-family:Roboto;font-weight:400;src:url(fonts/roboto-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Roboto;font-weight:500;src:url(fonts/roboto-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0400-04FF,U+2116}
+@font-face{font-family:Roboto;font-weight:500;src:url(fonts/roboto-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Roboto;font-weight:700;src:url(fonts/roboto-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0400-04FF,U+2116}
+@font-face{font-family:Roboto;font-weight:700;src:url(fonts/roboto-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Georgia;font-weight:700;src:url(fonts/noto-serif-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0400-04FF,U+2116}
+@font-face{font-family:Georgia;font-weight:700;src:url(fonts/noto-serif-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+html,body{margin:0;height:100%;background:#fffcf5;overflow:hidden}
+:root{--app-safe-top:30px !important}
+.msr-host .msr--read,.msr-picker,.msr-picker button,.msr-picker select,.msr-controls{font-family:Roboto,sans-serif !important}
+.msr-practice .msr-page{font-family:Nunito,sans-serif}
+#status{position:fixed;left:0;right:0;top:0;height:30px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font:500 13px/1 Roboto,sans-serif;color:#303630;z-index:9999;pointer-events:none}
+#status svg{height:13px;margin-left:5px}
+.tap{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(70,80,80,.32);border:1.5px solid rgba(255,255,255,.9);pointer-events:none;z-index:10000;animation:tap .5s ease-out forwards}
+@keyframes tap{0%{transform:scale(.7);opacity:0}20%{transform:scale(1);opacity:1}60%{opacity:1}100%{opacity:0}}
+</style>
+<div id="status"><span>18:42</span><span><svg viewBox="0 0 20 16"><path fill="#303630" d="M10 15 0 3.6C2.700 1.300 6.200 0 10 0s7.300 1.300 10 3.600z"/></svg><svg viewBox="0 0 10 16"><rect fill="#303630" x="3" width="4" height="2" rx=".5"/><rect fill="#303630" y="1.500" width="10" height="14.500" rx="1.500"/></svg></span></div>
 <div id="root"></div><script type="module" src="./stage.jsx"></script></html>
