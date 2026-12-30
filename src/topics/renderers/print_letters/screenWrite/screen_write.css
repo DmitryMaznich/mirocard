@@ -125,8 +125,8 @@
 .plw-nav-btn.is-ready { background: var(--plw-teal); border-color: var(--plw-teal); color: #fff; box-shadow: 0 3px 0 var(--plw-teal-dark); }
 .plw-nav-btn.is-ready .plw-nav-arrow { color: #fff; }
 
-/* a low screen (a phone on its side): «заново» goes to the left button, the middle is the letter's (boardBox) */
-@media (max-height: 500px) {
+/* a screen on its side: «заново» goes to the left button, the middle down to the edge is the letter's (boardBox) */
+@media (orientation: landscape) {
   .plw-nav { justify-content: flex-start; }
   .plw-nav > :last-child { margin-left: auto; }
 }

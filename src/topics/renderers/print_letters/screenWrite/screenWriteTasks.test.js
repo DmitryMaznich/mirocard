@@ -58,6 +58,13 @@ describe("print_letters engine — «Пишу на экране»", () => {
     expect(t.hidden).toBeUndefined(); // «Спрятанная буква» removed (owner, 2026-11-04)
   });
 
+  it("«Размер буквы»: large unless chosen otherwise", () => {
+    expect(mode.params.size.values).toEqual(["large", "mid", "small"]);
+    expect(mode.params.size.default).toBe("large");
+    const size = (params) => generateTasks(mode, topic, 500, { letters: ["П"], copies: 1, ...params })[0].size;
+    expect([size({}), size({ size: "mid" }), size({ size: "small" })]).toEqual(["large", "mid", "small"]);
+  });
+
   it("names the letters to go back to and on to (the set ends after its last letter)", () => {
     const tasks = generateTasks(mode, topic, 500, { letters: ["Г", "Т"], copies: 2 });
     expect(tasks.map((t) => [t.prevLabel, t.nextLabel])).toEqual([[null, "Г"], ["Г", "Т"], ["Г", "Т"], ["Т", null]]);

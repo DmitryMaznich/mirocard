@@ -43,6 +43,7 @@ export function screenWriteTasks(letters, params = {}) {
         card: { id: c.id, label: c.label ?? c.id, viewBox: c.viewBox, strokes: c.strokes },
         level: level === "gradual" ? gradualLevel(k, copies) : level === "free" ? "free" : "trace",
         width: ["wide", "mid", "narrow"].includes(params.width) ? params.width : "wide",
+        size: ["large", "mid", "small"].includes(params.size) ? params.size : "large",
         sound: params.sound !== false,
         frame: params.frame !== false,
         guides: params.guides !== false,

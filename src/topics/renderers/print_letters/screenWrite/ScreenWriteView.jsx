@@ -151,7 +151,7 @@ export default function ScreenWriteView({ task, onCorrect, onAdvance, onPrevious
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const box = useMemo(() => boardBox(card, size), [card, size]);
+  const box = useMemo(() => boardBox(card, size, undefined, task.size), [card, size, task.size]);
 
   // the dot writes strokes `from…to` one after another, right on the board; onEnd after the last
   const runDots = useCallback((from, to, { onStroke, onEnd } = {}) => {

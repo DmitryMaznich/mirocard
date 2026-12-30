@@ -19,6 +19,26 @@ describe("print_letters board: the letter fills the free place", () => {
       expect(100 * k).toBeLessThanOrEqual(LETTER_MAX_PX + 0.01);
     }
   });
+  it("«Крупно»: whole on the screen with its track, clear of the sample and the buttons; «Средне» is between", () => {
+    for (const c of topic.cards) for (const s of SIZES) {
+      const card = screenGlyph(c), tag = `${c.id} ${s.w}×${s.h}`;
+      const ys = card.strokes.flatMap((st) => st.d.match(/-?\d*\.?\d+/g).filter((_, i) => i % 2 === 1).map(Number));
+      const [small, mid, large] = ["small", "mid", "large"].map((z) => s.w / boardBox(card, s, 18, z).w);
+      expect(mid, tag).toBeCloseTo((small + large) / 2);
+      expect(large, tag).toBeGreaterThanOrEqual(small);
+      for (const z of ["mid", "large"]) {
+        const b = boardBox(card, s, 18, z), k = s.w / b.w, side = s.w > s.h ? 189 : -0.01;
+        expect((-14 - b.x0) * k, tag).toBeGreaterThanOrEqual(side);
+        expect((right(card) + 14 - b.x0) * k, tag).toBeLessThanOrEqual(s.w - side);
+        expect((Math.min(0, ...ys) - 14 - b.y0) * k, tag).toBeGreaterThanOrEqual(s.w < s.h ? 12 + 84 * 1.2 : -0.01);
+        expect((Math.max(100, ...ys) + 14 - b.y0) * k, tag).toBeLessThanOrEqual((s.w < s.h ? s.h - 70 : s.h) + 0.01);
+      }
+    }
+  });
+  it("«Крупно» on a tablet on its side: a regular letter with its track is about a third of the width", () => {
+    const b = boardBox(topic.cards.find((c) => c.id === "П"), SIZES[0], 18, "large");
+    expect((50 + 28) / b.w).toBeGreaterThan(1 / 3);
+  });
   it("on a tablet the letter takes about half of the board's height, not a third", () => {
     const b = boardBox(screenGlyph(topic.cards[0]), SIZES[0]);
     expect(100 / b.h).toBeGreaterThan(0.5);

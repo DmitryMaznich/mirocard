@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "print_letters",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "renderer": "print_letters",
     "title": { "ru": "Печатные буквы", "en": "Block Letters" },
     "avatar": "media/avatar.svg",
@@ -105,6 +105,15 @@
           "default": "wide",
           "ordered": true,
           "showWhen": { "level": ["gradual", "trace"] }
+        },
+        "size": {
+          "type": "enum",
+          "label": { "ru": "Размер буквы" },
+          "values": ["large", "mid", "small"],
+          "labels": {
+            "ru": { "large": "Крупно", "mid": "Средне", "small": "Мелко" }
+          },
+          "default": "large"
         },
         "copies": {
           "type": "enum",
