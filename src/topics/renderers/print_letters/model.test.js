@@ -79,7 +79,7 @@ describe("print_letters model", () => {
     // — except К's «уголок», written in one movement as in the workbook
     const BENT = new Set(["К:уголок"]);
     for (const c of topic.cards) for (const s of c.strokes) if (!s.d.includes("C") && !BENT.has(`${c.id}:${s.name}`)) expect(s.d.match(/L/g), `${c.id}: ${s.name}`).toHaveLength(1);
-    expect(names("Ж")).toEqual(["палочка", "наклонная слева направо", "наклонная справа налево"]); // owner: the two slants cross on the stick's middle
+    expect(names("Ж")).toEqual(["палочка", "наклонная справа налево", "наклонная слева направо"]); // owner: the stick, then the same Х over it (order of the slants — 2026-12-30)
     expect(names("К")).toEqual(["палочка", "уголок"]); // her «К | К»: the stick, then the angle
     expect(names("Ц")).toEqual(["левая палочка", "нижняя черта", "правая палочка", "хвостик"]); // her «Ц | L | Ц»
     expect(topic.cards).toHaveLength(33);
