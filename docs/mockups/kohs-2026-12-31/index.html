@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Узоры из кубиков</title>
-<meta name="claude:search" content="Играбельный прототип головоломки: сложить узор по образцу из белых, синих и двухцветных кубиков, как кубики Кооса. Семь ступеней от поля 2×2 до 4×4, подсказка в три шага, без таймера и отметок об ошибках. Светлый экран с деревянной рамкой.">
+<meta name="claude:search" content="Играбельный прототип головоломки: сложить узор по образцу из белых, синих и двухцветных кубиков, как кубики Кооса. Четырнадцать ступеней от поля 2×2 до 4×4, подсказка в три шага, без таймера и отметок об ошибках. Светлый экран с деревянной рамкой.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
 <style>
@@ -54,14 +54,18 @@ svg{display:block;width:100%;height:100%}
 #tray{flex-direction:column;gap:16px}}
 
 #menu{position:fixed;inset:0;z-index:10;overflow:auto;background:#fcf7ed;padding:calc(24px + var(--st)) calc(18px + var(--sr)) calc(24px + var(--sb)) calc(18px + var(--sl));display:grid;place-items:center}
-#menu>div{width:min(100%,1000px)}
+#menu>div{width:min(100%,1060px)}
 h1{margin:0 0 4px;font-size:clamp(28px,5vmin,40px);line-height:1.1;font-weight:900}
 #menu p{margin:0 0 18px;font-size:17px;font-weight:700}
-#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:12px}
-#steps button{display:grid;grid-template-rows:auto 1fr;justify-items:center;gap:10px;padding:14px 6px;border:2px solid #e0d3bf;border-radius:18px;background:#fffdf8;font-size:16px;line-height:1.25}
+#steps{display:flex;flex-wrap:wrap;gap:16px 32px}
+#steps section{flex:1 1 calc(var(--k)*100px)}
+h2{margin:0 0 8px;font-size:20px;font-weight:900}
+#steps section>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+#steps button{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:8px;padding:12px 6px;border:2px solid #e0d3bf;border-radius:18px;background:#fffdf8;font-size:15px;line-height:1.2}
 #steps button.last{border-color:var(--ink);background:#f7ead6}
-.pair{display:flex;align-items:center;gap:8px}.pair i{display:block;width:52px;height:52px;border:1px solid #cdbb9f}.pair i+i{border:3px solid var(--frame);background:var(--floor)}
-.pair i+i svg{opacity:.62}
+#steps i{display:block;width:60px;height:60px;border:1px solid #cdbb9f}
+#steps i.floor{border:4px solid var(--frame);background:var(--floor)}.floor svg{opacity:.62}
+.dots{display:flex;gap:4px}.dots b{width:10px;height:10px;border:2px solid #8a979c;border-radius:50%}.dots b.on{background:var(--ink);border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <main id="game">
@@ -70,20 +74,28 @@ h1{margin:0 0 4px;font-size:clamp(28px,5vmin,40px);line-height:1.1;font-weight:9
  <section class="stage"><div id="board"><div id="well"></div></div></section>
  <section class="tools"><div id="tray"></div><button class="btn" id="hint">Подсказка</button><button class="btn main" id="next" hidden>Дальше</button></section>
 </main>
-<div id="menu"><div><h1>Узоры из кубиков</h1><p>Выберите ступень. Кубик можно перетащить или нажать на него, а потом на клетку. Двухцветный кубик на поле поворачивается от нажатия.</p><div id="steps"></div></div></div>
+<div id="menu"><div><h1>Узоры из кубиков</h1><p>Двухцветный кубик на поле поворачивается от нажатия. Закрашенный кружок: узор собран без подсказки. Пять из шести — можно пробовать следующую ступень.</p><div id="steps"></div></div></div>
 <div id="ghost" hidden></div>
 <script>
 {
 // 0 белый, 1 синий; a b c d — двухцветный, синий угол: слева-сверху, справа-сверху, справа-снизу, слева-снизу
 const T='abcd';
+// lines: 2 — линии на образце, 1 — засечки по краям, 0 — ничего; floor — узор на дне поля. Узоры в ступени идут от простого к сложному.
 const STEPS=[
- {t:'Кладём на рисунок',n:2,lines:1,floor:1,p:['1001','1101','1011','cd11','cdba','bacd']},
- {t:'2×2, целые кубики',n:2,lines:1,p:['0110','1100','1010','0111','0010','1110']},
- {t:'2×2, с двухцветными',n:2,lines:1,p:['cd11','1a00','cdba Ромб','abdc','c0ba','bacd']},
- {t:'2×2, образец без линий',n:2,p:['11ba','cdcd Ёлка','c11a','bcad Вертушка','dcab Бабочка','cdab']},
- {t:'3×3, с линиями',n:3,lines:1,p:['010111010 Крест','c1d010010 Стрелка','c1d111101 Дом','a0b010d0c','0c0010b1a Лодка','c1d111b1a']},
- {t:'3×3, без линий',n:3,p:['c1d101b1a Кольцо','010c1d111','1a0a1c0c1','d0c111a0b','b1a010c1d Катушка','cdcbabcdc']},
- {t:'4×4, без линий',n:4,p:['0cd0c11d11111001 Дом','0cd0c11dc11d0110 Ёлка','cdcd1111b11a0ba0 Сердце','d00c11111111b11a','0cd0c11db11a0ba0 Ромб','1dc1b11ac11d1ab1 Бабочка']}];
+ {t:'На рисунок: целые',n:2,lines:2,floor:1,p:['1001','1100','1101','0111','1010','1000']},
+ {t:'На рисунок: двухцветные',n:2,lines:2,floor:1,p:['100a','1a00','cd11 Дом','c0ba','cdba Ромб','bacd']},
+ {t:'Образец рядом: целые',n:2,lines:2,p:['0110','1110','0010','0011','1011','0101']},
+ {t:'Один-два двухцветных',n:2,lines:2,p:['1b00','110a','0c11','cd00','11ba','c11a']},
+ {t:'Три-четыре двухцветных',n:2,lines:2,p:['0dba','cdb1','cdcd Ёлка','abdc','dcab Бабочка','cdab']},
+ {t:'Без линий, стыки видны',n:2,lines:0,p:['cb0a','a1ad','cbcb','bcad Вертушка','1b0b','1c0c']},
+ {t:'Засечки, стыки слились',n:2,lines:1,p:['00ba','11dc','0cc1','cd11 Дом','cdba Ромб','abdc']},
+ {t:'Без линий, стыки слились',n:2,lines:0,p:['1aa0','11ba','c11a','dcab Бабочка','bacd','cdab']},
+ {t:'С линиями',n:3,lines:2,p:['010111010 Крест','c1d010010 Стрелка','c1d111101 Дом','0c0010b1a Лодка','a0b010d0c','0d0c1a0b0 Звезда']},
+ {t:'Засечки по краям',n:3,lines:1,p:['c0dd1ca0b','cbda1cbda','d1cd0cb0a','111a0bd1c','bacd1bacd','b1a010c1d Катушка']},
+ {t:'Без линий',n:3,lines:0,p:['bccb1daad','a0ba1bd0c','a1bb1ad1c','c1d101b1a Кольцо','ccdb1dbaa','bdcc1aabd']},
+ {t:'С линиями',n:4,lines:2,p:['10a1d110011b1c01','00101cd00ba10100','0cd0c11d11111001 Дом','0cd0c11dc11d0110 Ёлка','0cd0c00db00a0ba0','dcdc0dc00ab0abab']},
+ {t:'Засечки по краям',n:4,lines:1,p:['b00a1cd11ba1c00d','d00cd11ca11ba00b','0ad0c11bd11a0bc0','0cd0ccddbbaa0ba0','cabdcabdbdcabdca','cdcd1111b11a0ba0 Сердце']},
+ {t:'Без линий',n:4,lines:0,p:['00a0d110011b0c00','dabcc11db11aadcb','a00b0da00cb0d00c','0cd01ab1bcdadbac','1dc1b11ac11d1ab1 Бабочка','abab0cd00ba0dcdc']}];
 const $=i=>document.getElementById(i);
 const TRI='<svg viewBox="0 0 10 10"><path d="M0 0H10L0 10Z" fill="#2468b2"/></svg>';
 const face=(k,r=0)=>k==='t'?`<div class="face" style="transform:rotate(${r*90}deg)">${TRI}</div>`:k==='1'?'<div class="face" style="background:#2468b2"></div>':'';
@@ -93,20 +105,21 @@ const pic=(p,n,lines)=>{
  let s='';[...p].forEach((c,i)=>{const x=i%n,y=i/n|0;if(c==='0')return;
   const q=c==='1'?C:[3,0,1].map(j=>C[(j+T.indexOf(c))%4]);
   s+=`<path d="M${q.map(v=>(x+v[0])+' '+(y+v[1])).join('L')}Z"/>`});
- let l='';if(lines)for(let i=1;i<n;i++)l+=`M${i} 0V${n}M0 ${i}H${n}`;
- return `<svg viewBox="0 0 ${n} ${n}"><rect width="${n}" height="${n}" fill="#fffdf8"/><g fill="#2468b2" stroke="#2468b2" stroke-width=".04" stroke-linejoin="round">${s}</g>${l?`<path d="${l}" stroke="#fffdf8" stroke-width=".07"/><path d="${l}" stroke="#36505b" stroke-width=".025"/>`:''}</svg>`};
-let step=0,idx=0,cells=[],picked=null,hint=0,lines=false,done=false,drag=null;
+ let l='';const e=n*.07;if(lines)for(let i=1;i<n;i++)l+=lines>1?`M${i} 0V${n}M0 ${i}H${n}`:`M${i} 0v${e}M${i} ${n}v${-e}M0 ${i}h${e}M${n} ${i}h${-e}`;
+ return `<svg viewBox="0 0 ${n} ${n}"><rect width="${n}" height="${n}" fill="#fffdf8"/><g fill="#2468b2" stroke="#2468b2" stroke-width=".04" stroke-linejoin="round">${s}</g>${l?`<path d="${l}" stroke="#fffdf8" stroke-width="${n*.035}"/><path d="${l}" stroke="#36505b" stroke-width="${n*(lines>1?.0125:.018)}"/>`:''}</svg>`};
+let step=0,idx=0,cells=[],picked=null,hint=0,lines=false,done=false,drag=null,helped=false,own={};
+try{own=JSON.parse(localStorage.getItem('kohs-own'))||{}}catch{} // «ступень-узор»: собран без подсказки
 const pat=()=>STEPS[step].p[idx].split(' ')[0],n=()=>STEPS[step].n;
 const code=c=>!c?null:c.k==='t'?T[((c.r%4)+4)%4]:c.k;
 const target=()=>[...pat()].findIndex((c,i)=>code(cells[i])!==c);
 
 function build(){ // новое поле
  const S=STEPS[step];$('game').style.setProperty('--n',S.n);
- $('well').innerHTML=(S.floor?`<div id="floor">${pic(pat(),S.n,1)}</div>`:'')+[...pat()].map((_,i)=>`<button class="cell" data-i="${i}"></button>`).join('');
+ $('well').innerHTML=(S.floor?`<div id="floor">${pic(pat(),S.n,2)}</div>`:'')+[...pat()].map((_,i)=>`<button class="cell" data-i="${i}"></button>`).join('');
  draw()}
 function draw(){
  const S=STEPS[step];
- $('sample').innerHTML=pic(pat(),S.n,(S.lines||lines)&&!done);
+ $('sample').innerHTML=pic(pat(),S.n,done?0:lines?2:S.lines);
  document.querySelectorAll('.cell').forEach((el,i)=>{const c=cells[i],kind=c?c.k:'';
   if(el.dataset.k!==kind){el.innerHTML=c?cube(c.k,c.r):'';el.dataset.k=kind}
   else if(kind==='t')el.querySelector('.face').style.transform=`rotate(${c.r*90}deg)`;
@@ -119,8 +132,8 @@ function draw(){
  $('board').classList.toggle('done',done);
  $('tray').hidden=$('hint').hidden=done;$('next').hidden=!done;
  $('name').textContent=done?(STEPS[step].p[idx].split(' ')[1]||''):''}
-function changed(){hint=0;if(target()<0){done=true;picked=null}draw()}
-function start(s,i=0){step=s;idx=i;cells=Array(n()*n()).fill(null);picked=null;hint=0;lines=false;done=false;$('menu').hidden=true;build();try{localStorage.setItem('kohs-step',s)}catch{}}
+function changed(){hint=0;if(target()<0){done=true;picked=null;if(!helped){own[step+'-'+idx]=1;try{localStorage.setItem('kohs-own',JSON.stringify(own))}catch{}}}draw()}
+function start(s,i=0){step=s;idx=i;cells=Array(n()*n()).fill(null);picked=null;hint=0;lines=false;done=false;helped=false;$('menu').hidden=true;build();try{localStorage.setItem('kohs-step',s)}catch{}}
 function tapCell(i){if(done)return;const c=cells[i];
  if(picked){cells[i]=picked==='t'&&c?.k==='t'?{k:'t',r:c.r+1}:{k:picked,r:0};picked=null}
  else if(c?.k==='t')cells[i]={k:'t',r:c.r+1};
@@ -128,14 +141,15 @@ function tapCell(i){if(done)return;const c=cells[i];
  changed()}
 function tapPick(k){picked=picked===k?null:k;draw()}
 function menu(){let last=-1;try{last=+(localStorage.getItem('kohs-step')??-1)}catch{}
- $('steps').innerHTML=STEPS.map((S,i)=>{const p=S.p[i?2:3].split(' ')[0];return `<button data-s="${i}" class="${i===last?'last':''}"><span class="pair"><i>${pic(p,S.n,S.lines)}</i>${S.floor?`<i>${pic(p,S.n,1)}</i>`:''}</span>${i+1}. ${S.t}</button>`}).join('');
+ $('steps').innerHTML=[2,3,4].map(k=>`<section style="--k:${k===2?8:3}"><h2>Поле ${k}×${k}</h2><div>${STEPS.map((S,i)=>{if(S.n!==k)return '';const p=S.p[S.floor?2+i:3].split(' ')[0];
+  return `<button data-s="${i}" class="${i===last?'last':''}"><i class="${S.floor?'floor':''}">${pic(p,k,S.lines)}</i><span>${i+1}. ${S.t}</span><span class="dots" role="img" aria-label="Собрано без подсказки: ${S.p.filter((_,j)=>own[i+'-'+j]).length} из 6">${S.p.map((_,j)=>`<b class="${own[i+'-'+j]?'on':''}"></b>`).join('')}</span></button>`}).join('')}</div></section>`).join('');
  $('menu').hidden=false}
 
 $('tray').innerHTML=[['1','Синий'],['0','Белый'],['t','Двухцветный']].map(([k,l])=>`<button class="pick" data-k="${k}" aria-label="${l} кубик">${cube(k)}</button>`).join('');
-$('steps').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.s)};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=+b.dataset.s;start(s,Math.max(0,STEPS[s].p.findIndex((_,j)=>!own[s+'-'+j])))};
 $('back').onclick=menu;
 $('next').onclick=()=>idx+1<STEPS[step].p.length?start(step,idx+1):menu();
-$('hint').onclick=()=>{if(!STEPS[step].lines&&!lines)lines=true;else hint=Math.min(2,hint+1);picked=null;draw()};
+$('hint').onclick=()=>{helped=true;if(STEPS[step].lines<2&&!lines)lines=true;else hint=Math.min(2,hint+1);picked=null;draw()};
 
 // Перетаскивание и нажатие одним пальцем
 const cellAt=(x,y)=>document.elementsFromPoint(x,y).find(e=>e.classList.contains('cell'));
@@ -160,8 +174,8 @@ addEventListener('pointerup',e=>finish(e,true));addEventListener('pointercancel'
 $('game').addEventListener('click',e=>{if(e.detail)return;const el=e.target.closest('.pick,.cell');if(!el||done)return;el.classList.contains('cell')?tapCell(+el.dataset.i):tapPick(el.dataset.k)});
 
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({step,idx,cells,lines,open:$('menu').hidden}));
-const boot=d=>{menu();if(d?.open&&STEPS[d.step]?.p[d.idx]){start(d.step,d.idx);cells=d.cells;lines=d.lines;changed()}};
+hot?.snapshot?.(()=>({step,idx,cells,lines,helped,open:$('menu').hidden}));
+const boot=d=>{menu();if(d?.open&&STEPS[d.step]?.p[d.idx]){start(d.step,d.idx);cells=d.cells;lines=d.lines;helped=d.helped;changed()}};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
