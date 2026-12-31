@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.65.0",
+    "version": "0.66.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -1020,6 +1020,46 @@
       "label": "Зелёный трактор",
       "image": "media/tractor.svg",
       "lessonFile": "lessons/tractor.json"
+    },
+    {
+      "id": "red_sports_coupe",
+      "conceptId": "red_sports_coupe",
+      "primary": true,
+      "label": "Красный спорткар",
+      "image": "media/red_sports_coupe.svg",
+      "lessonFile": "lessons/red_sports_coupe.json"
+    },
+    {
+      "id": "green_suv",
+      "conceptId": "green_suv",
+      "primary": true,
+      "label": "Внедорожник",
+      "image": "media/green_suv.svg",
+      "lessonFile": "lessons/green_suv.json"
+    },
+    {
+      "id": "silver_cybertruck",
+      "conceptId": "silver_cybertruck",
+      "primary": true,
+      "label": "Tesla Cybertruck",
+      "image": "media/silver_cybertruck.svg",
+      "lessonFile": "lessons/silver_cybertruck.json"
+    },
+    {
+      "id": "fire_engine",
+      "conceptId": "fire_engine",
+      "primary": true,
+      "label": "Пожарная машина",
+      "image": "media/fire_engine.svg",
+      "lessonFile": "lessons/fire_engine.json"
+    },
+    {
+      "id": "ambulance",
+      "conceptId": "ambulance",
+      "primary": true,
+      "label": "Скорая помощь",
+      "image": "media/ambulance.svg",
+      "lessonFile": "lessons/ambulance.json"
     },
     {
       "id": "bee_daisy",

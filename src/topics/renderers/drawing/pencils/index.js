@@ -1,3 +1,8 @@
+import * as ambulance from "./ambulance.js";
+import * as cyber from "./cyber.js";
+import * as suv from "./suv.js";
+import * as coupe from "./coupe.js";
+import * as fire from "./fire.js";
 import * as balloons from "./balloons.js";
 import * as apples from "./apples.js";
 import * as mushrooms from "./mushrooms.js";
@@ -28,6 +33,11 @@ const lessons = new Map(
     rocket_stars: rocket,
     whale_fountain: whale,
     tractor: tractor,
+    red_sports_coupe: coupe,
+    green_suv: suv,
+    silver_cybertruck: cyber,
+    ambulance: ambulance,
+    fire_engine: fire,
     bee_daisy: bee,
     butterfly_flowers: butterfly,
     turtle_flower: turtle,

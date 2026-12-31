@@ -4,14 +4,16 @@
 export function planLesson(source, pencils) {
   const palette = (source.palette ?? []).map(id => {
     if (!pencils[id]) throw new Error(`Unknown pencil ${id} in ${source.id}`);
-    return { ...pencils[id] };
+    const color = source.pencilColors?.[id] ?? pencils[id].color;
+    if (source.pencilColors?.[id] && !/^#[0-9a-f]{6}$/i.test(color)) throw new Error(`Invalid color for ${id}`);
+    return { ...pencils[id], color };
   });
   if (new Set(palette.map(tool => tool.id)).size !== palette.length) throw new Error(`Duplicate pencil in ${source.id}`);
   if (palette[0]?.id !== "black") throw new Error(`The outline pencil must come first in ${source.id}`);
-  const allowed = new Set(palette.map(tool => tool.id));
+  const allowed = new Map(palette.map(tool => [tool.id, tool]));
   for (const step of source.steps) {
     if (!allowed.has(step.tool)) throw new Error(`Missing pencil for ${source.id}: ${step.title}`);
-    if (step.kind === "color" && step.fill.toLowerCase() !== pencils[step.tool].color.toLowerCase()) {
+    if (step.kind === "color" && step.fill.toLowerCase() !== allowed.get(step.tool).color.toLowerCase()) {
       throw new Error(`Pencil and fill disagree in ${source.id}: ${step.title}`);
     }
   }
