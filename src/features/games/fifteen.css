@@ -154,7 +154,7 @@ body:has(.fifteen-game) { min-height: 100dvh; }
 .games-dialog.fifteen-dialog h2 { margin: 0 0 14px; }
 .games-dialog.fifteen-dialog p { margin: 0 0 14px; }
 .fifteen-dialog .games-dialog-actions { flex: none; margin: 0; padding: 12px 26px 20px; }
-.fifteen-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.fifteen-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .fifteen-game .fifteen-steps button { display: grid; justify-items: center; gap: 6px; padding: 9px 4px 6px; border: 2px solid #e6ddcf; border-radius: 16px; background: #fffdf8; color: var(--race-ink); font-size: 16px; font-weight: 900; }
 .fifteen-game .fifteen-steps button[aria-checked=true] { border-color: var(--race-ink); background: #f7ead6; box-shadow: inset 0 0 0 1px var(--race-ink); }
 .fifteen-mini-slot { height: 78px; display: grid; place-items: center; }
@@ -162,7 +162,13 @@ body:has(.fifteen-game) { min-height: 100dvh; }
 .fifteen-mini i { height: calc(var(--size) - 1.4px); display: grid; place-items: center; margin: .7px; border-radius: 3px; background: var(--fifteen-tile); font-size: calc(var(--size) * .62); font-style: normal; font-weight: 900; line-height: 1; }
 .fifteen-mini i[data-empty] { background: none; }
 .fifteen-mini i[data-fixed] { height: var(--size); margin: 0; border-radius: 0; background: var(--fifteen-plank); }
-.fifteen-detail { padding: 10px 14px; border-radius: 14px; background: #f5ecdf; }
+.fifteen-steps strong { font-size: 17px; }
+.fifteen-level-text { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.fifteen-detail { display: grid; gap: 8px; margin-bottom: 14px; padding: 10px 14px; border-radius: 14px; background: #f5ecdf; }
+.fifteen-inner { display: flex; align-items: center; gap: 8px; }
+.fifteen-inner strong { margin-right: auto; font-size: 17px; }
+.fifteen-game .fifteen-inner button { width: 48px; height: 48px; border: 2px solid #e6ddcf; border-radius: 14px; background: #fffdf8; color: var(--race-ink); font-size: 19px; font-weight: 900; }
+.fifteen-game .fifteen-inner button[aria-checked=true] { border-color: var(--race-ink); background: var(--race-ink); color: #fff; }
 .fifteen-game .fifteen-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 48px; padding: 4px 2px; border: 0; background: none; color: var(--race-ink); font-size: 17px; font-weight: 800; text-align: left; }
 .fifteen-toggle::after { content: ""; flex: none; width: 50px; height: 30px; border-radius: 15px; background: radial-gradient(circle at 15px 15px, #fff 11px, transparent 12px) #a39b8d; }
 .fifteen-toggle[aria-checked=true]::after { background: radial-gradient(circle at 35px 15px, #fff 11px, transparent 12px) var(--race-ink); }
@@ -170,7 +176,7 @@ body:has(.fifteen-game) { min-height: 100dvh; }
 .fifteen-resume .fifteen-mini { --size: 32px; flex: none; }
 .games-dialog.fifteen-dialog .fifteen-resume p { margin: 0; }
 @media (max-width: 480px) {
-  .fifteen-steps { --mini-width: 52px; gap: 6px; }
+  .fifteen-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fifteen-dialog-body, .fifteen-dialog .games-dialog-actions { padding-inline: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {

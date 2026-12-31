@@ -2,7 +2,7 @@ import {describe,expect,it} from 'vitest';
 import {FIFTEEN_STARTS} from './fifteenStarts.js';
 import {
   FIFTEEN_STEPS,createFifteen,fifteenCanMove,fifteenGoal,fifteenNeighbors,fifteenPlan,fifteenReducer,fifteenSolvable,
-  fifteenSolved,fifteenStart,loadFifteen,lockedRows,saveFifteen,slideTile,
+  fifteenSolved,fifteenStart,fifteenLevel,fifteenNextStep,loadFifteen,lockedRows,saveFifteen,slideTile,
 } from './fifteenEngine.js';
 
 const seeded=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -110,12 +110,12 @@ describe('fifteen game',()=>{
 });
 
 describe('fifteen saved round',()=>{
-  const record={step:6,sample:false,locking:true,round:{board:[1,2,3,4,5,6,7,0,9,10,11,8,13,14,15,12],moves:9,hinted:true}};
+  const record={step:6,sample:false,locking:true,streak:2,round:{board:[1,2,3,4,5,6,7,0,9,10,11,8,13,14,15,12],moves:9,hinted:true}};
   it('returns the board of the same student only',()=>{
     const storage=memory();
     saveFifteen('a',record,storage);
     expect(loadFifteen('a',storage)).toEqual(record);
-    expect(loadFifteen('b',storage)).toEqual({step:1,sample:true,locking:true,round:null});
+    expect(loadFifteen('b',storage)).toEqual({step:1,sample:true,locking:true,streak:0,round:null});
   });
   it('drops a damaged or unsolvable round and keeps the settings',()=>{
     const storage=memory(),bad=board=>{saveFifteen('a',{...record,round:{board}},storage);return loadFifteen('a',storage);};
@@ -124,5 +124,10 @@ describe('fifteen saved round',()=>{
     expect(bad([2,1,4,3,5,6,7,8,9,10,11,12,13,14,15,0]).round).toBeNull();
     storage.setItem('games:fifteen:a','{');
     expect(loadFifteen('a',storage).round).toBeNull();
+  });
+  it('leads through the steps of a level and stops at its end',()=>{
+    expect([1,2,3,4,5,6,7].map(step=>fifteenLevel(step).id)).toEqual(['beginner','beginner','amateur','amateur','expert','expert','master']);
+    expect([1,2,3,4,5,6,7].map(step=>fifteenNextStep(step,3))).toEqual([2,2,4,4,6,6,7]);
+    expect(fifteenNextStep(1,2)).toBe(1);
   });
 });

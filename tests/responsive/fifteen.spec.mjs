@@ -7,10 +7,17 @@ async function openGame(page,{motion='reduce',boards}={}) {
   if(boards)await page.evaluate(goal=>localStorage.setItem('games:prize:race-kid',JSON.stringify({tracks:Object.fromEntries([1,2,3,4,5,6,7].map(step=>['fifteen:'+step,{goal}]))})),boards);
   await page.getByRole('button',{name:/^Пятнашки/}).click();
 }
+// The step's level by name, then its number inside the level.
+const PLACES={1:['Начинающий',1],2:['Начинающий',2],3:['Любитель',1],4:['Любитель',2],5:['Знаток',1],6:['Знаток',2],7:['Мастер']};
+async function choose(page,step) {
+  const [level,number]=PLACES[step];
+  await page.getByRole('radio',{name:new RegExp('^'+level)}).click();
+  if(number)await page.getByRole('radio',{name:new RegExp(`^Ступень ${number}\\.`)}).click();
+}
 async function start(page,step,options) {
   await openGame(page,options);
   await openSettings(page);
-  await page.getByRole('radio',{name:new RegExp(`^Ступень ${step}\\.`)}).click();
+  await choose(page,step);
   await page.getByRole('button',{name:'Начать',exact:true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
@@ -105,7 +112,8 @@ test('an unfinished board survives a reload; a finished round does not come back
   await expect(page.locator('.reward-modal__title')).toHaveText('Всё по порядку!');
   await openGame(page);
   await openSettings(page);
-  await expect(page.getByRole('radio',{name:/^Ступень 5\./})).toHaveAttribute('aria-checked','true');
+  await expect(page.getByRole('radio',{name:/^Знаток/})).toHaveAttribute('aria-checked','true');
+  await expect(page.getByRole('radio',{name:/^Ступень 1\./})).toHaveAttribute('aria-checked','true');
 });
 
 test('the standard board is solved by hints and pauses on the way',async({page})=>{
@@ -150,7 +158,7 @@ test('the start dialog and the library tile fit the screen',async({page})=>{
   await page.screenshot({path:'.cache/fifteen-results/library.png'});
   await page.getByRole('button',{name:/^Пятнашки/}).click();
   await openSettings(page);
-  await page.getByRole('radio',{name:/^Ступень 7\./}).click();
+  await choose(page,7);
   await expect(page.getByRole('switch',{name:'Закреплять готовые ряды',exact:true})).toHaveAttribute('aria-checked','true');
   for(const size of [{width:1180,height:820},{width:390,height:844},{width:844,height:390}]) {
     await page.setViewportSize(size);
@@ -163,7 +171,7 @@ test('the start dialog and the library tile fit the screen',async({page})=>{
 test('a board with a shown move can be left out of the track',async({page})=>{
   await openGame(page);
   await openSettings(page);
-  await page.getByRole('radio',{name:/^Ступень 2\./}).click();
+  await choose(page,2);
   await page.getByRole('switch',{name:'Засчитывать поля с подсказкой хода',exact:true}).click();
   await page.getByRole('button',{name:'Начать',exact:true}).click();
   await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(1);
@@ -194,4 +202,42 @@ test('the child starts the last step without the PIN, the settings ask for it',a
   await page.getByRole('button',{name:'Играть',exact:true}).click();
   await expect(game(page)).toHaveAttribute('data-step','4');
   await expect(game(page)).toHaveAttribute('data-moves','0');
+});
+
+// The shortest way on a small board, without the game's own hints.
+async function solveAlone(page,columns,rows) {
+  const size=columns*rows,goal=Array.from({length:size},(_,i)=>(i+1)%size).join();
+  const first=await page.locator('.fifteen-tile').evaluateAll((tiles,size)=>{const board=Array(size).fill(0);for(const tile of tiles)board[tile.dataset.index]=Number(tile.dataset.tile);return board;},size);
+  const seen=new Set([first.join()]),queue=[[first,[]]];
+  for(const [board,path] of queue) {
+    if(board.join()===goal) {
+      for(const tile of path){await page.locator(`[data-tile="${tile}"]`).tap();await expect(game(page)).not.toHaveAttribute('data-phase','moving');}
+      return;
+    }
+    const blank=board.indexOf(0),x=blank%columns;
+    for(const from of [x>0&&blank-1,x<columns-1&&blank+1,blank>=columns&&blank-columns,blank+columns<size&&blank+columns])if(from!==false) {
+      const next=[...board];next[blank]=board[from];next[from]=0;
+      if(!seen.has(next.join())){seen.add(next.join());queue.push([next,[...path,board[from]]]);}
+    }
+  }
+}
+test('three boards without a shown move open the next step after the bell, but never the next level',async({page})=>{
+  await start(page,1,{boards:3});
+  for(const step of ['1','2']) {
+    await expect(game(page)).toHaveAttribute('data-step',step);
+    for(let i=0;i<3;i++) {
+      await solveAlone(page,step==='1'?2:3,2);
+      if(i<2)await page.getByRole('button',{name:'Дальше',exact:true}).click();
+    }
+    await bell(page).click();
+    await page.getByRole('button',{name:'Вернуться к пятнашкам',exact:true}).click();
+    if(step==='1')await page.getByRole('button',{name:'Играть ещё',exact:true}).click();
+  }
+  await openGame(page);
+  await openSettings(page);
+  await expect(page.getByRole('radio',{name:/^Начинающий/})).toHaveAttribute('aria-checked','true');
+  await expect(page.getByRole('radio',{name:/^Ступень 2\./})).toHaveAttribute('aria-checked','true');
+  await expect(page.getByText('Освоено: пора на уровень «Любитель»')).toBeVisible();
+  await page.setViewportSize({width:1180,height:820});
+  await page.screenshot({path:'.cache/fifteen-results/mastered.png'});
 });

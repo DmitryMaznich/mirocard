@@ -12,6 +12,14 @@ export const FIFTEEN_STEPS=Object.freeze({
   7:{columns:4,rows:4,lock:0},
 });
 export const FIFTEEN_MOVE_MS=250;
+// The adult picks a level by its name; the steps inside follow by themselves: three boards in a row
+// without a shown move, and the next step opens after the bell. The game never changes the level.
+export const FIFTEEN_LEVELS=Object.freeze([
+  {id:'beginner',from:1,to:2},{id:'amateur',from:3,to:4},{id:'expert',from:5,to:6},{id:'master',from:7,to:7},
+]);
+export const FIFTEEN_STREAK=3;
+export const fifteenLevel=step=>FIFTEEN_LEVELS.find(level=>step<=level.to);
+export const fifteenNextStep=(step,streak)=>streak>=FIFTEEN_STREAK&&step<fifteenLevel(step).to?step+1:step;
 
 export const fifteenGoal=size=>Array.from({length:size},(_,i)=>(i+1)%size);
 export const fifteenSolved=board=>board.every((value,i)=>value===(i+1)%board.length);
@@ -129,11 +137,11 @@ export function fifteenReducer(state,action) {
 // A round may take more than one lesson, so it stays on the device, one per student.
 const saveKey=studentId=>`games:fifteen:${studentId}`;
 export function loadFifteen(studentId,storage) {
-  const result={step:1,sample:true,locking:true,round:null};
+  const result={step:1,sample:true,locking:true,streak:0,round:null};
   try {
     const saved=JSON.parse((storage??globalThis.localStorage).getItem(saveKey(studentId)));
     if(!saved||!Object.hasOwn(FIFTEEN_STEPS,saved.step))return result;
-    Object.assign(result,{step:Number(saved.step),sample:saved.sample!==false,locking:saved.locking!==false});
+    Object.assign(result,{step:Number(saved.step),sample:saved.sample!==false,locking:saved.locking!==false,streak:Number.isInteger(saved.streak)&&saved.streak>0?saved.streak:0});
     const {columns,rows,lock}=FIFTEEN_STEPS[result.step],board=saved.round?.board;
     if(Array.isArray(board)&&board.length===columns*rows&&fifteenGoal(board.length).every(value=>board.includes(value))
       &&fifteenSolvable(board,columns,rows)&&(fifteenSolved(board)||lockedRows(board,columns,rows)>=lock))

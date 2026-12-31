@@ -549,14 +549,14 @@
     {
       "id": "games",
       "title": "Игры",
-      "version": "1.10.0",
+      "version": "1.11.0",
       "renderer": null,
       "sources": [
         "src/topics/builtinGamesTopic.js"
       ],
       "bundle": null,
       "builtin": true,
-      "sourceUpdatedAt": "2026-12-29T20:55:46+00:00"
+      "sourceUpdatedAt": "2026-12-31T21:30:25+00:00"
     },
     {
       "id": "good_night",
@@ -888,7 +888,7 @@
           "en"
         ]
       },
-      "sourceUpdatedAt": "2026-12-29T20:55:46+00:00"
+      "sourceUpdatedAt": "2026-12-31T21:30:25+00:00"
     },
     {
       "id": "morning_greeting",
