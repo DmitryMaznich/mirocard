@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {KOHS_LEVELS,KOHS_STEPS,chooseKohsStep,createKohs,cubeOf,kohsMastered,kohsQueue,kohsReducer,kohsSolved,kohsStep,kohsTarget,loadKohs,saveKohs} from './kohsEngine.js';
+import {KOHS_LEVELS,KOHS_STEPS,createKohs,cubeOf,kohsLevelStarted,kohsMastered,kohsQueue,kohsReducer,kohsSolved,kohsStep,kohsTarget,loadKohs,restartKohsLevel,saveKohs} from './kohsEngine.js';
 import {KOHS_MESSAGES} from '../../shared/i18n/kohsMessages.js';
 
 const memory=()=>{const data=new Map();return {getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)};};
@@ -63,7 +63,7 @@ describe('block patterns',()=>{
   });
   it('hints with lines, the cell, the cube; only the cube counts as shown',()=>{
     let state=kohsReducer(createKohs({step:8}),{type:'hint'});
-    expect(state).toMatchObject({lines:true,hint:0,helped:true,shown:false});
+    expect(state).toMatchObject({lines:true,hint:0,shown:false});
     state=kohsReducer(state,{type:'hint'});
     expect(state).toMatchObject({hint:1,shown:false});
     state=kohsReducer(state,{type:'hint'});
@@ -71,26 +71,28 @@ describe('block patterns',()=>{
     expect(kohsTarget(state)).toBe(0);
     expect(kohsReducer(createKohs({step:1}),{type:'hint'}).hint).toBe(1);
   });
-  it('opens the next step after five patterns without a hint and never the next level',()=>{
-    const solve=(progress,step,base,helped=false)=>kohsSolved(progress,{step,index:base,base,helped});
-    let {progress}=loadKohs('a',memory());
-    progress=solve(solve(progress,1,0,true),1,0);
-    for(const base of [0,1,2,3])progress=solve(progress,1,base);
-    expect(kohsStep(progress)).toBe(1);
-    progress=solve(progress,1,4);
-    expect(kohsStep(progress)).toBe(2);
-    // Back by hand: counted afresh.
-    progress=solve(chooseKohsStep(progress,1),1,5);
-    expect(kohsStep(progress)).toBe(1);
-    progress=chooseKohsStep(progress,5);
-    for(const base of [0,1,2,3,4])progress=solve(progress,5,base);
-    expect([progress.level,kohsStep(progress),kohsMastered(progress)]).toEqual(['beginner',5,true]);
+  it('gets harder every five patterns and never opens the next level',()=>{
+    const solve=(progress,times,shown=false)=>Array.from({length:times}).reduce(now=>kohsSolved(now,{step:kohsStep(now),index:0,shown}),progress);
+    const {progress}=loadKohs('a',memory());
+    expect(kohsStep(solve(progress,4))).toBe(1);
+    expect(kohsStep(solve(solve(progress,4),3,true))).toBe(1);
+    expect(kohsStep(solve(progress,5))).toBe(2);
+    expect(kohsLevelStarted(progress)).toBe(false);
+    const done=solve(progress,40);
+    expect([done.level,kohsStep(done),kohsMastered(done),kohsMastered(solve(progress,24))]).toEqual(['beginner',5,true,false]);
+    const again=restartKohsLevel(done);
+    expect([kohsStep(again),kohsMastered(again),kohsStep(solve(again,4)),kohsStep(solve(again,5))]).toEqual([1,false,1,2]);
+  });
+  it('reads the progress of the first version',()=>{
+    const storage=memory();
+    storage.setItem('games:kohs:a',JSON.stringify({level:'beginner',steps:{beginner:2},alone:{1:[0,1,2,3,4],2:[0,3]},next:{1:5,2:2}}));
+    expect(loadKohs('a',storage).progress).toMatchObject({steps:{beginner:2},solved:{1:5,2:2},next:{1:5,2:2}});
   });
   it('keeps the round per student and survives damaged records',()=>{
     const storage=memory(),fresh=loadKohs('b',storage);
     expect(fresh.round).toBeNull();
-    const progress={...fresh.progress,level:'expert',steps:{...fresh.progress.steps,expert:10},alone:{10:[1]},next:{10:2}};
-    const round={step:10,index:2,cells:[cubeOf('d'),...Array(8).fill(null)],lines:true,helped:true,shown:false};
+    const progress={...fresh.progress,level:'expert',steps:{...fresh.progress.steps,expert:10},solved:{10:1},next:{10:2}};
+    const round={step:10,index:2,cells:[cubeOf('d'),...Array(8).fill(null)],lines:true,shown:false};
     saveKohs('a',progress,round,storage);
     expect(loadKohs('a',storage)).toEqual({progress,round});
     expect(loadKohs('b',storage)).toEqual(fresh);
@@ -98,7 +100,7 @@ describe('block patterns',()=>{
       saveKohs('a',progress,{...round,cells},storage);
       expect(loadKohs('a',storage)).toEqual({progress,round:null});
     }
-    storage.setItem('games:kohs:a',JSON.stringify({level:'x',steps:{beginner:9},alone:{1:'x'},next:{1:-1}}));
+    storage.setItem('games:kohs:a',JSON.stringify({level:'x',steps:{beginner:9},solved:{1:'x'},next:{1:-1}}));
     expect(loadKohs('a',storage)).toEqual(fresh);
     storage.setItem('games:kohs:a','{');
     expect(loadKohs('a',storage)).toEqual(fresh);

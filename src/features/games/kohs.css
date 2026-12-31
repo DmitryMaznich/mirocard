@@ -53,12 +53,9 @@
 .kohs-name { font-size: 22px; font-weight: 900; }
 .kohs-ghost { position: fixed; z-index: 20; width: var(--cell); height: var(--cell); transform: translate(-50%, -50%) scale(1.05); pointer-events: none; }
 .kohs-ghost .kohs-cube { inset: 0; }
+.kohs-game .kohs-detail .games-secondary { justify-self: start; background: #fffdf8; }
 .games-dialog.fifteen-dialog .kohs-note { margin: 12px 2px; font-size: 15px; line-height: 1.35; }
 
-@media (max-width: 480px) {
-  .kohs-game .fifteen-inner { flex-wrap: wrap; }
-  .kohs-game .fifteen-inner strong { width: 100%; }
-}
 @media (min-aspect-ratio: 1/1) {
   .kohs-content {
     --sample: min(22vw, calc(var(--screen) * .56 - var(--safe-y)), 300px);

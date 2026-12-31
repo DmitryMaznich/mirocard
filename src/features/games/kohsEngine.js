@@ -59,9 +59,9 @@ const codeOf=cube=>!cube?null:cube.kind==='t'?T[cube.turns%4]:cube.kind;
 export const kohsTarget=state=>Array.from(state.pattern).findIndex((code,i)=>codeOf(state.cells[i])!==code);
 const mostLines=state=>KOHS_STEPS[state.step].lines===2||state.lines;
 
-export function createKohs({step=1,index=0,cells,lines=false,helped=false,shown=false,solved=false}={}) {
+export function createKohs({step=1,index=0,cells,lines=false,shown=false,solved=false}={}) {
   const {pattern,name,base}=kohsItem(step,index);
-  const state={step,index,pattern,name,base,size:KOHS_STEPS[step].size,lines,helped,shown,picked:null,hint:0,
+  const state={step,index,pattern,name,base,size:KOHS_STEPS[step].size,lines,shown,picked:null,hint:0,
     cells:solved?Array.from(pattern,cubeOf):cells??Array(pattern.length).fill(null)};
   return {...state,phase:kohsTarget(state)<0?'ready':'playing'};
 }
@@ -90,32 +90,33 @@ export function kohsReducer(state,action) {
   }
   if(action.type==='hint') {
     // Lines on the sample, then the cell to look at, then the cube itself. The child places it.
-    if(!mostLines(state))return {...state,picked:null,helped:true,lines:true};
+    if(!mostLines(state))return {...state,picked:null,lines:true};
     const hint=Math.min(2,state.hint+1);
-    return {...state,picked:null,helped:true,hint,shown:state.shown||hint===2};
+    return {...state,picked:null,hint,shown:state.shown||hint===2};
   }
   return state;
 }
 
-// Progress: the level, the step of every level, patterns solved without a hint and the place in the queue.
+// Progress: the level, the step of every level, patterns solved on every step and the place in the queue.
+// The adult never sees the steps: every five patterns the next ones get harder, up to the end of the level.
 const saveKey=studentId=>`games:kohs:${studentId}`;
-const emptyProgress=()=>({level:'beginner',steps:Object.fromEntries(KOHS_LEVELS.map(level=>[level.id,level.from])),alone:{},next:{}});
+const emptyProgress=()=>({level:'beginner',steps:Object.fromEntries(KOHS_LEVELS.map(level=>[level.id,level.from])),solved:{},next:{}});
 export const kohsStep=progress=>progress.steps[progress.level];
-export const kohsAlone=(progress,step)=>progress.alone[step]?.length??0;
 export const kohsMastered=progress=>{
   const step=kohsStep(progress);
-  return step===kohsLevel(step).to&&kohsAlone(progress,step)>=KOHS_ENOUGH;
+  return step===kohsLevel(step).to&&(progress.solved[step]??0)>=KOHS_ENOUGH;
 };
-export function kohsSolved(progress,{step,index,base,helped}) {
-  const level=kohsLevel(step),known=progress.alone[step]??[];
-  const alone=helped||known.includes(base)?known:[...known,base];
-  const up=!helped&&alone.length>=KOHS_ENOUGH&&step<level.to;
-  return {...progress,alone:{...progress.alone,[step]:alone},next:{...progress.next,[step]:index+1},steps:{...progress.steps,[level.id]:up?step+1:step}};
+// A pattern where the hint showed the cube does not make the next ones harder.
+export function kohsSolved(progress,{step,index,shown}) {
+  const level=kohsLevel(step),solved=(progress.solved[step]??0)+(shown?0:1);
+  const up=!shown&&solved>=KOHS_ENOUGH&&step<level.to;
+  return {...progress,solved:{...progress.solved,[step]:solved},next:{...progress.next,[step]:index+1},steps:{...progress.steps,[level.id]:up?step+1:step}};
 }
-// A step picked by hand is counted afresh, or a step solved long ago would end after one pattern.
-export function chooseKohsStep(progress,step) {
-  const {id}=kohsLevel(step);
-  return progress.steps[id]===step?progress:{...progress,steps:{...progress.steps,[id]:step},alone:{...progress.alone,[step]:[]}};
+export const kohsLevelStarted=progress=>kohsStep(progress)>kohsLevel(kohsStep(progress)).from;
+export function restartKohsLevel(progress) {
+  const {id,from,to}=kohsLevel(kohsStep(progress));
+  const solved=Object.fromEntries(Object.entries(progress.solved).filter(([step])=>step<from||step>to));
+  return {...progress,solved,steps:{...progress.steps,[id]:from}};
 }
 const count=value=>Number.isInteger(value)&&value>=0;
 const goodCube=cube=>cube===null||(['0','1','t'].includes(cube?.kind)&&count(cube.turns));
@@ -127,13 +128,14 @@ export function loadKohs(studentId,storage) {
     if(KOHS_LEVELS.some(level=>level.id===saved?.level))progress.level=saved.level;
     for(const {id,from,to} of KOHS_LEVELS){const step=saved?.steps?.[id];if(count(step)&&step>=from&&step<=to)progress.steps[id]=step;}
     for(const step of Object.keys(KOHS_STEPS)) {
-      const alone=saved?.alone?.[step];
-      if(Array.isArray(alone))progress.alone[step]=[...new Set(alone)].filter(base=>count(base)&&base<6);
+      // 1.1.474 kept a list of patterns in `alone`.
+      const solved=saved?.solved?.[step]??saved?.alone?.[step]?.length;
+      if(count(solved))progress.solved[step]=solved;
       if(count(saved?.next?.[step]))progress.next[step]=saved.next[step];
     }
     const old=saved?.round;
     if(old&&Object.hasOwn(KOHS_STEPS,old.step)&&count(old.index)&&Array.isArray(old.cells)&&old.cells.length===KOHS_STEPS[old.step].size**2&&old.cells.every(goodCube))
-      round={step:Number(old.step),index:old.index,cells:old.cells,lines:old.lines===true,helped:old.helped===true,shown:old.shown===true};
+      round={step:Number(old.step),index:old.index,cells:old.cells,lines:old.lines===true,shown:old.shown===true};
   } catch { /* storage is off or the record is damaged: start afresh */ }
   return {progress,round};
 }

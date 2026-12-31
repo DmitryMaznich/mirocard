@@ -4,24 +4,25 @@ import {openSettings,typePin} from './adultPin.mjs';
 
 const SHOTS='.cache/kohs-shots/';
 mkdirSync(SHOTS,{recursive:true});
-const LEVELS=[['Начинающий',5],['Любитель',3],['Знаток',3],['Мастер',3]];
+const LEVELS={'Начинающий':['beginner',1],'Любитель':['amateur',6],'Знаток':['expert',9],'Мастер':['master',12]};
 const game=page=>page.locator('.kohs-game');
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
 const bell=page=>button(page,'Колокольчик — узор готов');
-async function openGame(page,{goal,motion='reduce'}={}) {
+async function openGame(page,{goal,level,step,motion='reduce'}={}) {
   await page.emulateMedia({reducedMotion:motion});
   await page.goto('/tests/responsive/games.html');
   if(goal)await page.evaluate(goal=>localStorage.setItem('games:prize:race-kid',JSON.stringify({tracks:Object.fromEntries(['beginner','amateur','expert','master'].map(level=>['kohs:'+level,{goal}]))})),goal);
+  // The steps inside a level are not on the screen: a test opens the one it needs through the saved progress.
+  if(step>1)await page.evaluate(([id,step])=>localStorage.setItem('games:kohs:race-kid',JSON.stringify({steps:{[id]:step}})),[LEVELS[level][0],LEVELS[level][1]+step-1]);
   await button(page,/^Узоры из кубиков/).click();
 }
-async function choose(page,level,step=1) {
+async function choose(page,level) {
   await page.getByRole('radio',{name:new RegExp('^'+level)}).click();
-  await page.getByRole('radio',{name:new RegExp(`^Ступень ${step}\\.`)}).click();
 }
 async function start(page,level,step,options) {
-  await openGame(page,options);
+  await openGame(page,{level,step,...options});
   await openSettings(page);
-  await choose(page,level,step);
+  await choose(page,level);
   await button(page,'Начать').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
@@ -82,9 +83,9 @@ test('a cube is dragged, moved, replaced, taken away; keyboard and taps work too
 });
 
 test('hints: lines, the cell, the cube; a shown cube can be left out of the track',async({page})=>{
-  await openGame(page);
+  await openGame(page,{level:'Любитель',step:3});
   await openSettings(page);
-  await choose(page,'Любитель',3);
+  await choose(page,'Любитель');
   await page.getByRole('switch',{name:'Засчитывать узоры, где подсказка показала кубик',exact:true}).click();
   await button(page,'Начать').click();
   const cuts=page.locator('.kohs-sample path[stroke="#36505b"]');
@@ -125,7 +126,7 @@ test('an unfinished pattern survives a reload, a finished prize is given once',a
   await expect(page.getByRole('img',{name:'До видео собрано узоров: 0 из 1',exact:true})).toBeVisible();
 });
 
-test('five patterns open the next step at once; the level changes only behind the PIN',async({page})=>{
+test('every five patterns get harder by themselves; the level changes only behind the PIN',async({page})=>{
   await start(page,'Начинающий',4,{goal:20});
   for(let i=0;i<10;i++) {
     await expect(game(page)).toHaveAttribute('data-step',i<5?'4':'5');
@@ -142,10 +143,16 @@ test('five patterns open the next step at once; the level changes only behind th
   await expect(page.getByText('Неверный PIN')).toBeVisible();
   await typePin(page);
   await expect(page.getByText('Освоено: пора на уровень «Любитель»')).toBeVisible();
+  await expect(page.getByText(/Ступень/)).toHaveCount(0);
+  await page.screenshot({path:SHOTS+'mastered.png'});
+  await button(page,'Начать уровень сначала').click();
+  await expect(button(page,'Начать уровень сначала')).toHaveCount(0);
+  await button(page,'Начать').click();
+  await expect(game(page)).toHaveAttribute('data-step','1');
 });
 
 test('every level fits tablets and phones with safe areas',async({page})=>{
-  for(const [level] of LEVELS) {
+  for(const level of Object.keys(LEVELS)) {
     await start(page,level,1,{goal:20});
     await page.evaluate(()=>{for(const [side,size] of [['top',44],['right',20],['bottom',24],['left',20]])document.documentElement.style.setProperty('--app-safe-'+side,size+'px');});
     for(const size of [{width:1180,height:820},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:844,height:390}]) {
@@ -190,9 +197,9 @@ test('the dialogs, the library tile and a ready pattern fit the screen',async({p
     await page.screenshot({path:`${SHOTS}settings-${size.width}.png`});
   }
   await page.setViewportSize(sizes[0]);
-  await choose(page,'Начинающий',2);
+  await choose(page,'Начинающий');
   await button(page,'Начать').click();
-  for(let i=0;i<2;i++){await solve(page);await button(page,'Дальше').click();}
+  for(let i=0;i<7;i++){await solve(page);await button(page,'Дальше').click();}
   await solve(page);
   await expect(page.getByText('Дом',{exact:true})).toBeVisible();
   await page.screenshot({path:SHOTS+'ready.png'});

@@ -6,7 +6,7 @@ import {setBackInterceptor} from '@/shared/navigation/backInterceptor';
 import {BackArrowIcon} from '@/shared/components/ArrowIcons';
 import RewardVideoModal from '@/shared/components/RewardVideoModal';
 import {useAdultPin} from '@/features/settings/useAdultPin';
-import {KOHS_LEVELS,KOHS_STEPS,chooseKohsStep,createKohs,cubeOf,kohsAlone,kohsItem,kohsLevel,kohsMastered,kohsReducer,kohsSolved,kohsStep,kohsTarget,loadKohs,saveKohs} from './kohsEngine';
+import {KOHS_LEVELS,KOHS_STEPS,createKohs,cubeOf,kohsItem,kohsLevel,kohsLevelStarted,kohsMastered,kohsReducer,kohsSolved,kohsStep,kohsTarget,loadKohs,restartKohsLevel,saveKohs} from './kohsEngine';
 import {KohsCube,KohsPicture} from './KohsArt';
 import {PrizeSettings,PrizeTrack} from './PuzzlePrize';
 import {usePuzzlePrize} from './usePuzzlePrize';
@@ -55,8 +55,8 @@ export default function KohsGame({student,onStart,onBack}) {
     if(!playing)return;
     // An empty board is not worth asking about next time; after the bell the round is over.
     const started=cells.some(Boolean)&&phase!=='celebrating'&&phase!=='finished';
-    saveKohs(student.id,progress,started?{step,index:state.index,cells,lines:state.lines,helped:state.helped,shown:state.shown}:null);
-  },[playing,phase,progress,step,cells,state.index,state.lines,state.helped,state.shown,student.id]);
+    saveKohs(student.id,progress,started?{step,index:state.index,cells,lines:state.lines,shown:state.shown}:null);
+  },[playing,phase,progress,step,cells,state.index,state.lines,state.shown,student.id]);
   useEffect(()=>{
     setBackInterceptor(()=>{
       if(pinOpen)cancelPin();
@@ -212,15 +212,10 @@ export default function KohsGame({student,onStart,onBack}) {
             </button>;
           })}
         </div>
-        <div className="fifteen-detail">
-          <div className="fifteen-inner" role="radiogroup" aria-label={t('fifteen.steps')}>
-            <strong>{t('fifteen.steps')}</strong>
-            {Object.keys(KOHS_STEPS).map(Number).filter(id=>id>=level.from&&id<=level.to).map(id=><button key={id} type="button" role="radio" aria-checked={chosen===id}
-              aria-label={t('fifteen.stepLabel',{step:id-level.from+1,text:stepText(id)})} onClick={()=>setProgress(chooseKohsStep(progress,id))}>{id-level.from+1}</button>)}
-          </div>
-          <span>{stepText(chosen)}</span>
-          <span>{t('kohs.alone',{done:kohsAlone(progress,chosen)})}</span>
+        <div className="fifteen-detail kohs-detail">
+          <span>{t('kohs.grows')}</span>
           {kohsMastered(progress)&&nextLevel&&<strong>{t('fifteen.mastered',{level:levelName(nextLevel)})}</strong>}
+          {kohsLevelStarted(progress)&&<button type="button" className="games-secondary" onClick={()=>setProgress(restartKohsLevel(progress))}>{t('kohs.restartLevel')}</button>}
         </div>
         <PrizeSettings prize={prize} level={level.id} hasVideo={hasVideo} words={PRIZE_WORDS} />
         <p className="kohs-note">{t('kohs.note')}</p>
