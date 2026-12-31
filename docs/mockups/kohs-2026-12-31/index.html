@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Узоры из кубиков</title>
-<meta name="claude:search" content="Играбельный прототип головоломки: сложить узор по образцу из белых, синих и двухцветных кубиков, как кубики Кооса. Четырнадцать ступеней от поля 2×2 до 4×4, подсказка в три шага, без таймера и отметок об ошибках. Светлый экран с деревянной рамкой.">
+<meta name="claude:search" content="Играбельный прототип головоломки: сложить узор по образцу из белых, синих и двухцветных кубиков, как кубики Кооса. Четыре уровня — Начинающий, Любитель, Знаток, Мастер — от поля 2×2 до 4×4, подсказка в три шага, без таймера и отметок об ошибках. Светлый экран с деревянной рамкой.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
 <style>
@@ -28,6 +28,7 @@ svg{display:block;width:100%;height:100%}
 .track b.new{animation:pop .45s ease-out}@keyframes pop{from{transform:scale(.2)}65%{transform:scale(1.25)}}
 .tv{width:calc(var(--c,60px)*2);height:auto;flex:none}
 #bell{width:clamp(104px,17vmin,160px);padding:0;border:0;background:none}#bell:active{transform:translateY(4px)}
+#stepText{min-height:1.4em}
 .over-all{position:fixed;inset:0;z-index:12;overflow:auto;display:grid;place-items:center;padding:calc(16px + var(--st)) 16px calc(16px + var(--sb));background:#36505bb0}
 .over-all>div{width:min(100%,560px);padding:24px;border-radius:24px;background:#fffdf8}
 .over-all h1{font-size:28px;margin-bottom:14px}.over-all p{margin:0 0 8px;font-weight:700}
@@ -75,32 +76,33 @@ svg{display:block;width:100%;height:100%}
 #menu>div{width:min(100%,1060px)}
 h1{margin:0 0 4px;font-size:clamp(28px,5vmin,40px);line-height:1.1;font-weight:900}
 #menu p{margin:0 0 18px;font-size:17px;font-weight:700}
-#steps{display:flex;flex-wrap:wrap;gap:16px 32px}
-#steps section{flex:1 1 calc(var(--k)*100px)}
-h2{margin:0 0 8px;font-size:20px;font-weight:900}
-#steps section>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
-#steps button{display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;gap:8px;padding:12px 6px;border:2px solid #e0d3bf;border-radius:18px;background:#fffdf8;font-size:15px;line-height:1.2}
+#steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#steps button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 14px;border:2px solid #e0d3bf;border-radius:22px;background:#fffdf8;font-size:16px;font-weight:700;line-height:1.3}
 #steps button.last{border-color:var(--ink);background:#f7ead6}
-#steps i{display:block;width:60px;height:60px;border:1px solid #cdbb9f}
-#steps i.floor{border:4px solid var(--frame);background:var(--floor)}.floor svg{opacity:.62}
-#steps .track{--c:10px;gap:5px}#steps .track>span{gap:2px}#steps .track b{border-width:1.5px}
-.dots{display:flex;gap:4px}.dots b{width:10px;height:10px;border:2px solid #8a979c;border-radius:50%}.dots b.on{background:var(--ink);border-color:var(--ink)}
+#steps i{display:block;width:min(140px,100%);aspect-ratio:1;border:1px solid #cdbb9f}
+#steps strong{font-size:24px;font-weight:900}#steps em{font-style:normal;font-weight:900;font-size:15px}
+#steps .track{--c:12px;gap:6px}#steps .track>span{gap:3px}
+#chips{display:flex;gap:6px}#chips button{width:48px;height:48px;border:2px solid #e0d3bf;border-radius:14px;background:#fffdf8;font-weight:900}
+#chips button[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+@media(max-width:820px){#steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#steps{grid-template-columns:minmax(0,1fr);gap:10px}#steps button{display:grid;grid-template-columns:84px minmax(0,1fr);justify-items:start;gap:2px 14px;padding:12px;text-align:left}#steps i{grid-row:1/span 4;width:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <main id="game">
- <button id="back" aria-label="К ступеням"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button>
+ <button id="back" aria-label="К уровням"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button>
  <section class="side"><div id="sample" role="img" aria-label="Образец"></div><div id="track"></div></section>
  <section class="stage"><div id="board"><div id="well"></div></div></section>
  <section class="tools"><div id="name" aria-live="polite"></div><div id="tray"></div><button class="btn" id="hint">Подсказка</button><button class="btn main" id="next" hidden>Дальше</button>
   <button id="bell" aria-label="Позвонить в колокольчик" hidden><svg viewBox="0 0 120 88"><rect x="8" y="70" width="104" height="14" rx="7" fill="#8a5a33"/><path d="M16 70a44 44 0 0 1 88 0Z" fill="#f0b840" stroke="#a86f29" stroke-width="4"/><path d="M30 60a31 31 0 0 1 20-24" fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round"/><rect x="54" y="13" width="12" height="14" fill="#a86f29"/><rect x="45" y="5" width="30" height="12" rx="6" fill="#36505b"/></svg></button></section>
 </main>
-<div id="menu"><div><h1>Узоры из кубиков</h1><p>Двухцветный кубик на поле поворачивается от нажатия. Закрашенный кружок: узор собран без подсказки. Пять из шести — можно пробовать следующую ступень.</p><div id="steps"></div></div></div>
+<div id="menu"><div><h1>Узоры из кубиков</h1><p>Выберите уровень. Не знаете какой — начните с «Начинающего»: если собирает легко, берите следующий.</p><div id="steps"></div></div></div>
 <div class="over-all" id="setup" hidden><div role="dialog" aria-labelledby="setupTitle"><h1 id="setupTitle"></h1>
+ <div class="row"><strong>Ступень</strong><span id="chips" role="radiogroup" aria-label="Ступень"></span></div><p id="stepText"></p>
  <div class="row"><strong>Собрать узоров до видео</strong><span class="stepper"><button id="less" aria-label="Меньше">−</button><output id="goal"></output><button id="more" aria-label="Больше">+</button></span></div>
  <div class="row left"><div id="setupTrack"></div><span id="started"></span></div>
  <button class="row" id="count" role="switch">Засчитывать узоры, где подсказка показала кубик</button>
- <div class="row"><button class="btn" id="toMenu">К ступеням</button><button class="btn main" id="play">Играть</button></div></div></div>
-<div class="over-all" id="prize" hidden><div role="dialog" aria-labelledby="prizeTitle"><div id="screen"></div><h1 id="prizeTitle">Видео!</h1><p>В приложении здесь откроется видео ребёнка. В прототипе его нет.</p><div class="row"><button class="btn" id="prizeMenu">К ступеням</button><button class="btn main" id="again">Играть ещё</button></div></div></div>
+ <div class="row"><button class="btn" id="toMenu">К уровням</button><button class="btn main" id="play">Играть</button></div></div></div>
+<div class="over-all" id="prize" hidden><div role="dialog" aria-labelledby="prizeTitle"><div id="screen"></div><h1 id="prizeTitle">Видео!</h1><p>В приложении здесь откроется видео ребёнка. В прототипе его нет.</p><div class="row"><button class="btn" id="prizeMenu">К уровням</button><button class="btn main" id="again">Играть ещё</button></div></div></div>
 <div id="ghost" hidden></div>
 <script>
 {
@@ -123,7 +125,13 @@ const STEPS=[
  {t:'Засечки по краям',n:4,lines:1,p:['b00a1cd11ba1c00d','d00cd11ca11ba00b','0ad0c11bd11a0bc0','0cd0ccddbbaa0ba0','cabdcabdbdcabdca','cdcd1111b11a0ba0 Сердце']},
  {t:'Без линий',n:4,lines:0,p:['00a0d110011b0c00','dabcc11db11aadcb','a00b0da00cb0d00c','0cd01ab1bcdadbac','1dc1b11ac11d1ab1 Бабочка','abab0cd00ba0dcdc']}];
 // Сколько узоров до видео: примерно 30–70 ходов на любой ступени (ход — поставить или повернуть кубик).
-const GOALS=[10,10,10,10,5,5,5,5,3,2,2,2,1,1],MAX=20;
+const MAX=20;
+// Взрослый выбирает уровень, ступени внутри идут сами: 5 из 6 узоров без подсказки — следующая ступень. На другой уровень игра сама не переводит.
+const LEVELS=[{t:'Начинающий',d:'Маленький узор 2×2, есть опора: рисунок или линии',from:0,to:4,goal:10,pic:2},
+ {t:'Любитель',d:'Узор 2×2 без линий: разделить на кубики надо самому',from:5,to:7,goal:5,pic:6},
+ {t:'Знаток',d:'Узор 3×3, девять кубиков',from:8,to:10,goal:3,pic:10},
+ {t:'Мастер',d:'Большой узор 4×4, шестнадцать кубиков',from:11,to:13,goal:1,pic:13}];
+const levelOf=i=>LEVELS.findIndex(L=>i<=L.to);
 // Узоров в ступени 6, дальше — их повороты, отражения и замена цветов: слившихся стыков и двухцветных столько же.
 const map=(p,m)=>[...p].map(c=>m[c]??c).join('');
 const turn=p=>{const k=Math.sqrt(p.length);return map(Array.from(p,(_,i)=>p[(k-1-i%k)*k+(i/k|0)]).join(''),{a:'b',b:'c',c:'d',d:'a'})};
@@ -145,10 +153,13 @@ const pic=(p,n,lines)=>{
  return `<svg viewBox="0 0 ${n} ${n}"><rect width="${n}" height="${n}" fill="#fffdf8"/><g fill="#2468b2" stroke="#2468b2" stroke-width="${n*.009}" stroke-linejoin="round">${s}</g>${l?`<path d="${l}" stroke="#fffdf8" stroke-width="${n*.035}"/><path d="${l}" stroke="#36505b" stroke-width="${n*(lines>1?.0125:.018)}"/>`:''}</svg>`};
 let step=0,idx=0,cells=[],picked=null,hint=0,lines=false,done=false,drag=null,helped=false,own={},pos={},prize={countHinted:true,t:{}},shown=false,fresh=false;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-own=load('kohs-own',own);pos=load('kohs-pos',pos);prize=load('kohs-prize',prize);
-// Дорожка своя у каждой ступени. Начатая сохраняет обещанную длину, новое число ждёт следующей.
-const track=i=>{const t=prize.t[i]||{},goal=t.goal||GOALS[i],on=t.done||0,total=on?t.total:goal;return{goal,on,total,full:on>=total}};
-const setTrack=(i,v)=>{prize.t[i]={...prize.t[i],...v};save('kohs-prize',prize)};
+own=load('kohs-own',own);pos=load('kohs-pos',pos);prize=load('kohs-level-prize',prize);
+const at=load('kohs-at',{}); // уровень → его ступень
+const alone=i=>STEPS[i].p.filter((_,j)=>own[i+'-'+j]).length,now=v=>at[v]??LEVELS[v].from;
+const put=i=>{at[levelOf(i)]=i;save('kohs-at',at)};
+// Дорожка своя у каждого уровня. Начатая сохраняет обещанную длину, новое число ждёт следующей.
+const track=i=>{const t=prize.t[i]||{},goal=t.goal||LEVELS[i].goal,on=t.done||0,total=on?t.total:goal;return{goal,on,total,full:on>=total}};
+const setTrack=(i,v)=>{prize.t[i]={...prize.t[i],...v};save('kohs-level-prize',prize)};
 const TV=full=>`<svg class="tv" viewBox="0 0 48 40"><rect x="2" y="2" width="44" height="31" rx="6" fill="${full?'#ffd766':'#8d979c'}" stroke="#36505b" stroke-width="3"/><path d="M15 38h18" stroke="#36505b" stroke-width="3" stroke-linecap="round"/><path d="M19.5 10.5v14l12-7z" fill="${full?'#36505b':'#dfe3e4'}"/></svg>`;
 const road=(i,skip,pop)=>{const t=track(i);return `<div class="track" role="img" aria-label="До видео: собрано ${t.on} из ${t.total}" style="--row:${Math.min(5,t.total)}"><span>${Array.from({length:t.total},(_,j)=>`<b class="${j<t.on?'on':j===t.on&&!skip?'now':''}${pop&&j===t.on-1?' new':''}"></b>`).join('')}</span>${TV(t.full)}</div>`}; // own: «ступень-узор» собран без подсказки
 const item=()=>QUEUE[step][idx%QUEUE[step].length],pat=()=>item()[0].split(' ')[0],n=()=>STEPS[step].n;
@@ -156,7 +167,7 @@ const code=c=>!c?null:c.k==='t'?T[((c.r%4)+4)%4]:c.k;
 const target=()=>[...pat()].findIndex((c,i)=>code(cells[i])!==c);
 
 function build(){ // новое поле
- const S=STEPS[step];$('game').style.setProperty('--n',S.n);$('game').style.setProperty('--rows',Math.ceil(track(step).total/5));
+ const S=STEPS[step];$('game').style.setProperty('--n',S.n);$('game').style.setProperty('--rows',Math.ceil(track(levelOf(step)).total/5));
  $('well').innerHTML=(S.floor?`<div id="floor">${pic(pat(),S.n,2)}</div>`:'')+[...pat()].map((_,i)=>`<button class="cell" data-i="${i}"></button>`).join('');
  draw()}
 function draw(){
@@ -172,17 +183,19 @@ function draw(){
   const mk=(host,inner)=>{const m=document.createElement('div');m.className='mark';m.style.cssText=`left:${i%S.n*w}%;top:${(i/S.n|0)*w}%;width:${w}%;height:${w}%`;m.innerHTML=inner;host.append(m)};
   mk($('sample'),'');mk($('well'),hint>1?cube(T.includes(c)?'t':c,T.indexOf(c)):'')}
  $('board').classList.toggle('done',done);
- $('tray').hidden=$('hint').hidden=done;const t=track(step);$('next').hidden=!done||t.full;$('bell').hidden=!done||!t.full;$('track').innerHTML=road(step,shown&&!prize.countHinted,fresh);fresh=false;
+ $('tray').hidden=$('hint').hidden=done;const t=track(levelOf(step));$('next').hidden=!done||t.full;$('bell').hidden=!done||!t.full;$('track').innerHTML=road(levelOf(step),shown&&!prize.countHinted,fresh);fresh=false;
  $('name').textContent=done?(item()[0].split(' ')[1]||''):'';$('name').hidden=!$('name').textContent}
-function changed(){hint=0;if(target()<0){done=true;picked=null;if(!helped){own[step+'-'+item()[1]]=1;save('kohs-own',own)}
+function changed(){hint=0;if(target()<0){done=true;picked=null;if(!helped){own[step+'-'+item()[1]]=1;save('kohs-own',own);if(alone(step)>4&&step<LEVELS[levelOf(step)].to)put(step+1)}
  pos[step]=idx+1;save('kohs-pos',pos);
- const t=track(step);if(!t.full&&(!shown||prize.countHinted)){setTrack(step,{done:t.on+1,total:t.total});fresh=true}}draw()}
+ const t=track(levelOf(step));if(!t.full&&(!shown||prize.countHinted)){setTrack(levelOf(step),{done:t.on+1,total:t.total});fresh=true}}draw()}
 function start(s,i=pos[s]||0){step=s;idx=i;shown=false;$('setup').hidden=$('prize').hidden=true;cells=Array(n()*n()).fill(null);picked=null;hint=0;lines=false;done=false;helped=false;$('menu').hidden=true;
  // Дорожка полна, но в колокольчик не позвонили: ждёт готовое поле.
- if(track(s).full){idx=Math.max(0,i-1);cells=[...pat()].map(c=>T.includes(c)?{k:'t',r:T.indexOf(c)}:{k:c,r:0});done=true}
- build();save('kohs-step',s)}
+ if(track(levelOf(s)).full){idx=Math.max(0,i-1);cells=[...pat()].map(c=>T.includes(c)?{k:'t',r:T.indexOf(c)}:{k:c,r:0});done=true}
+ build();save('kohs-level',levelOf(s))}
 let chosen=0;
-function setup(i){chosen=i;const t=track(i);$('setupTitle').textContent=`${i+1}. ${STEPS[i].t}, поле ${STEPS[i].n}×${STEPS[i].n}`;
+function setup(i){chosen=i;const t=track(i);$('setupTitle').textContent=LEVELS[i].t;
+ const L=LEVELS[i],k=now(i);$('chips').innerHTML=STEPS.map((S,j)=>j<L.from||j>L.to?'':`<button role="radio" aria-checked="${j===k}" aria-label="Ступень ${j-L.from+1}: ${S.t}" data-j="${j}">${j-L.from+1}</button>`).join('');
+ $('stepText').textContent=`${STEPS[k].t}. Без подсказки: ${alone(k)} из 6`;
  $('goal').textContent=t.goal;$('less').disabled=t.goal<=1;$('more').disabled=t.goal>=MAX;$('setupTrack').innerHTML=road(i);
  $('started').textContent=t.on?`Собрано ${t.on} из ${t.total}.${t.goal!==t.total?` Число ${t.goal} начнёт действовать со следующей дорожки.`:''}`:'';
  $('count').setAttribute('aria-checked',prize.countHinted);$('setup').hidden=false}
@@ -192,20 +205,21 @@ function tapCell(i){if(done)return;const c=cells[i];
  else return;
  changed()}
 function tapPick(k){picked=picked===k?null:k;draw()}
-function menu(){const last=load('kohs-step',-1);$('setup').hidden=$('prize').hidden=true;
- $('steps').innerHTML=[2,3,4].map(k=>`<section style="--k:${k===2?8:3}"><h2>Поле ${k}×${k}</h2><div>${STEPS.map((S,i)=>{if(S.n!==k)return '';const p=S.p[S.floor?2+i:3].split(' ')[0];
-  return `<button data-s="${i}" class="${i===last?'last':''}"><i class="${S.floor?'floor':''}">${pic(p,k,S.lines)}</i><span>${i+1}. ${S.t}</span><span class="dots" role="img" aria-label="Собрано без подсказки: ${S.p.filter((_,j)=>own[i+'-'+j]).length} из 6">${S.p.map((_,j)=>`<b class="${own[i+'-'+j]?'on':''}"></b>`).join('')}</span>${track(i).on?road(i):''}</button>`}).join('')}</div></section>`).join('');
+function menu(){const last=load('kohs-level',-1);$('setup').hidden=$('prize').hidden=true;
+ $('steps').innerHTML=LEVELS.map((L,i)=>{const S=STEPS[L.pic],k=now(i),ready=k===L.to&&alone(k)>4;
+  return `<button data-s="${i}" class="${i===last?'last':''}"><i>${pic(S.p[3].split(' ')[0],S.n,S.lines)}</i><strong>${L.t}</strong><span>${L.d}</span><em>${ready?i<3?`Освоен: пора на уровень «${LEVELS[i+1].t}»`:'Освоен':k>L.from||alone(k)?`Ступень ${k-L.from+1} из ${L.to-L.from+1}`:''}</em>${track(i).on?road(i):''}</button>`}).join('');
  $('menu').hidden=false}
 
 $('tray').innerHTML=[['1','Синий'],['0','Белый'],['t','Двухцветный']].map(([k,l])=>`<button class="pick" data-k="${k}" aria-label="${l} кубик">${cube(k)}</button>`).join('');
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)setup(+b.dataset.s)};
 $('back').onclick=menu;
-$('next').onclick=()=>start(step);
+$('next').onclick=()=>start(now(levelOf(step)));
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){put(+b.dataset.j);setup(chosen)}};
 $('less').onclick=()=>{setTrack(chosen,{goal:track(chosen).goal-1});setup(chosen)};
 $('more').onclick=()=>{setTrack(chosen,{goal:track(chosen).goal+1});setup(chosen)};
-$('count').onclick=()=>{prize.countHinted=!prize.countHinted;save('kohs-prize',prize);setup(chosen)};
-$('play').onclick=()=>start(chosen);$('toMenu').onclick=$('prizeMenu').onclick=menu;$('again').onclick=()=>start(step);
-$('bell').onclick=()=>{setTrack(step,{done:0,total:undefined});$('screen').innerHTML=TV(true);$('prize').hidden=false};
+$('count').onclick=()=>{prize.countHinted=!prize.countHinted;save('kohs-level-prize',prize);setup(chosen)};
+$('play').onclick=()=>start(now(chosen));$('toMenu').onclick=$('prizeMenu').onclick=menu;$('again').onclick=()=>start(now(levelOf(step)));
+$('bell').onclick=()=>{setTrack(levelOf(step),{done:0,total:undefined});$('screen').innerHTML=TV(true);$('prize').hidden=false};
 $('hint').onclick=()=>{helped=true;if(STEPS[step].lines<2&&!lines)lines=true;else hint=Math.min(2,hint+1);if(hint>1)shown=true;picked=null;draw()};
 
 // Перетаскивание и нажатие одним пальцем
