@@ -25,7 +25,7 @@ export default function FifteenGame({student,onStart,onBack}) {
   const {ask:askPin,cancel:cancelPin,open:pinOpen,modal:pinModal}=useAdultPin();
   const [saved]=useState(()=>loadFifteen(student.id));
   const [step,setStep]=useState(saved.step),[sample,setSample]=useState(saved.sample),[locking,setLocking]=useState(saved.locking);
-  const [streak,setStreak]=useState(saved.streak);
+  const [streak,setStreak]=useState(saved.streak),[left,setLeft]=useState({});
   const [state,dispatch]=useReducer(fifteenReducer,undefined,()=>createFifteen({...saved,...saved.round}));
   const [screen,setScreen]=useState(saved.round?'resume':'start');
   const [paused,setPaused]=useState(false);
@@ -92,6 +92,13 @@ export default function FifteenGame({student,onStart,onBack}) {
     if(id===step)return;
     setStep(id);setStreak(0);
   }
+  // A tap on another level and back returns to the same place.
+  function chooseLevel(next) {
+    if(next===level)return;
+    setLeft({...left,[level.id]:{step,streak}});
+    const place=left[next.id]??{step:next.from,streak:0};
+    setStep(place.step);setStreak(place.streak);
+  }
   function begin() {
     saveFifteen(student.id,{step,sample,locking,streak,round:null});
     // A full track without its bell (the game was closed): the prize is still waiting.
@@ -136,8 +143,9 @@ export default function FifteenGame({student,onStart,onBack}) {
 
   const place=index=>({'--x':index%columns,'--y':Math.floor(index/columns)});
   const level=fifteenLevel(step),nextLevel=FIFTEEN_LEVELS[FIFTEEN_LEVELS.indexOf(level)+1];
+  // Tracks belong to the steps, but the adult sets one number for the whole level.
+  const levelPrize={...prize,setGoal:(_,goal)=>STEP_IDS.filter(id=>fifteenLevel(id)===level).forEach(id=>prize.setGoal(id,goal))};
   const levelName=item=>t(`fifteen.level.${item.id}`);
-  const stepLabel=id=>t('fifteen.stepLabel',{step:id-fifteenLevel(id).from+1,text:t(`fifteen.step${id}`)});
   return <main className="games-home fifteen-game" data-phase={phase} data-step={state.step} data-moves={state.moves}>
     <audio ref={bellAudio} src="/game-art/parking-v1/bell.mp3" preload="auto" />
     <div className="fifteen-content" inert={covered} aria-hidden={covered||undefined} style={{'--ratio':columns/rows}}>
@@ -198,20 +206,17 @@ export default function FifteenGame({student,onStart,onBack}) {
       <div className="fifteen-dialog-body">
         <h2 id="fifteen-start-title">{t('fifteen.title')}</h2>
         <div className="fifteen-steps" role="radiogroup" aria-label={t('fifteen.levels')}>
-          {FIFTEEN_LEVELS.map(item=><button key={item.id} type="button" role="radio" aria-checked={level===item} onClick={()=>{if(level!==item)chooseStep(item.from);}}>
+          {FIFTEEN_LEVELS.map(item=><button key={item.id} type="button" role="radio" aria-checked={level===item} onClick={()=>chooseLevel(item)}>
             <span className="fifteen-mini-slot" aria-hidden="true"><FifteenMini board={examples[item.from-1]} columns={FIFTEEN_STEPS[item.from].columns} lock={FIFTEEN_STEPS[item.from].lock} /></span>
             <strong>{levelName(item)}</strong><span className="fifteen-level-text">{t(`fifteen.levelText.${item.id}`)}</span>
           </button>)}
         </div>
         <div className="fifteen-detail">
-          {level.from<level.to&&<div className="fifteen-inner" role="radiogroup" aria-label={t('fifteen.steps')}>
-            <strong>{t('fifteen.steps')}</strong>
-            {STEP_IDS.filter(id=>id>=level.from&&id<=level.to).map(id=><button key={id} type="button" role="radio" aria-checked={step===id} aria-label={stepLabel(id)} onClick={()=>chooseStep(id)}>{id-level.from+1}</button>)}
-          </div>}
-          <span>{t(`fifteen.step${step}`)}</span>
+          <span>{t(level.from<level.to?'fifteen.grows':`fifteen.step${step}`)}</span>
           {step===level.to&&nextLevel&&streak>=FIFTEEN_STREAK&&<strong>{t('fifteen.mastered',{level:levelName(nextLevel)})}</strong>}
+          {step>level.from&&<button type="button" className="games-secondary" onClick={()=>chooseStep(level.from)}>{t('fifteen.restartLevel')}</button>}
         </div>
-        <PrizeSettings prize={prize} level={step} hasVideo={hasVideo} />
+        <PrizeSettings prize={levelPrize} level={step} hasVideo={hasVideo} />
         <button type="button" className="fifteen-toggle" role="switch" aria-checked={sample} onClick={()=>setSample(!sample)}>{t('fifteen.showSample')}</button>
         {step===7&&<button type="button" className="fifteen-toggle" role="switch" aria-checked={locking} onClick={()=>setLocking(!locking)}>{t('fifteen.lockRows')}</button>}
       </div>

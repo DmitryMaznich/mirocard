@@ -212,10 +212,10 @@ export default function KohsGame({student,onStart,onBack}) {
             </button>;
           })}
         </div>
-        <div className="fifteen-detail kohs-detail">
+        <div className="fifteen-detail">
           <span>{t('kohs.grows')}</span>
           {kohsMastered(progress)&&nextLevel&&<strong>{t('fifteen.mastered',{level:levelName(nextLevel)})}</strong>}
-          {kohsLevelStarted(progress)&&<button type="button" className="games-secondary" onClick={()=>setProgress(restartKohsLevel(progress))}>{t('kohs.restartLevel')}</button>}
+          {kohsLevelStarted(progress)&&<button type="button" className="games-secondary" onClick={()=>setProgress(restartKohsLevel(progress))}>{t('fifteen.restartLevel')}</button>}
         </div>
         <PrizeSettings prize={prize} level={level.id} hasVideo={hasVideo} words={PRIZE_WORDS} />
         <p className="kohs-note">{t('kohs.note')}</p>

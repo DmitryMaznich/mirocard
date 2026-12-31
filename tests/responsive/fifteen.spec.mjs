@@ -1,23 +1,17 @@
 import {test,expect} from '@playwright/test';
 import {openSettings,typePin} from './adultPin.mjs';
 
-async function openGame(page,{motion='reduce',boards}={}) {
+async function openGame(page,{motion='reduce',boards,step}={}) {
   await page.emulateMedia({reducedMotion:motion});
   await page.goto('/tests/responsive/games.html');
   if(boards)await page.evaluate(goal=>localStorage.setItem('games:prize:race-kid',JSON.stringify({tracks:Object.fromEntries([1,2,3,4,5,6,7].map(step=>['fifteen:'+step,{goal}]))})),boards);
+  // The steps are not on the screen: a test opens the one it needs through the saved settings.
+  if(step)await page.evaluate(step=>localStorage.setItem('games:fifteen:race-kid',JSON.stringify({step})),step);
   await page.getByRole('button',{name:/^Пятнашки/}).click();
 }
-// The step's level by name, then its number inside the level.
-const PLACES={1:['Начинающий',1],2:['Начинающий',2],3:['Любитель',1],4:['Любитель',2],5:['Знаток',1],6:['Знаток',2],7:['Мастер']};
-async function choose(page,step) {
-  const [level,number]=PLACES[step];
-  await page.getByRole('radio',{name:new RegExp('^'+level)}).click();
-  if(number)await page.getByRole('radio',{name:new RegExp(`^Ступень ${number}\\.`)}).click();
-}
 async function start(page,step,options) {
-  await openGame(page,options);
+  await openGame(page,{...options,step});
   await openSettings(page);
-  await choose(page,step);
   await page.getByRole('button',{name:'Начать',exact:true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
@@ -113,7 +107,6 @@ test('an unfinished board survives a reload; a finished round does not come back
   await openGame(page);
   await openSettings(page);
   await expect(page.getByRole('radio',{name:/^Знаток/})).toHaveAttribute('aria-checked','true');
-  await expect(page.getByRole('radio',{name:/^Ступень 1\./})).toHaveAttribute('aria-checked','true');
 });
 
 test('the standard board is solved by hints and pauses on the way',async({page})=>{
@@ -158,7 +151,7 @@ test('the start dialog and the library tile fit the screen',async({page})=>{
   await page.screenshot({path:'.cache/fifteen-results/library.png'});
   await page.getByRole('button',{name:/^Пятнашки/}).click();
   await openSettings(page);
-  await choose(page,7);
+  await page.getByRole('radio',{name:/^Мастер/}).click();
   await expect(page.getByRole('switch',{name:'Закреплять готовые ряды',exact:true})).toHaveAttribute('aria-checked','true');
   for(const size of [{width:1180,height:820},{width:390,height:844},{width:844,height:390}]) {
     await page.setViewportSize(size);
@@ -169,9 +162,8 @@ test('the start dialog and the library tile fit the screen',async({page})=>{
 });
 
 test('a board with a shown move can be left out of the track',async({page})=>{
-  await openGame(page);
+  await openGame(page,{step:2});
   await openSettings(page);
-  await choose(page,2);
   await page.getByRole('switch',{name:'Засчитывать поля с подсказкой хода',exact:true}).click();
   await page.getByRole('button',{name:'Начать',exact:true}).click();
   await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(1);
@@ -236,8 +228,22 @@ test('three boards without a shown move open the next step after the bell, but n
   await openGame(page);
   await openSettings(page);
   await expect(page.getByRole('radio',{name:/^Начинающий/})).toHaveAttribute('aria-checked','true');
-  await expect(page.getByRole('radio',{name:/^Ступень 2\./})).toHaveAttribute('aria-checked','true');
+  await expect(page.getByText(/Ступень/)).toHaveCount(0);
   await expect(page.getByText('Освоено: пора на уровень «Любитель»')).toBeVisible();
   await page.setViewportSize({width:1180,height:820});
   await page.screenshot({path:'.cache/fifteen-results/mastered.png'});
+});
+
+test('the number belongs to the whole level; a level left by mistake keeps its place',async({page})=>{
+  await openGame(page,{step:2});
+  await openSettings(page);
+  await page.getByRole('button',{name:'Меньше полей',exact:true}).click();
+  await page.getByRole('radio',{name:/^Знаток/}).click();
+  await page.getByRole('radio',{name:/^Начинающий/}).click();
+  const goal=page.locator('.prize-settings output');
+  await expect(goal).toHaveText('4');
+  await page.getByRole('button',{name:'Начать уровень сначала',exact:true}).click();
+  await expect(goal).toHaveText('4');
+  await page.getByRole('button',{name:'Начать',exact:true}).click();
+  await expect(game(page)).toHaveAttribute('data-step','1');
 });
