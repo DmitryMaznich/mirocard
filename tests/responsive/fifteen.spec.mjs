@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {openSettings,typePin} from './adultPin.mjs';
 
 async function openGame(page,{motion='reduce',boards}={}) {
   await page.emulateMedia({reducedMotion:motion});
@@ -8,6 +9,7 @@ async function openGame(page,{motion='reduce',boards}={}) {
 }
 async function start(page,step,options) {
   await openGame(page,options);
+  await openSettings(page);
   await page.getByRole('radio',{name:new RegExp(`^Ступень ${step}\\.`)}).click();
   await page.getByRole('button',{name:'Начать',exact:true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -102,6 +104,7 @@ test('an unfinished board survives a reload; a finished round does not come back
   await bell(page).click();
   await expect(page.locator('.reward-modal__title')).toHaveText('Всё по порядку!');
   await openGame(page);
+  await openSettings(page);
   await expect(page.getByRole('radio',{name:/^Ступень 5\./})).toHaveAttribute('aria-checked','true');
 });
 
@@ -146,6 +149,7 @@ test('the start dialog and the library tile fit the screen',async({page})=>{
   await page.getByRole('button',{name:/^Пятнашки/}).scrollIntoViewIfNeeded();
   await page.screenshot({path:'.cache/fifteen-results/library.png'});
   await page.getByRole('button',{name:/^Пятнашки/}).click();
+  await openSettings(page);
   await page.getByRole('radio',{name:/^Ступень 7\./}).click();
   await expect(page.getByRole('switch',{name:'Закреплять готовые ряды',exact:true})).toHaveAttribute('aria-checked','true');
   for(const size of [{width:1180,height:820},{width:390,height:844},{width:844,height:390}]) {
@@ -158,6 +162,7 @@ test('the start dialog and the library tile fit the screen',async({page})=>{
 
 test('a board with a shown move can be left out of the track',async({page})=>{
   await openGame(page);
+  await openSettings(page);
   await page.getByRole('radio',{name:/^Ступень 2\./}).click();
   await page.getByRole('switch',{name:'Засчитывать поля с подсказкой хода',exact:true}).click();
   await page.getByRole('button',{name:'Начать',exact:true}).click();
@@ -168,4 +173,25 @@ test('a board with a shown move can be left out of the track',async({page})=>{
   await expect(page.getByRole('img',{name:'До видео собрано полей: 0 из 5',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Дальше',exact:true}).click();
   await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(1);
+});
+
+test('the child starts the last step without the PIN, the settings ask for it',async({page})=>{
+  await start(page,4,{boards:3});
+  await hintedMove(page);
+  await openGame(page);
+  await page.getByRole('button',{name:'Начать заново',exact:true}).click();
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  for(const size of [{width:1180,height:820},{width:390,height:844},{width:844,height:390}]) {
+    await page.setViewportSize(size);
+    const box=await page.getByRole('button',{name:'Настройки',exact:true}).boundingBox();
+    expect(box.y+box.height).toBeLessThanOrEqual(size.height);
+    await page.screenshot({path:`.cache/fifteen-results/child-${size.width}.png`});
+  }
+  await page.getByRole('button',{name:'Настройки',exact:true}).click();
+  await typePin(page,'1111');
+  await expect(page.getByText('Неверный PIN')).toBeVisible();
+  await page.getByRole('button',{name:'Отмена',exact:true}).click();
+  await page.getByRole('button',{name:'Играть',exact:true}).click();
+  await expect(game(page)).toHaveAttribute('data-step','4');
+  await expect(game(page)).toHaveAttribute('data-moves','0');
 });

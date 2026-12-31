@@ -10,6 +10,9 @@ export const GAMES_PRIZE_MESSAGES = {
     "gamesPrize.countHinted": "Засчитывать поля с подсказкой хода",
     "gamesPrize.noVideo": "Видео у ученика не добавлены — играем без приза.",
     "gamesPrize.next": "Дальше",
+    "gamesPrize.play": "Играть",
+    "gamesPrize.back": "К играм",
+    "gamesPrize.settings": "Настройки",
   },
   sl: {
     "gamesPrize.title": "Nagradni video",
@@ -22,6 +25,9 @@ export const GAMES_PRIZE_MESSAGES = {
     "gamesPrize.countHinted": "Upoštevaj polja z namigom poteze",
     "gamesPrize.noVideo": "Učenec nima dodanih videov – igramo brez nagrade.",
     "gamesPrize.next": "Naprej",
+    "gamesPrize.play": "Igraj",
+    "gamesPrize.back": "K igram",
+    "gamesPrize.settings": "Nastavitve",
   },
   en: {
     "gamesPrize.title": "Video prize",
@@ -34,5 +40,8 @@ export const GAMES_PRIZE_MESSAGES = {
     "gamesPrize.countHinted": "Count boards solved with a move hint",
     "gamesPrize.noVideo": "No videos are added for this student, so we play without a prize.",
     "gamesPrize.next": "Next",
+    "gamesPrize.play": "Play",
+    "gamesPrize.back": "To games",
+    "gamesPrize.settings": "Settings",
   },
 };

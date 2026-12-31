@@ -7,6 +7,9 @@ import GamesScreen from "../../src/features/games/GamesScreen.jsx";
 import { buildGamesTopicRecord } from "../../src/topics/builtinGamesTopic.js";
 import "../../src/styles.css";
 
+// SHA-256 of the PIN 1234; ?nopin — the adult has not made a PIN yet.
+const adultPinHash = new URLSearchParams(location.search).has("nopin") ? null : "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+useAppStore.setState(state => ({ settings: { ...state.settings, adultPinHash } }));
 const withPreviousLesson = new URLSearchParams(location.search).has("recent");
 const rewardVideos = new URLSearchParams(location.search).has("novideo") ? [] : ["https://youtu.be/aaaaaaaaaaa"];
 const previousTopic = { meta: { id: "previous_topic", title: { ru: "Предыдущая тема" } }, modes: [], cards: [] };

@@ -1,9 +1,11 @@
 import {test,expect} from '@playwright/test';
+import {openSettings,typePin} from './adultPin.mjs';
 async function start(page,{level='Первый успех',partner='Папа',animated=false,together=false,boards=1,query=''}={}){
   await page.emulateMedia({reducedMotion:animated?'no-preference':'reduce'});
   await page.goto('/tests/responsive/games.html'+query);
   if(boards)await page.evaluate(goal=>localStorage.setItem('games:prize:race-kid',JSON.stringify({tracks:Object.fromEntries(['first','practice','big','expert'].map(level=>['parking:'+level,{goal}]))})),boards);
   await page.getByRole('button',{name:/Парковка/}).click();
+  await openSettings(page);
   if(together){
     await page.getByRole('radio',{name:/^Вместе/}).click();
     await page.getByRole('textbox',{name:'Второй игрок',exact:true}).fill(partner);
@@ -32,7 +34,7 @@ test('a started game becomes the latest topic on Home and survives a reload', as
 
   await page.reload();
   await page.getByRole('button',{name:/Парковка/}).click();
-  await page.getByRole('button',{name:'Начать',exact:true}).click();
+  await page.getByRole('button',{name:'Играть',exact:true}).click();
   await page.getByRole('button',{name:'К играм',exact:true}).click();
   await page.getByRole('button',{name:'Закончить игру',exact:true}).click();
   await page.getByRole('button',{name:'На главный экран',exact:true}).click();
@@ -60,6 +62,7 @@ test('the child completes a short puzzle and rings the bell before receiving a v
   await expect(page.locator('.reward-modal__title')).toHaveText('Парковка готова!');
   await page.getByRole('button',{name:'Вернуться к парковке',exact:true}).click();
   await page.getByRole('button',{name:'Настроить игру',exact:true}).click();
+  await typePin(page);
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await expect(page.getByRole('radio',{name:/^Самостоятельно/})).toHaveAttribute('aria-checked','true');
   await expect(page.getByRole('textbox',{name:'Второй игрок',exact:true})).toHaveCount(0);
@@ -114,6 +117,7 @@ test('partners alternate moves, pause preserves the board and the next puzzle wa
   await page.getByRole('button',{name:'Колокольчик — парковка готова',exact:true}).click();
   await page.getByRole('button',{name:'Вернуться к парковке',exact:true}).click();
   await page.getByRole('button',{name:'Настроить игру',exact:true}).click();
+  await typePin(page);
   await expect(page.getByRole('radio',{name:/^Вместе/})).toHaveAttribute('aria-checked','true');
   await expect(page.getByRole('textbox',{name:'Второй игрок',exact:true})).toHaveValue('Логопед');
   await expect(page.getByRole('radio',{name:/^Несколько ходов/})).toHaveAttribute('aria-checked','true');
@@ -260,6 +264,7 @@ test('the adult sets how many boards earn a video and the child sees the track',
   // The game is closed; the cells wait, the new number starts after the promised video.
   await page.goto('/tests/responsive/games.html');
   await page.getByRole('button',{name:/Парковка/}).click();
+  await openSettings(page);
   for(let i=0;i<7;i++)await page.getByRole('button',{name:'Меньше полей',exact:true}).click();
   await expect(page.getByText('Собрано 1 из 10. Новое число — 3 — начнёт действовать после этого видео.')).toBeVisible();
   await page.screenshot({path:'.cache/parking-results/settings-1180.png'});
@@ -272,7 +277,7 @@ test('the adult sets how many boards earn a video and the child sees the track',
   // Closed before the bell: the earned video is not lost, and is given once.
   await page.goto('/tests/responsive/games.html');
   await page.getByRole('button',{name:/Парковка/}).click();
-  await page.getByRole('button',{name:'Начать',exact:true}).click();
+  await page.getByRole('button',{name:'Играть',exact:true}).click();
   await page.screenshot({path:'.cache/parking-results/track-full-1180.png'});
   await bell.click();
   await expect(page.locator('.reward-modal__title')).toHaveText('Парковка готова!');
@@ -289,6 +294,7 @@ test('without videos nothing is promised and every board ends with the bell',asy
   await page.getByRole('button',{name:'Колокольчик — парковка готова',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Парковка готова!'})).toBeVisible();
   await page.getByRole('button',{name:'Настроить игру',exact:true}).click();
+  await typePin(page);
   await expect(page.getByText('Видео у ученика не добавлены — играем без приза.')).toBeVisible();
 });
 
@@ -304,4 +310,35 @@ test('a long track fits every screen beside the board',async({page})=>{
     }
     await page.screenshot({path:`.cache/parking-results/long-${size.width}.png`});
   }
+});
+
+test('the child starts without the PIN, the settings ask for it',async({page})=>{
+  await start(page,{level:'Несколько ходов',together:true,partner:'Логопед',boards:3});
+  await page.goto('/tests/responsive/games.html');
+  await page.getByRole('button',{name:/Парковка/}).click();
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Меньше полей',exact:true})).toHaveCount(0);
+  for(const size of [{width:1180,height:820},{width:390,height:844},{width:844,height:390}]) {
+    await page.setViewportSize(size);
+    const box=await page.getByRole('button',{name:'Настройки',exact:true}).boundingBox();
+    expect(box.y+box.height).toBeLessThanOrEqual(size.height);
+    await page.screenshot({path:`.cache/parking-results/child-${size.width}.png`});
+  }
+  await page.getByRole('button',{name:'Настройки',exact:true}).click();
+  await typePin(page,'1111');
+  await expect(page.getByText('Неверный PIN')).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  await page.getByRole('button',{name:'Отмена',exact:true}).click();
+  await page.getByRole('button',{name:'Играть',exact:true}).click();
+  await expect(page.locator('.parking-lot')).toHaveAttribute('style',/--columns: ?2; ?--rows: ?3/);
+  await expect(page.locator('.parking-grid')).toHaveAttribute('data-play-mode','together');
+});
+
+test('an adult without a PIN makes one up at the settings',async({page})=>{
+  await page.goto('/tests/responsive/games.html?nopin');
+  await page.getByRole('button',{name:/Парковка/}).click();
+  await page.getByRole('button',{name:'Настройки',exact:true}).click();
+  await expect(page.getByText('Придумайте PIN-код')).toBeVisible();
+  await typePin(page,'5678');await expect(page.getByText('Повторите PIN-код')).toBeVisible();await typePin(page,'5678');
+  await expect(page.getByRole('radio',{name:/^Первый успех/})).toBeVisible();
 });

@@ -9,6 +9,8 @@ import {FIFTEEN_MOVE_MS,FIFTEEN_STEPS,createFifteen,fifteenCanMove,fifteenGoal,f
 import {FifteenMini} from './FifteenArt';
 import {PrizeSettings,PrizeTrack} from './PuzzlePrize';
 import {usePuzzlePrize} from './usePuzzlePrize';
+import {useAdultPin} from '@/features/settings/useAdultPin';
+import PuzzleStart from './PuzzleStart';
 import {ParkingBell} from './ParkingArt';
 import './games.css';
 import './fifteen.css';
@@ -20,10 +22,11 @@ export default function FifteenGame({student,onStart,onBack}) {
   const {t}=useUiTranslation();
   const settings=useRewardSettings(student.id);
   const prize=usePuzzlePrize(student.id,'fifteen');
+  const {ask:askPin,cancel:cancelPin,open:pinOpen,modal:pinModal}=useAdultPin();
   const [saved]=useState(()=>loadFifteen(student.id));
   const [step,setStep]=useState(saved.step),[sample,setSample]=useState(saved.sample),[locking,setLocking]=useState(saved.locking);
   const [state,dispatch]=useReducer(fifteenReducer,undefined,()=>createFifteen({...saved,...saved.round}));
-  const [screen,setScreen]=useState(saved.round?'resume':'configure');
+  const [screen,setScreen]=useState(saved.round?'resume':'start');
   const [paused,setPaused]=useState(false);
   const [reward,setReward]=useState(null),[rewardClaimed,setRewardClaimed]=useState(false);
   const [examples]=useState(()=>STEP_IDS.map(id=>fifteenStart(id,2)));
@@ -60,13 +63,14 @@ export default function FifteenGame({student,onStart,onBack}) {
   },[playing,phase,board,hinted,state.moves,state.step,sample,locking,student.id]);
   useEffect(()=>{
     setBackInterceptor(()=>{
-      if(rewardOpen)setRewardClaimed(true);
+      if(pinOpen)cancelPin();
+      else if(rewardOpen)setRewardClaimed(true);
       else if(!playing||finished)onBack();
       else setPaused(value=>!value);
       return true;
     });
     return()=>setBackInterceptor(null);
-  },[rewardOpen,playing,finished,onBack]);
+  },[pinOpen,cancelPin,rewardOpen,playing,finished,onBack]);
 
   function enter() {
     onStart();
@@ -78,7 +82,7 @@ export default function FifteenGame({student,onStart,onBack}) {
     dispatch({type:'new',game:createFifteen({step:id,locking,boardNumber,...(solved&&{board:fifteenGoal(across*down)})})});
     setBoardNumber(boardNumber+1);
   }
-  function configure() {prize.renew();setScreen('configure');}
+  function configure() {askPin(()=>{prize.renew();setScreen('configure');});}
   function begin() {
     saveFifteen(student.id,{step,sample,locking,round:null});
     // A full track without its bell (the game was closed): the prize is still waiting.
@@ -171,10 +175,13 @@ export default function FifteenGame({student,onStart,onBack}) {
         <div className="fifteen-resume"><FifteenMini board={board} columns={columns} lock={state.fixed} /><p>{t('fifteen.resumeText',{step:state.step})}</p></div>
       </div>
       <div className="games-dialog-actions">
-        <button className="games-secondary" onClick={()=>setScreen('configure')}>{t('fifteen.restart')}</button>
+        <button className="games-secondary" onClick={()=>setScreen('start')}>{t('fifteen.restart')}</button>
         <button className="games-primary" autoFocus onClick={enter}>{t('fifteen.continue')}</button>
       </div>
     </section></div>}
+    {screen==='start'&&<PuzzleStart title={t('fifteen.title')} level={t('fifteen.stepLabel',{step,text:stepText(step)})} track={hasVideo?prize.track(step):null} onPlay={begin} onSettings={configure} onBack={onBack}>
+      <FifteenMini board={examples[STEP_IDS.indexOf(step)]} columns={FIFTEEN_STEPS[step].columns} lock={FIFTEEN_STEPS[step].lock} />
+    </PuzzleStart>}
     {screen==='configure'&&<div className="games-overlay"><section className="games-dialog fifteen-dialog fifteen-dialog--start" role="dialog" aria-modal="true" aria-labelledby="fifteen-start-title">
       <div className="fifteen-dialog-body">
         <h2 id="fifteen-start-title">{t('fifteen.title')}</h2>
@@ -209,5 +216,6 @@ export default function FifteenGame({student,onStart,onBack}) {
       </div>
     </section></div>}
     {rewardOpen&&<RewardVideoModal studentId={student.id} rewardVideos={reward.videos} settingsOverride={reward.settings} title={t('fifteen.result')} continueLabel={t('fifteen.return')} onDismiss={()=>setRewardClaimed(true)} />}
+    {pinModal}
   </main>;
 }

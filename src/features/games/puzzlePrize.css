@@ -25,3 +25,20 @@
 .prize-settings__toggle[aria-checked=true]::after { background: radial-gradient(circle at 35px 15px, #fff 11px, transparent 12px) var(--race-ink); }
 .games-dialog .prize-settings__none { padding: 12px 15px; border-radius: 14px; background: #f5ecdf; font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .prize-track__cells i { animation: none !important; } }
+
+/* Детский старт головоломок: поле, дорожка и одна большая кнопка. */
+.games-dialog.puzzle-start { max-width: 460px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; color: var(--race-ink); }
+.games-dialog.puzzle-start h2 { margin: 0; }
+.puzzle-start__picture { display: grid; place-items: center; }
+.puzzle-start .fifteen-mini { --size: min(48px, 13vh); }
+.puzzle-start .prize-track { --cell-size: 20px; }
+.games-home .puzzle-start__play { min-width: min(260px, 100%); min-height: 64px; font-size: 24px; }
+.puzzle-start .games-dialog-actions { width: 100%; margin: 0; justify-content: space-between; }
+.parking-start-lot { --size: min(56px, 13vh); display: grid; grid-template-columns: repeat(var(--columns), var(--size)); gap: 4px; padding: 8px; border-radius: 14px; background: #dfe5e4; }
+.parking-start-lot i { display: grid; place-items: center; width: var(--size); height: var(--size); overflow: hidden; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .games-dialog.puzzle-start { gap: 8px; padding: 14px 20px; }
+  .games-dialog.puzzle-start h2 { font-size: 22px; }
+  .puzzle-start .fifteen-mini { --size: 24px; } .parking-start-lot { --size: 26px; }
+  .games-home .puzzle-start__play { min-height: 52px; }
+}
