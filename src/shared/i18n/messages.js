@@ -2,6 +2,7 @@ import { LINE_OPERATIONS_MESSAGES } from "./lineOperationsMessages.js";
 import { GRAPHIC_MATRIX_MESSAGES } from "./graphicMatrixMessages.js";
 import { GAMES_PRIZE_MESSAGES } from "./gamesPrizeMessages.js";
 import { FIFTEEN_MESSAGES } from "./fifteenMessages.js";
+import { KOHS_MESSAGES } from "./kohsMessages.js";
 import { PARKING_MESSAGES } from "./parkingMessages.js";
 import { SETTINGS_MESSAGES } from "./settingsMessages.js";
 import { AUTH_MESSAGES } from "./authMessages.js";
@@ -26,6 +27,7 @@ export const UI_MESSAGES = {
     ...LINE_OPERATIONS_MESSAGES.ru,
     ...PARKING_MESSAGES.ru,
     ...FIFTEEN_MESSAGES.ru,
+    ...KOHS_MESSAGES.ru,
     ...GAMES_PRIZE_MESSAGES.ru,
     ...TOPIC_PREVIEW_MESSAGES.ru,
     ...TOPIC_LANGUAGE_MESSAGES.ru,
@@ -131,6 +133,7 @@ export const UI_MESSAGES = {
     ...LINE_OPERATIONS_MESSAGES.sl,
     ...PARKING_MESSAGES.sl,
     ...FIFTEEN_MESSAGES.sl,
+    ...KOHS_MESSAGES.sl,
     ...GAMES_PRIZE_MESSAGES.sl,
     ...TOPIC_PREVIEW_MESSAGES.sl,
     ...TOPIC_LANGUAGE_MESSAGES.sl,
@@ -238,6 +241,7 @@ export const UI_MESSAGES = {
     ...LINE_OPERATIONS_MESSAGES.en,
     ...PARKING_MESSAGES.en,
     ...FIFTEEN_MESSAGES.en,
+    ...KOHS_MESSAGES.en,
     ...GAMES_PRIZE_MESSAGES.en,
     ...TOPIC_PREVIEW_MESSAGES.en,
     ...TOPIC_LANGUAGE_MESSAGES.en,

@@ -1,0 +1,80 @@
+/* Узоры из кубиков. Методика и решения — docs/games-kohs.md. Окна — из fifteen.css. */
+.kohs-picture { display: block; width: 100%; height: 100%; }
+.kohs-picture--start, .kohs-picture--resume, .kohs-picture--card { border: 1.5px solid #cdbb9f; box-sizing: border-box; }
+.kohs-picture--start { width: min(170px, 28vh); height: min(170px, 28vh); }
+.kohs-picture--resume { width: 100px; height: 100px; flex: none; }
+.kohs-picture--card { width: 72px; height: 72px; }
+.games-tile .games-tile__art--kohs { background: #e4edf6; }
+.kohs-preview { display: block; width: 132px; height: 132px; padding: 7px; border-radius: 12px; background: #dfb27a; box-shadow: 0 6px 18px #6b451d2e; box-sizing: border-box; }
+.games-tile__art .kohs-preview svg { width: 100%; }
+
+.kohs-game { --screen: 100vh; }
+@supports (height: 100dvh) { .kohs-game { --screen: 100dvh; } }
+.kohs-content {
+  --safe-x: calc(var(--app-safe-left, 0px) + var(--app-safe-right, 0px));
+  --safe-y: calc(var(--app-safe-top, 0px) + var(--app-safe-bottom, 0px));
+  --sample: min(calc(var(--screen) * .24), 42vw, 250px);
+  --cube: clamp(60px, 17vw, 100px);
+  --cell: min(calc((100vw - 50px - var(--safe-x)) / var(--n)), calc((var(--screen) - var(--sample) - var(--cube) - 176px - var(--track-rows) * 24px - var(--safe-y)) / var(--n)), 210px);
+  position: relative;
+  height: 100%;
+  display: grid;
+  gap: 12px;
+  grid-template: "side" auto "stage" minmax(0, 1fr) "tools" auto / minmax(0, 1fr);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kohs-side { grid-area: side; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.kohs-sample { position: relative; width: var(--sample); height: var(--sample); border: 1.5px solid #cdbb9f; }
+.kohs-stage { grid-area: stage; display: grid; place-items: center; min-width: 0; }
+.kohs-board { padding: 10px; border-radius: 16px; background: #dfb27a; box-shadow: inset 0 2px 0 #ffffff70, inset 0 -3px 0 #b98d5760, 0 6px 18px #6b451d2e; }
+.kohs-well { position: relative; display: grid; grid-template-columns: repeat(var(--n), var(--cell)); background: #a87a4e; box-shadow: inset 0 4px 10px #4e301399; }
+.kohs-floor { position: absolute; inset: 0; opacity: .62; pointer-events: none; }
+.kohs-game .kohs-cell { position: relative; width: var(--cell); height: var(--cell); padding: 0; border: 0; background: none; box-shadow: inset 0 0 0 1px #8a603899; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.kohs-cube { position: absolute; inset: 1.2%; overflow: hidden; border-radius: 7%; background: #fffdf8; box-shadow: 0 2px 5px #4e301380; pointer-events: none; transition: inset .3s, border-radius .3s; }
+.kohs-cube[data-kind="1"] { background: #2468b2; }
+.kohs-cube::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 2px 0 #ffffff80, inset 0 -3px 0 #1d304026; }
+.kohs-face { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .24s ease-in-out; }
+/* Готовый узор: кубики срастаются в картинку. */
+.kohs-game:not([data-phase=playing]) .kohs-well .kohs-cube { inset: -.7px; border-radius: 0; box-shadow: none; }
+.kohs-game:not([data-phase=playing]) .kohs-well .kohs-cube::after { box-shadow: none; }
+.kohs-cell[data-over]::before { content: ""; position: absolute; z-index: 3; inset: 4%; border: 4px solid var(--fifteen-ink); border-radius: 8%; }
+.kohs-cell[data-lifted] .kohs-cube { opacity: .25; }
+.kohs-mark { position: absolute; z-index: 4; box-sizing: border-box; pointer-events: none; border: 5px solid var(--fifteen-ink); outline: 3px solid #fff; animation: kohs-pulse 1.2s ease-in-out infinite; }
+.kohs-mark .kohs-cube { inset: 0; border-radius: 0; }
+@keyframes kohs-pulse { 50% { transform: scale(.93); } }
+
+.kohs-tools { grid-area: tools; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: calc(var(--cube) + 80px); }
+.kohs-tray { display: flex; gap: 18px; }
+.kohs-game .kohs-pick { position: relative; width: var(--cube); height: var(--cube); padding: 0; border: 0; background: none; touch-action: none; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+.kohs-pick .kohs-cube { inset: 0; border-radius: 10%; box-shadow: 0 0 0 1.5px #cdbb9f, 0 5px 10px #6b451d50; }
+.kohs-pick[aria-pressed=true] { transform: translateY(-6px) scale(1.08); }
+.kohs-pick[aria-pressed=true] .kohs-cube { box-shadow: 0 0 0 5px var(--fifteen-ink), 0 9px 14px #6b451d60; }
+.kohs-name { font-size: 22px; font-weight: 900; }
+.kohs-ghost { position: fixed; z-index: 20; width: var(--cell); height: var(--cell); transform: translate(-50%, -50%) scale(1.05); pointer-events: none; }
+.kohs-ghost .kohs-cube { inset: 0; }
+.games-dialog.fifteen-dialog .kohs-note { margin: 12px 2px; font-size: 15px; line-height: 1.35; }
+
+@media (max-width: 480px) {
+  .kohs-game .fifteen-inner { flex-wrap: wrap; }
+  .kohs-game .fifteen-inner strong { width: 100%; }
+}
+@media (min-aspect-ratio: 1/1) {
+  .kohs-content {
+    --sample: min(22vw, calc(var(--screen) * .56 - var(--safe-y)), 300px);
+    --cube: clamp(58px, calc(var(--screen) * .15), 112px);
+    --cell: min(calc((var(--screen) - 46px - var(--safe-y)) / var(--n)), calc((100vw - 2 * var(--sample) - 100px - var(--safe-x)) / var(--n)), 250px);
+    grid-template: "side stage tools" minmax(0, 1fr) / minmax(130px, 1fr) auto minmax(110px, 1fr);
+    gap: 20px;
+  }
+  .kohs-tray { flex-direction: column; gap: 16px; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .kohs-side { padding-top: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kohs-cube, .kohs-face, .kohs-game .kohs-pick { transition: none; }
+  .kohs-mark { animation: none; }
+}
+/* На маленьких картинках тонкая обводка не закрывает швы между клетками. */
+.kohs-picture--card g path, .kohs-picture--resume g path { vector-effect: non-scaling-stroke; stroke-width: 1.3px; }

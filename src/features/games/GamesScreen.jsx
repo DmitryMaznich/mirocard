@@ -1,4 +1,5 @@
 import FifteenGame from "./FifteenGame";
+import KohsGame from "./KohsGame";
 import ParkingGame from "./ParkingGame";
 import { useCallback, useEffect, useReducer, useState } from "react";
 import { useAppStore } from "@/core/store";
@@ -57,6 +58,7 @@ export default function GamesScreen() {
   const rememberGame = () => saveTopicVisit(studentId, { topicId, modeId: modeId ?? "dice_race" });
   if(modeId === "parking") return <ParkingGame key={studentId} student={student} initialAdultName={adultName} onNameChange={setAdultName} onStart={rememberGame} onBack={() => setScreen("modes")} />;
   if(modeId === "fifteen") return <FifteenGame key={studentId} student={student} onStart={rememberGame} onBack={() => setScreen("modes")} />;
+  if(modeId === "kohs") return <KohsGame key={studentId} student={student} onStart={rememberGame} onBack={() => setScreen("modes")} />;
   return <DiceRace key={`${studentId}-${modeId}-${gameNumber}`} isTower={modeId === "skyscrapers"} isWater={modeId === "water_fill"} isTug={modeId === "tug_of_war"} initialCountMoves={countMoves} onCountMovesChange={setCountMoves} initialCharacters={characters} onCharactersChange={setCharacters} student={student} initialAdultName={adultName} onNameChange={setAdultName} onStart={rememberGame} onBack={() => setScreen("modes")} onReplay={() => setGameNumber(n => n + 1)} />;
 }
 

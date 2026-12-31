@@ -1,0 +1,199 @@
+import {mkdirSync} from 'node:fs';
+import {test,expect} from '@playwright/test';
+import {openSettings,typePin} from './adultPin.mjs';
+
+const SHOTS='.cache/kohs-shots/';
+mkdirSync(SHOTS,{recursive:true});
+const LEVELS=[['Начинающий',5],['Любитель',3],['Знаток',3],['Мастер',3]];
+const game=page=>page.locator('.kohs-game');
+const button=(page,name)=>page.getByRole('button',{name,exact:true});
+const bell=page=>button(page,'Колокольчик — узор готов');
+async function openGame(page,{goal,motion='reduce'}={}) {
+  await page.emulateMedia({reducedMotion:motion});
+  await page.goto('/tests/responsive/games.html');
+  if(goal)await page.evaluate(goal=>localStorage.setItem('games:prize:race-kid',JSON.stringify({tracks:Object.fromEntries(['beginner','amateur','expert','master'].map(level=>['kohs:'+level,{goal}]))})),goal);
+  await button(page,/^Узоры из кубиков/).click();
+}
+async function choose(page,level,step=1) {
+  await page.getByRole('radio',{name:new RegExp('^'+level)}).click();
+  await page.getByRole('radio',{name:new RegExp(`^Ступень ${step}\\.`)}).click();
+}
+async function start(page,level,step,options) {
+  await openGame(page,options);
+  await openSettings(page);
+  await choose(page,level,step);
+  await button(page,'Начать').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+const cell=(page,index)=>page.locator(`.kohs-cell[data-index="${index}"]`);
+async function solve(page) {
+  const pattern=await game(page).getAttribute('data-pattern');
+  for(const [index,code] of [...pattern].entries()) {
+    const turns='abcd'.indexOf(code);
+    await page.locator(`[data-pick="${turns<0?code:'t'}"]`).tap();
+    await cell(page,index).tap();
+    for(let i=0;i<turns;i++)await cell(page,index).tap();
+  }
+  await expect(game(page)).toHaveAttribute('data-phase','ready');
+}
+async function drag(page,from,to) {
+  const box=await from.boundingBox(),end=to.x===undefined?await to.boundingBox():{...to,width:0,height:0};
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+  await page.mouse.move(end.x+end.width/2,end.y+end.height/2,{steps:5});await page.mouse.up();
+}
+const kinds=page=>page.locator('.kohs-cell').evaluateAll(cells=>cells.map(item=>item.querySelector('.kohs-cube')?.dataset.kind??'').join());
+
+test('the track fills pattern by pattern, then the bell and one prize video',async({page})=>{
+  await start(page,'Начинающий',1,{goal:3});
+  for(const done of [1,2]) {
+    await solve(page);
+    await expect(bell(page)).toHaveCount(0);
+    await expect(page.getByRole('img',{name:`До видео собрано узоров: ${done} из 3`,exact:true})).toBeVisible();
+    await button(page,'Дальше').click();
+  }
+  await solve(page);
+  await bell(page).click();
+  await expect(page.locator('.reward-modal__title')).toHaveText('Узор готов!');
+  await button(page,'Вернуться к узорам').click();
+  await button(page,'Играть ещё').click();
+  await expect(page.locator('.reward-modal-overlay')).toHaveCount(0);
+  await expect(page.getByRole('img',{name:'До видео собрано узоров: 0 из 3',exact:true})).toBeVisible();
+});
+
+test('a cube is dragged, moved, replaced, taken away; keyboard and taps work too',async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await start(page,'Знаток',1,{motion:'no-preference'});
+  const pick=kind=>page.locator(`[data-pick="${kind}"]`);
+  await drag(page,pick('t'),cell(page,8));
+  expect(await kinds(page)).toBe(',,,,,,,,t');
+  await drag(page,cell(page,8),cell(page,0));
+  expect(await kinds(page)).toBe('t,,,,,,,,');
+  await drag(page,pick('1'),cell(page,0));
+  expect(await kinds(page)).toBe('1,,,,,,,,');
+  await drag(page,pick('0'),{x:5,y:810});
+  expect(await kinds(page)).toBe('1,,,,,,,,');
+  await drag(page,cell(page,0),{x:5,y:810});
+  expect(await kinds(page)).toBe(',,,,,,,,');
+  await expect(page.locator('.kohs-ghost')).toHaveCount(0);
+  await pick('t').focus();await page.keyboard.press('Enter');
+  await expect(pick('t')).toHaveAttribute('aria-pressed','true');
+  await cell(page,4).focus();await page.keyboard.press('Enter');await page.keyboard.press('Enter');
+  await expect(cell(page,4).locator('.kohs-face')).toHaveAttribute('style',/rotate\(90deg\)/);
+});
+
+test('hints: lines, the cell, the cube; a shown cube can be left out of the track',async({page})=>{
+  await openGame(page);
+  await openSettings(page);
+  await choose(page,'Любитель',3);
+  await page.getByRole('switch',{name:'Засчитывать узоры, где подсказка показала кубик',exact:true}).click();
+  await button(page,'Начать').click();
+  const cuts=page.locator('.kohs-sample path[stroke="#36505b"]');
+  await expect(cuts).toHaveCount(0);
+  await button(page,'Подсказка').click();
+  await expect(cuts).toHaveCount(1);
+  await button(page,'Подсказка').click();
+  await expect(page.locator('.kohs-mark')).toHaveCount(2);
+  await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(1);
+  await button(page,'Подсказка').click();
+  await expect(page.locator('.kohs-mark .kohs-cube')).toHaveCount(1);
+  await page.screenshot({path:SHOTS+'hint.png'});
+  await expect(page.locator('.prize-track [data-state=now]')).toHaveCount(0);
+  await solve(page);
+  await expect(page.getByRole('img',{name:'До видео собрано узоров: 0 из 5',exact:true})).toBeVisible();
+});
+
+test('an unfinished pattern survives a reload, a finished prize is given once',async({page})=>{
+  await start(page,'Знаток',2,{goal:1});
+  await page.locator('[data-pick="1"]').tap();await cell(page,3).tap();
+  await openGame(page);
+  await page.screenshot({path:SHOTS+'resume.png'});
+  await button(page,'Продолжить').click();
+  expect(await kinds(page)).toBe(',,,1,,,,,');
+  await solve(page);
+  await openGame(page);
+  await button(page,'Продолжить').click();
+  await expect(bell(page)).toBeVisible();
+  // The adult starts anew without the bell: the prize still waits.
+  await openGame(page);
+  await button(page,'Начать заново').click();
+  await button(page,'Играть').click();
+  await bell(page).click();
+  await expect(page.locator('.reward-modal__title')).toBeVisible();
+  await openGame(page);
+  await button(page,'Играть').click();
+  await expect(game(page)).toHaveAttribute('data-phase','playing');
+  await expect(page.getByRole('img',{name:'До видео собрано узоров: 0 из 1',exact:true})).toBeVisible();
+});
+
+test('five patterns open the next step at once; the level changes only behind the PIN',async({page})=>{
+  await start(page,'Начинающий',4,{goal:20});
+  for(let i=0;i<10;i++) {
+    await expect(game(page)).toHaveAttribute('data-step',i<5?'4':'5');
+    await solve(page);
+    await button(page,'Дальше').click();
+  }
+  await expect(game(page)).toHaveAttribute('data-step','5');
+  await expect(page.getByRole('img',{name:'До видео собрано узоров: 10 из 20',exact:true})).toBeVisible();
+  await openGame(page);
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  await page.screenshot({path:SHOTS+'child.png'});
+  await button(page,'Настройки').click();
+  await typePin(page,'1111');
+  await expect(page.getByText('Неверный PIN')).toBeVisible();
+  await typePin(page);
+  await expect(page.getByText('Освоено: пора на уровень «Любитель»')).toBeVisible();
+});
+
+test('every level fits tablets and phones with safe areas',async({page})=>{
+  for(const [level] of LEVELS) {
+    await start(page,level,1,{goal:20});
+    await page.evaluate(()=>{for(const [side,size] of [['top',44],['right',20],['bottom',24],['left',20]])document.documentElement.style.setProperty('--app-safe-'+side,size+'px');});
+    for(const size of [{width:1180,height:820},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:844,height:390}]) {
+      await page.setViewportSize(size);
+      const boxes=await page.evaluate(()=>['.fifteen-back','.kohs-sample','.kohs-board','.kohs-tray','.fifteen-hint','.prize-track'].map(name=>{
+        const {left,top,right,bottom}=document.querySelector(name).getBoundingClientRect();return {name,left,top,right,bottom};
+      }));
+      for(const box of boxes) {
+        const where=`${level} ${size.width} ${box.name}`;
+        expect(box.left,where).toBeGreaterThanOrEqual(19);
+        expect(box.top,where).toBeGreaterThanOrEqual(43);
+        expect(box.right,where).toBeLessThanOrEqual(size.width-19);
+        expect(box.bottom,where).toBeLessThanOrEqual(size.height-23);
+        for(const other of boxes)if(other!==box)
+          expect(box.left<other.right&&other.left<box.right&&box.top<other.bottom&&other.top<box.bottom,`${where}/${other.name}`).toBe(false);
+      }
+      expect((await cell(page,0).boundingBox()).width,`${level} ${size.width}`).toBeGreaterThanOrEqual(48);
+      if(level==='Мастер')await page.screenshot({path:`${SHOTS}master-${size.width}.png`});
+    }
+  }
+});
+
+test('the dialogs, the library tile and a ready pattern fit the screen',async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/tests/responsive/games.html');
+  await button(page,/^Узоры из кубиков/).scrollIntoViewIfNeeded();
+  await page.screenshot({path:SHOTS+'library.png'});
+  await button(page,/^Узоры из кубиков/).click();
+  const sizes=[{width:1180,height:820},{width:390,height:844},{width:844,height:390}];
+  for(const size of sizes) {
+    await page.setViewportSize(size);
+    const box=await button(page,'Настройки').boundingBox();
+    expect(box.y+box.height).toBeLessThanOrEqual(size.height);
+  }
+  await openSettings(page);
+  for(const size of sizes) {
+    await page.setViewportSize(size);
+    const box=await button(page,'Начать').boundingBox();
+    expect(box.y+box.height).toBeLessThanOrEqual(size.height);
+    expect(await page.locator('.fifteen-dialog-body').evaluate(body=>body.scrollWidth-body.clientWidth),`${size.width}`).toBeLessThanOrEqual(0);
+    await page.screenshot({path:`${SHOTS}settings-${size.width}.png`});
+  }
+  await page.setViewportSize(sizes[0]);
+  await choose(page,'Начинающий',2);
+  await button(page,'Начать').click();
+  for(let i=0;i<2;i++){await solve(page);await button(page,'Дальше').click();}
+  await solve(page);
+  await expect(page.getByText('Дом',{exact:true})).toBeVisible();
+  await page.screenshot({path:SHOTS+'ready.png'});
+});
