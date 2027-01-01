@@ -1,0 +1,114 @@
+/* Выезд: город сверху — газон, асфальт, дорожные знаки. Свет сверху слева, тени плоские. Решения — docs/games-exit.md. Окна — из fifteen.css. */
+@font-face { font-family: 'Dela Gothic One'; src: url('/fonts/dela/dela-cyrillic.woff2') format('woff2'); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Dela Gothic One'; src: url('/fonts/dela/dela-latin.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2013-2014, U+2018-201E; }
+@font-face { font-family: 'Dela Gothic One'; src: url('/fonts/dela/dela-latin-ext.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-017F; }
+.exit-game { --exit-ink: #17202b; --exit-road: #3a424e; --exit-kerb: #eeeade; --exit-sign: #ffd02e; --exit-font: 'Dela Gothic One', Nunito, sans-serif; --screen: 100vh; }
+@supports (height: 100dvh) { .exit-game { --screen: 100dvh; } }
+.games-home.exit-game { position: relative; background: #80c46f; color: var(--exit-ink); }
+.exit-picture { display: block; height: auto; }
+.exit-picture--start { width: min(220px, 30vh); }
+.exit-picture--resume { width: 128px; flex: none; }
+.exit-picture--card { width: 80px; }
+.games-tile .games-tile__art--exit { background: #80c46f; }
+.exit-preview svg { width: 150px; }
+
+.exit-tree { position: absolute; width: var(--tree); height: var(--tree); pointer-events: none; }
+.exit-tree--1 { --tree: max(36vmin, 190px); right: -12vmin; top: -14vmin; }
+.exit-tree--2 { --tree: max(44vmin, 220px); left: -15vmin; bottom: -17vmin; }
+.exit-tree--3 { --tree: 22vmin; left: 17vmin; bottom: -9vmin; }
+
+/* Кнопка — дорожный знак: чёрная линия с отступом от края. Жёлтый — только «дальше». */
+.exit-game .exit-sign, .exit-game .puzzle-start__play {
+  --plate: #fff;
+  min-height: 60px;
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 4px var(--plate), inset 0 0 0 7px var(--exit-ink), 4px 6px 0 #17202b38;
+  color: var(--exit-ink);
+  font-family: var(--exit-font);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+  -webkit-tap-highlight-color: transparent;
+}
+.exit-game .exit-sign:active, .exit-game .puzzle-start__play:active { transform: translate(2px, 3px); }
+.exit-game .exit-sign--go, .exit-game .puzzle-start .puzzle-start__play { --plate: var(--exit-sign); background: var(--plate); font-size: 22px; }
+.exit-game .puzzle-start h2, .exit-game .fifteen-dialog h2 { font-family: var(--exit-font); font-weight: 400; }
+
+.exit-content {
+  --safe-x: calc(var(--app-safe-left, 0px) + var(--app-safe-right, 0px));
+  --safe-y: calc(var(--app-safe-top, 0px) + var(--app-safe-bottom, 0px));
+  --cell: min(calc((100vw - 48px - var(--safe-x)) / (var(--n) + .45)), calc((var(--screen) - 298px - var(--safe-y)) / var(--n)), 150px);
+  position: relative;
+  height: 100%;
+  display: grid;
+  gap: 12px;
+  grid-template: "side" 88px "stage" minmax(0, 1fr) "tools" 124px / minmax(0, 1fr);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.exit-game .exit-back { position: absolute; z-index: 5; left: 0; top: 0; width: 56px; height: 56px; min-height: 0; padding: 14px; }
+.exit-back svg { display: block; width: 100%; height: 100%; stroke-width: 3.6; }
+.exit-side { grid-area: side; position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; }
+.exit-side .prize-track { padding: 10px 12px; border-radius: 12px; background: #fff; box-shadow: 4px 6px 0 #17202b30; }
+.exit-game .prize-track__cells i { border-color: transparent; border-radius: 4px; background: #d9dee2; }
+.exit-game .prize-track__cells i[data-state=now] { border-color: var(--exit-ink); }
+.exit-game .prize-track__cells i[data-state=done] { border-color: var(--exit-ink); background: var(--exit-sign); }
+
+.exit-stage { grid-area: stage; display: grid; place-items: center; min-width: 0; }
+.exit-board { position: relative; margin-right: calc(var(--cell) * .45); padding: 10px; border-radius: 14px; background: var(--exit-kerb); box-shadow: 8px 10px 0 #17202b2e; }
+.exit-lot {
+  position: relative;
+  width: calc(var(--cell) * var(--n));
+  height: calc(var(--cell) * var(--n));
+  border-radius: 5px;
+  background: var(--exit-road) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M0 0h11M0 0v11M100 0H89M100 0v11M0 100h11M0 100V89M100 100H89M100 100V89' stroke='%23fff' stroke-opacity='.5' stroke-width='5'/%3E%3C/svg%3E") 0 0 / var(--cell) var(--cell);
+}
+/* Дорога уходит за край экрана: по ней такси и уезжает. */
+.exit-road { position: absolute; left: 100%; top: calc(var(--cell) * var(--y)); width: 200vw; height: var(--cell); background: var(--exit-road); box-shadow: 0 -8px 0 var(--exit-kerb), 0 8px 0 var(--exit-kerb); }
+.exit-road::before { content: ""; position: absolute; left: calc(var(--cell) * 1.05); right: 0; top: calc(50% - 3px); height: 6px; background: repeating-linear-gradient(90deg, #fff 0 26px, transparent 26px 50px); }
+.exit-road svg { position: absolute; left: calc(var(--cell) * .02); top: calc(var(--cell) * .24); width: calc(var(--cell) * .42 + 8px); height: calc(var(--cell) * .52); color: var(--exit-sign); }
+.exit-road svg, .exit-arrow svg { fill: none; stroke: currentColor; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.exit-game .exit-car {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: calc(var(--cell) * var(--w));
+  height: calc(var(--cell) * var(--h));
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+  transform: translate(calc(var(--cell) * var(--x) + var(--dx, 0px)), calc(var(--cell) * var(--y) + var(--dy, 0px)));
+  transition: transform .2s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.exit-car svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: transform .12s; }
+.exit-game .exit-car[data-selected] { z-index: 3; }
+.exit-game .exit-car[data-drag] { z-index: 4; transition: none; }
+.exit-car[data-selected] svg, .exit-car[data-drag] svg { transform: translate(-2px, -4px); }
+.exit-game .exit-car[data-gone] { z-index: 5; transform: translate(calc(var(--cell) * (var(--n) + 9)), calc(var(--cell) * var(--y))); transition: transform 1.1s ease-in .05s; }
+.exit-car[data-hint]::after { content: ""; position: absolute; inset: 1%; border: 6px solid #fff; border-radius: 20px; animation: exit-pulse 1.2s ease-in-out infinite; }
+@keyframes exit-pulse { 50% { transform: scale(.93); } }
+.exit-place { position: absolute; z-index: 2; box-sizing: border-box; left: calc(var(--cell) * var(--x)); top: calc(var(--cell) * var(--y)); width: calc(var(--cell) * var(--w)); height: calc(var(--cell) * var(--h)); border: 5px dashed #fff; border-radius: 20px; background: #ffffff38; pointer-events: none; }
+.exit-game .exit-arrow { position: absolute; z-index: 6; left: calc(var(--cell) * var(--x)); top: calc(var(--cell) * var(--y)); width: var(--cell); height: var(--cell); padding: calc(var(--cell) * .17); border: 0; background: none; color: var(--exit-ink); -webkit-tap-highlight-color: transparent; }
+.exit-arrow svg { display: block; box-sizing: border-box; width: 100%; height: 100%; padding: 18%; border-radius: 50%; background: #fff; }
+.exit-tools { grid-area: tools; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+@media (min-aspect-ratio: 1/1) {
+  .exit-content {
+    --cell: min(calc((var(--screen) - 52px - var(--safe-y)) / var(--n)), calc((100vw - 430px - var(--safe-x)) / (var(--n) + .45)), 150px);
+    grid-template: "side stage tools" minmax(0, 1fr) / minmax(168px, 1fr) auto minmax(168px, 1fr);
+    gap: 16px;
+  }
+  .exit-tools { justify-content: flex-end; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) { .exit-side { padding-top: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  .exit-game .exit-car, .exit-game .exit-car[data-gone], .exit-car svg { transition: none; }
+  .exit-car[data-hint]::after { animation: none; }
+}

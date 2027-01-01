@@ -1,6 +1,7 @@
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation";
 import { FifteenPreview } from "./FifteenArt";
 import { KohsPreview } from "./KohsArt";
+import { ExitPreview } from "./ExitArt";
 import { ParkingPreview } from "./ParkingArt";
 import { useAppStore } from "@/core/store";
 import { endContinuePick, isContinuePick, saveContinueChoice } from "@/features/topics/topicUiPreviewModel";
@@ -75,6 +76,12 @@ export default function GamesHome() {
         <span className="games-tile__art games-tile__art--kohs"><KohsPreview /></span>
         <strong>{t("kohs.title")}</strong>
         <span>{t("kohs.description")}</span>
+        <span className="games-tile__play">{t("gamesPrize.play")} <span aria-hidden="true">→</span></span>
+      </button>
+      <button className="games-tile" onClick={() => chooseGame("exit")}>
+        <span className="games-tile__art games-tile__art--exit"><ExitPreview /></span>
+        <strong>{t("exit.title")}</strong>
+        <span>{t("exit.description")}</span>
         <span className="games-tile__play">{t("gamesPrize.play")} <span aria-hidden="true">→</span></span>
       </button>
     </div>

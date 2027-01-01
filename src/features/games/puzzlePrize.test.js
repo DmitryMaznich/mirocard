@@ -2,6 +2,7 @@ import {describe,expect,it} from 'vitest';
 import {RECOMMENDED_BOARDS,addPrizeCell,clearPrizeTrack,loadPrize,prizeTrack,savePrize,setPrizeGoal} from './puzzlePrize.js';
 import {FIFTEEN_STEPS} from './fifteenEngine.js';
 import {KOHS_LEVELS} from './kohsEngine.js';
+import {EXIT_LEVELS} from './exitEngine.js';
 import {PARKING_LEVELS} from './parkingEngine.js';
 
 const empty={countHinted:true,tracks:{}};
@@ -11,6 +12,7 @@ describe('puzzle prize',()=>{
     expect(Object.keys(RECOMMENDED_BOARDS.parking)).toEqual(Object.keys(PARKING_LEVELS));
     expect(Object.keys(RECOMMENDED_BOARDS.fifteen)).toEqual(Object.keys(FIFTEEN_STEPS));
     expect(Object.keys(RECOMMENDED_BOARDS.kohs)).toEqual(KOHS_LEVELS.map(level=>level.id));
+    expect(Object.keys(RECOMMENDED_BOARDS.exit)).toEqual(EXIT_LEVELS.map(level=>level.id));
   });
   it('fills the track of one level only and stops when it is full',()=>{
     let prize=setPrizeGoal(empty,'fifteen',1,2);
