@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Выезд</title>
+<style>
+:root{--ink:#36505b;--road:#7d8a91;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{color-scheme:light;margin:0;background:#fcf7ed;color:var(--ink);font:800 18px/1.3 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+svg{display:block;width:100%;height:100%}
+#game{position:relative;height:100vh;height:100dvh;overflow:hidden;padding:calc(12px + var(--st)) calc(14px + var(--sr)) calc(12px + var(--sb)) calc(14px + var(--sl));display:grid;gap:12px;grid-template:"side" 92px "stage" minmax(0,1fr) "tools" 124px/minmax(0,1fr);
+--cell:min(calc((100vw - 48px - var(--sl) - var(--sr))/(var(--n) + .8)),calc((100vh - 290px - var(--st) - var(--sb))/var(--n)),150px)}
+#back{position:absolute;z-index:3;left:calc(12px + var(--sl));top:calc(12px + var(--st));width:52px;height:52px;padding:13px;border:1.5px solid #ddcdb7;border-radius:16px;background:#fffaf1}
+.side{grid-area:side;display:flex;align-items:center;justify-content:center}
+.track{--c:clamp(14px,2.3vmin,20px);display:inline-flex;align-items:center;gap:8px}
+.track>span{display:grid;grid-template-columns:repeat(var(--row),var(--c));gap:4px}
+.track b{width:var(--c);height:var(--c);border:2px solid #cdb795;border-radius:30%;background:#fffdf8}
+.track b.now{border-color:var(--ink)}.track b.on{background:#d99a4a;border-color:#a86f29}
+.track b.new{animation:pop .45s ease-out}@keyframes pop{from{transform:scale(.2)}65%{transform:scale(1.25)}}
+.tv{width:40px;height:auto;flex:none}
+.stage{grid-area:stage;display:grid;place-items:center}
+#board{position:relative;padding:10px;margin-right:calc(var(--cell)*.8);border-radius:16px;background:#d9cdb8;box-shadow:0 6px 18px #6b451d2e}
+#lot{position:relative;width:calc(var(--cell)*var(--n));height:calc(var(--cell)*var(--n));border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--cell) - 2px),#ffffff38 calc(var(--cell) - 2px) var(--cell)),repeating-linear-gradient(transparent 0 calc(var(--cell) - 2px),#ffffff38 calc(var(--cell) - 2px) var(--cell)),var(--road)}
+#exit{position:absolute;left:100%;top:calc(var(--cell)*var(--row));width:calc(var(--cell)*.8 + 10px);height:var(--cell);background:var(--road);border-radius:0 12px 12px 0;padding:calc(var(--cell)*.26) calc(var(--cell)*.1)}
+.car{position:absolute;z-index:1;left:0;top:0;padding:calc(var(--cell)*.05);border:0;background:none;touch-action:none;width:calc(var(--cell)*var(--w));height:calc(var(--cell)*var(--h));transform:translate(calc(var(--cell)*var(--x) + var(--dx,0px)),calc(var(--cell)*var(--y) + var(--dy,0px)));transition:transform .2s ease-out}
+.car svg{filter:drop-shadow(0 3px 2px #1f2a3060);pointer-events:none}
+.car.drag{transition:none;z-index:4}.car.sel{z-index:3}.car.sel svg{filter:drop-shadow(0 7px 5px #1f2a3090)}
+.car.out{transition:transform 1.1s ease-in;z-index:5}
+.car.hint::after{content:"";position:absolute;inset:0;border:5px solid var(--ink);outline:3px solid #fff;border-radius:16px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.94)}}
+.no{animation:no .3s}@keyframes no{25%{margin-left:-5px}75%{margin-left:5px}}
+#ghost{position:absolute;z-index:2;border:4px dashed #fff;border-radius:16px;background:#ffffff40;pointer-events:none;left:calc(var(--cell)*var(--x));top:calc(var(--cell)*var(--y));width:calc(var(--cell)*var(--w));height:calc(var(--cell)*var(--h))}
+.arr{position:absolute;z-index:6;width:var(--cell);height:var(--cell);left:calc(var(--cell)*var(--x));top:calc(var(--cell)*var(--y));padding:calc(var(--cell)*.2);border:0;background:none}
+.arr svg{border-radius:50%;background:#fffdf8;box-shadow:0 2px 6px #1f2a3080;padding:18%}
+.tools{grid-area:tools;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.btn{min-height:56px;padding:8px 24px;border:1.5px solid #ddcdb7;border-radius:16px;background:#fffaf1}
+.main{border:0;background:#20324e;color:#fff;font-size:22px;padding:14px 34px}
+#bell{width:clamp(104px,17vmin,150px);padding:0;border:0;background:none}#bell:active{transform:translateY(4px)}
+#menu{position:fixed;inset:0;z-index:10;overflow:auto;background:#fcf7ed;padding:calc(24px + var(--st)) calc(18px + var(--sr)) calc(24px + var(--sb)) calc(18px + var(--sl));display:grid;place-items:center}
+#menu>div{width:min(100%,1060px)}h1{margin:0 0 4px;font-size:clamp(28px,5vmin,40px);line-height:1.1;font-weight:900}#menu p{margin:0 0 18px;font-size:17px;font-weight:700}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#cards button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 14px;border:2px solid #e0d3bf;border-radius:22px;background:#fffdf8;font-size:16px;font-weight:700;line-height:1.3}
+#cards button.last{border-color:var(--ink);background:#f7ead6}#cards i{display:block;width:min(150px,100%);aspect-ratio:1}
+#cards strong{font-size:24px;font-weight:900}#cards em{font-style:normal;font-weight:900;font-size:15px}#cards .track{--c:12px}
+#prize{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:16px;background:#36505bb0}#prize>div{width:min(100%,520px);padding:26px;border-radius:24px;background:#fffdf8;text-align:center}#prize .tv{width:180px;margin:0 auto 12px}#prize p{font-weight:700}
+.row{display:flex;justify-content:space-between;gap:12px}
+@media(min-aspect-ratio:1/1){#game{grid-template:"side stage tools" minmax(0,1fr)/minmax(168px,1fr) auto minmax(132px,1fr);gap:16px;--cell:min(calc((100vh - 46px - var(--st) - var(--sb))/var(--n)),calc((100vw - 396px - var(--sl) - var(--sr))/(var(--n) + .8)),150px)}}
+@media(max-width:820px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#cards{grid-template-columns:minmax(0,1fr);gap:10px}#cards button{display:grid;grid-template-columns:88px minmax(0,1fr);justify-items:start;gap:2px 14px;padding:12px;text-align:left}#cards i{grid-row:1/span 4;width:88px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<main id="game">
+ <button id="back" aria-label="К уровням"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button>
+ <section class="side"><div id="track"></div></section>
+ <section class="stage"><div id="board"><div id="lot"></div></div></section>
+ <section class="tools"><button class="btn" id="hint">Подсказка</button><button class="btn main" id="next" hidden>Дальше</button>
+ <button id="bell" aria-label="Позвонить в колокольчик" hidden><svg viewBox="0 0 120 88"><rect x="8" y="70" width="104" height="14" rx="7" fill="#33302e"/><path d="M16 70a44 44 0 0 1 88 0Z" fill="#dcae4e" stroke="#a0742a" stroke-width="4"/><path d="M30 60a31 31 0 0 1 20-24" fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round"/><rect x="54" y="13" width="12" height="14" fill="#a0742a"/><rect x="45" y="5" width="30" height="12" rx="6" fill="#dcae4e"/></svg></button></section>
+</main>
+<div id="menu"><div><h1>Выезд</h1><p>Освободи дорогу жёлтой машине: пусть выедет со стоянки. Остальные машины ездят только вперёд и назад.</p><div id="cards"></div></div></div>
+<div id="prize" hidden><div role="dialog" aria-label="Видео"><div id="screen"></div><h1>Видео!</h1><p>В приложении здесь откроется видео ребёнка. В прототипе его нет.</p><div class="row"><button class="btn" id="toMenu">К уровням</button><button class="btn main" id="again">Играть ещё</button></div></div></div>
+<script>
+{
+// Расклад: «ходов:машины», машина — 4 цифры: вдоль ряда (1) или столбца (0), длина, номер ряда/столбца, место. Первая — жёлтая. Сделаны generate-boards.mjs.
+const STEPS=[
+ {n:4,p:["2:1211 0230", "2:1210 0220", "2:1210 0231", "2:1211 0231", "2:1210 0221", "2:1210 0230"]},
+ {n:5,p:["3:1221 0241 0232", "3:1220 0242 0221", "3:1221 0242 0232", "3:1220 0221 0231", "3:1220 0221 0241", "3:1220 0241 0222", "3:1221 1311 1342 0232", "3:1221 1342 0231 1301", "3:1220 1242 0222 1311", "3:1222 1243 1213 0242", "3:1221 0231 1233 1202", "3:1220 1341 0222 1211"]},
+ {n:5,p:["4:1220 0242 0232 0221", "4:1221 0232 0242 1243 1213", "4:1221 1212 0232 1342 0241", "4:1220 0220 0222 1242 0241", "4:1221 0242 1242 0231 1302", "4:1221 0231 0242 1242 1203", "4:1220 1342 0232 0241 1202", "4:1221 1331 0241 1203 0231", "4:1220 0221 0242 1241 1201", "4:1220 0221 1242 0241 1202", "4:1220 1243 0232 0223 0230", "4:1220 1232 0221 1300 0231"]},
+ {n:5,p:["5:1220 0232 1342 0221 0240 0242", "5:1220 1300 1231 1241 0231 0221", "5:1220 0242 0222 1213 1243 0232", "5:1222 1203 0241 1233 1241 0220 1243", "6:1221 0220 0233 0241 1203 0231", "6:1222 0201 1203 0220 0241 0243", "6:1221 0232 0220 1213 1340 1243", "6:1222 0223 1201 0240 1243 0242", "6:1222 0241 0220 1203 1232 0243", "6:1220 0210 1212 1341 0241 0232 0222", "6:1220 0213 1243 0220 0241 0222 1203", "6:1220 0232 1202 0242 0210 0223 1243"]},
+ {n:5,p:["7:1220 0230 0222 1342 1201 1233 0200", "7:1221 0220 1243 1203 0232 1241 0202", "7:1220 1202 1342 0221 0213 0242 0200", "7:1221 0210 0241 1302 1232 0231 0243", "7:1221 0223 1202 0241 1243 0231 0210", "7:1220 1213 1240 1203 1242 0232 0242 0220", "7:1221 1312 0242 1342 0210 1230 1240 1302", "7:1220 1242 0221 1203 1232 0243 1201 0241", "7:1220 1311 1241 1202 0222 0233 0203 0241", "8:1221 1241 1203 0202 0220 0233 0241 0231", "8:1221 0223 0241 0210 0202 1233 1202 0231", "8:1220 0231 1202 0221 1243 0223 0242 0210"]},
+ {n:6,p:["10:1223 0322 0333 0214 0350 1254", "10:1223 1203 0350 1201 0233 0222 1340 1244 1234", "10:1222 0340 0201 1254 0223 1243 0352 1212 0212", "10:1222 0233 1244 0204 0351 1253 0341 1251 0202", "10:1220 1244 1202 0350 1254 0224 0340 0221 0231", "11:1220 1352 0320 1340 0351 1204 0241", "11:1222 0333 0341 0323 0211 0252 0204 1254", "11:1221 1311 0313 0352 1200 0341 0224 1232 1254", "11:1220 1301 1253 0200 0340 0233 0351 0231 1244", "11:1222 0224 0351 0204 0234 0341 0220 1244 0213 1303", "11:1220 0332 0250 1353 0204 1202 1230 0253 1212 0214", "12:1220 0210 0352 0241 0220 0243 1203 1353 0231 0222"]},
+ {n:6,p:["13:1220 0240 1201 0221 1340 0200 0352 0244", "13:1220 0351 1244 1230 1353 1332 0204 0221 1251", "13:1222 1343 1250 1201 0252 0341 0311 0224 0301", "13:1221 1343 1202 1200 0214 0240 1234 1353 0232 0350", "13:1220 1330 0232 0221 0224 0353 0200 1243 1202 0251", "14:1220 1353 1230 0340 0332 0214 0222", "14:1220 0232 1242 0321 0213 0252 1254 0342", "14:1220 0210 0231 1203 0303 0222 0220 0241 1243 0351", "14:1222 0343 0251 0230 1232 1230 0220 1204 0211 0253", "15:1220 1243 1352 0340 0214 0253 1300 0330", "15:1222 0310 1240 0341 1230 1251 0353 1204 0230 0223 0251"]},
+ {n:6,p:["16:1220 1330 1244 0204 0331 0224 0351 0341 0221", "16:1220 0221 0342 0230 1300 1242 0240 1230 0204", "16:1221 0241 0244 1350 0231 0333 0220 1203 0302", "16:1220 1241 0342 0221 0204 1300 0332 1203 0252", "16:1221 0253 0213 1243 1204 0242 0251 1252 0330", "16:1220 0323 0233 0221 0210 1202 0231 0200 0252 0250", "16:1220 1300 0250 0342 1242 0232 0204 1203 1254 0221", "16:1222 0234 1244 1200 0311 0340 0250 1212 1350 1202", "16:1220 0251 1340 0254 0230 1204 1234 0320 1231 1251", "16:1220 0350 0234 1203 1350 1213 0242 0320 1244 0232", "16:1222 1301 0252 1343 1232 0340 0250 0203 0224 1254", "16:1220 1300 0230 1342 0250 0204 0352 0222 1211 1254"]},
+ {n:6,p:["18:1221 1330 0232 0352 1253 1204 0224 0230 1243", "18:1222 1243 0251 1210 0212 0302 0242 1241 0220 0253 1204", "18:1221 0223 0341 0302 1310 1353 1302 1243 0250 0214 0253", "18:1220 0352 0210 0214 0242 1232 1204 1342 1254 0221 1202 1252", "18:1220 1243 0222 1302 1213 1250 0224 0254 1234 1210 0213 0232", "18:1222 1232 0341 1251 0234 1254 0210 0220 0212 1203 0253 0204", "19:1223 0322 1204 1233 1301 1350 0234 1244 0351", "19:1220 0230 1242 0210 1351 0320 0353 0251 0204 1204", "19:1221 0352 1243 0231 0210 1214 1331 1302 0242 0224", "19:1220 1213 0210 1204 0222 0244 0220 1341 0252 0254", "19:1222 1311 0234 1201 1203 0200 0341 1232 1244 0312 1251 0252", "21:1222 1202 0341 0310 1230 1244 0223 1352 1204 0251"]}];
+const LEVELS=[{t:'Начинающий',d:'Маленькая стоянка, от 2 до 4 ходов',from:0,to:2,goal:10,pic:0},{t:'Любитель',d:'Стоянка побольше, от 5 до 9 ходов',from:3,to:4,goal:5,pic:3},
+ {t:'Знаток',d:'Большая стоянка, от 10 до 15 ходов',from:5,to:6,goal:3,pic:5},{t:'Мастер',d:'Большая и тесная, 16 ходов и больше',from:7,to:8,goal:1,pic:8}];
+const ENOUGH=5,$=i=>document.getElementById(i);
+const parse=(text,n,flip)=>{const[m,c]=text.split(':');return{n,moves:+m,cars:c.split(' ').map(x=>{const[h,len,line,at]=[...x].map(Number);return flip?{h,len,line:h?n-1-line:line,at:h?at:n-len-at}:{h,len,line,at}})}};
+// Сначала все расклады ступени, потом они же, отражённые сверху вниз: ходов столько же.
+const QUEUE=STEPS.map(S=>{const all=S.p.map(x=>parse(x,S.n)),seen=new Set(all.map(x=>JSON.stringify(x)));return[...all,...S.p.map(x=>parse(x,S.n,true)).filter(x=>!seen.has(JSON.stringify(x)))]});
+const COLORS=['#f4bd18','#3f83c9','#4f9d86','#8a78c0','#d9805f','#6c8795','#5aa7c4','#a98a5b','#b56f96','#7da35a','#5c74a8','#c29a3c','#86919a'];
+const svg=(c,i)=>{const L=c.len*100,f=COLORS[i%COLORS.length],cab=c.len===3;
+ const wheels=(cab?[38,150,238]:[42,146]).map(x=>`<rect x="${x-17}" y="5" width="34" height="90" rx="9" fill="#333c42"/>`).join('');
+ const body=cab?`<rect x="5" y="11" width="196" height="78" rx="12" fill="#f3ead9"/><rect x="5" y="11" width="196" height="78" rx="12" fill="none" stroke="${f}" stroke-width="9"/><path d="M52 18v64M103 18v64M154 18v64" stroke="${f}" stroke-opacity=".35" stroke-width="5"/><path d="M208 12h50c24 0 36 12 36 38s-12 38-36 38h-50z" fill="${f}"/><path d="M240 22c14 6 14 50 0 56l20-6c8-10 8-34 0-44z" fill="#4b6b7e"/><path d="M214 22h20" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>`
+ :`<path d="M36 11h118c28 0 41 13 41 39s-13 39-41 39H36C15 89 6 76 6 50s9-39 30-39z" fill="${f}"/><path d="M130 21c17 7 17 51 0 58l25-8c9-12 9-30 0-42zM47 23c-9 8-9 46 0 54l-17-7c-6-10-6-30 0-40z" fill="#4b6b7e"/><path d="M62 17h56l8 8H56zM62 83h56l8-8H56z" fill="#4b6b7e"/><path d="M66 36h42" stroke="#fff" stroke-opacity=".55" stroke-width="8" stroke-linecap="round"/><path d="M172 27h8" stroke="#fff" stroke-opacity=".6" stroke-width="6" stroke-linecap="round"/>`;
+ const lamps=`<ellipse cx="${L-15}" cy="25" rx="6" ry="9" fill="#fff6d5"/><ellipse cx="${L-15}" cy="75" rx="6" ry="9" fill="#fff6d5"/>`;
+ const star=i===0?'<path d="m90 37 4.500 9 10 1.500-7.200 7 1.700 10-9-4.700-9 4.700 1.700-10-7.200-7 10-1.500z" fill="#fff"/>':'';
+ return `<svg viewBox="0 0 ${c.h?L+' 100':'100 '+L}"><g${c.h?'':` transform="translate(0 ${L}) rotate(-90)"`}>${wheels}${body}${lamps}${star}</g></svg>`};
+const ARROW=r=>`<svg viewBox="0 0 24 24" fill="none" stroke="#36505b" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${r}deg)"><path d="M4 12h15M13 5l7 7-7 7"/></svg>`;
+const mini=b=>{const u=100/b.n,row=b.cars[0].line;return `<svg viewBox="-4 -4 124 108"><rect x="-4" y="-4" width="108" height="108" rx="8" fill="#d9cdb8"/><rect width="100" height="100" rx="3" fill="#7d8a91"/><rect x="98" y="${row*u}" width="20" height="${u}" rx="3" fill="#7d8a91"/>${b.cars.map((c,i)=>`<svg x="${(c.h?c.at:c.line)*u+1}" y="${(c.h?c.line:c.at)*u+1}" width="${(c.h?c.len:1)*u-2}" height="${(c.h?1:c.len)*u-2}" ${svg(c,i).slice(5)}`).join('')}</svg>`};
+// Правила
+const gridOf=(cars,pos,n)=>{const g=Array(n*n).fill(-1);cars.forEach((c,i)=>{for(let k=0;k<c.len;k++)g[c.h?c.line*n+pos[i]+k:(pos[i]+k)*n+c.line]=i});return g};
+const range=(cars,pos,n,i,g=gridOf(cars,pos,n))=>{const c=cars[i],free=p=>p>=0&&p<n&&g[c.h?c.line*n+p:p*n+c.line]<0;let a=pos[i],b=a;while(free(a-1))a--;while(free(b+c.len))b++;return[a,b]};
+// Кратчайший путь от текущего расклада: первый ход — подсказка.
+const solve=(cars,pos,n)=>{const end=n-cars[0].len,seen=new Map([[pos.join(),null]]),q=[pos];
+ for(let i=0;i<q.length;i++){const p=q[i];if(p[0]===end){let k=p.join(),first=null,len=0;for(let s=seen.get(k);s;s=seen.get(s.from)){first=s.move;len++}return{len,first}}
+  const g=gridOf(cars,p,n),from=p.join();cars.forEach((c,j)=>{const[a,b]=range(cars,p,n,j,g);for(let x=a;x<=b;x++)if(x!==p[j]){const t=[...p];t[j]=x;const k=t.join();if(!seen.has(k)){seen.set(k,{from,move:[j,x]});q.push(t)}}})}
+ return null};
+const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage.getItem(k))}}catch{return d}},save=()=>{try{localStorage.setItem('exit',JSON.stringify(P))}catch{}};
+const P=load('exit',{last:-1,at:{},solved:{},next:{},done:{}});
+const now=v=>P.at[v]??LEVELS[v].from;
+const TV=full=>`<svg class="tv" viewBox="0 0 48 40"><rect x="2" y="2" width="44" height="31" rx="6" fill="${full?'#ffd766':'#8d979c'}" stroke="#36505b" stroke-width="3"/><path d="M15 38h18" stroke="#36505b" stroke-width="3" stroke-linecap="round"/><path d="M19.500 10.500v14l12-7z" fill="${full?'#36505b':'#dfe3e4'}"/></svg>`;
+const road=(v,fresh)=>{const on=P.done[v]||0,all=LEVELS[v].goal;return `<div class="track" role="img" aria-label="До видео: ${on} из ${all}" style="--row:${Math.min(5,all)}"><span>${Array.from({length:all},(_,j)=>`<b class="${j<on?'on':j===on?'now':''}${fresh&&j===on-1?' new':''}"></b>`).join('')}</span>${TV(on>=all)}</div>`};
+let V=0,step=0,B=null,pos=[],phase='play',sel=-1,hint=0,tip=null,shown=false,drag=null,moves=0,timer=0;
+function start(v){V=v;P.last=v;step=now(v);const full=(P.done[v]||0)>=LEVELS[v].goal;if(full)P.done[v]=0;const q=QUEUE[step];B=q[(P.next[step]||0)%q.length];pos=B.cars.map(c=>c.at);phase='play';sel=-1;hint=0;tip=null;shown=false;moves=0;clearTimeout(timer);save();
+ $('menu').hidden=true;$('prize').hidden=true;$('game').style.setProperty('--n',B.n);
+ $('lot').innerHTML=`<div id="exit" style="--row:${B.cars[0].line}"><svg viewBox="0 0 60 50" fill="none" stroke="#ffe08a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M6 25h46M34 7l18 18-18 18"/></svg></div>`+B.cars.map((c,i)=>`<button class="car" data-i="${i}" style="--w:${c.h?c.len:1};--h:${c.h?1:c.len}" aria-label="${i?c.len===3?'Грузовик':'Машина':'Жёлтая машина'}">${svg(c,i)}</button>`).join('');
+ draw();$('track').innerHTML=road(v)}
+const car=i=>$('lot').querySelector(`[data-i="${i}"]`);
+const place=(el,c,at)=>{el.style.setProperty('--x',c.h?at:c.line);el.style.setProperty('--y',c.h?c.line:at)};
+function draw(){B.cars.forEach((c,i)=>{const el=car(i);place(el,c,pos[i]);el.classList.toggle('sel',i===sel);el.classList.toggle('hint',!!tip&&tip[0]===i)});
+ document.querySelectorAll('.arr,#ghost').forEach(e=>e.remove());
+ if(phase==='play'&&sel>=0){const c=B.cars[sel],[a,b]=range(B.cars,pos,B.n,sel);for(const d of[-1,1])if(d<0?a<pos[sel]:b>pos[sel]){const el=document.createElement('button');el.className='arr';el.dataset.d=d;el.setAttribute('aria-label',c.h?d<0?'Влево':'Вправо':d<0?'Вверх':'Вниз');el.innerHTML=ARROW(c.h?d<0?180:0:d<0?-90:90);place(el,c,d<0?pos[sel]-1:pos[sel]+c.len);$('lot').append(el)}}
+ if(tip&&hint>1){const c=B.cars[tip[0]],g=document.createElement('div');g.id='ghost';g.style.cssText=`--w:${c.h?c.len:1};--h:${c.h?1:c.len}`;place(g,c,tip[1]);$('lot').append(g)}
+ const full=(P.done[V]||0)>=LEVELS[V].goal;$('hint').hidden=phase!=='play';$('next').hidden=phase!=='ready'||full;$('bell').hidden=phase!=='ready'||!full;
+ Object.assign($('game').dataset,{phase,step:step+1,moves})}
+function go(i,at){if(at===pos[i]){draw();return}pos[i]=at;moves++;hint=0;tip=null;
+ if(i===0&&at===B.n-2){phase='out';sel=-1;P.next[step]=(P.next[step]||0)+1;P.done[V]=(P.done[V]||0)+1;
+  if(!shown){P.solved[step]=(P.solved[step]||0)+1;if(P.solved[step]>=ENOUGH&&step<LEVELS[V].to)P.at[V]=step+1}save();draw();
+  timer=setTimeout(()=>{const el=car(0);el.classList.add('out');place(el,B.cars[0],B.n+9);timer=setTimeout(()=>{phase='ready';draw();$('track').innerHTML=road(V,true)},900)},230);return}
+ draw()}
+$('lot').addEventListener('pointerdown',e=>{const el=e.target.closest('.car');if(!el||phase!=='play'||drag||e.button)return;const i=+el.dataset.i,cell=$('lot').clientWidth/B.n,[a,b]=range(B.cars,pos,B.n,i);drag={id:e.pointerId,el,i,x:e.clientX,y:e.clientY,cell,a,b,d:0,on:false};el.setPointerCapture(e.pointerId)});
+$('lot').addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;const c=B.cars[d.i],raw=c.h?e.clientX-d.x:e.clientY-d.y;if(!d.on){if(Math.abs(raw)<8)return;d.on=true;sel=-1;hint=0;tip=null;draw();d.el.classList.add('drag')}
+ d.d=Math.max((d.a-pos[d.i])*d.cell,Math.min((d.b-pos[d.i])*d.cell,raw));d.el.style.setProperty(c.h?'--dx':'--dy',d.d+'px')});
+const end=(e,ok)=>{const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;d.el.classList.remove('drag');d.el.style.removeProperty('--dx');d.el.style.removeProperty('--dy');
+ if(!ok)return;if(d.on){go(d.i,pos[d.i]+Math.round(d.d/d.cell));return}tap(d.i)};
+function tap(i){if(range(B.cars,pos,B.n,i).every(x=>x===pos[i])){const el=car(i);el.classList.remove('no');void el.offsetWidth;el.classList.add('no');sel=-1}else sel=sel===i?-1:i;draw()}
+$('lot').addEventListener('pointerup',e=>end(e,true));$('lot').addEventListener('pointercancel',e=>end(e,false));
+$('lot').addEventListener('click',e=>{const a=e.target.closest('.arr');if(a){go(sel,pos[sel]+ +a.dataset.d);return}const c=e.target.closest('.car');if(c&&!e.detail&&phase==='play')tap(+c.dataset.i)});
+$('hint').onclick=()=>{sel=-1;tip??=solve(B.cars,pos,B.n).first;hint=Math.min(2,hint+1);if(hint>1)shown=true;draw()};
+$('next').onclick=()=>start(V);$('bell').onclick=()=>{P.done[V]=0;save();$('screen').innerHTML=TV(true);$('prize').hidden=false};
+$('again').onclick=()=>start(V);$('back').onclick=$('toMenu').onclick=menu;$('cards').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.v)};
+function menu(){clearTimeout(timer);$('prize').hidden=true;$('cards').innerHTML=LEVELS.map((L,v)=>`<button data-v="${v}" class="${v===P.last?'last':''}"><i>${mini(QUEUE[L.pic][2])}</i><strong>${L.t}</strong><span>${L.d}</span><em>${now(v)===L.to&&(P.solved[L.to]||0)>=ENOUGH?v<3?`Освоено: пора на уровень «${LEVELS[v+1].t}»`:'Освоено':''}</em>${P.done[v]?road(v):''}</button>`).join('');$('menu').hidden=false}
+window.__exit={QUEUE,solve,state:()=>({pos,cars:B.cars,n:B.n})};
+menu();
+}
+</script></body></html>
