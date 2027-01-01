@@ -38,3 +38,18 @@ textarea { min-height: 48px; resize: vertical; display: block; }
 .ok { min-height: 48px; padding: 0 24px; border-radius: 10px; border: 2px solid var(--ok); background: #fff; color: var(--ok); font-weight: 600; }
 .ok[aria-pressed=true] { background: var(--ok); color: #fff; }
 .mark { color: var(--fix); font-weight: 600; }
+.sounds { margin: 14px 0; }
+.sounds-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sounds small { color: var(--muted); font-size: 14px; }
+.sounds ul { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.sounds li { display: flex; align-items: stretch; }
+.sounds li + li { border-top: 1px solid var(--line); }
+.play, .play-all { display: flex; align-items: center; gap: 12px; min-height: 48px; border: 0; background: none; text-align: left; }
+.play { flex: 1; padding: 8px 12px; }
+.play-all { padding: 0 16px; border-radius: 10px; background: var(--main); color: #fff; font-weight: 600; white-space: nowrap; }
+.play i, .play-all i { flex: none; width: 13px; height: 16px; background: var(--main); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.play-all i { background: #fff; }
+.play.playing { background: #e6e9fb; font-weight: 600; }
+.bad-sound { flex: none; max-width: 40%; padding: 6px 12px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); font-size: 14px; line-height: 1.25; }
+.bad-sound[aria-pressed=true] { background: #fff3e0; color: var(--fix); font-weight: 600; }
+.play:focus-visible, .bad-sound:focus-visible { outline-offset: -3px; }

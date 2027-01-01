@@ -7,6 +7,7 @@ const urlOf = (code) => `${location.origin}/review.html#${code}`;
 function fixRow(f) {
   const edits = Object.entries(f.fields).map(([k, v]) => `<s>${esc(f.shown[k])}</s> → <strong>${esc(v)}</strong>`);
   if (f.wrongPictures.length) edits.push(`не подходят картинки: ${esc(f.wrongPictures.join(", "))}`);
+  if (f.badSounds.length) edits.push(`перезаписать: ${esc(f.badSounds.join(" / "))}`);
   if (f.comment) edits.push(`«${esc(f.comment)}»`);
   return `<tr><td>${esc(f.source.label)}</td><td>${edits.join("<br>")}</td></tr>`;
 }

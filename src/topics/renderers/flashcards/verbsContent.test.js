@@ -22,6 +22,13 @@ describe.each(["sl", "uk", "en"])("verbs in %s", (language) => {
       expect(cards.length - (verb.excludePictures?.length ?? 0)).toBeGreaterThanOrEqual(4);
     }
   });
+  it("has a recording of the current text for every verb", () => {
+    const items = verbsReview(deck, content).filter((i) => i.pictures.length);
+    for (const item of items) expect(item.sounds?.map((s) => s.key)).toEqual(["word", ...(item.fields.command ? ["command"] : []), "either", "question", "yes", "no"]);
+    const files = items.flatMap((i) => i.sounds.flatMap((s) => s.files)).map((f) => f.split("?")[0]);
+    expect(files.length).toBe(286);
+    expect(files.filter((f) => !existsSync(`public/review/verbs_v2/${language}/${f}`))).toEqual([]);
+  });
   it("has the proofreading data built from it", () => {
     expect(json(`backend/generated/reviews/verbs_v2.${language}.json`).items).toEqual(verbsReview(deck, content));
   });

@@ -39,12 +39,19 @@ function pack(topic, language) {
 }
 
 const linkOf = (db, code) => db.prepare("SELECT * FROM translation_review_links WHERE code=? AND revoked_at IS NULL").get(code) ?? fail(404, "Link not found");
-// Only answers to the text as it stands now.
+// Only answers to the text as it stands now. When the recordings are new, «Correct» and the marks on the old
+// recordings no longer count, but a corrected text, picture or comment does.
 function currentAnswers(db, link) {
-  const revs = new Map(pack(link.topic, link.language).items.map((i) => [i.id, i.rev]));
+  const items = new Map(pack(link.topic, link.language).items.map((i) => [i.id, i]));
   return db.prepare("SELECT * FROM translation_review_answers WHERE code=?").all(link.code)
-    .filter((a) => revs.get(a.item_id) === a.rev)
-    .map((a) => ({ id: a.item_id, verdict: a.verdict, ...JSON.parse(a.data_json), at: a.updated_at }));
+    .filter((a) => items.get(a.item_id)?.rev === a.rev)
+    .map((a) => {
+      const { soundRev, ...data } = JSON.parse(a.data_json);
+      const heard = soundRev === items.get(a.item_id).soundRev;
+      return { id: a.item_id, verdict: a.verdict, heard, ...data, badSounds: heard ? data.badSounds ?? [] : [], at: a.updated_at };
+    })
+    .filter((a) => a.heard || (a.verdict === "fix" && (Object.keys(a.fields).length || a.wrongPictures.length || a.comment)))
+    .map(({ heard: _heard, ...a }) => a);
 }
 
 export function readReview(db, code) {
@@ -57,7 +64,7 @@ const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, 
 export function saveAnswer(db, code, itemId, body) {
   const link = linkOf(db, code);
   const item = pack(link.topic, link.language).items.find((i) => i.id === itemId) ?? fail(404, "Item not found");
-  if (body?.rev !== item.rev) fail(409, "The text has changed");
+  if (body?.rev !== item.rev || body.soundRev !== item.soundRev) fail(409, "The text has changed");
   if (body.verdict === null) {
     db.prepare("DELETE FROM translation_review_answers WHERE code=? AND item_id=?").run(code, itemId);
     return { ok: true };
@@ -68,6 +75,8 @@ export function saveAnswer(db, code, itemId, body) {
   const data = {
     fields,
     wrongPictures: Array.isArray(body.wrongPictures) ? [...new Set(body.wrongPictures)].filter((p) => pictures.has(p)) : [],
+    badSounds: Array.isArray(body.badSounds) ? (item.sounds ?? []).map((s) => s.key).filter((k) => body.badSounds.includes(k)) : [],
+    soundRev: item.soundRev,
     comment: text(body.comment, 1000),
   };
   db.prepare(`INSERT INTO translation_review_answers (code,item_id,rev,verdict,data_json,updated_at) VALUES (?,?,?,?,?,?)
@@ -97,7 +106,7 @@ export function listReviews(db) {
         return {
           code: l.code, title: title.ru, language: l.language, person: l.person, createdAt: l.created_at,
           total: items.length, done: answers.length,
-          fixes: answers.filter((a) => a.verdict === "fix").map((a) => ({ ...a, source: byId.get(a.id).source, shown: byId.get(a.id).fields })),
+          fixes: answers.filter((a) => a.verdict === "fix").map((a) => ({ ...a, source: byId.get(a.id).source, shown: byId.get(a.id).fields, badSounds: a.badSounds.map((k) => byId.get(a.id).sounds.find((s) => s.key === k).text) })),
         };
       }),
   };

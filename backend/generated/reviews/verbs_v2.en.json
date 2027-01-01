@@ -54,7 +54,53 @@
     }
    ],
    "note": "All verbs are in the -ing form without he/she, so that one word fits every picture. Does this sound natural to you for a small child?",
-   "rev": "e151f1bf1b"
+   "rev": "e151f1bf1b",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "eating",
+     "files": [
+      "eats.mp3?v=0276b59b"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Eat!",
+     "files": [
+      "imp_eats.mp3?v=820d5068"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Eating or drinking?",
+     "files": [
+      "orh_eats.mp3?v=69d0cf7f",
+      "ort_drinks.mp3?v=16e7da45"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Eating?",
+     "files": [
+      "q_eats.mp3?v=e95652f8"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, eating!",
+     "files": [
+      "yes_eats.mp3?v=18fe1eb8"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not eating.",
+     "files": [
+      "no_eats.mp3?v=fceee60a"
+     ]
+    }
+   ],
+   "soundRev": "e1a6ca465a"
   },
   {
    "id": "drinks",
@@ -105,7 +151,53 @@
      "out": false
     }
    ],
-   "rev": "3f1dba0fb6"
+   "rev": "3f1dba0fb6",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "drinking",
+     "files": [
+      "drinks.mp3?v=e1301c13"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Drink!",
+     "files": [
+      "imp_drinks.mp3?v=b1053438"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Drinking or sleeping?",
+     "files": [
+      "orh_drinks.mp3?v=a464afcb",
+      "ort_sleeps.mp3?v=e8ae9492"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Drinking?",
+     "files": [
+      "q_drinks.mp3?v=a9d9cddb"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, drinking!",
+     "files": [
+      "yes_drinks.mp3?v=5a2dcf0c"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not drinking.",
+     "files": [
+      "no_drinks.mp3?v=fa86b448"
+     ]
+    }
+   ],
+   "soundRev": "451ad4b4b2"
   },
   {
    "id": "sleeps",
@@ -150,7 +242,46 @@
      "out": false
     }
    ],
-   "rev": "bfd1ccd498"
+   "rev": "bfd1ccd498",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "sleeping",
+     "files": [
+      "sleeps.mp3?v=4ceadf3e"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Sleeping or running?",
+     "files": [
+      "orh_sleeps.mp3?v=5db42730",
+      "ort_runs.mp3?v=13bc0e05"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Sleeping?",
+     "files": [
+      "q_sleeps.mp3?v=b951f784"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, sleeping!",
+     "files": [
+      "yes_sleeps.mp3?v=320f54a9"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not sleeping.",
+     "files": [
+      "no_sleeps.mp3?v=d63a3d53"
+     ]
+    }
+   ],
+   "soundRev": "7e1541bf7d"
   },
   {
    "id": "runs",
@@ -199,7 +330,46 @@
      "out": false
     }
    ],
-   "rev": "504caee72d"
+   "rev": "504caee72d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "running",
+     "files": [
+      "runs.mp3?v=7c280755"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Running or jumping?",
+     "files": [
+      "orh_runs.mp3?v=b4c45071",
+      "ort_jumps.mp3?v=c6fd5ce8"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Running?",
+     "files": [
+      "q_runs.mp3?v=fe4c44ff"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, running!",
+     "files": [
+      "yes_runs.mp3?v=141766ca"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not running.",
+     "files": [
+      "no_runs.mp3?v=1322b08f"
+     ]
+    }
+   ],
+   "soundRev": "42a5287e8b"
   },
   {
    "id": "jumps",
@@ -246,7 +416,53 @@
      "out": false
     }
    ],
-   "rev": "d19c4b1ae2"
+   "rev": "d19c4b1ae2",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "jumping",
+     "files": [
+      "jumps.mp3?v=fca7d2cc"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Jump!",
+     "files": [
+      "imp_jumps.mp3?v=29b9044a"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Jumping or drawing?",
+     "files": [
+      "orh_jumps.mp3?v=a228a0d8",
+      "ort_draws.mp3?v=57b06090"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Jumping?",
+     "files": [
+      "q_jumps.mp3?v=7394d370"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, jumping!",
+     "files": [
+      "yes_jumps.mp3?v=0e0c8aa4"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not jumping.",
+     "files": [
+      "no_jumps.mp3?v=d1e2a6f3"
+     ]
+    }
+   ],
+   "soundRev": "3e83b4b48a"
   },
   {
    "id": "draws",
@@ -294,7 +510,53 @@
     }
    ],
    "note": "The picture with an easel is left out: that is painting.",
-   "rev": "8da7fb8550"
+   "rev": "8da7fb8550",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "drawing",
+     "files": [
+      "draws.mp3?v=6fdb2351"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Draw!",
+     "files": [
+      "imp_draws.mp3?v=cd0b9a98"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Drawing or walking?",
+     "files": [
+      "orh_draws.mp3?v=42aeed11",
+      "ort_walks.mp3?v=abcb15eb"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Drawing?",
+     "files": [
+      "q_draws.mp3?v=2b675359"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, drawing!",
+     "files": [
+      "yes_draws.mp3?v=acd5d8f5"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not drawing.",
+     "files": [
+      "no_draws.mp3?v=5f9e4a5a"
+     ]
+    }
+   ],
+   "soundRev": "0a247f894f"
   },
   {
    "id": "walks",
@@ -345,7 +607,53 @@
      "out": false
     }
    ],
-   "rev": "ebcb0f5da0"
+   "rev": "ebcb0f5da0",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "walking",
+     "files": [
+      "walks.mp3?v=aa8c4dc2"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Walk!",
+     "files": [
+      "imp_walks.mp3?v=a818a3c2"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Walking or brushing teeth?",
+     "files": [
+      "orh_walks.mp3?v=e13fa2d0",
+      "ort_brushes_teeth.mp3?v=e5a4e8c3"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Walking?",
+     "files": [
+      "q_walks.mp3?v=4770ce92"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, walking!",
+     "files": [
+      "yes_walks.mp3?v=42bee1d9"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not walking.",
+     "files": [
+      "no_walks.mp3?v=6d39703a"
+     ]
+    }
+   ],
+   "soundRev": "3507b583b3"
   },
   {
    "id": "brushes_teeth",
@@ -388,7 +696,53 @@
      "out": false
     }
    ],
-   "rev": "0325722a6b"
+   "rev": "0325722a6b",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "brushing teeth",
+     "files": [
+      "brushes_teeth.mp3?v=3cf339e2"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Brush your teeth!",
+     "files": [
+      "imp_brushes_teeth.mp3?v=3ca8a6f9"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Brushing teeth or playing?",
+     "files": [
+      "orh_brushes_teeth.mp3?v=884eda7e",
+      "ort_plays.mp3?v=9b90ef27"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Brushing teeth?",
+     "files": [
+      "q_brushes_teeth.mp3?v=b1fb49ce"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, brushing teeth!",
+     "files": [
+      "yes_brushes_teeth.mp3?v=d4d03ff2"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not brushing teeth.",
+     "files": [
+      "no_brushes_teeth.mp3?v=14bc30f4"
+     ]
+    }
+   ],
+   "soundRev": "e3dcd538d7"
   },
   {
    "id": "plays",
@@ -441,7 +795,46 @@
      "out": false
     }
    ],
-   "rev": "0a8fd82614"
+   "rev": "0a8fd82614",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "playing",
+     "files": [
+      "plays.mp3?v=24485492"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Playing or reading?",
+     "files": [
+      "orh_plays.mp3?v=106b7134",
+      "ort_reads.mp3?v=c68d67cf"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Playing?",
+     "files": [
+      "q_plays.mp3?v=b439a332"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, playing!",
+     "files": [
+      "yes_plays.mp3?v=c2b7edb0"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not playing.",
+     "files": [
+      "no_plays.mp3?v=ec6787f4"
+     ]
+    }
+   ],
+   "soundRev": "e75aced460"
   },
   {
    "id": "reads",
@@ -488,7 +881,53 @@
      "out": false
     }
    ],
-   "rev": "f57a12e7ca"
+   "rev": "f57a12e7ca",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "reading",
+     "files": [
+      "reads.mp3?v=fa4a803a"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Read!",
+     "files": [
+      "imp_reads.mp3?v=01d77d60"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Reading or riding?",
+     "files": [
+      "orh_reads.mp3?v=d5e52672",
+      "ort_rides.mp3?v=9f8c5d93"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Reading?",
+     "files": [
+      "q_reads.mp3?v=1b68e822"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, reading!",
+     "files": [
+      "yes_reads.mp3?v=522f5da6"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not reading.",
+     "files": [
+      "no_reads.mp3?v=926d8169"
+     ]
+    }
+   ],
+   "soundRev": "e977dcd37d"
   },
   {
    "id": "rides",
@@ -538,7 +977,46 @@
     }
    ],
    "note": "The picture of a woman in a car is left out: that is driving.",
-   "rev": "6c97503173"
+   "rev": "6c97503173",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "riding",
+     "files": [
+      "rides.mp3?v=7ebc2f83"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Riding or crying?",
+     "files": [
+      "orh_rides.mp3?v=c5e18023",
+      "ort_cries.mp3?v=7ad5282d"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Riding?",
+     "files": [
+      "q_rides.mp3?v=ba2754f9"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, riding!",
+     "files": [
+      "yes_rides.mp3?v=6eaa93f9"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not riding.",
+     "files": [
+      "no_rides.mp3?v=11fcd8c0"
+     ]
+    }
+   ],
+   "soundRev": "7cf6d77082"
   },
   {
    "id": "cries",
@@ -579,7 +1057,46 @@
      "out": false
     }
    ],
-   "rev": "89109a9173"
+   "rev": "89109a9173",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "crying",
+     "files": [
+      "cries.mp3?v=3b5a7236"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Crying or laughing?",
+     "files": [
+      "orh_cries.mp3?v=952ede21",
+      "ort_laughs.mp3?v=b2c98f79"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Crying?",
+     "files": [
+      "q_cries.mp3?v=adcbbb41"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, crying!",
+     "files": [
+      "yes_cries.mp3?v=583d562c"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not crying.",
+     "files": [
+      "no_cries.mp3?v=4b330828"
+     ]
+    }
+   ],
+   "soundRev": "d18b3f2a08"
   },
   {
    "id": "laughs",
@@ -626,7 +1143,53 @@
      "out": false
     }
    ],
-   "rev": "048b05ffd5"
+   "rev": "048b05ffd5",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "laughing",
+     "files": [
+      "laughs.mp3?v=35f7630b"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Laugh!",
+     "files": [
+      "imp_laughs.mp3?v=576dd1c9"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Laughing or washing face?",
+     "files": [
+      "orh_laughs.mp3?v=83c47eda",
+      "ort_washes_face.mp3?v=5b3cc966"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Laughing?",
+     "files": [
+      "q_laughs.mp3?v=afe37f9e"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, laughing!",
+     "files": [
+      "yes_laughs.mp3?v=c49e66b7"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not laughing.",
+     "files": [
+      "no_laughs.mp3?v=25d2932f"
+     ]
+    }
+   ],
+   "soundRev": "86b47c5930"
   },
   {
    "id": "washes_face",
@@ -673,7 +1236,53 @@
      "out": false
     }
    ],
-   "rev": "cdc6de3f1a"
+   "rev": "cdc6de3f1a",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "washing face",
+     "files": [
+      "washes_face.mp3?v=d59e7e17"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Wash your face!",
+     "files": [
+      "imp_washes_face.mp3?v=11d15af9"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Washing face or swimming?",
+     "files": [
+      "orh_washes_face.mp3?v=3ce6ed3d",
+      "ort_swims.mp3?v=26e4c7b9"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Washing face?",
+     "files": [
+      "q_washes_face.mp3?v=427420a1"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, washing face!",
+     "files": [
+      "yes_washes_face.mp3?v=c2b4dcaf"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not washing face.",
+     "files": [
+      "no_washes_face.mp3?v=141dd04c"
+     ]
+    }
+   ],
+   "soundRev": "3c57cf4a20"
   },
   {
    "id": "swims",
@@ -714,7 +1323,46 @@
      "out": false
     }
    ],
-   "rev": "dcc5d42cb6"
+   "rev": "dcc5d42cb6",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "swimming",
+     "files": [
+      "swims.mp3?v=41926d1e"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Swimming or singing?",
+     "files": [
+      "orh_swims.mp3?v=96a60d1a",
+      "ort_sings.mp3?v=ddffe892"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Swimming?",
+     "files": [
+      "q_swims.mp3?v=02695b27"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, swimming!",
+     "files": [
+      "yes_swims.mp3?v=2aeb8ca5"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not swimming.",
+     "files": [
+      "no_swims.mp3?v=37c4cdf6"
+     ]
+    }
+   ],
+   "soundRev": "3dbfe8b7f2"
   },
   {
    "id": "sings",
@@ -761,7 +1409,53 @@
      "out": false
     }
    ],
-   "rev": "db1e1813fd"
+   "rev": "db1e1813fd",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "singing",
+     "files": [
+      "sings.mp3?v=41dc2dbb"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Sing!",
+     "files": [
+      "imp_sings.mp3?v=8311e4ab"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Singing or dancing?",
+     "files": [
+      "orh_sings.mp3?v=0737a953",
+      "ort_dances.mp3?v=a61ff007"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Singing?",
+     "files": [
+      "q_sings.mp3?v=965867dd"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, singing!",
+     "files": [
+      "yes_sings.mp3?v=33d19577"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not singing.",
+     "files": [
+      "no_sings.mp3?v=571275a8"
+     ]
+    }
+   ],
+   "soundRev": "36dcc25207"
   },
   {
    "id": "dances",
@@ -808,7 +1502,53 @@
      "out": false
     }
    ],
-   "rev": "12e571e7f0"
+   "rev": "12e571e7f0",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "dancing",
+     "files": [
+      "dances.mp3?v=9d05a62f"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Dance!",
+     "files": [
+      "imp_dances.mp3?v=b31d4fe6"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Dancing or cutting?",
+     "files": [
+      "orh_dances.mp3?v=997124e8",
+      "ort_cuts_knife.mp3?v=0162dc6b"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Dancing?",
+     "files": [
+      "q_dances.mp3?v=51b2c337"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, dancing!",
+     "files": [
+      "yes_dances.mp3?v=ba8a9b13"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not dancing.",
+     "files": [
+      "no_dances.mp3?v=c39462c4"
+     ]
+    }
+   ],
+   "soundRev": "b2d96145b1"
   },
   {
    "id": "cuts_knife",
@@ -857,7 +1597,46 @@
      "out": false
     }
    ],
-   "rev": "7a0869ad93"
+   "rev": "7a0869ad93",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "cutting",
+     "files": [
+      "cuts_knife.mp3?v=d980199c"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Cutting or watering?",
+     "files": [
+      "orh_cuts_knife.mp3?v=7a88f104",
+      "ort_waters_plants.mp3?v=e6d659ec"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Cutting?",
+     "files": [
+      "q_cuts_knife.mp3?v=9e1561a0"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, cutting!",
+     "files": [
+      "yes_cuts_knife.mp3?v=7c3de71c"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not cutting.",
+     "files": [
+      "no_cuts_knife.mp3?v=9e4f7c07"
+     ]
+    }
+   ],
+   "soundRev": "2a030e49d0"
   },
   {
    "id": "waters_plants",
@@ -906,7 +1685,46 @@
      "out": false
     }
    ],
-   "rev": "099503bba9"
+   "rev": "099503bba9",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "watering",
+     "files": [
+      "waters_plants.mp3?v=8ce3ee2f"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Watering or vacuuming?",
+     "files": [
+      "orh_waters_plants.mp3?v=62ce1f8f",
+      "ort_vacuums.mp3?v=ed565815"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Watering?",
+     "files": [
+      "q_waters_plants.mp3?v=7c33893c"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, watering!",
+     "files": [
+      "yes_waters_plants.mp3?v=3ea0b842"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not watering.",
+     "files": [
+      "no_waters_plants.mp3?v=e8e11592"
+     ]
+    }
+   ],
+   "soundRev": "d511ae75d3"
   },
   {
    "id": "vacuums",
@@ -940,7 +1758,46 @@
     }
    ],
    "note": "“Vacuuming” or “hoovering”? We use British English.",
-   "rev": "ddbb3c31b2"
+   "rev": "ddbb3c31b2",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "vacuuming",
+     "files": [
+      "vacuums.mp3?v=2465b43d"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Vacuuming or sitting?",
+     "files": [
+      "orh_vacuums.mp3?v=c9febffe",
+      "ort_sits.mp3?v=b7907317"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Vacuuming?",
+     "files": [
+      "q_vacuums.mp3?v=bd134bc8"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, vacuuming!",
+     "files": [
+      "yes_vacuums.mp3?v=70d7229b"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not vacuuming.",
+     "files": [
+      "no_vacuums.mp3?v=acdf75bc"
+     ]
+    }
+   ],
+   "soundRev": "49b5c9e428"
   },
   {
    "id": "sits",
@@ -983,7 +1840,53 @@
      "out": false
     }
    ],
-   "rev": "bbf0feae68"
+   "rev": "bbf0feae68",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "sitting",
+     "files": [
+      "sits.mp3?v=182aa2f9"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Sit down!",
+     "files": [
+      "imp_sits.mp3?v=1d07e24f"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Sitting or giving?",
+     "files": [
+      "orh_sits.mp3?v=d74ff1bc",
+      "ort_gives.mp3?v=68acc97d"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Sitting?",
+     "files": [
+      "q_sits.mp3?v=90302a0a"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, sitting!",
+     "files": [
+      "yes_sits.mp3?v=66b03b7c"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not sitting.",
+     "files": [
+      "no_sits.mp3?v=e0050491"
+     ]
+    }
+   ],
+   "soundRev": "a9e76733b8"
   },
   {
    "id": "gives",
@@ -1026,7 +1929,53 @@
      "out": false
     }
    ],
-   "rev": "c031604a35"
+   "rev": "c031604a35",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "giving",
+     "files": [
+      "gives.mp3?v=363c6283"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Give it to me!",
+     "files": [
+      "imp_gives.mp3?v=5a35546d"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Giving or opening?",
+     "files": [
+      "orh_gives.mp3?v=68bdcb56",
+      "ort_opens.mp3?v=e730d1c5"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Giving?",
+     "files": [
+      "q_gives.mp3?v=bf4295a5"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, giving!",
+     "files": [
+      "yes_gives.mp3?v=b992764f"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not giving.",
+     "files": [
+      "no_gives.mp3?v=f2dbdf3a"
+     ]
+    }
+   ],
+   "soundRev": "0e6571c800"
   },
   {
    "id": "opens",
@@ -1069,7 +2018,53 @@
      "out": false
     }
    ],
-   "rev": "b32eaf50b9"
+   "rev": "b32eaf50b9",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "opening",
+     "files": [
+      "opens.mp3?v=4b0ca37d"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Open it!",
+     "files": [
+      "imp_opens.mp3?v=a3896971"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Opening or washing hands?",
+     "files": [
+      "orh_opens.mp3?v=c674092e",
+      "ort_washes_hands.mp3?v=659ee658"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Opening?",
+     "files": [
+      "q_opens.mp3?v=60bae695"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, opening!",
+     "files": [
+      "yes_opens.mp3?v=7dbba732"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not opening.",
+     "files": [
+      "no_opens.mp3?v=e1be88c2"
+     ]
+    }
+   ],
+   "soundRev": "2d4fd7c18e"
   },
   {
    "id": "washes_hands",
@@ -1112,7 +2107,53 @@
      "out": false
     }
    ],
-   "rev": "c6e736b976"
+   "rev": "c6e736b976",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "washing hands",
+     "files": [
+      "washes_hands.mp3?v=f40a0391"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Wash your hands!",
+     "files": [
+      "imp_washes_hands.mp3?v=a3b4ab07"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Washing hands or throwing?",
+     "files": [
+      "orh_washes_hands.mp3?v=0586f850",
+      "ort_throws.mp3?v=74301482"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Washing hands?",
+     "files": [
+      "q_washes_hands.mp3?v=0b741a47"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, washing hands!",
+     "files": [
+      "yes_washes_hands.mp3?v=3b1017ba"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not washing hands.",
+     "files": [
+      "no_washes_hands.mp3?v=411dd173"
+     ]
+    }
+   ],
+   "soundRev": "3384627c7e"
   },
   {
    "id": "throws",
@@ -1153,7 +2194,46 @@
      "out": false
     }
    ],
-   "rev": "fda68c3fa6"
+   "rev": "fda68c3fa6",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "throwing",
+     "files": [
+      "throws.mp3?v=e21bb409"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Throwing or lying down?",
+     "files": [
+      "orh_throws.mp3?v=323882b4",
+      "ort_lies.mp3?v=d8d2d79f"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Throwing?",
+     "files": [
+      "q_throws.mp3?v=8332f477"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, throwing!",
+     "files": [
+      "yes_throws.mp3?v=870550e6"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not throwing.",
+     "files": [
+      "no_throws.mp3?v=0b7c7b7a"
+     ]
+    }
+   ],
+   "soundRev": "32a7f3f3eb"
   },
   {
    "id": "lies",
@@ -1194,7 +2274,46 @@
      "out": false
     }
    ],
-   "rev": "280b10d311"
+   "rev": "280b10d311",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "lying down",
+     "files": [
+      "lies.mp3?v=c874b7f9"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Lying down or getting dressed?",
+     "files": [
+      "orh_lies.mp3?v=bea30f00",
+      "ort_gets_dressed.mp3?v=9789dab7"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Lying down?",
+     "files": [
+      "q_lies.mp3?v=c1958c30"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, lying down!",
+     "files": [
+      "yes_lies.mp3?v=c2285603"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not lying down.",
+     "files": [
+      "no_lies.mp3?v=3a138972"
+     ]
+    }
+   ],
+   "soundRev": "945288f400"
   },
   {
    "id": "gets_dressed",
@@ -1235,7 +2354,46 @@
      "out": false
     }
    ],
-   "rev": "b3c72e391d"
+   "rev": "b3c72e391d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "getting dressed",
+     "files": [
+      "gets_dressed.mp3?v=43d14fc0"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Getting dressed or standing?",
+     "files": [
+      "orh_gets_dressed.mp3?v=67bf1a01",
+      "ort_stands.mp3?v=d2af4c81"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Getting dressed?",
+     "files": [
+      "q_gets_dressed.mp3?v=b9a055d1"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, getting dressed!",
+     "files": [
+      "yes_gets_dressed.mp3?v=f9578432"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not getting dressed.",
+     "files": [
+      "no_gets_dressed.mp3?v=3e8c7a01"
+     ]
+    }
+   ],
+   "soundRev": "c5325a69ab"
   },
   {
    "id": "stands",
@@ -1278,7 +2436,53 @@
      "out": false
     }
    ],
-   "rev": "6953c96fa3"
+   "rev": "6953c96fa3",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "standing",
+     "files": [
+      "stands.mp3?v=1d982270"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Stand up!",
+     "files": [
+      "imp_stands.mp3?v=b3d62740"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Standing or falling?",
+     "files": [
+      "orh_stands.mp3?v=a65ae872",
+      "ort_falls.mp3?v=8232d088"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Standing?",
+     "files": [
+      "q_stands.mp3?v=d34724a8"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, standing!",
+     "files": [
+      "yes_stands.mp3?v=fb304cac"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not standing.",
+     "files": [
+      "no_stands.mp3?v=5bebe8b1"
+     ]
+    }
+   ],
+   "soundRev": "a025f9fcf2"
   },
   {
    "id": "falls",
@@ -1319,7 +2523,46 @@
      "out": false
     }
    ],
-   "rev": "b117d570c6"
+   "rev": "b117d570c6",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "falling",
+     "files": [
+      "falls.mp3?v=3d9212bf"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Falling or closing?",
+     "files": [
+      "orh_falls.mp3?v=166f75cb",
+      "ort_closes.mp3?v=f5743701"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Falling?",
+     "files": [
+      "q_falls.mp3?v=82696a05"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, falling!",
+     "files": [
+      "yes_falls.mp3?v=251b99f1"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not falling.",
+     "files": [
+      "no_falls.mp3?v=c2c0fcae"
+     ]
+    }
+   ],
+   "soundRev": "9cc5c334fd"
   },
   {
    "id": "closes",
@@ -1363,7 +2606,53 @@
     }
    ],
    "note": "The girl covering her eyes is left out.",
-   "rev": "9859ed243d"
+   "rev": "9859ed243d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "closing",
+     "files": [
+      "closes.mp3?v=d3a1c008"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Close it!",
+     "files": [
+      "imp_closes.mp3?v=1bad2dba"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Closing or swinging?",
+     "files": [
+      "orh_closes.mp3?v=15b23dc2",
+      "ort_swings.mp3?v=2f54dcd5"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Closing?",
+     "files": [
+      "q_closes.mp3?v=bfcee4c1"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, closing!",
+     "files": [
+      "yes_closes.mp3?v=ce6fc376"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not closing.",
+     "files": [
+      "no_closes.mp3?v=3c1ce5a6"
+     ]
+    }
+   ],
+   "soundRev": "45c1ef8554"
   },
   {
    "id": "swings",
@@ -1404,7 +2693,46 @@
      "out": false
     }
    ],
-   "rev": "b935a364b5"
+   "rev": "b935a364b5",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "swinging",
+     "files": [
+      "swings.mp3?v=6bc4b8b2"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Swinging or blowing?",
+     "files": [
+      "orh_swings.mp3?v=aa176ca2",
+      "ort_blows.mp3?v=6102ae4e"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Swinging?",
+     "files": [
+      "q_swings.mp3?v=8fd83751"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, swinging!",
+     "files": [
+      "yes_swings.mp3?v=e4e99d63"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not swinging.",
+     "files": [
+      "no_swings.mp3?v=c7b2a914"
+     ]
+    }
+   ],
+   "soundRev": "4c88660a8c"
   },
   {
    "id": "blows",
@@ -1447,7 +2775,53 @@
      "out": false
     }
    ],
-   "rev": "fbf6e77d84"
+   "rev": "fbf6e77d84",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "blowing",
+     "files": [
+      "blows.mp3?v=b6a600ea"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Blow!",
+     "files": [
+      "imp_blows.mp3?v=083d2c8d"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Blowing or bathing?",
+     "files": [
+      "orh_blows.mp3?v=7d4c74c2",
+      "ort_bathes.mp3?v=3f61a452"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Blowing?",
+     "files": [
+      "q_blows.mp3?v=55cf90a0"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, blowing!",
+     "files": [
+      "yes_blows.mp3?v=17395cf6"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not blowing.",
+     "files": [
+      "no_blows.mp3?v=53c09a89"
+     ]
+    }
+   ],
+   "soundRev": "91db56e6d3"
   },
   {
    "id": "bathes",
@@ -1489,7 +2863,46 @@
     }
    ],
    "note": "Is “bathing” all right for a bath, a paddling pool and a bird, or would you say something else?",
-   "rev": "4204577962"
+   "rev": "4204577962",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "bathing",
+     "files": [
+      "bathes.mp3?v=d921b550"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Bathing or taking off?",
+     "files": [
+      "orh_bathes.mp3?v=35433c46",
+      "ort_takes_off.mp3?v=ec82e9d7"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Bathing?",
+     "files": [
+      "q_bathes.mp3?v=d15437cf"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, bathing!",
+     "files": [
+      "yes_bathes.mp3?v=9756deaf"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not bathing.",
+     "files": [
+      "no_bathes.mp3?v=415e0c74"
+     ]
+    }
+   ],
+   "soundRev": "dd4e2ebc9c"
   },
   {
    "id": "takes_off",
@@ -1531,7 +2944,46 @@
     }
    ],
    "note": "Every picture shows a hat. Is “taking off” all right without “hat”?",
-   "rev": "44d838015b"
+   "rev": "44d838015b",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "taking off",
+     "files": [
+      "takes_off.mp3?v=6fe1ba19"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Taking off or taking?",
+     "files": [
+      "orh_takes_off.mp3?v=12f0e5e5",
+      "ort_takes.mp3?v=f69cab3d"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Taking off?",
+     "files": [
+      "q_takes_off.mp3?v=5f5f20da"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, taking off!",
+     "files": [
+      "yes_takes_off.mp3?v=aa0597d2"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not taking off.",
+     "files": [
+      "no_takes_off.mp3?v=5592919e"
+     ]
+    }
+   ],
+   "soundRev": "d8f3f825f9"
   },
   {
    "id": "takes",
@@ -1574,7 +3026,53 @@
      "out": false
     }
    ],
-   "rev": "a31ce0d94a"
+   "rev": "a31ce0d94a",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "taking",
+     "files": [
+      "takes.mp3?v=e7ae05f3"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Take it!",
+     "files": [
+      "imp_takes.mp3?v=cf20ffec"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Taking or wiping?",
+     "files": [
+      "orh_takes.mp3?v=a25681e1",
+      "ort_wipes.mp3?v=95c6fec5"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Taking?",
+     "files": [
+      "q_takes.mp3?v=ea9091c1"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, taking!",
+     "files": [
+      "yes_takes.mp3?v=ead6598d"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not taking.",
+     "files": [
+      "no_takes.mp3?v=f236904b"
+     ]
+    }
+   ],
+   "soundRev": "676f3283b7"
   },
   {
    "id": "wipes",
@@ -1618,7 +3116,53 @@
     }
    ],
    "note": "In the first two pictures the hands are dried on a towel. Is “wiping” all right, or must it be “drying”?",
-   "rev": "f77d7a568e"
+   "rev": "f77d7a568e",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "wiping",
+     "files": [
+      "wipes.mp3?v=975d8a77"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Wipe your hands!",
+     "files": [
+      "imp_wipes.mp3?v=c458b4aa"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Wiping or clapping?",
+     "files": [
+      "orh_wipes.mp3?v=eb5b8ec0",
+      "ort_claps.mp3?v=8f49451d"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Wiping?",
+     "files": [
+      "q_wipes.mp3?v=de19ab1d"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, wiping!",
+     "files": [
+      "yes_wipes.mp3?v=116d8393"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not wiping.",
+     "files": [
+      "no_wipes.mp3?v=d61f0083"
+     ]
+    }
+   ],
+   "soundRev": "545339e780"
   },
   {
    "id": "claps",
@@ -1661,7 +3205,53 @@
      "out": false
     }
    ],
-   "rev": "8427044e55"
+   "rev": "8427044e55",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "clapping",
+     "files": [
+      "claps.mp3?v=7f6147df"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Clap!",
+     "files": [
+      "imp_claps.mp3?v=e755574b"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Clapping or tidying up?",
+     "files": [
+      "orh_claps.mp3?v=7cd57582",
+      "ort_tidies.mp3?v=3abc1a9e"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Clapping?",
+     "files": [
+      "q_claps.mp3?v=ba0387a6"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, clapping!",
+     "files": [
+      "yes_claps.mp3?v=7845ed1f"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not clapping.",
+     "files": [
+      "no_claps.mp3?v=469af92d"
+     ]
+    }
+   ],
+   "soundRev": "08f7423abd"
   },
   {
    "id": "tidies",
@@ -1702,7 +3292,46 @@
      "out": false
     }
    ],
-   "rev": "2555ba7b91"
+   "rev": "2555ba7b91",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "tidying up",
+     "files": [
+      "tidies.mp3?v=bdfdcdba"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Tidying up or building?",
+     "files": [
+      "orh_tidies.mp3?v=a5469d77",
+      "ort_builds.mp3?v=f3d7afe7"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Tidying up?",
+     "files": [
+      "q_tidies.mp3?v=531eb01e"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, tidying up!",
+     "files": [
+      "yes_tidies.mp3?v=0e938304"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not tidying up.",
+     "files": [
+      "no_tidies.mp3?v=ade5a504"
+     ]
+    }
+   ],
+   "soundRev": "dfb6c9ce2a"
   },
   {
    "id": "builds",
@@ -1743,7 +3372,46 @@
      "out": false
     }
    ],
-   "rev": "6bc35696a0"
+   "rev": "6bc35696a0",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "building",
+     "files": [
+      "builds.mp3?v=80188ce8"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Building or combing hair?",
+     "files": [
+      "orh_builds.mp3?v=43df57c2",
+      "ort_combs.mp3?v=c7e0ea81"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Building?",
+     "files": [
+      "q_builds.mp3?v=c01a2edc"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, building!",
+     "files": [
+      "yes_builds.mp3?v=57e6db62"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not building.",
+     "files": [
+      "no_builds.mp3?v=f4125ae4"
+     ]
+    }
+   ],
+   "soundRev": "319100aecf"
   },
   {
    "id": "combs",
@@ -1786,7 +3454,53 @@
      "out": false
     }
    ],
-   "rev": "7ba5cd5499"
+   "rev": "7ba5cd5499",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "combing hair",
+     "files": [
+      "combs.mp3?v=5ae12ea4"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Comb your hair!",
+     "files": [
+      "imp_combs.mp3?v=62e24c45"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Combing hair or catching?",
+     "files": [
+      "orh_combs.mp3?v=8c050735",
+      "ort_catches.mp3?v=0aa2fea5"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Combing hair?",
+     "files": [
+      "q_combs.mp3?v=6ea184d4"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, combing hair!",
+     "files": [
+      "yes_combs.mp3?v=1ac0b266"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not combing hair.",
+     "files": [
+      "no_combs.mp3?v=6bd2502a"
+     ]
+    }
+   ],
+   "soundRev": "6ca0b41400"
   },
   {
    "id": "catches",
@@ -1827,7 +3541,46 @@
      "out": false
     }
    ],
-   "rev": "d92144f1cf"
+   "rev": "d92144f1cf",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "catching",
+     "files": [
+      "catches.mp3?v=635f3854"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Catching or writing?",
+     "files": [
+      "orh_catches.mp3?v=22029ac0",
+      "ort_writes.mp3?v=c2cc80b9"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Catching?",
+     "files": [
+      "q_catches.mp3?v=9f82c079"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, catching!",
+     "files": [
+      "yes_catches.mp3?v=96e38e06"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not catching.",
+     "files": [
+      "no_catches.mp3?v=99fd5bf0"
+     ]
+    }
+   ],
+   "soundRev": "4ca67f8ff2"
   },
   {
    "id": "writes",
@@ -1869,7 +3622,46 @@
     }
    ],
    "note": "The pictures with Russian letters are left out.",
-   "rev": "17029b5d63"
+   "rev": "17029b5d63",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "writing",
+     "files": [
+      "writes.mp3?v=d4dcdcac"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Writing or crawling?",
+     "files": [
+      "orh_writes.mp3?v=dc5ba532",
+      "ort_crawls.mp3?v=d4139ae4"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Writing?",
+     "files": [
+      "q_writes.mp3?v=bbb00892"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, writing!",
+     "files": [
+      "yes_writes.mp3?v=ef4015af"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not writing.",
+     "files": [
+      "no_writes.mp3?v=b58a341a"
+     ]
+    }
+   ],
+   "soundRev": "5c2db54bb8"
   },
   {
    "id": "crawls",
@@ -1910,7 +3702,46 @@
      "out": false
     }
    ],
-   "rev": "d7d8c330d7"
+   "rev": "d7d8c330d7",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "crawling",
+     "files": [
+      "crawls.mp3?v=00fc3955"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Crawling or flying?",
+     "files": [
+      "orh_crawls.mp3?v=83eb5542",
+      "ort_flies.mp3?v=8e21a42d"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Crawling?",
+     "files": [
+      "q_crawls.mp3?v=c07a8ba6"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, crawling!",
+     "files": [
+      "yes_crawls.mp3?v=66cc5d48"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not crawling.",
+     "files": [
+      "no_crawls.mp3?v=6f7c3688"
+     ]
+    }
+   ],
+   "soundRev": "e340f1f30f"
   },
   {
    "id": "flies",
@@ -1951,7 +3782,46 @@
      "out": false
     }
    ],
-   "rev": "c17eaa0b31"
+   "rev": "c17eaa0b31",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "flying",
+     "files": [
+      "flies.mp3?v=e4fbd92d"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Flying or eating?",
+     "files": [
+      "orh_flies.mp3?v=54e44053",
+      "ort_eats.mp3?v=0a241ed1"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Flying?",
+     "files": [
+      "q_flies.mp3?v=9e642af6"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Yes, flying!",
+     "files": [
+      "yes_flies.mp3?v=d03d5ba0"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "No, not flying.",
+     "files": [
+      "no_flies.mp3?v=59dea0cd"
+     ]
+    }
+   ],
+   "soundRev": "2bb41a1deb"
   },
   {
    "id": "screen_yes",

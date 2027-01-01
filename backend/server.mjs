@@ -2243,7 +2243,7 @@ const STATIC_CONTENT_TYPES = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-function serveStaticFile(res, absPath, { headOnly = false } = {}) {
+function serveStaticFile(res, absPath, { headOnly = false, range } = {}) {
   const stat = statSync(absPath);
   const contentType = STATIC_CONTENT_TYPES[path.extname(absPath).toLowerCase()] || "application/octet-stream";
   // The app is built as a single index.html.  Letting a browser cache that
@@ -2257,16 +2257,30 @@ function serveStaticFile(res, absPath, { headOnly = false } = {}) {
   // published topic is visible as soon as the deployment switches over.
   const isDeckCatalog = fileName === "catalog.json" && path.dirname(absPath).endsWith(`${path.sep}decks`);
   if (fileName === "admin.html" || fileName === "review.html") {
-    res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
   }
+  const cacheControl = isAppShell || isDeckCatalog ? "no-store, no-cache, must-revalidate" : "public, max-age=86400";
+  // Safari plays sound only from a server that answers «bytes=0-1» with a part of the file.
+  const part = contentType.startsWith("audio/") && /^bytes=(\d+)-(\d*)$/.exec(range ?? "");
+  if (part && Number(part[1]) < stat.size) {
+    const start = Number(part[1]);
+    const end = Math.min(part[2] ? Number(part[2]) : Infinity, stat.size - 1);
+    if (end >= start) {
+      res.writeHead(206, { "Content-Type": contentType, "Content-Length": end - start + 1, "Content-Range": `bytes ${start}-${end}/${stat.size}`, "Accept-Ranges": "bytes", "Cache-Control": cacheControl });
+      if (headOnly) { res.end(); return; }
+      createReadStream(absPath, { start, end }).pipe(res);
+      return;
+    }
+  }
   res.writeHead(200, {
     "Content-Type": contentType,
     "Content-Length": stat.size,
-    "Cache-Control": isAppShell || isDeckCatalog ? "no-store, no-cache, must-revalidate" : "public, max-age=86400",
+    ...(contentType.startsWith("audio/") && { "Accept-Ranges": "bytes" }),
+    "Cache-Control": cacheControl,
   });
   if (headOnly) { res.end(); return; }
   createReadStream(absPath).pipe(res);
@@ -2336,7 +2350,7 @@ function trySpaFallback(req, res, pathname) {
 
   const candidate = path.join(DEPLOY_FRONTEND_DIR, relative);
   if (candidate.startsWith(DEPLOY_FRONTEND_DIR) && existsSync(candidate) && statSync(candidate).isFile()) {
-    serveStaticFile(res, candidate, { headOnly });
+    serveStaticFile(res, candidate, { headOnly, range: req.headers.range });
     return true;
   }
 

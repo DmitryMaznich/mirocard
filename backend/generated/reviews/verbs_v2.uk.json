@@ -53,7 +53,53 @@
      "out": false
     }
    ],
-   "rev": "ca590bd4d1"
+   "rev": "ca590bd4d1",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "їсть",
+     "files": [
+      "eats.mp3?v=83570f06"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Їж!",
+     "files": [
+      "imp_eats.mp3?v=0fc2136f"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Їсть чи п'є?",
+     "files": [
+      "orh_eats.mp3?v=bc800419",
+      "ort_drinks.mp3?v=a61d0af9"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Їсть?",
+     "files": [
+      "q_eats.mp3?v=b98c6011"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, їсть!",
+     "files": [
+      "yes_eats.mp3?v=deb9b2d3"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не їсть.",
+     "files": [
+      "no_eats.mp3?v=301a46ef"
+     ]
+    }
+   ],
+   "soundRev": "31cf4f585b"
   },
   {
    "id": "drinks",
@@ -104,7 +150,53 @@
      "out": false
     }
    ],
-   "rev": "3ebccb7c2e"
+   "rev": "3ebccb7c2e",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "п'є",
+     "files": [
+      "drinks.mp3?v=d2267383"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Пий!",
+     "files": [
+      "imp_drinks.mp3?v=644cb833"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "П'є чи спить?",
+     "files": [
+      "orh_drinks.mp3?v=3de2b745",
+      "ort_sleeps.mp3?v=10a5f1ef"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "П'є?",
+     "files": [
+      "q_drinks.mp3?v=9fa773a7"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, п'є!",
+     "files": [
+      "yes_drinks.mp3?v=48756b24"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не п'є.",
+     "files": [
+      "no_drinks.mp3?v=38f8bfec"
+     ]
+    }
+   ],
+   "soundRev": "7fcc9e1677"
   },
   {
    "id": "sleeps",
@@ -149,7 +241,46 @@
      "out": false
     }
    ],
-   "rev": "7ea86d1fb0"
+   "rev": "7ea86d1fb0",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "спить",
+     "files": [
+      "sleeps.mp3?v=9bfb6a89"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Спить чи біжить?",
+     "files": [
+      "orh_sleeps.mp3?v=2df16bf2",
+      "ort_runs.mp3?v=9b3fdaf1"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Спить?",
+     "files": [
+      "q_sleeps.mp3?v=32c37683"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, спить!",
+     "files": [
+      "yes_sleeps.mp3?v=11783b66"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не спить.",
+     "files": [
+      "no_sleeps.mp3?v=3c0651ad"
+     ]
+    }
+   ],
+   "soundRev": "df4fb21b89"
   },
   {
    "id": "runs",
@@ -198,7 +329,46 @@
      "out": false
     }
    ],
-   "rev": "adee8d75b1"
+   "rev": "adee8d75b1",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "біжить",
+     "files": [
+      "runs.mp3?v=6f5a2e85"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Біжить чи стрибає?",
+     "files": [
+      "orh_runs.mp3?v=9268eb0d",
+      "ort_jumps.mp3?v=90c2e24f"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Біжить?",
+     "files": [
+      "q_runs.mp3?v=d1abbbb8"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, біжить!",
+     "files": [
+      "yes_runs.mp3?v=f98ec108"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не біжить.",
+     "files": [
+      "no_runs.mp3?v=a9def6f4"
+     ]
+    }
+   ],
+   "soundRev": "8ec8dfd2c9"
   },
   {
    "id": "jumps",
@@ -245,7 +415,53 @@
      "out": false
     }
    ],
-   "rev": "f0fe6eb726"
+   "rev": "f0fe6eb726",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "стрибає",
+     "files": [
+      "jumps.mp3?v=144900ca"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Стрибай!",
+     "files": [
+      "imp_jumps.mp3?v=de944789"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Стрибає чи малює?",
+     "files": [
+      "orh_jumps.mp3?v=8c6cfda4",
+      "ort_draws.mp3?v=bfbe07f2"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Стрибає?",
+     "files": [
+      "q_jumps.mp3?v=bee0296c"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, стрибає!",
+     "files": [
+      "yes_jumps.mp3?v=bc2edcc9"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не стрибає.",
+     "files": [
+      "no_jumps.mp3?v=997abe08"
+     ]
+    }
+   ],
+   "soundRev": "8259720728"
   },
   {
    "id": "draws",
@@ -292,7 +508,53 @@
      "out": false
     }
    ],
-   "rev": "0aa8feb4f9"
+   "rev": "0aa8feb4f9",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "малює",
+     "files": [
+      "draws.mp3?v=f0afb655"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Малюй!",
+     "files": [
+      "imp_draws.mp3?v=a4fecf7f"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Малює чи іде?",
+     "files": [
+      "orh_draws.mp3?v=6fec60f1",
+      "ort_walks.mp3?v=05de1f4b"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Малює?",
+     "files": [
+      "q_draws.mp3?v=17e8af74"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, малює!",
+     "files": [
+      "yes_draws.mp3?v=af18e5d7"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не малює.",
+     "files": [
+      "no_draws.mp3?v=89f82219"
+     ]
+    }
+   ],
+   "soundRev": "5c1058ed73"
   },
   {
    "id": "walks",
@@ -344,7 +606,53 @@
     }
    ],
    "note": "Після «не» пишемо «не йде», окремо — «іде».",
-   "rev": "4261fa94c5"
+   "rev": "4261fa94c5",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "іде",
+     "files": [
+      "walks.mp3?v=1ba968ea"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Іди!",
+     "files": [
+      "imp_walks.mp3?v=9b1d7085"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Іде чи чистить зуби?",
+     "files": [
+      "orh_walks.mp3?v=bc1206ee",
+      "ort_brushes_teeth.mp3?v=591e818e"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Іде?",
+     "files": [
+      "q_walks.mp3?v=dc871b3d"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, іде!",
+     "files": [
+      "yes_walks.mp3?v=6dc6b3dd"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не йде.",
+     "files": [
+      "no_walks.mp3?v=5f67badd"
+     ]
+    }
+   ],
+   "soundRev": "1e67171069"
   },
   {
    "id": "brushes_teeth",
@@ -387,7 +695,53 @@
      "out": false
     }
    ],
-   "rev": "d1b0270f33"
+   "rev": "d1b0270f33",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "чистить зуби",
+     "files": [
+      "brushes_teeth.mp3?v=db9bb56b"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Чисть зуби!",
+     "files": [
+      "imp_brushes_teeth.mp3?v=1d0e821d"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Чистить зуби чи грається?",
+     "files": [
+      "orh_brushes_teeth.mp3?v=b497ac2a",
+      "ort_plays.mp3?v=b602e139"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Чистить зуби?",
+     "files": [
+      "q_brushes_teeth.mp3?v=8d93e786"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, чистить зуби!",
+     "files": [
+      "yes_brushes_teeth.mp3?v=5dd7e342"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не чистить зуби.",
+     "files": [
+      "no_brushes_teeth.mp3?v=592fe2af"
+     ]
+    }
+   ],
+   "soundRev": "0e29b3b64c"
   },
   {
    "id": "plays",
@@ -441,7 +795,46 @@
     }
    ],
    "note": "«Грається» чи «бавиться»: що природніше для дитини?",
-   "rev": "a6dc7c3a4c"
+   "rev": "a6dc7c3a4c",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "грається",
+     "files": [
+      "plays.mp3?v=1fa74ba6"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Грається чи читає?",
+     "files": [
+      "orh_plays.mp3?v=7380581e",
+      "ort_reads.mp3?v=87181038"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Грається?",
+     "files": [
+      "q_plays.mp3?v=bcaf0b73"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, грається!",
+     "files": [
+      "yes_plays.mp3?v=7b4d7993"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не грається.",
+     "files": [
+      "no_plays.mp3?v=64f2676f"
+     ]
+    }
+   ],
+   "soundRev": "256cf19070"
   },
   {
    "id": "reads",
@@ -488,7 +881,53 @@
      "out": false
     }
    ],
-   "rev": "e831a6052d"
+   "rev": "e831a6052d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "читає",
+     "files": [
+      "reads.mp3?v=82d7a1c1"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Читай!",
+     "files": [
+      "imp_reads.mp3?v=ba32e632"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Читає чи їде?",
+     "files": [
+      "orh_reads.mp3?v=1ceca5e9",
+      "ort_rides.mp3?v=d9967204"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Читає?",
+     "files": [
+      "q_reads.mp3?v=7e8c8de0"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, читає!",
+     "files": [
+      "yes_reads.mp3?v=3b5257a0"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не читає.",
+     "files": [
+      "no_reads.mp3?v=6f17be9e"
+     ]
+    }
+   ],
+   "soundRev": "ff0bb750bc"
   },
   {
    "id": "rides",
@@ -537,7 +976,46 @@
      "out": false
     }
    ],
-   "rev": "d716c5db02"
+   "rev": "d716c5db02",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "їде",
+     "files": [
+      "rides.mp3?v=b0dc262b"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Їде чи плаче?",
+     "files": [
+      "orh_rides.mp3?v=37be626b",
+      "ort_cries.mp3?v=0a535f24"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Їде?",
+     "files": [
+      "q_rides.mp3?v=56c7c740"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, їде!",
+     "files": [
+      "yes_rides.mp3?v=3de5d80a"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не їде.",
+     "files": [
+      "no_rides.mp3?v=2a845b16"
+     ]
+    }
+   ],
+   "soundRev": "4d19b625fe"
   },
   {
    "id": "cries",
@@ -578,7 +1056,46 @@
      "out": false
     }
    ],
-   "rev": "63607f7da3"
+   "rev": "63607f7da3",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "плаче",
+     "files": [
+      "cries.mp3?v=bb85c945"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Плаче чи сміється?",
+     "files": [
+      "orh_cries.mp3?v=ed6d13a4",
+      "ort_laughs.mp3?v=9c0a06b8"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Плаче?",
+     "files": [
+      "q_cries.mp3?v=92c61f38"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, плаче!",
+     "files": [
+      "yes_cries.mp3?v=01d9671a"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не плаче.",
+     "files": [
+      "no_cries.mp3?v=a6e20b83"
+     ]
+    }
+   ],
+   "soundRev": "4f899e2999"
   },
   {
    "id": "laughs",
@@ -625,7 +1142,53 @@
      "out": false
     }
    ],
-   "rev": "dd5b2cd27d"
+   "rev": "dd5b2cd27d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "сміється",
+     "files": [
+      "laughs.mp3?v=4e9b22ea"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Смійся!",
+     "files": [
+      "imp_laughs.mp3?v=0449599e"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Сміється чи вмивається?",
+     "files": [
+      "orh_laughs.mp3?v=116c09b1",
+      "ort_washes_face.mp3?v=7cbad7e4"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Сміється?",
+     "files": [
+      "q_laughs.mp3?v=f213b1d4"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, сміється!",
+     "files": [
+      "yes_laughs.mp3?v=2c49b2be"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не сміється.",
+     "files": [
+      "no_laughs.mp3?v=623c0233"
+     ]
+    }
+   ],
+   "soundRev": "62c5d9ae4a"
   },
   {
    "id": "washes_face",
@@ -672,7 +1235,53 @@
      "out": false
     }
    ],
-   "rev": "a8df1308ce"
+   "rev": "a8df1308ce",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "вмивається",
+     "files": [
+      "washes_face.mp3?v=910c31df"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Вмивайся!",
+     "files": [
+      "imp_washes_face.mp3?v=01d188c4"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Вмивається чи плаває?",
+     "files": [
+      "orh_washes_face.mp3?v=b66712c6",
+      "ort_swims.mp3?v=b482b262"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Вмивається?",
+     "files": [
+      "q_washes_face.mp3?v=3933cf73"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, вмивається!",
+     "files": [
+      "yes_washes_face.mp3?v=904fc9c7"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не вмивається.",
+     "files": [
+      "no_washes_face.mp3?v=4bc1919e"
+     ]
+    }
+   ],
+   "soundRev": "19f4d4c4ef"
   },
   {
    "id": "swims",
@@ -713,7 +1322,46 @@
      "out": false
     }
    ],
-   "rev": "6ff83777e2"
+   "rev": "6ff83777e2",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "плаває",
+     "files": [
+      "swims.mp3?v=b505ec27"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Плаває чи співає?",
+     "files": [
+      "orh_swims.mp3?v=3768ccfd",
+      "ort_sings.mp3?v=b127fb06"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Плаває?",
+     "files": [
+      "q_swims.mp3?v=ae732fb2"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, плаває!",
+     "files": [
+      "yes_swims.mp3?v=acce7655"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не плаває.",
+     "files": [
+      "no_swims.mp3?v=3f068103"
+     ]
+    }
+   ],
+   "soundRev": "9d2daeb984"
   },
   {
    "id": "sings",
@@ -760,7 +1408,53 @@
      "out": false
     }
    ],
-   "rev": "7b0b9f0b3f"
+   "rev": "7b0b9f0b3f",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "співає",
+     "files": [
+      "sings.mp3?v=636ece54"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Співай!",
+     "files": [
+      "imp_sings.mp3?v=7989282b"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Співає чи танцює?",
+     "files": [
+      "orh_sings.mp3?v=9e2c0ca6",
+      "ort_dances.mp3?v=72412e0f"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Співає?",
+     "files": [
+      "q_sings.mp3?v=8a3f6666"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, співає!",
+     "files": [
+      "yes_sings.mp3?v=41acb879"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не співає.",
+     "files": [
+      "no_sings.mp3?v=45ad14f1"
+     ]
+    }
+   ],
+   "soundRev": "04419a10c3"
   },
   {
    "id": "dances",
@@ -807,7 +1501,53 @@
      "out": false
     }
    ],
-   "rev": "4cc0458659"
+   "rev": "4cc0458659",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "танцює",
+     "files": [
+      "dances.mp3?v=c2f46cf7"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Танцюй!",
+     "files": [
+      "imp_dances.mp3?v=db6bbfa3"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Танцює чи ріже?",
+     "files": [
+      "orh_dances.mp3?v=02c7aa35",
+      "ort_cuts_knife.mp3?v=0d82e511"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Танцює?",
+     "files": [
+      "q_dances.mp3?v=22a1c375"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, танцює!",
+     "files": [
+      "yes_dances.mp3?v=d3d58c3d"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не танцює.",
+     "files": [
+      "no_dances.mp3?v=a4ca98cf"
+     ]
+    }
+   ],
+   "soundRev": "03eda2e4d1"
   },
   {
    "id": "cuts_knife",
@@ -856,7 +1596,46 @@
      "out": false
     }
    ],
-   "rev": "e8e4642333"
+   "rev": "e8e4642333",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "ріже",
+     "files": [
+      "cuts_knife.mp3?v=0a089555"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Ріже чи поливає?",
+     "files": [
+      "orh_cuts_knife.mp3?v=406cf636",
+      "ort_waters_plants.mp3?v=c3779e7d"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Ріже?",
+     "files": [
+      "q_cuts_knife.mp3?v=561114df"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, ріже!",
+     "files": [
+      "yes_cuts_knife.mp3?v=75a8a25a"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не ріже.",
+     "files": [
+      "no_cuts_knife.mp3?v=d842c2b8"
+     ]
+    }
+   ],
+   "soundRev": "3aa06fb2aa"
   },
   {
    "id": "waters_plants",
@@ -905,7 +1684,46 @@
      "out": false
     }
    ],
-   "rev": "e2ff8ff3d2"
+   "rev": "e2ff8ff3d2",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "поливає",
+     "files": [
+      "waters_plants.mp3?v=133f79f8"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Поливає чи пилососить?",
+     "files": [
+      "orh_waters_plants.mp3?v=454dbe09",
+      "ort_vacuums.mp3?v=5e7f85dd"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Поливає?",
+     "files": [
+      "q_waters_plants.mp3?v=b7ebe503"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, поливає!",
+     "files": [
+      "yes_waters_plants.mp3?v=f3589acd"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не поливає.",
+     "files": [
+      "no_waters_plants.mp3?v=effad2a7"
+     ]
+    }
+   ],
+   "soundRev": "4d3f007d7a"
   },
   {
    "id": "vacuums",
@@ -938,7 +1756,46 @@
      "out": false
     }
    ],
-   "rev": "f5722746e0"
+   "rev": "f5722746e0",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "пилососить",
+     "files": [
+      "vacuums.mp3?v=690193a2"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Пилососить чи сидить?",
+     "files": [
+      "orh_vacuums.mp3?v=64c4188c",
+      "ort_sits.mp3?v=bef0d472"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Пилососить?",
+     "files": [
+      "q_vacuums.mp3?v=d0cf3b3f"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, пилососить!",
+     "files": [
+      "yes_vacuums.mp3?v=4f57a55a"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не пилососить.",
+     "files": [
+      "no_vacuums.mp3?v=e2f54289"
+     ]
+    }
+   ],
+   "soundRev": "82757eea9d"
   },
   {
    "id": "sits",
@@ -981,7 +1838,53 @@
      "out": false
     }
    ],
-   "rev": "4b06931e7a"
+   "rev": "4b06931e7a",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "сидить",
+     "files": [
+      "sits.mp3?v=37844a23"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Сядь!",
+     "files": [
+      "imp_sits.mp3?v=65ab0652"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Сидить чи дає?",
+     "files": [
+      "orh_sits.mp3?v=f20aeaee",
+      "ort_gives.mp3?v=2d5c00cd"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Сидить?",
+     "files": [
+      "q_sits.mp3?v=605a4ecf"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, сидить!",
+     "files": [
+      "yes_sits.mp3?v=473b243f"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не сидить.",
+     "files": [
+      "no_sits.mp3?v=77eb711c"
+     ]
+    }
+   ],
+   "soundRev": "f7dd4da1d6"
   },
   {
    "id": "gives",
@@ -1024,7 +1927,53 @@
      "out": false
     }
    ],
-   "rev": "38f6230b43"
+   "rev": "38f6230b43",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "дає",
+     "files": [
+      "gives.mp3?v=b8a516b0"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Дай!",
+     "files": [
+      "imp_gives.mp3?v=67440921"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Дає чи відкриває?",
+     "files": [
+      "orh_gives.mp3?v=c11102f1",
+      "ort_opens.mp3?v=fede2124"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Дає?",
+     "files": [
+      "q_gives.mp3?v=58986642"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, дає!",
+     "files": [
+      "yes_gives.mp3?v=6cf05c65"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не дає.",
+     "files": [
+      "no_gives.mp3?v=a13ab717"
+     ]
+    }
+   ],
+   "soundRev": "73607358e3"
   },
   {
    "id": "opens",
@@ -1068,7 +2017,53 @@
     }
    ],
    "note": "Двері «відчиняють», а коробку «відкривають», тому картинки з дверима й шафкою прибрано. Чи правильно?",
-   "rev": "27dbb933fc"
+   "rev": "27dbb933fc",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "відкриває",
+     "files": [
+      "opens.mp3?v=567fdb2f"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Відкрий!",
+     "files": [
+      "imp_opens.mp3?v=cf9e9ab1"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Відкриває чи миє руки?",
+     "files": [
+      "orh_opens.mp3?v=c220cca6",
+      "ort_washes_hands.mp3?v=92ffe0c2"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Відкриває?",
+     "files": [
+      "q_opens.mp3?v=89fa1cdd"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, відкриває!",
+     "files": [
+      "yes_opens.mp3?v=62e1f5f0"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не відкриває.",
+     "files": [
+      "no_opens.mp3?v=f70884e3"
+     ]
+    }
+   ],
+   "soundRev": "ffed979d94"
   },
   {
    "id": "washes_hands",
@@ -1111,7 +2106,53 @@
      "out": false
     }
    ],
-   "rev": "741e85eaf0"
+   "rev": "741e85eaf0",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "миє руки",
+     "files": [
+      "washes_hands.mp3?v=de0a150f"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Мий руки!",
+     "files": [
+      "imp_washes_hands.mp3?v=33e9cb2d"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Миє руки чи кидає?",
+     "files": [
+      "orh_washes_hands.mp3?v=741c5d4b",
+      "ort_throws.mp3?v=82734936"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Миє руки?",
+     "files": [
+      "q_washes_hands.mp3?v=cbc96da1"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, миє руки!",
+     "files": [
+      "yes_washes_hands.mp3?v=01326837"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не миє руки.",
+     "files": [
+      "no_washes_hands.mp3?v=be0dd0e0"
+     ]
+    }
+   ],
+   "soundRev": "1038c74db3"
   },
   {
    "id": "throws",
@@ -1152,7 +2193,46 @@
      "out": false
     }
    ],
-   "rev": "f7807fd821"
+   "rev": "f7807fd821",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "кидає",
+     "files": [
+      "throws.mp3?v=b0030a6c"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Кидає чи лежить?",
+     "files": [
+      "orh_throws.mp3?v=4e2d42f7",
+      "ort_lies.mp3?v=4a9032c9"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Кидає?",
+     "files": [
+      "q_throws.mp3?v=e519e45a"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, кидає!",
+     "files": [
+      "yes_throws.mp3?v=39f84920"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не кидає.",
+     "files": [
+      "no_throws.mp3?v=e8644e8e"
+     ]
+    }
+   ],
+   "soundRev": "2e86482c58"
   },
   {
    "id": "lies",
@@ -1193,7 +2273,46 @@
      "out": false
     }
    ],
-   "rev": "ce6abae530"
+   "rev": "ce6abae530",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "лежить",
+     "files": [
+      "lies.mp3?v=0c6e086e"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Лежить чи одягається?",
+     "files": [
+      "orh_lies.mp3?v=4959761b",
+      "ort_gets_dressed.mp3?v=79439c4f"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Лежить?",
+     "files": [
+      "q_lies.mp3?v=383f31bf"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, лежить!",
+     "files": [
+      "yes_lies.mp3?v=170304a6"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не лежить.",
+     "files": [
+      "no_lies.mp3?v=e38a2b31"
+     ]
+    }
+   ],
+   "soundRev": "8709b85379"
   },
   {
    "id": "gets_dressed",
@@ -1234,7 +2353,46 @@
      "out": false
     }
    ],
-   "rev": "a4f1c7f7d0"
+   "rev": "a4f1c7f7d0",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "одягається",
+     "files": [
+      "gets_dressed.mp3?v=f7d940ae"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Одягається чи стоїть?",
+     "files": [
+      "orh_gets_dressed.mp3?v=a77c3a2d",
+      "ort_stands.mp3?v=a49feae6"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Одягається?",
+     "files": [
+      "q_gets_dressed.mp3?v=f29e186f"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, одягається!",
+     "files": [
+      "yes_gets_dressed.mp3?v=cf5d3a3f"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не одягається.",
+     "files": [
+      "no_gets_dressed.mp3?v=35cdcded"
+     ]
+    }
+   ],
+   "soundRev": "5091129b13"
   },
   {
    "id": "stands",
@@ -1277,7 +2435,53 @@
      "out": false
     }
    ],
-   "rev": "4c71c5723d"
+   "rev": "4c71c5723d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "стоїть",
+     "files": [
+      "stands.mp3?v=2ec15daa"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Встань!",
+     "files": [
+      "imp_stands.mp3?v=c6681438"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Стоїть чи падає?",
+     "files": [
+      "orh_stands.mp3?v=663414ab",
+      "ort_falls.mp3?v=570ad061"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Стоїть?",
+     "files": [
+      "q_stands.mp3?v=ee598583"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, стоїть!",
+     "files": [
+      "yes_stands.mp3?v=ee8c07d0"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не стоїть.",
+     "files": [
+      "no_stands.mp3?v=8f610f47"
+     ]
+    }
+   ],
+   "soundRev": "dc723bc4ad"
   },
   {
    "id": "falls",
@@ -1318,7 +2522,46 @@
      "out": false
     }
    ],
-   "rev": "a52409147f"
+   "rev": "a52409147f",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "падає",
+     "files": [
+      "falls.mp3?v=48187bd0"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Падає чи закриває?",
+     "files": [
+      "orh_falls.mp3?v=f48959b9",
+      "ort_closes.mp3?v=3890d7bd"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Падає?",
+     "files": [
+      "q_falls.mp3?v=ae91a0b6"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, падає!",
+     "files": [
+      "yes_falls.mp3?v=1f34480f"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не падає.",
+     "files": [
+      "no_falls.mp3?v=bd1ea34a"
+     ]
+    }
+   ],
+   "soundRev": "c648e735f2"
   },
   {
    "id": "closes",
@@ -1362,7 +2605,53 @@
     }
    ],
    "note": "Двері «зачиняють», тому картинки з дверима прибрано. Чи підходить «закриває» для багажника?",
-   "rev": "46062f7192"
+   "rev": "46062f7192",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "закриває",
+     "files": [
+      "closes.mp3?v=cd6dc88c"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Закрий!",
+     "files": [
+      "imp_closes.mp3?v=246f5e45"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Закриває чи гойдається?",
+     "files": [
+      "orh_closes.mp3?v=54add7f7",
+      "ort_swings.mp3?v=d0828eea"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Закриває?",
+     "files": [
+      "q_closes.mp3?v=95e01a1b"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, закриває!",
+     "files": [
+      "yes_closes.mp3?v=1f5a9d5c"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не закриває.",
+     "files": [
+      "no_closes.mp3?v=c27533e0"
+     ]
+    }
+   ],
+   "soundRev": "6335eef841"
   },
   {
    "id": "swings",
@@ -1403,7 +2692,46 @@
      "out": false
     }
    ],
-   "rev": "9dfe866e99"
+   "rev": "9dfe866e99",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "гойдається",
+     "files": [
+      "swings.mp3?v=f5467298"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Гойдається чи дує?",
+     "files": [
+      "orh_swings.mp3?v=c4691816",
+      "ort_blows.mp3?v=de8f61ab"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Гойдається?",
+     "files": [
+      "q_swings.mp3?v=82e46b8d"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, гойдається!",
+     "files": [
+      "yes_swings.mp3?v=3a4b0c52"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не гойдається.",
+     "files": [
+      "no_swings.mp3?v=02d19532"
+     ]
+    }
+   ],
+   "soundRev": "91a4a8aee2"
   },
   {
    "id": "blows",
@@ -1446,7 +2774,53 @@
      "out": false
     }
    ],
-   "rev": "91b580ef33"
+   "rev": "91b580ef33",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "дує",
+     "files": [
+      "blows.mp3?v=c23952cb"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Подуй!",
+     "files": [
+      "imp_blows.mp3?v=912d75f5"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Дує чи купається?",
+     "files": [
+      "orh_blows.mp3?v=e7d36e4d",
+      "ort_bathes.mp3?v=902e8ba8"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Дує?",
+     "files": [
+      "q_blows.mp3?v=f0789e29"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, дує!",
+     "files": [
+      "yes_blows.mp3?v=c6c114e5"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не дує.",
+     "files": [
+      "no_blows.mp3?v=1f283ad0"
+     ]
+    }
+   ],
+   "soundRev": "29f2956ca4"
   },
   {
    "id": "bathes",
@@ -1487,7 +2861,46 @@
      "out": false
     }
    ],
-   "rev": "7e7580a4ec"
+   "rev": "7e7580a4ec",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "купається",
+     "files": [
+      "bathes.mp3?v=3673118c"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Купається чи знімає?",
+     "files": [
+      "orh_bathes.mp3?v=b4ede1c5",
+      "ort_takes_off.mp3?v=1936724d"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Купається?",
+     "files": [
+      "q_bathes.mp3?v=28d54ac5"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, купається!",
+     "files": [
+      "yes_bathes.mp3?v=ab7ee816"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не купається.",
+     "files": [
+      "no_bathes.mp3?v=da73170e"
+     ]
+    }
+   ],
+   "soundRev": "3fb03ca41a"
   },
   {
    "id": "takes_off",
@@ -1528,7 +2941,46 @@
      "out": false
     }
    ],
-   "rev": "7aac74633a"
+   "rev": "7aac74633a",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "знімає",
+     "files": [
+      "takes_off.mp3?v=d0f28fe0"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Знімає чи бере?",
+     "files": [
+      "orh_takes_off.mp3?v=5d23181e",
+      "ort_takes.mp3?v=bf6e4c83"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Знімає?",
+     "files": [
+      "q_takes_off.mp3?v=5cba3641"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, знімає!",
+     "files": [
+      "yes_takes_off.mp3?v=c33a7b2e"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не знімає.",
+     "files": [
+      "no_takes_off.mp3?v=ce20628a"
+     ]
+    }
+   ],
+   "soundRev": "854e7fd29d"
   },
   {
    "id": "takes",
@@ -1571,7 +3023,53 @@
      "out": false
     }
    ],
-   "rev": "c88b75f04a"
+   "rev": "c88b75f04a",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "бере",
+     "files": [
+      "takes.mp3?v=609a6908"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Візьми!",
+     "files": [
+      "imp_takes.mp3?v=f5d58107"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Бере чи витирає?",
+     "files": [
+      "orh_takes.mp3?v=288c5598",
+      "ort_wipes.mp3?v=af588674"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Бере?",
+     "files": [
+      "q_takes.mp3?v=25196cf0"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, бере!",
+     "files": [
+      "yes_takes.mp3?v=cc2c9ed3"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не бере.",
+     "files": [
+      "no_takes.mp3?v=869bc323"
+     ]
+    }
+   ],
+   "soundRev": "d3f535fe0a"
   },
   {
    "id": "wipes",
@@ -1614,7 +3112,53 @@
      "out": false
     }
    ],
-   "rev": "315a123ae7"
+   "rev": "315a123ae7",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "витирає",
+     "files": [
+      "wipes.mp3?v=672298ff"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Витри руки!",
+     "files": [
+      "imp_wipes.mp3?v=feefb109"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Витирає чи плескає?",
+     "files": [
+      "orh_wipes.mp3?v=2dd32545",
+      "ort_claps.mp3?v=dbd26b53"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Витирає?",
+     "files": [
+      "q_wipes.mp3?v=17c9ef81"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, витирає!",
+     "files": [
+      "yes_wipes.mp3?v=ae92aae1"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не витирає.",
+     "files": [
+      "no_wipes.mp3?v=3a75af86"
+     ]
+    }
+   ],
+   "soundRev": "9603b1ae63"
   },
   {
    "id": "claps",
@@ -1657,7 +3201,53 @@
      "out": false
     }
    ],
-   "rev": "69262e4729"
+   "rev": "69262e4729",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "плескає",
+     "files": [
+      "claps.mp3?v=0e0df80c"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Плескай!",
+     "files": [
+      "imp_claps.mp3?v=2667ebe3"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Плескає чи прибирає?",
+     "files": [
+      "orh_claps.mp3?v=008a72c4",
+      "ort_tidies.mp3?v=b31891ec"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Плескає?",
+     "files": [
+      "q_claps.mp3?v=03c3a07f"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, плескає!",
+     "files": [
+      "yes_claps.mp3?v=6b32cffe"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не плескає.",
+     "files": [
+      "no_claps.mp3?v=48acd588"
+     ]
+    }
+   ],
+   "soundRev": "2a0193588f"
   },
   {
    "id": "tidies",
@@ -1698,7 +3288,46 @@
      "out": false
     }
    ],
-   "rev": "fb4c10f729"
+   "rev": "fb4c10f729",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "прибирає",
+     "files": [
+      "tidies.mp3?v=47e7754e"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Прибирає чи будує?",
+     "files": [
+      "orh_tidies.mp3?v=dcb93f28",
+      "ort_builds.mp3?v=65a09a6a"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Прибирає?",
+     "files": [
+      "q_tidies.mp3?v=24a38d1c"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, прибирає!",
+     "files": [
+      "yes_tidies.mp3?v=90f90b75"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не прибирає.",
+     "files": [
+      "no_tidies.mp3?v=af02d64b"
+     ]
+    }
+   ],
+   "soundRev": "f4b3d86518"
   },
   {
    "id": "builds",
@@ -1740,7 +3369,46 @@
     }
    ],
    "note": "Сніговика прибрано: його «ліплять», а не будують.",
-   "rev": "c3adeaa53f"
+   "rev": "c3adeaa53f",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "будує",
+     "files": [
+      "builds.mp3?v=9a265758"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Будує чи причісується?",
+     "files": [
+      "orh_builds.mp3?v=0082a8b9",
+      "ort_combs.mp3?v=af9acdbd"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Будує?",
+     "files": [
+      "q_builds.mp3?v=7f74be82"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, будує!",
+     "files": [
+      "yes_builds.mp3?v=79b651ce"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не будує.",
+     "files": [
+      "no_builds.mp3?v=d77fce0a"
+     ]
+    }
+   ],
+   "soundRev": "71c61f2a38"
   },
   {
    "id": "combs",
@@ -1784,7 +3452,53 @@
     }
    ],
    "note": "«Причісується» чи «розчісується»?",
-   "rev": "72f2d87db3"
+   "rev": "72f2d87db3",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "причісується",
+     "files": [
+      "combs.mp3?v=a86ae830"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Причешись!",
+     "files": [
+      "imp_combs.mp3?v=7657b0f2"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Причісується чи ловить?",
+     "files": [
+      "orh_combs.mp3?v=709b29f2",
+      "ort_catches.mp3?v=44a29a62"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Причісується?",
+     "files": [
+      "q_combs.mp3?v=a594c5d8"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, причісується!",
+     "files": [
+      "yes_combs.mp3?v=d9541217"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не причісується.",
+     "files": [
+      "no_combs.mp3?v=32d11c69"
+     ]
+    }
+   ],
+   "soundRev": "fe7a7cc359"
   },
   {
    "id": "catches",
@@ -1825,7 +3539,46 @@
      "out": false
     }
    ],
-   "rev": "a64103ace4"
+   "rev": "a64103ace4",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "ловить",
+     "files": [
+      "catches.mp3?v=4a2f43bc"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Ловить чи пише?",
+     "files": [
+      "orh_catches.mp3?v=49125162",
+      "ort_writes.mp3?v=6901c4a1"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Ловить?",
+     "files": [
+      "q_catches.mp3?v=440e39d5"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, ловить!",
+     "files": [
+      "yes_catches.mp3?v=65be55c7"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не ловить.",
+     "files": [
+      "no_catches.mp3?v=7b07e11e"
+     ]
+    }
+   ],
+   "soundRev": "f162789a14"
   },
   {
    "id": "writes",
@@ -1866,7 +3619,46 @@
      "out": false
     }
    ],
-   "rev": "5da106415d"
+   "rev": "5da106415d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "пише",
+     "files": [
+      "writes.mp3?v=67859750"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Пише чи повзе?",
+     "files": [
+      "orh_writes.mp3?v=017c0d98",
+      "ort_crawls.mp3?v=1898cb53"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Пише?",
+     "files": [
+      "q_writes.mp3?v=a5b0a94b"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, пише!",
+     "files": [
+      "yes_writes.mp3?v=47458532"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не пише.",
+     "files": [
+      "no_writes.mp3?v=e3a98317"
+     ]
+    }
+   ],
+   "soundRev": "197a287ecc"
   },
   {
    "id": "crawls",
@@ -1907,7 +3699,46 @@
      "out": false
     }
    ],
-   "rev": "9bec442207"
+   "rev": "9bec442207",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "повзе",
+     "files": [
+      "crawls.mp3?v=1c15510b"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Повзе чи летить?",
+     "files": [
+      "orh_crawls.mp3?v=3ea0bd6d",
+      "ort_flies.mp3?v=513aeae3"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Повзе?",
+     "files": [
+      "q_crawls.mp3?v=9f8a583d"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, повзе!",
+     "files": [
+      "yes_crawls.mp3?v=6285ec7e"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не повзе.",
+     "files": [
+      "no_crawls.mp3?v=a21b34a6"
+     ]
+    }
+   ],
+   "soundRev": "d64c984ea5"
   },
   {
    "id": "flies",
@@ -1948,7 +3779,46 @@
      "out": false
     }
    ],
-   "rev": "9bf43c9d77"
+   "rev": "9bf43c9d77",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "летить",
+     "files": [
+      "flies.mp3?v=6cffa6b2"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Летить чи їсть?",
+     "files": [
+      "orh_flies.mp3?v=263e0c28",
+      "ort_eats.mp3?v=86bdb951"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Летить?",
+     "files": [
+      "q_flies.mp3?v=fcd5ae50"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Так, летить!",
+     "files": [
+      "yes_flies.mp3?v=61f40125"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ні, не летить.",
+     "files": [
+      "no_flies.mp3?v=c3c90705"
+     ]
+    }
+   ],
+   "soundRev": "846feda775"
   },
   {
    "id": "screen_yes",

@@ -5,6 +5,7 @@
   "verbs": {
     "eats": {
       "label": "je",
+      "say": "jé",
       "command": "Jej!"
     },
     "drinks": {

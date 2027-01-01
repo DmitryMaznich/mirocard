@@ -1,18 +1,21 @@
 // Proofreading by link (docs/localization/proofreading.md). The page speaks the language being checked.
 const UI = {
   sl: {
-    h: (t) => `Pregled prevoda: ${t}`, intro: ["To so besede iz aplikacije za otroke. Otrok jih bere in posluša ob slikah.", "Če je vse prav, pritisnite »Prav«. Če ni, besedo kar popravite.", "Če beseda ne ustreza kateri od slik, se dotaknite te slike.", "Vse se shrani samo. Lahko prekinete in nadaljujete kadar koli z isto povezavo."],
+    h: (t) => `Pregled prevoda: ${t}`, intro: ["To so besede iz aplikacije za otroke. Otrok jih bere in posluša ob slikah.", "Če je vse prav, pritisnite »Prav«. Če ni, besedo kar popravite.", "Poslušajte posnetke. Če se kateri sliši narobe, ob njem pritisnite »Slabo zveni«.", "Če beseda ne ustreza kateri od slik, se dotaknite te slike.", "Vse se shrani samo. Lahko prekinete in nadaljujete kadar koli z isto povezavo."],
     count: (a, b) => `Pregledano ${a} od ${b}`, next: "Naslednja", all: "Vse je pregledano. Hvala!", saving: "Shranjevanje …", saved: "Shranjeno", bad: "Ni shranjeno, poskušam znova …",
+    sounds: "Posnetki", playAll: "Poslušaj vse", badSound: "Slabo zveni", noSound: "Posnetka ni mogoče predvajati.",
     label: "Beseda", command: "Navodilo otroku", line: "Besedilo na zaslonu", phrases: "Povedi s to besedo", comment: "Opomba (če je potrebna)", ok: "Prav", fix: "Popravek shranjen", out: "Že izločena", wrong: "Ne ustreza", original: "rusko", gone: "Povezava ne deluje več.", fail: "Strani ni mogoče naložiti. Preverite povezavo in poskusite znova.", changed: "Besedilo se je spremenilo. Osvežite stran.",
   },
   uk: {
-    h: (t) => `Перевірка перекладу: ${t}`, intro: ["Це слова із застосунку для дітей. Дитина читає й чує їх разом із картинками.", "Якщо все правильно, натисніть «Правильно». Якщо ні, просто виправте слово.", "Якщо слово не підходить до якоїсь картинки, торкніться цієї картинки.", "Усе зберігається само. Можна перерватися й продовжити будь-коли за тим самим посиланням."],
+    h: (t) => `Перевірка перекладу: ${t}`, intro: ["Це слова із застосунку для дітей. Дитина читає й чує їх разом із картинками.", "Якщо все правильно, натисніть «Правильно». Якщо ні, просто виправте слово.", "Послухайте записи. Якщо якийсь звучить неправильно, натисніть біля нього «Погано звучить».", "Якщо слово не підходить до якоїсь картинки, торкніться цієї картинки.", "Усе зберігається само. Можна перерватися й продовжити будь-коли за тим самим посиланням."],
     count: (a, b) => `Перевірено ${a} з ${b}`, next: "Наступне", all: "Усе перевірено. Дякуємо!", saving: "Зберігаю…", saved: "Збережено", bad: "Не збережено, пробую ще раз…",
+    sounds: "Записи", playAll: "Послухати все", badSound: "Погано звучить", noSound: "Не вдалося відтворити запис.",
     label: "Слово", command: "Прохання до дитини", line: "Текст на екрані", phrases: "Фрази з цим словом", comment: "Коментар (якщо потрібно)", ok: "Правильно", fix: "Виправлення збережено", out: "Уже прибрано", wrong: "Не підходить", original: "російською", gone: "Посилання більше не працює.", fail: "Не вдалося завантажити сторінку. Перевірте з'єднання й спробуйте ще раз.", changed: "Текст змінився. Оновіть сторінку.",
   },
   en: {
-    h: (t) => `Checking the translation: ${t}`, intro: ["These are words from an app for children. The child reads and hears them with the pictures.", "If everything is right, press “Correct”. If not, just change the word.", "If the word does not fit one of the pictures, tap that picture.", "Everything is saved for you. You can stop and carry on at any time with the same link."],
+    h: (t) => `Checking the translation: ${t}`, intro: ["These are words from an app for children. The child reads and hears them with the pictures.", "If everything is right, press “Correct”. If not, just change the word.", "Listen to the recordings. If one sounds wrong, tap “Sounds wrong” next to it.", "If the word does not fit one of the pictures, tap that picture.", "Everything is saved for you. You can stop and carry on at any time with the same link."],
     count: (a, b) => `${a} of ${b} checked`, next: "Next", all: "All checked. Thank you!", saving: "Saving…", saved: "Saved", bad: "Not saved, trying again…",
+    sounds: "Recordings", playAll: "Play all", badSound: "Sounds wrong", noSound: "The recording could not be played.",
     label: "Word", command: "What we ask the child to do", line: "Text on the screen", phrases: "Sentences with this word", comment: "Comment (if needed)", ok: "Correct", fix: "Change saved", out: "Already left out", wrong: "Does not fit", original: "Russian", gone: "This link no longer works.", fail: "The page could not be loaded. Check your connection and try again.", changed: "The text has changed. Reload the page.",
   },
 };
@@ -52,8 +55,32 @@ async function send() {
 }
 addEventListener("beforeunload", (e) => { if (queue.size) e.preventDefault(); });
 
-function card(item, topic) {
-  const a = answers.get(item.id) ?? { verdict: null, fields: {}, wrongPictures: [], comment: "" };
+// One player for the whole page: iPhones let a sound start by itself only on an element that was already played by a tap.
+const player = new Audio();
+let stopLast = () => {};
+function playRows(rows, dir) { // rows: [{ files, button }], played one after another
+  stopLast();
+  const list = rows.flatMap((row) => row.files.map((file) => ({ file, button: row.button })));
+  let now = -1;
+  const show = (on) => { if (list[now]) list[now].button.classList.toggle("playing", on); };
+  const stop = () => { show(false); now = list.length; player.onended = player.onerror = null; player.pause(); };
+  const step = () => {
+    show(false);
+    now += 1;
+    if (now >= list.length) return stop();
+    show(true);
+    player.src = `${dir}${list[now].file}`;
+    player.play().catch((e) => { if (e.name !== "AbortError") failed(); });
+  };
+  const failed = () => { if (now < list.length) { stop(); state(t.noSound, true); } };
+  player.onended = () => { if (list[now + 1] && list[now + 1].button !== list[now].button) setTimeout(() => { if (now < list.length) step(); }, 350); else step(); };
+  player.onerror = failed;
+  stopLast = stop;
+  step();
+}
+
+function card(item, topic, language) {
+  const a = answers.get(item.id) ?? { verdict: null, fields: {}, wrongPictures: [], badSounds: [], comment: "" };
   answers.set(item.id, a);
   const root = el("article", { id: `i-${item.id}` });
   const ok = el("button", { type: "button", className: "ok", textContent: t.ok });
@@ -69,11 +96,11 @@ function card(item, topic) {
   function save(delay = 0) {
     paint();
     clearTimeout(timer);
-    const body = { rev: item.rev, verdict: a.verdict, fields: { ...a.fields }, wrongPictures: [...a.wrongPictures], comment: a.comment };
+    const body = { rev: item.rev, soundRev: item.soundRev, badSounds: [...a.badSounds], verdict: a.verdict, fields: { ...a.fields }, wrongPictures: [...a.wrongPictures], comment: a.comment };
     queue.set(item.id, body); // at once, so leaving the page warns even before the pause in typing ends
     timer = setTimeout(send, delay);
   }
-  const hasFix = () => a.comment.trim() || a.wrongPictures.length || Object.entries(a.fields).some(([k, v]) => v.trim() && v.trim() !== item.fields[k]);
+  const hasFix = () => a.comment.trim() || a.wrongPictures.length || a.badSounds.length || Object.entries(a.fields).some(([k, v]) => v.trim() && v.trim() !== item.fields[k]);
   // Any change makes it a correction; taking the last change back leaves the card unanswered
   const changed = (delay) => { a.verdict = hasFix() ? "fix" : null; save(delay); };
 
@@ -95,7 +122,21 @@ function card(item, topic) {
     inputs[k] = input;
     root.append(el("label", {}, el("small", { textContent: `${single ? t.line : t[k]} · ${t.original}: ${item.source[k]}` }), input));
   }
-  if (item.phrases.length) root.append(el("div", { className: "phrases" }, el("small", { textContent: t.phrases }), el("p", { textContent: item.phrases.join("  ·  ") })));
+  if (item.sounds) {
+    const dir = `/review/${topic}/${language}/`;
+    const rows = item.sounds.map((sound) => {
+      const play = el("button", { type: "button", className: "play" }, el("i"), el("span", { textContent: sound.text }));
+      const bad = el("button", { type: "button", className: "bad-sound", textContent: t.badSound });
+      const draw = () => bad.setAttribute("aria-pressed", String(a.badSounds.includes(sound.key)));
+      play.onclick = () => playRows([{ files: sound.files, button: play }], dir);
+      bad.onclick = () => { a.badSounds = a.badSounds.includes(sound.key) ? a.badSounds.filter((k) => k !== sound.key) : [...a.badSounds, sound.key]; draw(); changed(0); };
+      draw();
+      return { files: sound.files, button: play, node: el("li", {}, play, bad) };
+    });
+    const all = el("button", { type: "button", className: "play-all" }, el("i"), t.playAll);
+    all.onclick = () => playRows(rows, dir);
+    root.append(el("div", { className: "sounds" }, el("div", { className: "sounds-head" }, el("small", { textContent: t.sounds }), all), el("ul", {}, ...rows.map((x) => x.node))));
+  } else if (item.phrases.length) root.append(el("div", { className: "phrases" }, el("small", { textContent: t.phrases }), el("p", { textContent: item.phrases.join("  ·  ") })));
   if (item.note) root.append(el("p", { className: "note", textContent: item.note }));
   const comment = el("textarea", { rows: 1, maxLength: 1000, value: a.comment, id: `c-${item.id}` });
   comment.oninput = () => { a.comment = comment.value; changed(700); };
@@ -120,7 +161,7 @@ async function start() {
   for (const a of data.answers) answers.set(a.id, a);
   const title = t.h(data.title[data.language]);
   document.title = title;
-  $("main").replaceChildren(el("h1", { textContent: title }), el("ul", { className: "intro" }, ...t.intro.map((x) => el("li", { textContent: x }))), ...items.map((i) => card(i, data.topic)));
+  $("main").replaceChildren(el("h1", { textContent: title }), el("ul", { className: "intro" }, ...t.intro.map((x) => el("li", { textContent: x }))), ...items.map((i) => card(i, data.topic, data.language)));
   $("next").textContent = t.next;
   $("next").onclick = () => {
     const item = items.find((i) => !answers.get(i.id).verdict);

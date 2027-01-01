@@ -53,7 +53,53 @@
      "out": false
     }
    ],
-   "rev": "a99804a981"
+   "rev": "a99804a981",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "je",
+     "files": [
+      "eats.mp3?v=80f7457a"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Jej!",
+     "files": [
+      "imp_eats.mp3?v=cd05947e"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Je ali pije?",
+     "files": [
+      "orh_eats.mp3?v=38bfcf1a",
+      "ort_drinks.mp3?v=cfb180a1"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Je?",
+     "files": [
+      "q_eats.mp3?v=905757dd"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, je!",
+     "files": [
+      "yes_eats.mp3?v=e7ab10b3"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne je.",
+     "files": [
+      "no_eats.mp3?v=459fd89e"
+     ]
+    }
+   ],
+   "soundRev": "901d75f01c"
   },
   {
    "id": "drinks",
@@ -104,7 +150,53 @@
      "out": false
     }
    ],
-   "rev": "b3fd66b395"
+   "rev": "b3fd66b395",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "pije",
+     "files": [
+      "drinks.mp3?v=bab91868"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Pij!",
+     "files": [
+      "imp_drinks.mp3?v=9fc94544"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Pije ali spi?",
+     "files": [
+      "orh_drinks.mp3?v=90c2334b",
+      "ort_sleeps.mp3?v=8683f7f3"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Pije?",
+     "files": [
+      "q_drinks.mp3?v=e1bb2908"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, pije!",
+     "files": [
+      "yes_drinks.mp3?v=5ae8adfc"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne pije.",
+     "files": [
+      "no_drinks.mp3?v=d745ab4a"
+     ]
+    }
+   ],
+   "soundRev": "01666769c1"
   },
   {
    "id": "sleeps",
@@ -149,7 +241,46 @@
      "out": false
     }
    ],
-   "rev": "0e88c93217"
+   "rev": "0e88c93217",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "spi",
+     "files": [
+      "sleeps.mp3?v=fc50e974"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Spi ali teče?",
+     "files": [
+      "orh_sleeps.mp3?v=17e7ec75",
+      "ort_runs.mp3?v=9d0a7587"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Spi?",
+     "files": [
+      "q_sleeps.mp3?v=0a4c4049"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, spi!",
+     "files": [
+      "yes_sleeps.mp3?v=283af22a"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne spi.",
+     "files": [
+      "no_sleeps.mp3?v=9b2d1e1e"
+     ]
+    }
+   ],
+   "soundRev": "b1612454a2"
   },
   {
    "id": "runs",
@@ -198,7 +329,46 @@
      "out": false
     }
    ],
-   "rev": "c986628c49"
+   "rev": "c986628c49",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "teče",
+     "files": [
+      "runs.mp3?v=3aec62f2"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Teče ali skače?",
+     "files": [
+      "orh_runs.mp3?v=356ff11c",
+      "ort_jumps.mp3?v=d2d3e044"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Teče?",
+     "files": [
+      "q_runs.mp3?v=ed2193d2"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, teče!",
+     "files": [
+      "yes_runs.mp3?v=e2c04930"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne teče.",
+     "files": [
+      "no_runs.mp3?v=877fb993"
+     ]
+    }
+   ],
+   "soundRev": "95e00ee10c"
   },
   {
    "id": "jumps",
@@ -245,7 +415,53 @@
      "out": false
     }
    ],
-   "rev": "c4319d7828"
+   "rev": "c4319d7828",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "skače",
+     "files": [
+      "jumps.mp3?v=84de99dd"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Skoči!",
+     "files": [
+      "imp_jumps.mp3?v=2a05aef6"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Skače ali riše?",
+     "files": [
+      "orh_jumps.mp3?v=796f2846",
+      "ort_draws.mp3?v=6ffcf737"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Skače?",
+     "files": [
+      "q_jumps.mp3?v=5c24cf9c"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, skače!",
+     "files": [
+      "yes_jumps.mp3?v=60427b71"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne skače.",
+     "files": [
+      "no_jumps.mp3?v=0ae86c22"
+     ]
+    }
+   ],
+   "soundRev": "818ff0da08"
   },
   {
    "id": "draws",
@@ -292,7 +508,53 @@
      "out": false
     }
    ],
-   "rev": "8343ce1561"
+   "rev": "8343ce1561",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "riše",
+     "files": [
+      "draws.mp3?v=da436302"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Riši!",
+     "files": [
+      "imp_draws.mp3?v=0b6ded5c"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Riše ali hodi?",
+     "files": [
+      "orh_draws.mp3?v=39902e6f",
+      "ort_walks.mp3?v=13856e46"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Riše?",
+     "files": [
+      "q_draws.mp3?v=424e85db"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, riše!",
+     "files": [
+      "yes_draws.mp3?v=5df3d757"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne riše.",
+     "files": [
+      "no_draws.mp3?v=885bf8c3"
+     ]
+    }
+   ],
+   "soundRev": "24585c78ff"
   },
   {
    "id": "walks",
@@ -344,7 +606,53 @@
     }
    ],
    "note": "Za sliko »hodi«, za navodilo »Hodi!«. Ali bi otroku rekli »Pojdi!«?",
-   "rev": "be65761145"
+   "rev": "be65761145",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "hodi",
+     "files": [
+      "walks.mp3?v=52931051"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Hodi!",
+     "files": [
+      "imp_walks.mp3?v=88b8c5ef"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Hodi ali umiva si zobe?",
+     "files": [
+      "orh_walks.mp3?v=babd0210",
+      "ort_brushes_teeth.mp3?v=1ee4c5bc"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Hodi?",
+     "files": [
+      "q_walks.mp3?v=27c30da8"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, hodi!",
+     "files": [
+      "yes_walks.mp3?v=8c3176b8"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne hodi.",
+     "files": [
+      "no_walks.mp3?v=250c3bbd"
+     ]
+    }
+   ],
+   "soundRev": "f3f3e4a4c6"
   },
   {
    "id": "brushes_teeth",
@@ -387,7 +695,53 @@
      "out": false
     }
    ],
-   "rev": "6786c3c41f"
+   "rev": "6786c3c41f",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "umiva si zobe",
+     "files": [
+      "brushes_teeth.mp3?v=a921f53c"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Umij si zobe!",
+     "files": [
+      "imp_brushes_teeth.mp3?v=ab6854b1"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Umiva si zobe ali igra se?",
+     "files": [
+      "orh_brushes_teeth.mp3?v=90ee145d",
+      "ort_plays.mp3?v=7c3a20a4"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Umiva si zobe?",
+     "files": [
+      "q_brushes_teeth.mp3?v=86a964bc"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, umiva si zobe!",
+     "files": [
+      "yes_brushes_teeth.mp3?v=d9c40235"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne umiva si zobe.",
+     "files": [
+      "no_brushes_teeth.mp3?v=a9659ca9"
+     ]
+    }
+   ],
+   "soundRev": "fea365f18c"
   },
   {
    "id": "plays",
@@ -440,7 +794,46 @@
      "out": false
     }
    ],
-   "rev": "a7159ea0f8"
+   "rev": "a7159ea0f8",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "igra se",
+     "files": [
+      "plays.mp3?v=37fcc5d6"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Igra se ali bere?",
+     "files": [
+      "orh_plays.mp3?v=9799cbd8",
+      "ort_reads.mp3?v=61155717"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Igra se?",
+     "files": [
+      "q_plays.mp3?v=48752633"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, igra se!",
+     "files": [
+      "yes_plays.mp3?v=43aa49ed"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne igra se.",
+     "files": [
+      "no_plays.mp3?v=2170137d"
+     ]
+    }
+   ],
+   "soundRev": "a856cdb6de"
   },
   {
    "id": "reads",
@@ -487,7 +880,53 @@
      "out": false
     }
    ],
-   "rev": "fa59b392d2"
+   "rev": "fa59b392d2",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "bere",
+     "files": [
+      "reads.mp3?v=d9c70ce9"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Beri!",
+     "files": [
+      "imp_reads.mp3?v=b4bdf23f"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Bere ali pelje se?",
+     "files": [
+      "orh_reads.mp3?v=0d0bc2d8",
+      "ort_rides.mp3?v=46cd630b"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Bere?",
+     "files": [
+      "q_reads.mp3?v=734a64e4"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, bere!",
+     "files": [
+      "yes_reads.mp3?v=8e54dfd0"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne bere.",
+     "files": [
+      "no_reads.mp3?v=408afd21"
+     ]
+    }
+   ],
+   "soundRev": "7d56bbcbe1"
   },
   {
    "id": "rides",
@@ -536,7 +975,46 @@
      "out": false
     }
    ],
-   "rev": "938f594fc7"
+   "rev": "938f594fc7",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "pelje se",
+     "files": [
+      "rides.mp3?v=a873867d"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Pelje se ali joka?",
+     "files": [
+      "orh_rides.mp3?v=fdb10bc0",
+      "ort_cries.mp3?v=e412466a"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Pelje se?",
+     "files": [
+      "q_rides.mp3?v=38b71361"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, pelje se!",
+     "files": [
+      "yes_rides.mp3?v=93de54d2"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne pelje se.",
+     "files": [
+      "no_rides.mp3?v=0fda2328"
+     ]
+    }
+   ],
+   "soundRev": "792cc602d1"
   },
   {
    "id": "cries",
@@ -577,7 +1055,46 @@
      "out": false
     }
    ],
-   "rev": "ecb7399b2d"
+   "rev": "ecb7399b2d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "joka",
+     "files": [
+      "cries.mp3?v=1d6159ed"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Joka ali smeji se?",
+     "files": [
+      "orh_cries.mp3?v=fd708250",
+      "ort_laughs.mp3?v=ee56567a"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Joka?",
+     "files": [
+      "q_cries.mp3?v=8ec7a50e"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, joka!",
+     "files": [
+      "yes_cries.mp3?v=c51511b8"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne joka.",
+     "files": [
+      "no_cries.mp3?v=68f4bd67"
+     ]
+    }
+   ],
+   "soundRev": "2a22420f90"
   },
   {
    "id": "laughs",
@@ -624,7 +1141,53 @@
      "out": false
     }
    ],
-   "rev": "5a09690494"
+   "rev": "5a09690494",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "smeji se",
+     "files": [
+      "laughs.mp3?v=85c4eac0"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Smej se!",
+     "files": [
+      "imp_laughs.mp3?v=a5a83289"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Smeji se ali umiva se?",
+     "files": [
+      "orh_laughs.mp3?v=b4c46a62",
+      "ort_washes_face.mp3?v=c10eb1b4"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Smeji se?",
+     "files": [
+      "q_laughs.mp3?v=82efc4db"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, smeji se!",
+     "files": [
+      "yes_laughs.mp3?v=8fc7dd87"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne smeji se.",
+     "files": [
+      "no_laughs.mp3?v=7ac7d52c"
+     ]
+    }
+   ],
+   "soundRev": "34b438de87"
   },
   {
    "id": "washes_face",
@@ -671,7 +1234,53 @@
      "out": false
     }
    ],
-   "rev": "078b5d5fb6"
+   "rev": "078b5d5fb6",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "umiva se",
+     "files": [
+      "washes_face.mp3?v=d39af2d8"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Umij se!",
+     "files": [
+      "imp_washes_face.mp3?v=5e9bdc6c"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Umiva se ali plava?",
+     "files": [
+      "orh_washes_face.mp3?v=aa244dab",
+      "ort_swims.mp3?v=f34e5a3f"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Umiva se?",
+     "files": [
+      "q_washes_face.mp3?v=418c7a6d"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, umiva se!",
+     "files": [
+      "yes_washes_face.mp3?v=0c6f72a0"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne umiva se.",
+     "files": [
+      "no_washes_face.mp3?v=405c3fdb"
+     ]
+    }
+   ],
+   "soundRev": "72b36d41f8"
   },
   {
    "id": "swims",
@@ -712,7 +1321,46 @@
      "out": false
     }
    ],
-   "rev": "b6b05e65b3"
+   "rev": "b6b05e65b3",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "plava",
+     "files": [
+      "swims.mp3?v=2f9b6965"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Plava ali poje?",
+     "files": [
+      "orh_swims.mp3?v=3c867b73",
+      "ort_sings.mp3?v=d7676ab0"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Plava?",
+     "files": [
+      "q_swims.mp3?v=7189dd8e"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, plava!",
+     "files": [
+      "yes_swims.mp3?v=218e9ec9"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne plava.",
+     "files": [
+      "no_swims.mp3?v=b21cfb7b"
+     ]
+    }
+   ],
+   "soundRev": "51d8c8d71a"
   },
   {
    "id": "sings",
@@ -759,7 +1407,53 @@
      "out": false
     }
    ],
-   "rev": "a023e3fa71"
+   "rev": "a023e3fa71",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "poje",
+     "files": [
+      "sings.mp3?v=7f067fee"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Poj!",
+     "files": [
+      "imp_sings.mp3?v=cf819da2"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Poje ali pleše?",
+     "files": [
+      "orh_sings.mp3?v=a0dc37a1",
+      "ort_dances.mp3?v=fe8e61cc"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Poje?",
+     "files": [
+      "q_sings.mp3?v=1add417b"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, poje!",
+     "files": [
+      "yes_sings.mp3?v=44c9500c"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne poje.",
+     "files": [
+      "no_sings.mp3?v=cdbffa78"
+     ]
+    }
+   ],
+   "soundRev": "2ee3b2e544"
   },
   {
    "id": "dances",
@@ -806,7 +1500,53 @@
      "out": false
     }
    ],
-   "rev": "e6aee54c16"
+   "rev": "e6aee54c16",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "pleše",
+     "files": [
+      "dances.mp3?v=ff5c2b12"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Pleši!",
+     "files": [
+      "imp_dances.mp3?v=ee6cd73d"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Pleše ali reže?",
+     "files": [
+      "orh_dances.mp3?v=7b5b03c9",
+      "ort_cuts_knife.mp3?v=d418b719"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Pleše?",
+     "files": [
+      "q_dances.mp3?v=98845875"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, pleše!",
+     "files": [
+      "yes_dances.mp3?v=e47a03af"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne pleše.",
+     "files": [
+      "no_dances.mp3?v=dfaf60ec"
+     ]
+    }
+   ],
+   "soundRev": "968e522c5d"
   },
   {
    "id": "cuts_knife",
@@ -856,7 +1596,46 @@
     }
    ],
    "note": "Na nekaterih slikah reže z nožem, na drugih s škarjami. Je »reže« v redu za oboje?",
-   "rev": "3c892f4c0d"
+   "rev": "3c892f4c0d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "reže",
+     "files": [
+      "cuts_knife.mp3?v=621fc107"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Reže ali zaliva?",
+     "files": [
+      "orh_cuts_knife.mp3?v=d0f77e1a",
+      "ort_waters_plants.mp3?v=dbcdef51"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Reže?",
+     "files": [
+      "q_cuts_knife.mp3?v=d59496b3"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, reže!",
+     "files": [
+      "yes_cuts_knife.mp3?v=89f7f14b"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne reže.",
+     "files": [
+      "no_cuts_knife.mp3?v=857644aa"
+     ]
+    }
+   ],
+   "soundRev": "7a5939115b"
   },
   {
    "id": "waters_plants",
@@ -905,7 +1684,46 @@
      "out": false
     }
    ],
-   "rev": "2bbaa73f20"
+   "rev": "2bbaa73f20",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "zaliva",
+     "files": [
+      "waters_plants.mp3?v=acca230e"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Zaliva ali sesa?",
+     "files": [
+      "orh_waters_plants.mp3?v=06a1a0c4",
+      "ort_vacuums.mp3?v=7c5b100e"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Zaliva?",
+     "files": [
+      "q_waters_plants.mp3?v=63dad70e"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, zaliva!",
+     "files": [
+      "yes_waters_plants.mp3?v=76ee8f80"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne zaliva.",
+     "files": [
+      "no_waters_plants.mp3?v=1a3d6e1b"
+     ]
+    }
+   ],
+   "soundRev": "de2c00d976"
   },
   {
    "id": "vacuums",
@@ -938,7 +1756,46 @@
      "out": false
     }
    ],
-   "rev": "47fee96ddd"
+   "rev": "47fee96ddd",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "sesa",
+     "files": [
+      "vacuums.mp3?v=48a1ce96"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Sesa ali sedi?",
+     "files": [
+      "orh_vacuums.mp3?v=91e0840e",
+      "ort_sits.mp3?v=76ab2023"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Sesa?",
+     "files": [
+      "q_vacuums.mp3?v=c108429f"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, sesa!",
+     "files": [
+      "yes_vacuums.mp3?v=0f19f285"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne sesa.",
+     "files": [
+      "no_vacuums.mp3?v=4623c80c"
+     ]
+    }
+   ],
+   "soundRev": "6f4193b89f"
   },
   {
    "id": "sits",
@@ -981,7 +1838,53 @@
      "out": false
     }
    ],
-   "rev": "0c01c9244b"
+   "rev": "0c01c9244b",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "sedi",
+     "files": [
+      "sits.mp3?v=b6d551ec"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Usedi se!",
+     "files": [
+      "imp_sits.mp3?v=c4df8427"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Sedi ali daje?",
+     "files": [
+      "orh_sits.mp3?v=02914c4d",
+      "ort_gives.mp3?v=b600a349"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Sedi?",
+     "files": [
+      "q_sits.mp3?v=547cc522"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, sedi!",
+     "files": [
+      "yes_sits.mp3?v=10f6aac6"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne sedi.",
+     "files": [
+      "no_sits.mp3?v=17113372"
+     ]
+    }
+   ],
+   "soundRev": "c49dbe028d"
   },
   {
    "id": "gives",
@@ -1024,7 +1927,53 @@
      "out": false
     }
    ],
-   "rev": "6fd74d0509"
+   "rev": "6fd74d0509",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "daje",
+     "files": [
+      "gives.mp3?v=78c5c621"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Daj!",
+     "files": [
+      "imp_gives.mp3?v=324473e7"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Daje ali odpira?",
+     "files": [
+      "orh_gives.mp3?v=5ff80bed",
+      "ort_opens.mp3?v=999985ef"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Daje?",
+     "files": [
+      "q_gives.mp3?v=c693393d"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, daje!",
+     "files": [
+      "yes_gives.mp3?v=af0ee208"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne daje.",
+     "files": [
+      "no_gives.mp3?v=d6ef49be"
+     ]
+    }
+   ],
+   "soundRev": "08cd96d3aa"
   },
   {
    "id": "opens",
@@ -1067,7 +2016,53 @@
      "out": false
     }
    ],
-   "rev": "2673fa8b5c"
+   "rev": "2673fa8b5c",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "odpira",
+     "files": [
+      "opens.mp3?v=def5dd97"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Odpri!",
+     "files": [
+      "imp_opens.mp3?v=02d1a9f2"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Odpira ali umiva si roke?",
+     "files": [
+      "orh_opens.mp3?v=20a41507",
+      "ort_washes_hands.mp3?v=bb236042"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Odpira?",
+     "files": [
+      "q_opens.mp3?v=d8c0ccd1"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, odpira!",
+     "files": [
+      "yes_opens.mp3?v=bf565857"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne odpira.",
+     "files": [
+      "no_opens.mp3?v=ed8f9017"
+     ]
+    }
+   ],
+   "soundRev": "4e78340375"
   },
   {
    "id": "washes_hands",
@@ -1110,7 +2105,53 @@
      "out": false
     }
    ],
-   "rev": "301f316539"
+   "rev": "301f316539",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "umiva si roke",
+     "files": [
+      "washes_hands.mp3?v=b7c7ae03"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Umij si roke!",
+     "files": [
+      "imp_washes_hands.mp3?v=82da22d0"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Umiva si roke ali meče?",
+     "files": [
+      "orh_washes_hands.mp3?v=91d86f2e",
+      "ort_throws.mp3?v=e0e2258a"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Umiva si roke?",
+     "files": [
+      "q_washes_hands.mp3?v=edb0c36d"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, umiva si roke!",
+     "files": [
+      "yes_washes_hands.mp3?v=463f1ca5"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne umiva si roke.",
+     "files": [
+      "no_washes_hands.mp3?v=189c0590"
+     ]
+    }
+   ],
+   "soundRev": "84f9fb5597"
   },
   {
    "id": "throws",
@@ -1151,7 +2192,46 @@
      "out": false
     }
    ],
-   "rev": "49bb5d0d9f"
+   "rev": "49bb5d0d9f",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "meče",
+     "files": [
+      "throws.mp3?v=0a5bea8a"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Meče ali leži?",
+     "files": [
+      "orh_throws.mp3?v=cb070812",
+      "ort_lies.mp3?v=95ac58f9"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Meče?",
+     "files": [
+      "q_throws.mp3?v=10c2d970"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, meče!",
+     "files": [
+      "yes_throws.mp3?v=e35dbf1c"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne meče.",
+     "files": [
+      "no_throws.mp3?v=4200ec3e"
+     ]
+    }
+   ],
+   "soundRev": "b0994f273f"
   },
   {
    "id": "lies",
@@ -1192,7 +2272,46 @@
      "out": false
     }
    ],
-   "rev": "2cefb198d4"
+   "rev": "2cefb198d4",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "leži",
+     "files": [
+      "lies.mp3?v=9567b39e"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Leži ali oblači se?",
+     "files": [
+      "orh_lies.mp3?v=bd1eace1",
+      "ort_gets_dressed.mp3?v=f38dc73c"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Leži?",
+     "files": [
+      "q_lies.mp3?v=cd750716"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, leži!",
+     "files": [
+      "yes_lies.mp3?v=d658bf58"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne leži.",
+     "files": [
+      "no_lies.mp3?v=fc244da8"
+     ]
+    }
+   ],
+   "soundRev": "e492e5e530"
   },
   {
    "id": "gets_dressed",
@@ -1233,7 +2352,46 @@
      "out": false
     }
    ],
-   "rev": "eab45a9c22"
+   "rev": "eab45a9c22",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "oblači se",
+     "files": [
+      "gets_dressed.mp3?v=b9a26e20"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Oblači se ali stoji?",
+     "files": [
+      "orh_gets_dressed.mp3?v=c96b3501",
+      "ort_stands.mp3?v=f0ca77ed"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Oblači se?",
+     "files": [
+      "q_gets_dressed.mp3?v=f67993f7"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, oblači se!",
+     "files": [
+      "yes_gets_dressed.mp3?v=0f5bce07"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne oblači se.",
+     "files": [
+      "no_gets_dressed.mp3?v=74fbfec2"
+     ]
+    }
+   ],
+   "soundRev": "977c9756cb"
   },
   {
    "id": "stands",
@@ -1276,7 +2434,53 @@
      "out": false
     }
    ],
-   "rev": "1bd80b1eb6"
+   "rev": "1bd80b1eb6",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "stoji",
+     "files": [
+      "stands.mp3?v=ace0ff20"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Vstani!",
+     "files": [
+      "imp_stands.mp3?v=c2d7df0c"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Stoji ali pada?",
+     "files": [
+      "orh_stands.mp3?v=8a49072e",
+      "ort_falls.mp3?v=04322706"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Stoji?",
+     "files": [
+      "q_stands.mp3?v=dc630f87"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, stoji!",
+     "files": [
+      "yes_stands.mp3?v=ab690a0f"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne stoji.",
+     "files": [
+      "no_stands.mp3?v=7c1dfaa7"
+     ]
+    }
+   ],
+   "soundRev": "1517114dc6"
   },
   {
    "id": "falls",
@@ -1317,7 +2521,46 @@
      "out": false
     }
    ],
-   "rev": "0811b2ecdf"
+   "rev": "0811b2ecdf",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "pada",
+     "files": [
+      "falls.mp3?v=8e2b44a0"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Pada ali zapira?",
+     "files": [
+      "orh_falls.mp3?v=690d7945",
+      "ort_closes.mp3?v=621e585d"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Pada?",
+     "files": [
+      "q_falls.mp3?v=e2292fc1"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, pada!",
+     "files": [
+      "yes_falls.mp3?v=45de70da"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne pada.",
+     "files": [
+      "no_falls.mp3?v=61e1e088"
+     ]
+    }
+   ],
+   "soundRev": "f8a8366a00"
   },
   {
    "id": "closes",
@@ -1361,7 +2604,53 @@
     }
    ],
    "note": "Izločena je slika, kjer si deklica zakriva oči z rokami.",
-   "rev": "9a590c967d"
+   "rev": "9a590c967d",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "zapira",
+     "files": [
+      "closes.mp3?v=1a7f235b"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Zapri!",
+     "files": [
+      "imp_closes.mp3?v=decf88c0"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Zapira ali guga se?",
+     "files": [
+      "orh_closes.mp3?v=803ba96d",
+      "ort_swings.mp3?v=c6e9a96a"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Zapira?",
+     "files": [
+      "q_closes.mp3?v=a8e269eb"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, zapira!",
+     "files": [
+      "yes_closes.mp3?v=194cbf8d"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne zapira.",
+     "files": [
+      "no_closes.mp3?v=a80886e1"
+     ]
+    }
+   ],
+   "soundRev": "bbc49bd08e"
   },
   {
    "id": "swings",
@@ -1402,7 +2691,46 @@
      "out": false
     }
    ],
-   "rev": "95b4b9fc7e"
+   "rev": "95b4b9fc7e",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "guga se",
+     "files": [
+      "swings.mp3?v=a43743f4"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Guga se ali piha?",
+     "files": [
+      "orh_swings.mp3?v=d7e231df",
+      "ort_blows.mp3?v=64a7e137"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Guga se?",
+     "files": [
+      "q_swings.mp3?v=6428e01e"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, guga se!",
+     "files": [
+      "yes_swings.mp3?v=e86703aa"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne guga se.",
+     "files": [
+      "no_swings.mp3?v=e926ba01"
+     ]
+    }
+   ],
+   "soundRev": "7f3a71231f"
   },
   {
    "id": "blows",
@@ -1445,7 +2773,53 @@
      "out": false
     }
    ],
-   "rev": "7149c40e38"
+   "rev": "7149c40e38",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "piha",
+     "files": [
+      "blows.mp3?v=ede84963"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Pihni!",
+     "files": [
+      "imp_blows.mp3?v=9ecd498a"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Piha ali kopa se?",
+     "files": [
+      "orh_blows.mp3?v=4cf313a0",
+      "ort_bathes.mp3?v=583f74af"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Piha?",
+     "files": [
+      "q_blows.mp3?v=f76e3c8f"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, piha!",
+     "files": [
+      "yes_blows.mp3?v=1c0efcfc"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne piha.",
+     "files": [
+      "no_blows.mp3?v=49361430"
+     ]
+    }
+   ],
+   "soundRev": "03935599c3"
   },
   {
    "id": "bathes",
@@ -1486,7 +2860,46 @@
      "out": false
     }
    ],
-   "rev": "e106186351"
+   "rev": "e106186351",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "kopa se",
+     "files": [
+      "bathes.mp3?v=83b4b788"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Kopa se ali snema?",
+     "files": [
+      "orh_bathes.mp3?v=45e597a2",
+      "ort_takes_off.mp3?v=f5bf2cfa"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Kopa se?",
+     "files": [
+      "q_bathes.mp3?v=222b52bf"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, kopa se!",
+     "files": [
+      "yes_bathes.mp3?v=bc7b5237"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne kopa se.",
+     "files": [
+      "no_bathes.mp3?v=b8ae3a29"
+     ]
+    }
+   ],
+   "soundRev": "4a7651d828"
   },
   {
    "id": "takes_off",
@@ -1528,7 +2941,46 @@
     }
    ],
    "note": "Na vseh slikah oseba snema kapo ali klobuk. Je »snema« v redu ali bi otroku rekli drugače?",
-   "rev": "824099dfeb"
+   "rev": "824099dfeb",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "snema",
+     "files": [
+      "takes_off.mp3?v=d386f8b4"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Snema ali jemlje?",
+     "files": [
+      "orh_takes_off.mp3?v=c6980c09",
+      "ort_takes.mp3?v=bb3127ca"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Snema?",
+     "files": [
+      "q_takes_off.mp3?v=d135c639"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, snema!",
+     "files": [
+      "yes_takes_off.mp3?v=138542d1"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne snema.",
+     "files": [
+      "no_takes_off.mp3?v=1c758def"
+     ]
+    }
+   ],
+   "soundRev": "900650aa2a"
   },
   {
    "id": "takes",
@@ -1572,7 +3024,53 @@
     }
    ],
    "note": "Je »jemlje« dovolj naravno za otroka ali je boljše »vzame«?",
-   "rev": "973e744690"
+   "rev": "973e744690",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "jemlje",
+     "files": [
+      "takes.mp3?v=63eeb1de"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Vzemi!",
+     "files": [
+      "imp_takes.mp3?v=f5db683e"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Jemlje ali briše?",
+     "files": [
+      "orh_takes.mp3?v=2d0dde83",
+      "ort_wipes.mp3?v=f1c14d28"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Jemlje?",
+     "files": [
+      "q_takes.mp3?v=b090d8b3"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, jemlje!",
+     "files": [
+      "yes_takes.mp3?v=28f60366"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne jemlje.",
+     "files": [
+      "no_takes.mp3?v=215390e3"
+     ]
+    }
+   ],
+   "soundRev": "b6c4e32ba1"
   },
   {
    "id": "wipes",
@@ -1615,7 +3113,53 @@
      "out": false
     }
    ],
-   "rev": "6d8ac9e023"
+   "rev": "6d8ac9e023",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "briše",
+     "files": [
+      "wipes.mp3?v=74c28cbd"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Obriši si roke!",
+     "files": [
+      "imp_wipes.mp3?v=7f21054c"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Briše ali ploska?",
+     "files": [
+      "orh_wipes.mp3?v=5fa441c7",
+      "ort_claps.mp3?v=c9d8bf31"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Briše?",
+     "files": [
+      "q_wipes.mp3?v=cd1b5098"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, briše!",
+     "files": [
+      "yes_wipes.mp3?v=da23b407"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne briše.",
+     "files": [
+      "no_wipes.mp3?v=3c2338ef"
+     ]
+    }
+   ],
+   "soundRev": "dd5ad1579e"
   },
   {
    "id": "claps",
@@ -1658,7 +3202,53 @@
      "out": false
     }
    ],
-   "rev": "7a31b7e1df"
+   "rev": "7a31b7e1df",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "ploska",
+     "files": [
+      "claps.mp3?v=9752dec0"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Zaploskaj!",
+     "files": [
+      "imp_claps.mp3?v=2a8b9940"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Ploska ali pospravlja?",
+     "files": [
+      "orh_claps.mp3?v=145518b3",
+      "ort_tidies.mp3?v=e332a279"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Ploska?",
+     "files": [
+      "q_claps.mp3?v=9b111e12"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, ploska!",
+     "files": [
+      "yes_claps.mp3?v=ce3ffa3f"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne ploska.",
+     "files": [
+      "no_claps.mp3?v=73e38449"
+     ]
+    }
+   ],
+   "soundRev": "b3267d1dd6"
   },
   {
    "id": "tidies",
@@ -1699,7 +3289,46 @@
      "out": false
     }
    ],
-   "rev": "7a797a7c5b"
+   "rev": "7a797a7c5b",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "pospravlja",
+     "files": [
+      "tidies.mp3?v=f787f9b5"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Pospravlja ali gradi?",
+     "files": [
+      "orh_tidies.mp3?v=6917599e",
+      "ort_builds.mp3?v=c6f5bbe9"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Pospravlja?",
+     "files": [
+      "q_tidies.mp3?v=5992962f"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, pospravlja!",
+     "files": [
+      "yes_tidies.mp3?v=02dd0b90"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne pospravlja.",
+     "files": [
+      "no_tidies.mp3?v=83d084da"
+     ]
+    }
+   ],
+   "soundRev": "b1cebceb95"
   },
   {
    "id": "builds",
@@ -1741,7 +3370,46 @@
     }
    ],
    "note": "Izločen je snežak: tega »delamo«, ne gradimo.",
-   "rev": "628857a114"
+   "rev": "628857a114",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "gradi",
+     "files": [
+      "builds.mp3?v=c328f637"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Gradi ali češe se?",
+     "files": [
+      "orh_builds.mp3?v=03ae88b3",
+      "ort_combs.mp3?v=1e1651b4"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Gradi?",
+     "files": [
+      "q_builds.mp3?v=ceacd2a9"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, gradi!",
+     "files": [
+      "yes_builds.mp3?v=b80cc6ff"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne gradi.",
+     "files": [
+      "no_builds.mp3?v=bd3b522f"
+     ]
+    }
+   ],
+   "soundRev": "f041ea4150"
   },
   {
    "id": "combs",
@@ -1784,7 +3452,53 @@
      "out": false
     }
    ],
-   "rev": "e63ab84ac2"
+   "rev": "e63ab84ac2",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "češe se",
+     "files": [
+      "combs.mp3?v=371accb4"
+     ]
+    },
+    {
+     "key": "command",
+     "text": "Počeši se!",
+     "files": [
+      "imp_combs.mp3?v=42813bff"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Češe se ali lovi?",
+     "files": [
+      "orh_combs.mp3?v=104b24e8",
+      "ort_catches.mp3?v=717fa46e"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Češe se?",
+     "files": [
+      "q_combs.mp3?v=61137ba2"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, češe se!",
+     "files": [
+      "yes_combs.mp3?v=b9650e15"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne češe se.",
+     "files": [
+      "no_combs.mp3?v=043435af"
+     ]
+    }
+   ],
+   "soundRev": "2bdac538a8"
   },
   {
    "id": "catches",
@@ -1825,7 +3539,46 @@
      "out": false
     }
    ],
-   "rev": "ef4bedfcfd"
+   "rev": "ef4bedfcfd",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "lovi",
+     "files": [
+      "catches.mp3?v=9b836834"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Lovi ali piše?",
+     "files": [
+      "orh_catches.mp3?v=3ba896ee",
+      "ort_writes.mp3?v=b8f99d40"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Lovi?",
+     "files": [
+      "q_catches.mp3?v=993975d4"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, lovi!",
+     "files": [
+      "yes_catches.mp3?v=63de574f"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne lovi.",
+     "files": [
+      "no_catches.mp3?v=5f7f38ff"
+     ]
+    }
+   ],
+   "soundRev": "09228d6cab"
   },
   {
    "id": "writes",
@@ -1867,7 +3620,46 @@
     }
    ],
    "note": "Izločeni sta sliki z ruskimi črkami.",
-   "rev": "b9766f08d7"
+   "rev": "b9766f08d7",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "piše",
+     "files": [
+      "writes.mp3?v=7e77816a"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Piše ali plazi se?",
+     "files": [
+      "orh_writes.mp3?v=ef4e9497",
+      "ort_crawls.mp3?v=d95c759f"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Piše?",
+     "files": [
+      "q_writes.mp3?v=19344a1b"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, piše!",
+     "files": [
+      "yes_writes.mp3?v=b9e2085e"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne piše.",
+     "files": [
+      "no_writes.mp3?v=539801fa"
+     ]
+    }
+   ],
+   "soundRev": "2f536166c2"
   },
   {
    "id": "crawls",
@@ -1908,7 +3700,46 @@
      "out": false
     }
    ],
-   "rev": "71f8656c38"
+   "rev": "71f8656c38",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "plazi se",
+     "files": [
+      "crawls.mp3?v=b20c97a3"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Plazi se ali leti?",
+     "files": [
+      "orh_crawls.mp3?v=b4e38c41",
+      "ort_flies.mp3?v=2be986e1"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Plazi se?",
+     "files": [
+      "q_crawls.mp3?v=71401a93"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, plazi se!",
+     "files": [
+      "yes_crawls.mp3?v=50740b7b"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne plazi se.",
+     "files": [
+      "no_crawls.mp3?v=cd7822e6"
+     ]
+    }
+   ],
+   "soundRev": "4390e598f7"
   },
   {
    "id": "flies",
@@ -1949,7 +3780,46 @@
      "out": false
     }
    ],
-   "rev": "5e957a1288"
+   "rev": "5e957a1288",
+   "sounds": [
+    {
+     "key": "word",
+     "text": "leti",
+     "files": [
+      "flies.mp3?v=2061dc22"
+     ]
+    },
+    {
+     "key": "either",
+     "text": "Leti ali je?",
+     "files": [
+      "orh_flies.mp3?v=0abc44ea",
+      "ort_eats.mp3?v=3ac7a769"
+     ]
+    },
+    {
+     "key": "question",
+     "text": "Leti?",
+     "files": [
+      "q_flies.mp3?v=2074dabc"
+     ]
+    },
+    {
+     "key": "yes",
+     "text": "Ja, leti!",
+     "files": [
+      "yes_flies.mp3?v=7881dbd4"
+     ]
+    },
+    {
+     "key": "no",
+     "text": "Ne, ne leti.",
+     "files": [
+      "no_flies.mp3?v=388f0477"
+     ]
+    }
+   ],
+   "soundRev": "30b6a651ed"
   },
   {
    "id": "screen_yes",
