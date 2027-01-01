@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -13,6 +13,10 @@ const resend = await listen((req, res) => {
   let body = "";
   req.on("data", (c) => (body += c)).on("end", () => { letters.push(JSON.parse(body)); res.end('{"id":"1"}'); });
 });
+const frontendDir = mkdtempSync(path.join(tmpdir(), "mirocard-letters-dist-"));
+mkdirSync(path.join(frontendDir, "decks"));
+writeFileSync(path.join(frontendDir, "decks", "catalog.json"), JSON.stringify({ decks: [] }));
+process.env.MIROCARD_DEPLOY_FRONTEND_DIR = frontendDir;
 process.env.MIROCARD_DATA_DIR = mkdtempSync(path.join(tmpdir(), "mirocard-letters-"));
 process.env.AUTH_SECRET = "test-auth-secret";
 process.env.ACCOUNT_SECRET = "test-account-secret";
