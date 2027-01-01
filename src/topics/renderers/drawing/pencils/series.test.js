@@ -3,12 +3,12 @@ import { readFile } from "node:fs/promises";
 import JSZip from "jszip";
 import { pencilScene } from "./index.js";
 
-it("ships the 20 pencil lessons with grouped tools, artwork and finite soundtracks", async () => {
+it("ships the 26 pencil lessons with grouped tools, artwork and finite soundtracks", async () => {
   const { meta } = JSON.parse(await readFile("tools/drawing/topic.json", "utf8"));
   const zip = await JSZip.loadAsync(await readFile(`public/decks/drawing_v${meta.version}.zip`));
   const { cards } = JSON.parse(await zip.file("topic.json").async("string"));
   const series = cards.filter(card => card.lesson?.finale?.type === "pencil-series");
-  expect(series).toHaveLength(20);
+  expect(series).toHaveLength(26);
   for (const { id, lesson, image } of series) {
     expect(zip.file(image)).toBeTruthy();
     const tools = lesson.steps.map(step => step.tool);

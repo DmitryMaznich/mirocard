@@ -1,3 +1,9 @@
+import * as yacht from "./yacht.js";
+import * as haul from "./haul.js";
+import * as digger from "./digger.js";
+import * as doublebus from "./doublebus.js";
+import * as citytram from "./citytram.js";
+import * as express from "./express.js";
 import * as ambulance from "./ambulance.js";
 import * as cyber from "./cyber.js";
 import * as suv from "./suv.js";
@@ -38,6 +44,12 @@ const lessons = new Map(
     silver_cybertruck: cyber,
     ambulance: ambulance,
     fire_engine: fire,
+    express,
+    citytram,
+    doublebus,
+    digger,
+    haul,
+    yacht,
     bee_daisy: bee,
     butterfly_flowers: butterfly,
     turtle_flower: turtle,
