@@ -1,5 +1,5 @@
 // Languages of «Глаголы» (tools/verbs_v2/content): complete, and the proofreading page shows the current text.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { verbsReview } from "../../../../scripts/build-translation-review.mjs";
 import { choiceTexts, eitherText } from "./choiceTexts.js";
@@ -25,6 +25,10 @@ describe.each(["sl", "uk", "en"])("verbs in %s", (language) => {
   it("has the proofreading data built from it", () => {
     expect(json(`backend/generated/reviews/verbs_v2.${language}.json`).items).toEqual(verbsReview(deck, content));
   });
+});
+
+it("has a small picture of every card for the proofreading page", () => {
+  expect(deck.cards.filter((c) => !existsSync(`public/review/verbs_v2/${c.id}.webp`)).map((c) => c.id)).toEqual([]);
 });
 
 it("builds the sentences, with a verb's own form where the template is wrong", () => {

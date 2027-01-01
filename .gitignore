@@ -61,6 +61,8 @@ scripts/*.svg
 
 # Binary / document assets (not tracked in git)
 *.webp
+# Small pictures of the proofreading page (scripts/build-translation-review.mjs): served by the site
+!public/review/**/*.webp
 *.jpeg
 *.jpg
 # «Сравни в жизни» scene pictures: sources of the comparison topic ZIP
