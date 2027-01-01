@@ -60,20 +60,21 @@ svg{display:block;width:100%;height:100%}
 // Расклад: «ходов:машины», машина — 4 цифры: вдоль ряда (1) или столбца (0), длина, номер ряда/столбца, место. Первая — жёлтая. Сделаны generate-boards.mjs.
 const STEPS=[
  {n:4,p:["2:1211 0230", "2:1210 0220", "2:1210 0231", "2:1211 0231", "2:1210 0221", "2:1210 0230"]},
- {n:5,p:["3:1221 0241 0232", "3:1220 0242 0221", "3:1221 0242 0232", "3:1220 0221 0231", "3:1220 0221 0241", "3:1220 0241 0222", "3:1221 1311 1342 0232", "3:1221 1342 0231 1301", "3:1220 1242 0222 1311", "3:1222 1243 1213 0242", "3:1221 0231 1233 1202", "3:1220 1341 0222 1211"]},
- {n:5,p:["4:1220 0242 0232 0221", "4:1221 0232 0242 1243 1213", "4:1221 1212 0232 1342 0241", "4:1220 0220 0222 1242 0241", "4:1221 0242 1242 0231 1302", "4:1221 0231 0242 1242 1203", "4:1220 1342 0232 0241 1202", "4:1221 1331 0241 1203 0231", "4:1220 0221 0242 1241 1201", "4:1220 0221 1242 0241 1202", "4:1220 1243 0232 0223 0230", "4:1220 1232 0221 1300 0231"]},
+ {n:4,p:["3:1210 0220 0230", "3:1210 0220 1221", "3:1210 0220 0231", "3:1210 0220 1232", "3:1210 0221 0230", "3:1210 0230 1222", "3:1210 0221 0231", "3:1210 0230 1331", "3:1211 0230 1222", "3:1211 0230 1331"]},
+ {n:4,p:["4:1210 0220 0230 1221", "4:1210 0220 1221 1231", "4:1210 0220 0230 1222", "4:1210 0220 1221 1232", "4:1210 0220 0230 1232", "4:1210 0220 1222 1232", "4:1210 0220 0231 1231", "4:1210 0230 1222 1232", "4:1210 0221 0230 1231", "4:1210 0230 1232 1321", "4:1210 0221 0231 1231", "4:1210 0230 1321 1331", "4:1211 0201 0230 1321", "4:1211 0230 1222 1331", "4:1211 0202 0230 1331", "4:1211 0230 1232 1321"]},
  {n:5,p:["5:1220 0232 1342 0221 0240 0242", "5:1220 1300 1231 1241 0231 0221", "5:1220 0242 0222 1213 1243 0232", "5:1222 1203 0241 1233 1241 0220 1243", "6:1221 0220 0233 0241 1203 0231", "6:1222 0201 1203 0220 0241 0243", "6:1221 0232 0220 1213 1340 1243", "6:1222 0223 1201 0240 1243 0242", "6:1222 0241 0220 1203 1232 0243", "6:1220 0210 1212 1341 0241 0232 0222", "6:1220 0213 1243 0220 0241 0222 1203", "6:1220 0232 1202 0242 0210 0223 1243"]},
  {n:5,p:["7:1220 0230 0222 1342 1201 1233 0200", "7:1221 0220 1243 1203 0232 1241 0202", "7:1220 1202 1342 0221 0213 0242 0200", "7:1221 0210 0241 1302 1232 0231 0243", "7:1221 0223 1202 0241 1243 0231 0210", "7:1220 1213 1240 1203 1242 0232 0242 0220", "7:1221 1312 0242 1342 0210 1230 1240 1302", "7:1220 1242 0221 1203 1232 0243 1201 0241", "7:1220 1311 1241 1202 0222 0233 0203 0241", "8:1221 1241 1203 0202 0220 0233 0241 0231", "8:1221 0223 0241 0210 0202 1233 1202 0231", "8:1220 0231 1202 0221 1243 0223 0242 0210"]},
  {n:6,p:["10:1223 0322 0333 0214 0350 1254", "10:1223 1203 0350 1201 0233 0222 1340 1244 1234", "10:1222 0340 0201 1254 0223 1243 0352 1212 0212", "10:1222 0233 1244 0204 0351 1253 0341 1251 0202", "10:1220 1244 1202 0350 1254 0224 0340 0221 0231", "11:1220 1352 0320 1340 0351 1204 0241", "11:1222 0333 0341 0323 0211 0252 0204 1254", "11:1221 1311 0313 0352 1200 0341 0224 1232 1254", "11:1220 1301 1253 0200 0340 0233 0351 0231 1244", "11:1222 0224 0351 0204 0234 0341 0220 1244 0213 1303", "11:1220 0332 0250 1353 0204 1202 1230 0253 1212 0214", "12:1220 0210 0352 0241 0220 0243 1203 1353 0231 0222"]},
  {n:6,p:["13:1220 0240 1201 0221 1340 0200 0352 0244", "13:1220 0351 1244 1230 1353 1332 0204 0221 1251", "13:1222 1343 1250 1201 0252 0341 0311 0224 0301", "13:1221 1343 1202 1200 0214 0240 1234 1353 0232 0350", "13:1220 1330 0232 0221 0224 0353 0200 1243 1202 0251", "14:1220 1353 1230 0340 0332 0214 0222", "14:1220 0232 1242 0321 0213 0252 1254 0342", "14:1220 0210 0231 1203 0303 0222 0220 0241 1243 0351", "14:1222 0343 0251 0230 1232 1230 0220 1204 0211 0253", "15:1220 1243 1352 0340 0214 0253 1300 0330", "15:1222 0310 1240 0341 1230 1251 0353 1204 0230 0223 0251"]},
  {n:6,p:["16:1220 1330 1244 0204 0331 0224 0351 0341 0221", "16:1220 0221 0342 0230 1300 1242 0240 1230 0204", "16:1221 0241 0244 1350 0231 0333 0220 1203 0302", "16:1220 1241 0342 0221 0204 1300 0332 1203 0252", "16:1221 0253 0213 1243 1204 0242 0251 1252 0330", "16:1220 0323 0233 0221 0210 1202 0231 0200 0252 0250", "16:1220 1300 0250 0342 1242 0232 0204 1203 1254 0221", "16:1222 0234 1244 1200 0311 0340 0250 1212 1350 1202", "16:1220 0251 1340 0254 0230 1204 1234 0320 1231 1251", "16:1220 0350 0234 1203 1350 1213 0242 0320 1244 0232", "16:1222 1301 0252 1343 1232 0340 0250 0203 0224 1254", "16:1220 1300 0230 1342 0250 0204 0352 0222 1211 1254"]},
  {n:6,p:["18:1221 1330 0232 0352 1253 1204 0224 0230 1243", "18:1222 1243 0251 1210 0212 0302 0242 1241 0220 0253 1204", "18:1221 0223 0341 0302 1310 1353 1302 1243 0250 0214 0253", "18:1220 0352 0210 0214 0242 1232 1204 1342 1254 0221 1202 1252", "18:1220 1243 0222 1302 1213 1250 0224 0254 1234 1210 0213 0232", "18:1222 1232 0341 1251 0234 1254 0210 0220 0212 1203 0253 0204", "19:1223 0322 1204 1233 1301 1350 0234 1244 0351", "19:1220 0230 1242 0210 1351 0320 0353 0251 0204 1204", "19:1221 0352 1243 0231 0210 1214 1331 1302 0242 0224", "19:1220 1213 0210 1204 0222 0244 0220 1341 0252 0254", "19:1222 1311 0234 1201 1203 0200 0341 1232 1244 0312 1251 0252", "21:1222 1202 0341 0310 1230 1244 0223 1352 1204 0251"]}];
-const LEVELS=[{t:'Начинающий',d:'Маленькая стоянка, от 2 до 4 ходов',from:0,to:2,goal:10,pic:0},{t:'Любитель',d:'Стоянка побольше, от 5 до 9 ходов',from:3,to:4,goal:5,pic:3},
+const LEVELS=[{t:'Начинающий',d:'Мешают от одной до трёх машин, 2–4 хода',from:0,to:2,goal:10,pic:0},{t:'Любитель',d:'Стоянка побольше, от 5 до 9 ходов',from:3,to:4,goal:5,pic:3},
  {t:'Знаток',d:'Большая стоянка, от 10 до 15 ходов',from:5,to:6,goal:3,pic:5},{t:'Мастер',d:'Большая и тесная, 16 ходов и больше',from:7,to:8,goal:1,pic:8}];
-const ENOUGH=5,$=i=>document.getElementById(i);
+// Сколько стоянок решить, чтобы стало труднее: 2 с одной помехой, 4 с двумя, дальше по 5.
+const enough=i=>[2,4][i]??5,$=i=>document.getElementById(i);
 const parse=(text,n,flip)=>{const[m,c]=text.split(':');return{n,moves:+m,cars:c.split(' ').map(x=>{const[h,len,line,at]=[...x].map(Number);return flip?{h,len,line:h?n-1-line:line,at:h?at:n-len-at}:{h,len,line,at}})}};
-// Сначала все расклады ступени, потом они же, отражённые сверху вниз: ходов столько же.
-const QUEUE=STEPS.map(S=>{const all=S.p.map(x=>parse(x,S.n)),seen=new Set(all.map(x=>JSON.stringify(x)));return[...all,...S.p.map(x=>parse(x,S.n,true)).filter(x=>!seen.has(JSON.stringify(x)))]});
+// Каждый второй расклад отражён сверху вниз, на втором круге — наоборот: ходов столько же, а выезд то выше, то ниже.
+const QUEUE=STEPS.map(S=>{const seen=new Set();return[0,1].flatMap(lap=>S.p.map((x,i)=>parse(x,S.n,(i+lap)%2===1))).filter(x=>{const k=JSON.stringify(x);return!seen.has(k)&&seen.add(k)})});
 const COLORS=['#f4bd18','#3f83c9','#4f9d86','#8a78c0','#d9805f','#6c8795','#5aa7c4','#a98a5b','#b56f96','#7da35a','#5c74a8','#c29a3c','#86919a'];
 const svg=(c,i)=>{const L=c.len*100,f=COLORS[i%COLORS.length],cab=c.len===3;
  const wheels=(cab?[38,150,238]:[42,146]).map(x=>`<rect x="${x-17}" y="5" width="34" height="90" rx="9" fill="#333c42"/>`).join('');
@@ -92,8 +93,8 @@ const solve=(cars,pos,n)=>{const end=n-cars[0].len,seen=new Map([[pos.join(),nul
  for(let i=0;i<q.length;i++){const p=q[i];if(p[0]===end){let k=p.join(),first=null,len=0;for(let s=seen.get(k);s;s=seen.get(s.from)){first=s.move;len++}return{len,first}}
   const g=gridOf(cars,p,n),from=p.join();cars.forEach((c,j)=>{const[a,b]=range(cars,p,n,j,g);for(let x=a;x<=b;x++)if(x!==p[j]){const t=[...p];t[j]=x;const k=t.join();if(!seen.has(k)){seen.set(k,{from,move:[j,x]});q.push(t)}}})}
  return null};
-const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage.getItem(k))}}catch{return d}},save=()=>{try{localStorage.setItem('exit',JSON.stringify(P))}catch{}};
-const P=load('exit',{last:-1,at:{},solved:{},next:{},done:{}});
+const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage.getItem(k))}}catch{return d}},save=()=>{try{localStorage.setItem('exit-2',JSON.stringify(P))}catch{}};
+const P=load('exit-2',{last:-1,at:{},solved:{},next:{},done:{}});
 const now=v=>P.at[v]??LEVELS[v].from;
 const TV=full=>`<svg class="tv" viewBox="0 0 48 40"><rect x="2" y="2" width="44" height="31" rx="6" fill="${full?'#ffd766':'#8d979c'}" stroke="#36505b" stroke-width="3"/><path d="M15 38h18" stroke="#36505b" stroke-width="3" stroke-linecap="round"/><path d="M19.500 10.500v14l12-7z" fill="${full?'#36505b':'#dfe3e4'}"/></svg>`;
 const road=(v,fresh)=>{const on=P.done[v]||0,all=LEVELS[v].goal;return `<div class="track" role="img" aria-label="До видео: ${on} из ${all}" style="--row:${Math.min(5,all)}"><span>${Array.from({length:all},(_,j)=>`<b class="${j<on?'on':j===on?'now':''}${fresh&&j===on-1?' new':''}"></b>`).join('')}</span>${TV(on>=all)}</div>`};
@@ -112,7 +113,7 @@ function draw(){B.cars.forEach((c,i)=>{const el=car(i);place(el,c,pos[i]);el.cla
  Object.assign($('game').dataset,{phase,step:step+1,moves})}
 function go(i,at){if(at===pos[i]){draw();return}pos[i]=at;moves++;hint=0;tip=null;
  if(i===0&&at===B.n-2){phase='out';sel=-1;P.next[step]=(P.next[step]||0)+1;P.done[V]=(P.done[V]||0)+1;
-  if(!shown){P.solved[step]=(P.solved[step]||0)+1;if(P.solved[step]>=ENOUGH&&step<LEVELS[V].to)P.at[V]=step+1}save();draw();
+  if(!shown){P.solved[step]=(P.solved[step]||0)+1;if(P.solved[step]>=enough(step)&&step<LEVELS[V].to)P.at[V]=step+1}save();draw();
   timer=setTimeout(()=>{const el=car(0);el.classList.add('out');place(el,B.cars[0],B.n+9);timer=setTimeout(()=>{phase='ready';draw();$('track').innerHTML=road(V,true)},900)},230);return}
  draw()}
 $('lot').addEventListener('pointerdown',e=>{const el=e.target.closest('.car');if(!el||phase!=='play'||drag||e.button)return;const i=+el.dataset.i,cell=$('lot').clientWidth/B.n,[a,b]=range(B.cars,pos,B.n,i);drag={id:e.pointerId,el,i,x:e.clientX,y:e.clientY,cell,a,b,d:0,on:false};el.setPointerCapture(e.pointerId)});
@@ -126,7 +127,7 @@ $('lot').addEventListener('click',e=>{const a=e.target.closest('.arr');if(a){go(
 $('hint').onclick=()=>{sel=-1;tip??=solve(B.cars,pos,B.n).first;hint=Math.min(2,hint+1);if(hint>1)shown=true;draw()};
 $('next').onclick=()=>start(V);$('bell').onclick=()=>{P.done[V]=0;save();$('screen').innerHTML=TV(true);$('prize').hidden=false};
 $('again').onclick=()=>start(V);$('back').onclick=$('toMenu').onclick=menu;$('cards').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.v)};
-function menu(){clearTimeout(timer);$('prize').hidden=true;$('cards').innerHTML=LEVELS.map((L,v)=>`<button data-v="${v}" class="${v===P.last?'last':''}"><i>${mini(QUEUE[L.pic][2])}</i><strong>${L.t}</strong><span>${L.d}</span><em>${now(v)===L.to&&(P.solved[L.to]||0)>=ENOUGH?v<3?`Освоено: пора на уровень «${LEVELS[v+1].t}»`:'Освоено':''}</em>${P.done[v]?road(v):''}</button>`).join('');$('menu').hidden=false}
+function menu(){clearTimeout(timer);$('prize').hidden=true;$('cards').innerHTML=LEVELS.map((L,v)=>`<button data-v="${v}" class="${v===P.last?'last':''}"><i>${mini(QUEUE[L.pic][2])}</i><strong>${L.t}</strong><span>${L.d}</span><em>${now(v)===L.to&&(P.solved[L.to]||0)>=enough(L.to)?v<3?`Освоено: пора на уровень «${LEVELS[v+1].t}»`:'Освоено':''}</em>${P.done[v]?road(v):''}</button>`).join('');$('menu').hidden=false}
 window.__exit={QUEUE,solve,state:()=>({pos,cars:B.cars,n:B.n})};
 menu();
 }
