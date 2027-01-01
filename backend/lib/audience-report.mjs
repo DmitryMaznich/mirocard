@@ -27,7 +27,8 @@ const age = (iso, now) => (iso ? now - Date.parse(iso) : Infinity);
 const returnedAfterWeek = (a) => Boolean(a.last_seen_at) && Date.parse(a.last_seen_at) - Date.parse(a.created_at) >= 7 * DAY;
 
 function loadAccounts(db) {
-  const all = db.prepare(`SELECT id, email, role, status, created_at, last_seen_at, marketing_opt_in, referral_source, feature_flags,
+  const all = db.prepare(`SELECT id, email, role, status, created_at, last_seen_at, marketing_opt_in, referral_source, feature_flags, browser_language,
+    (SELECT ui_language FROM account_settings s WHERE s.account_id = a.id AND s.language_revision > 0) AS chosen_language,
     (SELECT COUNT(*) FROM account_topics t WHERE t.account_id = a.id AND t.deleted_at IS NULL) AS topics FROM accounts a`).all();
   const accounts = all.filter((a) => !isInternal(a));
   return { accounts, internal: all.length - accounts.length };
@@ -108,6 +109,17 @@ export async function buildAudienceSummary(db, now = Date.now()) {
     return { from, to, joined: joined.length, ...retention(joined), complete: to < today && joined.every((a) => age(a.created_at, now) >= 7 * DAY) };
   });
 
+  // By the browser's language; `chosen` — the app language picked by those who picked one: a German
+  // browser with Russian chosen is most likely a Russian-speaking family.
+  const languages = new Map();
+  for (const a of active) {
+    const entry = languages.get(a.browser_language) ?? { language: a.browser_language, people: 0, seen30: 0, chosen: {} };
+    entry.people++;
+    if (seen(a, 30)) entry.seen30++;
+    if (a.chosen_language) entry.chosen[a.chosen_language] = (entry.chosen[a.chosen_language] ?? 0) + 1;
+    languages.set(a.browser_language, entry);
+  }
+
   const sources = new Map();
   for (const a of active) {
     const key = a.referral_source || "other";
@@ -133,6 +145,7 @@ export async function buildAudienceSummary(db, now = Date.now()) {
     letters: { total: letters.length, loyal, recent: recent.length - loyal, away: letters.length - recent.length },
     weeks,
     sources: [...sources].map(([source, list]) => ({ source, joined: list.length, ...retention(list) })).sort((a, b) => b.joined - a.joined),
+    languages: [...languages.values()].sort((a, b) => (a.language === null) - (b.language === null) || b.people - a.people),
     topics: topicTotals(activity),
   };
 }

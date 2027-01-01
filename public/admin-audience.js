@@ -5,6 +5,8 @@ const num = (v) => Number(v).toLocaleString("ru-RU");
 const pct = (part, whole) => (whole ? `${Math.round((part / whole) * 100)} %` : "—");
 const day = (d) => `${d.slice(8)}.${d.slice(5, 7)}`;
 const SOURCES = { instagram: "Instagram", friend: "От знакомых", developer: "От разработчика", other: "Другое" };
+const languageNames = new Intl.DisplayNames(["ru"], { type: "language" });
+const languageName = (code) => { try { return languageNames.of(code); } catch { return code; } };
 // Short lists where one row can be 50 times another: the number is always written, the bar only helps the eye.
 const bar = (value, max, text) =>
   `<span class="bar-cell"><b>${esc(text)}</b><span class="bar" aria-hidden="true"><span style="width:${max ? Math.max(value ? 1 : 0, (value / max) * 100).toFixed(1) : 0}%"></span></span></span>`;
@@ -39,6 +41,10 @@ export function createAdminAudience({ api }) {
       `<tr><td>${day(w.from)} – ${day(w.to)}</td><td>${bar(w.joined, maxWeek, num(w.joined))}</td><td>${!w.joined ? "—" : w.complete ? `${pct(w.returned, w.old)} <small>(${num(w.returned)})</small>` : "ещё рано"}</td></tr>`).join("");
     $("audience-sources").innerHTML = r.sources.map((s) =>
       `<tr><td>${esc(SOURCES[s.source] ?? s.source)}</td><td>${bar(s.joined, r.sources[0].joined, num(s.joined))}</td><td>${pct(s.returned, s.old)}</td></tr>`).join("");
+    const languages = r.languages ?? [];
+    const maxLanguage = Math.max(...languages.map((x) => x.people), 0);
+    $("audience-languages").innerHTML = languages.map((x) =>
+      `<tr><td>${esc(x.language ? languageName(x.language) : "ещё не знаем")}</td><td>${bar(x.people, maxLanguage, num(x.people))}</td><td>${num(x.seen30)}</td><td>${esc(Object.entries(x.chosen).sort((a, b) => b[1] - a[1]).map(([code, n]) => `${languageName(code)} ${num(n)}`).join(", ") || "—")}</td></tr>`).join("");
     const maxHours = Math.max(...r.topics.map((x) => x.hours), 0);
     $("audience-topics").innerHTML = r.topics.map((x) =>
       `<tr><td>${esc(x.title)}</td><td>${bar(x.hours, maxHours, `${num(x.hours)} ч`)}</td><td>${num(x.people)}</td></tr>`).join("")
@@ -55,7 +61,7 @@ export function createAdminAudience({ api }) {
     load,
     clear() {
       epoch++;
-      for (const id of ["audience-stats", "audience-weeks", "audience-sources", "audience-topics", "audience-letters", "audience-message"]) $(id).replaceChildren();
+      for (const id of ["audience-stats", "audience-weeks", "audience-sources", "audience-languages", "audience-topics", "audience-letters", "audience-message"]) $(id).replaceChildren();
     },
   };
 }

@@ -1,0 +1,35 @@
+.first-language__title {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: #2f5b57;
+}
+.first-language__list {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+}
+.first-language__option {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 10px 20px;
+  border: 1.5px solid #c8d4d2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 0 #b0bfbd;
+  color: #2f4f4b;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.first-language__option b { font-size: 1.1rem; }
+.first-language__option small { font-size: 0.85rem; line-height: 1.3; color: #55706c; }
+.first-language__option:active { transform: translateY(2px); box-shadow: 0 0 0 #b0bfbd; }
+.first-language__option:focus-visible { outline: 3px solid #4a9b8f; outline-offset: 2px; }

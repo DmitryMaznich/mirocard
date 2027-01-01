@@ -12,6 +12,7 @@ export default defineConfig({
   reporter: [["list"], ["html", { outputFolder: "../../output/e2e-report", open: "never" }]],
   use: {
     baseURL: `http://127.0.0.1:${APP_PORT}`,
+    locale: "ru-RU", // any other language opens the language question first (FirstLanguageScreen.jsx)
     headless: process.env.HEADLESS === "1",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

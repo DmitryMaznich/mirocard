@@ -36,7 +36,9 @@ function fixture() {
 }
 
 test("summary counts people, returns, letters and topics without internal accounts", async () => {
-  const { db } = fixture();
+  const { db, loyal } = fixture();
+  db.prepare("UPDATE accounts SET browser_language='de' WHERE id=?").run(loyal);
+  db.prepare("UPDATE account_settings SET ui_language='ru', language_revision=1 WHERE account_id=?").run(loyal);
   const s = await buildAudienceSummary(db, now);
   assert.equal(s.internal, 1);
   assert.deepEqual(s.totals, {
@@ -47,6 +49,7 @@ test("summary counts people, returns, letters and topics without internal accoun
   assert.deepEqual(s.weeks[0], { from: "2026-12-21", to: "2026-12-27", joined: 1, old: 0, returned: 0, complete: false });
   assert.equal(s.weeks.find((w) => w.from === "2026-12-14").joined, 1);
   assert.deepEqual(s.sources.map((x) => [x.source, x.joined]), [["instagram", 3], ["friend", 1]]);
+  assert.deepEqual(s.languages, [{ language: "de", people: 1, seen30: 1, chosen: { ru: 1 } }, { language: null, people: 3, seen30: 2, chosen: {} }]);
   assert.deepEqual(s.topics, [{ id: "propis2", title: "Прописи", people: 2, hours: 1 }]);
   assert.doesNotMatch(JSON.stringify(s), /example\.test|Секретное/);
 });

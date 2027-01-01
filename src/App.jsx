@@ -1,7 +1,7 @@
 import DrawingLaunchScreen from '@/features/session/DrawingLaunchScreen';
 import TopicUiPreviewContext from "@/features/topics/TopicUiPreviewContext";
 import TopicLanguageDialog from "@/features/topics/TopicLanguageDialog.jsx";
-import { useCallback, useEffect, useRef, Component } from "react";
+import { useCallback, useEffect, useRef, useState, Component } from "react";
 import { useAppStore } from "@/core/store";
 import { getDb } from "@/core/db";
 import { api, setApiToken } from "@/core/api";
@@ -14,9 +14,10 @@ import { getActiveOrientationLock } from "@/shared/utils/orientationLock";
 import { clearActiveSessionSnapshot as clearPersistedActiveSessionSnapshot, canResumeActiveSession } from "@/features/session/activeSession";
 import { requestStoragePersistence } from "@/core/storagePersistence";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
-import { translateUi } from "@/shared/i18n/uiLanguage.js";
+import { needsFirstLanguage, translateUi } from "@/shared/i18n/uiLanguage.js";
 
 import LoginScreen from "@/features/account/LoginScreen";
+import FirstLanguageScreen from "@/features/account/FirstLanguageScreen";
 import RegisterScreen from "@/features/account/RegisterScreen";
 import VerifyEmailSentScreen from "@/features/account/VerifyEmailSentScreen";
 import VerifyEmailScreen from "@/features/account/VerifyEmailScreen";
@@ -439,6 +440,9 @@ export default function App() {
 
   const activeStudent = students?.find(s => s.id === activeStudentId);
   const rewardVideos = activeStudent?.rewardVideos || [];
+  // A first launch on a browser in a language the app has not got asks for the language before the sign-in form
+  const [, languageChosen] = useState(false);
+  const askLanguage = screen === "login" && needsFirstLanguage();
   const Screen = SCREENS[screen] ?? NotFoundScreen;
   const activeTopicRecord = topicRecords.find(r => r.meta.id === activeTopicId);
   const timerEnabled = activeTopicRecord?.meta?.requiresTimer === true;
@@ -447,13 +451,13 @@ export default function App() {
     <>
       {timerEnabled && <GlobalTimer rewardVideos={rewardVideos} />}
       <ErrorBoundary key={screen}>
-        <Screen />
+        {askLanguage ? <FirstLanguageScreen onDone={() => languageChosen(true)} /> : <Screen />}
       </ErrorBoundary>
       <TopicUiPreviewContext />
       <TopicLanguageDialog />
       <AnnouncementHost />
       <OrientationGuard orientationLock={orientationLock} />
-      {screen !== "boot" && screen !== "session" && <InstallBanner />}
+      {screen !== "boot" && screen !== "session" && !askLanguage && <InstallBanner />}
     </>
   );
 }

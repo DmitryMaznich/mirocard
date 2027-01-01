@@ -1,7 +1,7 @@
 import { assignWordProblemsPreview } from "./lib/word-problems-preview.mjs";
 import { getUsageReport } from "./lib/usage-repository.mjs";
 import { recordStorageReport, getStorageOverview } from "./lib/storage-reports.mjs";
-import { patchAccountLanguages } from "./lib/account-languages.mjs";
+import { patchAccountLanguages, recordBrowserLanguage } from "./lib/account-languages.mjs";
 import { isLessonLanguage } from "../shared/languages.mjs";
 import { alignTopicSettingsOnce, applyCatalogOverrides, topicRegistry, updateTopicCatalog } from "./lib/topic-catalog.mjs";
 import { createServer } from "node:http";
@@ -924,6 +924,7 @@ async function handleBootstrap(req, res) {
   const url = new URL(req.url, "http://localhost");
   const since = Number(url.searchParams.get("since") || 0);
   touchAccountSeen(db, account.id);
+  recordBrowserLanguage(db, account.id, req.headers["accept-language"]);
   // Every way of signing in and every start of the app come through here.
   const raw = getBearerToken(req);
   renewAuthToken(db, hashToken(raw), new Date(Date.now() + TOKEN_TTL_MS).toISOString());

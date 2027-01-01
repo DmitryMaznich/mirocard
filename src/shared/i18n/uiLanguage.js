@@ -1,5 +1,5 @@
 import { UI_MESSAGES } from "./messages.js";
-import { isKnownUiLanguage, localeFor, publishedUiLanguages, uiFallbackChain, uiLanguageEntry, uiLanguageForBrowser } from "../../../shared/ui-languages.mjs";
+import { isKnownUiLanguage, localeFor, needsUiLanguageQuestion, publishedUiLanguages, uiFallbackChain, uiLanguageEntry, uiLanguageForBrowser } from "../../../shared/ui-languages.mjs";
 
 // Synchronous boot copy; account preferences are reconciled separately.
 export const UI_LANGUAGE_STORAGE_KEY = "mironium.uiLanguage";
@@ -60,6 +60,8 @@ export function createUiLanguageController({ storage, root, browserLanguages = [
   let stored = null;
   try { stored = storage?.getItem(UI_LANGUAGE_STORAGE_KEY); } catch { /* blocked storage */ }
   let explicitChoice = isUiLanguage(stored);
+  // Nobody — this device, an account — has named a language yet.
+  let undecided = !explicitChoice;
   const browserLanguage = uiLanguageForBrowser(browserLanguages);
   let snapshot = Object.freeze({ language: explicitChoice ? stored : browserLanguage, saved: true });
   const listeners = new Set();
@@ -75,6 +77,7 @@ export function createUiLanguageController({ storage, root, browserLanguages = [
   function change(language, explicit) {
     if (!isUiLanguage(language)) return false;
     if (explicit) explicitChoice = true;
+    undecided = false;
     let saved = false;
     try {
       if (storage) {
@@ -93,6 +96,8 @@ export function createUiLanguageController({ storage, root, browserLanguages = [
   return {
     getSnapshot: () => snapshot,
     browserLanguage: () => browserLanguage,
+    // Ask for the language before the sign-in screen (FirstLanguageScreen.jsx)
+    needsQuestion: () => undecided && needsUiLanguageQuestion(browserLanguages),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -116,6 +121,7 @@ let storage;
 try { storage = globalThis.localStorage; } catch { /* unavailable in private/embedded contexts */ }
 const controller = createUiLanguageController({ storage, root: globalThis.document?.documentElement, browserLanguages: readBrowserLanguages() });
 export const getBrowserUiLanguage = controller.browserLanguage;
+export const needsFirstLanguage = controller.needsQuestion;
 export const getUiLanguageSnapshot = controller.getSnapshot;
 export const subscribeUiLanguage = controller.subscribe;
 export const setUiLanguage = controller.setLanguage;

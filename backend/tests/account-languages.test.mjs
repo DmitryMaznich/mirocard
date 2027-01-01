@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { initDb } from "../lib/db.mjs";
-import { patchAccountLanguages, readAccountLanguages } from "../lib/account-languages.mjs";
+import { browserLanguageOf, patchAccountLanguages, readAccountLanguages, recordBrowserLanguage } from "../lib/account-languages.mjs";
 import { createAccount, updateAccountSettings, upsertStudent, getStudents } from "../lib/account-repository.mjs";
 import { buildBootstrap } from "../lib/snapshot-builder.mjs";
 
@@ -125,4 +125,19 @@ test("additive migration preserves legacy preferences and is idempotent across r
     assert.equal(db.prepare("SELECT COUNT(*) AS count FROM account_language_operations").get().count, 1);
     db.close();
   } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test("only the browser's main language is kept, without the region", () => {
+  for (const [header, code] of [["de-AT,de;q=0.9,ru;q=0.8", "de"], ["ru;q=0.5, uk-UA", "uk"], ["*", null], ["", null], [undefined, null], ["<script>", null], ["es;q=0", null]])
+    assert.equal(browserLanguageOf(header), code, String(header));
+  const { db, account, other } = fixture();
+  const stored = (id) => db.prepare("SELECT browser_language FROM accounts WHERE id=?").get(id).browser_language;
+  recordBrowserLanguage(db, account.id, "de-DE,ru;q=0.8");
+  assert.equal(stored(account.id), "de");
+  recordBrowserLanguage(db, account.id, undefined);
+  assert.equal(stored(account.id), "de");
+  recordBrowserLanguage(db, account.id, "uk");
+  assert.equal(stored(account.id), "uk");
+  assert.equal(stored(other.id), null);
+  db.close();
 });

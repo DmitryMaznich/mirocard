@@ -453,6 +453,10 @@ export function initDb(dbPath = DB_PATH) {
       db.exec(`ALTER TABLE auth_tokens ADD COLUMN ${col} TEXT`);
     }
   }
+  // The main language of the account's browser, a bare code such as "de" (lib/account-languages.mjs).
+  if (!accountColumns.includes("browser_language")) {
+    db.exec("ALTER TABLE accounts ADD COLUMN browser_language TEXT");
+  }
   if (!accountColumns.includes("first_name")) {
     db.exec("ALTER TABLE accounts ADD COLUMN first_name TEXT NOT NULL DEFAULT ''");
   }

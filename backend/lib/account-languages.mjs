@@ -48,3 +48,21 @@ export function patchAccountLanguages(db, accountId, body) {
     throw error;
   }
 }
+
+// The language a browser asks for first (Accept-Language), without the region:
+// "de-AT,de;q=0.9,ru;q=0.8" → "de". Null when it names none.
+export function browserLanguageOf(header) {
+  const [best] = String(header ?? "").slice(0, 300).split(",").map((part) => {
+    const [tag, ...params] = part.trim().split(";");
+    const q = params.map((p) => /^\s*q=([\d.]+)\s*$/i.exec(p)?.[1]).find(Boolean);
+    return { code: tag.trim().toLowerCase().split("-")[0], q: q === undefined ? 1 : Number(q) };
+  }).filter(({ code, q }) => /^[a-z]{2,3}$/.test(code) && q > 0).sort((a, b) => b.q - a.q);
+  return best?.code ?? null;
+}
+
+// Which languages to translate into next is decided by these totals
+// (audience-report.mjs). Called on every sync, so it writes only a change.
+export function recordBrowserLanguage(db, accountId, header) {
+  const code = browserLanguageOf(header);
+  if (code) db.prepare("UPDATE accounts SET browser_language=? WHERE id=? AND browser_language IS NOT ?").run(code, accountId, code);
+}

@@ -7,6 +7,8 @@
 //   status  published — offered in the language menu, its dictionaries must be
 //                       complete; draft — accepted (account, server, tests) but
 //                       not offered, missing strings fall back.
+//   firstLaunch  a draft offered all the same in the question of a first launch
+//           (firstLaunchUiLanguages), marked there as an early version.
 //   locale  for dates, numbers and plural forms (Intl).
 //   dir     "ltr" / "rtl" — written to <html dir>.
 //   legal   the terms and privacy policy exist in this language
@@ -17,7 +19,7 @@
 export const UI_LANGUAGE_REGISTRY = Object.freeze([
   Object.freeze({ code: "ru", nativeName: "Русский", locale: "ru-RU", dir: "ltr", status: "published", legal: true, browser: Object.freeze(["ru", "uk", "be", "kk"]) }),
   Object.freeze({ code: "sl", nativeName: "Slovenščina", locale: "sl-SI", dir: "ltr", status: "published", legal: true, browser: Object.freeze(["sl"]) }),
-  Object.freeze({ code: "en", nativeName: "English", locale: "en-GB", dir: "ltr", status: "draft", legal: true, browser: Object.freeze(["en"]) }),
+  Object.freeze({ code: "en", nativeName: "English", locale: "en-GB", dir: "ltr", status: "draft", firstLaunch: true, legal: true, browser: Object.freeze(["en"]) }),
 ]);
 
 // A string missing in the chosen language: English first (owner, 2026-11-19),
@@ -45,6 +47,26 @@ export function uiLanguageForBrowser(languages) {
     if (match) return match.code;
   }
   return UI_FALLBACK_LANGUAGES.find((code) => published.some((entry) => entry.code === code)) ?? SOURCE_UI_LANGUAGE;
+}
+
+const baseCode = (tag) => String(tag ?? "").toLowerCase().split(/[-_]/)[0];
+
+// A first launch asks for the language when the browser's first language is not
+// itself a published one: a German phone may belong to a Russian-speaking
+// family, so neither Russian nor English is opened silently.
+export function needsUiLanguageQuestion(languages) {
+  const first = baseCode(Array.isArray(languages) ? languages[0] : "");
+  return Boolean(first) && !publishedUiLanguages().some(({ code }) => code === first);
+}
+
+// What that question offers: languages the browser's own list points at first,
+// then the fallback chain, then the rest.
+export function firstLaunchUiLanguages(languages) {
+  const offered = UI_LANGUAGE_REGISTRY.filter((entry) => entry.status === "published" || entry.firstLaunch);
+  const claimed = (Array.isArray(languages) ? languages : []).map(baseCode)
+    .map((base) => offered.find((entry) => entry.browser.includes(base)));
+  const chain = UI_FALLBACK_LANGUAGES.map((code) => offered.find((entry) => entry.code === code));
+  return [...new Set([...claimed, ...chain, ...offered].filter(Boolean))];
 }
 
 // [chosen, en, ru] without repeats — the order to look a string up in.

@@ -6,6 +6,8 @@
 // text means a new version on both sides.
 export const AUTH_MESSAGES = {
   ru: {
+    "auth.firstLanguage": "Выберите язык",
+    "auth.firstLanguageDraft": "Ранняя версия: часть экранов и большинство занятий пока на русском",
     "auth.publicLinks": "О Mironium, цены и документы",
     "auth.publicAbout": "О Mironium",
     "auth.publicPrices": "Цены",
@@ -69,6 +71,8 @@ export const AUTH_MESSAGES = {
     "app.orientationPortrait": "Этот режим рассчитан на вертикальную ориентацию экрана.",
   },
   sl: {
+    "auth.firstLanguage": "Izberite jezik",
+    "auth.firstLanguageDraft": "Zgodnja različica: nekateri zasloni in večina vaj so še v ruščini",
     "auth.publicLinks": "O Mironiumu, cene in dokumenti",
     "auth.publicAbout": "O Mironiumu",
     "auth.publicPrices": "Cene",
@@ -132,6 +136,8 @@ export const AUTH_MESSAGES = {
     "app.orientationPortrait": "Ta način je namenjen navpični postavitvi zaslona.",
   },
   en: {
+    "auth.firstLanguage": "Choose your language",
+    "auth.firstLanguageDraft": "Early version: some screens and most lessons are still in Russian",
     "auth.publicLinks": "About Mironium, prices and policies",
     "auth.publicAbout": "About Mironium",
     "auth.publicPrices": "Pricing",

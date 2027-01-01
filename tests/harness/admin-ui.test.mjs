@@ -586,6 +586,7 @@ test("audience view shows totals, weeks, topics and escapes titles", async () =>
       totals: { active: 2343, specialists: 1390, parents: 953, pending: 113, removed: 61, withoutTopics: 807, seen7: 147, seen30: 495, core: 144, paying: 0, old: 2300, returned: 546 },
       letters: { total: 1219, loyal: 165, recent: 100, away: 954 }, weeks,
       sources: [{ source: "instagram", joined: 2000, old: 1900, returned: 400 }, { source: "friend", joined: 343, old: 300, returned: 146 }],
+      languages: [{ language: "de", people: 40, seen30: 12, chosen: { ru: 9, en: 2 } }, { language: null, people: 2303, seen30: 483, chosen: {} }],
       topics: [{ id: "propis2", title: "Прописи", people: 361, hours: 125.5 }, { id: "x", title: "<img src=x>", people: 53, hours: 8.7 }],
     } }));
     await page.locator('[data-view="audience"]').click();
@@ -593,6 +594,7 @@ test("audience view shows totals, weeks, topics and escapes titles", async () =>
     assert.match(await page.locator("#audience-stats").innerText(), /24 %/);
     assert.equal(await page.locator("#audience-weeks tr").count(), 12);
     assert.match(await page.locator("#audience-weeks tr").first().innerText(), /ещё рано/);
+    assert.match(await page.locator("#audience-languages").innerText(), /немецкий[\s\S]*русский 9, английский 2[\s\S]*ещё не знаем/);
     assert.match(await page.locator("#audience-topics").innerText(), /125,5 ч/);
     assert.equal(await page.locator("#audience-view img").count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
