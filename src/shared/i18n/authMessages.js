@@ -7,6 +7,8 @@
 export const AUTH_MESSAGES = {
   ru: {
     "auth.firstLanguage": "Выберите язык",
+    "auth.firstLanguageHello": "Здравствуйте!",
+    "auth.firstLanguageContinue": "Продолжить",
     "auth.firstLanguageDraft": "Ранняя версия: часть экранов и большинство занятий пока на русском",
     "auth.publicLinks": "О Mironium, цены и документы",
     "auth.publicAbout": "О Mironium",
@@ -72,6 +74,8 @@ export const AUTH_MESSAGES = {
   },
   sl: {
     "auth.firstLanguage": "Izberite jezik",
+    "auth.firstLanguageHello": "Pozdravljeni!",
+    "auth.firstLanguageContinue": "Nadaljuj",
     "auth.firstLanguageDraft": "Zgodnja različica: nekateri zasloni in večina vaj so še v ruščini",
     "auth.publicLinks": "O Mironiumu, cene in dokumenti",
     "auth.publicAbout": "O Mironiumu",
@@ -137,6 +141,8 @@ export const AUTH_MESSAGES = {
   },
   en: {
     "auth.firstLanguage": "Choose your language",
+    "auth.firstLanguageHello": "Hello!",
+    "auth.firstLanguageContinue": "Continue",
     "auth.firstLanguageDraft": "Early version: some screens and most lessons are still in Russian",
     "auth.publicLinks": "About Mironium, prices and policies",
     "auth.publicAbout": "About Mironium",
