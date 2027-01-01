@@ -14,7 +14,7 @@ describe("first launch in the browser's language", () => {
     expect(uiLanguageForBrowser(["de-DE", "sl"])).toBe("sl");
     expect(uiLanguageForBrowser(["uk-UA"])).toBe("ru");
     expect(uiLanguageForBrowser(["ru"])).toBe("ru");
-    // English is a draft: not offered, so anything else falls to Russian for now
+    // English is a draft: offered, but never opened on its own, so anything else falls to Russian for now
     expect(uiLanguageForBrowser(["en-US"])).toBe("ru");
     expect(uiLanguageForBrowser(["de"])).toBe("ru");
     expect(uiLanguageForBrowser([])).toBe("ru");

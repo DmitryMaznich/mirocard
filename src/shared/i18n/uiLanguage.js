@@ -1,11 +1,11 @@
 import { UI_MESSAGES } from "./messages.js";
-import { isKnownUiLanguage, localeFor, needsUiLanguageQuestion, publishedUiLanguages, uiFallbackChain, uiLanguageEntry, uiLanguageForBrowser } from "../../../shared/ui-languages.mjs";
+import { isKnownUiLanguage, localeFor, needsUiLanguageQuestion, offeredUiLanguages, uiFallbackChain, uiLanguageEntry, uiLanguageForBrowser } from "../../../shared/ui-languages.mjs";
 
 // Synchronous boot copy; account preferences are reconciled separately.
 export const UI_LANGUAGE_STORAGE_KEY = "mironium.uiLanguage";
-// The languages offered in the menus — the published ones of the registry
-// (shared/ui-languages.mjs). `label` is the language's own name.
-export const UI_LANGUAGES = Object.freeze(publishedUiLanguages()
+// The languages offered in the menus: published, and drafts marked `offered` in the
+// registry (shared/ui-languages.mjs). `label` is the language's own name.
+export const UI_LANGUAGES = Object.freeze(offeredUiLanguages()
   .map(({ code, nativeName }) => Object.freeze({ code, label: nativeName })));
 
 // Any language of the registry, drafts too: a draft can be chosen by an
@@ -16,8 +16,8 @@ export function isUiLanguage(value) {
 
 export { localeFor };
 
-// What a language menu lists: the published languages, plus the current one
-// when it is a draft chosen on this device (so the menu shows where it is).
+// What a language menu lists: the offered languages, plus the current one
+// when it is another draft, chosen on this device (so the menu shows where it is).
 export function menuUiLanguages(current) {
   if (UI_LANGUAGES.some(({ code }) => code === current) || !isKnownUiLanguage(current)) return UI_LANGUAGES;
   return [...UI_LANGUAGES, { code: current, label: uiLanguageEntry(current).nativeName }];

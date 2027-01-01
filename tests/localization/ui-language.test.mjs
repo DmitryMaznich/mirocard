@@ -17,7 +17,7 @@ test("both dictionaries contain every prototype message and the same placeholder
     const variables = (value) => [...value.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort();
     assert.deepEqual(variables(UI_MESSAGES.sl[key]), variables(UI_MESSAGES.ru[key]), key);
   }
-  // English is a draft of the registry (shared/ui-languages.mjs): a language the app knows, chosen on a device, not offered in menus
+  // English is a draft of the registry (shared/ui-languages.mjs): a language the app knows, offered in the menus, never opened on its own
   assert.equal(isUiLanguage("en"), true);
   assert.equal(isUiLanguage("sl-SI"), false);
   assert.equal(isUiLanguage("de"), false);

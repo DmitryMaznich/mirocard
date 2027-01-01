@@ -58,7 +58,14 @@ const ENGLISH_TOPIC_TITLES = {
   "people_names": "Sex, age, names",
   "clothes_basic": "Clothes",
   "verbs_v2": "Verbs",
-  "spatial_prepositions": "Prepositions: where is it?"
+  "spatial_prepositions": "Prepositions: where is it?",
+  "spatial_prepositions_ru": "Prepositions: where is it?",
+  "column_addition": "Column addition and subtraction",
+  "symmetry_draw": "Grid drawing",
+  "word_formation_soup": "Word building",
+  "opposites": "Opposites",
+  "first_then": "First, then",
+  "word_agreement_ru": "Word agreement"
 };
 
 const TOPIC_TITLE_TRANSLATIONS = { sl: SLOVENIAN_TOPIC_TITLES, en: ENGLISH_TOPIC_TITLES };

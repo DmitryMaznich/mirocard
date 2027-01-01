@@ -1,5 +1,6 @@
 import { CheckmarkIcon } from "@/shared/components/ArrowIcons";
 import { menuUiLanguages } from "@/shared/i18n/uiLanguage.js";
+import { uiLanguageEntry } from "../../../shared/ui-languages.mjs";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 
 // The interface language straight from the menu (new interface): someone who
@@ -18,7 +19,7 @@ export default function LanguageSheet({ onClose }) {
             <span>{label}</span>{code === language && <CheckmarkIcon size={18} />}
           </button>
         ))}
-        <p className="action-sheet__note">{t("common.scope")}</p>
+        <p className="action-sheet__note">{t(uiLanguageEntry(language).status === "draft" ? "auth.firstLanguageDraft" : "common.scope")}</p>
         {!saved && <p className="action-sheet__note" role="status">{t("common.notSaved")}</p>}
         <button type="button" className="action-sheet__item action-sheet__item--cancel" onClick={onClose}>{t("common.cancel")}</button>
       </div>

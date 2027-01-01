@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { UI_MESSAGES } from "./messages.js";
+import { getTopicShortDescription } from "../../features/topics/topicShortDescriptions.js";
+import { getInterfaceTopicTitle } from "./topicTitles.js";
 import { menuUiLanguages, translateUiMessage, UI_LANGUAGES } from "./uiLanguage.js";
-import { legalLanguageFor, localeFor, pickUiText, publishedUiLanguages, UI_FALLBACK_LANGUAGES, UI_LANGUAGE_REGISTRY, uiFallbackChain, uiLanguageEntry } from "../../../shared/ui-languages.mjs";
+import { legalLanguageFor, localeFor, pickUiText, offeredUiLanguages, publishedUiLanguages, UI_FALLBACK_LANGUAGES, UI_LANGUAGE_REGISTRY, uiFallbackChain, uiLanguageEntry } from "../../../shared/ui-languages.mjs";
 
 // The rule that makes adding a language a matter of data (docs/localization/adding-a-language.md):
 // a published language has every string the source language has, with the
@@ -46,8 +49,9 @@ describe("interface languages", () => {
     });
   }
 
-  it("lists only published languages in the menus, plus a draft already chosen", () => {
-    expect(UI_LANGUAGES.map(({ code }) => code)).toEqual(publishedUiLanguages().map(({ code }) => code));
+  it("lists the offered languages in the menus, English among them, plus a draft already chosen", () => {
+    expect(UI_LANGUAGES.map(({ code }) => code)).toEqual(offeredUiLanguages().map(({ code }) => code));
+    expect(UI_LANGUAGES.map(({ code }) => code)).toEqual(["ru", "sl", "en"]);
     const draft = UI_LANGUAGE_REGISTRY.find(({ status }) => status === "draft");
     if (draft) expect(menuUiLanguages(draft.code).map(({ code }) => code)).toContain(draft.code);
   });
@@ -70,4 +74,13 @@ describe("interface languages", () => {
     expect(legalLanguageFor("sl")).toBe("sl");
     expect(legalLanguageFor("en")).toBe("en");
   });
+});
+
+it("no topic people can open keeps a Russian name in another interface language", () => {
+  const { decks } = JSON.parse(readFileSync("public/decks/catalog.json", "utf8"));
+  const left = decks.filter(({ status }) => ["release", "beta"].includes(status))
+    .flatMap(({ id, title }) => ["sl", "en"].filter((code) => /[А-Яа-яЁё]/.test(getInterfaceTopicTitle(id, title, code))).map((code) => `${code} ${id}`));
+  expect(left).toEqual([]);
+  const open = decks.filter(({ status }) => status === "release").map(({ id }) => id);
+  for (const code of ["sl", "en"]) expect(open.filter((id) => !getTopicShortDescription(id, code)), code).toEqual([]);
 });

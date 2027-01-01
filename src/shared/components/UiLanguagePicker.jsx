@@ -1,5 +1,6 @@
 import { useId, useSyncExternalStore } from "react";
 import { accountLanguages } from "@/core/languageSync.js";
+import { uiLanguageEntry } from "../../../shared/ui-languages.mjs";
 import { menuUiLanguages } from "../i18n/uiLanguage.js";
 import { useUiTranslation } from "../i18n/useUiTranslation.js";
 import "./UiLanguagePicker.css";
@@ -19,7 +20,7 @@ export default function UiLanguagePicker() {
           {menuUiLanguages(language).map(({ code, label }) => <option key={code} value={code} lang={code}>{label}</option>)}
         </select>
       </div>
-      <p className="ui-language-picker__help">{t("common.scope")}</p>
+      <p className="ui-language-picker__help">{t(uiLanguageEntry(language).status === "draft" ? "auth.firstLanguageDraft" : "common.scope")}</p>
       {!saved && <p className="ui-language-picker__warning" role="status">{t("common.notSaved")}</p>}
       {sync.accountId && sync.status === "pending" && <p className="ui-language-picker__help" role="status">{t("languages.pending")}</p>}
       {sync.accountId && !sync.durable && <p className="ui-language-picker__warning" role="status">{t("languages.notDurable")}</p>}
