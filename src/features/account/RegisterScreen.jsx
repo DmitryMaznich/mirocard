@@ -1,4 +1,6 @@
-import MironiumLogo from "@/shared/components/MironiumLogo";
+import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
+import AuthScreen from "./AuthScreen";
+import PasswordInput from "./PasswordInput";
 import { useEffect, useState } from "react";
 import { authErrorMessage } from "./authErrors";
 import { useAppStore } from "@/core/store";
@@ -21,7 +23,6 @@ export default function RegisterScreen() {
   const [role,          setRole]          = useState("");
   const [referralSource, setReferralSource] = useState("");
   const [password,      setPassword]      = useState("");
-  const [showPass,      setShowPass]      = useState(false);
   const [consent,       setConsent]       = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [showPrivacy,   setShowPrivacy]   = useState(false);
@@ -51,6 +52,7 @@ export default function RegisterScreen() {
     setLoading(true);
     try {
       await api.post("/auth/register", {
+        uiLanguage: getUiLanguage(),
         email,
         password,
         firstName,
@@ -76,8 +78,7 @@ export default function RegisterScreen() {
   }
 
   return (
-    <div className="auth-screen">
-      <MironiumLogo className="auth-logo" />
+    <AuthScreen>
       {status?.google && (
         <div className="auth-google">
           <GoogleSignInButton clientId={status.google.clientId} text="signup_with" />
@@ -139,26 +140,7 @@ export default function RegisterScreen() {
           <option value="developer">{t("auth.heardDeveloper")}</option>
           <option value="other">{t("auth.heardOther")}</option>
         </select>
-        <div className="auth-password-wrap">
-          <input
-            className="auth-input"
-            type={showPass ? "text" : "password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={t("auth.passwordNew")}
-            required
-            autoComplete="new-password"
-          />
-          <button
-            type="button"
-            className="auth-password-toggle"
-            onClick={() => setShowPass((v) => !v)}
-            tabIndex={-1}
-            aria-label={t(showPass ? "auth.hidePassword" : "auth.showPassword")}
-          >
-            {showPass ? "🙈" : "👁"}
-          </button>
-        </div>
+        <PasswordInput value={password} onChange={setPassword} placeholder={t("auth.passwordNew")} autoComplete="new-password" />
         <label className="auth-consent">
           <input
             type="checkbox"
@@ -197,6 +179,6 @@ export default function RegisterScreen() {
           <PrivacyContent />
         </Modal>
       )}
-    </div>
+    </AuthScreen>
   );
 }

@@ -1,4 +1,5 @@
-import MironiumLogo from "@/shared/components/MironiumLogo";
+import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
+import AuthScreen from "./AuthScreen";
 import { useState } from "react";
 import { useAppStore } from "@/core/store";
 import { api } from "@/core/api";
@@ -22,7 +23,7 @@ export default function ForgotPasswordScreen() {
     try {
       // The backend always returns {ok:true} whether or not the email is
       // registered — it never reveals which, so the UI can't either.
-      await api.post("/auth/forgot-password", { email });
+      await api.post("/auth/forgot-password", { email, uiLanguage: getUiLanguage() });
     } catch (err) {
       // Best-effort either way — don't leak network/server errors into a
       // signal about whether the account exists. The one exception is the
@@ -37,8 +38,7 @@ export default function ForgotPasswordScreen() {
 
   if (sent) {
     return (
-      <div className="auth-screen">
-        <MironiumLogo className="auth-logo" />
+      <AuthScreen>
         <div className="auth-form" style={{ textAlign: "center", gap: 20 }}>
           <p style={{ fontSize: "1.05rem", color: "#4a9b8f", fontWeight: 600 }}>
             {t("auth.resetSent")}
@@ -50,15 +50,14 @@ export default function ForgotPasswordScreen() {
             {t("auth.backToLogin")}
           </button>
         </div>
-      </div>
+      </AuthScreen>
     );
   }
 
   return (
-    <div className="auth-screen">
-      <MironiumLogo className="auth-logo" />
+    <AuthScreen>
       <form className="auth-form" onSubmit={handleSubmit}>
-        <p style={{ color: "#7c8c89", fontSize: "0.9rem", margin: "0 0 4px" }}>
+        <p className="auth-hint">
           {t("auth.forgotIntro")}
         </p>
         <input
@@ -79,6 +78,6 @@ export default function ForgotPasswordScreen() {
       <button className="auth-link" onClick={() => setScreen("login")}>
         {t("auth.backToLogin")}
       </button>
-    </div>
+    </AuthScreen>
   );
 }

@@ -1,8 +1,8 @@
-import MironiumLogo from "@/shared/components/MironiumLogo";
+import AuthScreen from "./AuthScreen";
+import PasswordInput from "./PasswordInput";
 import { useEffect, useState } from "react";
 import { authErrorKey } from "./authErrors";
 import { loginDiagnosticCode } from "./loginDiagnostics";
-import UiLanguagePicker from "@/shared/components/UiLanguagePicker";
 import { useUiTranslation } from "@/shared/i18n/useUiTranslation.js";
 import { useAppStore } from "@/core/store";
 import { api } from "@/core/api";
@@ -24,7 +24,6 @@ export default function LoginScreen() {
 
   const [email,          setEmail]          = useState("");
   const [password,       setPassword]       = useState("");
-  const [showPass,       setShowPass]       = useState(false);
   const [error,          setError]          = useState("");
   const [diagnostic, setDiagnostic] = useState("");
   const [loading,        setLoading]        = useState(false);
@@ -92,9 +91,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <div className="auth-screen">
-      <MironiumLogo className="auth-logo" />
-      <UiLanguagePicker />
+    <AuthScreen>
       {notice && <p className="auth-notice auth-notice--standalone">{typeof notice === "string" ? notice : t(notice.key)}</p>}
       {notice?.diagnostic && <p className="auth-notice"><small>{t("auth.supportCode")}: {notice.diagnostic}</small></p>}
       {loginRecovery && (
@@ -124,27 +121,7 @@ export default function LoginScreen() {
           autoFocus
           autoComplete="email"
         />
-        <div className="auth-password-wrap">
-          <input
-            className="auth-input"
-            type={showPass ? "text" : "password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={t("auth.password")}
-            aria-label={t("auth.password")}
-            required
-            autoComplete="current-password"
-          />
-          <button
-            type="button"
-            className="auth-password-toggle"
-            onClick={() => setShowPass((v) => !v)}
-            tabIndex={-1}
-            aria-label={t(showPass ? "auth.hidePassword" : "auth.showPassword")}
-          >
-            {showPass ? "🙈" : "👁"}
-          </button>
-        </div>
+        <PasswordInput value={password} onChange={setPassword} placeholder={t("auth.password")} autoComplete="current-password" />
         {error && <div className="form-error" role="alert">{t(error)}</div>}
         {diagnostic && <p className="auth-notice"><small>{t("auth.supportCode")}: {diagnostic}</small></p>}
         <button
@@ -180,7 +157,7 @@ export default function LoginScreen() {
           {t("auth.localMode")}
         </button>
       )}
-    </div>
+    </AuthScreen>
   );
 }
 

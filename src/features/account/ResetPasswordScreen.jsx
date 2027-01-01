@@ -1,4 +1,5 @@
-import MironiumLogo from "@/shared/components/MironiumLogo";
+import AuthScreen from "./AuthScreen";
+import PasswordInput from "./PasswordInput";
 import { useState } from "react";
 import { authErrorMessage } from "./authErrors";
 import { useAppStore } from "@/core/store";
@@ -14,7 +15,6 @@ export default function ResetPasswordScreen() {
   const token = useAppStore((s) => s.passwordResetToken);
 
   const [password,        setPassword]        = useState("");
-  const [showPass,        setShowPass]        = useState(false);
   const [error,           setError]           = useState("");
   const [loading,         setLoading]         = useState(false);
   const [invalidOrExpired, setInvalidOrExpired] = useState(!token);
@@ -28,7 +28,7 @@ export default function ResetPasswordScreen() {
     setError("");
     setLoading(true);
     try {
-      const { account, settings, token: authToken } = await api.post("/auth/reset-password", {
+      const { account, token: authToken } = await api.post("/auth/reset-password", {
         token,
         newPassword: password,
       });
@@ -46,7 +46,7 @@ export default function ResetPasswordScreen() {
         archivedTopicIds: bootstrap.archivedTopicIds ?? [],
           erasedStudentIds: bootstrap.erasedStudentIds ?? [],
           subscription: bootstrap.subscription ?? null,
-        settings: settings ?? bootstrap.settings,
+        settings: bootstrap.settings,
         students: bootstrap.students,
         ownedTopics: bootstrap.ownedTopics,
         studentTopicLinks: bootstrap.studentTopicLinks,
@@ -71,10 +71,9 @@ export default function ResetPasswordScreen() {
 
   if (invalidOrExpired) {
     return (
-      <div className="auth-screen">
-        <MironiumLogo className="auth-logo" />
+      <AuthScreen>
         <div className="auth-form" style={{ textAlign: "center", gap: 20 }}>
-          <p style={{ color: "#c0392b" }}>
+          <p className="form-error">
             {t("auth.linkInvalid")}
           </p>
           <Button onClick={() => setScreen("forgot_password")} fullWidth variant="secondary">
@@ -84,43 +83,22 @@ export default function ResetPasswordScreen() {
             {t("auth.backToLogin")}
           </button>
         </div>
-      </div>
+      </AuthScreen>
     );
   }
 
   return (
-    <div className="auth-screen">
-      <MironiumLogo className="auth-logo" />
+    <AuthScreen>
       <form className="auth-form" onSubmit={handleSubmit}>
-        <p style={{ color: "#7c8c89", fontSize: "0.9rem", margin: "0 0 4px" }}>
+        <p className="auth-hint">
           {t("auth.newPasswordIntro")}
         </p>
-        <div className="auth-password-wrap">
-          <input
-            className="auth-input"
-            type={showPass ? "text" : "password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={t("auth.newPasswordPlaceholder")}
-            required
-            autoFocus
-            autoComplete="new-password"
-          />
-          <button
-            type="button"
-            className="auth-password-toggle"
-            onClick={() => setShowPass((v) => !v)}
-            tabIndex={-1}
-            aria-label={t(showPass ? "auth.hidePassword" : "auth.showPassword")}
-          >
-            {showPass ? "🙈" : "👁"}
-          </button>
-        </div>
+        <PasswordInput value={password} onChange={setPassword} placeholder={t("auth.newPasswordPlaceholder")} autoComplete="new-password" autoFocus />
         {error && <div className="form-error">{error}</div>}
         <Button type="submit" disabled={loading} fullWidth>
           {loading ? t("auth.saving") : t("auth.saveNewPassword")}
         </Button>
       </form>
-    </div>
+    </AuthScreen>
   );
 }

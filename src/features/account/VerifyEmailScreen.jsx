@@ -1,4 +1,4 @@
-import MironiumLogo from "@/shared/components/MironiumLogo";
+import AuthScreen from "./AuthScreen";
 import { useEffect, useState } from "react";
 import { useAppStore } from "@/core/store";
 import { api, setApiToken } from "@/core/api";
@@ -22,7 +22,7 @@ export default function VerifyEmailScreen() {
 
     async function verify() {
       try {
-        const { account, settings, token: authToken } = await api.get(
+        const { account, token: authToken } = await api.get(
           `/auth/verify-email?token=${encodeURIComponent(token)}`
         );
         setApiToken(authToken);
@@ -39,7 +39,7 @@ export default function VerifyEmailScreen() {
           archivedTopicIds: bootstrap.archivedTopicIds ?? [],
           erasedStudentIds: bootstrap.erasedStudentIds ?? [],
           subscription: bootstrap.subscription ?? null,
-          settings: settings ?? bootstrap.settings,
+          settings: bootstrap.settings,
           students: bootstrap.students,
           ownedTopics: bootstrap.ownedTopics,
           studentTopicLinks: bootstrap.studentTopicLinks,
@@ -62,36 +62,33 @@ export default function VerifyEmailScreen() {
 
   if (status === "loading") {
     return (
-      <div className="auth-screen">
-        <MironiumLogo className="auth-logo" />
+      <AuthScreen>
         <div className="auth-form" style={{ textAlign: "center" }}>
           {t("auth.verifying")}
         </div>
-      </div>
+      </AuthScreen>
     );
   }
 
   if (status === "success") {
     return (
-      <div className="auth-screen">
-        <MironiumLogo className="auth-logo" />
+      <AuthScreen>
         <div className="auth-form" style={{ textAlign: "center", gap: 20 }}>
-          <p style={{ fontSize: "1.1rem", color: "#4a9b8f", fontWeight: 600 }}>
+          <p style={{ fontSize: "1.1rem", color: "#9be0cf", fontWeight: 600 }}>
             {t("auth.verified")}
           </p>
           <Button onClick={() => setScreen("home")} fullWidth>
             {t("auth.openApp")}
           </Button>
         </div>
-      </div>
+      </AuthScreen>
     );
   }
 
   return (
-    <div className="auth-screen">
-      <MironiumLogo className="auth-logo" />
+    <AuthScreen>
       <div className="auth-form" style={{ textAlign: "center", gap: 20 }}>
-        <p style={{ color: "#c0392b" }}>
+        <p className="form-error">
           {t("auth.linkInvalid")}
         </p>
         <Button onClick={() => setScreen("verify_email_sent")} fullWidth variant="secondary">
@@ -101,6 +98,6 @@ export default function VerifyEmailScreen() {
           {t("auth.backToLogin")}
         </button>
       </div>
-    </div>
+    </AuthScreen>
   );
 }

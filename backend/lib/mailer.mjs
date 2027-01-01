@@ -1,4 +1,5 @@
 import { RESEND_API_KEY, RESEND_API_URL, SMTP_FROM, APP_BASE_URL, LEGAL_DOCS_VERSION } from "./config.mjs";
+import { uiFallbackChain } from "../../shared/ui-languages.mjs";
 import { EmailBudgetExceeded } from "./email-budget.mjs";
 
 // Daily send budget (see email-budget.mjs); wired up by server.mjs.
@@ -56,17 +57,41 @@ export async function sendSupportReplyEmail(payload, idempotencyKey) {
   return sendEmail({ ...payload, kind: "support_reply", idempotencyKey });
 }
 
-export async function sendPasswordResetEmail(email, resetToken) {
-  const resetUrl = `${APP_BASE_URL}/reset?token=${resetToken}`;
+// The two letters of signing in: one button each, in the language of the
+// screen that asked for them (server.mjs, letterLanguage).
+const ACCOUNT_EMAIL = {
+  ru: {
+    verification: { subject: "Подтвердите email — Mironium", text: "Добро пожаловать в Mironium! Подтвердите свой адрес, чтобы войти.", button: "Подтвердить email", note: "Ссылка действует 24 часа. Если вы не регистрировались, проигнорируйте это письмо." },
+    password_reset: { subject: "Сброс пароля Mironium", text: "Чтобы задать новый пароль, откройте ссылку.", button: "Задать новый пароль", note: "Ссылка действует 1 час. Если вы не запрашивали сброс, проигнорируйте это письмо." },
+    fallback: "Если кнопка не открывается, скопируйте адрес в браузер:",
+  },
+  sl: {
+    verification: { subject: "Potrdite e-poštni naslov — Mironium", text: "Dobrodošli v Mironiumu! Za prijavo potrdite svoj e-poštni naslov.", button: "Potrdi e-poštni naslov", note: "Povezava velja 24 ur. Če se niste registrirali, to sporočilo prezrite." },
+    password_reset: { subject: "Ponastavitev gesla — Mironium", text: "Za nastavitev novega gesla odprite povezavo.", button: "Nastavi novo geslo", note: "Povezava velja 1 uro. Če ponastavitve niste zahtevali, to sporočilo prezrite." },
+    fallback: "Če se gumb ne odpre, kopirajte naslov v brskalnik:",
+  },
+  en: {
+    verification: { subject: "Confirm your email — Mironium", text: "Welcome to Mironium! Confirm your email address to sign in.", button: "Confirm email", note: "The link works for 24 hours. If you did not sign up, ignore this email." },
+    password_reset: { subject: "Reset your Mironium password", text: "Open the link to set a new password.", button: "Set a new password", note: "The link works for 1 hour. If you did not ask for this, ignore this email." },
+    fallback: "If the button does not open, copy this address into your browser:",
+  },
+};
 
-  await sendEmail({
-    kind: "password_reset",
-    to: email,
-    subject: "Сброс пароля Mironium",
-    text: `Для сброса пароля перейдите по ссылке (действует 1 час):\n\n${resetUrl}\n\nЕсли вы не запрашивали сброс, проигнорируйте это письмо.`,
-    html: `<p>Для сброса пароля нажмите <a href="${resetUrl}">эту ссылку</a> (действует 1 час).</p><p>Если вы не запрашивали сброс, проигнорируйте это письмо.</p>`,
+function sendAccountEmail(kind, to, url, language) {
+  const lang = uiFallbackChain(language).find((code) => ACCOUNT_EMAIL[code]);
+  const { [kind]: t, fallback } = ACCOUNT_EMAIL[lang];
+  return sendEmail({
+    kind, to, subject: t.subject,
+    text: `${t.text}\n\n${url}\n\n${t.note}`,
+    html: `<div lang="${lang}" style="max-width:480px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1c3634">`
+      + `<p style="margin:0 0 24px;font-size:22px;font-weight:bold">Mironium</p><p>${t.text}</p>`
+      + `<p style="margin:28px 0"><a href="${url}" style="display:inline-block;padding:15px 28px;border-radius:26px;background:#f2c45a;color:#06171d;font-weight:bold;text-decoration:none">${t.button}</a></p>`
+      + `<p style="font-size:14px;color:#5f6b69">${t.note}</p><p style="font-size:13px;color:#5f6b69">${fallback}<br><a href="${url}" style="color:#2a6b60;word-break:break-all">${url}</a></p></div>`,
   });
 }
+
+export const sendPasswordResetEmail = (email, resetToken, language) =>
+  sendAccountEmail("password_reset", email, `${APP_BASE_URL}/reset?token=${resetToken}`, language);
 
 export async function sendMaterialsLinkEmail(email, material, rawToken) {
   const downloadUrl = `${APP_BASE_URL}/api/materials/download?token=${rawToken}`;
@@ -80,17 +105,8 @@ export async function sendMaterialsLinkEmail(email, material, rawToken) {
   });
 }
 
-export async function sendEmailVerificationEmail(email, rawToken) {
-  const verifyUrl = `${APP_BASE_URL}/verify-email?token=${rawToken}`;
-
-  await sendEmail({
-    kind: "verification",
-    to: email,
-    subject: "Подтвердите email — Mironium",
-    text: `Добро пожаловать в Mironium!\n\nДля подтверждения email перейдите по ссылке (действует 24 часа):\n\n${verifyUrl}\n\nЕсли вы не регистрировались — проигнорируйте это письмо.`,
-    html: `<p>Добро пожаловать в Mironium!</p><p>Для подтверждения email нажмите <a href="${verifyUrl}">эту ссылку</a> (действует 24 часа).</p><p>Если вы не регистрировались — проигнорируйте это письмо.</p>`,
-  });
-}
+export const sendEmailVerificationEmail = (email, rawToken, language) =>
+  sendAccountEmail("verification", email, `${APP_BASE_URL}/verify-email?token=${rawToken}`, language);
 
 function formatRuDate(iso) {
   if (!iso) return "";

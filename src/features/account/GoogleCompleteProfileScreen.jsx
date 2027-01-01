@@ -1,4 +1,4 @@
-import MironiumLogo from "@/shared/components/MironiumLogo";
+import AuthScreen from "./AuthScreen";
 import { useEffect, useState } from "react";
 import { useAppStore } from "@/core/store";
 import { api } from "@/core/api";
@@ -63,19 +63,17 @@ export default function GoogleCompleteProfileScreen() {
 
   if (expired) {
     return (
-      <div className="auth-screen">
-        <MironiumLogo className="auth-logo" />
+      <AuthScreen>
         <div className="auth-form">
           <p className="auth-notice">{t("auth.googleTimeExpired")}</p>
           <Button onClick={backToLogin} fullWidth>{t("auth.toLogin")}</Button>
         </div>
-      </div>
+      </AuthScreen>
     );
   }
 
   return (
-    <div className="auth-screen">
-      <MironiumLogo className="auth-logo" />
+    <AuthScreen>
       <form className="auth-form" onSubmit={handleSubmit}>
         <h2 className="auth-title">{t("auth.oneMoreStep")}</h2>
         <p className="auth-subtitle">
@@ -128,6 +126,6 @@ export default function GoogleCompleteProfileScreen() {
           <PrivacyContent />
         </Modal>
       )}
-    </div>
+    </AuthScreen>
   );
 }

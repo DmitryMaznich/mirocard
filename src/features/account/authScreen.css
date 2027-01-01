@@ -1,0 +1,103 @@
+/* The screens before the sign-in, on the splash's night sky. Everything is scoped to .auth-screen--night: the same
+   .auth-* classes serve light windows elsewhere (password change, student form), and the privacy window opened from
+   here stays light. */
+.auth-screen--night {
+  justify-content: flex-start;
+  box-sizing: border-box;
+  padding: calc(16px + var(--app-safe-top, 0px)) calc(24px + var(--app-safe-right, 0px)) calc(24px + var(--app-safe-bottom, 0px) + var(--install-banner-h, 0px)) calc(24px + var(--app-safe-left, 0px));
+  background: #06171d;
+  color: #fff;
+}
+.auth-screen--night > .auth-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin: auto 0;
+}
+.auth-screen--night .auth-logo svg { width: min(230px, 62vw); }
+.auth-hint { max-width: 380px; margin: 0; font-size: 0.92rem; line-height: 1.5; text-align: center; color: #b9cbd1; }
+
+.auth-language {
+  position: relative;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.auth-language:hover { background: rgba(255, 255, 255, 0.15); }
+.auth-language:focus-within { outline: 2px solid #f2c45a; outline-offset: 2px; }
+.auth-language svg { position: absolute; left: 13px; width: 20px; height: 20px; fill: none; stroke: #f2c45a; stroke-width: 1.7; pointer-events: none; }
+.auth-language .auth-language__open { left: auto; right: 12px; stroke: #a5bac1; }
+.auth-language select {
+  min-height: 44px;
+  padding: 0 42px;
+  border: 0;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-screen--night option { background: #0b202c; color: #fff; }
+
+.auth-body .auth-form .auth-input {
+  box-sizing: border-box;
+  height: 56px;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  background-color: #17303b;
+  color: #fff;
+  color-scheme: dark;
+}
+.auth-body .auth-form .auth-input::placeholder { color: #a5bac1; opacity: 1; }
+.auth-body .auth-form select.auth-input:invalid { color: #a5bac1; }
+.auth-body .auth-form .auth-input:focus { border-color: #f2c45a; background-color: #1e3a46; }
+/* The browser paints a saved address on its own light background */
+.auth-body .auth-form .auth-input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  box-shadow: 0 0 0 60px #17303b inset;
+}
+.auth-body .auth-password-toggle { right: 6px; width: 44px; height: 44px; }
+.auth-password-toggle svg { width: 24px; height: 24px; fill: none; stroke: #a5bac1; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.auth-body .auth-form .btn {
+  min-height: 56px;
+  border: 0;
+  border-radius: 28px;
+  box-shadow: none;
+  font-weight: 800;
+  transition: transform 0.1s, background 0.15s;
+}
+.auth-body .auth-form .btn:active { transform: scale(0.98); box-shadow: none; }
+.auth-body .auth-form .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.auth-body .auth-form .btn-primary { background: #f2c45a; color: #06171d; }
+.auth-body .auth-form .btn-primary:hover { background: #f8d47c; }
+.auth-body .auth-form .btn-secondary { background: #24404b; color: #fff; }
+
+.auth-body > .auth-link, .auth-body .auth-form .auth-link { min-height: 44px; color: #f2c45a; font-weight: 700; }
+.auth-body .auth-form .auth-link--forgot { min-height: 32px; color: #b9cbd1; font-weight: 400; }
+.auth-body .auth-title { color: #fff; }
+.auth-body .auth-subtitle, .auth-body .auth-consent { color: #cfdce0; }
+.auth-body .auth-consent__link { color: #f2c45a; }
+.auth-body .auth-consent input[type="checkbox"] { width: 22px; height: 22px; margin-top: 0; accent-color: #f2c45a; }
+.auth-body .auth-divider { color: #a5bac1; }
+.auth-body .auth-divider::before, .auth-body .auth-divider::after { background: rgba(255, 255, 255, 0.18); }
+.auth-body .form-error { background: rgba(255, 122, 107, 0.14); border-color: rgba(255, 122, 107, 0.4); color: #ffc2b8; }
+.auth-body .auth-notice { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.18); color: #e4edef; }
+.auth-body .auth-public-links a { padding: 6px 0; color: #a5bac1; }
+.auth-build { color: #7f97a0; }
+
+/* The install banner under these screens: the same night, not a white strip */
+.auth-screen--night ~ .install-banner { background: #102a35; border-top-color: rgba(255, 255, 255, 0.12); box-shadow: none; }
+.auth-screen--night ~ .install-banner .install-banner__title { color: #fff; }
+.auth-screen--night ~ .install-banner .install-banner__hint,
+.auth-screen--night ~ .install-banner .install-banner__btn--dismiss { color: #a5bac1; }
+.auth-screen--night ~ .install-banner .install-banner__btn--primary { background: #24404b; color: #fff; }

@@ -32,7 +32,7 @@ describe("GoogleCompleteProfileScreen", () => {
   };
   async function fillAndSubmit({ consent }) {
     await act(async () => {
-      const [role, ref] = container.querySelectorAll("select");
+      const [role, ref] = container.querySelectorAll("form select");
       setSelect(role, "parent");
       setSelect(ref, "other");
     });

@@ -1,7 +1,7 @@
 import { assignWordProblemsPreview } from "./lib/word-problems-preview.mjs";
 import { getUsageReport } from "./lib/usage-repository.mjs";
 import { recordStorageReport, getStorageOverview } from "./lib/storage-reports.mjs";
-import { patchAccountLanguages, recordBrowserLanguage } from "./lib/account-languages.mjs";
+import { patchAccountLanguages, readAccountLanguages, recordBrowserLanguage } from "./lib/account-languages.mjs";
 import { isLessonLanguage } from "../shared/languages.mjs";
 import { alignTopicSettingsOnce, applyCatalogOverrides, topicRegistry, updateTopicCatalog } from "./lib/topic-catalog.mjs";
 import { createServer } from "node:http";
@@ -409,6 +409,10 @@ function serializeStudent(row) {
 
 // ─── Auth handlers ─────────────────────────────────────────────────────────────
 
+// The language of a letter asked for before the sign-in: the one on the screen that asked, else the account's.
+const letterLanguage = (body, account) =>
+  isKnownUiLanguage(body?.uiLanguage) ? body.uiLanguage : readAccountLanguages(db, account.id).uiLanguage;
+
 async function handleRegister(req, res) {
   if (!checkRegisterLimit(getClientIp(req))) return rateLimited(res);
   // Before any account is created: an account whose verification email can't
@@ -455,10 +459,14 @@ async function handleRegister(req, res) {
   // Always recorded: the signup form asked, so the one-time prompt is answered.
   setMarketingConsent(db, account.id, { optIn: body?.marketingOptIn === true, source: "register" });
   trackEvent("registration_completed", { role, referralSource, method: "email" });
+  // The letter's link often opens in another browser (an iPhone home-screen app → Safari): it takes the language from here.
+  if (isKnownUiLanguage(body?.uiLanguage)) {
+    patchAccountLanguages(db, account.id, { operationId: `register-${account.id}`, expectedRevision: 0, patch: { uiLanguage: body.uiLanguage } });
+  }
 
   const rawToken = randomUUID();
   createEmailVerificationToken(db, { tokenHash: hashToken(rawToken), accountId: account.id });
-  sendEmailVerificationEmail(account.email, rawToken).catch((err) => reportEmailFailure("verification", err));
+  sendEmailVerificationEmail(account.email, rawToken, letterLanguage(body, account)).catch((err) => reportEmailFailure("verification", err));
 
   writeJson(res, 201, { message: "Check your email" });
 }
@@ -538,7 +546,7 @@ async function handleForgotPassword(req, res) {
   if (account) {
     const rawToken = randomUUID();
     createPasswordResetToken(db, { tokenHash: hashToken(rawToken), accountId: account.id });
-    sendPasswordResetEmail(account.email, rawToken).catch((err) => reportEmailFailure("password_reset", err));
+    sendPasswordResetEmail(account.email, rawToken, letterLanguage(body, account)).catch((err) => reportEmailFailure("password_reset", err));
   }
 
   writeJson(res, 200, { ok: true });
@@ -783,7 +791,7 @@ async function handleResendVerification(req, res) {
     // token that's only a few minutes old.
     const rawToken = randomUUID();
     createEmailVerificationToken(db, { tokenHash: hashToken(rawToken), accountId: account.id });
-    sendEmailVerificationEmail(account.email, rawToken).catch((err) => reportEmailFailure("verification", err));
+    sendEmailVerificationEmail(account.email, rawToken, letterLanguage(body, account)).catch((err) => reportEmailFailure("verification", err));
   }
 
   writeJson(res, 200, { message: "ok" });

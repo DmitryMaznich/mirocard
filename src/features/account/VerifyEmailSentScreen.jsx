@@ -1,4 +1,5 @@
-import MironiumLogo from "@/shared/components/MironiumLogo";
+import { getUiLanguage } from "@/shared/i18n/uiLanguage.js";
+import AuthScreen from "./AuthScreen";
 import { useEffect, useState } from "react";
 import { useAppStore } from "@/core/store";
 import { api } from "@/core/api";
@@ -33,7 +34,7 @@ export default function VerifyEmailSentScreen() {
     if (!email || loading || cooldownActive) return;
     setLoading(true);
     try {
-      await api.post("/auth/resend-verification", { email });
+      await api.post("/auth/resend-verification", { email, uiLanguage: getUiLanguage() });
       setResendAvailableAt(Date.now() + RESEND_COOLDOWN_MS);
       setNow(Date.now());
     } catch (err) {
@@ -45,8 +46,7 @@ export default function VerifyEmailSentScreen() {
   }
 
   return (
-    <div className="auth-screen">
-      <MironiumLogo className="auth-logo" />
+    <AuthScreen>
       <div className="auth-form">
         <p style={{ textAlign: "center", lineHeight: 1.6 }}>
           {t("auth.verifySentTo")}{" "}
@@ -54,7 +54,7 @@ export default function VerifyEmailSentScreen() {
           <br />
           {t("auth.verifyClickLink")}
         </p>
-        <p style={{ textAlign: "center", fontSize: "0.88rem", color: "#888" }}>
+        <p className="auth-hint">
           {t("auth.verifyHint")}
         </p>
         {budgetError && <p className="auth-notice">{t("auth.emailBudgetExhausted")}</p>}
@@ -65,6 +65,6 @@ export default function VerifyEmailSentScreen() {
       <button className="auth-link" onClick={() => setScreen("login")}>
         {t("auth.backToLogin")}
       </button>
-    </div>
+    </AuthScreen>
   );
 }
