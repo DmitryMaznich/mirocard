@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "drawing",
-    "version": "0.66.0",
+    "version": "0.67.0",
     "renderer": "drawing",
     "customModesOnly": true,
     "title": {
@@ -1060,6 +1060,54 @@
       "label": "Скорая помощь",
       "image": "media/ambulance.svg",
       "lessonFile": "lessons/ambulance.json"
+    },
+    {
+      "id": "express",
+      "conceptId": "express",
+      "primary": true,
+      "label": "Скоростной поезд",
+      "image": "media/express.svg",
+      "lessonFile": "lessons/express.json"
+    },
+    {
+      "id": "citytram",
+      "conceptId": "citytram",
+      "primary": true,
+      "label": "Трамвай",
+      "image": "media/citytram.svg",
+      "lessonFile": "lessons/citytram.json"
+    },
+    {
+      "id": "doublebus",
+      "conceptId": "doublebus",
+      "primary": true,
+      "label": "Двухэтажный автобус",
+      "image": "media/doublebus.svg",
+      "lessonFile": "lessons/doublebus.json"
+    },
+    {
+      "id": "digger",
+      "conceptId": "digger",
+      "primary": true,
+      "label": "Экскаватор",
+      "image": "media/digger.svg",
+      "lessonFile": "lessons/digger.json"
+    },
+    {
+      "id": "haul",
+      "conceptId": "haul",
+      "primary": true,
+      "label": "Карьерный самосвал",
+      "image": "media/haul.svg",
+      "lessonFile": "lessons/haul.json"
+    },
+    {
+      "id": "yacht",
+      "conceptId": "yacht",
+      "primary": true,
+      "label": "Моторная яхта",
+      "image": "media/yacht.svg",
+      "lessonFile": "lessons/yacht.json"
     },
     {
       "id": "bee_daisy",
