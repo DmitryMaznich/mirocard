@@ -1831,7 +1831,7 @@ async function handleRedeemCode(req, res) {
   if (result.ok) {
     incrementRevision(db, account.id);
     const sub = getActiveSubscriptionForAccount(db, account.id);
-    sendPromoGrantEmail(account.email, { code: String(body.code).trim().toUpperCase(), endsAt: sub?.currentPeriodEnd }).catch((err) => reportEmailFailure("promo_grant", err));
+    sendPromoGrantEmail(account.email, { code: String(body.code).trim().toUpperCase(), endsAt: sub?.currentPeriodEnd, language: readAccountLanguages(db, account.id).uiLanguage }).catch((err) => reportEmailFailure("promo_grant", err));
   }
   writeJson(res, result.ok ? 200 : 400, result);
 }

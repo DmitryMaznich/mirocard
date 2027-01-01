@@ -75,7 +75,7 @@ export const GOOGLE_CLIENT_ID = readEnv("GOOGLE_CLIENT_ID");
 // Overridable only for tests (local JWKS with test keys).
 export const GOOGLE_JWKS_URL = readEnv("GOOGLE_JWKS_URL") || "https://www.googleapis.com/oauth2/v3/certs";
 export const SMTP_FROM      = readEnv("SMTP_FROM") || "Mironium <noreply@mironium.com>";
-export const DELETION_SURVEY_FROM = readEnv("DELETION_SURVEY_FROM") || "Дмитрий из Mironium <hello@mironium.com>";
+export const DELETION_SURVEY_FROM = readEnv("DELETION_SURVEY_FROM") || undefined; // unset: named in the letter's language
 export const DELETION_SURVEY_REPLY_TO = readEnv("DELETION_SURVEY_REPLY_TO") || "dmaznichenko@gmail.com";
 // Answers to support letters written in Telegram (lib/support-replies.mjs).
 export const SUPPORT_REPLY_FROM = readEnv("SUPPORT_REPLY_FROM") || "Дмитрий из Mironium <hello@mironium.com>";

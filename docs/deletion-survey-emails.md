@@ -5,7 +5,8 @@ email for 24 hours later. Administrative archive, block, student deletion and
 permanent erasure do not schedule surveys. The agreed Russian email contains ten
 reasons, a first-name greeting with a neutral fallback, and a promise not to
 contact the recipient again without permission. Replies go to
-`dmaznichenko@gmail.com` by default. There are no forms, login links or trackers.
+`dmaznichenko@gmail.com` by default. Slovenian and English accounts get a
+translation of the same letter (same order of reasons). There are no forms, login links or trackers.
 
 ## Production operation
 

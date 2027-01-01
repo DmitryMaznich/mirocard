@@ -1,5 +1,5 @@
 import { RESEND_API_KEY, RESEND_API_URL, SMTP_FROM, APP_BASE_URL, LEGAL_DOCS_VERSION } from "./config.mjs";
-import { uiFallbackChain } from "../../shared/ui-languages.mjs";
+import { localeFor, uiFallbackChain } from "../../shared/ui-languages.mjs";
 import { EmailBudgetExceeded } from "./email-budget.mjs";
 
 // Daily send budget (see email-budget.mjs); wired up by server.mjs.
@@ -108,49 +108,89 @@ export async function sendMaterialsLinkEmail(email, material, rawToken) {
 export const sendEmailVerificationEmail = (email, rawToken, language) =>
   sendAccountEmail("verification", email, `${APP_BASE_URL}/verify-email?token=${rawToken}`, language);
 
-function formatRuDate(iso) {
-  if (!iso) return "";
-  return new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+// Letters about access, in the account's interface language.
+const ACCESS_EMAIL = {
+  ru: {
+    plans: { trial: "пробный период", monthly: "Месяц", half_year: "Полгода", annual: "Год", free_grant: "промо-доступ" },
+    promo: {
+      subject: (o) => `Промокод ${o.code} активирован — Mironium`,
+      text: (o) => `Промокод ${o.code} активирован.\n\nДоступ ко всем занятиям Mironium открыт до ${o.until}.\n\nОплата не потребуется — карта не привязывается, автоматических списаний нет. После ${o.until} доступ к платным темам будет ограничен, продлить можно будет вручную в приложении.`,
+    },
+    days5: {
+      subject: () => "Доступ закончится через 5 дней — Mironium",
+      text: (o) => `Ваш доступ (${o.plan}) действует до ${o.until} — осталось около 5 дней. Продление не происходит автоматически: чтобы не потерять доступ к платным темам, продлите его вручную в приложении.`,
+    },
+    days1: {
+      subject: () => "Доступ закончится завтра — Mironium",
+      text: (o) => `Ваш доступ (${o.plan}) действует до ${o.until} — остался последний день. Продление не происходит автоматически: продлите доступ в приложении, если хотите заниматься дальше.`,
+    },
+    expired: {
+      subject: () => "Доступ к платным темам закончился — Mironium",
+      text: (o) => `Доступ (${o.plan}) закончился ${o.until}. Платные темы теперь недоступны. Вы можете продлить доступ в любой момент в приложении.`,
+    },
+  },
+  sl: {
+    plans: { trial: "preizkusno obdobje", monthly: "Mesec", half_year: "Pol leta", annual: "Leto", free_grant: "promocijski dostop" },
+    promo: {
+      subject: (o) => `Promocijska koda ${o.code} je aktivirana — Mironium`,
+      text: (o) => `Promocijska koda ${o.code} je aktivirana.\n\nDostop do vseh vaj Mironium je odprt do ${o.until}.\n\nPlačilo ni potrebno: kartica ni povezana, samodejnih bremenitev ni. Po ${o.until} bo dostop do plačljivih tem omejen, podaljšate ga lahko ročno v aplikaciji.`,
+    },
+    days5: {
+      subject: () => "Dostop se izteče čez 5 dni — Mironium",
+      text: (o) => `Vaš dostop (${o.plan}) velja do ${o.until}, ostalo je približno 5 dni. Dostop se ne podaljša samodejno: če želite obdržati plačljive teme, ga podaljšajte ročno v aplikaciji.`,
+    },
+    days1: {
+      subject: () => "Dostop se izteče jutri — Mironium",
+      text: (o) => `Vaš dostop (${o.plan}) velja do ${o.until}, ostal je zadnji dan. Dostop se ne podaljša samodejno: če želite nadaljevati z vajami, ga podaljšajte v aplikaciji.`,
+    },
+    expired: {
+      subject: () => "Dostop do plačljivih tem se je iztekel — Mironium",
+      text: (o) => `Dostop (${o.plan}) se je iztekel ${o.until}. Plačljive teme zdaj niso na voljo. Dostop lahko kadar koli podaljšate v aplikaciji.`,
+    },
+  },
+  en: {
+    plans: { trial: "trial period", monthly: "Monthly", half_year: "Six months", annual: "Yearly", free_grant: "promo access" },
+    promo: {
+      subject: (o) => `Promo code ${o.code} is active — Mironium`,
+      text: (o) => `Promo code ${o.code} is active.\n\nYou have access to all Mironium lessons until ${o.until}.\n\nThere is nothing to pay: no card is linked and nothing is charged automatically. After ${o.until} access to paid topics will be limited; you can extend it yourself in the app.`,
+    },
+    days5: {
+      subject: () => "Your access ends in 5 days — Mironium",
+      text: (o) => `Your access (${o.plan}) runs until ${o.until}, about 5 days from now. It does not renew automatically: to keep the paid topics, extend it in the app.`,
+    },
+    days1: {
+      subject: () => "Your access ends tomorrow — Mironium",
+      text: (o) => `Your access (${o.plan}) runs until ${o.until}, so this is the last day. It does not renew automatically: extend it in the app if you want to go on.`,
+    },
+    expired: {
+      subject: () => "Your access to paid topics has ended — Mironium",
+      text: (o) => `Your access (${o.plan}) ended on ${o.until}. Paid topics are no longer available. You can extend your access in the app at any time.`,
+    },
+  },
+};
+
+function sendAccessEmail(kind, to, letter, language, { endsAt, plan, code }) {
+  const lang = uiFallbackChain(language).find((item) => ACCESS_EMAIL[item]);
+  const t = ACCESS_EMAIL[lang];
+  const o = {
+    code, plan: t.plans[plan] ?? plan,
+    until: endsAt ? new Date(endsAt).toLocaleDateString(localeFor(lang), { day: "numeric", month: "long", year: "numeric" }) : "",
+  };
+  const text = t[letter].text(o);
+  return sendEmail({ kind, to, subject: t[letter].subject(o), text, html: paragraphsHtml(text) });
 }
 
 // Sent right after a promo code (e.g. the Instagram INSTAGRAM31 campaign)
 // is redeemed -- this is the durable record of exactly what access was
 // granted and until when, independent of the in-app success screen.
-export async function sendPromoGrantEmail(email, { code, endsAt }) {
-  const until = formatRuDate(endsAt);
-  await sendEmail({
-    kind: "promo_grant",
-    to: email,
-    subject: `Промокод ${code} активирован — Mironium`,
-    text: `Промокод ${code} активирован.\n\nДоступ ко всем занятиям Mironium открыт до ${until}.\n\nОплата не потребуется — карта не привязывается, автоматических списаний нет. После ${until} доступ к платным темам будет ограничен, продлить можно будет вручную в приложении.`,
-    html: `<p>Промокод <strong>${code}</strong> активирован.</p><p>Доступ ко всем занятиям Mironium открыт до <strong>${until}</strong>.</p><p>Оплата не потребуется — карта не привязывается, автоматических списаний нет. После ${until} доступ к платным темам будет ограничен, продлить можно будет вручную в приложении.</p>`,
-  });
-}
+export const sendPromoGrantEmail = (email, { code, endsAt, language }) =>
+  sendAccessEmail("promo_grant", email, "promo", language, { code, endsAt });
 
 // Sent -5d, -1d before a paid/promo period ends, and once right after it
 // has ended -- see scripts/entitlement-reminder-loop.mjs, which decides
 // when to call this (this function itself just sends one email).
-export async function sendEntitlementReminderEmail(email, { kind, endsAt, plan }) {
-  const until = formatRuDate(endsAt);
-  const planLabel = { trial: "пробный период", monthly: "Месяц", half_year: "Полгода", annual: "Год", free_grant: "промо-доступ" }[plan] ?? plan;
-  const subjectByKind = {
-    days5: `Доступ закончится через 5 дней — Mironium`,
-    days1: `Доступ закончится завтра — Mironium`,
-    expired: `Доступ к платным темам закончился — Mironium`,
-  };
-  const bodyByKind = {
-    days5: `Ваш доступ (${planLabel}) действует до ${until} — осталось около 5 дней. Продление не происходит автоматически: чтобы не потерять доступ к платным темам, продлите его вручную в приложении.`,
-    days1: `Ваш доступ (${planLabel}) действует до ${until} — остался последний день. Продление не происходит автоматически: продлите доступ в приложении, если хотите заниматься дальше.`,
-    expired: `Доступ (${planLabel}) закончился ${until}. Платные темы теперь недоступны. Вы можете продлить доступ в любой момент в приложении.`,
-  };
-  await sendEmail({
-    kind: "entitlement_reminder",
-    to: email,
-    subject: subjectByKind[kind] ?? subjectByKind.expired,
-    text: bodyByKind[kind] ?? bodyByKind.expired,
-    html: `<p>${bodyByKind[kind] ?? bodyByKind.expired}</p>`,
-  });
-}
+export const sendEntitlementReminderEmail = (email, { kind, endsAt, plan, language }) =>
+  sendAccessEmail("entitlement_reminder", email, ["days5", "days1"].includes(kind) ? kind : "expired", language, { endsAt, plan });
 
 // Durable purchase record, sent once a paid order is confirmed by a
 // provider webhook (see backend/lib/billing-orchestrator.mjs).

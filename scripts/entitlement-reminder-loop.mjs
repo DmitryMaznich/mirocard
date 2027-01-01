@@ -1,3 +1,4 @@
+import { readAccountLanguages } from "../backend/lib/account-languages.mjs";
 import { getDb } from "../backend/lib/db.mjs";
 import { findEntitlementsNeedingReminders, findTrialsEndingSoon, markReminderSent } from "../backend/lib/billing-repository.mjs";
 import { sendEntitlementReminderEmail, sendTrialEndingEmail } from "../backend/lib/mailer.mjs";
@@ -14,7 +15,7 @@ export async function runReminderSweepOnce(db, { expiry = true } = {}) {
   const due = expiry ? findEntitlementsNeedingReminders(db) : [];
   for (const { kind, entitlement, email } of due) {
     try {
-      await sendEntitlementReminderEmail(email, { kind, endsAt: entitlement.ends_at, plan: entitlement.plan });
+      await sendEntitlementReminderEmail(email, { kind, endsAt: entitlement.ends_at, plan: entitlement.plan, language: readAccountLanguages(db, entitlement.account_id).uiLanguage });
       markReminderSent(db, entitlement.id, kind);
       trackEvent("expiry_reminder_sent", { kind, plan: entitlement.plan });
     } catch (err) {

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { MARKETING_CONSENT_VERSION } from "./marketing-consent.mjs";
+import { readAccountLanguages } from "./account-languages.mjs";
 import { buildDeletionSurveyEmail } from "./deletion-survey-email.mjs";
 
 export const DELETION_SURVEY_DELAY_MS = 86400000;
@@ -117,7 +118,7 @@ export function createDeletionSurveyDispatcher(db, {
         AND (q.state='pending' OR (q.state='sending' AND q.lease_until<=?))
         ORDER BY q.due_at,q.email_hash LIMIT 1`).get(at, at, at);
       if (!row) return 0;
-      const payload = row.payload_json ? JSON.parse(row.payload_json) : buildDeletionSurveyEmail(row, row.archived_at, { from, replyTo });
+      const payload = row.payload_json ? JSON.parse(row.payload_json) : buildDeletionSurveyEmail(row, row.archived_at, { from, replyTo, language: readAccountLanguages(db, row.account_id).uiLanguage });
       const claimed = db.prepare(`UPDATE account_deletion_surveys SET state='sending',lease_until=?,
         attempts=attempts+1,first_attempt_at=COALESCE(first_attempt_at,?),payload_json=?
         WHERE email_hash=? AND (state='pending' OR (state='sending' AND lease_until<=?))`)
