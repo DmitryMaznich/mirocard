@@ -1,0 +1,2039 @@
+{
+ "topic": "verbs_v2",
+ "language": "sl",
+ "title": {
+  "ru": "Глаголы",
+  "sl": "Glagoli",
+  "uk": "Дієслова",
+  "en": "Verbs"
+ },
+ "items": [
+  {
+   "id": "eats",
+   "source": {
+    "label": "ест",
+    "command": "Ешь!"
+   },
+   "fields": {
+    "label": "je",
+    "command": "Jej!"
+   },
+   "phrases": [
+    "Je?",
+    "Ja, je!",
+    "Ne, ne je."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_eats_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_eats_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_eats_girl_apple",
+     "out": false
+    },
+    {
+     "id": "eats_1",
+     "out": false
+    },
+    {
+     "id": "eats_2",
+     "out": false
+    },
+    {
+     "id": "eats_3",
+     "out": false
+    },
+    {
+     "id": "eats_5",
+     "out": false
+    }
+   ],
+   "rev": "a99804a981"
+  },
+  {
+   "id": "drinks",
+   "source": {
+    "label": "пьёт",
+    "command": "Пей!"
+   },
+   "fields": {
+    "label": "pije",
+    "command": "Pij!"
+   },
+   "phrases": [
+    "Pije?",
+    "Ja, pije!",
+    "Ne, ne pije."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_drinks_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_drinks_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_drinks_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_drinks_2",
+     "out": false
+    },
+    {
+     "id": "drinks_1",
+     "out": false
+    },
+    {
+     "id": "drinks_2",
+     "out": false
+    },
+    {
+     "id": "drinks_3",
+     "out": false
+    },
+    {
+     "id": "drinks_5",
+     "out": false
+    }
+   ],
+   "rev": "b3fd66b395"
+  },
+  {
+   "id": "sleeps",
+   "source": {
+    "label": "спит"
+   },
+   "fields": {
+    "label": "spi"
+   },
+   "phrases": [
+    "Spi?",
+    "Ja, spi!",
+    "Ne, ne spi."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_sleeps_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_sleeps_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_sleeps_baby_stroller",
+     "out": false
+    },
+    {
+     "id": "sleeps_1",
+     "out": false
+    },
+    {
+     "id": "sleeps_2",
+     "out": false
+    },
+    {
+     "id": "sleeps_3",
+     "out": false
+    },
+    {
+     "id": "sleeps_5",
+     "out": false
+    }
+   ],
+   "rev": "0e88c93217"
+  },
+  {
+   "id": "runs",
+   "source": {
+    "label": "бежит"
+   },
+   "fields": {
+    "label": "teče"
+   },
+   "phrases": [
+    "Teče?",
+    "Ja, teče!",
+    "Ne, ne teče."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_runs_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_runs_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_runs_boy_beach",
+     "out": false
+    },
+    {
+     "id": "runs_1",
+     "out": false
+    },
+    {
+     "id": "runs_2",
+     "out": false
+    },
+    {
+     "id": "runs_3",
+     "out": false
+    },
+    {
+     "id": "runs_4",
+     "out": false
+    },
+    {
+     "id": "runs_5",
+     "out": false
+    }
+   ],
+   "rev": "c986628c49"
+  },
+  {
+   "id": "jumps",
+   "source": {
+    "label": "прыгает",
+    "command": "Прыгай!"
+   },
+   "fields": {
+    "label": "skače",
+    "command": "Skoči!"
+   },
+   "phrases": [
+    "Skače?",
+    "Ja, skače!",
+    "Ne, ne skače."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_jumps_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_jumps_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_jumps_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_jumps_2",
+     "out": false
+    },
+    {
+     "id": "jumps_1",
+     "out": false
+    },
+    {
+     "id": "jumps_2",
+     "out": false
+    },
+    {
+     "id": "jumps_3",
+     "out": false
+    }
+   ],
+   "rev": "c4319d7828"
+  },
+  {
+   "id": "draws",
+   "source": {
+    "label": "рисует",
+    "command": "Рисуй!"
+   },
+   "fields": {
+    "label": "riše",
+    "command": "Riši!"
+   },
+   "phrases": [
+    "Riše?",
+    "Ja, riše!",
+    "Ne, ne riše."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_draws_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_draws_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_draws_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_draws_2",
+     "out": false
+    },
+    {
+     "id": "draws_1",
+     "out": false
+    },
+    {
+     "id": "draws_2",
+     "out": false
+    },
+    {
+     "id": "draws_3",
+     "out": false
+    }
+   ],
+   "rev": "8343ce1561"
+  },
+  {
+   "id": "walks",
+   "source": {
+    "label": "идёт",
+    "command": "Иди!"
+   },
+   "fields": {
+    "label": "hodi",
+    "command": "Hodi!"
+   },
+   "phrases": [
+    "Hodi?",
+    "Ja, hodi!",
+    "Ne, ne hodi."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_walks_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_walks_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_walks_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_walks_2",
+     "out": false
+    },
+    {
+     "id": "walks_1",
+     "out": false
+    },
+    {
+     "id": "walks_2",
+     "out": false
+    },
+    {
+     "id": "walks_3",
+     "out": false
+    },
+    {
+     "id": "walks_5",
+     "out": false
+    }
+   ],
+   "note": "Za sliko »hodi«, za navodilo »Hodi!«. Ali bi otroku rekli »Pojdi!«?",
+   "rev": "be65761145"
+  },
+  {
+   "id": "brushes_teeth",
+   "source": {
+    "label": "чистит зубы",
+    "command": "Чисти зубы!"
+   },
+   "fields": {
+    "label": "umiva si zobe",
+    "command": "Umij si zobe!"
+   },
+   "phrases": [
+    "Umiva si zobe?",
+    "Ja, umiva si zobe!",
+    "Ne, ne umiva si zobe."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_brushes_teeth_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_brushes_teeth_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_brushes_teeth_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_brushes_teeth_2",
+     "out": false
+    },
+    {
+     "id": "brushes_teeth_1",
+     "out": false
+    },
+    {
+     "id": "brushes_teeth_5",
+     "out": false
+    }
+   ],
+   "rev": "6786c3c41f"
+  },
+  {
+   "id": "plays",
+   "source": {
+    "label": "играет"
+   },
+   "fields": {
+    "label": "igra se"
+   },
+   "phrases": [
+    "Igra se?",
+    "Ja, igra se!",
+    "Ne, ne igra se."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_plays_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_plays_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_plays_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_plays_2",
+     "out": false
+    },
+    {
+     "id": "plays_1",
+     "out": false
+    },
+    {
+     "id": "plays_2",
+     "out": false
+    },
+    {
+     "id": "plays_3",
+     "out": false
+    },
+    {
+     "id": "plays_4",
+     "out": false
+    },
+    {
+     "id": "plays_5",
+     "out": false
+    }
+   ],
+   "rev": "a7159ea0f8"
+  },
+  {
+   "id": "reads",
+   "source": {
+    "label": "читает",
+    "command": "Читай!"
+   },
+   "fields": {
+    "label": "bere",
+    "command": "Beri!"
+   },
+   "phrases": [
+    "Bere?",
+    "Ja, bere!",
+    "Ne, ne bere."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_reads_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_reads_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_reads_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_reads_2",
+     "out": false
+    },
+    {
+     "id": "reads_1",
+     "out": false
+    },
+    {
+     "id": "reads_3",
+     "out": false
+    },
+    {
+     "id": "reads_5",
+     "out": false
+    }
+   ],
+   "rev": "fa59b392d2"
+  },
+  {
+   "id": "rides",
+   "source": {
+    "label": "едет"
+   },
+   "fields": {
+    "label": "pelje se"
+   },
+   "phrases": [
+    "Pelje se?",
+    "Ja, pelje se!",
+    "Ne, ne pelje se."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_rides_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_rides_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_rides_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_rides_2",
+     "out": false
+    },
+    {
+     "id": "rides_1",
+     "out": false
+    },
+    {
+     "id": "rides_2",
+     "out": false
+    },
+    {
+     "id": "rides_3",
+     "out": false
+    },
+    {
+     "id": "rides_5",
+     "out": false
+    }
+   ],
+   "rev": "938f594fc7"
+  },
+  {
+   "id": "cries",
+   "source": {
+    "label": "плачет"
+   },
+   "fields": {
+    "label": "joka"
+   },
+   "phrases": [
+    "Joka?",
+    "Ja, joka!",
+    "Ne, ne joka."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_cries_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_cries_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_cries_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_cries_2",
+     "out": false
+    },
+    {
+     "id": "cries_1",
+     "out": false
+    },
+    {
+     "id": "cries_3",
+     "out": false
+    }
+   ],
+   "rev": "ecb7399b2d"
+  },
+  {
+   "id": "laughs",
+   "source": {
+    "label": "смеётся",
+    "command": "Смейся!"
+   },
+   "fields": {
+    "label": "smeji se",
+    "command": "Smej se!"
+   },
+   "phrases": [
+    "Smeji se?",
+    "Ja, smeji se!",
+    "Ne, ne smeji se."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_laughs_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_laughs_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_laughs_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_laughs_2",
+     "out": false
+    },
+    {
+     "id": "laughs_1",
+     "out": false
+    },
+    {
+     "id": "laughs_2",
+     "out": false
+    },
+    {
+     "id": "laughs_3",
+     "out": false
+    }
+   ],
+   "rev": "5a09690494"
+  },
+  {
+   "id": "washes_face",
+   "source": {
+    "label": "умывается",
+    "command": "Умывайся!"
+   },
+   "fields": {
+    "label": "umiva se",
+    "command": "Umij se!"
+   },
+   "phrases": [
+    "Umiva se?",
+    "Ja, umiva se!",
+    "Ne, ne umiva se."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_washes_face_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_washes_face_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_washes_face_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_washes_face_2",
+     "out": false
+    },
+    {
+     "id": "washes_face_1",
+     "out": false
+    },
+    {
+     "id": "washes_face_2",
+     "out": false
+    },
+    {
+     "id": "washes_face_3",
+     "out": false
+    }
+   ],
+   "rev": "078b5d5fb6"
+  },
+  {
+   "id": "swims",
+   "source": {
+    "label": "плавает"
+   },
+   "fields": {
+    "label": "plava"
+   },
+   "phrases": [
+    "Plava?",
+    "Ja, plava!",
+    "Ne, ne plava."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_swims_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_swims_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_swims_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_swims_2",
+     "out": false
+    },
+    {
+     "id": "swims_1",
+     "out": false
+    },
+    {
+     "id": "swims_4",
+     "out": false
+    }
+   ],
+   "rev": "b6b05e65b3"
+  },
+  {
+   "id": "sings",
+   "source": {
+    "label": "поёт",
+    "command": "Пой!"
+   },
+   "fields": {
+    "label": "poje",
+    "command": "Poj!"
+   },
+   "phrases": [
+    "Poje?",
+    "Ja, poje!",
+    "Ne, ne poje."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_sings_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_sings_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_sings_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_sings_2",
+     "out": false
+    },
+    {
+     "id": "sings_2",
+     "out": false
+    },
+    {
+     "id": "sings_3",
+     "out": false
+    },
+    {
+     "id": "sings_4",
+     "out": false
+    }
+   ],
+   "rev": "a023e3fa71"
+  },
+  {
+   "id": "dances",
+   "source": {
+    "label": "танцует",
+    "command": "Танцуй!"
+   },
+   "fields": {
+    "label": "pleše",
+    "command": "Pleši!"
+   },
+   "phrases": [
+    "Pleše?",
+    "Ja, pleše!",
+    "Ne, ne pleše."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_dances_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_dances_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_dances_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_dances_2",
+     "out": false
+    },
+    {
+     "id": "dances_1",
+     "out": false
+    },
+    {
+     "id": "dances_2",
+     "out": false
+    },
+    {
+     "id": "dances_3",
+     "out": false
+    }
+   ],
+   "rev": "e6aee54c16"
+  },
+  {
+   "id": "cuts_knife",
+   "source": {
+    "label": "режет"
+   },
+   "fields": {
+    "label": "reže"
+   },
+   "phrases": [
+    "Reže?",
+    "Ja, reže!",
+    "Ne, ne reže."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_cuts_knife_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_cuts_knife_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_cuts_knife_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_cuts_knife_2",
+     "out": false
+    },
+    {
+     "id": "cuts_knife_1",
+     "out": false
+    },
+    {
+     "id": "cuts_3",
+     "out": false
+    },
+    {
+     "id": "cuts_5",
+     "out": false
+    },
+    {
+     "id": "cuts_knife_2",
+     "out": false
+    }
+   ],
+   "note": "Na nekaterih slikah reže z nožem, na drugih s škarjami. Je »reže« v redu za oboje?",
+   "rev": "3c892f4c0d"
+  },
+  {
+   "id": "waters_plants",
+   "source": {
+    "label": "поливает"
+   },
+   "fields": {
+    "label": "zaliva"
+   },
+   "phrases": [
+    "Zaliva?",
+    "Ja, zaliva!",
+    "Ne, ne zaliva."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_waters_plants_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_waters_plants_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_waters_plants_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_waters_plants_2",
+     "out": false
+    },
+    {
+     "id": "waters_plants_1",
+     "out": false
+    },
+    {
+     "id": "waters_plants_2",
+     "out": false
+    },
+    {
+     "id": "waters_plants_3",
+     "out": false
+    },
+    {
+     "id": "waters_plants_5",
+     "out": false
+    }
+   ],
+   "rev": "2bbaa73f20"
+  },
+  {
+   "id": "vacuums",
+   "source": {
+    "label": "пылесосит"
+   },
+   "fields": {
+    "label": "sesa"
+   },
+   "phrases": [
+    "Sesa?",
+    "Ja, sesa!",
+    "Ne, ne sesa."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_vacuums_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_vacuums_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_vacuums_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_vacuums_2",
+     "out": false
+    }
+   ],
+   "rev": "47fee96ddd"
+  },
+  {
+   "id": "sits",
+   "source": {
+    "label": "сидит",
+    "command": "Сядь!"
+   },
+   "fields": {
+    "label": "sedi",
+    "command": "Usedi se!"
+   },
+   "phrases": [
+    "Sedi?",
+    "Ja, sedi!",
+    "Ne, ne sedi."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_sits_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_sits_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_4",
+     "out": false
+    }
+   ],
+   "rev": "0c01c9244b"
+  },
+  {
+   "id": "gives",
+   "source": {
+    "label": "даёт",
+    "command": "Дай!"
+   },
+   "fields": {
+    "label": "daje",
+    "command": "Daj!"
+   },
+   "phrases": [
+    "Daje?",
+    "Ja, daje!",
+    "Ne, ne daje."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_gives_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_gives_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_4",
+     "out": false
+    }
+   ],
+   "rev": "6fd74d0509"
+  },
+  {
+   "id": "opens",
+   "source": {
+    "label": "открывает",
+    "command": "Открой!"
+   },
+   "fields": {
+    "label": "odpira",
+    "command": "Odpri!"
+   },
+   "phrases": [
+    "Odpira?",
+    "Ja, odpira!",
+    "Ne, ne odpira."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_opens_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_opens_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_4",
+     "out": false
+    }
+   ],
+   "rev": "2673fa8b5c"
+  },
+  {
+   "id": "washes_hands",
+   "source": {
+    "label": "моет руки",
+    "command": "Мой руки!"
+   },
+   "fields": {
+    "label": "umiva si roke",
+    "command": "Umij si roke!"
+   },
+   "phrases": [
+    "Umiva si roke?",
+    "Ja, umiva si roke!",
+    "Ne, ne umiva si roke."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_washes_hands_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_washes_hands_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_4",
+     "out": false
+    }
+   ],
+   "rev": "301f316539"
+  },
+  {
+   "id": "throws",
+   "source": {
+    "label": "кидает"
+   },
+   "fields": {
+    "label": "meče"
+   },
+   "phrases": [
+    "Meče?",
+    "Ja, meče!",
+    "Ne, ne meče."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_throws_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_throws_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_4",
+     "out": false
+    }
+   ],
+   "rev": "49bb5d0d9f"
+  },
+  {
+   "id": "lies",
+   "source": {
+    "label": "лежит"
+   },
+   "fields": {
+    "label": "leži"
+   },
+   "phrases": [
+    "Leži?",
+    "Ja, leži!",
+    "Ne, ne leži."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_lies_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_lies_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_4",
+     "out": false
+    }
+   ],
+   "rev": "2cefb198d4"
+  },
+  {
+   "id": "gets_dressed",
+   "source": {
+    "label": "одевается"
+   },
+   "fields": {
+    "label": "oblači se"
+   },
+   "phrases": [
+    "Oblači se?",
+    "Ja, oblači se!",
+    "Ne, ne oblači se."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_gets_dressed_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_gets_dressed_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_4",
+     "out": false
+    }
+   ],
+   "rev": "eab45a9c22"
+  },
+  {
+   "id": "stands",
+   "source": {
+    "label": "стоит",
+    "command": "Встань!"
+   },
+   "fields": {
+    "label": "stoji",
+    "command": "Vstani!"
+   },
+   "phrases": [
+    "Stoji?",
+    "Ja, stoji!",
+    "Ne, ne stoji."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_stands_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_stands_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_4",
+     "out": false
+    }
+   ],
+   "rev": "1bd80b1eb6"
+  },
+  {
+   "id": "falls",
+   "source": {
+    "label": "падает"
+   },
+   "fields": {
+    "label": "pada"
+   },
+   "phrases": [
+    "Pada?",
+    "Ja, pada!",
+    "Ne, ne pada."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_falls_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_falls_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_4",
+     "out": false
+    }
+   ],
+   "rev": "0811b2ecdf"
+  },
+  {
+   "id": "closes",
+   "source": {
+    "label": "закрывает",
+    "command": "Закрой!"
+   },
+   "fields": {
+    "label": "zapira",
+    "command": "Zapri!"
+   },
+   "phrases": [
+    "Zapira?",
+    "Ja, zapira!",
+    "Ne, ne zapira."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_closes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_closes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_closes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_closes_2",
+     "out": true
+    },
+    {
+     "id": "s5_v_closes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_closes_4",
+     "out": false
+    }
+   ],
+   "note": "Izločena je slika, kjer si deklica zakriva oči z rokami.",
+   "rev": "9a590c967d"
+  },
+  {
+   "id": "swings",
+   "source": {
+    "label": "качается"
+   },
+   "fields": {
+    "label": "guga se"
+   },
+   "phrases": [
+    "Guga se?",
+    "Ja, guga se!",
+    "Ne, ne guga se."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_swings_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_swings_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_4",
+     "out": false
+    }
+   ],
+   "rev": "95b4b9fc7e"
+  },
+  {
+   "id": "blows",
+   "source": {
+    "label": "дует",
+    "command": "Подуй!"
+   },
+   "fields": {
+    "label": "piha",
+    "command": "Pihni!"
+   },
+   "phrases": [
+    "Piha?",
+    "Ja, piha!",
+    "Ne, ne piha."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_blows_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_blows_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_4",
+     "out": false
+    }
+   ],
+   "rev": "7149c40e38"
+  },
+  {
+   "id": "bathes",
+   "source": {
+    "label": "купается"
+   },
+   "fields": {
+    "label": "kopa se"
+   },
+   "phrases": [
+    "Kopa se?",
+    "Ja, kopa se!",
+    "Ne, ne kopa se."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_bathes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_bathes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_4",
+     "out": false
+    }
+   ],
+   "rev": "e106186351"
+  },
+  {
+   "id": "takes_off",
+   "source": {
+    "label": "снимает"
+   },
+   "fields": {
+    "label": "snema"
+   },
+   "phrases": [
+    "Snema?",
+    "Ja, snema!",
+    "Ne, ne snema."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_takes_off_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_takes_off_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_4",
+     "out": false
+    }
+   ],
+   "note": "Na vseh slikah oseba snema kapo ali klobuk. Je »snema« v redu ali bi otroku rekli drugače?",
+   "rev": "824099dfeb"
+  },
+  {
+   "id": "takes",
+   "source": {
+    "label": "берёт",
+    "command": "Возьми!"
+   },
+   "fields": {
+    "label": "jemlje",
+    "command": "Vzemi!"
+   },
+   "phrases": [
+    "Jemlje?",
+    "Ja, jemlje!",
+    "Ne, ne jemlje."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_takes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_takes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_4",
+     "out": false
+    }
+   ],
+   "note": "Je »jemlje« dovolj naravno za otroka ali je boljše »vzame«?",
+   "rev": "973e744690"
+  },
+  {
+   "id": "wipes",
+   "source": {
+    "label": "вытирает",
+    "command": "Вытри руки!"
+   },
+   "fields": {
+    "label": "briše",
+    "command": "Obriši si roke!"
+   },
+   "phrases": [
+    "Briše?",
+    "Ja, briše!",
+    "Ne, ne briše."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_wipes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_wipes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_4",
+     "out": false
+    }
+   ],
+   "rev": "6d8ac9e023"
+  },
+  {
+   "id": "claps",
+   "source": {
+    "label": "хлопает",
+    "command": "Хлопай!"
+   },
+   "fields": {
+    "label": "ploska",
+    "command": "Zaploskaj!"
+   },
+   "phrases": [
+    "Ploska?",
+    "Ja, ploska!",
+    "Ne, ne ploska."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_claps_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_claps_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_4",
+     "out": false
+    }
+   ],
+   "rev": "7a31b7e1df"
+  },
+  {
+   "id": "tidies",
+   "source": {
+    "label": "убирает"
+   },
+   "fields": {
+    "label": "pospravlja"
+   },
+   "phrases": [
+    "Pospravlja?",
+    "Ja, pospravlja!",
+    "Ne, ne pospravlja."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_tidies_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_tidies_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_4",
+     "out": false
+    }
+   ],
+   "rev": "7a797a7c5b"
+  },
+  {
+   "id": "builds",
+   "source": {
+    "label": "строит"
+   },
+   "fields": {
+    "label": "gradi"
+   },
+   "phrases": [
+    "Gradi?",
+    "Ja, gradi!",
+    "Ne, ne gradi."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_builds_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_builds_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_3",
+     "out": true
+    },
+    {
+     "id": "s5_v_builds_4",
+     "out": false
+    }
+   ],
+   "note": "Izločen je snežak: tega »delamo«, ne gradimo.",
+   "rev": "628857a114"
+  },
+  {
+   "id": "combs",
+   "source": {
+    "label": "причёсывается",
+    "command": "Причешись!"
+   },
+   "fields": {
+    "label": "češe se",
+    "command": "Počeši se!"
+   },
+   "phrases": [
+    "Češe se?",
+    "Ja, češe se!",
+    "Ne, ne češe se."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_combs_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_combs_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_4",
+     "out": false
+    }
+   ],
+   "rev": "e63ab84ac2"
+  },
+  {
+   "id": "catches",
+   "source": {
+    "label": "ловит"
+   },
+   "fields": {
+    "label": "lovi"
+   },
+   "phrases": [
+    "Lovi?",
+    "Ja, lovi!",
+    "Ne, ne lovi."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_catches_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_catches_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_4",
+     "out": false
+    }
+   ],
+   "rev": "ef4bedfcfd"
+  },
+  {
+   "id": "writes",
+   "source": {
+    "label": "пишет"
+   },
+   "fields": {
+    "label": "piše"
+   },
+   "phrases": [
+    "Piše?",
+    "Ja, piše!",
+    "Ne, ne piše."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_writes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_writes_mom",
+     "out": true
+    },
+    {
+     "id": "s5_v_writes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_writes_2",
+     "out": true
+    },
+    {
+     "id": "s5_v_writes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_writes_4",
+     "out": false
+    }
+   ],
+   "note": "Izločeni sta sliki z ruskimi črkami.",
+   "rev": "b9766f08d7"
+  },
+  {
+   "id": "crawls",
+   "source": {
+    "label": "ползёт"
+   },
+   "fields": {
+    "label": "plazi se"
+   },
+   "phrases": [
+    "Plazi se?",
+    "Ja, plazi se!",
+    "Ne, ne plazi se."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_crawls_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_crawls_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_4",
+     "out": false
+    }
+   ],
+   "rev": "71f8656c38"
+  },
+  {
+   "id": "flies",
+   "source": {
+    "label": "летит"
+   },
+   "fields": {
+    "label": "leti"
+   },
+   "phrases": [
+    "Leti?",
+    "Ja, leti!",
+    "Ne, ne leti."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_flies_bird",
+     "out": false
+    },
+    {
+     "id": "s5_c_flies_butterfly",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_4",
+     "out": false
+    }
+   ],
+   "rev": "5e957a1288"
+  },
+  {
+   "id": "screen_yes",
+   "source": {
+    "label": "ДА"
+   },
+   "fields": {
+    "label": "JA"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "ff9c7a36f2"
+  },
+  {
+   "id": "screen_no",
+   "source": {
+    "label": "НЕТ"
+   },
+   "fields": {
+    "label": "NE"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "4e834c43dd"
+  },
+  {
+   "id": "screen_show",
+   "source": {
+    "label": "Покажи: ест"
+   },
+   "fields": {
+    "label": "Pokaži: je"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "83b1990c8f"
+  },
+  {
+   "id": "screen_findAll",
+   "source": {
+    "label": "Найди все: ест"
+   },
+   "fields": {
+    "label": "Poišči vse: je"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "463537211b"
+  },
+  {
+   "id": "screen_found",
+   "source": {
+    "label": "Найдено 1 из 2"
+   },
+   "fields": {
+    "label": "Najdeno 1 od 2"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "f72af3077a"
+  },
+  {
+   "id": "screen_whatDoing",
+   "source": {
+    "label": "Что делает?"
+   },
+   "fields": {
+    "label": "Kaj dela?"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "476f0c5f00"
+  },
+  {
+   "id": "screen_tapToContinue",
+   "source": {
+    "label": "Нажми, чтобы продолжить"
+   },
+   "fields": {
+    "label": "Dotakni se za nadaljevanje"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "5036cb130f"
+  }
+ ]
+}

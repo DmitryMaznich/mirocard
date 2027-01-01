@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "language": "sl",
+  "status": "draft",
+  "verbs": {
+    "eats": {
+      "label": "je",
+      "command": "Jej!"
+    },
+    "drinks": {
+      "label": "pije",
+      "command": "Pij!"
+    },
+    "sleeps": {
+      "label": "spi"
+    },
+    "runs": {
+      "label": "teče"
+    },
+    "jumps": {
+      "label": "skače",
+      "command": "Skoči!"
+    },
+    "draws": {
+      "label": "riše",
+      "command": "Riši!"
+    },
+    "walks": {
+      "label": "hodi",
+      "command": "Hodi!",
+      "note": "Za sliko »hodi«, za navodilo »Hodi!«. Ali bi otroku rekli »Pojdi!«?"
+    },
+    "brushes_teeth": {
+      "label": "umiva si zobe",
+      "command": "Umij si zobe!"
+    },
+    "plays": {
+      "label": "igra se"
+    },
+    "reads": {
+      "label": "bere",
+      "command": "Beri!"
+    },
+    "rides": {
+      "label": "pelje se"
+    },
+    "cries": {
+      "label": "joka"
+    },
+    "laughs": {
+      "label": "smeji se",
+      "command": "Smej se!"
+    },
+    "washes_face": {
+      "label": "umiva se",
+      "command": "Umij se!"
+    },
+    "swims": {
+      "label": "plava"
+    },
+    "sings": {
+      "label": "poje",
+      "command": "Poj!"
+    },
+    "dances": {
+      "label": "pleše",
+      "command": "Pleši!"
+    },
+    "cuts_knife": {
+      "label": "reže",
+      "note": "Na nekaterih slikah reže z nožem, na drugih s škarjami. Je »reže« v redu za oboje?"
+    },
+    "waters_plants": {
+      "label": "zaliva"
+    },
+    "vacuums": {
+      "label": "sesa"
+    },
+    "sits": {
+      "label": "sedi",
+      "command": "Usedi se!"
+    },
+    "gives": {
+      "label": "daje",
+      "command": "Daj!"
+    },
+    "opens": {
+      "label": "odpira",
+      "command": "Odpri!"
+    },
+    "washes_hands": {
+      "label": "umiva si roke",
+      "command": "Umij si roke!"
+    },
+    "throws": {
+      "label": "meče"
+    },
+    "lies": {
+      "label": "leži"
+    },
+    "gets_dressed": {
+      "label": "oblači se"
+    },
+    "stands": {
+      "label": "stoji",
+      "command": "Vstani!"
+    },
+    "falls": {
+      "label": "pada"
+    },
+    "closes": {
+      "label": "zapira",
+      "command": "Zapri!",
+      "excludePictures": [
+        "s5_v_closes_2"
+      ],
+      "note": "Izločena je slika, kjer si deklica zakriva oči z rokami."
+    },
+    "swings": {
+      "label": "guga se"
+    },
+    "blows": {
+      "label": "piha",
+      "command": "Pihni!"
+    },
+    "bathes": {
+      "label": "kopa se"
+    },
+    "takes_off": {
+      "label": "snema",
+      "note": "Na vseh slikah oseba snema kapo ali klobuk. Je »snema« v redu ali bi otroku rekli drugače?"
+    },
+    "takes": {
+      "label": "jemlje",
+      "command": "Vzemi!",
+      "note": "Je »jemlje« dovolj naravno za otroka ali je boljše »vzame«?"
+    },
+    "wipes": {
+      "label": "briše",
+      "command": "Obriši si roke!"
+    },
+    "claps": {
+      "label": "ploska",
+      "command": "Zaploskaj!"
+    },
+    "tidies": {
+      "label": "pospravlja"
+    },
+    "builds": {
+      "label": "gradi",
+      "excludePictures": [
+        "s5_v_builds_3"
+      ],
+      "note": "Izločen je snežak: tega »delamo«, ne gradimo."
+    },
+    "combs": {
+      "label": "češe se",
+      "command": "Počeši se!"
+    },
+    "catches": {
+      "label": "lovi"
+    },
+    "writes": {
+      "label": "piše",
+      "excludePictures": [
+        "s5_c_writes_mom",
+        "s5_v_writes_2"
+      ],
+      "note": "Izločeni sta sliki z ruskimi črkami."
+    },
+    "crawls": {
+      "label": "plazi se"
+    },
+    "flies": {
+      "label": "leti"
+    }
+  },
+  "phrases": {
+    "either": "{A} ali {b}?",
+    "question": "{A}?",
+    "yes": "Ja, {b}!",
+    "no": "Ne, ne {b}."
+  },
+  "screen": {
+    "yes": "JA",
+    "no": "NE",
+    "show": "Pokaži: {b}",
+    "findAll": "Poišči vse: {b}",
+    "found": "Najdeno {n} od {total}",
+    "whatDoing": "Kaj dela?",
+    "tapToContinue": "Dotakni se za nadaljevanje"
+  }
+}

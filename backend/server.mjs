@@ -94,6 +94,7 @@ import { pruneBackups, DEFAULT_KEEP as DEFAULT_BACKUP_KEEP } from "../scripts/ra
 import { prepareDeletion, confirmDeletion, blockAccount, restoreAccount, cancelScheduledErasure, archiveAccount, eraseAccount, eraseStudent } from "./lib/account-lifecycle.mjs";
 import { reportError, trackEvent } from "./lib/observability.mjs";
 import { startDeletionSurveyLoop, getDeletionSurveyStatus } from "./lib/deletion-survey.mjs";
+import { createReviewLink, listReviews, readReview, revokeReviewLink, saveAnswer } from "./lib/translation-reviews.mjs";
 import { DELETION_SURVEY_FROM, DELETION_SURVEY_REPLY_TO, SUPPORT_REPLY_FROM } from "./lib/config.mjs";
 
 // ─── Init ──────────────────────────────────────────────────────────────────────
@@ -270,6 +271,7 @@ const checkLoginLimit     = createRateLimiter({ max: 10, windowMs: 15 * 60 * 100
 const checkForgotPwLimit  = createRateLimiter({ max: 5,  windowMs: HOUR_MS });        // per email
 // Only failed admin credentials consume the limit. A scan must not lock the
 // actual administrator out, and the panel's background refresh is not a login.
+const checkReviewRequest = createRateLimiter({ max: 600, windowMs: 10 * 60 * 1000 });
 const checkAdminAttempt = createRateLimiter({ max: 20, windowMs: 15 * 60 * 1000 });
 const checkPromoLimit     = createRateLimiter({ max: 20, windowMs: HOUR_MS });        // per account
 const checkCheckoutLimit  = createRateLimiter({ max: 20, windowMs: HOUR_MS });        // per account
@@ -2249,12 +2251,12 @@ function serveStaticFile(res, absPath, { headOnly = false } = {}) {
   // deployment, even though the server already has the current version.
   // The service worker and manifest must be checked fresh for the same reason.
   const fileName = path.basename(absPath);
-  const isAppShell = ["index.html", "sw.js", "manifest.json", "admin.html", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js", "admin.css", "audio-review.html", "audio-review.css", "audio-review-manifest.json", "admin-audio-review.js"].includes(fileName);
+  const isAppShell = ["index.html", "sw.js", "manifest.json", "admin.html", "admin.js", "admin-model.js", "admin-topics.js", "admin-storage.js", "admin-reviews.js", "review.html", "review.js", "review.css", "admin.css", "audio-review.html", "audio-review.css", "audio-review-manifest.json", "admin-audio-review.js"].includes(fileName);
   // The catalog stays at one fixed URL while each deck ZIP has a versioned
   // filename. Cache the ZIPs, but always revalidate the catalog so a newly
   // published topic is visible as soon as the deployment switches over.
   const isDeckCatalog = fileName === "catalog.json" && path.dirname(absPath).endsWith(`${path.sep}decks`);
-  if (fileName === "admin.html") {
+  if (fileName === "admin.html" || fileName === "review.html") {
     res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -2448,6 +2450,23 @@ async function router(req, res) {
     if (method === "GET" && p === "/admin/deletion-surveys") {
       requireAdmin(req);
       return writeJson(res, 200, getDeletionSurveyStatus(db));
+    }
+    if (p === "/admin/reviews" && (method === "GET" || method === "POST")) {
+      requireAdmin(req);
+      return writeJson(res, 200, method === "GET" ? listReviews(db) : createReviewLink(db, await readJsonBody(req)));
+    }
+    { const m = p.match(/^\/admin\/reviews\/([\w-]+)$/);
+      if (method === "DELETE" && m) {
+        requireAdmin(req);
+        return writeJson(res, 200, revokeReviewLink(db, m[1]));
+      }
+    }
+    // Proofreading by link (public/review.html): the code in the address is the whole permission
+    { const m = p.match(/^\/review\/([\w-]{20,40})(?:\/items\/([a-zA-Z0-9_]+))?$/);
+      if (m && (m[2] ? method === "PUT" : method === "GET")) {
+        if (!checkReviewRequest(getClientIp(req))) return rateLimited(res);
+        return writeJson(res, 200, m[2] ? saveAnswer(db, m[1], m[2], await readJsonBody(req)) : readReview(db, m[1]));
+      }
     }
     if (method === "GET"    && p === "/admin/accounts")                            return await handleAdminListAccounts(req, res);
     if (method === "GET"    && p === "/admin/catalog")                             return await handleAdminCatalog(req, res);

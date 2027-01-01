@@ -59,6 +59,7 @@ self.addEventListener("fetch", (e) => {
   // never overwrite the ordinary application's offline shell with admin.html.
   if (/^\/admin(?:\.html|\.css|(?:-[a-z]+)?\.js)$/.test(url.pathname)) return;
   // The pronunciation reviewer is a separate page, never the offline app shell.
+  if (url.pathname === "/review.html" || url.pathname === "/review.js" || url.pathname === "/review.css" || url.pathname.startsWith("/review/")) return;
   if (/^\/(?:audio-review(?:\.html|\.css|-manifest\.json)|admin-audio-review\.js)$/.test(url.pathname)) return;
 
   // «Разряды числа» voice clips (the owner's recorded number names): served

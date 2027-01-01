@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "language": "en",
+  "status": "draft",
+  "verbs": {
+    "eats": {
+      "label": "eating",
+      "command": "Eat!",
+      "note": "All verbs are in the -ing form without he/she, so that one word fits every picture. Does this sound natural to you for a small child?"
+    },
+    "drinks": {
+      "label": "drinking",
+      "command": "Drink!"
+    },
+    "sleeps": {
+      "label": "sleeping"
+    },
+    "runs": {
+      "label": "running"
+    },
+    "jumps": {
+      "label": "jumping",
+      "command": "Jump!"
+    },
+    "draws": {
+      "label": "drawing",
+      "command": "Draw!",
+      "excludePictures": [
+        "s3_v_draws_1"
+      ],
+      "note": "The picture with an easel is left out: that is painting."
+    },
+    "walks": {
+      "label": "walking",
+      "command": "Walk!"
+    },
+    "brushes_teeth": {
+      "label": "brushing teeth",
+      "command": "Brush your teeth!"
+    },
+    "plays": {
+      "label": "playing"
+    },
+    "reads": {
+      "label": "reading",
+      "command": "Read!"
+    },
+    "rides": {
+      "label": "riding",
+      "excludePictures": [
+        "s3_v_rides_2"
+      ],
+      "note": "The picture of a woman in a car is left out: that is driving."
+    },
+    "cries": {
+      "label": "crying"
+    },
+    "laughs": {
+      "label": "laughing",
+      "command": "Laugh!"
+    },
+    "washes_face": {
+      "label": "washing face",
+      "command": "Wash your face!"
+    },
+    "swims": {
+      "label": "swimming"
+    },
+    "sings": {
+      "label": "singing",
+      "command": "Sing!"
+    },
+    "dances": {
+      "label": "dancing",
+      "command": "Dance!"
+    },
+    "cuts_knife": {
+      "label": "cutting"
+    },
+    "waters_plants": {
+      "label": "watering"
+    },
+    "vacuums": {
+      "label": "vacuuming",
+      "note": "“Vacuuming” or “hoovering”? We use British English."
+    },
+    "sits": {
+      "label": "sitting",
+      "command": "Sit down!"
+    },
+    "gives": {
+      "label": "giving",
+      "command": "Give it to me!"
+    },
+    "opens": {
+      "label": "opening",
+      "command": "Open it!"
+    },
+    "washes_hands": {
+      "label": "washing hands",
+      "command": "Wash your hands!"
+    },
+    "throws": {
+      "label": "throwing"
+    },
+    "lies": {
+      "label": "lying down"
+    },
+    "gets_dressed": {
+      "label": "getting dressed"
+    },
+    "stands": {
+      "label": "standing",
+      "command": "Stand up!"
+    },
+    "falls": {
+      "label": "falling"
+    },
+    "closes": {
+      "label": "closing",
+      "command": "Close it!",
+      "excludePictures": [
+        "s5_v_closes_2"
+      ],
+      "note": "The girl covering her eyes is left out."
+    },
+    "swings": {
+      "label": "swinging"
+    },
+    "blows": {
+      "label": "blowing",
+      "command": "Blow!"
+    },
+    "bathes": {
+      "label": "bathing",
+      "note": "Is “bathing” all right for a bath, a paddling pool and a bird, or would you say something else?"
+    },
+    "takes_off": {
+      "label": "taking off",
+      "note": "Every picture shows a hat. Is “taking off” all right without “hat”?"
+    },
+    "takes": {
+      "label": "taking",
+      "command": "Take it!"
+    },
+    "wipes": {
+      "label": "wiping",
+      "command": "Wipe your hands!",
+      "note": "In the first two pictures the hands are dried on a towel. Is “wiping” all right, or must it be “drying”?"
+    },
+    "claps": {
+      "label": "clapping",
+      "command": "Clap!"
+    },
+    "tidies": {
+      "label": "tidying up"
+    },
+    "builds": {
+      "label": "building"
+    },
+    "combs": {
+      "label": "combing hair",
+      "command": "Comb your hair!"
+    },
+    "catches": {
+      "label": "catching"
+    },
+    "writes": {
+      "label": "writing",
+      "excludePictures": [
+        "s5_c_writes_mom",
+        "s5_v_writes_2"
+      ],
+      "note": "The pictures with Russian letters are left out."
+    },
+    "crawls": {
+      "label": "crawling"
+    },
+    "flies": {
+      "label": "flying"
+    }
+  },
+  "phrases": {
+    "either": "{A} or {b}?",
+    "question": "{A}?",
+    "yes": "Yes, {b}!",
+    "no": "No, not {b}."
+  },
+  "screen": {
+    "yes": "YES",
+    "no": "NO",
+    "show": "Show me: {b}",
+    "findAll": "Find all: {b}",
+    "found": "Found {n} of {total}",
+    "whatDoing": "What's happening?",
+    "tapToContinue": "Tap to continue"
+  }
+}

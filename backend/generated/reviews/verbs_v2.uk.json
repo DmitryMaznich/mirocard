@@ -1,0 +1,2038 @@
+{
+ "topic": "verbs_v2",
+ "language": "uk",
+ "title": {
+  "ru": "Глаголы",
+  "sl": "Glagoli",
+  "uk": "Дієслова",
+  "en": "Verbs"
+ },
+ "items": [
+  {
+   "id": "eats",
+   "source": {
+    "label": "ест",
+    "command": "Ешь!"
+   },
+   "fields": {
+    "label": "їсть",
+    "command": "Їж!"
+   },
+   "phrases": [
+    "Їсть?",
+    "Так, їсть!",
+    "Ні, не їсть."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_eats_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_eats_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_eats_girl_apple",
+     "out": false
+    },
+    {
+     "id": "eats_1",
+     "out": false
+    },
+    {
+     "id": "eats_2",
+     "out": false
+    },
+    {
+     "id": "eats_3",
+     "out": false
+    },
+    {
+     "id": "eats_5",
+     "out": false
+    }
+   ],
+   "rev": "ca590bd4d1"
+  },
+  {
+   "id": "drinks",
+   "source": {
+    "label": "пьёт",
+    "command": "Пей!"
+   },
+   "fields": {
+    "label": "п'є",
+    "command": "Пий!"
+   },
+   "phrases": [
+    "П'є?",
+    "Так, п'є!",
+    "Ні, не п'є."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_drinks_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_drinks_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_drinks_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_drinks_2",
+     "out": false
+    },
+    {
+     "id": "drinks_1",
+     "out": false
+    },
+    {
+     "id": "drinks_2",
+     "out": false
+    },
+    {
+     "id": "drinks_3",
+     "out": false
+    },
+    {
+     "id": "drinks_5",
+     "out": false
+    }
+   ],
+   "rev": "3ebccb7c2e"
+  },
+  {
+   "id": "sleeps",
+   "source": {
+    "label": "спит"
+   },
+   "fields": {
+    "label": "спить"
+   },
+   "phrases": [
+    "Спить?",
+    "Так, спить!",
+    "Ні, не спить."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_sleeps_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_sleeps_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_sleeps_baby_stroller",
+     "out": false
+    },
+    {
+     "id": "sleeps_1",
+     "out": false
+    },
+    {
+     "id": "sleeps_2",
+     "out": false
+    },
+    {
+     "id": "sleeps_3",
+     "out": false
+    },
+    {
+     "id": "sleeps_5",
+     "out": false
+    }
+   ],
+   "rev": "7ea86d1fb0"
+  },
+  {
+   "id": "runs",
+   "source": {
+    "label": "бежит"
+   },
+   "fields": {
+    "label": "біжить"
+   },
+   "phrases": [
+    "Біжить?",
+    "Так, біжить!",
+    "Ні, не біжить."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_runs_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_runs_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_runs_boy_beach",
+     "out": false
+    },
+    {
+     "id": "runs_1",
+     "out": false
+    },
+    {
+     "id": "runs_2",
+     "out": false
+    },
+    {
+     "id": "runs_3",
+     "out": false
+    },
+    {
+     "id": "runs_4",
+     "out": false
+    },
+    {
+     "id": "runs_5",
+     "out": false
+    }
+   ],
+   "rev": "adee8d75b1"
+  },
+  {
+   "id": "jumps",
+   "source": {
+    "label": "прыгает",
+    "command": "Прыгай!"
+   },
+   "fields": {
+    "label": "стрибає",
+    "command": "Стрибай!"
+   },
+   "phrases": [
+    "Стрибає?",
+    "Так, стрибає!",
+    "Ні, не стрибає."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_jumps_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_jumps_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_jumps_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_jumps_2",
+     "out": false
+    },
+    {
+     "id": "jumps_1",
+     "out": false
+    },
+    {
+     "id": "jumps_2",
+     "out": false
+    },
+    {
+     "id": "jumps_3",
+     "out": false
+    }
+   ],
+   "rev": "f0fe6eb726"
+  },
+  {
+   "id": "draws",
+   "source": {
+    "label": "рисует",
+    "command": "Рисуй!"
+   },
+   "fields": {
+    "label": "малює",
+    "command": "Малюй!"
+   },
+   "phrases": [
+    "Малює?",
+    "Так, малює!",
+    "Ні, не малює."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_draws_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_draws_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_draws_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_draws_2",
+     "out": false
+    },
+    {
+     "id": "draws_1",
+     "out": false
+    },
+    {
+     "id": "draws_2",
+     "out": false
+    },
+    {
+     "id": "draws_3",
+     "out": false
+    }
+   ],
+   "rev": "0aa8feb4f9"
+  },
+  {
+   "id": "walks",
+   "source": {
+    "label": "идёт",
+    "command": "Иди!"
+   },
+   "fields": {
+    "label": "іде",
+    "command": "Іди!"
+   },
+   "phrases": [
+    "Іде?",
+    "Так, іде!",
+    "Ні, не йде."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_walks_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_walks_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_walks_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_walks_2",
+     "out": false
+    },
+    {
+     "id": "walks_1",
+     "out": false
+    },
+    {
+     "id": "walks_2",
+     "out": false
+    },
+    {
+     "id": "walks_3",
+     "out": false
+    },
+    {
+     "id": "walks_5",
+     "out": false
+    }
+   ],
+   "note": "Після «не» пишемо «не йде», окремо — «іде».",
+   "rev": "4261fa94c5"
+  },
+  {
+   "id": "brushes_teeth",
+   "source": {
+    "label": "чистит зубы",
+    "command": "Чисти зубы!"
+   },
+   "fields": {
+    "label": "чистить зуби",
+    "command": "Чисть зуби!"
+   },
+   "phrases": [
+    "Чистить зуби?",
+    "Так, чистить зуби!",
+    "Ні, не чистить зуби."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_brushes_teeth_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_brushes_teeth_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_brushes_teeth_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_brushes_teeth_2",
+     "out": false
+    },
+    {
+     "id": "brushes_teeth_1",
+     "out": false
+    },
+    {
+     "id": "brushes_teeth_5",
+     "out": false
+    }
+   ],
+   "rev": "d1b0270f33"
+  },
+  {
+   "id": "plays",
+   "source": {
+    "label": "играет"
+   },
+   "fields": {
+    "label": "грається"
+   },
+   "phrases": [
+    "Грається?",
+    "Так, грається!",
+    "Ні, не грається."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_plays_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_plays_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_plays_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_plays_2",
+     "out": false
+    },
+    {
+     "id": "plays_1",
+     "out": false
+    },
+    {
+     "id": "plays_2",
+     "out": false
+    },
+    {
+     "id": "plays_3",
+     "out": false
+    },
+    {
+     "id": "plays_4",
+     "out": false
+    },
+    {
+     "id": "plays_5",
+     "out": false
+    }
+   ],
+   "note": "«Грається» чи «бавиться»: що природніше для дитини?",
+   "rev": "a6dc7c3a4c"
+  },
+  {
+   "id": "reads",
+   "source": {
+    "label": "читает",
+    "command": "Читай!"
+   },
+   "fields": {
+    "label": "читає",
+    "command": "Читай!"
+   },
+   "phrases": [
+    "Читає?",
+    "Так, читає!",
+    "Ні, не читає."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_reads_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_reads_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_reads_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_reads_2",
+     "out": false
+    },
+    {
+     "id": "reads_1",
+     "out": false
+    },
+    {
+     "id": "reads_3",
+     "out": false
+    },
+    {
+     "id": "reads_5",
+     "out": false
+    }
+   ],
+   "rev": "e831a6052d"
+  },
+  {
+   "id": "rides",
+   "source": {
+    "label": "едет"
+   },
+   "fields": {
+    "label": "їде"
+   },
+   "phrases": [
+    "Їде?",
+    "Так, їде!",
+    "Ні, не їде."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_rides_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_rides_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_rides_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_rides_2",
+     "out": false
+    },
+    {
+     "id": "rides_1",
+     "out": false
+    },
+    {
+     "id": "rides_2",
+     "out": false
+    },
+    {
+     "id": "rides_3",
+     "out": false
+    },
+    {
+     "id": "rides_5",
+     "out": false
+    }
+   ],
+   "rev": "d716c5db02"
+  },
+  {
+   "id": "cries",
+   "source": {
+    "label": "плачет"
+   },
+   "fields": {
+    "label": "плаче"
+   },
+   "phrases": [
+    "Плаче?",
+    "Так, плаче!",
+    "Ні, не плаче."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_cries_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_cries_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_cries_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_cries_2",
+     "out": false
+    },
+    {
+     "id": "cries_1",
+     "out": false
+    },
+    {
+     "id": "cries_3",
+     "out": false
+    }
+   ],
+   "rev": "63607f7da3"
+  },
+  {
+   "id": "laughs",
+   "source": {
+    "label": "смеётся",
+    "command": "Смейся!"
+   },
+   "fields": {
+    "label": "сміється",
+    "command": "Смійся!"
+   },
+   "phrases": [
+    "Сміється?",
+    "Так, сміється!",
+    "Ні, не сміється."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_laughs_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_laughs_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_laughs_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_laughs_2",
+     "out": false
+    },
+    {
+     "id": "laughs_1",
+     "out": false
+    },
+    {
+     "id": "laughs_2",
+     "out": false
+    },
+    {
+     "id": "laughs_3",
+     "out": false
+    }
+   ],
+   "rev": "dd5b2cd27d"
+  },
+  {
+   "id": "washes_face",
+   "source": {
+    "label": "умывается",
+    "command": "Умывайся!"
+   },
+   "fields": {
+    "label": "вмивається",
+    "command": "Вмивайся!"
+   },
+   "phrases": [
+    "Вмивається?",
+    "Так, вмивається!",
+    "Ні, не вмивається."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_washes_face_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_washes_face_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_washes_face_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_washes_face_2",
+     "out": false
+    },
+    {
+     "id": "washes_face_1",
+     "out": false
+    },
+    {
+     "id": "washes_face_2",
+     "out": false
+    },
+    {
+     "id": "washes_face_3",
+     "out": false
+    }
+   ],
+   "rev": "a8df1308ce"
+  },
+  {
+   "id": "swims",
+   "source": {
+    "label": "плавает"
+   },
+   "fields": {
+    "label": "плаває"
+   },
+   "phrases": [
+    "Плаває?",
+    "Так, плаває!",
+    "Ні, не плаває."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_swims_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_swims_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_swims_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_swims_2",
+     "out": false
+    },
+    {
+     "id": "swims_1",
+     "out": false
+    },
+    {
+     "id": "swims_4",
+     "out": false
+    }
+   ],
+   "rev": "6ff83777e2"
+  },
+  {
+   "id": "sings",
+   "source": {
+    "label": "поёт",
+    "command": "Пой!"
+   },
+   "fields": {
+    "label": "співає",
+    "command": "Співай!"
+   },
+   "phrases": [
+    "Співає?",
+    "Так, співає!",
+    "Ні, не співає."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_sings_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_sings_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_sings_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_sings_2",
+     "out": false
+    },
+    {
+     "id": "sings_2",
+     "out": false
+    },
+    {
+     "id": "sings_3",
+     "out": false
+    },
+    {
+     "id": "sings_4",
+     "out": false
+    }
+   ],
+   "rev": "7b0b9f0b3f"
+  },
+  {
+   "id": "dances",
+   "source": {
+    "label": "танцует",
+    "command": "Танцуй!"
+   },
+   "fields": {
+    "label": "танцює",
+    "command": "Танцюй!"
+   },
+   "phrases": [
+    "Танцює?",
+    "Так, танцює!",
+    "Ні, не танцює."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_dances_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_dances_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_dances_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_dances_2",
+     "out": false
+    },
+    {
+     "id": "dances_1",
+     "out": false
+    },
+    {
+     "id": "dances_2",
+     "out": false
+    },
+    {
+     "id": "dances_3",
+     "out": false
+    }
+   ],
+   "rev": "4cc0458659"
+  },
+  {
+   "id": "cuts_knife",
+   "source": {
+    "label": "режет"
+   },
+   "fields": {
+    "label": "ріже"
+   },
+   "phrases": [
+    "Ріже?",
+    "Так, ріже!",
+    "Ні, не ріже."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_cuts_knife_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_cuts_knife_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_cuts_knife_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_cuts_knife_2",
+     "out": false
+    },
+    {
+     "id": "cuts_knife_1",
+     "out": false
+    },
+    {
+     "id": "cuts_3",
+     "out": false
+    },
+    {
+     "id": "cuts_5",
+     "out": false
+    },
+    {
+     "id": "cuts_knife_2",
+     "out": false
+    }
+   ],
+   "rev": "e8e4642333"
+  },
+  {
+   "id": "waters_plants",
+   "source": {
+    "label": "поливает"
+   },
+   "fields": {
+    "label": "поливає"
+   },
+   "phrases": [
+    "Поливає?",
+    "Так, поливає!",
+    "Ні, не поливає."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_waters_plants_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_waters_plants_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_waters_plants_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_waters_plants_2",
+     "out": false
+    },
+    {
+     "id": "waters_plants_1",
+     "out": false
+    },
+    {
+     "id": "waters_plants_2",
+     "out": false
+    },
+    {
+     "id": "waters_plants_3",
+     "out": false
+    },
+    {
+     "id": "waters_plants_5",
+     "out": false
+    }
+   ],
+   "rev": "e2ff8ff3d2"
+  },
+  {
+   "id": "vacuums",
+   "source": {
+    "label": "пылесосит"
+   },
+   "fields": {
+    "label": "пилососить"
+   },
+   "phrases": [
+    "Пилососить?",
+    "Так, пилососить!",
+    "Ні, не пилососить."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_vacuums_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_vacuums_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_vacuums_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_vacuums_2",
+     "out": false
+    }
+   ],
+   "rev": "f5722746e0"
+  },
+  {
+   "id": "sits",
+   "source": {
+    "label": "сидит",
+    "command": "Сядь!"
+   },
+   "fields": {
+    "label": "сидить",
+    "command": "Сядь!"
+   },
+   "phrases": [
+    "Сидить?",
+    "Так, сидить!",
+    "Ні, не сидить."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_sits_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_sits_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_4",
+     "out": false
+    }
+   ],
+   "rev": "4b06931e7a"
+  },
+  {
+   "id": "gives",
+   "source": {
+    "label": "даёт",
+    "command": "Дай!"
+   },
+   "fields": {
+    "label": "дає",
+    "command": "Дай!"
+   },
+   "phrases": [
+    "Дає?",
+    "Так, дає!",
+    "Ні, не дає."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_gives_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_gives_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_4",
+     "out": false
+    }
+   ],
+   "rev": "38f6230b43"
+  },
+  {
+   "id": "opens",
+   "source": {
+    "label": "открывает",
+    "command": "Открой!"
+   },
+   "fields": {
+    "label": "відкриває",
+    "command": "Відкрий!"
+   },
+   "phrases": [
+    "Відкриває?",
+    "Так, відкриває!",
+    "Ні, не відкриває."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_opens_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_opens_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_1",
+     "out": true
+    },
+    {
+     "id": "s4_v_opens_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_3",
+     "out": true
+    },
+    {
+     "id": "s4_v_opens_4",
+     "out": false
+    }
+   ],
+   "note": "Двері «відчиняють», а коробку «відкривають», тому картинки з дверима й шафкою прибрано. Чи правильно?",
+   "rev": "27dbb933fc"
+  },
+  {
+   "id": "washes_hands",
+   "source": {
+    "label": "моет руки",
+    "command": "Мой руки!"
+   },
+   "fields": {
+    "label": "миє руки",
+    "command": "Мий руки!"
+   },
+   "phrases": [
+    "Миє руки?",
+    "Так, миє руки!",
+    "Ні, не миє руки."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_washes_hands_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_washes_hands_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_4",
+     "out": false
+    }
+   ],
+   "rev": "741e85eaf0"
+  },
+  {
+   "id": "throws",
+   "source": {
+    "label": "кидает"
+   },
+   "fields": {
+    "label": "кидає"
+   },
+   "phrases": [
+    "Кидає?",
+    "Так, кидає!",
+    "Ні, не кидає."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_throws_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_throws_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_4",
+     "out": false
+    }
+   ],
+   "rev": "f7807fd821"
+  },
+  {
+   "id": "lies",
+   "source": {
+    "label": "лежит"
+   },
+   "fields": {
+    "label": "лежить"
+   },
+   "phrases": [
+    "Лежить?",
+    "Так, лежить!",
+    "Ні, не лежить."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_lies_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_lies_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_4",
+     "out": false
+    }
+   ],
+   "rev": "ce6abae530"
+  },
+  {
+   "id": "gets_dressed",
+   "source": {
+    "label": "одевается"
+   },
+   "fields": {
+    "label": "одягається"
+   },
+   "phrases": [
+    "Одягається?",
+    "Так, одягається!",
+    "Ні, не одягається."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_gets_dressed_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_gets_dressed_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_4",
+     "out": false
+    }
+   ],
+   "rev": "a4f1c7f7d0"
+  },
+  {
+   "id": "stands",
+   "source": {
+    "label": "стоит",
+    "command": "Встань!"
+   },
+   "fields": {
+    "label": "стоїть",
+    "command": "Встань!"
+   },
+   "phrases": [
+    "Стоїть?",
+    "Так, стоїть!",
+    "Ні, не стоїть."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_stands_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_stands_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_4",
+     "out": false
+    }
+   ],
+   "rev": "4c71c5723d"
+  },
+  {
+   "id": "falls",
+   "source": {
+    "label": "падает"
+   },
+   "fields": {
+    "label": "падає"
+   },
+   "phrases": [
+    "Падає?",
+    "Так, падає!",
+    "Ні, не падає."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_falls_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_falls_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_4",
+     "out": false
+    }
+   ],
+   "rev": "a52409147f"
+  },
+  {
+   "id": "closes",
+   "source": {
+    "label": "закрывает",
+    "command": "Закрой!"
+   },
+   "fields": {
+    "label": "закриває",
+    "command": "Закрий!"
+   },
+   "phrases": [
+    "Закриває?",
+    "Так, закриває!",
+    "Ні, не закриває."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_closes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_closes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_closes_1",
+     "out": true
+    },
+    {
+     "id": "s5_v_closes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_closes_3",
+     "out": true
+    },
+    {
+     "id": "s5_v_closes_4",
+     "out": false
+    }
+   ],
+   "note": "Двері «зачиняють», тому картинки з дверима прибрано. Чи підходить «закриває» для багажника?",
+   "rev": "46062f7192"
+  },
+  {
+   "id": "swings",
+   "source": {
+    "label": "качается"
+   },
+   "fields": {
+    "label": "гойдається"
+   },
+   "phrases": [
+    "Гойдається?",
+    "Так, гойдається!",
+    "Ні, не гойдається."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_swings_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_swings_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_4",
+     "out": false
+    }
+   ],
+   "rev": "9dfe866e99"
+  },
+  {
+   "id": "blows",
+   "source": {
+    "label": "дует",
+    "command": "Подуй!"
+   },
+   "fields": {
+    "label": "дує",
+    "command": "Подуй!"
+   },
+   "phrases": [
+    "Дує?",
+    "Так, дує!",
+    "Ні, не дує."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_blows_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_blows_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_4",
+     "out": false
+    }
+   ],
+   "rev": "91b580ef33"
+  },
+  {
+   "id": "bathes",
+   "source": {
+    "label": "купается"
+   },
+   "fields": {
+    "label": "купається"
+   },
+   "phrases": [
+    "Купається?",
+    "Так, купається!",
+    "Ні, не купається."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_bathes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_bathes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_4",
+     "out": false
+    }
+   ],
+   "rev": "7e7580a4ec"
+  },
+  {
+   "id": "takes_off",
+   "source": {
+    "label": "снимает"
+   },
+   "fields": {
+    "label": "знімає"
+   },
+   "phrases": [
+    "Знімає?",
+    "Так, знімає!",
+    "Ні, не знімає."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_takes_off_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_takes_off_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_4",
+     "out": false
+    }
+   ],
+   "rev": "7aac74633a"
+  },
+  {
+   "id": "takes",
+   "source": {
+    "label": "берёт",
+    "command": "Возьми!"
+   },
+   "fields": {
+    "label": "бере",
+    "command": "Візьми!"
+   },
+   "phrases": [
+    "Бере?",
+    "Так, бере!",
+    "Ні, не бере."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_takes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_takes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_4",
+     "out": false
+    }
+   ],
+   "rev": "c88b75f04a"
+  },
+  {
+   "id": "wipes",
+   "source": {
+    "label": "вытирает",
+    "command": "Вытри руки!"
+   },
+   "fields": {
+    "label": "витирає",
+    "command": "Витри руки!"
+   },
+   "phrases": [
+    "Витирає?",
+    "Так, витирає!",
+    "Ні, не витирає."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_wipes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_wipes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_4",
+     "out": false
+    }
+   ],
+   "rev": "315a123ae7"
+  },
+  {
+   "id": "claps",
+   "source": {
+    "label": "хлопает",
+    "command": "Хлопай!"
+   },
+   "fields": {
+    "label": "плескає",
+    "command": "Плескай!"
+   },
+   "phrases": [
+    "Плескає?",
+    "Так, плескає!",
+    "Ні, не плескає."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_claps_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_claps_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_4",
+     "out": false
+    }
+   ],
+   "rev": "69262e4729"
+  },
+  {
+   "id": "tidies",
+   "source": {
+    "label": "убирает"
+   },
+   "fields": {
+    "label": "прибирає"
+   },
+   "phrases": [
+    "Прибирає?",
+    "Так, прибирає!",
+    "Ні, не прибирає."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_tidies_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_tidies_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_4",
+     "out": false
+    }
+   ],
+   "rev": "fb4c10f729"
+  },
+  {
+   "id": "builds",
+   "source": {
+    "label": "строит"
+   },
+   "fields": {
+    "label": "будує"
+   },
+   "phrases": [
+    "Будує?",
+    "Так, будує!",
+    "Ні, не будує."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_builds_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_builds_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_3",
+     "out": true
+    },
+    {
+     "id": "s5_v_builds_4",
+     "out": false
+    }
+   ],
+   "note": "Сніговика прибрано: його «ліплять», а не будують.",
+   "rev": "c3adeaa53f"
+  },
+  {
+   "id": "combs",
+   "source": {
+    "label": "причёсывается",
+    "command": "Причешись!"
+   },
+   "fields": {
+    "label": "причісується",
+    "command": "Причешись!"
+   },
+   "phrases": [
+    "Причісується?",
+    "Так, причісується!",
+    "Ні, не причісується."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_combs_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_combs_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_4",
+     "out": false
+    }
+   ],
+   "note": "«Причісується» чи «розчісується»?",
+   "rev": "72f2d87db3"
+  },
+  {
+   "id": "catches",
+   "source": {
+    "label": "ловит"
+   },
+   "fields": {
+    "label": "ловить"
+   },
+   "phrases": [
+    "Ловить?",
+    "Так, ловить!",
+    "Ні, не ловить."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_catches_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_catches_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_4",
+     "out": false
+    }
+   ],
+   "rev": "a64103ace4"
+  },
+  {
+   "id": "writes",
+   "source": {
+    "label": "пишет"
+   },
+   "fields": {
+    "label": "пише"
+   },
+   "phrases": [
+    "Пише?",
+    "Так, пише!",
+    "Ні, не пише."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_writes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_writes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_writes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_writes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_writes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_writes_4",
+     "out": false
+    }
+   ],
+   "rev": "5da106415d"
+  },
+  {
+   "id": "crawls",
+   "source": {
+    "label": "ползёт"
+   },
+   "fields": {
+    "label": "повзе"
+   },
+   "phrases": [
+    "Повзе?",
+    "Так, повзе!",
+    "Ні, не повзе."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_crawls_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_crawls_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_4",
+     "out": false
+    }
+   ],
+   "rev": "9bec442207"
+  },
+  {
+   "id": "flies",
+   "source": {
+    "label": "летит"
+   },
+   "fields": {
+    "label": "летить"
+   },
+   "phrases": [
+    "Летить?",
+    "Так, летить!",
+    "Ні, не летить."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_flies_bird",
+     "out": false
+    },
+    {
+     "id": "s5_c_flies_butterfly",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_4",
+     "out": false
+    }
+   ],
+   "rev": "9bf43c9d77"
+  },
+  {
+   "id": "screen_yes",
+   "source": {
+    "label": "ДА"
+   },
+   "fields": {
+    "label": "ТАК"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "418f283710"
+  },
+  {
+   "id": "screen_no",
+   "source": {
+    "label": "НЕТ"
+   },
+   "fields": {
+    "label": "НІ"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "d7d91ba598"
+  },
+  {
+   "id": "screen_show",
+   "source": {
+    "label": "Покажи: ест"
+   },
+   "fields": {
+    "label": "Покажи: їсть"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "78a1f256c0"
+  },
+  {
+   "id": "screen_findAll",
+   "source": {
+    "label": "Найди все: ест"
+   },
+   "fields": {
+    "label": "Знайди всі: їсть"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "c433e7b98b"
+  },
+  {
+   "id": "screen_found",
+   "source": {
+    "label": "Найдено 1 из 2"
+   },
+   "fields": {
+    "label": "Знайдено 1 із 2"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "e3fbf3edc2"
+  },
+  {
+   "id": "screen_whatDoing",
+   "source": {
+    "label": "Что делает?"
+   },
+   "fields": {
+    "label": "Що робить?"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "58cf72ed6a"
+  },
+  {
+   "id": "screen_tapToContinue",
+   "source": {
+    "label": "Нажми, чтобы продолжить"
+   },
+   "fields": {
+    "label": "Натисни, щоб продовжити"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "88f81cc3a2"
+  }
+ ]
+}

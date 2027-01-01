@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "language": "uk",
+  "status": "draft",
+  "verbs": {
+    "eats": {
+      "label": "їсть",
+      "command": "Їж!"
+    },
+    "drinks": {
+      "label": "п'є",
+      "command": "Пий!"
+    },
+    "sleeps": {
+      "label": "спить"
+    },
+    "runs": {
+      "label": "біжить"
+    },
+    "jumps": {
+      "label": "стрибає",
+      "command": "Стрибай!"
+    },
+    "draws": {
+      "label": "малює",
+      "command": "Малюй!"
+    },
+    "walks": {
+      "label": "іде",
+      "command": "Іди!",
+      "no": "Ні, не йде.",
+      "note": "Після «не» пишемо «не йде», окремо — «іде»."
+    },
+    "brushes_teeth": {
+      "label": "чистить зуби",
+      "command": "Чисть зуби!"
+    },
+    "plays": {
+      "label": "грається",
+      "note": "«Грається» чи «бавиться»: що природніше для дитини?"
+    },
+    "reads": {
+      "label": "читає",
+      "command": "Читай!"
+    },
+    "rides": {
+      "label": "їде"
+    },
+    "cries": {
+      "label": "плаче"
+    },
+    "laughs": {
+      "label": "сміється",
+      "command": "Смійся!"
+    },
+    "washes_face": {
+      "label": "вмивається",
+      "command": "Вмивайся!"
+    },
+    "swims": {
+      "label": "плаває"
+    },
+    "sings": {
+      "label": "співає",
+      "command": "Співай!"
+    },
+    "dances": {
+      "label": "танцює",
+      "command": "Танцюй!"
+    },
+    "cuts_knife": {
+      "label": "ріже"
+    },
+    "waters_plants": {
+      "label": "поливає"
+    },
+    "vacuums": {
+      "label": "пилососить"
+    },
+    "sits": {
+      "label": "сидить",
+      "command": "Сядь!"
+    },
+    "gives": {
+      "label": "дає",
+      "command": "Дай!"
+    },
+    "opens": {
+      "label": "відкриває",
+      "command": "Відкрий!",
+      "excludePictures": [
+        "s4_v_opens_1",
+        "s4_v_opens_3"
+      ],
+      "note": "Двері «відчиняють», а коробку «відкривають», тому картинки з дверима й шафкою прибрано. Чи правильно?"
+    },
+    "washes_hands": {
+      "label": "миє руки",
+      "command": "Мий руки!"
+    },
+    "throws": {
+      "label": "кидає"
+    },
+    "lies": {
+      "label": "лежить"
+    },
+    "gets_dressed": {
+      "label": "одягається"
+    },
+    "stands": {
+      "label": "стоїть",
+      "command": "Встань!"
+    },
+    "falls": {
+      "label": "падає"
+    },
+    "closes": {
+      "label": "закриває",
+      "command": "Закрий!",
+      "excludePictures": [
+        "s5_v_closes_1",
+        "s5_v_closes_3"
+      ],
+      "note": "Двері «зачиняють», тому картинки з дверима прибрано. Чи підходить «закриває» для багажника?"
+    },
+    "swings": {
+      "label": "гойдається"
+    },
+    "blows": {
+      "label": "дує",
+      "command": "Подуй!"
+    },
+    "bathes": {
+      "label": "купається"
+    },
+    "takes_off": {
+      "label": "знімає"
+    },
+    "takes": {
+      "label": "бере",
+      "command": "Візьми!"
+    },
+    "wipes": {
+      "label": "витирає",
+      "command": "Витри руки!"
+    },
+    "claps": {
+      "label": "плескає",
+      "command": "Плескай!"
+    },
+    "tidies": {
+      "label": "прибирає"
+    },
+    "builds": {
+      "label": "будує",
+      "excludePictures": [
+        "s5_v_builds_3"
+      ],
+      "note": "Сніговика прибрано: його «ліплять», а не будують."
+    },
+    "combs": {
+      "label": "причісується",
+      "command": "Причешись!",
+      "note": "«Причісується» чи «розчісується»?"
+    },
+    "catches": {
+      "label": "ловить"
+    },
+    "writes": {
+      "label": "пише"
+    },
+    "crawls": {
+      "label": "повзе"
+    },
+    "flies": {
+      "label": "летить"
+    }
+  },
+  "phrases": {
+    "either": "{A} чи {b}?",
+    "question": "{A}?",
+    "yes": "Так, {b}!",
+    "no": "Ні, не {b}."
+  },
+  "screen": {
+    "yes": "ТАК",
+    "no": "НІ",
+    "show": "Покажи: {b}",
+    "findAll": "Знайди всі: {b}",
+    "found": "Знайдено {n} із {total}",
+    "whatDoing": "Що робить?",
+    "tapToContinue": "Натисни, щоб продовжити"
+  }
+}

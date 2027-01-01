@@ -4,6 +4,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { DB_PATH } from "./config.mjs";
 import { initDeletionSurveySchema } from "./deletion-survey.mjs";
+import { initTranslationReviewSchema } from "./translation-reviews.mjs";
 
 let _db = null;
 
@@ -680,6 +681,7 @@ export function initDb(dbPath = DB_PATH) {
 
   dropTelegramTypeCheck(db);
   initDeletionSurveySchema(db);
+  initTranslationReviewSchema(db);
 
   return db;
 }

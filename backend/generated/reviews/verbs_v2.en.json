@@ -1,0 +1,2041 @@
+{
+ "topic": "verbs_v2",
+ "language": "en",
+ "title": {
+  "ru": "Глаголы",
+  "sl": "Glagoli",
+  "uk": "Дієслова",
+  "en": "Verbs"
+ },
+ "items": [
+  {
+   "id": "eats",
+   "source": {
+    "label": "ест",
+    "command": "Ешь!"
+   },
+   "fields": {
+    "label": "eating",
+    "command": "Eat!"
+   },
+   "phrases": [
+    "Eating?",
+    "Yes, eating!",
+    "No, not eating."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_eats_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_eats_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_eats_girl_apple",
+     "out": false
+    },
+    {
+     "id": "eats_1",
+     "out": false
+    },
+    {
+     "id": "eats_2",
+     "out": false
+    },
+    {
+     "id": "eats_3",
+     "out": false
+    },
+    {
+     "id": "eats_5",
+     "out": false
+    }
+   ],
+   "note": "All verbs are in the -ing form without he/she, so that one word fits every picture. Does this sound natural to you for a small child?",
+   "rev": "e151f1bf1b"
+  },
+  {
+   "id": "drinks",
+   "source": {
+    "label": "пьёт",
+    "command": "Пей!"
+   },
+   "fields": {
+    "label": "drinking",
+    "command": "Drink!"
+   },
+   "phrases": [
+    "Drinking?",
+    "Yes, drinking!",
+    "No, not drinking."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_drinks_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_drinks_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_drinks_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_drinks_2",
+     "out": false
+    },
+    {
+     "id": "drinks_1",
+     "out": false
+    },
+    {
+     "id": "drinks_2",
+     "out": false
+    },
+    {
+     "id": "drinks_3",
+     "out": false
+    },
+    {
+     "id": "drinks_5",
+     "out": false
+    }
+   ],
+   "rev": "3f1dba0fb6"
+  },
+  {
+   "id": "sleeps",
+   "source": {
+    "label": "спит"
+   },
+   "fields": {
+    "label": "sleeping"
+   },
+   "phrases": [
+    "Sleeping?",
+    "Yes, sleeping!",
+    "No, not sleeping."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_sleeps_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_sleeps_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_sleeps_baby_stroller",
+     "out": false
+    },
+    {
+     "id": "sleeps_1",
+     "out": false
+    },
+    {
+     "id": "sleeps_2",
+     "out": false
+    },
+    {
+     "id": "sleeps_3",
+     "out": false
+    },
+    {
+     "id": "sleeps_5",
+     "out": false
+    }
+   ],
+   "rev": "bfd1ccd498"
+  },
+  {
+   "id": "runs",
+   "source": {
+    "label": "бежит"
+   },
+   "fields": {
+    "label": "running"
+   },
+   "phrases": [
+    "Running?",
+    "Yes, running!",
+    "No, not running."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_runs_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_runs_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_runs_boy_beach",
+     "out": false
+    },
+    {
+     "id": "runs_1",
+     "out": false
+    },
+    {
+     "id": "runs_2",
+     "out": false
+    },
+    {
+     "id": "runs_3",
+     "out": false
+    },
+    {
+     "id": "runs_4",
+     "out": false
+    },
+    {
+     "id": "runs_5",
+     "out": false
+    }
+   ],
+   "rev": "504caee72d"
+  },
+  {
+   "id": "jumps",
+   "source": {
+    "label": "прыгает",
+    "command": "Прыгай!"
+   },
+   "fields": {
+    "label": "jumping",
+    "command": "Jump!"
+   },
+   "phrases": [
+    "Jumping?",
+    "Yes, jumping!",
+    "No, not jumping."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_jumps_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_jumps_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_jumps_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_jumps_2",
+     "out": false
+    },
+    {
+     "id": "jumps_1",
+     "out": false
+    },
+    {
+     "id": "jumps_2",
+     "out": false
+    },
+    {
+     "id": "jumps_3",
+     "out": false
+    }
+   ],
+   "rev": "d19c4b1ae2"
+  },
+  {
+   "id": "draws",
+   "source": {
+    "label": "рисует",
+    "command": "Рисуй!"
+   },
+   "fields": {
+    "label": "drawing",
+    "command": "Draw!"
+   },
+   "phrases": [
+    "Drawing?",
+    "Yes, drawing!",
+    "No, not drawing."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_draws_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_draws_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_draws_1",
+     "out": true
+    },
+    {
+     "id": "s3_v_draws_2",
+     "out": false
+    },
+    {
+     "id": "draws_1",
+     "out": false
+    },
+    {
+     "id": "draws_2",
+     "out": false
+    },
+    {
+     "id": "draws_3",
+     "out": false
+    }
+   ],
+   "note": "The picture with an easel is left out: that is painting.",
+   "rev": "8da7fb8550"
+  },
+  {
+   "id": "walks",
+   "source": {
+    "label": "идёт",
+    "command": "Иди!"
+   },
+   "fields": {
+    "label": "walking",
+    "command": "Walk!"
+   },
+   "phrases": [
+    "Walking?",
+    "Yes, walking!",
+    "No, not walking."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_walks_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_walks_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_walks_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_walks_2",
+     "out": false
+    },
+    {
+     "id": "walks_1",
+     "out": false
+    },
+    {
+     "id": "walks_2",
+     "out": false
+    },
+    {
+     "id": "walks_3",
+     "out": false
+    },
+    {
+     "id": "walks_5",
+     "out": false
+    }
+   ],
+   "rev": "ebcb0f5da0"
+  },
+  {
+   "id": "brushes_teeth",
+   "source": {
+    "label": "чистит зубы",
+    "command": "Чисти зубы!"
+   },
+   "fields": {
+    "label": "brushing teeth",
+    "command": "Brush your teeth!"
+   },
+   "phrases": [
+    "Brushing teeth?",
+    "Yes, brushing teeth!",
+    "No, not brushing teeth."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_brushes_teeth_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_brushes_teeth_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_brushes_teeth_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_brushes_teeth_2",
+     "out": false
+    },
+    {
+     "id": "brushes_teeth_1",
+     "out": false
+    },
+    {
+     "id": "brushes_teeth_5",
+     "out": false
+    }
+   ],
+   "rev": "0325722a6b"
+  },
+  {
+   "id": "plays",
+   "source": {
+    "label": "играет"
+   },
+   "fields": {
+    "label": "playing"
+   },
+   "phrases": [
+    "Playing?",
+    "Yes, playing!",
+    "No, not playing."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_plays_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_plays_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_plays_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_plays_2",
+     "out": false
+    },
+    {
+     "id": "plays_1",
+     "out": false
+    },
+    {
+     "id": "plays_2",
+     "out": false
+    },
+    {
+     "id": "plays_3",
+     "out": false
+    },
+    {
+     "id": "plays_4",
+     "out": false
+    },
+    {
+     "id": "plays_5",
+     "out": false
+    }
+   ],
+   "rev": "0a8fd82614"
+  },
+  {
+   "id": "reads",
+   "source": {
+    "label": "читает",
+    "command": "Читай!"
+   },
+   "fields": {
+    "label": "reading",
+    "command": "Read!"
+   },
+   "phrases": [
+    "Reading?",
+    "Yes, reading!",
+    "No, not reading."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_reads_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_reads_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_reads_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_reads_2",
+     "out": false
+    },
+    {
+     "id": "reads_1",
+     "out": false
+    },
+    {
+     "id": "reads_3",
+     "out": false
+    },
+    {
+     "id": "reads_5",
+     "out": false
+    }
+   ],
+   "rev": "f57a12e7ca"
+  },
+  {
+   "id": "rides",
+   "source": {
+    "label": "едет"
+   },
+   "fields": {
+    "label": "riding"
+   },
+   "phrases": [
+    "Riding?",
+    "Yes, riding!",
+    "No, not riding."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_rides_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_rides_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_rides_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_rides_2",
+     "out": true
+    },
+    {
+     "id": "rides_1",
+     "out": false
+    },
+    {
+     "id": "rides_2",
+     "out": false
+    },
+    {
+     "id": "rides_3",
+     "out": false
+    },
+    {
+     "id": "rides_5",
+     "out": false
+    }
+   ],
+   "note": "The picture of a woman in a car is left out: that is driving.",
+   "rev": "6c97503173"
+  },
+  {
+   "id": "cries",
+   "source": {
+    "label": "плачет"
+   },
+   "fields": {
+    "label": "crying"
+   },
+   "phrases": [
+    "Crying?",
+    "Yes, crying!",
+    "No, not crying."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_cries_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_cries_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_cries_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_cries_2",
+     "out": false
+    },
+    {
+     "id": "cries_1",
+     "out": false
+    },
+    {
+     "id": "cries_3",
+     "out": false
+    }
+   ],
+   "rev": "89109a9173"
+  },
+  {
+   "id": "laughs",
+   "source": {
+    "label": "смеётся",
+    "command": "Смейся!"
+   },
+   "fields": {
+    "label": "laughing",
+    "command": "Laugh!"
+   },
+   "phrases": [
+    "Laughing?",
+    "Yes, laughing!",
+    "No, not laughing."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_laughs_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_laughs_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_laughs_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_laughs_2",
+     "out": false
+    },
+    {
+     "id": "laughs_1",
+     "out": false
+    },
+    {
+     "id": "laughs_2",
+     "out": false
+    },
+    {
+     "id": "laughs_3",
+     "out": false
+    }
+   ],
+   "rev": "048b05ffd5"
+  },
+  {
+   "id": "washes_face",
+   "source": {
+    "label": "умывается",
+    "command": "Умывайся!"
+   },
+   "fields": {
+    "label": "washing face",
+    "command": "Wash your face!"
+   },
+   "phrases": [
+    "Washing face?",
+    "Yes, washing face!",
+    "No, not washing face."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_washes_face_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_washes_face_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_washes_face_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_washes_face_2",
+     "out": false
+    },
+    {
+     "id": "washes_face_1",
+     "out": false
+    },
+    {
+     "id": "washes_face_2",
+     "out": false
+    },
+    {
+     "id": "washes_face_3",
+     "out": false
+    }
+   ],
+   "rev": "cdc6de3f1a"
+  },
+  {
+   "id": "swims",
+   "source": {
+    "label": "плавает"
+   },
+   "fields": {
+    "label": "swimming"
+   },
+   "phrases": [
+    "Swimming?",
+    "Yes, swimming!",
+    "No, not swimming."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_swims_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_swims_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_swims_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_swims_2",
+     "out": false
+    },
+    {
+     "id": "swims_1",
+     "out": false
+    },
+    {
+     "id": "swims_4",
+     "out": false
+    }
+   ],
+   "rev": "dcc5d42cb6"
+  },
+  {
+   "id": "sings",
+   "source": {
+    "label": "поёт",
+    "command": "Пой!"
+   },
+   "fields": {
+    "label": "singing",
+    "command": "Sing!"
+   },
+   "phrases": [
+    "Singing?",
+    "Yes, singing!",
+    "No, not singing."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_sings_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_sings_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_sings_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_sings_2",
+     "out": false
+    },
+    {
+     "id": "sings_2",
+     "out": false
+    },
+    {
+     "id": "sings_3",
+     "out": false
+    },
+    {
+     "id": "sings_4",
+     "out": false
+    }
+   ],
+   "rev": "db1e1813fd"
+  },
+  {
+   "id": "dances",
+   "source": {
+    "label": "танцует",
+    "command": "Танцуй!"
+   },
+   "fields": {
+    "label": "dancing",
+    "command": "Dance!"
+   },
+   "phrases": [
+    "Dancing?",
+    "Yes, dancing!",
+    "No, not dancing."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_dances_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_dances_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_dances_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_dances_2",
+     "out": false
+    },
+    {
+     "id": "dances_1",
+     "out": false
+    },
+    {
+     "id": "dances_2",
+     "out": false
+    },
+    {
+     "id": "dances_3",
+     "out": false
+    }
+   ],
+   "rev": "12e571e7f0"
+  },
+  {
+   "id": "cuts_knife",
+   "source": {
+    "label": "режет"
+   },
+   "fields": {
+    "label": "cutting"
+   },
+   "phrases": [
+    "Cutting?",
+    "Yes, cutting!",
+    "No, not cutting."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_cuts_knife_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_cuts_knife_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_cuts_knife_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_cuts_knife_2",
+     "out": false
+    },
+    {
+     "id": "cuts_knife_1",
+     "out": false
+    },
+    {
+     "id": "cuts_3",
+     "out": false
+    },
+    {
+     "id": "cuts_5",
+     "out": false
+    },
+    {
+     "id": "cuts_knife_2",
+     "out": false
+    }
+   ],
+   "rev": "7a0869ad93"
+  },
+  {
+   "id": "waters_plants",
+   "source": {
+    "label": "поливает"
+   },
+   "fields": {
+    "label": "watering"
+   },
+   "phrases": [
+    "Watering?",
+    "Yes, watering!",
+    "No, not watering."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_waters_plants_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_waters_plants_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_waters_plants_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_waters_plants_2",
+     "out": false
+    },
+    {
+     "id": "waters_plants_1",
+     "out": false
+    },
+    {
+     "id": "waters_plants_2",
+     "out": false
+    },
+    {
+     "id": "waters_plants_3",
+     "out": false
+    },
+    {
+     "id": "waters_plants_5",
+     "out": false
+    }
+   ],
+   "rev": "099503bba9"
+  },
+  {
+   "id": "vacuums",
+   "source": {
+    "label": "пылесосит"
+   },
+   "fields": {
+    "label": "vacuuming"
+   },
+   "phrases": [
+    "Vacuuming?",
+    "Yes, vacuuming!",
+    "No, not vacuuming."
+   ],
+   "pictures": [
+    {
+     "id": "s3_c_vacuums_boy",
+     "out": false
+    },
+    {
+     "id": "s3_c_vacuums_mom",
+     "out": false
+    },
+    {
+     "id": "s3_v_vacuums_1",
+     "out": false
+    },
+    {
+     "id": "s3_v_vacuums_2",
+     "out": false
+    }
+   ],
+   "note": "“Vacuuming” or “hoovering”? We use British English.",
+   "rev": "ddbb3c31b2"
+  },
+  {
+   "id": "sits",
+   "source": {
+    "label": "сидит",
+    "command": "Сядь!"
+   },
+   "fields": {
+    "label": "sitting",
+    "command": "Sit down!"
+   },
+   "phrases": [
+    "Sitting?",
+    "Yes, sitting!",
+    "No, not sitting."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_sits_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_sits_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_sits_4",
+     "out": false
+    }
+   ],
+   "rev": "bbf0feae68"
+  },
+  {
+   "id": "gives",
+   "source": {
+    "label": "даёт",
+    "command": "Дай!"
+   },
+   "fields": {
+    "label": "giving",
+    "command": "Give it to me!"
+   },
+   "phrases": [
+    "Giving?",
+    "Yes, giving!",
+    "No, not giving."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_gives_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_gives_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_gives_4",
+     "out": false
+    }
+   ],
+   "rev": "c031604a35"
+  },
+  {
+   "id": "opens",
+   "source": {
+    "label": "открывает",
+    "command": "Открой!"
+   },
+   "fields": {
+    "label": "opening",
+    "command": "Open it!"
+   },
+   "phrases": [
+    "Opening?",
+    "Yes, opening!",
+    "No, not opening."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_opens_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_opens_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_opens_4",
+     "out": false
+    }
+   ],
+   "rev": "b32eaf50b9"
+  },
+  {
+   "id": "washes_hands",
+   "source": {
+    "label": "моет руки",
+    "command": "Мой руки!"
+   },
+   "fields": {
+    "label": "washing hands",
+    "command": "Wash your hands!"
+   },
+   "phrases": [
+    "Washing hands?",
+    "Yes, washing hands!",
+    "No, not washing hands."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_washes_hands_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_washes_hands_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_washes_hands_4",
+     "out": false
+    }
+   ],
+   "rev": "c6e736b976"
+  },
+  {
+   "id": "throws",
+   "source": {
+    "label": "кидает"
+   },
+   "fields": {
+    "label": "throwing"
+   },
+   "phrases": [
+    "Throwing?",
+    "Yes, throwing!",
+    "No, not throwing."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_throws_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_throws_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_throws_4",
+     "out": false
+    }
+   ],
+   "rev": "fda68c3fa6"
+  },
+  {
+   "id": "lies",
+   "source": {
+    "label": "лежит"
+   },
+   "fields": {
+    "label": "lying down"
+   },
+   "phrases": [
+    "Lying down?",
+    "Yes, lying down!",
+    "No, not lying down."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_lies_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_lies_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_lies_4",
+     "out": false
+    }
+   ],
+   "rev": "280b10d311"
+  },
+  {
+   "id": "gets_dressed",
+   "source": {
+    "label": "одевается"
+   },
+   "fields": {
+    "label": "getting dressed"
+   },
+   "phrases": [
+    "Getting dressed?",
+    "Yes, getting dressed!",
+    "No, not getting dressed."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_gets_dressed_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_gets_dressed_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_gets_dressed_4",
+     "out": false
+    }
+   ],
+   "rev": "b3c72e391d"
+  },
+  {
+   "id": "stands",
+   "source": {
+    "label": "стоит",
+    "command": "Встань!"
+   },
+   "fields": {
+    "label": "standing",
+    "command": "Stand up!"
+   },
+   "phrases": [
+    "Standing?",
+    "Yes, standing!",
+    "No, not standing."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_stands_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_stands_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_stands_4",
+     "out": false
+    }
+   ],
+   "rev": "6953c96fa3"
+  },
+  {
+   "id": "falls",
+   "source": {
+    "label": "падает"
+   },
+   "fields": {
+    "label": "falling"
+   },
+   "phrases": [
+    "Falling?",
+    "Yes, falling!",
+    "No, not falling."
+   ],
+   "pictures": [
+    {
+     "id": "s4_c_falls_boy",
+     "out": false
+    },
+    {
+     "id": "s4_c_falls_mom",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_1",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_2",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_3",
+     "out": false
+    },
+    {
+     "id": "s4_v_falls_4",
+     "out": false
+    }
+   ],
+   "rev": "b117d570c6"
+  },
+  {
+   "id": "closes",
+   "source": {
+    "label": "закрывает",
+    "command": "Закрой!"
+   },
+   "fields": {
+    "label": "closing",
+    "command": "Close it!"
+   },
+   "phrases": [
+    "Closing?",
+    "Yes, closing!",
+    "No, not closing."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_closes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_closes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_closes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_closes_2",
+     "out": true
+    },
+    {
+     "id": "s5_v_closes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_closes_4",
+     "out": false
+    }
+   ],
+   "note": "The girl covering her eyes is left out.",
+   "rev": "9859ed243d"
+  },
+  {
+   "id": "swings",
+   "source": {
+    "label": "качается"
+   },
+   "fields": {
+    "label": "swinging"
+   },
+   "phrases": [
+    "Swinging?",
+    "Yes, swinging!",
+    "No, not swinging."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_swings_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_swings_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_swings_4",
+     "out": false
+    }
+   ],
+   "rev": "b935a364b5"
+  },
+  {
+   "id": "blows",
+   "source": {
+    "label": "дует",
+    "command": "Подуй!"
+   },
+   "fields": {
+    "label": "blowing",
+    "command": "Blow!"
+   },
+   "phrases": [
+    "Blowing?",
+    "Yes, blowing!",
+    "No, not blowing."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_blows_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_blows_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_blows_4",
+     "out": false
+    }
+   ],
+   "rev": "fbf6e77d84"
+  },
+  {
+   "id": "bathes",
+   "source": {
+    "label": "купается"
+   },
+   "fields": {
+    "label": "bathing"
+   },
+   "phrases": [
+    "Bathing?",
+    "Yes, bathing!",
+    "No, not bathing."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_bathes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_bathes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_bathes_4",
+     "out": false
+    }
+   ],
+   "note": "Is “bathing” all right for a bath, a paddling pool and a bird, or would you say something else?",
+   "rev": "4204577962"
+  },
+  {
+   "id": "takes_off",
+   "source": {
+    "label": "снимает"
+   },
+   "fields": {
+    "label": "taking off"
+   },
+   "phrases": [
+    "Taking off?",
+    "Yes, taking off!",
+    "No, not taking off."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_takes_off_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_takes_off_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_off_4",
+     "out": false
+    }
+   ],
+   "note": "Every picture shows a hat. Is “taking off” all right without “hat”?",
+   "rev": "44d838015b"
+  },
+  {
+   "id": "takes",
+   "source": {
+    "label": "берёт",
+    "command": "Возьми!"
+   },
+   "fields": {
+    "label": "taking",
+    "command": "Take it!"
+   },
+   "phrases": [
+    "Taking?",
+    "Yes, taking!",
+    "No, not taking."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_takes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_takes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_takes_4",
+     "out": false
+    }
+   ],
+   "rev": "a31ce0d94a"
+  },
+  {
+   "id": "wipes",
+   "source": {
+    "label": "вытирает",
+    "command": "Вытри руки!"
+   },
+   "fields": {
+    "label": "wiping",
+    "command": "Wipe your hands!"
+   },
+   "phrases": [
+    "Wiping?",
+    "Yes, wiping!",
+    "No, not wiping."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_wipes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_wipes_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_wipes_4",
+     "out": false
+    }
+   ],
+   "note": "In the first two pictures the hands are dried on a towel. Is “wiping” all right, or must it be “drying”?",
+   "rev": "f77d7a568e"
+  },
+  {
+   "id": "claps",
+   "source": {
+    "label": "хлопает",
+    "command": "Хлопай!"
+   },
+   "fields": {
+    "label": "clapping",
+    "command": "Clap!"
+   },
+   "phrases": [
+    "Clapping?",
+    "Yes, clapping!",
+    "No, not clapping."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_claps_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_claps_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_claps_4",
+     "out": false
+    }
+   ],
+   "rev": "8427044e55"
+  },
+  {
+   "id": "tidies",
+   "source": {
+    "label": "убирает"
+   },
+   "fields": {
+    "label": "tidying up"
+   },
+   "phrases": [
+    "Tidying up?",
+    "Yes, tidying up!",
+    "No, not tidying up."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_tidies_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_tidies_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_tidies_4",
+     "out": false
+    }
+   ],
+   "rev": "2555ba7b91"
+  },
+  {
+   "id": "builds",
+   "source": {
+    "label": "строит"
+   },
+   "fields": {
+    "label": "building"
+   },
+   "phrases": [
+    "Building?",
+    "Yes, building!",
+    "No, not building."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_builds_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_builds_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_builds_4",
+     "out": false
+    }
+   ],
+   "rev": "6bc35696a0"
+  },
+  {
+   "id": "combs",
+   "source": {
+    "label": "причёсывается",
+    "command": "Причешись!"
+   },
+   "fields": {
+    "label": "combing hair",
+    "command": "Comb your hair!"
+   },
+   "phrases": [
+    "Combing hair?",
+    "Yes, combing hair!",
+    "No, not combing hair."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_combs_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_combs_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_combs_4",
+     "out": false
+    }
+   ],
+   "rev": "7ba5cd5499"
+  },
+  {
+   "id": "catches",
+   "source": {
+    "label": "ловит"
+   },
+   "fields": {
+    "label": "catching"
+   },
+   "phrases": [
+    "Catching?",
+    "Yes, catching!",
+    "No, not catching."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_catches_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_catches_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_catches_4",
+     "out": false
+    }
+   ],
+   "rev": "d92144f1cf"
+  },
+  {
+   "id": "writes",
+   "source": {
+    "label": "пишет"
+   },
+   "fields": {
+    "label": "writing"
+   },
+   "phrases": [
+    "Writing?",
+    "Yes, writing!",
+    "No, not writing."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_writes_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_writes_mom",
+     "out": true
+    },
+    {
+     "id": "s5_v_writes_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_writes_2",
+     "out": true
+    },
+    {
+     "id": "s5_v_writes_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_writes_4",
+     "out": false
+    }
+   ],
+   "note": "The pictures with Russian letters are left out.",
+   "rev": "17029b5d63"
+  },
+  {
+   "id": "crawls",
+   "source": {
+    "label": "ползёт"
+   },
+   "fields": {
+    "label": "crawling"
+   },
+   "phrases": [
+    "Crawling?",
+    "Yes, crawling!",
+    "No, not crawling."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_crawls_boy",
+     "out": false
+    },
+    {
+     "id": "s5_c_crawls_mom",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_crawls_4",
+     "out": false
+    }
+   ],
+   "rev": "d7d8c330d7"
+  },
+  {
+   "id": "flies",
+   "source": {
+    "label": "летит"
+   },
+   "fields": {
+    "label": "flying"
+   },
+   "phrases": [
+    "Flying?",
+    "Yes, flying!",
+    "No, not flying."
+   ],
+   "pictures": [
+    {
+     "id": "s5_c_flies_bird",
+     "out": false
+    },
+    {
+     "id": "s5_c_flies_butterfly",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_1",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_2",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_3",
+     "out": false
+    },
+    {
+     "id": "s5_v_flies_4",
+     "out": false
+    }
+   ],
+   "rev": "c17eaa0b31"
+  },
+  {
+   "id": "screen_yes",
+   "source": {
+    "label": "ДА"
+   },
+   "fields": {
+    "label": "YES"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "f563908ff0"
+  },
+  {
+   "id": "screen_no",
+   "source": {
+    "label": "НЕТ"
+   },
+   "fields": {
+    "label": "NO"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "9e23d799c3"
+  },
+  {
+   "id": "screen_show",
+   "source": {
+    "label": "Покажи: ест"
+   },
+   "fields": {
+    "label": "Show me: eating"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "29239bf6ff"
+  },
+  {
+   "id": "screen_findAll",
+   "source": {
+    "label": "Найди все: ест"
+   },
+   "fields": {
+    "label": "Find all: eating"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "9d07148efd"
+  },
+  {
+   "id": "screen_found",
+   "source": {
+    "label": "Найдено 1 из 2"
+   },
+   "fields": {
+    "label": "Found 1 of 2"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "2e9519ea1c"
+  },
+  {
+   "id": "screen_whatDoing",
+   "source": {
+    "label": "Что делает?"
+   },
+   "fields": {
+    "label": "What's happening?"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "10c9253ef1"
+  },
+  {
+   "id": "screen_tapToContinue",
+   "source": {
+    "label": "Нажми, чтобы продолжить"
+   },
+   "fields": {
+    "label": "Tap to continue"
+   },
+   "phrases": [],
+   "pictures": [],
+   "rev": "4fdd8d342a"
+  }
+ ]
+}
