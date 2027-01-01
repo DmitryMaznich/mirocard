@@ -105,7 +105,7 @@ function start(v){V=v;P.last=v;step=now(v);const full=(P.done[v]||0)>=LEVELS[v].
  draw();$('track').innerHTML=road(v)}
 const car=i=>$('lot').querySelector(`[data-i="${i}"]`);
 const place=(el,c,at)=>{el.style.setProperty('--x',c.h?at:c.line);el.style.setProperty('--y',c.h?c.line:at)};
-function draw(){B.cars.forEach((c,i)=>{const el=car(i);place(el,c,pos[i]);el.classList.toggle('sel',i===sel);el.classList.toggle('hint',!!tip&&tip[0]===i)});
+function draw(){B.cars.forEach((c,i)=>{const el=car(i);place(el,c,!i&&phase==='ready'?B.n+9:pos[i]);el.classList.toggle('sel',i===sel);el.classList.toggle('hint',!!tip&&tip[0]===i)});
  document.querySelectorAll('.arr,#ghost').forEach(e=>e.remove());
  if(phase==='play'&&sel>=0){const c=B.cars[sel],[a,b]=range(B.cars,pos,B.n,sel);for(const d of[-1,1])if(d<0?a<pos[sel]:b>pos[sel]){const el=document.createElement('button');el.className='arr';el.dataset.d=d;el.setAttribute('aria-label',c.h?d<0?'Влево':'Вправо':d<0?'Вверх':'Вниз');el.innerHTML=ARROW(c.h?d<0?180:0:d<0?-90:90);place(el,c,d<0?pos[sel]-1:pos[sel]+c.len);$('lot').append(el)}}
  if(tip&&hint>1){const c=B.cars[tip[0]],g=document.createElement('div');g.id='ghost';g.style.cssText=`--w:${c.h?c.len:1};--h:${c.h?1:c.len}`;place(g,c,tip[1]);$('lot').append(g)}
