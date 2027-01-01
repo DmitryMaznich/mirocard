@@ -149,7 +149,7 @@ export default function KohsGame({student,onStart,onBack}) {
   const startItem=kohsItem(chosen,progress.next[chosen]??0);
   const status=solved?t('kohs.ready'):hint?t(hint===2?'kohs.cubeHint':'kohs.cellHint',{number:target+1,cube:cubeName(cubeOf(pattern[target]))}):state.lines?t('kohs.linesHint'):'';
   return <main className="games-home fifteen-game kohs-game" data-phase={phase} data-step={step} data-pattern={pattern}>
-    <audio ref={bellAudio} src="/game-art/parking-v1/bell.mp3" preload="auto" />
+    <audio ref={bellAudio} src="/game-art/exit-v1/bell.mp3" preload="auto" />
     <div className="kohs-content" inert={covered} aria-hidden={covered||undefined} style={{'--n':size,'--track-rows':playing&&hasVideo?Math.ceil(track.total/5):0}}
       onPointerDown={press} onPointerMove={carry} onPointerUp={event=>release(event,true)} onPointerCancel={event=>release(event,false)}>
       <button className="games-icon fifteen-back" aria-label={t('gamesPrize.back')} onClick={()=>setPaused(true)}><BackArrowIcon /></button>

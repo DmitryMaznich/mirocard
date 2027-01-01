@@ -41,6 +41,7 @@ test('the track fills board by board, then the bell and one prize video',async({
   await page.waitForTimeout(900);
   await expect(page.locator('.reward-modal-overlay')).toHaveCount(0);
   await bell(page).click();
+  await expect.poll(()=>page.locator('.fifteen-game audio').evaluate(sound=>sound.played.length)).toBe(1);
   await expect(page.locator('.reward-modal__title')).toHaveText('Всё по порядку!');
   await page.getByRole('button',{name:'Вернуться к пятнашкам',exact:true}).click();
   await page.getByRole('button',{name:'Играть ещё',exact:true}).click();

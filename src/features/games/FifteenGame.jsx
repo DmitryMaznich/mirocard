@@ -147,7 +147,7 @@ export default function FifteenGame({student,onStart,onBack}) {
   const levelPrize={...prize,setGoal:(_,goal)=>STEP_IDS.filter(id=>fifteenLevel(id)===level).forEach(id=>prize.setGoal(id,goal))};
   const levelName=item=>t(`fifteen.level.${item.id}`);
   return <main className="games-home fifteen-game" data-phase={phase} data-step={state.step} data-moves={state.moves}>
-    <audio ref={bellAudio} src="/game-art/parking-v1/bell.mp3" preload="auto" />
+    <audio ref={bellAudio} src="/game-art/exit-v1/bell.mp3" preload="auto" />
     <div className="fifteen-content" inert={covered} aria-hidden={covered||undefined} style={{'--ratio':columns/rows}}>
       <button className="games-icon fifteen-back" aria-label={t('fifteen.back')} onClick={()=>setPaused(true)}><BackArrowIcon /></button>
       <div className="fifteen-side">

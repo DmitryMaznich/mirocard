@@ -113,7 +113,7 @@ export default function ParkingGame({student,initialAdultName,onNameChange,onSta
   const vacancy=state.board.indexOf(null);
   const lanes=state.palette.map(color=>({color:PALETTES[color],label:t(GARAGE_KEYS[color]),symbol:SYMBOLS[color]}));
   return <main className="games-home parking-game" data-paused={paused}>
-    <audio ref={bellAudio} src="/game-art/parking-v1/bell.mp3" preload="auto" />
+    <audio ref={bellAudio} src="/game-art/exit-v1/bell.mp3" preload="auto" />
     <div className="parking-content" inert={configure||paused||rewardOpen||finished} aria-hidden={configure||paused||rewardOpen||finished||undefined}>
       <header className="parking-header">
         <button className="games-icon" aria-label={t('parking.back')} onClick={()=>setPaused(true)}><BackArrowIcon /></button>

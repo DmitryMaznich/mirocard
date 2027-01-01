@@ -54,6 +54,7 @@ test('the track fills pattern by pattern, then the bell and one prize video',asy
   }
   await solve(page);
   await bell(page).click();
+  await expect.poll(()=>page.locator('.fifteen-game audio').evaluate(sound=>sound.played.length)).toBe(1);
   await expect(page.locator('.reward-modal__title')).toHaveText('Узор готов!');
   await button(page,'Вернуться к узорам').click();
   await button(page,'Играть ещё').click();
