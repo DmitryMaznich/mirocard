@@ -6,8 +6,9 @@ import {setBackInterceptor} from '@/shared/navigation/backInterceptor';
 import {BackArrowIcon} from '@/shared/components/ArrowIcons';
 import RewardVideoModal from '@/shared/components/RewardVideoModal';
 import {useAdultPin} from '@/features/settings/useAdultPin';
-import {KOHS_LEVELS,KOHS_STEPS,createKohs,cubeOf,kohsItem,kohsLevel,kohsLevelStarted,kohsMastered,kohsReducer,kohsSolved,kohsStep,kohsTarget,loadKohs,restartKohsLevel,saveKohs} from './kohsEngine';
+import {KOHS_LEVELS,KOHS_STEPS,clearKohsSummary,createKohs,cubeOf,kohsItem,kohsLevel,kohsLevelStarted,kohsMastered,kohsRecorded,kohsReducer,kohsSolved,kohsStep,kohsTarget,loadKohs,restartKohsLevel,saveKohs} from './kohsEngine';
 import {KohsCube,KohsPicture} from './KohsArt';
+import KohsSummary from './KohsSummary';
 import {PrizeSettings,PrizeTrack} from './PuzzlePrize';
 import {usePuzzlePrize} from './usePuzzlePrize';
 import PuzzleStart from './PuzzleStart';
@@ -18,8 +19,10 @@ import './fifteen.css';
 import './kohs.css';
 
 const TRAY=['1','0','t'];
-const CARD_PICTURES={beginner:[3,3],amateur:[7,3],expert:[11,3],master:[14,3]};
+const CARD_PICTURES={beginner:[3,3],amateur:[7,3],expert:[11,3],master:[14,3],grandmaster:[17,5]};
 const RING_MS=700,DRAG_START=10;
+// The child may have walked away: a longer break counts as a minute.
+const LONGEST_PAUSE=60000;
 const PRIZE_WORDS='kohs.prize';
 
 export default function KohsGame({student,onStart,onBack}) {
@@ -34,7 +37,7 @@ export default function KohsGame({student,onStart,onBack}) {
   const [paused,setPaused]=useState(false);
   const [reward,setReward]=useState(null),[rewardClaimed,setRewardClaimed]=useState(false);
   const [boardNumber,setBoardNumber]=useState(0),[lifted,setLifted]=useState(null);
-  const bellAudio=useRef(null),drag=useRef(null),ghost=useRef(null);
+  const bellAudio=useRef(null),drag=useRef(null),ghost=useRef(null),lastMove=useRef(0);
 
   const {step,size,cells,phase,hint,picked,pattern}=state;
   const {floor,lines}=KOHS_STEPS[step];
@@ -46,6 +49,14 @@ export default function KohsGame({student,onStart,onBack}) {
   const covered=!playing||paused||finished;
   const target=hint&&!solved?kohsTarget(state):-1;
 
+  // The clock of the adult's summary runs only while the child can play.
+  useEffect(()=>{
+    if(covered)return undefined;
+    const restart=()=>{lastMove.current=performance.now();};
+    restart();
+    document.addEventListener('visibilitychange',restart);
+    return()=>document.removeEventListener('visibilitychange',restart);
+  },[covered,boardNumber]);
   useEffect(()=>{
     if(paused||phase!=='celebrating')return undefined;
     const timer=setTimeout(()=>setState(current=>kohsReducer(current,{type:'celebrated'})),RING_MS);
@@ -55,25 +66,32 @@ export default function KohsGame({student,onStart,onBack}) {
     if(!playing)return;
     // An empty board is not worth asking about next time; after the bell the round is over.
     const started=cells.some(Boolean)&&phase!=='celebrating'&&phase!=='finished';
-    saveKohs(student.id,progress,started?{step,index:state.index,cells,lines:state.lines,shown:state.shown}:null);
-  },[playing,phase,progress,step,cells,state.index,state.lines,state.shown,student.id]);
+    saveKohs(student.id,progress,started?{step,index:state.index,cells,lines:state.lines,shown:state.shown,helped:state.helped,moves:state.moves,ms:state.ms}:null);
+  },[playing,phase,progress,step,cells,state.index,state.lines,state.shown,state.helped,state.moves,state.ms,student.id]);
   useEffect(()=>{
     setBackInterceptor(()=>{
       if(pinOpen)cancelPin();
       else if(rewardOpen)setRewardClaimed(true);
+      else if(screen==='summary')setScreen('configure');
       else if(!playing||finished)onBack();
       else setPaused(value=>!value);
       return true;
     });
     return()=>setBackInterceptor(null);
-  },[pinOpen,cancelPin,rewardOpen,playing,finished,onBack]);
+  },[pinOpen,cancelPin,rewardOpen,screen,playing,finished,onBack]);
 
   function act(action) {
-    const next=kohsReducer(state,action);
+    let next=kohsReducer(state,action);
+    if(next===state)return;
+    if(state.phase==='playing'&&state.ms!==null) {
+      const now=performance.now();
+      next={...next,ms:state.ms+Math.round(Math.min(LONGEST_PAUSE,now-lastMove.current))};
+      lastMove.current=now;
+    }
     // The solved board, its prize cell and the step are saved together.
     if(state.phase==='playing'&&next.phase==='ready') {
       if(hasVideo)prize.add(boardLevel,next.shown);
-      setProgress(current=>kohsSolved(current,next));
+      setProgress(current=>kohsRecorded(kohsSolved(current,next),next));
     }
     setState(next);
   }
@@ -217,6 +235,7 @@ export default function KohsGame({student,onStart,onBack}) {
           {kohsMastered(progress)&&nextLevel&&<strong>{t('fifteen.mastered',{level:levelName(nextLevel)})}</strong>}
           {kohsLevelStarted(progress)&&<button type="button" className="games-secondary" onClick={()=>setProgress(restartKohsLevel(progress))}>{t('fifteen.restartLevel')}</button>}
         </div>
+        <button type="button" className="games-secondary kohs-summary-open" onClick={()=>setScreen('summary')}>{t('kohs.summary.open')}</button>
         <PrizeSettings prize={prize} level={level.id} hasVideo={hasVideo} words={PRIZE_WORDS} />
         <p className="kohs-note">{t('kohs.note')}</p>
       </div>
@@ -225,6 +244,7 @@ export default function KohsGame({student,onStart,onBack}) {
         <button className="games-primary" autoFocus onClick={begin}>{t('fifteen.start')}</button>
       </div>
     </section></div>}
+    {screen==='summary'&&<KohsSummary progress={progress} onClear={()=>setProgress(clearKohsSummary(progress))} onBack={()=>setScreen('configure')} />}
     {playing&&paused&&<div className="games-overlay"><section className="games-dialog fifteen-dialog" role="dialog" aria-modal="true" aria-labelledby="kohs-pause-title">
       <div className="fifteen-dialog-body"><h2 id="kohs-pause-title">{t('fifteen.pause')}</h2><p>{t('kohs.pauseText')}</p></div>
       <div className="games-dialog-actions">

@@ -5,7 +5,7 @@ export const MAX_BOARDS=20;
 export const RECOMMENDED_BOARDS=Object.freeze({
   parking:{first:10,practice:10,big:3,expert:2},
   fifteen:{1:10,2:5,3:5,4:3,5:3,6:1,7:1},
-  kohs:{beginner:10,amateur:5,expert:3,master:1},
+  kohs:{beginner:10,amateur:5,expert:3,master:1,grandmaster:1},
   exit:{beginner:10,amateur:5,expert:3,master:1},
 });
 const keyOf=(game,level)=>`${game}:${level}`;

@@ -74,3 +74,24 @@
 }
 /* На маленьких картинках тонкая обводка не закрывает швы между клетками. */
 .kohs-picture--card g path, .kohs-picture--resume g path { vector-effect: non-scaling-stroke; stroke-width: 1.3px; }
+
+/* Пять уровней и сводка для взрослого. */
+@media (min-width: 481px) { .kohs-game .fifteen-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .kohs-game .fifteen-steps button:last-child { grid-column: 1 / -1; } }
+.kohs-game .fifteen-steps strong { font-size: 16px; }
+.kohs-game .kohs-summary-open { margin-bottom: 14px; }
+.kohs-summary__words { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.kohs-summary__words li { padding: 12px 14px; border-radius: 14px; background: #f5ecdf; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.kohs-summary table { width: 100%; border-collapse: collapse; font-size: 17px; font-variant-numeric: tabular-nums; }
+.kohs-summary caption { padding-bottom: 4px; text-align: left; font-weight: 800; }
+.kohs-summary th, .kohs-summary td { padding: 8px 6px; border-bottom: 1.5px solid #e6ddcf; text-align: right; vertical-align: bottom; }
+.kohs-summary th:first-child { text-align: left; white-space: nowrap; }
+.kohs-summary thead th { font-size: 14px; line-height: 1.2; }
+.kohs-summary td { white-space: nowrap; }
+.kohs-summary small { font-size: 14px; }
+.kohs-summary__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+@media (max-width: 480px) {
+  .kohs-summary th, .kohs-summary td { padding-inline: 3px; }
+  .kohs-summary table { font-size: 16px; }
+  .kohs-summary thead th { font-size: 12.5px; }
+}

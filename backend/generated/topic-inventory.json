@@ -131,7 +131,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-29T20:55:46+00:00"
+      "sourceUpdatedAt": "2027-01-01T21:34:13+00:00"
     },
     {
       "id": "column_addition",
@@ -485,7 +485,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-29T20:55:46+00:00"
+      "sourceUpdatedAt": "2027-01-01T21:34:13+00:00"
     },
     {
       "id": "feel_sick",
@@ -549,7 +549,7 @@
     {
       "id": "games",
       "title": "Игры",
-      "version": "1.13.0",
+      "version": "1.14.0",
       "renderer": null,
       "sources": [
         "src/topics/builtinGamesTopic.js"
@@ -1113,7 +1113,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-29T20:55:46+00:00"
+      "sourceUpdatedAt": "2027-01-01T21:34:13+00:00"
     },
     {
       "id": "phonetic_analysis",
@@ -1356,7 +1356,7 @@
         "status": "release",
         "access": "paid"
       },
-      "sourceUpdatedAt": "2026-12-29T20:55:46+00:00"
+      "sourceUpdatedAt": "2027-01-01T21:34:13+00:00"
     },
     {
       "id": "propis",
@@ -1802,7 +1802,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-30T08:09:39+00:00"
+      "sourceUpdatedAt": "2027-01-01T21:34:13+00:00"
     },
     {
       "id": "tools_functions",
@@ -1892,7 +1892,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-29T20:55:46+00:00"
+      "sourceUpdatedAt": "2027-01-01T21:34:13+00:00"
     },
     {
       "id": "verbs_v2",
@@ -1937,7 +1937,7 @@
           "ru"
         ]
       },
-      "sourceUpdatedAt": "2026-12-29T20:55:46+00:00"
+      "sourceUpdatedAt": "2027-01-01T21:34:13+00:00"
     },
     {
       "id": "vowel_consonant_ru",
