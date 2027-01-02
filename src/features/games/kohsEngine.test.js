@@ -30,6 +30,19 @@ describe('block patterns',()=>{
       }
     }
   });
+  // The same after a quarter turn but not in a mirror: such a pattern can look like a swastika.
+  // Look at a new one with your own eyes (in both colours) before adding it here.
+  it('has only the pinwheels a person has looked at',()=>{
+    const at=(pattern,from,codes)=>{
+      const n=Math.sqrt(pattern.length);
+      return Array.from(pattern,(_,i)=>{const code=pattern[from(Math.floor(i/n),i%n,n)];return codes[code]??code;}).join('');
+    };
+    const pinwheel=pattern=>at(pattern,(r,c,n)=>(n-1-c)*n+r,{a:'b',b:'c',c:'d',d:'a'})===pattern
+      &&at(pattern,(r,c,n)=>r*n+n-1-c,{a:'b',b:'a',c:'d',d:'c'})!==pattern;
+    expect(steps.flatMap(step=>KOHS_STEPS[step].patterns).filter(pinwheel)).toEqual([
+      'bcad','0d0c1a0b0','cbda1cbda','bacd1bacd','bccb1daad','10a1d110011b1c01','0ad0c11bd11a0bc0','00a0d110011b0c00','a00b0da00cb0d00c','cab1d1dcabab1dcdcab1b1dca',
+    ]);
+  });
   it('covers every step with one level and names every named pattern',()=>{
     expect(KOHS_LEVELS.flatMap(({from,to})=>Array.from({length:to-from+1},(_,i)=>from+i))).toEqual(steps);
     for(const messages of Object.values(KOHS_MESSAGES))for(const step of steps) {

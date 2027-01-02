@@ -2,6 +2,7 @@
 // A pattern is read row by row: 0 white, 1 blue, a b c d — two-coloured with the blue corner
 // top left, top right, bottom right, bottom left (a cube 't' turned 0–3 quarters).
 // lines on the sample: 2 — full, 1 — ticks at the edges, 0 — none; floor — the pattern lies on the board.
+// No pinwheels with bent or long arms: they look like a swastika (the owner spotted one on 2027-01-02).
 // Patterns of a step go from simple to hard; a word after a pattern is its name for the child.
 const T='abcd';
 const STEPS=[
@@ -15,13 +16,13 @@ const STEPS=[
   {n:2,lines:0,p:['1aa0','11ba','c11a','dcab butterfly','bacd','cdab']},
   {n:3,lines:2,p:['010111010 cross','c1d010010 arrow','c1d111101 house','0c0010b1a boat','a0b010d0c','0d0c1a0b0 star']},
   {n:3,lines:1,p:['c0dd1ca0b','cbda1cbda','d1cd0cb0a','111a0bd1c','bacd1bacd','b1a010c1d spool']},
-  {n:3,lines:0,p:['bccb1daad','a0ba1bd0c','a1bb1ad1c','c1d101b1a ring','ccdb1dbaa','bdcc1aabd']},
-  {n:4,lines:2,p:['10a1d110011b1c01','00101cd00ba10100','0cd0c11d11111001 house','0cd0c11dc11d0110 tree','0cd0c00db00a0ba0','dcdc0dc00ab0abab']},
+  {n:3,lines:0,p:['bccb1daad','a0ba1bd0c','a1bb1ad1c','c1d101b1a ring','ab1dca1a0','1dcbabcd0']},
+  {n:4,lines:2,p:['10a1d110011b1c01','0cd00ba00cd0c11d','0cd0c11d11111001 house','0cd0c11dc11d0110 tree','0cd0c00db00a0ba0','dcdc0dc00ab0abab']},
   {n:4,lines:1,p:['b00a1cd11ba1c00d','d00cd11ca11ba00b','0ad0c11bd11a0bc0','0cd0ccddbbaa0ba0','cabdcabdbdcabdca','cdcd1111b11a0ba0 heart']},
   {n:4,lines:0,p:['00a0d110011b0c00','dabcc11db11aadcb','a00b0da00cb0d00c','0cd01ab1bcdadbac','1dc1b11ac11d1ab1 butterfly','abab0cd00ba0dcdc']},
-  {n:5,lines:2,p:['d000c1d0c11111110101b111a cat','001000c1d001110c111d1a0b1 rocket','0cd0cc11d111111b11a10ba0b fish','00ca0dc1d0b111d0b1ab0ca00','1dcab11a00ba0cd00c11dcab1','1a0c1bdcab0b1d0dcabd1a0c1']},
+  {n:5,lines:2,p:['d000c1d0c11111110101b111a cat','001000c1d001110c111d1a0b1 rocket','0cd0cc11d111111b11a10ba0b fish','ca0bd1d0c11a0b1bd0ca0b1a0','1dcab11a00ba0cd00c11dcab1','00c1d0cab1ca0ca1dcacb1ac1']},
   {n:5,lines:1,p:['0c1d00b1a00c1d0c111dab1ab','0c1dbc111d11abab1d00dba00','dc1d01aba0a000c0cdc10b1ab','1abdca0c1a0c1a0c1a0cabdc1','11a0b1acdcacab10bdc1dc11a','cab1d1dcabab1dcdcab1b1dca']},
-  {n:5,lines:0,p:['ba0bad000c1d0c11a0b11d0c1','c1a0b11d00ab1dc00b1ad0ca0','abd00dca0c1a0c1a0cab00bdc','0cd0bc11dcb1ab10bd0bdc1dc','1acdcacab1ca00bbd0cdc1db1','cac1d1dbabba0cddcdb1b1aca']},
+  {n:5,lines:0,p:['ba0bad000c1d0c11a0b11d0c1','c1a0b11d00ab1dc00b1ad0ca0','abd00dca0c1a0c1a0cab00bdc','0cd0bc11dcb1ab10bd0bdc1dc','1acdcacab1ca00bbd0cdc1db1','c1aba1acd0ac1ac0bac1cdc1a']},
 ];
 export const KOHS_STEPS=Object.freeze(Object.fromEntries(STEPS.map((item,i)=>[i+1,{size:item.n,lines:item.lines,floor:item.floor===true,patterns:item.p.map(text=>text.split(' ')[0])}])));
 // The adult picks a level by its name; the steps inside follow by themselves, the level never does.
